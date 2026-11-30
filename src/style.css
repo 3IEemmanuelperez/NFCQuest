@@ -1,10 +1,24 @@
 :root {
   --fond: #14121a;
   --carte: #221f2b;
+  --carte-2: #2c2838;
   --texte: #ece8f2;
   --doux: #a39cb3;
-  --aube: #e8873a;
+  --accent: #e8873a;
   --alerte: #d9534f;
+
+  /* Couleurs des badges (à valider à l'impression) */
+  --b-aube: #e8873a;
+  --b-crepuscule: #3b4a8c;
+  --b-memoire: #f2f0f5;
+  --b-route: #4f9d5a;
+  --b-lieu: #8b5e3c;
+  --b-rencontre: #e3c43b;
+  --b-combat: #c8413b;
+  --b-trouvaille: #c9a227;
+  --b-fil: #8a5cc2;
+  --b-note: #a39cb3;
+
   color-scheme: dark;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 18px;
@@ -25,18 +39,38 @@ body {
 main {
   max-width: 32rem;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 2rem) 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+  padding: calc(env(safe-area-inset-top) + 1.5rem) 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
 }
 
 h1 {
-  margin: 0;
-  font-size: 1.8rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
 }
 
-.sous-titre {
-  margin: 0.25rem 0 1.5rem;
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--doux);
+  font-weight: 600;
+}
+
+.contexte {
+  margin: 0 0 1rem;
   color: var(--doux);
 }
+
+.objectif {
+  margin: 0.25rem 0;
+  color: var(--doux);
+}
+
+/* ------------------------------------------------ cartes et blocs */
 
 .carte {
   display: block;
@@ -51,37 +85,190 @@ h1 {
   border: none;
 }
 
-.badge {
-  border-left: 6px solid var(--aube);
+.carte p {
+  margin: 0 0 0.5rem;
 }
 
-.alerte {
-  border-left: 6px solid var(--alerte);
+.quete-titre {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.quete-jour {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.info {
+  border-left: 6px solid var(--accent);
 }
 
 .maj {
   min-height: 48px;
-  background: var(--aube);
+  background: var(--accent);
   color: #1a1206;
   font-weight: 600;
 }
 
-.etat {
+.bloc {
+  background: var(--carte);
+  border-radius: 14px;
+  padding: 0.8rem 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.bloc h2 {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------ boutons et saisie */
+
+.bouton {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #1a1206;
+  font: inherit;
+  font-weight: 700;
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+}
+
+.bouton.discret {
+  background: var(--carte-2);
+  color: var(--texte);
+  font-weight: 500;
+}
+
+.saisie {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--carte-2);
+  border-radius: 12px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 18px; /* 16 px minimum : évite le zoom automatique de Safari */
+  resize: vertical;
+}
+
+.saisie:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------ lignes du journal */
+
+.ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.2rem;
+  border: none;
+  border-top: 1px solid var(--carte-2);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+}
+
+.bloc h3 + .ligne,
+.bloc h2 + .ligne {
+  border-top: none;
+}
+
+.pastille {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: var(--b-note);
+}
+
+.ligne-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ligne-joueur {
+  color: var(--doux);
+  font-style: italic;
+}
+
+.ligne-heure {
+  flex: none;
+  color: var(--doux);
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+}
+
+.b-aube { --c: var(--b-aube); }
+.b-crepuscule { --c: var(--b-crepuscule); }
+.b-memoire { --c: var(--b-memoire); }
+.b-route { --c: var(--b-route); }
+.b-lieu { --c: var(--b-lieu); }
+.b-rencontre { --c: var(--b-rencontre); }
+.b-combat { --c: var(--b-combat); }
+.b-trouvaille { --c: var(--b-trouvaille); }
+.b-fil { --c: var(--b-fil); }
+
+.pastille[class*='b-'] {
+  background: var(--c, var(--b-note));
+}
+
+/* ------------------------------------------------ simulation et statut */
+
+.test {
+  margin: 1.5rem 0 1rem;
+  color: var(--doux);
+}
+
+.test summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+}
+
+.liens-test {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.lien-test {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 12px;
+  border-left: 6px solid var(--c);
+  background: var(--carte);
+  color: var(--texte);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.statut {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.4rem 1rem;
-}
-
-.etat dt {
-  color: var(--doux);
-}
-
-.etat dd {
-  margin: 0;
-}
-
-.version {
-  color: var(--doux);
+  gap: 0.25rem 1rem;
+  margin: 1rem 0 0;
   font-size: 0.85rem;
-  text-align: center;
+  color: var(--doux);
+}
+
+.statut dd {
+  margin: 0;
 }

@@ -1,0 +1,294 @@
+// Service de jeu : applique les décisions de la machine à états à la base locale.
+// Règle d'or : un tap enregistre son jalon AVANT que l'écran ne s'affiche.
+import { NOMS_BADGES, type BadgeId } from '../badges';
+import type { BaseQuete } from '../donnees/base';
+import { decider, type Action, type EtatGlobal } from './machine';
+import {
+  NOMS_ISSUES,
+  NOMS_MODES,
+  type Entree,
+  type Id,
+  type IssueQuete,
+  type Journee,
+  type Mode,
+  type Moment,
+  type Quete,
+} from './types';
+
+export const DELAI_DOUBLON_MS = 10_000;
+
+export interface EtatJeu {
+  etat: EtatGlobal;
+  quete?: Quete;
+  journee?: Journee;
+}
+
+export interface ResultatTap {
+  action: Action;
+  /** Entrée de journal créée par le tap, s'il en a créé une. */
+  entreeId?: Id;
+  /** Vrai si le même badge a déjà été touché il y a moins de 10 secondes. */
+  doublon: boolean;
+}
+
+interface DernierTap {
+  badge: BadgeId;
+  at: number;
+  resultat: ResultatTap;
+}
+
+// ---------------------------------------------------------------- lecture
+
+export async function lireEtat(db: BaseQuete): Promise<EtatJeu> {
+  const quete = await db.quetes.where('statut').equals('active').first();
+  if (!quete) return { etat: 'E0' };
+  const journee = await db.journees
+    .where('[queteId+numero]')
+    .equals([quete.id, quete.jourCourant])
+    .first();
+  return journee?.ouverte ? { etat: 'E2', quete, journee } : { etat: 'E1', quete, journee };
+}
+
+/** Toutes les entrées, de la plus récente à la plus ancienne. */
+export function toutesLesEntrees(db: BaseQuete): Promise<Entree[]> {
+  return db.entrees.orderBy('creeLe').reverse().toArray();
+}
+
+export async function dernieresEntrees(db: BaseQuete, queteId: Id, n = 3): Promise<Entree[]> {
+  const entrees = await db.entrees.where('queteId').equals(queteId).sortBy('creeLe');
+  return entrees.slice(-n).reverse();
+}
+
+/** Les entrées de la veille, pour le résumé « Précédemment… » de l'Aube. */
+export async function precedemment(db: BaseQuete): Promise<Entree[]> {
+  const { quete } = await lireEtat(db);
+  if (!quete || quete.jourCourant < 2) return [];
+  const veille = await db.journees
+    .where('[queteId+numero]')
+    .equals([quete.id, quete.jourCourant - 1])
+    .first();
+  if (!veille) return [];
+  return db.entrees.where('journeeId').equals(veille.id).sortBy('creeLe');
+}
+
+export async function derniereQueteClose(db: BaseQuete): Promise<Quete | undefined> {
+  const closes = await db.quetes.filter((q) => q.statut !== 'active').toArray();
+  return closes.sort((a, b) => (a.fin ?? '').localeCompare(b.fin ?? '')).at(-1);
+}
+
+// ---------------------------------------------------------------- le tap
+
+export async function traiterTap(
+  db: BaseQuete,
+  badge: BadgeId,
+  maintenant = new Date(),
+): Promise<ResultatTap> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+    const dernier = (await db.meta.get('dernierTap'))?.valeur as DernierTap | undefined;
+    if (dernier && dernier.badge === badge && maintenant.getTime() - dernier.at < DELAI_DOUBLON_MS) {
+      return { ...dernier.resultat, doublon: true };
+    }
+
+    const { etat } = await lireEtat(db);
+    const action = decider(etat, badge);
+    let entreeId: Id | undefined;
+
+    switch (action.type) {
+      case 'ouvrir-journee':
+        entreeId = await ouvrirJourneeInterne(db, maintenant);
+        break;
+      case 'fermer-journee':
+        entreeId = await fermerJourneeInterne(db, maintenant);
+        break;
+      case 'jalon':
+        entreeId = await jalonInterne(db, action.badge, maintenant, action.mode);
+        break;
+      case 'declarer-quete':
+      case 'proposer-quete':
+      case 'proposer-journee':
+        // Aucun tap n'est perdu : le badge attend, il sera rejoué juste après.
+        await db.meta.put({ cle: 'enAttente', valeur: badge });
+        break;
+    }
+
+    const resultat: ResultatTap = entreeId ? { action, entreeId, doublon: false } : { action, doublon: false };
+    const souvenir: DernierTap = { badge, at: maintenant.getTime(), resultat };
+    await db.meta.put({ cle: 'dernierTap', valeur: souvenir });
+    return resultat;
+  });
+}
+
+// ---------------------------------------------------------------- actions du joueur
+
+export interface ResultatOuverture {
+  /** L'entrée de l'Aube. */
+  entreeId: Id;
+  /** L'entrée du badge mis en attente puis rejoué, s'il y en avait un. */
+  rejoueeId?: Id;
+}
+
+export async function declarerQuete(
+  db: BaseQuete,
+  titre: string,
+  objectif = '',
+  maintenant = new Date(),
+): Promise<ResultatOuverture> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+    if ((await lireEtat(db)).etat !== 'E0') throw new Error('Une quête est déjà en cours.');
+    const titreNet = titre.trim() || 'Quête sans nom';
+    const quete: Quete = {
+      id: nouvelId(),
+      titre: titreNet,
+      objectif: objectif.trim(),
+      statut: 'active',
+      debut: maintenant.toISOString(),
+      jourCourant: 0,
+    };
+    await db.quetes.add(quete);
+    const entreeId = await ouvrirJourneeInterne(db, maintenant, `début de la quête « ${titreNet} »`);
+    const rejoueeId = await rejouerAttente(db, maintenant);
+    return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
+  });
+}
+
+export async function ouvrirJournee(db: BaseQuete, maintenant = new Date()): Promise<ResultatOuverture> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+    if ((await lireEtat(db)).etat !== 'E1') throw new Error('Aucune journée à ouvrir.');
+    const entreeId = await ouvrirJourneeInterne(db, maintenant);
+    const rejoueeId = await rejouerAttente(db, maintenant);
+    return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
+  });
+}
+
+/** Clôt la quête (et la journée si elle est encore ouverte). Retour en E0. */
+export async function cloreQuete(db: BaseQuete, issue: IssueQuete, maintenant = new Date()): Promise<Id> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete) throw new Error('Aucune quête en cours.');
+    if (journee?.ouverte) await fermerJourneeInterne(db, maintenant);
+    // Une milliseconde après la fin de journée, pour garder l'ordre du journal.
+    const fin = new Date(maintenant.getTime() + 1).toISOString();
+    const entreeId = await ajouterEntree(db, {
+      queteId: quete.id,
+      ...(journee ? { journeeId: journee.id } : {}),
+      badge: 'crepuscule',
+      contexte: { jour: quete.jourCourant, moment: 'soir', mode: journee?.mode ?? 'indetermine' },
+      resume: `Quête close : ${NOMS_ISSUES[issue]}`,
+      creeLe: fin,
+    });
+    await db.quetes.update(quete.id, { statut: issue, fin });
+    await db.meta.delete('enAttente');
+    return entreeId;
+  });
+}
+
+/** Note un fait hors de toute quête (badge de fait touché en E0). */
+export async function noterHorsQuete(db: BaseQuete, badge: BadgeId, maintenant = new Date()): Promise<Id> {
+  return db.transaction('rw', db.entrees, db.meta, async () => {
+    await db.meta.delete('enAttente');
+    return ajouterEntree(db, {
+      badge,
+      contexte: { jour: 0, moment: momentReel(maintenant), mode: 'indetermine' },
+      resume: `${NOMS_BADGES[badge]} (hors quête)`,
+      creeLe: maintenant.toISOString(),
+    });
+  });
+}
+
+export async function annulerAttente(db: BaseQuete): Promise<void> {
+  await db.meta.delete('enAttente');
+}
+
+/** Ajoute ou modifie le texte du joueur : toujours la même entrée, jamais une nouvelle. */
+export async function completerEntree(db: BaseQuete, id: Id, texte: string): Promise<void> {
+  const net = texte.trim();
+  await db.entrees.where('id').equals(id).modify((e) => {
+    if (net) e.texteJoueur = net;
+    else delete e.texteJoueur;
+  });
+}
+
+// ---------------------------------------------------------------- interne
+
+async function ouvrirJourneeInterne(db: BaseQuete, maintenant: Date, precision?: string): Promise<Id> {
+  const quete = await db.quetes.where('statut').equals('active').first();
+  if (!quete) throw new Error('Aucune quête en cours.');
+  const numero = quete.jourCourant + 1;
+  const journee: Journee = {
+    id: nouvelId(),
+    queteId: quete.id,
+    numero,
+    ouverte: true,
+    moment: 'matin',
+    mode: 'indetermine',
+    ouverteLe: maintenant.toISOString(),
+  };
+  await db.journees.add(journee);
+  await db.quetes.update(quete.id, { jourCourant: numero });
+  return ajouterEntree(db, {
+    queteId: quete.id,
+    journeeId: journee.id,
+    badge: 'aube',
+    contexte: { jour: numero, moment: 'matin', mode: 'indetermine' },
+    resume: precision ? `Aube : jour ${numero} — ${precision}` : `Aube : jour ${numero}`,
+    creeLe: maintenant.toISOString(),
+  });
+}
+
+async function fermerJourneeInterne(db: BaseQuete, maintenant: Date): Promise<Id> {
+  const { quete, journee } = await lireEtat(db);
+  if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  await db.journees.update(journee.id, { ouverte: false, moment: 'soir', fermeeLe: maintenant.toISOString() });
+  return ajouterEntree(db, {
+    queteId: quete.id,
+    journeeId: journee.id,
+    badge: 'crepuscule',
+    contexte: { jour: journee.numero, moment: 'soir', mode: journee.mode },
+    resume: `Crépuscule : fin du jour ${journee.numero}`,
+    creeLe: maintenant.toISOString(),
+  });
+}
+
+async function jalonInterne(db: BaseQuete, badge: BadgeId, maintenant: Date, mode?: Mode): Promise<Id> {
+  const { quete, journee } = await lireEtat(db);
+  if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  const modeFinal = mode ?? journee.mode;
+  if (mode && mode !== journee.mode) await db.journees.update(journee.id, { mode });
+  return ajouterEntree(db, {
+    queteId: quete.id,
+    journeeId: journee.id,
+    badge,
+    contexte: { jour: journee.numero, moment: journee.moment, mode: modeFinal },
+    resume: mode ? `${NOMS_BADGES[badge]} : ${NOMS_MODES[mode]}` : NOMS_BADGES[badge],
+    creeLe: maintenant.toISOString(),
+  });
+}
+
+/** Rejoue le badge de fait mis en attente avant l'ouverture de la quête ou de la journée. */
+async function rejouerAttente(db: BaseQuete, maintenant: Date): Promise<Id | undefined> {
+  const attente = (await db.meta.get('enAttente'))?.valeur as BadgeId | undefined;
+  await db.meta.delete('enAttente');
+  if (!attente) return undefined;
+  const action = decider('E2', attente);
+  if (action.type !== 'jalon') return undefined; // Aube, Crépuscule, Mémoire : rien à rejouer
+  // Une milliseconde plus tard, pour que l'ordre du journal reste celui des gestes.
+  return jalonInterne(db, attente, new Date(maintenant.getTime() + 1), action.mode);
+}
+
+async function ajouterEntree(db: BaseQuete, e: Omit<Entree, 'id' | 'source'>): Promise<Id> {
+  const id = nouvelId();
+  await db.entrees.add({ ...e, id, source: 'moi-meme' });
+  return id;
+}
+
+function nouvelId(): Id {
+  return crypto.randomUUID();
+}
+
+function momentReel(d: Date): Moment {
+  const h = d.getHours();
+  if (h >= 5 && h < 12) return 'matin';
+  if (h >= 12 && h < 18) return 'apres-midi';
+  if (h >= 18 && h < 22) return 'soir';
+  return 'nuit';
+}

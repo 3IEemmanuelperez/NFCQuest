@@ -33,7 +33,7 @@ Chaque envoi sur `main` lance les tests puis publie le site sur GitHub Pages
 ## État
 
 - [x] V0 · étape 1 — squelette, mise en ligne automatique, page « Bonjour »
-- [ ] V0 · étape 2 — base locale, machine à états, badges Aube, Crépuscule, Mémoire, journal brut
+- [x] V0 · étape 2 — base locale, machine à états, badges Aube, Crépuscule, Mémoire, journal brut
 - [ ] V0 · étape 3 — encodage de trois badges, essais réels
 - [ ] V0 · étape 4 — export et import de sauvegarde
 - [ ] V0 · étape 5 — une semaine de jeu réel

@@ -1,101 +1,279 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import { NOMS_BADGES, type LectureBadge } from './badges';
+import { NOMS_BADGES, type BadgeId, type LectureBadge } from './badges';
+import {
+  annulerAttente,
+  lireEtat,
+  noterHorsQuete,
+  ouvrirJournee,
+  traiterTap,
+  type ResultatTap,
+} from './domaine/jeu';
+import type { Id } from './domaine/types';
+import { base } from './donnees/base';
+import { Bouton } from './ui/commun';
+import { EcranEntree } from './ui/EcranEntree';
+import {
+  EcranCloture,
+  EcranDeclarerQuete,
+  EcranMemoire,
+  EcranMessage,
+  Precedemment,
+  ResumeQuete,
+} from './ui/ecrans';
+import { TableauDeBord } from './ui/TableauDeBord';
+import type { EtatJeu } from './domaine/jeu';
 
-type EtatStockage = 'verification' | 'accorde' | 'refuse' | 'indisponible';
+type Vue =
+  | { type: 'chargement' }
+  | { type: 'tableau' }
+  | { type: 'erreur'; texte: string }
+  | { type: 'declarer'; badge?: BadgeId }
+  | { type: 'aube'; entreeId: Id; rejoueeId?: Id }
+  | { type: 'crepuscule'; entreeId: Id }
+  | { type: 'jalon'; entreeId: Id; precision?: string }
+  | { type: 'modifier'; entreeId: Id }
+  | { type: 'etat' }
+  | { type: 'memoire' }
+  | { type: 'cloture' }
+  | { type: 'aucune-quete' }
+  | { type: 'proposer-cloture' }
+  | { type: 'proposer-quete'; badge: BadgeId; horsQuete: boolean }
+  | { type: 'proposer-journee'; badge: BadgeId };
 
-function useStockagePersistant(): EtatStockage {
-  const [etat, setEtat] = useState<EtatStockage>('verification');
-  useEffect(() => {
-    const storage = navigator.storage;
-    if (!storage?.persist) {
-      setEtat('indisponible');
-      return;
-    }
-    storage
-      .persisted()
-      .then((deja) => (deja ? true : storage.persist()))
-      .then((ok) => setEtat(ok ? 'accorde' : 'refuse'))
-      .catch(() => setEtat('indisponible'));
-  }, []);
-  return etat;
-}
-
-function useEnLigne(): boolean {
-  const [enLigne, setEnLigne] = useState(navigator.onLine);
-  useEffect(() => {
-    const maj = () => setEnLigne(navigator.onLine);
-    window.addEventListener('online', maj);
-    window.addEventListener('offline', maj);
-    return () => {
-      window.removeEventListener('online', maj);
-      window.removeEventListener('offline', maj);
-    };
-  }, []);
-  return enLigne;
-}
-
-function MessageBadge({ lecture }: { lecture: LectureBadge }) {
-  switch (lecture.kind) {
-    case 'aucun':
-      return null;
-    case 'badge':
-      return (
-        <p class="carte badge">
-          Badge <strong>{NOMS_BADGES[lecture.badge]}</strong> bien reçu.
-        </p>
-      );
-    case 'inconnu':
-      return <p class="carte alerte">Ce badge (« {lecture.brut} ») n'est pas reconnu.</p>;
-    case 'version':
-      return (
-        <p class="carte alerte">
-          Badge {NOMS_BADGES[lecture.badge]} écrit pour une version plus récente de l'app
-          (v{lecture.version}). Mets l'app à jour.
-        </p>
-      );
+function vueDepuisTap(r: ResultatTap): Vue {
+  const a = r.action;
+  switch (a.type) {
+    case 'declarer-quete':
+      return { type: 'declarer' };
+    case 'ouvrir-journee':
+      return { type: 'aube', entreeId: r.entreeId! };
+    case 'fermer-journee':
+      return { type: 'crepuscule', entreeId: r.entreeId! };
+    case 'jalon':
+      return { type: 'jalon', entreeId: r.entreeId! };
+    case 'afficher-etat':
+      return { type: 'etat' };
+    case 'memoire':
+      return { type: 'memoire' };
+    case 'aucune-quete':
+      return { type: 'aucune-quete' };
+    case 'proposer-cloture':
+      return { type: 'proposer-cloture' };
+    case 'proposer-quete':
+      return { type: 'proposer-quete', badge: a.badge, horsQuete: a.horsQuete };
+    case 'proposer-journee':
+      return { type: 'proposer-journee', badge: a.badge };
   }
 }
 
-const TEXTE_STOCKAGE: Record<EtatStockage, string> = {
-  verification: 'vérification…',
-  accorde: 'protégé contre l’effacement',
-  refuse: 'non garanti par le navigateur',
-  indisponible: 'non disponible sur ce navigateur',
-};
-
 export function App({ lecture }: { lecture: LectureBadge }) {
-  const stockage = useStockagePersistant();
-  const enLigne = useEnLigne();
+  const [vue, setVue] = useState<Vue>({ type: 'chargement' });
+  const [doublon, setDoublon] = useState(false);
   const {
     needRefresh: [majDispo],
-    offlineReady: [horsLignePret],
     updateServiceWorker,
   } = useRegisterSW();
 
+  useEffect(() => {
+    (async () => {
+      switch (lecture.kind) {
+        case 'aucun':
+          return setVue({ type: 'tableau' });
+        case 'inconnu':
+          return setVue({ type: 'erreur', texte: `Ce badge (« ${lecture.brut} ») n'est pas reconnu.` });
+        case 'version':
+          return setVue({
+            type: 'erreur',
+            texte: `Ce badge ${NOMS_BADGES[lecture.badge]} est écrit pour une version plus récente de l'app. Mets-la à jour.`,
+          });
+        case 'badge': {
+          // Le jalon est enregistré ici, avant tout affichage.
+          const r = await traiterTap(base, lecture.badge);
+          setDoublon(r.doublon);
+          setVue(vueDepuisTap(r));
+        }
+      }
+    })().catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }));
+  }, [lecture]);
+
+  const accueil = () => {
+    setDoublon(false);
+    setVue({ type: 'tableau' });
+  };
+
   return (
     <main>
-      <h1>Bonjour, aventurier</h1>
-      <p class="sous-titre">Gestionnaire de quête — étape 1</p>
-
-      <MessageBadge lecture={lecture} />
-
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
           Nouvelle version disponible — toucher pour recharger
         </button>
       )}
-
-      <dl class="carte etat">
-        <dt>Réseau</dt>
-        <dd>{enLigne ? 'en ligne' : 'hors ligne'}</dd>
-        <dt>Mode avion</dt>
-        <dd>{horsLignePret ? 'prêt' : 'au prochain lancement'}</dd>
-        <dt>Stockage</dt>
-        <dd>{TEXTE_STOCKAGE[stockage]}</dd>
-      </dl>
-
-      <p class="version">Version {__APP_VERSION__}</p>
+      {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
+      <Contenu vue={vue} setVue={setVue} accueil={accueil} />
     </main>
+  );
+}
+
+function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void; accueil: () => void }) {
+  switch (vue.type) {
+    case 'chargement':
+      return null;
+
+    case 'tableau':
+      return (
+        <TableauDeBord
+          onModifier={(entreeId) => setVue({ type: 'modifier', entreeId })}
+          onDeclarer={() => setVue({ type: 'declarer' })}
+        />
+      );
+
+    case 'erreur':
+      return <EcranMessage titre="Oups" texte={vue.texte} onTermine={accueil} />;
+
+    case 'declarer':
+      return (
+        <EcranDeclarerQuete
+          {...(vue.badge ? { badgeEnAttente: vue.badge } : {})}
+          onDeclaree={(r) => setVue(r.rejoueeId ? { type: 'aube', ...r } : { type: 'aube', entreeId: r.entreeId })}
+          onAnnuler={async () => {
+            await annulerAttente(base);
+            accueil();
+          }}
+        />
+      );
+
+    case 'aube':
+      // Si un badge de fait attendait, c'est lui que le joueur veut compléter.
+      return vue.rejoueeId ? (
+        <EcranEntree
+          key={vue.rejoueeId}
+          entreeId={vue.rejoueeId}
+          avant={<p class="contexte">La journée est ouverte, et le badge est noté.</p>}
+          onTermine={accueil}
+        />
+      ) : (
+        <EcranEntree
+          key={vue.entreeId}
+          entreeId={vue.entreeId}
+          invite="Le programme du jour (facultatif)"
+          avant={<Precedemment />}
+          onTermine={accueil}
+        />
+      );
+
+    case 'crepuscule':
+      return (
+        <EcranEntree
+          key={vue.entreeId}
+          entreeId={vue.entreeId}
+          invite="Une ligne pour demain, un cliffhanger (facultatif)"
+          avant={<p>Le camp est dressé. La journée est close.</p>}
+          apres={
+            <Bouton discret onClick={() => setVue({ type: 'cloture' })}>
+              Clore la quête…
+            </Bouton>
+          }
+          onTermine={accueil}
+        />
+      );
+
+    case 'jalon':
+    case 'modifier':
+      return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+
+    case 'etat':
+      return <EcranEtat onTermine={accueil} />;
+
+    case 'memoire':
+      return <EcranMemoire onTermine={accueil} />;
+
+    case 'cloture':
+      return (
+        <EcranCloture
+          onClose={(entreeId) => setVue({ type: 'jalon', entreeId })}
+          onAnnuler={accueil}
+        />
+      );
+
+    case 'aucune-quete':
+      return (
+        <EcranMessage
+          titre="Crépuscule"
+          texte="Aucune quête en cours : il n'y a pas de journée à fermer."
+          onTermine={accueil}
+        />
+      );
+
+    case 'proposer-cloture':
+      return (
+        <EcranMessage
+          titre="Crépuscule"
+          texte="La journée est déjà fermée. Veux-tu clore la quête ?"
+          actions={[{ libelle: 'Clore la quête…', faire: () => setVue({ type: 'cloture' }) }]}
+          onTermine={accueil}
+        />
+      );
+
+    case 'proposer-quete': {
+      const nom = NOMS_BADGES[vue.badge];
+      const actions = [{ libelle: 'Déclarer une quête', faire: () => setVue({ type: 'declarer', badge: vue.badge }) }];
+      if (vue.horsQuete) {
+        actions.push({
+          libelle: 'Noter hors quête',
+          faire: async () => setVue({ type: 'jalon', entreeId: await noterHorsQuete(base, vue.badge) }),
+        });
+      }
+      return (
+        <EcranMessage
+          titre={nom}
+          texte={`Aucune quête en cours. Le badge ${nom} attend : rien ne sera perdu.`}
+          actions={actions}
+          onTermine={async () => {
+            await annulerAttente(base);
+            accueil();
+          }}
+        />
+      );
+    }
+
+    case 'proposer-journee': {
+      const nom = NOMS_BADGES[vue.badge];
+      return (
+        <EcranMessage
+          titre={nom}
+          texte={`La journée est fermée. Ouvre-la d'abord : le badge ${nom} sera noté juste après.`}
+          actions={[
+            {
+              libelle: 'Ouvrir la journée',
+              faire: async () => {
+                const r = await ouvrirJournee(base);
+                setVue(r.rejoueeId ? { type: 'aube', ...r } : { type: 'aube', entreeId: r.entreeId });
+              },
+            },
+          ]}
+          onTermine={async () => {
+            await annulerAttente(base);
+            accueil();
+          }}
+        />
+      );
+    }
+  }
+}
+
+function EcranEtat({ onTermine }: { onTermine: () => void }) {
+  const [etat, setEtat] = useState<EtatJeu>();
+  useEffect(() => {
+    lireEtat(base).then(setEtat);
+  }, []);
+  if (!etat) return null;
+  return (
+    <section class="ecran">
+      <h1>Aube</h1>
+      <p>La journée est déjà ouverte : rien n'a changé.</p>
+      <ResumeQuete etat={etat} />
+      <Bouton onClick={onTermine}>Terminé</Bouton>
+    </section>
   );
 }

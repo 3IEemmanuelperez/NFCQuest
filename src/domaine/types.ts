@@ -1,0 +1,62 @@
+// Modèle de données (voir « Spécification technique → Modèle de données »).
+// La V0 n'utilise que les quêtes, les journées et le journal ; les autres tables
+// (personnage, fils, PNJ, lieux, objets) arriveront par migration en V1.
+import type { BadgeId } from '../badges';
+
+export type Id = string;
+export type Moment = 'matin' | 'apres-midi' | 'soir' | 'nuit';
+export type Mode = 'indetermine' | 'en-route' | 'sur-place';
+export type IssueQuete = 'accomplie' | 'heroique' | 'echouee' | 'abandonnee';
+
+export interface Quete {
+  id: Id;
+  titre: string;
+  objectif: string;
+  statut: 'active' | IssueQuete;
+  debut: string; // date réelle ISO
+  fin?: string;
+  jourCourant: number; // jour de quête
+}
+
+export interface Journee {
+  id: Id;
+  queteId: Id;
+  numero: number;
+  ouverte: boolean;
+  moment: Moment;
+  mode: Mode;
+  ouverteLe: string;
+  fermeeLe?: string;
+}
+
+export interface Entree {
+  id: Id;
+  queteId?: Id;
+  journeeId?: Id;
+  creeLe: string;
+  badge: BadgeId | 'note';
+  contexte: { jour: number; moment: Moment; mode: Mode };
+  resume: string; // texte généré « Aube : jour 2 »
+  texteJoueur?: string; // ajout libre ou dicté
+  source: 'moi-meme' | 'proposition' | 'surprise';
+}
+
+export const NOMS_MOMENTS: Record<Moment, string> = {
+  matin: 'matin',
+  'apres-midi': 'après-midi',
+  soir: 'soir',
+  nuit: 'nuit',
+};
+
+export const NOMS_MODES: Record<Mode, string> = {
+  indetermine: '',
+  'en-route': 'en route',
+  'sur-place': 'sur place',
+};
+
+export const NOMS_ISSUES: Record<IssueQuete, string> = {
+  accomplie: 'accomplie',
+  heroique: 'accomplie de façon héroïque',
+  echouee: 'échouée',
+  abandonnee: 'abandonnée',
+};
