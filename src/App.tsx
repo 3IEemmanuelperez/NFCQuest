@@ -21,6 +21,7 @@ import {
   Precedemment,
   ResumeQuete,
 } from './ui/ecrans';
+import { EcranSauvegarde, RappelSauvegarde } from './ui/EcranSauvegarde';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -36,6 +37,7 @@ type Vue =
   | { type: 'etat' }
   | { type: 'memoire' }
   | { type: 'cloture' }
+  | { type: 'sauvegarde' }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
   | { type: 'proposer-quete'; badge: BadgeId; horsQuete: boolean }
@@ -125,6 +127,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
         <TableauDeBord
           onModifier={(entreeId) => setVue({ type: 'modifier', entreeId })}
           onDeclarer={() => setVue({ type: 'declarer' })}
+          onSauvegarde={() => setVue({ type: 'sauvegarde' })}
         />
       );
 
@@ -170,9 +173,12 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           invite="Une ligne pour demain, un cliffhanger (facultatif)"
           avant={<p>Le camp est dressé. La journée est close.</p>}
           apres={
-            <Bouton discret onClick={() => setVue({ type: 'cloture' })}>
-              Clore la quête…
-            </Bouton>
+            <>
+              <Bouton discret onClick={() => setVue({ type: 'cloture' })}>
+                Clore la quête…
+              </Bouton>
+              <RappelSauvegarde onSauvegarder={() => setVue({ type: 'sauvegarde' })} />
+            </>
           }
           onTermine={accueil}
         />
@@ -187,6 +193,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'memoire':
       return <EcranMemoire onTermine={accueil} />;
+
+    case 'sauvegarde':
+      return <EcranSauvegarde onTermine={accueil} />;
 
     case 'cloture':
       return (

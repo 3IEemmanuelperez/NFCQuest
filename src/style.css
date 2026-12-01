@@ -103,6 +103,14 @@ h3 {
   border-left: 6px solid var(--accent);
 }
 
+.alerte {
+  border-left: 6px solid var(--alerte);
+}
+
+.carte .bouton:last-child {
+  margin-bottom: 0;
+}
+
 .maj {
   min-height: 48px;
   background: var(--accent);

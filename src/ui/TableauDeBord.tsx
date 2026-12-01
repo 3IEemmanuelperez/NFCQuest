@@ -4,8 +4,10 @@ import { BADGES, NOMS_BADGES } from '../badges';
 import { lireEtat, toutesLesEntrees, type EtatJeu } from '../domaine/jeu';
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
+import { derniereSauvegarde } from '../donnees/sauvegarde';
 import { Bouton, LigneEntree } from './commun';
 import { ResumeQuete } from './ecrans';
+import { depuis } from './EcranSauvegarde';
 import { StatutApp } from './StatutApp';
 
 interface GroupeJour {
@@ -34,13 +36,16 @@ function grouperParJour(entrees: Entree[], titres: Map<Id, string>): GroupeJour[
 export function TableauDeBord({
   onModifier,
   onDeclarer,
+  onSauvegarde,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
+  onSauvegarde: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
   const [titres, setTitres] = useState(new Map<Id, string>());
+  const [sauvegarde, setSauvegarde] = useState<Date>();
 
   useEffect(() => {
     (async () => {
@@ -48,6 +53,7 @@ export function TableauDeBord({
       setEntrees(await toutesLesEntrees(base));
       const quetes = await base.quetes.toArray();
       setTitres(new Map(quetes.map((q) => [q.id, q.titre])));
+      setSauvegarde(await derniereSauvegarde(base));
     })();
   }, []);
 
@@ -79,6 +85,10 @@ export function TableauDeBord({
           </div>
         ))
       )}
+
+      <Bouton discret onClick={onSauvegarde}>
+        Sauvegarde · dernière : {depuis(sauvegarde)}
+      </Bouton>
 
       <details class="test">
         <summary>Simuler un badge (essais sans NFC)</summary>

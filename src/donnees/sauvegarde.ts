@@ -1,0 +1,144 @@
+// Sauvegarde et restauration (voir « Spécification technique → Sauvegarde »).
+// Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
+import type { Entree, Journee, Quete } from '../domaine/types';
+import type { BaseQuete } from './base';
+
+export const FORMAT = 'nfcquest-sauvegarde';
+/** Version du format de fichier. À augmenter si sa structure change. */
+export const VERSION_FORMAT = 1;
+/** Au-delà, l'app propose de sauvegarder au Crépuscule. */
+export const JOURS_AVANT_RAPPEL = 3;
+
+export interface Sauvegarde {
+  format: typeof FORMAT;
+  version: number;
+  schema: number; // version de la base Dexie au moment de l'export
+  app: string; // version de l'app, pour information
+  creeLe: string;
+  quetes: Quete[];
+  journees: Journee[];
+  entrees: Entree[];
+}
+
+export interface ResumeSauvegarde {
+  creeLe: string;
+  quetes: number;
+  journees: number;
+  entrees: number;
+}
+
+// ---------------------------------------------------------------- export
+
+export async function exporterSauvegarde(
+  db: BaseQuete,
+  versionApp: string,
+  maintenant = new Date(),
+): Promise<Sauvegarde> {
+  return db.transaction('r', db.quetes, db.journees, db.entrees, async () => ({
+    format: FORMAT,
+    version: VERSION_FORMAT,
+    schema: db.verno,
+    app: versionApp,
+    creeLe: maintenant.toISOString(),
+    quetes: await db.quetes.toArray(),
+    journees: await db.journees.toArray(),
+    entrees: await db.entrees.orderBy('creeLe').toArray(),
+  }));
+}
+
+/** « nfcquest-2026-12-01-1015.json », triable par date dans Fichiers. */
+export function nomFichier(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `nfcquest-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+}
+
+export function enTexte(s: Sauvegarde): string {
+  return JSON.stringify(s, null, 2);
+}
+
+// ---------------------------------------------------------------- lecture et vérification
+
+export class SauvegardeInvalide extends Error {}
+
+/** Lit le texte d'un fichier et vérifie qu'il s'agit bien d'une sauvegarde utilisable. */
+export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde {
+  let brut: unknown;
+  try {
+    brut = JSON.parse(texte);
+  } catch {
+    throw new SauvegardeInvalide("Ce fichier n'est pas une sauvegarde : il n'est pas au format JSON.");
+  }
+  if (!estObjet(brut) || brut.format !== FORMAT) {
+    throw new SauvegardeInvalide("Ce fichier n'est pas une sauvegarde du gestionnaire de quête.");
+  }
+  if (typeof brut.version !== 'number' || brut.version > VERSION_FORMAT) {
+    throw new SauvegardeInvalide(
+      'Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour, puis réessaie.',
+    );
+  }
+  if (typeof brut.schema !== 'number' || brut.schema > schemaActuel) {
+    throw new SauvegardeInvalide(
+      'Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour, puis réessaie.',
+    );
+  }
+  for (const table of ['quetes', 'journees', 'entrees'] as const) {
+    const liste = brut[table];
+    if (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string')) {
+      throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
+    }
+  }
+  if (typeof brut.creeLe !== 'string') {
+    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (date illisible).');
+  }
+  const actives = (brut.quetes as Quete[]).filter((q) => q.statut === 'active');
+  if (actives.length > 1) {
+    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (plusieurs quêtes en cours).');
+  }
+  return brut as unknown as Sauvegarde;
+}
+
+export function resumer(s: Sauvegarde): ResumeSauvegarde {
+  return {
+    creeLe: s.creeLe,
+    quetes: s.quetes.length,
+    journees: s.journees.length,
+    entrees: s.entrees.length,
+  };
+}
+
+// ---------------------------------------------------------------- import
+
+/** Remplace toutes les données de l'app par celles de la sauvegarde. */
+export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
+  await db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+    await Promise.all([db.quetes.clear(), db.journees.clear(), db.entrees.clear(), db.meta.clear()]);
+    await db.quetes.bulkAdd(s.quetes);
+    await db.journees.bulkAdd(s.journees);
+    await db.entrees.bulkAdd(s.entrees);
+    // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
+    await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });
+  });
+}
+
+// ---------------------------------------------------------------- rappel
+
+export async function marquerSauvegarde(db: BaseQuete, maintenant = new Date()): Promise<void> {
+  await db.meta.put({ cle: 'derniereSauvegarde', valeur: maintenant.toISOString() });
+}
+
+export async function derniereSauvegarde(db: BaseQuete): Promise<Date | undefined> {
+  const v = (await db.meta.get('derniereSauvegarde'))?.valeur;
+  return typeof v === 'string' ? new Date(v) : undefined;
+}
+
+/** Vrai s'il y a quelque chose à protéger et que la dernière sauvegarde a plus de 3 jours. */
+export async function sauvegardeConseillee(db: BaseQuete, maintenant = new Date()): Promise<boolean> {
+  if ((await db.entrees.count()) === 0) return false;
+  const derniere = await derniereSauvegarde(db);
+  if (!derniere) return true;
+  return maintenant.getTime() - derniere.getTime() > JOURS_AVANT_RAPPEL * 86_400_000;
+}
+
+function estObjet(x: unknown): x is Record<string, unknown> {
+  return typeof x === 'object' && x !== null && !Array.isArray(x);
+}
