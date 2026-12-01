@@ -1,0 +1,63 @@
+{
+  "_note": "Fils narratifs : natures, évolutions proposées (complication, aide, révélation) et surprises (rumeur, message). {pnj} = un PNJ lié au fil (sinon « quelqu'un »), {lieu} = un lieu lié (sinon « un lieu proche »).",
+  "horlogeParDefaut": 4,
+  "natures": {
+    "promesse": "promesse",
+    "soupcon": "soupçon",
+    "dette": "dette",
+    "menace": "menace",
+    "mystere": "mystère"
+  },
+  "sortes": {
+    "ouverture": "ouverture",
+    "complication": "complication",
+    "aide": "aide",
+    "revelation": "révélation",
+    "rumeur": "rumeur",
+    "message": "message",
+    "note": "note",
+    "eclat": "la menace éclate",
+    "resolution": "résolu",
+    "abandon": "abandonné"
+  },
+  "evolutions": {
+    "complication": [
+      "{pnj} a disparu sans laisser de trace.",
+      "Quelqu'un d'autre cherche la même chose, et a une longueur d'avance.",
+      "Le chemin vers {lieu} est désormais gardé.",
+      "Une promesse faite à la hâte se retourne contre toi.",
+      "Le temps presse : une date butoir vient d'être fixée.",
+      "{pnj} change de camp, ou fait semblant."
+    ],
+    "aide": [
+      "{pnj} propose son aide, contre un service.",
+      "Un vieux contact se souvient de toi et ouvre une porte.",
+      "Un indice oublié prend soudain tout son sens.",
+      "Un ennemi de ton ennemi se fait connaître.",
+      "Une carte ou un plan tombe entre tes mains.",
+      "Une faveur ancienne peut enfin être réclamée à {lieu}."
+    ],
+    "revelation": [
+      "{pnj} n'est pas qui il ou elle prétend être.",
+      "Tout cela est lié à un événement vieux de vingt ans.",
+      "La réponse se trouve à {lieu}, depuis le début.",
+      "Ce que tu croyais une coïncidence était voulu.",
+      "Une famille puissante tire les ficelles dans l'ombre.",
+      "La victime et le coupable sont une seule et même personne."
+    ]
+  },
+  "surprises": {
+    "rumeur": [
+      "Une rumeur court : {pnj} aurait été vu à {lieu}.",
+      "On murmure à la taverne que l'affaire a pris un tour étrange.",
+      "Un colporteur raconte une histoire qui ressemble trop à la tienne.",
+      "Les enfants chantent une comptine qui parle de ce secret."
+    ],
+    "message": [
+      "Un message t'attend, sans signature : « Ne fais confiance à personne. »",
+      "Un corbeau dépose un parchemin scellé à tes pieds.",
+      "{pnj} te fait porter un mot : il faut se voir, vite.",
+      "Une lettre arrive, abîmée par le voyage, écrite il y a des semaines."
+    ]
+  }
+}

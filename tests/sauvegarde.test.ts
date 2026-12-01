@@ -215,3 +215,13 @@ it('inventaire, indices et bourse font l’aller-retour de la sauvegarde', async
   expect(await lireBourse(vide)).toEqual({ po: 5, pa: 0, pc: 0 });
   expect(await vide.indices.count()).toBe(1);
 });
+
+it('les fils font l’aller-retour de la sauvegarde', async () => {
+  const { ouvrirFil } = await import('../src/domaine/jeu');
+  await partie(source);
+  const f = await traiterTap(source, 'fil', new Date('2026-12-01T12:00:00Z'));
+  await ouvrirFil(source, f.entreeId!, { titre: 'Une dette', nature: 'dette', pnjIds: [], lieuIds: [], indiceIds: [] });
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await vide.fils.toArray()).toEqual(await source.fils.toArray());
+});

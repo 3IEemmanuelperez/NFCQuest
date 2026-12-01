@@ -444,3 +444,42 @@ describe('badge Trouvaille (V1)', () => {
     expect(await ajusterBourse(db, { po: -20, pa: 0, pc: 0 })).toEqual({ po: 0, pa: 3, pc: 0 });
   });
 });
+
+describe('badge Fil (V1)', () => {
+  it('ouvrir, lier un indice, compliquer jusqu’à l’éclat, résoudre ; le fil survit à la quête', async () => {
+    const { ouvrirFil, evoluerFil, filsOuverts, ajouterTrouvaille, cloreQuete, nomsDuFil, rencontrer } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const t = await traiterTap(db, 'trouvaille', h());
+    await ajouterTrouvaille(db, t.entreeId!, { type: 'indice', texte: 'un sceau aux armes inconnues' });
+    const indice = (await db.indices.toArray())[0]!;
+    const r = await traiterTap(db, 'rencontre', h());
+    const pnj = await rencontrer(db, r.entreeId!, { nouveau: { nom: 'Rosie' } });
+
+    const f = await traiterTap(db, 'fil', h());
+    const fil = await ouvrirFil(db, f.entreeId!, {
+      titre: 'Qui a scellé la lettre ?', nature: 'mystere', pnjIds: [pnj.id], lieuIds: [], indiceIds: [indice.id], horloge: 2,
+    });
+    expect((await db.indices.get(indice.id))?.filId).toBe(fil.id);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil ouvert : Qui a scellé la lettre ? (mystère)');
+    expect(await nomsDuFil(db, fil)).toEqual({ pnjs: ['Rosie'], lieux: [] });
+
+    const e1 = await traiterTap(db, 'fil', new Date(h().getTime() + 20_000));
+    expect((await evoluerFil(db, e1.entreeId!, fil.id, 'complication', 'Rosie a disparu.')).eclate).toBe(false);
+    const e2 = await traiterTap(db, 'fil', new Date(h().getTime() + 40_000));
+    const r2 = await evoluerFil(db, e2.entreeId!, fil.id, 'complication', '');
+    expect(r2.eclate).toBe(true);
+    expect(r2.fil.horloge).toEqual({ segments: 2, remplis: 2 });
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil « Qui a scellé la lettre ? » : complication');
+
+    // La quête se termine : le fil reste ouvert.
+    await cloreQuete(db, 'accomplie', h());
+    expect((await filsOuverts(db)).map((x) => x.id)).toEqual([fil.id]);
+
+    await declarerQuete(db, 'Q2', '', h());
+    const e3 = await traiterTap(db, 'fil', h());
+    await evoluerFil(db, e3.entreeId!, fil.id, 'resolution', 'Le sceau était celui du bourgmestre.');
+    expect(await filsOuverts(db)).toHaveLength(0);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil résolu : Qui a scellé la lettre ?');
+  });
+});

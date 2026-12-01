@@ -1,6 +1,6 @@
 // Trouvailles : inventaire, indices, bourse, et générateur adapté au lieu et au niveau.
 import donnees from '../../data/trouvailles.json';
-import { choisir, type Hasard } from './hasard';
+import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Id } from './types';
 import type { Terrain } from './voyage';
@@ -60,10 +60,10 @@ export function palier(niveau: number): 0 | 1 | 2 | 3 {
 const entre = ([a, b]: number[], h: Hasard) => a! + Math.floor(h() * (b! - a! + 1));
 
 function ordinaire(ctx: ContexteTrouvaille, h: Hasard): Trouvaille {
-  if (h() < 0.15) return { type: 'indice', texte: choisir(donnees.indices, h) };
+  if (h() < 0.15) return { type: 'indice', texte: choisirFrais(donnees.indices, 'indice', h) };
   const o = donnees.ordinaires as Record<string, { nom: string; sorte: string; quantite?: number[] }[]>;
   const ici = ctx.typeLieu ? o[ctx.typeLieu] : ctx.terrain === 'route' || ctx.terrain === 'chemin' ? o.route : [];
-  const x = choisir([...o.commun!, ...(ici ?? [])], h);
+  const x = choisirFrais([...o.commun!, ...(ici ?? [])], `ordinaire:${ctx.typeLieu ?? ctx.terrain ?? ''}`, h, (y) => y.nom);
   return { type: 'objet', nom: x.nom, sorte: x.sorte as SorteObjet, quantite: x.quantite ? entre(x.quantite, h) : 1 };
 }
 

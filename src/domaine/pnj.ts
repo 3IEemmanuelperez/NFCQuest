@@ -1,6 +1,6 @@
 // PNJ : carnet des personnages rencontrés et générateur cohérent avec le lieu (badge Rencontre).
 import donnees from '../../data/pnj.json';
-import { choisir, choisirPondere, type Hasard } from './hasard';
+import { choisir, choisirFrais, choisirPondere, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Id } from './types';
 import type { Terrain } from './voyage';
@@ -75,8 +75,8 @@ export function genererPnj(ctx: ContexteRencontre, h: Hasard): PnjPropose {
     genre,
     peuple,
     role: accorder(choisir(roles(ctx), h), genre),
-    trait: choisir(donnees.traits, h),
-    envie: choisir(donnees.envies, h),
+    trait: choisirFrais(donnees.traits, 'trait', h),
+    envie: choisirFrais(donnees.envies, 'envie', h),
     attitude: choisirPondere(
       Object.fromEntries(ATTITUDES.map((a) => [a, donnees.attitudes[a].poids])) as Record<Attitude, number>,
       h,

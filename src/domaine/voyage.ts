@@ -1,6 +1,6 @@
 // Voyage : allures du PHB 2024, terrains du DMG 2024, heures, distance et incidents de halte.
 import donnees from '../../data/voyage.json';
-import { choisir, type Hasard } from './hasard';
+import { choisirFrais, type Hasard } from './hasard';
 import type { Meteo } from './meteo';
 import type { Moment } from './types';
 
@@ -211,7 +211,7 @@ export function tirerIncident(
   h: Hasard,
 ): Incident | null {
   if (h() >= chanceIncident(terrain, meteo, moment)) return null;
-  return choisir(reserve(terrain, meteo, moment), h);
+  return choisirFrais(reserve(terrain, meteo, moment), `incident:${terrain}`, h, (i) => i.signe);
 }
 
 /** 3 propositions : trois incidents plausibles et différents pour ce terrain et cette météo. */

@@ -1,7 +1,7 @@
 // Météo : un état qui dure (voir « Proposer sans décider » dans le document de game design).
 // Elle dépend du climat de la quête et de la saison, et reste souvent proche de la veille.
 import donnees from '../../data/meteo.json';
-import { choisir, choisirPondere, type Hasard } from './hasard';
+import { choisirFrais, choisirPondere, type Hasard } from './hasard';
 
 export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'canicule';
 export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
@@ -103,11 +103,11 @@ export function tirerMeteo(climat: Climat, saison: Saison, veille: Meteo | undef
 }
 
 export function presage(type: TypeMeteo, h: Hasard): string {
-  return choisir(donnees.presages[type], h);
+  return choisirFrais(donnees.presages[type], `presage:${type}`, h);
 }
 
 export function reve(h: Hasard): string {
-  return choisir(donnees.reves, h);
+  return choisirFrais(donnees.reves, 'reve', h);
 }
 
 /** 3 propositions : trois météos plausibles et différentes, chacune avec un présage. */

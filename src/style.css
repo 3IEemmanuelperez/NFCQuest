@@ -504,3 +504,27 @@ h3 {
   min-height: 40px;
   font-size: 1.1rem;
 }
+
+/* ------------------------------------------------ fils (V1) */
+
+.horloge {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  margin: 0 0 0.5rem;
+}
+
+.segment {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--b-fil);
+  border-radius: 3px;
+}
+
+.segment.plein {
+  background: var(--b-fil);
+}
+
+.ligne .horloge {
+  margin: 0.3rem 0 0;
+}

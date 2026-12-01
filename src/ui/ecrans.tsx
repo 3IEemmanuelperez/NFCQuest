@@ -5,6 +5,7 @@ import {
   declarerQuete,
   derniereQueteClose,
   dernieresEntrees,
+  filsOuverts,
   lireEtat,
   precedemment,
   type EtatJeu,
@@ -150,11 +151,13 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [derniers, setDerniers] = useState<Entree[]>([]);
   const [close, setClose] = useState<Quete>();
+  const [fils, setFils] = useState<string[]>([]);
 
   useEffect(() => {
     (async () => {
       const e = await lireEtat(base);
       setEtat(e);
+      setFils((await filsOuverts(base)).map((f) => f.titre));
       if (e.quete) setDerniers(await dernieresEntrees(base, e.quete.id));
       else setClose(await derniereQueteClose(base));
     })();
@@ -186,6 +189,16 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
             </p>
           )}
         </>
+      )}
+      {fils.length > 0 && (
+        <div class="bloc">
+          <h2>Fils ouverts</h2>
+          {fils.map((t) => (
+            <p key={t} class="ligne-joueur">
+              {t}
+            </p>
+          ))}
+        </div>
       )}
       <Bouton onClick={onTermine}>Terminé</Bouton>
     </Ecran>

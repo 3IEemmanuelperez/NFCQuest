@@ -5,6 +5,7 @@ import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
+import type { Fil } from '../domaine/fils';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
 
@@ -24,6 +25,7 @@ export class BaseQuete extends Dexie {
   declare xpBonus: Table<XpBonus, string>;
   declare objets: Table<Objet, string>;
   declare indices: Table<Indice, string>;
+  declare fils: Table<Fil, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -53,6 +55,8 @@ export class BaseQuete extends Dexie {
     this.version(5).stores({ combats: 'id, queteId, entreeId', xpBonus: 'id' });
     // V1 (Trouvaille) : inventaire et indices (la bourse vit dans meta).
     this.version(6).stores({ objets: 'id, nom', indices: 'id, filId' });
+    // V1 (Fil) : les fils narratifs, qui survivent aux quêtes.
+    this.version(7).stores({ fils: 'id, statut' });
   }
 }
 

@@ -1,6 +1,6 @@
 // Lieux : carnet des lieux visités et détails d'ambiance (badge Lieu).
 import donnees from '../../data/lieux.json';
-import { choisir, type Hasard } from './hasard';
+import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { Climat } from './meteo';
 import type { Id } from './types';
 
@@ -41,20 +41,20 @@ function reserve(type: TypeLieu, sorte: 'odeurs' | 'sons' | 'etranges'): string[
 /** 3 propositions : une odeur, un son, un élément étrange. */
 export function proposerAmbiance(type: TypeLieu, h: Hasard): DetailAmbiance[] {
   return [
-    { sorte: 'odeur', texte: choisir(reserve(type, 'odeurs'), h) },
-    { sorte: 'son', texte: choisir(reserve(type, 'sons'), h) },
-    { sorte: 'etrange', texte: choisir(reserve(type, 'etranges'), h) },
+    { sorte: 'odeur', texte: choisirFrais(reserve(type, 'odeurs'), `odeur:${type}`, h) },
+    { sorte: 'son', texte: choisirFrais(reserve(type, 'sons'), `son:${type}`, h) },
+    { sorte: 'etrange', texte: choisirFrais(reserve(type, 'etranges'), `etrange:${type}`, h) },
   ];
 }
 
 /** Surprise : un détail, et parfois « quelque chose cloche ». */
 export function surpriseAmbiance(type: TypeLieu, h: Hasard): DetailAmbiance {
   if (h() < donnees.chanceQuelqueChoseCloche) {
-    return { sorte: 'cloche', texte: choisir(donnees.quelqueChoseCloche, h) };
+    return { sorte: 'cloche', texte: choisirFrais(donnees.quelqueChoseCloche, 'cloche', h) };
   }
   const sorte = choisir(['odeur', 'son', 'etrange'] as const, h);
   const cle = ({ odeur: 'odeurs', son: 'sons', etrange: 'etranges' } as const)[sorte];
-  return { sorte, texte: choisir(reserve(type, cle), h) };
+  return { sorte, texte: choisirFrais(reserve(type, cle), `${sorte}:${type}`, h) };
 }
 
 /** Texte versé au journal : « Odeur : fumée de tourbe et pain chaud ». */

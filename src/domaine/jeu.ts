@@ -39,6 +39,14 @@ import {
   type Objet,
   type Trouvaille,
 } from './trouvailles';
+import {
+  horlogePleine,
+  nomNature,
+  nomSorteEvolution,
+  type Fil,
+  type NatureFil,
+  type SorteEvolution,
+} from './fils';
 import { descriptionPnj, nomAttitude, type Attitude, type ContexteRencontre, type Pnj } from './pnj';
 import {
   climatDe,
@@ -751,6 +759,100 @@ export async function changerQuantite(db: BaseQuete, id: Id, delta: number): Pro
     o.quantite = Math.max(0, o.quantite + delta);
     if (o.quantite === 0) o.epuise = true;
     else delete o.epuise;
+  });
+}
+
+// ---------------------------------------------------------------- fils narratifs (badge Fil)
+
+/** Fils ouverts d'abord (le plus récemment touché en premier), puis les autres. */
+export async function listerFils(db: BaseQuete): Promise<Fil[]> {
+  const fils = await db.fils.toArray();
+  const derniere = (f: Fil) => f.evolutions.at(-1)?.le ?? f.creeLe;
+  return fils.sort(
+    (a, b) => Number(b.statut === 'ouvert') - Number(a.statut === 'ouvert') || derniere(b).localeCompare(derniere(a)),
+  );
+}
+
+export async function filsOuverts(db: BaseQuete): Promise<Fil[]> {
+  return (await listerFils(db)).filter((f) => f.statut === 'ouvert');
+}
+
+/** Les noms des PNJ et des lieux liés à un fil (pour les propositions). */
+export async function nomsDuFil(db: BaseQuete, f: Fil): Promise<{ pnjs: string[]; lieux: string[] }> {
+  const pnjs = (await db.pnjs.bulkGet(f.pnjIds)).flatMap((p) => (p ? [p.nom] : []));
+  const lieux = (await db.lieux.bulkGet(f.lieuIds)).flatMap((l) => (l ? [l.nom] : []));
+  return { pnjs, lieux };
+}
+
+export interface NouveauFil {
+  titre: string;
+  nature: NatureFil;
+  pnjIds: Id[];
+  lieuIds: Id[];
+  indiceIds: Id[];
+  horloge?: number; // nombre de segments ; absent = pas d'horloge
+}
+
+async function contexteEvolution(db: BaseQuete) {
+  const { quete, journee } = await lireEtat(db);
+  return { ...(quete ? { queteId: quete.id } : {}), ...(journee ? { jour: journee.numero } : {}) };
+}
+
+export async function ouvrirFil(db: BaseQuete, entreeId: Id, n: NouveauFil, maintenant = new Date()): Promise<Fil> {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.fils, db.indices], async () => {
+    const ctx = await contexteEvolution(db);
+    const fil: Fil = {
+      id: crypto.randomUUID(),
+      titre: n.titre.trim() || 'Fil sans nom',
+      nature: n.nature,
+      statut: 'ouvert',
+      pnjIds: n.pnjIds,
+      lieuIds: n.lieuIds,
+      indiceIds: n.indiceIds,
+      evolutions: [{ sorte: 'ouverture', le: maintenant.toISOString(), ...ctx }],
+      creeLe: maintenant.toISOString(),
+      ...(n.horloge ? { horloge: { segments: n.horloge, remplis: 0 } } : {}),
+      ...(ctx.queteId ? { queteId: ctx.queteId } : {}),
+    };
+    await db.fils.add(fil);
+    for (const id of n.indiceIds) await db.indices.update(id, { filId: fil.id });
+    await db.entrees.update(entreeId, { resume: `Fil ouvert : ${fil.titre} (${nomNature(fil.nature)})` });
+    return fil;
+  });
+}
+
+/** Une évolution du fil ; une complication fait avancer l'horloge d'un segment. */
+export async function evoluerFil(
+  db: BaseQuete,
+  entreeId: Id,
+  filId: Id,
+  sorte: SorteEvolution,
+  texte: string,
+  maintenant = new Date(),
+): Promise<{ fil: Fil; eclate: boolean }> {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.fils], async () => {
+    const fil = await db.fils.get(filId);
+    if (!fil) throw new Error('Fil introuvable.');
+    const etaitPleine = horlogePleine(fil);
+    fil.evolutions.push({
+      sorte,
+      le: maintenant.toISOString(),
+      ...(texte.trim() ? { texte: texte.trim() } : {}),
+      ...(await contexteEvolution(db)),
+    });
+    if (sorte === 'complication' && fil.horloge && fil.horloge.remplis < fil.horloge.segments) fil.horloge.remplis++;
+    if (sorte === 'resolution') fil.statut = 'resolu';
+    if (sorte === 'abandon') fil.statut = 'abandonne';
+    await db.fils.put(fil);
+    const eclate = !etaitPleine && horlogePleine(fil);
+    const quoi =
+      sorte === 'resolution'
+        ? `Fil résolu : ${fil.titre}`
+        : sorte === 'abandon'
+          ? `Fil abandonné : ${fil.titre}`
+          : `Fil « ${fil.titre} » : ${nomSorteEvolution(sorte)}${texte.trim() ? ` — ${texte.trim()}` : ''}`;
+    await db.entrees.update(entreeId, { resume: quoi });
+    return { fil, eclate };
   });
 }
 
