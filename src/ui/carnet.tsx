@@ -75,6 +75,10 @@ function FicheLieu({
   const [climat, setClimat] = useState<Climat | ''>(lieu.climat ?? '');
   const [eau, setEau] = useState(lieu.eau);
   const [notes, setNotes] = useState(lieu.notes ?? '');
+  const [habitants, setHabitants] = useState<string[]>([]);
+  useEffect(() => {
+    base.pnjs.where('lieuId').equals(lieu.id).toArray().then((p) => setHabitants(p.map((x) => x.nom)));
+  }, [lieu.id]);
 
   const enregistrer = async () => {
     await modifierLieu(base, lieu.id, {
@@ -124,6 +128,12 @@ function FicheLieu({
         onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)}
       />
       <Bouton onClick={enregistrer}>Enregistrer</Bouton>
+      {habitants.length > 0 && (
+        <div class="bloc">
+          <h3>Ils vivent ici</h3>
+          <p class="ligne-joueur">{habitants.join(', ')}</p>
+        </div>
+      )}
       <div class="bloc">
         <h3>Visites</h3>
         {lieu.visites.map((v) => (

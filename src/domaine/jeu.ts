@@ -21,6 +21,7 @@ import {
   type Trajet,
 } from './voyage';
 import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
+import { descriptionPnj, nomAttitude, type Attitude, type ContexteRencontre, type Pnj } from './pnj';
 import {
   climatDe,
   NOMS_ISSUES,
@@ -107,7 +108,7 @@ export async function traiterTap(
   maintenant = new Date(),
   h: Hasard = Math.random,
 ): Promise<ResultatTap> {
-  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux], async () => {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs], async () => {
     const dernier = (await db.meta.get('dernierTap'))?.valeur as DernierTap | undefined;
     if (dernier && dernier.badge === badge && maintenant.getTime() - dernier.at < DELAI_DOUBLON_MS) {
       return { ...dernier.resultat, doublon: true };
@@ -463,6 +464,101 @@ export async function modifierLieu(db: BaseQuete, id: Id, modif: Partial<Omit<Li
     Object.assign(l, modif);
     if (modif.climat === undefined && 'climat' in modif) delete l.climat;
     if (modif.notes !== undefined && !modif.notes.trim()) delete l.notes;
+  });
+}
+
+// ---------------------------------------------------------------- PNJ (badge Rencontre)
+
+/** Où se passe la rencontre : le type du lieu, ou le terrain du voyage. */
+export async function contexteRencontre(db: BaseQuete): Promise<ContexteRencontre & { lieu?: Lieu }> {
+  const { quete, journee } = await lireEtat(db);
+  const lieu = journee?.lieuId ? await db.lieux.get(journee.lieuId) : undefined;
+  if (lieu) return { typeLieu: lieu.type, lieu };
+  if (quete?.trajet && journee?.mode === 'en-route') return { terrain: quete.trajet.terrain };
+  return {};
+}
+
+/** Les PNJ du carnet, le plus récemment rencontré en premier. */
+export async function listerPnjs(db: BaseQuete): Promise<Pnj[]> {
+  const pnjs = await db.pnjs.toArray();
+  const derniere = (p: Pnj) => p.rencontres.at(-1)?.le ?? p.creeLe;
+  return pnjs.sort((a, b) => derniere(b).localeCompare(derniere(a)));
+}
+
+export type NouveauPnj = Omit<Pnj, 'id' | 'rencontres' | 'creeLe' | 'lieuId'>;
+
+function resumeRencontre(p: Pnj, retour: boolean): string {
+  const qui = descriptionPnj(p);
+  const attitude = p.attitude ? `, attitude ${nomAttitude(p.attitude)}` : '';
+  return `Rencontre : ${retour ? 'retrouvailles avec ' : ''}${p.nom}${qui ? ` (${qui})` : ''}${attitude}`;
+}
+
+/** Note la rencontre d'un PNJ connu ou nouveau ; un nouveau PNJ rencontré dans un lieu y habite. */
+export async function rencontrer(
+  db: BaseQuete,
+  entreeId: Id,
+  choix: { pnjId: Id } | { nouveau: NouveauPnj },
+  maintenant = new Date(),
+): Promise<Pnj> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.pnjs, async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+    let pnj: Pnj | undefined;
+    let retour = false;
+    if ('pnjId' in choix) {
+      pnj = await db.pnjs.get(choix.pnjId);
+      retour = true;
+    } else {
+      const cle = cleNom(choix.nouveau.nom);
+      pnj = cle ? (await db.pnjs.toArray()).find((p) => cleNom(p.nom) === cle) : undefined;
+      retour = !!pnj;
+      if (!pnj) {
+        const nom = choix.nouveau.nom.trim() || 'Inconnu';
+        pnj = {
+          ...Object.fromEntries(Object.entries(choix.nouveau).filter(([, v]) => v !== undefined && v !== '')),
+          nom,
+          id: crypto.randomUUID(),
+          rencontres: [],
+          creeLe: maintenant.toISOString(),
+          ...(journee.lieuId ? { lieuId: journee.lieuId } : {}),
+        } as Pnj;
+      }
+    }
+    if (!pnj) throw new Error('PNJ introuvable.');
+    pnj.rencontres.push({
+      queteId: quete.id,
+      jour: journee.numero,
+      le: maintenant.toISOString(),
+      ...(journee.lieuId ? { lieuId: journee.lieuId } : {}),
+    });
+    await db.pnjs.put(pnj);
+    await db.entrees.update(entreeId, { resume: resumeRencontre(pnj, retour) });
+    return pnj;
+  });
+}
+
+/** L'attitude change (le joueur la fixe) : la fiche et l'entrée de journal suivent. */
+export async function changerAttitude(db: BaseQuete, pnjId: Id, attitude: Attitude, entreeId?: Id): Promise<Pnj> {
+  return db.transaction('rw', db.pnjs, db.entrees, async () => {
+    const pnj = await db.pnjs.get(pnjId);
+    if (!pnj) throw new Error('PNJ introuvable.');
+    pnj.attitude = attitude;
+    await db.pnjs.put(pnj);
+    if (entreeId) {
+      const e = await db.entrees.get(entreeId);
+      const retour = !!e?.resume.includes('retrouvailles');
+      await db.entrees.update(entreeId, { resume: resumeRencontre(pnj, retour) });
+    }
+    return pnj;
+  });
+}
+
+export async function modifierPnj(db: BaseQuete, id: Id, modif: Partial<Omit<Pnj, 'id' | 'rencontres'>>): Promise<void> {
+  await db.pnjs.where('id').equals(id).modify((p) => {
+    for (const [k, v] of Object.entries(modif)) {
+      if (v === undefined || v === '') delete (p as unknown as Record<string, unknown>)[k];
+      else (p as unknown as Record<string, unknown>)[k] = v;
+    }
   });
 }
 

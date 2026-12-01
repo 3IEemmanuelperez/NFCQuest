@@ -26,6 +26,8 @@ import { CarteMeteo } from './ui/meteo';
 import { EcranRoute } from './ui/route';
 import { EcranLieu } from './ui/lieu';
 import { EcranCarnet } from './ui/carnet';
+import { EcranRencontre } from './ui/rencontre';
+import { EcranCarnetPnj } from './ui/carnetPnj';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -40,6 +42,8 @@ type Vue =
   | { type: 'route'; entreeId: Id; etape: 'depart' | 'halte' }
   | { type: 'lieu'; entreeId: Id; etapeLieu: 'arrivee' | 'present' }
   | { type: 'carnet' }
+  | { type: 'rencontre'; entreeId: Id }
+  | { type: 'carnet-pnj' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -62,6 +66,7 @@ function vueDepuisTap(r: ResultatTap): Vue {
     case 'jalon':
       if (r.etape) return { type: 'route', entreeId: r.entreeId!, etape: r.etape };
       if (r.etapeLieu) return { type: 'lieu', entreeId: r.entreeId!, etapeLieu: r.etapeLieu };
+      if (a.badge === 'rencontre') return { type: 'rencontre', entreeId: r.entreeId! };
       return { type: 'jalon', entreeId: r.entreeId! };
     case 'afficher-etat':
       return { type: 'etat' };
@@ -138,6 +143,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onDeclarer={() => setVue({ type: 'declarer' })}
           onSauvegarde={() => setVue({ type: 'sauvegarde' })}
           onCarnet={() => setVue({ type: 'carnet' })}
+          onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
         />
       );
 
@@ -166,6 +172,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       // Si un badge de fait attendait, c'est lui que le joueur veut compléter.
       if (vue.rejoueeId && vue.badge === 'route') {
         return <EcranRoute key={vue.rejoueeId} entreeId={vue.rejoueeId} etape="depart" onTermine={accueil} />;
+      }
+      if (vue.rejoueeId && vue.badge === 'rencontre') {
+        return <EcranRencontre key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
       }
       if (vue.rejoueeId && vue.badge === 'lieu') {
         return <EcranLieu key={vue.rejoueeId} entreeId={vue.rejoueeId} etapeLieu="arrivee" onTermine={accueil} />;
@@ -208,6 +217,12 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'carnet':
       return <EcranCarnet onTermine={accueil} />;
+
+    case 'rencontre':
+      return <EcranRencontre key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+
+    case 'carnet-pnj':
+      return <EcranCarnetPnj onTermine={accueil} />;
 
     case 'jalon':
     case 'modifier':

@@ -1,0 +1,307 @@
+{
+  "_note": "PNJ : peuples et noms, rôles selon le lieu ou le terrain, traits, envies, attitudes. Modifiable sans toucher au code.",
+  "chanceRetour": 0.2,
+  "peuples": {
+    "humain": {
+      "nom": "humain",
+      "nomF": "humaine",
+      "poids": 6,
+      "prenomsF": [
+        "Maëlle",
+        "Isaure",
+        "Bertille",
+        "Aude",
+        "Clémence",
+        "Ysolde",
+        "Perrine",
+        "Sibylle"
+      ],
+      "prenomsM": [
+        "Aldric",
+        "Gautier",
+        "Thibaut",
+        "Enguerrand",
+        "Benoît",
+        "Raoul",
+        "Hugues",
+        "Odilon"
+      ],
+      "noms": [
+        "Brisepierre",
+        "du Gué",
+        "Lefèvre",
+        "Mortaigne",
+        "Courtecuisse",
+        "de Valbrune",
+        "Boisrond",
+        "Tournevent"
+      ]
+    },
+    "nain": {
+      "nom": "nain",
+      "nomF": "naine",
+      "poids": 2,
+      "prenomsF": [
+        "Hilda",
+        "Brunna",
+        "Gerda",
+        "Ystrid",
+        "Torvi"
+      ],
+      "prenomsM": [
+        "Thorgrim",
+        "Balin",
+        "Durgan",
+        "Harbek",
+        "Rurik"
+      ],
+      "noms": [
+        "Barbe-de-Fer",
+        "Marteau-Roc",
+        "Fonds-de-Mine",
+        "Poing-d'Enclume",
+        "Sombrecave"
+      ]
+    },
+    "elfe": {
+      "nom": "elfe",
+      "nomF": "elfe",
+      "poids": 2,
+      "prenomsF": [
+        "Aelinwë",
+        "Sylvarë",
+        "Naïlith",
+        "Ilmarë",
+        "Thaëlis"
+      ],
+      "prenomsM": [
+        "Caelorn",
+        "Erevan",
+        "Thalion",
+        "Aerdil",
+        "Lorindel"
+      ],
+      "noms": [
+        "Feuille-d'Argent",
+        "Chant-de-Lune",
+        "Brumeval",
+        "Aube-Claire",
+        "Ventelame"
+      ]
+    },
+    "halfelin": {
+      "nom": "halfelin",
+      "nomF": "halfeline",
+      "poids": 2,
+      "prenomsF": [
+        "Rosie",
+        "Pervenche",
+        "Myrtille",
+        "Lila",
+        "Capucine"
+      ],
+      "prenomsM": [
+        "Bertin",
+        "Pippo",
+        "Merle",
+        "Gaspard",
+        "Tobias"
+      ],
+      "noms": [
+        "Piedléger",
+        "Hautcolline",
+        "Bonbarril",
+        "Brindethé",
+        "Fondcreux"
+      ]
+    },
+    "gnome": {
+      "nom": "gnome",
+      "nomF": "gnome",
+      "poids": 1,
+      "prenomsF": [
+        "Nissa",
+        "Bimpnotte",
+        "Ellywick",
+        "Carlotta",
+        "Zanna"
+      ],
+      "prenomsM": [
+        "Fizzwick",
+        "Boddynock",
+        "Orryn",
+        "Wrenn",
+        "Zook"
+      ],
+      "noms": [
+        "Ressort-Fou",
+        "Engrenage",
+        "Mèche-Vive",
+        "Clé-de-Lune",
+        "Tournebroche"
+      ]
+    },
+    "orc": {
+      "nom": "orc",
+      "nomF": "orque",
+      "poids": 1,
+      "prenomsF": [
+        "Sutha",
+        "Ovak",
+        "Yevelda",
+        "Baggi",
+        "Kansif"
+      ],
+      "prenomsM": [
+        "Grogar",
+        "Dench",
+        "Krusk",
+        "Thokk",
+        "Ront"
+      ],
+      "noms": [
+        "Croc-Brisé",
+        "des Cendres",
+        "Hache-Rouge",
+        "Poing-de-Pierre",
+        "Sans-Peur"
+      ]
+    }
+  },
+  "roles": {
+    "village": [
+      "forgeronne|forgeron",
+      "meunière|meunier",
+      "doyenne du village|doyen du village",
+      "chasseuse|chasseur",
+      "guérisseuse|guérisseur"
+    ],
+    "ville": [
+      "marchande|marchand",
+      "garde de la cité",
+      "scribe",
+      "coupe-bourse",
+      "noble en visite"
+    ],
+    "auberge": [
+      "aubergiste",
+      "ménestrel",
+      "voyageuse fatiguée|voyageur fatigué",
+      "mercenaire",
+      "joueuse de dés|joueur de dés"
+    ],
+    "ferme": [
+      "fermière|fermier",
+      "vachère|vacher",
+      "glaneuse|glaneur",
+      "journalière|journalier"
+    ],
+    "ruines": [
+      "chercheuse de trésors|chercheur de trésors",
+      "ermite",
+      "érudite égarée|érudit égaré",
+      "pilleuse de tombes|pilleur de tombes"
+    ],
+    "souterrain": [
+      "mineuse perdue|mineur perdu",
+      "prisonnière évadée|prisonnier évadé",
+      "contrebandière|contrebandier"
+    ],
+    "sanctuaire": [
+      "prêtresse|prêtre",
+      "pèlerine|pèlerin",
+      "gardienne du sanctuaire|gardien du sanctuaire",
+      "novice"
+    ],
+    "forteresse": [
+      "sergente d'armes|sergent d'armes",
+      "capitaine",
+      "écuyère|écuyer",
+      "intendante|intendant"
+    ],
+    "campement": [
+      "éclaireuse|éclaireur",
+      "cuisinière|cuisinier",
+      "soldate|soldat",
+      "conteuse|conteur"
+    ],
+    "port": [
+      "marin",
+      "pêcheuse|pêcheur",
+      "capitaine de navire",
+      "docker"
+    ],
+    "site": [
+      "druidesse|druide",
+      "bûcheronne|bûcheron",
+      "ermite",
+      "voyageuse égarée|voyageur égaré"
+    ],
+    "route": [
+      "marchande ambulante|marchand ambulant",
+      "pèlerine|pèlerin",
+      "messagère|messager",
+      "patrouilleuse|patrouilleur"
+    ],
+    "nature": [
+      "chasseuse|chasseur",
+      "bergère|berger",
+      "voyageuse égarée|voyageur égaré",
+      "ermite"
+    ],
+    "eau": [
+      "passeuse|passeur",
+      "pêcheuse|pêcheur",
+      "batelière|batelier"
+    ]
+  },
+  "traits": [
+    "parle trop fort et rit de ses propres blagues",
+    "ne regarde jamais en face",
+    "une cicatrice au visage, touchée sans cesse",
+    "sent le tabac à pipe et la cire",
+    "répète la dernière phrase qu'on lui dit",
+    "garde une main sur sa bourse",
+    "chantonne un air que personne ne connaît",
+    "a des yeux de deux couleurs différentes",
+    "parle par proverbes",
+    "est d'une politesse exagérée",
+    "boite légèrement, d'une vieille blessure",
+    "porte des habits trop beaux pour son rang"
+  ],
+  "envies": [
+    "retrouver un proche disparu",
+    "rembourser une dette avant qu'il soit trop tard",
+    "quitter cette région pour de bon",
+    "se venger d'une ancienne trahison",
+    "prouver sa valeur à sa famille",
+    "vendre un objet dont on ignore la valeur",
+    "obtenir des nouvelles d'une contrée lointaine",
+    "protéger un secret à tout prix",
+    "trouver un remède à un mal étrange",
+    "être pris au sérieux, enfin"
+  ],
+  "attitudes": {
+    "amicale": {
+      "nom": "amicale",
+      "poids": 3,
+      "regle": "Attitude amicale : Avantage aux tests pour l'influencer."
+    },
+    "neutre": {
+      "nom": "neutre",
+      "poids": 4,
+      "regle": "Attitude neutre : ni Avantage ni Désavantage."
+    },
+    "mefiante": {
+      "nom": "méfiante",
+      "poids": 2,
+      "regle": "Attitude méfiante : ni Avantage ni Désavantage, mais elle te jauge."
+    },
+    "hostile": {
+      "nom": "hostile",
+      "poids": 1,
+      "regle": "Attitude hostile : Désavantage aux tests pour l'influencer."
+    }
+  },
+  "influencer": "Influencer : si le PNJ hésite à faire ce que tu demandes, test de Charisme (Persuasion, Tromperie, Intimidation ou Représentation) ou de Sagesse (Dressage), DD 15 ou sa valeur d'Intelligence si elle est plus haute. S'il est consentant ou s'il refuse par principe, pas de test."
+}

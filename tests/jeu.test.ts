@@ -349,3 +349,40 @@ describe('badge Lieu (V1)', () => {
     expect(r.etape).toBe('depart'); // on reprend la route (reprise du même voyage)
   });
 });
+
+describe('badge Rencontre (V1)', () => {
+  it('rencontre dans un lieu, retrouvailles, attitude, pas de doublon', async () => {
+    const { arriver, rencontrer, changerAttitude, listerPnjs, contexteRencontre } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const l = await traiterTap(db, 'lieu', h());
+    const lieu = await arriver(db, l.entreeId!, { nouveau: { nom: "L'Oie Grise", type: 'auberge', eau: false } }, false);
+    expect((await contexteRencontre(db)).typeLieu).toBe('auberge');
+
+    const r = await traiterTap(db, 'rencontre', h());
+    const pnj = await rencontrer(db, r.entreeId!, {
+      nouveau: { nom: 'Rosie Bonbarril', genre: 'f', peuple: 'halfelin', role: 'aubergiste', attitude: 'amicale' },
+    });
+    expect(pnj.lieuId).toBe(lieu.id);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Rencontre : Rosie Bonbarril (aubergiste, halfeline), attitude amicale');
+
+    await changerAttitude(db, pnj.id, 'mefiante', r.entreeId);
+    expect((await toutesLesEntrees(db))[0]?.resume).toMatch(/attitude méfiante$/);
+
+    const r2 = await traiterTap(db, 'rencontre', new Date(h().getTime() + 20_000));
+    await rencontrer(db, r2.entreeId!, { nouveau: { nom: 'rosie bonbarril' } });
+    const carnet = await listerPnjs(db);
+    expect(carnet).toHaveLength(1);
+    expect(carnet[0]?.rencontres).toHaveLength(2);
+    expect((await toutesLesEntrees(db))[0]?.resume).toMatch(/^Rencontre : retrouvailles avec Rosie Bonbarril/);
+  });
+
+  it('en chemin, la rencontre se fait selon le terrain', async () => {
+    const { partir, contexteRencontre } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const d = await traiterTap(db, 'route', h());
+    await partir(db, d.entreeId!, { destination: 'X', distanceKm: 40, terrain: 'route', allure: 'normale', eau: false, moyen: 'pied' });
+    expect(await contexteRencontre(db)).toEqual({ terrain: 'route' });
+  });
+});

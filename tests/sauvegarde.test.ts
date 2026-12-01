@@ -180,3 +180,13 @@ it('le carnet de lieux fait l’aller-retour de la sauvegarde', async () => {
   await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
   expect(await vide.lieux.toArray()).toEqual(await source.lieux.toArray());
 });
+
+it('le carnet de PNJ fait l’aller-retour de la sauvegarde', async () => {
+  const { rencontrer } = await import('../src/domaine/jeu');
+  await partie(source);
+  const r = await traiterTap(source, 'rencontre', new Date('2026-12-01T12:00:00Z'));
+  await rencontrer(source, r.entreeId!, { nouveau: { nom: 'Thorgrim', peuple: 'nain', genre: 'm' } });
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await vide.pnjs.toArray()).toEqual(await source.pnjs.toArray());
+});
