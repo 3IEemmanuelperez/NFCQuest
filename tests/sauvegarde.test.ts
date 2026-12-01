@@ -108,15 +108,15 @@ describe('vérification du fichier', () => {
 
   it('refuse une sauvegarde abîmée', async () => {
     const s = await exporterSauvegarde(source, 'x');
-    expect(() => lireSauvegarde(JSON.stringify({ ...s, entrees: 'rien' }), 1)).toThrow(/abîmée/);
-    expect(() => lireSauvegarde(JSON.stringify({ ...s, quetes: [{ titre: 'sans id' }] }), 1)).toThrow(
+    expect(() => lireSauvegarde(JSON.stringify({ ...s, entrees: 'rien' }), source.verno)).toThrow(/abîmée/);
+    expect(() => lireSauvegarde(JSON.stringify({ ...s, quetes: [{ titre: 'sans id' }] }), source.verno)).toThrow(
       /abîmée/,
     );
   });
 
   it('accepte une sauvegarde vide (aucune partie)', async () => {
     const s = await exporterSauvegarde(source, 'x');
-    expect(lireSauvegarde(enTexte(s), 1).entrees).toEqual([]);
+    expect(lireSauvegarde(enTexte(s), source.verno).entrees).toEqual([]);
   });
 });
 
@@ -144,6 +144,27 @@ describe('rappel de sauvegarde', () => {
     await importerSauvegarde(vide, lireSauvegarde(enTexte(s), vide.verno));
     expect((await derniereSauvegarde(vide))?.toISOString()).toBe('2026-12-01T20:00:00.000Z');
   });
+});
+
+it('une sauvegarde de la V0 (schéma 1) est mise à niveau à l’import', async () => {
+  const v0 = {
+    format: 'nfcquest-sauvegarde',
+    version: 1,
+    schema: 1,
+    app: '0.3.0',
+    creeLe: '2026-12-01T10:00:00.000Z',
+    quetes: [{ id: 'q1', titre: 'Le phare noir', objectif: '', statut: 'active', debut: '2026-12-01T08:00:00.000Z', jourCourant: 1 }],
+    journees: [{ id: 'j1', queteId: 'q1', numero: 1, ouverte: false, moment: 'soir', mode: 'indetermine', ouverteLe: '2026-12-01T08:00:00.000Z' }],
+    entrees: [],
+  };
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(JSON.stringify(v0), vide.verno));
+  const [q] = await vide.quetes.toArray();
+  expect(q?.saison).toBe('hiver');
+  expect(q?.climat).toBe('tempere');
+  // La partie continue : l'Aube ouvre le jour 2 avec une météo.
+  await traiterTap(vide, 'aube', new Date('2026-12-02T08:00:00Z'));
+  expect((await lireEtat(vide)).journee?.meteo).toBeDefined();
 });
 
 it('nom de fichier daté', () => {

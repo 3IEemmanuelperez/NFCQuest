@@ -2,6 +2,7 @@
 // La V0 n'utilise que les quêtes, les journées et le journal ; les autres tables
 // (personnage, fils, PNJ, lieux, objets) arriveront par migration en V1.
 import type { BadgeId } from '../badges';
+import type { Climat, Meteo, Saison } from './meteo';
 
 export type Id = string;
 export type Moment = 'matin' | 'apres-midi' | 'soir' | 'nuit';
@@ -16,6 +17,8 @@ export interface Quete {
   debut: string; // date réelle ISO
   fin?: string;
   jourCourant: number; // jour de quête
+  saison: Saison; // saison du jour 1 ; elle avance avec les jours de quête
+  climat: Climat; // climat de la région (par lieu plus tard, avec le Voyage)
 }
 
 export interface Journee {
@@ -27,6 +30,7 @@ export interface Journee {
   mode: Mode;
   ouverteLe: string;
   fermeeLe?: string;
+  meteo?: Meteo; // absente pour les journées créées avant la V1
 }
 
 export interface Entree {

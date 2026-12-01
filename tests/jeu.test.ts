@@ -203,3 +203,32 @@ describe('clôture de quête', () => {
     await expect(declarerQuete(db, 'Q2')).rejects.toThrow();
   });
 });
+
+describe('météo à l’Aube (V1)', () => {
+  it('chaque journée reçoit une météo cohérente avec le climat et la saison', async () => {
+    const h = horloge();
+    const { hasardAGraine } = await import('../src/domaine/hasard');
+    await declarerQuete(db, 'Q', '', h(), { saison: 'hiver', climat: 'froid', hasard: hasardAGraine(1) });
+    let etat = await lireEtat(db);
+    expect(etat.quete?.saison).toBe('hiver');
+    expect(etat.quete?.climat).toBe('froid');
+    expect(etat.journee?.meteo).toBeDefined();
+    expect(etat.journee!.meteo!.temperature).toBeLessThanOrEqual(1);
+    await traiterTap(db, 'crepuscule', h());
+    await traiterTap(db, 'aube', h(), hasardAGraine(2));
+    etat = await lireEtat(db);
+    expect(etat.journee?.numero).toBe(2);
+    expect(etat.journee?.meteo).toBeDefined();
+  });
+
+  it('le joueur peut fixer la météo du jour', async () => {
+    const { changerMeteo, meteoVeille } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    await changerMeteo(db, { type: 'orage', temperature: 3 });
+    expect((await lireEtat(db)).journee?.meteo).toEqual({ type: 'orage', temperature: 3 });
+    await traiterTap(db, 'crepuscule', h());
+    await traiterTap(db, 'aube', h());
+    expect(await meteoVeille(db)).toEqual({ type: 'orage', temperature: 3 });
+  });
+});

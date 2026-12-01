@@ -18,8 +18,18 @@ import {
   type IssueQuete,
   type Quete,
 } from '../domaine/types';
+import {
+  CLIMATS,
+  nomClimat,
+  NOMS_SAISONS,
+  SAISONS,
+  saisonReelle,
+  type Climat,
+  type Saison,
+} from '../domaine/meteo';
 import { base } from '../donnees/base';
 import { Bouton, Ecran, LigneEntree } from './commun';
+import { LigneMeteo } from './meteo';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -34,11 +44,13 @@ export function EcranDeclarerQuete({
 }) {
   const [titre, setTitre] = useState('');
   const [objectif, setObjectif] = useState('');
+  const [saison, setSaison] = useState<Saison>(saisonReelle(new Date()));
+  const [climat, setClimat] = useState<Climat>('tempere');
   const [envoi, setEnvoi] = useState(false);
 
   const partir = async () => {
     setEnvoi(true);
-    onDeclaree(await declarerQuete(base, titre, objectif));
+    onDeclaree(await declarerQuete(base, titre, objectif, new Date(), { saison, climat }));
   };
 
   return (
@@ -67,6 +79,36 @@ export function EcranDeclarerQuete({
           enterKeyHint="go"
           onInput={(ev) => setObjectif((ev.target as HTMLInputElement).value)}
         />
+        <div class="rangee">
+          <label class="champ">
+            Saison
+            <select
+              class="saisie"
+              value={saison}
+              onChange={(ev) => setSaison((ev.target as HTMLSelectElement).value as Saison)}
+            >
+              {SAISONS.map((x) => (
+                <option key={x} value={x}>
+                  {NOMS_SAISONS[x]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="champ">
+            Climat
+            <select
+              class="saisie"
+              value={climat}
+              onChange={(ev) => setClimat((ev.target as HTMLSelectElement).value as Climat)}
+            >
+              {CLIMATS.map((x) => (
+                <option key={x} value={x}>
+                  {nomClimat(x)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <button class="bouton" type="submit" disabled={envoi}>
           Partir — ouvrir le jour 1
         </button>
@@ -163,6 +205,7 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
           ? `Jour ${journee.numero} · ${NOMS_MOMENTS[journee.moment]}${mode ? ` · ${mode}` : ''}`
           : `Jour ${quete.jourCourant} terminé · touche l’Aube pour repartir`}
       </p>
+      {etat.etat === 'E2' && <LigneMeteo etat={etat} />}
     </div>
   );
 }

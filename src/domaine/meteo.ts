@@ -1,0 +1,179 @@
+// Météo : un état qui dure (voir « Proposer sans décider » dans le document de game design).
+// Elle dépend du climat de la quête et de la saison, et reste souvent proche de la veille.
+import donnees from '../../data/meteo.json';
+import { choisir, choisirPondere, type Hasard } from './hasard';
+
+export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'canicule';
+export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
+export type Climat = 'tempere' | 'froid' | 'aride' | 'tropical';
+
+/** temperature : 0 glacial, 1 froid, 2 frais, 3 doux, 4 chaud, 5 brûlant. */
+export interface Meteo {
+  type: TypeMeteo;
+  temperature: number;
+}
+
+export interface MeteoProposee {
+  meteo: Meteo;
+  texte: string; // présage ou rêve
+}
+
+export const TYPES_METEO = Object.keys(donnees.types) as TypeMeteo[];
+export const SAISONS: Saison[] = ['printemps', 'ete', 'automne', 'hiver'];
+export const CLIMATS = Object.keys(donnees.climats) as Climat[];
+
+export const NOMS_SAISONS: Record<Saison, string> = {
+  printemps: 'printemps',
+  ete: 'été',
+  automne: 'automne',
+  hiver: 'hiver',
+};
+
+export const nomClimat = (c: Climat): string => donnees.climats[c].nom;
+export const nomType = (t: TypeMeteo): string => donnees.types[t].nom;
+export const descriptionType = (t: TypeMeteo): string => donnees.types[t].description;
+export const nomTemperature = (i: number): string => donnees.temperatures[i]?.nom ?? '?';
+export const plageTemperature = (i: number): string => donnees.temperatures[i]?.plage ?? '';
+export const NB_TEMPERATURES = donnees.temperatures.length;
+
+/** « pluie, frais » */
+export function libelleMeteo(m: Meteo): string {
+  return `${nomType(m.type)}, ${nomTemperature(m.temperature)}`;
+}
+
+// ---------------------------------------------------------------- calendrier
+
+/** La saison avance avec les jours de quête : jour 1 = saison de départ. */
+export function saisonDuJour(depart: Saison, jour: number): Saison {
+  const decalage = Math.floor((Math.max(jour, 1) - 1) / donnees.dureeSaison);
+  return SAISONS[(SAISONS.indexOf(depart) + decalage) % SAISONS.length]!;
+}
+
+/** Saison réelle (hémisphère nord), proposée par défaut à la création d'une quête. */
+export function saisonReelle(d: Date): Saison {
+  const mois = d.getMonth(); // 0 = janvier
+  if (mois >= 2 && mois <= 4) return 'printemps';
+  if (mois >= 5 && mois <= 7) return 'ete';
+  if (mois >= 8 && mois <= 10) return 'automne';
+  return 'hiver';
+}
+
+// ---------------------------------------------------------------- tirage
+
+function cadre(climat: Climat, saison: Saison) {
+  return donnees.climats[climat].saisons[saison] as {
+    temperature: number;
+    poids: Record<TypeMeteo, number>;
+  };
+}
+
+const borner = (t: number) => Math.min(NB_TEMPERATURES - 1, Math.max(0, t));
+
+/** Rend une météo vraisemblable : pas de neige par 30 °C, pas d'orage par grand froid. */
+export function coherente(m: Meteo, climat: Climat, saison: Saison): Meteo {
+  let { type, temperature } = m;
+  const poids = cadre(climat, saison).poids;
+  if (type === 'canicule') temperature = NB_TEMPERATURES - 1;
+  if (type === 'neige' && temperature > 1) type = poids.pluie > 0 ? 'pluie' : 'couvert';
+  if (type === 'pluie' && temperature === 0) type = 'neige';
+  if (type === 'orage' && temperature <= 1) type = 'vent';
+  if (temperature === NB_TEMPERATURES - 1 && (type === 'clair' || type === 'couvert')) type = 'canicule';
+  return { type, temperature };
+}
+
+export function tirerMeteo(climat: Climat, saison: Saison, veille: Meteo | undefined, h: Hasard): Meteo {
+  const { temperature: base, poids } = cadre(climat, saison);
+
+  // Le temps de la veille a une chance sur deux de durer, s'il a sa place dans la saison.
+  const type =
+    veille && poids[veille.type] > 0 && h() < donnees.persistance
+      ? veille.type
+      : choisirPondere(poids, h);
+
+  // La température part de la veille (ou de la normale), varie d'un cran au plus,
+  // et ne s'éloigne jamais de plus d'un cran de la normale de saison.
+  let t = veille ? veille.temperature : base;
+  const r = h();
+  if (r < 0.2) t -= 1;
+  else if (r < 0.4) t += 1;
+  if (t > base + 1) t = base + 1;
+  if (t < base - 1) t = base - 1;
+
+  return coherente({ type, temperature: borner(t) }, climat, saison);
+}
+
+export function presage(type: TypeMeteo, h: Hasard): string {
+  return choisir(donnees.presages[type], h);
+}
+
+export function reve(h: Hasard): string {
+  return choisir(donnees.reves, h);
+}
+
+/** 3 propositions : trois météos plausibles et différentes, chacune avec un présage. */
+export function proposerMeteos(
+  climat: Climat,
+  saison: Saison,
+  veille: Meteo | undefined,
+  h: Hasard,
+  n = 3,
+): MeteoProposee[] {
+  const vues = new Set<TypeMeteo>();
+  const liste: MeteoProposee[] = [];
+  for (let essai = 0; essai < 50 && liste.length < n; essai++) {
+    const meteo = tirerMeteo(climat, saison, veille, h);
+    if (vues.has(meteo.type)) continue;
+    vues.add(meteo.type);
+    liste.push({ meteo, texte: presage(meteo.type, h) });
+  }
+  return liste;
+}
+
+/** Surprise : une météo tirée, avec un présage ou un rêve. */
+export function surpriseMeteo(
+  climat: Climat,
+  saison: Saison,
+  veille: Meteo | undefined,
+  h: Hasard,
+): MeteoProposee {
+  const meteo = tirerMeteo(climat, saison, veille, h);
+  return { meteo, texte: h() < 0.5 ? presage(meteo.type, h) : reve(h) };
+}
+
+// ---------------------------------------------------------------- règles D&D 2024 (environnement)
+
+export const REGLES = {
+  froid:
+    "Froid extrême : à la fin de chaque heure d'exposition, JS de Constitution DD 10, sinon 1 niveau d'Épuisement. Résistance ou immunité au froid : réussite automatique.",
+  chaleur:
+    "Chaleur extrême, sans eau potable : à la fin de chaque heure, JS de Constitution (DD 5, puis +1 par heure), sinon 1 niveau d'Épuisement. Désavantage en armure intermédiaire ou lourde. Résistance ou immunité au feu : réussite automatique.",
+  precipitations:
+    "Fortes précipitations : tout est légèrement obscurci ; Désavantage aux tests de Sagesse (Perception). Une forte pluie éteint les flammes nues.",
+  vent: "Vent fort : Désavantage aux jets d'attaque à distance avec une arme ; il éteint les flammes nues et disperse le brouillard. Une créature qui vole doit se poser à la fin de son tour, sinon elle tombe.",
+  sable: 'Tempête de sable : Désavantage aux tests de Sagesse (Perception).',
+  brouillard: 'Brouillard : zone légèrement obscurcie, fortement obscurcie là où il est épais.',
+  neige: 'Si la neige tombe dru, fortes précipitations : tout est légèrement obscurci ; Désavantage aux tests de Sagesse (Perception).',
+} as const;
+
+/** Rappels courts des règles d'environnement qui s'appliquent à cette météo. */
+export function effetsRegles(m: Meteo, climat: Climat): string[] {
+  const effets: string[] = [];
+  if (m.temperature === 0) effets.push(REGLES.froid);
+  if (m.temperature === NB_TEMPERATURES - 1) effets.push(REGLES.chaleur);
+  switch (m.type) {
+    case 'orage':
+      effets.push(REGLES.precipitations, REGLES.vent);
+      break;
+    case 'vent':
+      effets.push(REGLES.vent);
+      if (climat === 'aride') effets.push(REGLES.sable);
+      break;
+    case 'brouillard':
+      effets.push(REGLES.brouillard);
+      break;
+    case 'neige':
+      effets.push(REGLES.neige);
+      break;
+  }
+  return effets;
+}

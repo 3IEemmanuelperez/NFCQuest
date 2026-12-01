@@ -5,6 +5,7 @@ import { lireEtat, toutesLesEntrees, type EtatJeu } from '../domaine/jeu';
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { derniereSauvegarde } from '../donnees/sauvegarde';
+import { libelleMeteo } from '../domaine/meteo';
 import { Bouton, LigneEntree } from './commun';
 import { ResumeQuete } from './ecrans';
 import { depuis } from './EcranSauvegarde';
@@ -16,14 +17,19 @@ interface GroupeJour {
   entrees: Entree[];
 }
 
-function grouperParJour(entrees: Entree[], titres: Map<Id, string>): GroupeJour[] {
+function grouperParJour(
+  entrees: Entree[],
+  titres: Map<Id, string>,
+  meteos: Map<string, string>,
+): GroupeJour[] {
   const groupes: GroupeJour[] = [];
   for (const e of entrees) {
     const cle = e.queteId ? `${e.queteId}-${e.contexte.jour}` : 'hors-quete';
     let g = groupes.at(-1);
     if (!g || g.cle !== cle) {
+      const meteo = meteos.get(cle);
       const titre = e.queteId
-        ? `Jour ${e.contexte.jour} — ${titres.get(e.queteId) ?? 'quête'}`
+        ? `Jour ${e.contexte.jour} — ${titres.get(e.queteId) ?? 'quête'}${meteo ? ` · ${meteo}` : ''}`
         : 'Hors quête';
       g = { cle, titre, entrees: [] };
       groupes.push(g);
@@ -46,6 +52,7 @@ export function TableauDeBord({
   const [entrees, setEntrees] = useState<Entree[]>([]);
   const [titres, setTitres] = useState(new Map<Id, string>());
   const [sauvegarde, setSauvegarde] = useState<Date>();
+  const [meteos, setMeteos] = useState(new Map<string, string>());
 
   useEffect(() => {
     (async () => {
@@ -54,6 +61,12 @@ export function TableauDeBord({
       const quetes = await base.quetes.toArray();
       setTitres(new Map(quetes.map((q) => [q.id, q.titre])));
       setSauvegarde(await derniereSauvegarde(base));
+      const journees = await base.journees.toArray();
+      setMeteos(
+        new Map(
+          journees.flatMap((j) => (j.meteo ? [[`${j.queteId}-${j.numero}`, libelleMeteo(j.meteo)] as const] : [])),
+        ),
+      );
     })();
   }, []);
 
@@ -76,7 +89,7 @@ export function TableauDeBord({
       {entrees.length === 0 ? (
         <p class="contexte">Le journal est vide. Chaque badge touché y ajoute une ligne.</p>
       ) : (
-        grouperParJour(entrees, titres).map((g) => (
+        grouperParJour(entrees, titres, meteos).map((g) => (
           <div class="bloc" key={g.cle + g.entrees[0]!.id}>
             <h3>{g.titre}</h3>
             {g.entrees.map((e) => (

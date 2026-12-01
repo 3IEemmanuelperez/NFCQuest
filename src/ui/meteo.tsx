@@ -1,0 +1,213 @@
+// La météo du jour à l'Aube : affichée, modifiable, avec 3 propositions ou une Surprise.
+import { useEffect, useState } from 'preact/hooks';
+import { changerMeteo, lireEtat, meteoVeille, type EtatJeu } from '../domaine/jeu';
+import {
+  descriptionType,
+  effetsRegles,
+  libelleMeteo,
+  NB_TEMPERATURES,
+  nomClimat,
+  NOMS_SAISONS,
+  nomTemperature,
+  nomType,
+  plageTemperature,
+  proposerMeteos,
+  saisonDuJour,
+  surpriseMeteo,
+  TYPES_METEO,
+  type Meteo,
+  type MeteoProposee,
+} from '../domaine/meteo';
+import { base } from '../donnees/base';
+import { Bouton } from './commun';
+
+/** Une ligne courte : « hiver · pluie, frais ». */
+export function LigneMeteo({ etat }: { etat: EtatJeu }) {
+  const { quete, journee } = etat;
+  if (!quete || !journee?.meteo) return null;
+  const saison = NOMS_SAISONS[saisonDuJour(quete.saison, journee.numero)];
+  return (
+    <p class="meteo-ligne">
+      {saison} · {libelleMeteo(journee.meteo)}
+    </p>
+  );
+}
+
+export function Regles({ meteo, etat }: { meteo: Meteo; etat: EtatJeu }) {
+  const effets = etat.quete ? effetsRegles(meteo, etat.quete.climat) : [];
+  if (effets.length === 0) return null;
+  return (
+    <ul class="regles">
+      {effets.map((e) => (
+        <li key={e}>{e}</li>
+      ))}
+    </ul>
+  );
+}
+
+type Mode =
+  | { type: 'vue' }
+  | { type: 'choisir'; meteo: Meteo }
+  | { type: 'propositions'; liste: MeteoProposee[] }
+  | { type: 'surprise'; tirage: MeteoProposee; relancee: boolean };
+
+/** Carte météo de l'écran d'Aube. onTexte : présage ou rêve à verser au texte du joueur. */
+export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
+  const [etat, setEtat] = useState<EtatJeu>();
+  const [veille, setVeille] = useState<Meteo>();
+  const [mode, setMode] = useState<Mode>({ type: 'vue' });
+
+  const recharger = async () => {
+    setEtat(await lireEtat(base));
+    setVeille(await meteoVeille(base));
+  };
+  useEffect(() => {
+    recharger();
+  }, []);
+
+  const { quete, journee } = etat ?? {};
+  if (!etat || !quete || !journee?.ouverte) return null;
+
+  const saison = saisonDuJour(quete.saison, journee.numero);
+  const garder = async (m: Meteo, texte?: string) => {
+    await changerMeteo(base, m);
+    if (texte) onTexte(texte);
+    setMode({ type: 'vue' });
+    await recharger();
+  };
+
+  // ------------------------------------------------ je fixe moi-même
+  if (mode.type === 'choisir') {
+    const m = mode.meteo;
+    return (
+      <div class="carte meteo">
+        <h2>Le temps qu'il fait</h2>
+        <div class="grille-choix">
+          {TYPES_METEO.map((t) => (
+            <button
+              key={t}
+              class={t === m.type ? 'choix actif' : 'choix'}
+              onClick={() => setMode({ type: 'choisir', meteo: { ...m, type: t } })}
+            >
+              {nomType(t)}
+            </button>
+          ))}
+        </div>
+        <h2>Température</h2>
+        <div class="grille-choix">
+          {Array.from({ length: NB_TEMPERATURES }, (_, i) => (
+            <button
+              key={i}
+              class={i === m.temperature ? 'choix actif' : 'choix'}
+              onClick={() => setMode({ type: 'choisir', meteo: { ...m, temperature: i } })}
+            >
+              {nomTemperature(i)}
+            </button>
+          ))}
+        </div>
+        <p class="contexte">{plageTemperature(m.temperature)}</p>
+        <Bouton onClick={() => garder(m)}>Garder {libelleMeteo(m)}</Bouton>
+        <Bouton discret onClick={() => setMode({ type: 'vue' })}>
+          Annuler
+        </Bouton>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ 3 propositions
+  if (mode.type === 'propositions') {
+    return (
+      <div class="carte meteo">
+        <h2>Trois matins possibles</h2>
+        {mode.liste.map((p) => (
+          <button key={p.meteo.type} class="proposition" onClick={() => garder(p.meteo, p.texte)}>
+            <span class="proposition-titre">{libelleMeteo(p.meteo)}</span>
+            <span class="proposition-texte">{p.texte}</span>
+          </button>
+        ))}
+        <Bouton discret onClick={() => setMode({ type: 'vue' })}>
+          Aucune, garder le temps actuel
+        </Bouton>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ surprise
+  if (mode.type === 'surprise') {
+    const { tirage, relancee } = mode;
+    return (
+      <div class="carte meteo">
+        <h2>Surprise</h2>
+        <p class="meteo-titre">{libelleMeteo(tirage.meteo)}</p>
+        <p class="presage">{tirage.texte}</p>
+        <Bouton onClick={() => garder(tirage.meteo, tirage.texte)}>Garder</Bouton>
+        {!relancee && (
+          <Bouton
+            discret
+            onClick={() =>
+              setMode({
+                type: 'surprise',
+                tirage: surpriseMeteo(quete.climat, saison, veille, Math.random),
+                relancee: true,
+              })
+            }
+          >
+            Relancer (une seule fois)
+          </Bouton>
+        )}
+        <Bouton discret onClick={() => setMode({ type: 'vue' })}>
+          Annuler
+        </Bouton>
+      </div>
+    );
+  }
+
+  // ------------------------------------------------ vue
+  const meteo = journee.meteo;
+  return (
+    <div class="carte meteo">
+      <p class="contexte">
+        {NOMS_SAISONS[saison]} · climat {nomClimat(quete.climat)}
+      </p>
+      {meteo ? (
+        <>
+          <p class="meteo-titre">{libelleMeteo(meteo)}</p>
+          <p class="meteo-description">
+            {descriptionType(meteo.type)} ({plageTemperature(meteo.temperature)})
+          </p>
+          <Regles meteo={meteo} etat={etat} />
+        </>
+      ) : (
+        <p>Pas encore de météo pour ce jour.</p>
+      )}
+      <div class="rangee">
+        <Bouton
+          discret
+          onClick={() => setMode({ type: 'choisir', meteo: meteo ?? { type: 'clair', temperature: 3 } })}
+        >
+          Changer
+        </Bouton>
+        <Bouton
+          discret
+          onClick={() =>
+            setMode({ type: 'propositions', liste: proposerMeteos(quete.climat, saison, veille, Math.random) })
+          }
+        >
+          3 propositions
+        </Bouton>
+        <Bouton
+          discret
+          onClick={() =>
+            setMode({
+              type: 'surprise',
+              tirage: surpriseMeteo(quete.climat, saison, veille, Math.random),
+              relancee: false,
+            })
+          }
+        >
+          Surprise
+        </Bouton>
+      </div>
+    </div>
+  );
+}

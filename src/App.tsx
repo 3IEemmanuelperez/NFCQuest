@@ -22,6 +22,7 @@ import {
   ResumeQuete,
 } from './ui/ecrans';
 import { EcranSauvegarde, RappelSauvegarde } from './ui/EcranSauvegarde';
+import { CarteMeteo } from './ui/meteo';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -156,13 +157,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onTermine={accueil}
         />
       ) : (
-        <EcranEntree
-          key={vue.entreeId}
-          entreeId={vue.entreeId}
-          invite="Le programme du jour (facultatif)"
-          avant={<Precedemment />}
-          onTermine={accueil}
-        />
+        <EcranAube key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />
       );
 
     case 'crepuscule':
@@ -269,6 +264,24 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       );
     }
   }
+}
+
+function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
+  const [ajout, setAjout] = useState<{ texte: string; n: number }>();
+  return (
+    <EcranEntree
+      entreeId={entreeId}
+      invite="Le programme du jour (facultatif)"
+      avant={
+        <>
+          <CarteMeteo onTexte={(texte) => setAjout((a) => ({ texte, n: (a?.n ?? 0) + 1 }))} />
+          <Precedemment />
+        </>
+      }
+      {...(ajout ? { ajout } : {})}
+      onTermine={onTermine}
+    />
+  );
 }
 
 function EcranEtat({ onTermine }: { onTermine: () => void }) {

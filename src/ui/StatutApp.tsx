@@ -49,7 +49,7 @@ export function StatutApp() {
     <dl class="statut">
       <dt>Réseau</dt>
       <dd>{enLigne ? 'en ligne' : 'hors ligne'}</dd>
-      <dt>Mode avion</dt>
+      <dt>Sans réseau</dt>
       <dd>{horsLigne ? 'prêt' : 'au prochain lancement'}</dd>
       <dt>Stockage</dt>
       <dd>{TEXTE_STOCKAGE[stockage]}</dd>

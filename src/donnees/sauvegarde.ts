@@ -2,6 +2,7 @@
 // Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
+import { normaliserQuete } from './normaliser';
 
 export const FORMAT = 'nfcquest-sauvegarde';
 /** Version du format de fichier. À augmenter si sa structure change. */
@@ -112,7 +113,8 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
   await db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
     await Promise.all([db.quetes.clear(), db.journees.clear(), db.entrees.clear(), db.meta.clear()]);
-    await db.quetes.bulkAdd(s.quetes);
+    // Une sauvegarde d'une version précédente est mise à niveau au passage.
+    await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
     await db.journees.bulkAdd(s.journees);
     await db.entrees.bulkAdd(s.entrees);
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.

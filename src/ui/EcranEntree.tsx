@@ -12,6 +12,7 @@ export function EcranEntree({
   invite = 'Un mot, une phrase (facultatif)',
   avant,
   apres,
+  ajout,
   onTermine,
 }: {
   entreeId: Id;
@@ -19,6 +20,8 @@ export function EcranEntree({
   invite?: string;
   avant?: ComponentChildren;
   apres?: ComponentChildren;
+  /** Texte à ajouter au champ (présage, rêve…) ; n change à chaque ajout. */
+  ajout?: { texte: string; n: number };
   onTermine: () => void;
 }) {
   const [entree, setEntree] = useState<Entree>();
@@ -30,6 +33,10 @@ export function EcranEntree({
       setTexte(e?.texteJoueur ?? '');
     });
   }, [entreeId]);
+
+  useEffect(() => {
+    if (ajout) setTexte((t) => (t.trim() ? `${t.trim()}\n${ajout.texte}` : ajout.texte));
+  }, [ajout?.n]);
 
   if (!entree) return null;
 

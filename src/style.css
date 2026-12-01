@@ -280,3 +280,110 @@ h3 {
 .statut dd {
   margin: 0;
 }
+
+/* ------------------------------------------------ météo (V1) */
+
+.meteo-ligne {
+  margin: 0.25rem 0 0;
+  color: var(--texte);
+}
+
+.meteo h2 {
+  margin: 0.5rem 0;
+}
+
+.meteo-titre {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.meteo-description {
+  margin: 0 0 0.75rem;
+}
+
+.regles {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem 0.6rem 1.6rem;
+  border-radius: 10px;
+  background: var(--carte-2);
+  font-size: 0.9rem;
+}
+
+.regles li + li {
+  margin-top: 0.4rem;
+}
+
+.rangee {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.rangee > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.rangee .bouton {
+  padding: 0.6rem 0.4rem;
+  font-size: 0.9rem;
+}
+
+.champ {
+  display: block;
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+.champ .saisie {
+  margin-top: 0.25rem;
+}
+
+.grille-choix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.choix {
+  min-height: 48px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--carte-2);
+  color: var(--texte);
+  font: inherit;
+}
+
+.choix.actif {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.proposition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: none;
+  border-left: 6px solid var(--accent);
+  border-radius: 12px;
+  background: var(--carte-2);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+}
+
+.proposition-titre {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.proposition-texte,
+.presage {
+  font-style: italic;
+}

@@ -2,7 +2,9 @@
 // Règle d'or : un tap enregistre son jalon AVANT que l'écran ne s'affiche.
 import { NOMS_BADGES, type BadgeId } from '../badges';
 import type { BaseQuete } from '../donnees/base';
+import type { Hasard } from './hasard';
 import { decider, type Action, type EtatGlobal } from './machine';
+import { saisonDuJour, saisonReelle, tirerMeteo, type Climat, type Meteo, type Saison } from './meteo';
 import {
   NOMS_ISSUES,
   NOMS_MODES,
@@ -82,6 +84,7 @@ export async function traiterTap(
   db: BaseQuete,
   badge: BadgeId,
   maintenant = new Date(),
+  h: Hasard = Math.random,
 ): Promise<ResultatTap> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
     const dernier = (await db.meta.get('dernierTap'))?.valeur as DernierTap | undefined;
@@ -95,7 +98,7 @@ export async function traiterTap(
 
     switch (action.type) {
       case 'ouvrir-journee':
-        entreeId = await ouvrirJourneeInterne(db, maintenant);
+        entreeId = await ouvrirJourneeInterne(db, maintenant, h);
         break;
       case 'fermer-journee':
         entreeId = await fermerJourneeInterne(db, maintenant);
@@ -127,11 +130,18 @@ export interface ResultatOuverture {
   rejoueeId?: Id;
 }
 
+export interface OptionsQuete {
+  saison?: Saison;
+  climat?: Climat;
+  hasard?: Hasard;
+}
+
 export async function declarerQuete(
   db: BaseQuete,
   titre: string,
   objectif = '',
   maintenant = new Date(),
+  options: OptionsQuete = {},
 ): Promise<ResultatOuverture> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
     if ((await lireEtat(db)).etat !== 'E0') throw new Error('Une quête est déjà en cours.');
@@ -143,18 +153,29 @@ export async function declarerQuete(
       statut: 'active',
       debut: maintenant.toISOString(),
       jourCourant: 0,
+      saison: options.saison ?? saisonReelle(maintenant),
+      climat: options.climat ?? 'tempere',
     };
     await db.quetes.add(quete);
-    const entreeId = await ouvrirJourneeInterne(db, maintenant, `début de la quête « ${titreNet} »`);
+    const entreeId = await ouvrirJourneeInterne(
+      db,
+      maintenant,
+      options.hasard ?? Math.random,
+      `début de la quête « ${titreNet} »`,
+    );
     const rejoueeId = await rejouerAttente(db, maintenant);
     return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
   });
 }
 
-export async function ouvrirJournee(db: BaseQuete, maintenant = new Date()): Promise<ResultatOuverture> {
+export async function ouvrirJournee(
+  db: BaseQuete,
+  maintenant = new Date(),
+  h: Hasard = Math.random,
+): Promise<ResultatOuverture> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
     if ((await lireEtat(db)).etat !== 'E1') throw new Error('Aucune journée à ouvrir.');
-    const entreeId = await ouvrirJourneeInterne(db, maintenant);
+    const entreeId = await ouvrirJourneeInterne(db, maintenant, h);
     const rejoueeId = await rejouerAttente(db, maintenant);
     return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
   });
@@ -208,12 +229,38 @@ export async function completerEntree(db: BaseQuete, id: Id, texte: string): Pro
   });
 }
 
+/** Le joueur fixe lui-même la météo du jour, ou garde une proposition. */
+export async function changerMeteo(db: BaseQuete, meteo: Meteo): Promise<void> {
+  const { journee } = await lireEtat(db);
+  if (!journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  await db.journees.update(journee.id, { meteo });
+}
+
+/** La météo de la veille de la journée en cours (base des propositions). */
+export async function meteoVeille(db: BaseQuete): Promise<Meteo | undefined> {
+  const { quete } = await lireEtat(db);
+  if (!quete || quete.jourCourant < 2) return undefined;
+  const veille = await db.journees
+    .where('[queteId+numero]')
+    .equals([quete.id, quete.jourCourant - 1])
+    .first();
+  return veille?.meteo;
+}
+
 // ---------------------------------------------------------------- interne
 
-async function ouvrirJourneeInterne(db: BaseQuete, maintenant: Date, precision?: string): Promise<Id> {
+async function ouvrirJourneeInterne(
+  db: BaseQuete,
+  maintenant: Date,
+  h: Hasard,
+  precision?: string,
+): Promise<Id> {
   const quete = await db.quetes.where('statut').equals('active').first();
   if (!quete) throw new Error('Aucune quête en cours.');
   const numero = quete.jourCourant + 1;
+  // La météo évolue depuis celle de la veille, selon le climat et la saison du jour.
+  const veille = await db.journees.where('[queteId+numero]').equals([quete.id, quete.jourCourant]).first();
+  const meteo = tirerMeteo(quete.climat, saisonDuJour(quete.saison, numero), veille?.meteo, h);
   const journee: Journee = {
     id: nouvelId(),
     queteId: quete.id,
@@ -222,6 +269,7 @@ async function ouvrirJourneeInterne(db: BaseQuete, maintenant: Date, precision?:
     moment: 'matin',
     mode: 'indetermine',
     ouverteLe: maintenant.toISOString(),
+    meteo,
   };
   await db.journees.add(journee);
   await db.quetes.update(quete.id, { jourCourant: numero });

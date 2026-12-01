@@ -2,6 +2,7 @@
 // une nouvelle version = un nouveau bloc this.version(n) avec sa migration testée.
 import Dexie, { type Table } from 'dexie';
 import type { Entree, Journee, Quete } from '../domaine/types';
+import { normaliserQuete } from './normaliser';
 
 export interface Meta {
   cle: string;
@@ -22,6 +23,18 @@ export class BaseQuete extends Dexie {
       entrees: 'id, queteId, journeeId, creeLe',
       meta: 'cle',
     });
+    // V1 : chaque quête reçoit une saison et un climat ; les journées gagnent
+    // une météo facultative (pas d'index nouveau, donc rien à déclarer).
+    this.version(2)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Quete, string>('quetes')
+          .toCollection()
+          .modify((q) => {
+            normaliserQuete(q);
+          }),
+      );
   }
 }
 

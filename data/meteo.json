@@ -1,0 +1,121 @@
+{
+  "_note": "Contenu de la météo. Modifiable sans toucher au code. Poids = chances relatives ; températures en indices 0 (glacial) à 5 (brûlant).",
+  "persistance": 0.5,
+  "dureeSaison": 91,
+  "types": {
+    "clair": { "nom": "ciel clair", "description": "Ciel dégagé, bonne visibilité." },
+    "couvert": { "nom": "ciel couvert", "description": "Nuages bas et lumière grise." },
+    "pluie": { "nom": "pluie", "description": "Une pluie fine et tenace, les chemins se font boueux." },
+    "orage": { "nom": "orage", "description": "Averses violentes, éclairs et rafales." },
+    "brouillard": { "nom": "brouillard", "description": "Brume épaisse, on ne voit pas à trente pas." },
+    "vent": { "nom": "vent fort", "description": "Rafales qui couchent les herbes et fouettent les capes." },
+    "neige": { "nom": "neige", "description": "Flocons et sol blanchi, les traces se voient de loin." },
+    "canicule": { "nom": "canicule", "description": "Chaleur écrasante, l'eau devient précieuse." }
+  },
+  "temperatures": [
+    { "nom": "glacial", "plage": "−18 °C et moins" },
+    { "nom": "froid", "plage": "de −17 à 2 °C" },
+    { "nom": "frais", "plage": "de 3 à 12 °C" },
+    { "nom": "doux", "plage": "de 13 à 22 °C" },
+    { "nom": "chaud", "plage": "de 23 à 37 °C" },
+    { "nom": "brûlant", "plage": "38 °C et plus" }
+  ],
+  "climats": {
+    "tempere": {
+      "nom": "tempéré",
+      "saisons": {
+        "printemps": { "temperature": 2, "poids": { "clair": 3, "couvert": 3, "pluie": 3, "orage": 1, "brouillard": 2, "vent": 2, "neige": 0, "canicule": 0 } },
+        "ete": { "temperature": 4, "poids": { "clair": 6, "couvert": 2, "pluie": 1, "orage": 2, "brouillard": 0, "vent": 1, "neige": 0, "canicule": 1 } },
+        "automne": { "temperature": 2, "poids": { "clair": 2, "couvert": 4, "pluie": 4, "orage": 1, "brouillard": 3, "vent": 3, "neige": 0, "canicule": 0 } },
+        "hiver": { "temperature": 1, "poids": { "clair": 2, "couvert": 4, "pluie": 2, "orage": 0, "brouillard": 3, "vent": 2, "neige": 3, "canicule": 0 } }
+      }
+    },
+    "froid": {
+      "nom": "nordique",
+      "saisons": {
+        "printemps": { "temperature": 1, "poids": { "clair": 3, "couvert": 3, "pluie": 2, "orage": 0, "brouillard": 2, "vent": 3, "neige": 3, "canicule": 0 } },
+        "ete": { "temperature": 2, "poids": { "clair": 4, "couvert": 3, "pluie": 3, "orage": 1, "brouillard": 2, "vent": 2, "neige": 0, "canicule": 0 } },
+        "automne": { "temperature": 1, "poids": { "clair": 2, "couvert": 4, "pluie": 2, "orage": 0, "brouillard": 3, "vent": 4, "neige": 3, "canicule": 0 } },
+        "hiver": { "temperature": 0, "poids": { "clair": 3, "couvert": 3, "pluie": 0, "orage": 0, "brouillard": 1, "vent": 4, "neige": 6, "canicule": 0 } }
+      }
+    },
+    "aride": {
+      "nom": "désertique",
+      "saisons": {
+        "printemps": { "temperature": 4, "poids": { "clair": 8, "couvert": 1, "pluie": 0, "orage": 1, "brouillard": 0, "vent": 3, "neige": 0, "canicule": 1 } },
+        "ete": { "temperature": 5, "poids": { "clair": 6, "couvert": 0, "pluie": 0, "orage": 1, "brouillard": 0, "vent": 2, "neige": 0, "canicule": 5 } },
+        "automne": { "temperature": 4, "poids": { "clair": 8, "couvert": 1, "pluie": 0, "orage": 1, "brouillard": 0, "vent": 3, "neige": 0, "canicule": 1 } },
+        "hiver": { "temperature": 3, "poids": { "clair": 7, "couvert": 2, "pluie": 1, "orage": 0, "brouillard": 0, "vent": 3, "neige": 0, "canicule": 0 } }
+      }
+    },
+    "tropical": {
+      "nom": "tropical",
+      "saisons": {
+        "printemps": { "temperature": 4, "poids": { "clair": 3, "couvert": 3, "pluie": 4, "orage": 3, "brouillard": 2, "vent": 1, "neige": 0, "canicule": 1 } },
+        "ete": { "temperature": 4, "poids": { "clair": 2, "couvert": 3, "pluie": 5, "orage": 5, "brouillard": 1, "vent": 2, "neige": 0, "canicule": 2 } },
+        "automne": { "temperature": 4, "poids": { "clair": 3, "couvert": 3, "pluie": 4, "orage": 3, "brouillard": 2, "vent": 2, "neige": 0, "canicule": 1 } },
+        "hiver": { "temperature": 3, "poids": { "clair": 5, "couvert": 3, "pluie": 2, "orage": 1, "brouillard": 2, "vent": 1, "neige": 0, "canicule": 0 } }
+      }
+    }
+  },
+  "presages": {
+    "clair": [
+      "Un faucon tourne longtemps au-dessus de toi avant de filer vers l'est.",
+      "La rosée scintille comme une poignée de pièces semées dans l'herbe.",
+      "Le soleil se lève rouge sang sur l'horizon : on dit que c'est un jour de choix.",
+      "Pas un souffle de vent. Le monde semble retenir sa respiration."
+    ],
+    "couvert": [
+      "Les corbeaux se taisent tous en même temps, puis repartent.",
+      "Une odeur de fer et de terre mouillée flotte sans qu'il pleuve.",
+      "Le ciel est si bas qu'on croirait pouvoir le toucher du haut d'une colline.",
+      "Ton ombre a disparu ; un vieux dicton dit qu'elle part en éclaireuse."
+    ],
+    "pluie": [
+      "Les flaques reflètent un ciel qui n'est pas tout à fait celui d'ici.",
+      "Les grenouilles chantent avant l'aube, toutes tournées vers le même côté.",
+      "Ton feu de la nuit a laissé des braises qui fument encore sous la pluie.",
+      "La pluie efface toutes les traces, sauf une rangée d'empreintes très nettes."
+    ],
+    "orage": [
+      "Un éclair frappe un arbre isolé ; il brûle d'une flamme verte.",
+      "Le tonnerre gronde trois fois, puis plus rien pendant une heure.",
+      "Les bêtes fuient toutes dans la même direction que toi.",
+      "Une odeur d'ozone et de cendre te pique les narines."
+    ],
+    "brouillard": [
+      "Une cloche sonne quelque part dans la brume, sans village alentour.",
+      "Des silhouettes immobiles se révèlent être des pierres levées.",
+      "Le brouillard s'écarte un instant sur un chemin que tu n'avais pas vu.",
+      "Ta propre voix te revient en écho, avec un mot de plus."
+    ],
+    "vent": [
+      "Le vent apporte des voix lointaines, impossibles à comprendre.",
+      "Un lambeau de tissu coloré s'accroche à ta botte.",
+      "Les arbres penchent tous vers ta destination, comme un doigt tendu.",
+      "Une feuille de parchemin vierge passe en tourbillonnant."
+    ],
+    "neige": [
+      "Des traces de pas commencent au milieu de la neige, sans origine.",
+      "Un renard blanc te suit à distance, sans jamais s'approcher.",
+      "La neige étouffe tout ; le silence te paraît presque vivant.",
+      "Un flocon plus gros que les autres fond sur ta main en forme d'étoile."
+    ],
+    "canicule": [
+      "Un mirage montre une tour là où il n'y a que la plaine.",
+      "Les insectes se taisent ; seule une cigale chante, obstinée.",
+      "Une source tarie garde au fond une pièce d'argent ancienne.",
+      "L'air tremble au-dessus des pierres comme au-dessus d'un feu."
+    ]
+  },
+  "reves": [
+    "Tu as rêvé d'une porte dans un arbre. Quelqu'un frappait de l'intérieur.",
+    "Tu as rêvé d'une ville sous l'eau, dont les cloches sonnaient encore.",
+    "Tu as rêvé que ton arme te parlait, d'une voix que tu connais.",
+    "Tu as rêvé d'un festin servi pour un invité qui ne venait pas.",
+    "Tu as rêvé d'un loup à l'œil d'or qui marchait à tes côtés.",
+    "Tu as rêvé d'une carte dont le centre était brûlé.",
+    "Tu as rêvé de ton enfance, mais un inconnu y était toujours présent.",
+    "Tu as rêvé d'une étoile qui tombait, et de toi qui la rattrapais."
+  ]
+}
