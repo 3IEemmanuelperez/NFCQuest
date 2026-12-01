@@ -32,6 +32,8 @@ import { EcranCombat } from './ui/combat';
 import { EcranInventaire, EcranTrouvaille } from './ui/trouvaille';
 import { EcranCarnetFils, EcranFil } from './ui/fil';
 import { EcranCrepuscule } from './ui/crepuscule';
+import { EcranBestiaire } from './ui/bestiaire';
+import { PlateauDes } from './ui/des';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -53,6 +55,7 @@ type Vue =
   | { type: 'inventaire' }
   | { type: 'fil'; entreeId: Id }
   | { type: 'carnet-fils' }
+  | { type: 'bestiaire'; depart: 'chercher' | 'rencontre' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -92,6 +95,8 @@ function vueDepuisTap(r: ResultatTap): Vue {
       return { type: 'proposer-quete', badge: a.badge, horsQuete: a.horsQuete };
     case 'proposer-journee':
       return { type: 'proposer-journee', badge: a.badge };
+    case 'bestiaire':
+      return { type: 'bestiaire', depart: 'rencontre' };
   }
 }
 
@@ -139,6 +144,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       )}
       {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
       <Contenu vue={vue} setVue={setVue} accueil={accueil} />
+      <PlateauDes />
     </main>
   );
 }
@@ -158,6 +164,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
+          onBestiaire={() => setVue({ type: 'bestiaire', depart: 'chercher' })}
         />
       );
 
@@ -254,6 +261,15 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'carnet-fils':
       return <EcranCarnetFils onTermine={accueil} />;
+
+    case 'bestiaire':
+      return (
+        <EcranBestiaire
+          depart={vue.depart}
+          onTermine={accueil}
+          onCombatNote={(entreeId) => setVue({ type: 'combat', entreeId })}
+        />
+      );
 
     case 'jalon':
     case 'modifier':

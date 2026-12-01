@@ -36,4 +36,15 @@ Chaque envoi sur `main` lance les tests puis publie le site sur GitHub Pages
 - [x] V0 · étape 2 — base locale, machine à états, badges Aube, Crépuscule, Mémoire, journal brut
 - [x] V0 · étape 3 — encodage de trois badges, essais réels
 - [x] V0 · étape 4 — export et import de sauvegarde
-- [ ] V0 · étape 5 — une semaine de jeu réel
+- [x] V0 · étape 5 — une semaine de jeu réel
+- [x] V1 — les dix badges : Aube, Route, Lieu, Rencontre, Combat, Trouvaille, Fil, Crépuscule, Mémoire, Bestiaire
+
+## Bestiaire et licence du SRD
+
+Le Bestiaire (`data/bestiaire.json`) est extrait du PDF officiel français du SRD 5.2.1 par
+`scripts/extraire_bestiaire.py`.
+
+Ce travail comprend des documents tirés du Document de Référence du Système 5.2.1 (« SRD 5.2.1 »)
+par Wizards of the Coast LLC, disponible à l'adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est
+distribué sous la licence Creative Commons Attribution 4.0 International, disponible à l'adresse
+https://creativecommons.org/licenses/by/4.0/legalcode.

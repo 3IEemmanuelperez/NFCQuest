@@ -17,6 +17,7 @@
   --b-combat: #c8413b;
   --b-trouvaille: #c9a227;
   --b-fil: #8a5cc2;
+  --b-bestiaire: #5f8f8a;
   --b-note: #a39cb3;
 
   color-scheme: dark;
@@ -232,6 +233,7 @@ h3 {
 .b-combat { --c: var(--b-combat); }
 .b-trouvaille { --c: var(--b-trouvaille); }
 .b-fil { --c: var(--b-fil); }
+.b-bestiaire { --c: var(--b-bestiaire); }
 
 .pastille[class*='b-'] {
   background: var(--c, var(--b-note));
@@ -543,4 +545,397 @@ h3 {
 
 .fil-revue .rangee {
   margin-top: 0.4rem;
+}
+
+/* ------------------------------------------------ bestiaire (V1) */
+
+.attribution {
+  margin: 1.5rem 0 1rem;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--doux);
+}
+
+.fiche h1 {
+  color: var(--b-bestiaire);
+}
+
+.fiche-type {
+  margin: 0 0 0.75rem;
+  font-style: italic;
+  color: var(--doux);
+}
+
+.fiche-bloc {
+  border-top: 2px solid var(--b-bestiaire);
+  padding: 0.5rem 0;
+}
+
+.fiche-bloc p {
+  margin: 0 0 0.3rem;
+}
+
+.fiche-sep {
+  display: inline-block;
+  width: 1.2rem;
+}
+
+.caracs {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.25rem 0 0.5rem;
+  text-align: center;
+}
+
+.caracs th,
+.caracs td {
+  padding: 0.3rem 0.2rem;
+  border-bottom: 1px solid var(--carte-2);
+}
+
+.caracs thead th {
+  font-size: 0.75rem;
+  color: var(--doux);
+  font-weight: 500;
+}
+
+.caracs tbody th {
+  text-align: left;
+}
+
+.fiche-section {
+  border-top: 2px solid var(--b-bestiaire);
+  margin-top: 0.5rem;
+}
+
+.fiche-section summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--b-bestiaire);
+}
+
+.fiche-entree,
+.fiche-intro {
+  margin: 0 0 0.75rem;
+  white-space: pre-line;
+}
+
+.fiche-intro {
+  font-style: italic;
+  color: var(--doux);
+}
+
+.jet {
+  display: inline;
+  padding: 0.05rem 0.25rem;
+  margin: 0 0.05rem;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(232, 135, 58, 0.15);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jet:active {
+  background: var(--accent);
+  color: #1a1206;
+}
+
+.combattre {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0 0.75rem;
+}
+
+.combattre .bouton {
+  margin: 0;
+}
+
+.combattant .combattant-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.combattant .pv {
+  color: var(--doux);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.combattant .barre {
+  margin: 0.4rem 0;
+}
+
+.pv-barre {
+  background: var(--b-route);
+}
+
+.combattant.ko {
+  opacity: 0.45;
+}
+
+.init {
+  display: inline-block;
+  min-width: 1.8rem;
+  margin-right: 0.4rem;
+  padding: 0 0.3rem;
+  border-radius: 6px;
+  background: var(--carte-2);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.pv-boutons .saisie {
+  margin: 0;
+  text-align: center;
+}
+
+.etats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.etats .choix {
+  min-height: 36px;
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* ------------------------------------------------ plateau de dés */
+
+.plateau {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+  z-index: 10;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0.9rem 1rem 0.6rem;
+  border-radius: 18px;
+  background: #1c1925;
+  border: 1px solid var(--carte-2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  animation: monte 0.2s ease-out;
+}
+
+@keyframes monte {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.plateau-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.plateau-libelle {
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+.plateau-x {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--carte-2);
+  color: var(--texte);
+  font-size: 1.4rem;
+}
+
+.plateau-centre {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.de-face {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  background: linear-gradient(145deg, #f0a35e, #b85e1e);
+  color: #1a1206;
+  font-size: 2.3rem;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.de-face.d20 {
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+.de-face.dx {
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e8e4ef, #a7a0b6);
+}
+
+.de-face.roule {
+  animation: roule 0.65s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes roule {
+  0% { transform: translate(-60px, -30px) rotate(-260deg) scale(0.6); }
+  60% { transform: translate(6px, 4px) rotate(25deg) scale(1.05); }
+  80% { transform: translate(-2px, 0) rotate(-8deg); }
+  100% { transform: none; }
+}
+
+.de-face.pose {
+  animation: pose 0.25s ease-out;
+}
+
+@keyframes pose {
+  0% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.de-face.crit-reussite {
+  background: linear-gradient(145deg, #fff3b0, #e0b21b);
+  filter: drop-shadow(0 0 14px rgba(255, 215, 80, 0.9));
+  animation: brille 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes brille {
+  from { filter: drop-shadow(0 0 6px rgba(255, 215, 80, 0.6)); }
+  to { filter: drop-shadow(0 0 20px rgba(255, 215, 80, 1)); }
+}
+
+.de-face.crit-echec {
+  background: linear-gradient(145deg, #e27a76, #8f1f1b);
+  color: #fff;
+  animation: tremble 0.4s ease-in-out;
+}
+
+@keyframes tremble {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-4deg); }
+  40% { transform: translateX(6px) rotate(4deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.plateau-detail p {
+  margin: 0 0 0.3rem;
+}
+
+.plateau-formule {
+  font-weight: 700;
+}
+
+.de-mini {
+  display: inline-block;
+  min-width: 1.7rem;
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.1rem 0.3rem;
+  border-radius: 6px;
+  background: var(--carte-2);
+  text-align: center;
+}
+
+.de-mini.ecarte {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.plateau-mod {
+  color: var(--doux);
+}
+
+.crit-texte {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.crit-texte.reussite {
+  color: #f3cc3a;
+}
+
+.crit-texte.echec {
+  color: #e2625d;
+}
+
+.plateau-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.plateau-actions .choix {
+  flex: 1;
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+
+.choix.crit {
+  border-color: #e0b21b;
+  color: #f3cc3a;
+  font-weight: 700;
+}
+
+.plateau-historique {
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--doux);
+}
+
+.plateau-historique li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+}
+
+.plateau-historique .crit-reussite {
+  color: #f3cc3a;
+}
+
+.plateau-historique .crit-echec {
+  color: #e2625d;
+}
+
+.case.petite {
+  min-height: 32px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--doux);
+}
+
+.plateau-ferme {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  z-index: 10;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 24px;
+  background: var(--accent);
+  color: #1a1206;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+main {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
 }

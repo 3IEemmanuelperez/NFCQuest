@@ -21,6 +21,7 @@ export interface GroupeAdversaires {
   nom: string;
   fp: Fp;
   nombre: number;
+  creatureId?: string; // venu du Bestiaire
 }
 
 export interface Combat {
@@ -78,7 +79,8 @@ export function progression(xp: number): Progression {
 export function libelleAdversaires(groupes: GroupeAdversaires[]): string {
   return groupes
     .filter((g) => g.nombre > 0 && g.nom.trim())
-    .map((g) => `${g.nombre > 1 ? `${g.nombre} ` : ''}${g.nom.trim()} (FP ${libelleFp(g.fp)})`)
+    // Un nom venu du Bestiaire est au singulier : « 2 × Loup » plutôt que « 2 Loup ».
+    .map((g) => `${g.nombre > 1 ? `${g.nombre}${g.creatureId ? ' ×' : ''} ` : ''}${g.nom.trim()} (FP ${libelleFp(g.fp)})`)
     .join(', ');
 }
 

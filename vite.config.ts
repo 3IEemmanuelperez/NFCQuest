@@ -37,6 +37,10 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // Le bestiaire (330 profils du SRD) forme un fichier à part, chargé à la demande.
+    chunkSizeWarningLimit: 700,
+  },
   test: {
     include: ['tests/**/*.test.ts'],
   },

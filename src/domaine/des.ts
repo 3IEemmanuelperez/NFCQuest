@@ -1,0 +1,129 @@
+// Dés : lancers, et repérage des jets dans le texte d'un profil (attaques, dégâts, recharge).
+import type { Hasard } from './hasard';
+
+export type ModeD20 = 'normal' | 'avantage' | 'desavantage';
+
+export interface Lancer {
+  libelle: string; // « Morsure : toucher », « Dégâts », « Initiative »…
+  formule: string; // « d20 + 5 », « 2d6 + 3 »
+  des: { faces: number; valeur: number; garde: boolean }[];
+  mod: number;
+  total: number;
+  critique?: 'reussite' | 'echec'; // 20 ou 1 naturel sur un d20 gardé
+  le: number;
+}
+
+const signe = (n: number) => (n >= 0 ? `+ ${n}` : `− ${-n}`);
+const de = (faces: number, h: Hasard) => 1 + Math.floor(h() * faces);
+
+export function lancerD20(libelle: string, mod: number, mode: ModeD20, h: Hasard, maintenant = Date.now()): Lancer {
+  const a = de(20, h);
+  if (mode === 'normal') {
+    return {
+      libelle,
+      formule: mod ? `d20 ${signe(mod)}` : 'd20',
+      des: [{ faces: 20, valeur: a, garde: true }],
+      mod,
+      total: a + mod,
+      ...(a === 20 ? { critique: 'reussite' as const } : a === 1 ? { critique: 'echec' as const } : {}),
+      le: maintenant,
+    };
+  }
+  const b = de(20, h);
+  const garde = mode === 'avantage' ? Math.max(a, b) : Math.min(a, b);
+  const premier = garde === a;
+  return {
+    libelle,
+    formule: `d20 ${mode === 'avantage' ? '(Avantage)' : '(Désavantage)'}${mod ? ` ${signe(mod)}` : ''}`,
+    des: [
+      { faces: 20, valeur: a, garde: premier },
+      { faces: 20, valeur: b, garde: !premier },
+    ],
+    mod,
+    total: garde + mod,
+    ...(garde === 20 ? { critique: 'reussite' as const } : garde === 1 ? { critique: 'echec' as const } : {}),
+    le: maintenant,
+  };
+}
+
+const FORMULE = /^\s*(\d*)d(\d+)\s*(?:([+−–-])\s*(\d+))?\s*$/;
+
+/** « 2d6 + 3 » ; critique = dés doublés (règle des coups critiques). */
+export function lancerFormule(libelle: string, formule: string, h: Hasard, critique = false, maintenant = Date.now()): Lancer {
+  const m = FORMULE.exec(formule.replace(/ /g, ' '));
+  if (!m) throw new Error(`Formule illisible : ${formule}`);
+  const n = (Number(m[1]) || 1) * (critique ? 2 : 1);
+  const faces = Number(m[2]);
+  const mod = m[4] ? (m[3] === '+' ? 1 : -1) * Number(m[4]) : 0;
+  const des = Array.from({ length: n }, () => ({ faces, valeur: de(faces, h), garde: true }));
+  return {
+    libelle: critique ? `${libelle} (critique)` : libelle,
+    formule: `${n}d${faces}${mod ? ` ${signe(mod)}` : ''}`,
+    des,
+    mod,
+    total: Math.max(0, des.reduce((s, d) => s + d.valeur, 0) + mod),
+    le: maintenant,
+  };
+}
+
+export const estFormule = (t: string) => FORMULE.test(t.replace(/ /g, ' '));
+
+// ---------------------------------------------------------------- jets dans le texte d'un profil
+
+export type Segment =
+  | { type: 'texte'; t: string }
+  | { type: 'toucher'; t: string; mod: number }
+  | { type: 'degats'; t: string; formule: string }
+  | { type: 'recharge'; t: string; min: number };
+
+const MOTIFS: { re: RegExp; fabriquer: (m: RegExpExecArray) => Segment }[] = [
+  {
+    // « Corps à corps : +9 » ; « À distance : +4 » ; « Corps à corps ou à distance : +9 »
+    re: /((?:Corps à corps|À distance)(?: ou à distance)?\s*:\s*)([+−–-]\s?\d+)/y,
+    fabriquer: (m) => ({ type: 'toucher', t: m[2]!, mod: nombre(m[2]!) }),
+  },
+  {
+    // « 12 (2d6 + 5) » ou « (1d12) »
+    re: /(\d+\s?\((\d*d\d+(?:\s?[+−–-]\s?\d+)?)\))/y,
+    fabriquer: (m) => ({ type: 'degats', t: m[1]!, formule: m[2]! }),
+  },
+  {
+    re: /(recharge (\d)(?:[–-]6)?)/y,
+    fabriquer: (m) => ({ type: 'recharge', t: m[1]!, min: Number(m[2]) }),
+  },
+];
+
+function nombre(t: string): number {
+  return Number(t.replace(/[\s ]/g, '').replace(/[−–]/, '-'));
+}
+
+/** Découpe un texte de profil en morceaux, dont certains se lancent d'un toucher. */
+export function segmenter(texte: string): Segment[] {
+  const out: Segment[] = [];
+  let tampon = '';
+  let i = 0;
+  while (i < texte.length) {
+    let trouve = false;
+    for (const { re, fabriquer } of MOTIFS) {
+      re.lastIndex = i;
+      const m = re.exec(texte);
+      if (!m) continue;
+      const seg = fabriquer(m);
+      // Le préfixe (« Corps à corps : ») reste du texte ; seul le nombre devient cliquable.
+      const prefixe = m[0].slice(0, m[0].length - seg.t.length);
+      tampon += prefixe;
+      if (tampon) out.push({ type: 'texte', t: tampon });
+      tampon = '';
+      out.push(seg);
+      i += m[0].length;
+      trouve = true;
+      break;
+    }
+    if (!trouve) {
+      tampon += texte[i];
+      i++;
+    }
+  }
+  if (tampon) out.push({ type: 'texte', t: tampon });
+  return out;
+}

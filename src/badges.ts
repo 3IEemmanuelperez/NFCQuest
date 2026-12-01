@@ -12,6 +12,7 @@ export const BADGES = [
   'combat',
   'trouvaille',
   'fil',
+  'bestiaire',
 ] as const;
 
 export type BadgeId = (typeof BADGES)[number];
@@ -26,6 +27,7 @@ export const NOMS_BADGES: Record<BadgeId, string> = {
   combat: 'Combat',
   trouvaille: 'Trouvaille',
   fil: 'Fil',
+  bestiaire: 'Bestiaire',
 };
 
 /** Versions du format de badge que cette app sait lire. */

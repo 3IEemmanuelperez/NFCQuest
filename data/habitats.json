@@ -1,0 +1,46 @@
+{
+  "_note": "Où vivent les créatures du Bestiaire : par terrain de voyage et par type de lieu. Noms exacts du SRD 5.2.1. Le générateur n'en tire que celles dont le FP convient au niveau du héros. « nuit » : créatures plus probables la nuit, quel que soit le lieu.",
+  "terrains": {
+    "plaine": ["Bandit", "Chef de bande", "Combattant gnoll", "Soldat centaure", "Hyène", "Hyène géante", "Chacal", "Lion", "Sanglier", "Sanglier géant", "Grand cervidé", "Petit cervidé", "Autrache", "Ankheg", "Bulette", "Guêpe géante", "Combattant hobgobelin", "Capitaine hobgobelin", "Ogre", "Worg", "Griffon", "Hippogriffe", "Gorgone", "Manticore", "Éléphant", "Rhinocéros", "Tricératops", "Allosaure", "Tyrannosaure", "Vautour", "Vautour géant", "Rukh"],
+    "foret": ["Loup", "Loup sanguinaire", "Worg", "Ours brun", "Ours noir", "Hibours", "Araignée géante", "Araignée-loup géante", "Ettercap", "Combattant gobelin", "Sbire gobelin", "Chef gobelin", "Combattant gobelours", "Traqueur gobelours", "Dryade", "Satyre", "Esprit follet", "Sylvanien", "Arbre éveillé", "Arbuste éveillé", "Panthère", "Sanglier", "Sanglier géant", "Grand cervidé", "Chouette géante", "Faucon de sang", "Strige", "Guenaude verte", "Licorne", "Loup-garou", "Sanglier-garou", "Tertre errant", "Vouivre", "Jeune dragon vert", "Dragon vert adulte", "Druide", "Bandit"],
+    "colline": ["Bandit", "Chef de bande", "Géant des collines", "Ogre", "Combattant gobelin", "Chef gobelin", "Combattant hobgobelin", "Combattant gnoll", "Combattant kobold", "Worg", "Loup", "Chèvre géante", "Griffon", "Hippogriffe", "Manticore", "Pégase", "Vautour géant", "Sanglier géant", "Ours brun", "Gorgone", "Chimère", "Jeune dragon de cuivre", "Dragon de cuivre adulte"],
+    "montagne": ["Géant des pierres", "Géant des nuages", "Géant du givre", "Griffon", "Rukh", "Aigle géant", "Chèvre géante", "Ours brun", "Combattant kobold", "Combattant gobelin", "Ogre", "Troll", "Gargouille", "Harpie", "Manticore", "Chimère", "Vouivre", "Basilic", "Méphite poussiéreux", "Élémentaire de la terre", "Jeune dragon rouge", "Dragon rouge adulte", "Dragonnet rouge", "Sphinx valeureux"],
+    "marais": ["Crocodile", "Crocodile géant", "Crapaud géant", "Grenouille géante", "Lézard géant", "Serpent constricteur", "Serpent constricteur géant", "Serpent venimeux géant", "Nuée d’insectes", "Nuée de serpents venimeux", "Mille-pattes géant", "Strige", "Guenaude verte", "Guenaude marine", "Tertre errant", "Feu follet", "Zombi", "Goule", "Hydre", "Otyugh", "Combattant kobold", "Jeune dragon noir", "Dragon noir adulte", "Dragonnet noir", "Sylvanien"],
+    "neige": ["Loup arctique", "Ours polaire", "Mammouth", "Géant du givre", "Méphite gelé", "Remorhaz", "Diable gelé", "Tigre à dents de sabre", "Chouette géante", "Troll", "Jeune dragon blanc", "Dragon blanc adulte", "Dragonnet blanc", "Élémentaire de l’air"],
+    "route": ["Bandit", "Chef de bande", "Gros-bras", "Chef gros-bras", "Garde", "Capitaine de la garde", "Fantassin", "Vétéran", "Chevalier", "Noble", "Roturier", "Acolyte", "Prêtre", "Espion", "Éclaireur", "Mage", "Sectateur", "Fanatique de secte", "Combattant gobelin", "Combattant hobgobelin", "Worg", "Ogre", "Loup", "Doppelganger"],
+    "chemin": ["Bandit", "Chef de bande", "Éclaireur", "Roturier", "Druide", "Combattant gobelin", "Sbire gobelin", "Combattant kobold", "Loup", "Sanglier", "Ours noir", "Araignée géante", "Strige", "Ettercap", "Satyre", "Esprit follet", "Ogre", "Guenaude verte", "Doppelganger"],
+    "eau": ["Combattant sahuagin", "Merrow", "Guenaude marine", "Pirate", "Capitaine pirate", "Requin de récif", "Requin-chasseur", "Requin géant", "Pieuvre géante", "Épaulard", "Crocodile", "Crocodile géant", "Nuée de piranhas", "Hippocampe géant", "Plésiosaure", "Archélon", "Élémentaire de l’eau", "Méphite vaporeux", "Tirailleur thalasséen", "Dragon-tortue", "Jeune dragon de bronze", "Dragon de bronze adulte", "Kraken"]
+  },
+  "lieux": {
+    "village": ["Roturier", "Garde", "Gros-bras", "Bandit", "Acolyte", "Druide", "Loup", "Combattant gobelin", "Doppelganger", "Loup-garou", "Rat-garou", "Sectateur", "Ogre"],
+    "ville": ["Roturier", "Garde", "Capitaine de la garde", "Noble", "Gros-bras", "Chef gros-bras", "Espion", "Assassin", "Sectateur", "Fanatique de secte", "Mage", "Prêtre", "Gladiateur", "Rat-garou", "Nuée de rats", "Doppelganger", "Incube", "Succube", "Vampirien", "Rakshasa"],
+    "auberge": ["Roturier", "Gros-bras", "Chef gros-bras", "Bandit", "Espion", "Assassin", "Vétéran", "Gladiateur", "Mage", "Doppelganger", "Rat-garou", "Nuée de rats", "Mimique"],
+    "ferme": ["Roturier", "Loup", "Sanglier", "Rat géant", "Nuée de rats", "Combattant gobelin", "Ankheg", "Guêpe géante", "Ogre", "Loup-garou", "Arbuste éveillé"],
+    "ruines": ["Squelette", "Zombi", "Goule", "Blême", "Ombre", "Spectre", "Fantôme", "Armure animée", "Épée volante", "Tapis étrangleur", "Gargouille", "Mimique", "Cube gélatineux", "Basilic", "Méduse", "Bandit", "Combattant kobold", "Combattant gobelin", "Grick", "Momie", "Âme-en-peine", "Liche"],
+    "souterrain": ["Squelette", "Zombi", "Goule", "Cube gélatineux", "Gelée ocre", "Pouding noir", "Vasegrise", "Mimique", "Oxydeur", "Otyugh", "Grick", "Enlaceur", "Criard", "Thallophyte violette", "Mante obscure", "Manteleur", "Chtuul", "Drider", "Araignée géante", "Rat géant", "Nuée de chauves-souris", "Combattant kobold", "Combattant gobelin", "Xorn", "Ver pourpre", "Aboleth", "Babélien", "Ettercap", "Torve"],
+    "sanctuaire": ["Acolyte", "Prêtre", "Sectateur", "Fanatique de secte", "Squelette", "Zombi", "Fantôme", "Spectre", "Armure animée", "Garde animé", "Momie", "Momie auguste", "Couatl", "Déva", "Naga gardien", "Naga corrupteur", "Diablotin", "Quasit", "Gargouille", "Lamie"],
+    "forteresse": ["Garde", "Fantassin", "Vétéran", "Chevalier", "Capitaine de la garde", "Mage", "Espion", "Noble", "Combattant hobgobelin", "Capitaine hobgobelin", "Armure animée", "Garde animé", "Golem de pierre", "Gargouille", "Molosse", "Ogre", "Oni", "Vampire", "Vampirien"],
+    "campement": ["Bandit", "Chef de bande", "Combattant gnoll", "Combattant gobelin", "Chef gobelin", "Combattant hobgobelin", "Combattant gobelours", "Berserker", "Éclaireur", "Vétéran", "Worg", "Ogre", "Soldat centaure"],
+    "port": ["Pirate", "Capitaine pirate", "Roturier", "Garde", "Gros-bras", "Espion", "Combattant sahuagin", "Merrow", "Nuée de rats", "Rat géant", "Requin de récif", "Guenaude marine", "Crabe géant"],
+    "site": ["Dryade", "Satyre", "Esprit follet", "Licorne", "Pégase", "Sylvanien", "Arbre éveillé", "Druide", "Feu follet", "Guenaude verte", "Couatl", "Sphinx érudit", "Élémentaire de la terre", "Élémentaire de l’eau", "Élémentaire de l’air", "Élémentaire du feu", "Djinn"]
+  },
+  "nuit": ["Loup", "Loup sanguinaire", "Worg", "Loup-garou", "Rat-garou", "Tigre-garou", "Squelette", "Zombi", "Goule", "Blême", "Ombre", "Spectre", "Fantôme", "Âme-en-peine", "Vampirien", "Vampire", "Chauve-souris géante", "Nuée de chauves-souris", "Chouette géante", "Strige", "Feu follet", "Guenaude nocturne", "Molosse infernal", "Chien du trépas", "Incube", "Succube", "Diablotin", "Quasit", "Assassin", "Bandit"],
+  "signes": {
+    "Bête": ["Des traces de pattes, fraîches.", "Une carcasse à moitié dévorée.", "Un grognement, tout près."],
+    "Monstruosité": ["Des marques étranges sur les arbres.", "Un cri qu'aucun animal ne pousse.", "Une odeur fauve, très forte."],
+    "Humanoïde": ["Des voix, étouffées.", "Un feu mal éteint.", "Une flèche fichée dans un tronc."],
+    "Mort-vivant": ["Un froid soudain, sans vent.", "Une odeur de tombe ouverte.", "Les oiseaux se sont tus."],
+    "Fiélon": ["Une odeur de soufre.", "Des brûlures en forme de griffes sur la pierre.", "Un rire, puis plus rien."],
+    "Dragon": ["Une ombre immense passe sur le sol.", "Des écailles brillantes dans la poussière.", "Une chaleur, ou un froid, qui ne doit rien au temps."],
+    "Fée": ["Des rires cristallins entre les feuilles.", "Un cercle de champignons tout frais.", "Une musique au loin, sans musicien."],
+    "Élémentaire": ["La terre tremble, une seule fois.", "Le vent tourne sur lui-même.", "Une flaque qui bouge contre la pente."],
+    "Géant": ["Des empreintes de la taille d'un bouclier.", "Un rocher qui n'était pas là.", "Un chant grave, très lointain."],
+    "Aberration": ["Un bourdonnement dans ta tête.", "Une flaque de bave luisante.", "Tes pensées se brouillent un instant."],
+    "Artificiel": ["Un cliquetis métallique, régulier.", "Des pas lourds, toujours au même rythme.", "Une forme immobile, trop immobile."],
+    "Plante": ["Des lianes qui bougent sans vent.", "Une odeur de sève et de pourriture.", "Le sous-bois semble se refermer."],
+    "Vase": ["Une traînée luisante sur la pierre.", "Une odeur acide.", "Le sol est étrangement propre, comme dissous."],
+    "Céleste": ["Une lumière douce, sans source.", "Un chant de cloches cristallines.", "Une plume blanche qui ne retombe pas."],
+    "Nuée": ["Un bourdonnement qui enfle.", "Le sol grouille, là-bas.", "Un nuage sombre qui change de forme."],
+    "_defaut": ["Quelque chose approche.", "Un bruit, puis le silence.", "Tu n'es plus seul."]
+  }
+}

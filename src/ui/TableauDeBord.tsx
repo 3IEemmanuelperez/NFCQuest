@@ -48,6 +48,7 @@ export function TableauDeBord({
   onCarnetPnj,
   onInventaire,
   onFils,
+  onBestiaire,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -56,6 +57,7 @@ export function TableauDeBord({
   onCarnetPnj: () => void;
   onInventaire: () => void;
   onFils: () => void;
+  onBestiaire: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -104,6 +106,7 @@ export function TableauDeBord({
         <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
       )}
 
+      <Bouton onClick={onBestiaire}>Bestiaire</Bouton>
       <div class="rangee">
         <Bouton discret onClick={onInventaire}>
           Inventaire

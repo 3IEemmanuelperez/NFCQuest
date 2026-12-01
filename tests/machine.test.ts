@@ -34,6 +34,9 @@ describe('Route et Lieu', () => {
     expect(decider('E1', 'route')).toEqual({ type: 'proposer-journee', badge: 'route' });
     expect(decider('E1', 'lieu')).toEqual({ type: 'proposer-journee', badge: 'lieu' });
   });
+  it('Bestiaire : consultation partout', () => {
+    for (const e of ['E0', 'E1', 'E2'] as const) expect(decider(e, 'bestiaire')).toEqual({ type: 'bestiaire' });
+  });
   it('E2 : jalon et changement de mode', () => {
     expect(decider('E2', 'route')).toEqual({ type: 'jalon', badge: 'route', mode: 'en-route' });
     expect(decider('E2', 'lieu')).toEqual({ type: 'jalon', badge: 'lieu', mode: 'sur-place' });

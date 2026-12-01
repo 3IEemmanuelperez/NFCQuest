@@ -14,6 +14,7 @@ export type Action =
   | { type: 'proposer-cloture' } // Crépuscule en E1
   | { type: 'fermer-journee' } // Crépuscule en E2
   | { type: 'memoire' } // Mémoire, partout
+  | { type: 'bestiaire' } // Bestiaire, partout : consultation, rien n'est noté
   | { type: 'jalon'; badge: BadgeId; mode?: Mode } // badge de fait en E2
   | { type: 'proposer-quete'; badge: BadgeId; horsQuete: boolean } // badge de fait en E0
   | { type: 'proposer-journee'; badge: BadgeId }; // badge de fait en E1
@@ -42,6 +43,9 @@ export function decider(etat: EtatGlobal, badge: BadgeId): Action {
 
     case 'memoire':
       return { type: 'memoire' };
+
+    case 'bestiaire':
+      return { type: 'bestiaire' };
 
     default: {
       // Route, Lieu, Rencontre, Combat, Trouvaille, Fil

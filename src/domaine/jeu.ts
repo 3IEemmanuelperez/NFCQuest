@@ -26,6 +26,7 @@ import {
   libelleAdversaires,
   nomIssue,
   progression,
+  xpCalcules,
   type Combat,
   type GroupeAdversaires,
   type Issue,
@@ -931,6 +932,34 @@ export async function entreeDeNuit(db: BaseQuete, badge: 'combat', maintenant = 
     resume: 'Combat de nuit',
     creeLe: maintenant.toISOString(),
   });
+}
+
+// ---------------------------------------------------------------- Bestiaire → Combat
+
+/**
+ * Fin d'un combat mené depuis le Bestiaire : une entrée Combat est créée (de jour, ou de nuit si la
+ * journée est fermée), pré-remplie avec les adversaires, l'issue « victoire » et les XP calculés.
+ * Hors quête, rien n'est noté (undefined).
+ */
+export async function combatDepuisBestiaire(
+  db: BaseQuete,
+  adversaires: GroupeAdversaires[],
+  maintenant = new Date(),
+): Promise<Id | undefined> {
+  const { etat } = await lireEtat(db);
+  if (etat === 'E0') return undefined;
+  const entreeId =
+    etat === 'E2'
+      ? await db.transaction('rw', db.quetes, db.journees, db.entrees, () => jalonInterne(db, 'combat', maintenant))
+      : await entreeDeNuit(db, 'combat', maintenant);
+  await noterCombat(db, entreeId, { adversaires, issue: 'victoire', xp: xpCalcules(adversaires, 'victoire') }, maintenant);
+  return entreeId;
+}
+
+/** Les créatures du Bestiaire déjà affrontées (journal des combats). */
+export async function creaturesAffrontees(db: BaseQuete): Promise<Set<string>> {
+  const ids = (await db.combats.toArray()).flatMap((c) => c.adversaires.flatMap((g) => (g.creatureId ? [g.creatureId] : [])));
+  return new Set(ids);
 }
 
 /** La météo de la veille de la journée en cours (base des propositions). */

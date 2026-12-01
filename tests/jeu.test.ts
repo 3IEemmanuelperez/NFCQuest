@@ -538,3 +538,26 @@ describe('Crépuscule V1', () => {
     expect((await lireEtat(db)).etat).toBe('E1');
   });
 });
+
+describe('Bestiaire (V1)', () => {
+  it('le badge ne note rien ; un combat mené depuis le Bestiaire remplit le journal de Combat', async () => {
+    const { combatDepuisBestiaire, combatDeLEntree, creaturesAffrontees } = await import('../src/domaine/jeu');
+    const h = horloge();
+    // Hors quête : rien n'est noté.
+    expect(await combatDepuisBestiaire(db, [{ nom: 'Loup', fp: '1/4', nombre: 2, creatureId: 'loup' }])).toBeUndefined();
+    await declarerQuete(db, 'Q', '', h());
+    const t = await traiterTap(db, 'bestiaire', h());
+    expect(t.action).toEqual({ type: 'bestiaire' });
+    expect(t.entreeId).toBeUndefined();
+    const id = await combatDepuisBestiaire(db, [{ nom: 'Loup', fp: '1/4', nombre: 2, creatureId: 'loup' }], h());
+    const c = await combatDeLEntree(db, id!);
+    expect(c?.xp).toBe(100);
+    expect(c?.issue).toBe('victoire');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat : 2 × Loup (FP ¼) ; victoire ; 100 XP');
+    expect(await creaturesAffrontees(db)).toEqual(new Set(['loup']));
+    // De nuit (journée fermée), le combat est noté la nuit.
+    await traiterTap(db, 'crepuscule', h());
+    const id2 = await combatDepuisBestiaire(db, [{ nom: 'Goule', fp: '1', nombre: 1, creatureId: 'goule' }], h());
+    expect((await db.entrees.get(id2!))?.contexte.moment).toBe('nuit');
+  });
+});
