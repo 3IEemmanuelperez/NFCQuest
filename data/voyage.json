@@ -1,76 +1,278 @@
 {
-  "_note": "Voyage : allures (PHB 2024), terrains (DMG 2024, Travel Terrain), incidents de halte. Distances en km (1 mile = 1,5 km, comme les éditions françaises).",
+  "_note": "Voyage : allures (PHB 2024), terrains (DMG 2024, Travel Terrain), moyens de voyage et incidents de halte. Les vitesses servent aux calculs internes ; le joueur ne voit que des durées de voyage.",
   "heuresParJour": 8,
   "allures": {
-    "rapide": { "nom": "rapide", "kmh": 6, "effet": "Désavantage aux tests de Sagesse (Perception ou Survie) et de Dextérité (Discrétion)." },
-    "normale": { "nom": "normale", "kmh": 4.5, "effet": "Désavantage aux tests de Dextérité (Discrétion)." },
-    "lente": { "nom": "lente", "kmh": 3, "effet": "Avantage aux tests de Sagesse (Perception ou Survie)." }
+    "rapide": {
+      "nom": "rapide",
+      "kmh": 6,
+      "effet": "Désavantage aux tests de Sagesse (Perception ou Survie) et de Dextérité (Discrétion)."
+    },
+    "normale": {
+      "nom": "normale",
+      "kmh": 4.5,
+      "effet": "Désavantage aux tests de Dextérité (Discrétion)."
+    },
+    "lente": {
+      "nom": "lente",
+      "kmh": 3,
+      "effet": "Avantage aux tests de Sagesse (Perception ou Survie)."
+    }
   },
   "terrains": {
-    "plaine": { "nom": "plaine", "allureMax": "rapide", "navigation": 5, "chanceIncident": 0.35 },
-    "foret": { "nom": "forêt", "allureMax": "normale", "navigation": 15, "chanceIncident": 0.4 },
-    "colline": { "nom": "collines", "allureMax": "normale", "navigation": 10, "chanceIncident": 0.35 },
-    "montagne": { "nom": "montagne", "allureMax": "lente", "navigation": 15, "chanceIncident": 0.35 },
-    "marais": { "nom": "marais", "allureMax": "lente", "navigation": 15, "chanceIncident": 0.4 },
-    "neige": { "nom": "neige", "allureMax": "normale", "navigation": 10, "chanceIncident": 0.3, "note": "Allure rapide possible avec un équipement adapté (skis, raquettes)." },
-    "route": { "nom": "route", "allureMax": "rapide", "navigation": 0, "chanceIncident": 0.5, "note": "Une bonne route augmente l'allure maximale d'un cran ; pas de jet de navigation." },
-    "chemin": { "nom": "chemin", "allureMax": "normale", "navigation": 10, "chanceIncident": 0.4 }
+    "plaine": {
+      "nom": "plaine",
+      "allureMax": "rapide",
+      "navigation": 5,
+      "chanceIncident": 0.35
+    },
+    "foret": {
+      "nom": "forêt",
+      "allureMax": "normale",
+      "navigation": 15,
+      "chanceIncident": 0.4
+    },
+    "colline": {
+      "nom": "collines",
+      "allureMax": "normale",
+      "navigation": 10,
+      "chanceIncident": 0.35
+    },
+    "montagne": {
+      "nom": "montagne",
+      "allureMax": "lente",
+      "navigation": 15,
+      "chanceIncident": 0.35
+    },
+    "marais": {
+      "nom": "marais",
+      "allureMax": "lente",
+      "navigation": 15,
+      "chanceIncident": 0.4
+    },
+    "neige": {
+      "nom": "neige",
+      "allureMax": "normale",
+      "navigation": 10,
+      "chanceIncident": 0.3,
+      "note": "Allure rapide possible avec un équipement adapté (skis, raquettes)."
+    },
+    "route": {
+      "nom": "route",
+      "allureMax": "rapide",
+      "navigation": 0,
+      "chanceIncident": 0.5,
+      "note": "Une bonne route augmente l'allure maximale d'un cran ; pas de jet de navigation."
+    },
+    "chemin": {
+      "nom": "chemin",
+      "allureMax": "normale",
+      "navigation": 10,
+      "chanceIncident": 0.4
+    },
+    "eau": {
+      "nom": "rivière ou côte",
+      "allureMax": "normale",
+      "navigation": 10,
+      "chanceIncident": 0.3
+    }
   },
-  "bonus": { "brouillard": 0.1, "orage": 0.05, "nuit": 0.15 },
+  "bonus": {
+    "brouillard": 0.1,
+    "orage": 0.05,
+    "nuit": 0.15
+  },
   "incidents": {
     "commun": [
-      { "signe": "Une fumée mince monte derrière la prochaine crête.", "amorce": "Un campement : feu encore chaud, personne en vue." },
-      { "signe": "Des corbeaux tournent au-dessus d'un même point.", "amorce": "Une carcasse, ou peut-être un corps, à l'écart du chemin." },
-      { "signe": "Un sifflement court, repris plus loin.", "amorce": "Des guetteurs signalent ton passage à quelqu'un." },
-      { "signe": "Des traces fraîches croisent ta route.", "amorce": "Des traces de bottes et de sabots, vers le nord." }
+      {
+        "signe": "Une fumée mince monte derrière la prochaine crête.",
+        "amorce": "Un campement : feu encore chaud, personne en vue."
+      },
+      {
+        "signe": "Des corbeaux tournent au-dessus d'un même point.",
+        "amorce": "Une carcasse, ou peut-être un corps, à l'écart du chemin."
+      },
+      {
+        "signe": "Un sifflement court, repris plus loin.",
+        "amorce": "Des guetteurs signalent ton passage à quelqu'un."
+      },
+      {
+        "signe": "Des traces fraîches croisent ta route.",
+        "amorce": "Des traces de bottes et de sabots, vers le nord."
+      }
     ],
     "plaine": [
-      { "signe": "Un nuage de poussière à l'horizon.", "amorce": "Des cavaliers approchent au trot." },
-      { "signe": "Les hautes herbes ondulent à contre-vent.", "amorce": "Quelque chose rampe vers toi, bas et rapide." },
-      { "signe": "Une pierre levée isolée, couverte d'offrandes.", "amorce": "Un sanctuaire oublié ; une offrande récente y fume encore." }
+      {
+        "signe": "Un nuage de poussière à l'horizon.",
+        "amorce": "Des cavaliers approchent au trot."
+      },
+      {
+        "signe": "Les hautes herbes ondulent à contre-vent.",
+        "amorce": "Quelque chose rampe vers toi, bas et rapide."
+      },
+      {
+        "signe": "Une pierre levée isolée, couverte d'offrandes.",
+        "amorce": "Un sanctuaire oublié ; une offrande récente y fume encore."
+      }
     ],
     "foret": [
-      { "signe": "Le chant des oiseaux s'arrête net.", "amorce": "Un prédateur chasse tout près." },
-      { "signe": "Des branches cassées à hauteur d'homme.", "amorce": "Une piste récente, taillée à la lame." },
-      { "signe": "Une corde pend d'un arbre, coupée net.", "amorce": "Un piège déjà déclenché ; sa proie s'est libérée." },
-      { "signe": "Une lueur bleue entre les troncs.", "amorce": "Un cercle de champignons qui luit faiblement." }
+      {
+        "signe": "Le chant des oiseaux s'arrête net.",
+        "amorce": "Un prédateur chasse tout près."
+      },
+      {
+        "signe": "Des branches cassées à hauteur d'homme.",
+        "amorce": "Une piste récente, taillée à la lame."
+      },
+      {
+        "signe": "Une corde pend d'un arbre, coupée net.",
+        "amorce": "Un piège déjà déclenché ; sa proie s'est libérée."
+      },
+      {
+        "signe": "Une lueur bleue entre les troncs.",
+        "amorce": "Un cercle de champignons qui luit faiblement."
+      }
     ],
     "colline": [
-      { "signe": "Un éboulis frais barre le sentier.", "amorce": "Quelqu'un a peut-être provoqué l'éboulement." },
-      { "signe": "Un berger te fait signe de loin.", "amorce": "Il a perdu des bêtes et a vu des lueurs la nuit." },
-      { "signe": "Une entrée de cave dans le flanc de la colline.", "amorce": "Une odeur animale s'en échappe." }
+      {
+        "signe": "Un éboulis frais barre le sentier.",
+        "amorce": "Quelqu'un a peut-être provoqué l'éboulement."
+      },
+      {
+        "signe": "Un berger te fait signe de loin.",
+        "amorce": "Il a perdu des bêtes et a vu des lueurs la nuit."
+      },
+      {
+        "signe": "Une entrée de cave dans le flanc de la colline.",
+        "amorce": "Une odeur animale s'en échappe."
+      }
     ],
     "montagne": [
-      { "signe": "Un grondement sourd au-dessus de toi.", "amorce": "Des pierres dévalent la pente." },
-      { "signe": "Une ombre immense passe sur la roche.", "amorce": "Un grand rapace, ou pire, survole le col." },
-      { "signe": "Des marches taillées dans la paroi.", "amorce": "Un ancien passage nain, à moitié effondré." }
+      {
+        "signe": "Un grondement sourd au-dessus de toi.",
+        "amorce": "Des pierres dévalent la pente."
+      },
+      {
+        "signe": "Une ombre immense passe sur la roche.",
+        "amorce": "Un grand rapace, ou pire, survole le col."
+      },
+      {
+        "signe": "Des marches taillées dans la paroi.",
+        "amorce": "Un ancien passage nain, à moitié effondré."
+      }
     ],
     "marais": [
-      { "signe": "Des bulles remontent à la surface.", "amorce": "Quelque chose bouge sous l'eau trouble." },
-      { "signe": "Une lanterne danse au loin dans la brume.", "amorce": "Un feu follet, ou un guide qui veut t'égarer." },
-      { "signe": "Une odeur de pourriture sucrée.", "amorce": "Une cabane sur pilotis, porte entrouverte." }
+      {
+        "signe": "Des bulles remontent à la surface.",
+        "amorce": "Quelque chose bouge sous l'eau trouble."
+      },
+      {
+        "signe": "Une lanterne danse au loin dans la brume.",
+        "amorce": "Un feu follet, ou un guide qui veut t'égarer."
+      },
+      {
+        "signe": "Une odeur de pourriture sucrée.",
+        "amorce": "Une cabane sur pilotis, porte entrouverte."
+      }
     ],
     "neige": [
-      { "signe": "Un hurlement porté par le vent.", "amorce": "Une meute suit ta trace." },
-      { "signe": "Une forme sombre à demi enfouie.", "amorce": "Un voyageur gelé ; son sac est encore plein." },
-      { "signe": "La croûte de neige craque sous tes pas.", "amorce": "Une crevasse cachée s'ouvre devant toi." }
+      {
+        "signe": "Un hurlement porté par le vent.",
+        "amorce": "Une meute suit ta trace."
+      },
+      {
+        "signe": "Une forme sombre à demi enfouie.",
+        "amorce": "Un voyageur gelé ; son sac est encore plein."
+      },
+      {
+        "signe": "La croûte de neige craque sous tes pas.",
+        "amorce": "Une crevasse cachée s'ouvre devant toi."
+      }
     ],
     "route": [
-      { "signe": "Un chariot renversé au bord de la route.", "amorce": "Un marchand blessé appelle à l'aide." },
-      { "signe": "Un barrage de branches en travers du chemin.", "amorce": "Un péage improvisé, tenu par des gens armés." },
-      { "signe": "Une patrouille approche, bannière au vent.", "amorce": "Des soldats contrôlent les voyageurs." },
-      { "signe": "Un pèlerin chante en marchant.", "amorce": "Il va dans la même direction que toi et connaît des rumeurs." }
+      {
+        "signe": "Un chariot renversé au bord de la route.",
+        "amorce": "Un marchand blessé appelle à l'aide."
+      },
+      {
+        "signe": "Un barrage de branches en travers du chemin.",
+        "amorce": "Un péage improvisé, tenu par des gens armés."
+      },
+      {
+        "signe": "Une patrouille approche, bannière au vent.",
+        "amorce": "Des soldats contrôlent les voyageurs."
+      },
+      {
+        "signe": "Un pèlerin chante en marchant.",
+        "amorce": "Il va dans la même direction que toi et connaît des rumeurs."
+      }
     ],
     "chemin": [
-      { "signe": "Une bifurcation que ta carte ne montre pas.", "amorce": "Un sentier mène vers des ruines envahies." },
-      { "signe": "Une borne renversée, gravée de runes.", "amorce": "Une ancienne frontière ; quelqu'un l'a abattue exprès." },
-      { "signe": "Des rires d'enfants, sans enfants en vue.", "amorce": "Un hameau isolé, étrangement silencieux." }
+      {
+        "signe": "Une bifurcation que ta carte ne montre pas.",
+        "amorce": "Un sentier mène vers des ruines envahies."
+      },
+      {
+        "signe": "Une borne renversée, gravée de runes.",
+        "amorce": "Une ancienne frontière ; quelqu'un l'a abattue exprès."
+      },
+      {
+        "signe": "Des rires d'enfants, sans enfants en vue.",
+        "amorce": "Un hameau isolé, étrangement silencieux."
+      }
     ],
     "brouillard": [
-      { "signe": "Des silhouettes dans la brume, immobiles.", "amorce": "Une embuscade se prépare." }
+      {
+        "signe": "Des silhouettes dans la brume, immobiles.",
+        "amorce": "Une embuscade se prépare."
+      }
     ],
     "nuit": [
-      { "signe": "Des yeux reflètent ta lumière, au ras du sol.", "amorce": "Des créatures nocturnes t'observent." }
+      {
+        "signe": "Des yeux reflètent ta lumière, au ras du sol.",
+        "amorce": "Des créatures nocturnes t'observent."
+      }
+    ],
+    "eau": [
+      {
+        "signe": "Un remous inhabituel près de la coque.",
+        "amorce": "Quelque chose de grand nage sous le bateau."
+      },
+      {
+        "signe": "Une épave échouée sur la rive.",
+        "amorce": "Sa cargaison est intacte, mais l'équipage a disparu."
+      },
+      {
+        "signe": "Un chant monte d'un îlot couvert de brume.",
+        "amorce": "Des voix appellent les voyageurs à accoster."
+      },
+      {
+        "signe": "Une barque vide dérive à ta rencontre.",
+        "amorce": "Une lanterne y brûle encore, et une carte trempée."
+      }
     ]
+  },
+  "moyens": {
+    "pied": {
+      "nom": "à pied",
+      "facteur": 1
+    },
+    "monture": {
+      "nom": "à cheval",
+      "facteur": 1.33,
+      "note": "Une journée à cheval vaut environ une journée et un tiers de marche."
+    },
+    "chariot": {
+      "nom": "en chariot",
+      "facteur": 1,
+      "allureMax": "normale",
+      "note": "Un chariot ne dépasse pas l'allure normale, mais porte bien plus qu'un voyageur."
+    },
+    "bateau": {
+      "nom": "en bateau",
+      "facteur": 1,
+      "terrain": "eau",
+      "sansMarcheForcee": true,
+      "note": "Sur l'eau, l'équipage rame ou le vent pousse : pas de marche forcée."
+    }
   }
 }

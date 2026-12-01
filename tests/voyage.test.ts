@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import {
   allureEffective,
+  distanceDepuisJours,
+  dureeFloue,
   KM_PAR_JOUR_NORMAL,
   marcheForcee,
   marcher,
@@ -84,6 +86,38 @@ describe('incidents de halte', () => {
       const p = proposerIncidents(t, undefined, 'matin', hasardAGraine(4));
       expect(p).toHaveLength(3);
       expect(new Set(p.map((x) => x.signe)).size).toBe(3);
+    }
+  });
+});
+
+describe('sans kilomètres : durées floues et moyens de voyage', () => {
+  it('le reste du voyage se dit en durée, jamais en km', () => {
+    const j = KM_PAR_JOUR_NORMAL;
+    expect(dureeFloue(0)).toBe('tu es arrivé');
+    expect(dureeFloue(j * 0.1)).toBe('la destination est toute proche');
+    expect(dureeFloue(j * 0.25)).toBe('encore quelques heures');
+    expect(dureeFloue(j * 0.5)).toBe('encore une demi-journée');
+    expect(dureeFloue(j)).toBe('encore environ une journée');
+    expect(dureeFloue(j * 1.5)).toBe('encore un jour et demi');
+    expect(dureeFloue(j * 2)).toBe('encore environ deux jours');
+    expect(dureeFloue(j * 5)).toBe('encore environ 5 jours');
+  });
+  it('« deux jours à cheval » : le cheval va plus loin, mais il reste deux jours de cheval', () => {
+    const d = distanceDepuisJours(2, 'monture');
+    expect(d).toBeGreaterThan(distanceDepuisJours(2, 'pied'));
+    expect(dureeFloue(d, 'monture')).toBe('encore environ deux jours');
+    expect(dureeFloue(d, 'pied')).not.toBe('encore environ deux jours');
+  });
+  it('le chariot plafonne à l’allure normale ; le bateau ignore la marche forcée', () => {
+    expect(allureEffective('rapide', 'route', 'chariot')).toBe('normale');
+    expect(marcheForcee(7, 3, 'bateau')).toEqual([]);
+    expect(reglesTrajet(trajet({ allure: 'rapide', terrain: 'route', moyen: 'chariot' }))[0]).toMatch(
+      /Voyager en chariot impose une allure normale/,
+    );
+  });
+  it('aucune règle affichée ne parle de km', () => {
+    for (const t of TERRAINS) {
+      for (const r of reglesTrajet(trajet({ terrain: t }))) expect(r).not.toMatch(/km/);
     }
   });
 });

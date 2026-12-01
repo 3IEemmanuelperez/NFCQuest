@@ -240,13 +240,13 @@ describe('badge Route (V1)', () => {
     await declarerQuete(db, 'Q', '', h());
     const d = await traiterTap(db, 'route', h());
     expect(d.etape).toBe('depart');
-    await partir(db, d.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 40, terrain: 'plaine', allure: 'normale', eau: true });
+    await partir(db, d.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 40, terrain: 'plaine', allure: 'normale', eau: true, moyen: 'pied' });
 
     const t1 = await traiterTap(db, 'route', h());
     expect(t1.etape).toBe('halte');
     const r1 = await faireHalte(db, t1.entreeId!, 4); // 6 h → 10 h
     expect(r1.km).toBe(18);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Route : halte après 4 h de marche, 18 km ; reste 22 km');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Route : halte après 4 h ; encore une demi-journée jusqu’à Gué-du-Loup'.replace('’', "'"));
     expect(r1.reste).toBe(22);
     expect((await lireEtat(db)).journee?.moment).toBe('matin');
 
@@ -266,11 +266,11 @@ describe('badge Route (V1)', () => {
     await traiterTap(db, 'aube', h());
     const d2 = await traiterTap(db, 'route', h());
     expect(d2.etape).toBe('depart');
-    const t = await partir(db, d2.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 50, terrain: 'foret', allure: 'normale', eau: false });
+    const t = await partir(db, d2.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 50, terrain: 'foret', allure: 'normale', eau: false, moyen: 'pied' });
     expect(t.parcouruKm).toBe(45);
     expect(t.depuisJour).toBe(1);
     const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
-    expect(resumes[0]).toBe('Route : reprise vers Gué-du-Loup (forêt, allure normale)');
+    expect(resumes[0]).toBe('Route : reprise vers Gué-du-Loup, à pied (forêt, allure normale) ; la destination est toute proche');
   });
 });
 
@@ -279,7 +279,7 @@ it('Route après l’arrivée : un nouveau départ, plus une halte', async () =>
   const h = horloge();
   await declarerQuete(db, 'Q', '', h());
   const d = await traiterTap(db, 'route', h());
-  await partir(db, d.entreeId!, { destination: 'A', distanceKm: 4, terrain: 'plaine', allure: 'normale', eau: false });
+  await partir(db, d.entreeId!, { destination: 'A', distanceKm: 4, terrain: 'plaine', allure: 'normale', eau: false, moyen: 'pied' });
   const t = await traiterTap(db, 'route', new Date(h().getTime() + 20_000));
   expect((await faireHalte(db, t.entreeId!, 1)).arrive).toBe(true);
   const ensuite = await traiterTap(db, 'route', new Date(h().getTime() + 40_000));

@@ -3,10 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import { faireHalte, lireEtat, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
 import {
   ALLURES,
-  km as km_,
-  KM_PAR_JOUR_NORMAL,
+  distanceDepuisJours,
+  dureeFloue,
+  JOURS_PROPOSES,
   libelleHeure,
+  libelleJours,
+  MOYENS,
   nomAllure,
+  nomMoyen,
   nomTerrain,
   proposerIncidents,
   REGLE_MARCHE_FORCEE,
@@ -16,6 +20,7 @@ import {
   tirerIncident,
   type Allure,
   type Incident,
+  type Moyen,
   type Terrain,
   type Trajet,
 } from '../domaine/voyage';
@@ -63,8 +68,8 @@ export function EcranRoute({
 function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [destination, setDestination] = useState('');
-  const [distance, setDistance] = useState('');
-  const [unite, setUnite] = useState<'km' | 'jours'>('km');
+  const [jours, setJours] = useState<number>(1);
+  const [moyen, setMoyen] = useState<Moyen>('pied');
   const [terrain, setTerrain] = useState<Terrain>('chemin');
   const [allure, setAllure] = useState<Allure>('normale');
   const [eau, setEau] = useState(false);
@@ -77,8 +82,8 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       if (t && resteKm(t) > 0) {
         // Voyage en cours : on propose de le reprendre tel quel.
         setDestination(t.destination);
-        setDistance(String(t.distanceKm));
-        setTerrain(t.terrain);
+        setMoyen(t.moyen ?? 'pied');
+        if (t.terrain !== 'eau') setTerrain(t.terrain);
         setAllure(t.allure);
         setEau(t.eau);
       }
@@ -92,7 +97,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       <div class="carte route">
         <p class="meteo-titre">En route vers {trajet.destination}</p>
         <p class="contexte">
-          {trajet.parcouruKm > 0 ? `${km_(trajet.parcouruKm)} déjà parcourus · ` : ''}reste {km_(resteKm(trajet))}
+          {nomMoyen(trajet.moyen ?? 'pied')} · {dureeFloue(resteKm(trajet), trajet.moyen)}
         </p>
         <ul class="regles">
           {reglesTrajet(trajet).map((r) => (
@@ -105,16 +110,18 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   }
 
   const enCours = etat.quete?.trajet && resteKm(etat.quete.trajet) > 0 ? etat.quete.trajet : undefined;
-  const km = Number(distance.replace(',', '.')) * (unite === 'jours' ? KM_PAR_JOUR_NORMAL : 1);
+  // Un voyage repris garde sa distance ; sinon elle vient des jours choisis.
+  const reprise = enCours && enCours.destination === destination.trim();
 
   const valider = async () => {
     setTrajet(
       await partir(base, entreeId, {
         destination,
-        distanceKm: Number.isFinite(km) ? km : 0,
+        distanceKm: reprise ? enCours.distanceKm : distanceDepuisJours(jours, moyen),
         terrain,
         allure,
         eau,
+        moyen,
       }),
     );
     onParti();
@@ -125,7 +132,9 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       <h2>{enCours ? `Reprendre la route vers ${enCours.destination} ?` : 'Je pars vers…'}</h2>
       {enCours && (
         <p class="contexte">
-          {km_(enCours.parcouruKm)} parcourus, reste {km_(resteKm(enCours))}. Change ce qui doit l'être.
+          {dureeFloue(resteKm(enCours), enCours.moyen)[0]!.toUpperCase() +
+            dureeFloue(resteKm(enCours), enCours.moyen).slice(1)}
+          . Change ce qui doit l'être, ou une autre destination pour un nouveau voyage.
         </p>
       )}
       <input
@@ -134,31 +143,38 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         value={destination}
         onInput={(e) => setDestination((e.target as HTMLInputElement).value)}
       />
-      <div class="rangee">
-        <input
-          class="saisie"
-          inputMode="decimal"
-          placeholder="Distance estimée"
-          value={distance}
-          onInput={(e) => setDistance((e.target as HTMLInputElement).value)}
-        />
-        <select
-          class="saisie"
-          value={unite}
-          onChange={(e) => setUnite((e.target as HTMLSelectElement).value as 'km' | 'jours')}
-        >
-          <option value="km">km</option>
-          <option value="jours">jours de marche</option>
-        </select>
-      </div>
-      <h2>Terrain</h2>
+      <h2>Comment voyages-tu ?</h2>
       <div class="grille-choix">
-        {TERRAINS.map((t) => (
-          <button key={t} class={t === terrain ? 'choix actif' : 'choix'} onClick={() => setTerrain(t)}>
-            {nomTerrain(t)}
+        {MOYENS.map((m) => (
+          <button key={m} class={m === moyen ? 'choix actif' : 'choix'} onClick={() => setMoyen(m)}>
+            {nomMoyen(m)}
           </button>
         ))}
       </div>
+      {!reprise && (
+        <>
+          <h2>À combien de jours, à ton estime ?</h2>
+          <div class="grille-choix quatre">
+            {JOURS_PROPOSES.map((j) => (
+              <button key={j} class={j === jours ? 'choix actif' : 'choix'} onClick={() => setJours(j)}>
+                {libelleJours(j)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {moyen !== 'bateau' && (
+        <>
+          <h2>Terrain</h2>
+          <div class="grille-choix">
+            {TERRAINS.map((t) => (
+              <button key={t} class={t === terrain ? 'choix actif' : 'choix'} onClick={() => setTerrain(t)}>
+                {nomTerrain(t)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <h2>Allure</h2>
       <div class="grille-choix trois">
         {ALLURES.map((a) => (
@@ -167,10 +183,12 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
           </button>
         ))}
       </div>
-      <label class="case">
-        <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
-        Près de l'eau (rivière, lac, côte)
-      </label>
+      {moyen !== 'bateau' && (
+        <label class="case">
+          <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
+          Près de l'eau (rivière, lac, côte)
+        </label>
+      )}
       <Bouton onClick={valider}>En route !</Bouton>
     </div>
   );
@@ -211,10 +229,10 @@ function Halte({
       <div class="carte route">
         <h2>Halte sur la route de {trajet.destination}</h2>
         <p class="contexte">
-          {libelleHeure(journee.heure ?? 6)} · {journee.heuresMarche ?? 0} h de marche aujourd'hui · reste{' '}
-          {km_(resteKm(trajet))}
+          {libelleHeure(journee.heure ?? 6)} · {journee.heuresMarche ?? 0} h de route aujourd'hui ·{' '}
+          {dureeFloue(resteKm(trajet), trajet.moyen)}
         </p>
-        <p>Combien d'heures as-tu marché depuis ta dernière halte ?</p>
+        <p>Combien d'heures as-tu voyagé depuis ta dernière halte ?</p>
         <div class="grille-choix quatre">
           {[1, 2, 3, 4].map((n) => (
             <button
@@ -248,11 +266,13 @@ function Halte({
   return (
     <div class="carte route">
       <p class="meteo-titre">
-        {resultat.arrive ? `En vue de ${trajet.destination} !` : `${km_(resultat.km)} parcourus`}
+        {resultat.arrive
+          ? `En vue de ${trajet.destination} !`
+          : dureeFloue(resultat.reste, trajet.moyen)[0]!.toUpperCase() + dureeFloue(resultat.reste, trajet.moyen).slice(1)}
       </p>
       <p class="contexte">
         {libelleHeure(resultat.heure)} · {NOMS_MOMENTS[moment]} ·{' '}
-        {resultat.arrive ? 'touche le badge Lieu en arrivant' : `reste ${km_(resultat.reste)}`}
+        {resultat.arrive ? 'touche le badge Lieu en arrivant' : `jusqu'à ${trajet.destination}`}
       </p>
       {resultat.marcheForcee.length > 0 && (
         <ul class="regles alerte-regles">

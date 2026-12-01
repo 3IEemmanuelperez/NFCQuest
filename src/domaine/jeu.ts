@@ -9,12 +9,15 @@ import {
   allureEffective,
   HEURE_AUBE,
   marcheForcee,
-  km,
+  dureeFloue,
+  dureeTotale,
   marcher,
   momentDeLHeure,
   resteKm,
   nomAllure,
+  nomMoyen,
   nomTerrain,
+  terrainImpose,
   type Trajet,
 } from './voyage';
 import {
@@ -270,6 +273,7 @@ export interface ChoixTrajet {
   terrain: Trajet['terrain'];
   allure: Trajet['allure'];
   eau: boolean;
+  moyen: NonNullable<Trajet['moyen']>;
 }
 
 /** Départ : fixe (ou reprend) le trajet et décrit le départ dans l'entrée de journal. */
@@ -284,16 +288,20 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       destination,
       distanceKm: Math.max(0, choix.distanceKm),
       parcouruKm: memeVoyage ? ancien.parcouruKm : 0,
-      terrain: choix.terrain,
+      terrain: terrainImpose(choix.moyen) ?? choix.terrain,
       allure: choix.allure,
-      eau: choix.eau,
+      eau: choix.eau || choix.moyen === 'bateau',
       depuisJour: memeVoyage ? ancien.depuisJour : journee.numero,
+      moyen: choix.moyen,
     };
     await db.quetes.update(quete.id, { trajet });
     await db.journees.update(journee.id, { mode: 'en-route' });
-    const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain));
+    const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain, trajet.moyen));
+    const duree = memeVoyage
+      ? dureeFloue(trajet.distanceKm - trajet.parcouruKm, trajet.moyen)
+      : dureeTotale(trajet.distanceKm, trajet.moyen);
     await db.entrees.update(entreeId, {
-      resume: `Route : ${memeVoyage ? 'reprise' : 'départ'} vers ${destination} (${nomTerrain(trajet.terrain)}, allure ${allure})`,
+      resume: `Route : ${memeVoyage ? 'reprise' : 'départ'} vers ${destination}, ${nomMoyen(trajet.moyen ?? 'pied')} (${nomTerrain(trajet.terrain)}, allure ${allure}) ; ${duree}`,
     });
     return trajet;
   });
@@ -322,8 +330,8 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): P
     await db.quetes.update(quete.id, { trajet: m.trajet });
     await db.journees.update(journee.id, { heure, heuresMarche: avant + heures, moment });
     const resume = m.arrive
-      ? `Route : halte après ${heures} h de marche, ${km(m.km)} ; arrivée en vue de ${m.trajet.destination}`
-      : `Route : halte après ${heures} h de marche, ${km(m.km)} ; reste ${km(m.reste)}`;
+      ? `Route : halte après ${heures} h ; arrivée en vue de ${m.trajet.destination}`
+      : `Route : halte après ${heures} h ; ${dureeFloue(m.reste, m.trajet.moyen)} jusqu'à ${m.trajet.destination}`;
     await db.entrees.where('id').equals(entreeId).modify((e) => {
       e.resume = resume;
       e.contexte.moment = moment;
@@ -334,7 +342,7 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): P
       reste: m.reste,
       arrive: m.arrive,
       heure,
-      marcheForcee: marcheForcee(avant, heures),
+      marcheForcee: marcheForcee(avant, heures, quete.trajet.moyen),
       trajet: m.trajet,
     };
   });
