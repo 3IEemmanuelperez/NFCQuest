@@ -824,7 +824,7 @@ export async function ouvrirFil(db: BaseQuete, entreeId: Id, n: NouveauFil, main
 /** Une évolution du fil ; une complication fait avancer l'horloge d'un segment. */
 export async function evoluerFil(
   db: BaseQuete,
-  entreeId: Id,
+  entreeId: Id | undefined,
   filId: Id,
   sorte: SorteEvolution,
   texte: string,
@@ -851,8 +851,85 @@ export async function evoluerFil(
         : sorte === 'abandon'
           ? `Fil abandonné : ${fil.titre}`
           : `Fil « ${fil.titre} » : ${nomSorteEvolution(sorte)}${texte.trim() ? ` — ${texte.trim()}` : ''}`;
-    await db.entrees.update(entreeId, { resume: quoi });
+    if (entreeId) await db.entrees.update(entreeId, { resume: quoi });
     return { fil, eclate };
+  });
+}
+
+// ---------------------------------------------------------------- nuit (Crépuscule V1)
+
+/** La dernière journée de la quête en cours (fermée au Crépuscule). */
+async function derniereJournee(db: BaseQuete) {
+  const quete = await db.quetes.where('statut').equals('active').first();
+  if (!quete) return { quete: undefined, journee: undefined };
+  const journee = await db.journees.where('[queteId+numero]').equals([quete.id, quete.jourCourant]).first();
+  return { quete, journee };
+}
+
+export interface ResultatCouchage {
+  ration?: { reste: number } | 'aucune'; // au camp seulement
+  lieu?: string;
+}
+
+/**
+ * Où dort le héros. Au camp, une ration est retirée de l'inventaire.
+ * Choisir à nouveau (camp ↔ abri) rend la ration prise par erreur.
+ */
+export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'abri'): Promise<ResultatCouchage> {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.objets, db.lieux], async () => {
+    const { journee } = await derniereJournee(db);
+    if (!journee) throw new Error('Aucune journée.');
+    const rations = (await db.objets.toArray()).filter((o) => cleNom(o.nom).includes('ration'));
+    // Annule l'effet d'un choix précédent sur la même nuit.
+    if (journee.couchage === 'camp' && couchage !== 'camp') {
+      const r = rations.find((o) => o.id === journee.rationId) ?? rations[0];
+      if (r) {
+        await db.objets.where('id').equals(r.id).modify((o) => {
+          o.quantite += 1;
+          delete o.epuise;
+        });
+      }
+    }
+    const resultat: ResultatCouchage = {};
+    let rationId: string | undefined;
+    if (couchage === 'camp' && journee.couchage !== 'camp') {
+      const r = rations.find((o) => !o.epuise && o.quantite > 0);
+      if (r) {
+        const reste = r.quantite - 1;
+        await db.objets.update(r.id, reste === 0 ? { quantite: 0, epuise: true } : { quantite: reste });
+        resultat.ration = { reste };
+        rationId = r.id;
+      } else resultat.ration = 'aucune';
+    }
+    await db.journees.where('id').equals(journee.id).modify((j) => {
+      j.couchage = couchage;
+      if (rationId) j.rationId = rationId;
+      else if (couchage !== 'camp') delete j.rationId;
+    });
+    const lieu = journee.lieuId ? await db.lieux.get(journee.lieuId) : undefined;
+    if (lieu) resultat.lieu = lieu.nom;
+    const ou = couchage === 'camp' ? 'au camp' : lieu ? `à l'abri, à ${lieu.nom}` : "à l'abri";
+    await db.entrees.update(entreeId, { resume: `Crépuscule : fin du jour ${journee.numero}, nuit ${ou}` });
+    return resultat;
+  });
+}
+
+export async function marquerReposInterrompu(db: BaseQuete, interrompu: boolean): Promise<void> {
+  const { journee } = await derniereJournee(db);
+  if (journee) await db.journees.update(journee.id, { reposInterrompu: interrompu });
+}
+
+/** Une entrée de journal pour la nuit (combat nocturne), journée déjà fermée. */
+export async function entreeDeNuit(db: BaseQuete, badge: 'combat', maintenant = new Date()): Promise<Id> {
+  const { quete, journee } = await derniereJournee(db);
+  if (!quete || !journee) throw new Error('Aucune journée.');
+  return ajouterEntree(db, {
+    queteId: quete.id,
+    journeeId: journee.id,
+    badge,
+    contexte: { jour: journee.numero, moment: 'nuit', mode: journee.mode },
+    resume: 'Combat de nuit',
+    creeLe: maintenant.toISOString(),
   });
 }
 

@@ -73,9 +73,10 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
     (async () => {
       const ctx = await contexteRencontre(base);
       const { journee } = await lireEtat(base);
+      const entree = await base.entrees.get(entreeId);
       const morceaux = [
         ctx.lieu ? `À ${ctx.lieu.nom}` : ctx.terrain ? `En chemin (${nomTerrain(ctx.terrain)})` : undefined,
-        journee ? NOMS_MOMENTS[journee.moment] : undefined,
+        entree ? NOMS_MOMENTS[entree.contexte.moment] : journee ? NOMS_MOMENTS[journee.moment] : undefined,
         journee?.meteo ? libelleMeteo(journee.meteo) : undefined,
       ];
       setOu(morceaux.filter(Boolean).join(' · '));

@@ -1,0 +1,45 @@
+{
+  "_note": "Nuits : chances d'un événement de garde, nuits calmes, incidents et visiteurs (signe puis amorce). Règles du repos long (SRD 5.2).",
+  "chanceEvenement": { "camp": 0.4, "abri": 0.15 },
+  "calmes": {
+    "camp": [
+      "La nuit est claire ; les étoiles veillent avec toi.",
+      "Le feu crépite, rien ne bouge jusqu'à l'aube.",
+      "Un hibou chasse au loin, puis le silence revient.",
+      "La pluie tambourine sur la toile, mais tu dors comme une pierre."
+    ],
+    "abri": [
+      "Les bruits de la salle s'éteignent un à un ; tu dors d'un sommeil profond.",
+      "Un lit véritable : tu en avais oublié la douceur.",
+      "Quelqu'un ronfle derrière la cloison, mais la nuit est paisible.",
+      "Le vent siffle sous la porte, et c'est tout."
+    ]
+  },
+  "incidents": {
+    "camp": [
+      { "signe": "Le feu baisse d'un coup, comme soufflé.", "amorce": "Une silhouette se tient à la lisière de la lumière." },
+      { "signe": "Des brindilles craquent, puis plus rien.", "amorce": "Des bêtes affamées rôdent autour du camp." },
+      { "signe": "Ton cheval, ou ton sac, s'agite sans raison.", "amorce": "Un voleur s'éloigne déjà avec une partie de tes affaires." },
+      { "signe": "Une odeur de soufre te réveille.", "amorce": "Une lueur verte flotte entre les arbres, et s'approche." }
+    ],
+    "abri": [
+      { "signe": "La poignée de ta porte tourne lentement.", "amorce": "Quelqu'un essaie d'entrer dans ta chambre." },
+      { "signe": "Des éclats de voix montent de la salle commune.", "amorce": "Une bagarre éclate en bas, et ton nom est prononcé." },
+      { "signe": "Une odeur de fumée filtre sous la porte.", "amorce": "Le feu a pris dans l'écurie." }
+    ]
+  },
+  "visiteurs": {
+    "camp": [
+      { "signe": "Une lanterne approche par le chemin.", "amorce": "Un voyageur égaré demande à partager ton feu." },
+      { "signe": "Quelqu'un fredonne dans l'obscurité.", "amorce": "Une vieille femme s'assoit sans un mot et te tend une pomme." },
+      { "signe": "Un cavalier s'arrête à distance.", "amorce": "Un messager cherche quelqu'un qui te ressemble beaucoup." }
+    ],
+    "abri": [
+      { "signe": "On frappe trois coups légers à ta porte.", "amorce": "Une servante glisse un billet sous la porte et s'enfuit." },
+      { "signe": "Un inconnu t'observe depuis le bas de l'escalier.", "amorce": "Il veut te parler seul à seul, et paie la tournée." }
+    ]
+  },
+  "reposLong": "Repos long (8 h) : tu récupères tous tes points de vie et tous tes dés de vie dépensés ; un maximum de points de vie réduit revient à la normale ; ton niveau d'Épuisement diminue de 1.",
+  "reposInterrompu": "Repos interrompu (combat, ou 1 h de marche ou de sorts) : aucun bénéfice, il faut recommencer ; s'il a duré au moins 1 h, tu gagnes les bénéfices d'un repos court.",
+  "sansRation": "Plus de ration dans ton sac : il faudra trouver à manger demain."
+}

@@ -21,7 +21,7 @@ import {
   Precedemment,
   ResumeQuete,
 } from './ui/ecrans';
-import { EcranSauvegarde, RappelSauvegarde } from './ui/EcranSauvegarde';
+import { EcranSauvegarde } from './ui/EcranSauvegarde';
 import { CarteMeteo } from './ui/meteo';
 import { EcranRoute } from './ui/route';
 import { EcranLieu } from './ui/lieu';
@@ -31,6 +31,7 @@ import { EcranCarnetPnj } from './ui/carnetPnj';
 import { EcranCombat } from './ui/combat';
 import { EcranInventaire, EcranTrouvaille } from './ui/trouvaille';
 import { EcranCarnetFils, EcranFil } from './ui/fil';
+import { EcranCrepuscule } from './ui/crepuscule';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -214,20 +215,13 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'crepuscule':
       return (
-        <EcranEntree
+        <EcranCrepuscule
           key={vue.entreeId}
           entreeId={vue.entreeId}
-          invite="Une ligne pour demain, un cliffhanger (facultatif)"
-          avant={<p>Le camp est dressé. La journée est close.</p>}
-          apres={
-            <>
-              <Bouton discret onClick={() => setVue({ type: 'cloture' })}>
-                Clore la quête…
-              </Bouton>
-              <RappelSauvegarde onSauvegarder={() => setVue({ type: 'sauvegarde' })} />
-            </>
-          }
           onTermine={accueil}
+          onCloture={() => setVue({ type: 'cloture' })}
+          onSauvegarde={() => setVue({ type: 'sauvegarde' })}
+          onCombat={(entreeId) => setVue({ type: 'combat', entreeId })}
         />
       );
 

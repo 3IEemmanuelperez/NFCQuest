@@ -483,3 +483,58 @@ describe('badge Fil (V1)', () => {
     expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil résolu : Qui a scellé la lettre ?');
   });
 });
+
+describe('Crépuscule V1', () => {
+  it('camp : une ration mangée ; changer d’avis la rend ; abri dans un lieu', async () => {
+    const { dormir, ajouterTrouvaille, listerObjets, arriver } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const t = await traiterTap(db, 'trouvaille', h());
+    await ajouterTrouvaille(db, t.entreeId!, { type: 'objet', nom: 'ration de voyage', sorte: 'consommable', quantite: 2 });
+    const c = await traiterTap(db, 'crepuscule', h());
+    expect(await dormir(db, c.entreeId!, 'camp')).toEqual({ ration: { reste: 1 } });
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Crépuscule : fin du jour 1, nuit au camp');
+    // Re-choisir le camp ne mange pas une seconde ration.
+    await dormir(db, c.entreeId!, 'camp');
+    expect((await listerObjets(db))[0]?.quantite).toBe(1);
+    // Changer d'avis rend la ration.
+    await dormir(db, c.entreeId!, 'abri');
+    expect((await listerObjets(db))[0]?.quantite).toBe(2);
+
+    // Jour 2 : à l'auberge, abri nommé ; jour 3 : camp sans ration... après en avoir mangé deux.
+    await traiterTap(db, 'aube', h());
+    const l = await traiterTap(db, 'lieu', h());
+    await arriver(db, l.entreeId!, { nouveau: { nom: "L'Oie Grise", type: 'auberge', eau: false } }, false);
+    const c2 = await traiterTap(db, 'crepuscule', h());
+    expect(await dormir(db, c2.entreeId!, 'abri')).toEqual({ lieu: "L'Oie Grise" });
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe("Crépuscule : fin du jour 2, nuit à l'abri, à L'Oie Grise");
+    for (let j = 0; j < 2; j++) {
+      await traiterTap(db, 'aube', h());
+      const cx = await traiterTap(db, 'crepuscule', h());
+      await dormir(db, cx.entreeId!, 'camp');
+    }
+    await traiterTap(db, 'aube', h());
+    const c5 = await traiterTap(db, 'crepuscule', h());
+    expect(await dormir(db, c5.entreeId!, 'camp')).toMatchObject({ ration: 'aucune' });
+  });
+
+  it('combat de nuit et fil résolu sans toucher au résumé du Crépuscule', async () => {
+    const { dormir, entreeDeNuit, noterCombat, ouvrirFil, evoluerFil, marquerReposInterrompu } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const f = await traiterTap(db, 'fil', h());
+    const fil = await ouvrirFil(db, f.entreeId!, { titre: 'Une dette', nature: 'dette', pnjIds: [], lieuIds: [], indiceIds: [] });
+    const c = await traiterTap(db, 'crepuscule', h());
+    await dormir(db, c.entreeId!, 'camp');
+    await evoluerFil(db, undefined, fil.id, 'resolution', '');
+    const id = await entreeDeNuit(db, 'combat');
+    await noterCombat(db, id, { adversaires: [{ nom: 'loups', fp: '1/4', nombre: 2 }], issue: 'victoire', xp: 100 });
+    await marquerReposInterrompu(db, true);
+    const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
+    expect(resumes).toContain('Crépuscule : fin du jour 1, nuit au camp');
+    expect(resumes[0]).toBe('Combat : 2 loups (FP ¼) ; victoire ; 100 XP');
+    expect((await toutesLesEntrees(db))[0]?.contexte.moment).toBe('nuit');
+    expect((await lireEtat(db)).journee?.reposInterrompu).toBe(true);
+    expect((await lireEtat(db)).etat).toBe('E1');
+  });
+});

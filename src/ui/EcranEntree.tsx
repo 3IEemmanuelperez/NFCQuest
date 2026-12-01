@@ -43,7 +43,13 @@ export function EcranEntree({
   }, [rafraichir]);
 
   useEffect(() => {
-    if (ajout) setTexte((t) => (t.trim() ? `${t.trim()}\n${ajout.texte}` : ajout.texte));
+    if (!ajout) return;
+    // Le texte proposé (présage, événement…) est enregistré aussitôt : rien ne se perd si l'on change d'écran.
+    setTexte((t) => {
+      const suivant = t.trim() ? `${t.trim()}\n${ajout.texte}` : ajout.texte;
+      completerEntree(base, entreeId, suivant);
+      return suivant;
+    });
   }, [ajout?.n]);
 
   if (!entree) return null;

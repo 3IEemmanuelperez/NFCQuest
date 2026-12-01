@@ -37,6 +37,9 @@ export interface Journee {
   heure?: number; // heure de jeu (6 à l'Aube) ; avance avec les haltes
   heuresMarche?: number; // heures de marche du jour (marche forcée au-delà de 8)
   lieuId?: Id; // lieu où l'on se trouve (mode sur place)
+  couchage?: 'camp' | 'abri'; // où l'on a dormi (Crépuscule)
+  reposInterrompu?: boolean;
+  rationId?: Id; // la ration mangée au camp (rendue si l'on change d'avis)
 }
 
 export interface Entree {
