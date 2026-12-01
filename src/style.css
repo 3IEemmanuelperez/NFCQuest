@@ -18,6 +18,7 @@
   --b-trouvaille: #c9a227;
   --b-fil: #8a5cc2;
   --b-bestiaire: #5f8f8a;
+  --b-compagnie: #b8863b;
   --b-note: #a39cb3;
 
   color-scheme: dark;
@@ -233,6 +234,7 @@ h3 {
 .b-combat { --c: var(--b-combat); }
 .b-trouvaille { --c: var(--b-trouvaille); }
 .b-fil { --c: var(--b-fil); }
+.b-compagnie { --c: var(--b-compagnie); }
 .b-bestiaire { --c: var(--b-bestiaire); }
 
 .pastille[class*='b-'] {
@@ -938,4 +940,289 @@ h3 {
 
 main {
   padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+}
+
+/* ------------------------------------------------ dés libres */
+
+.des-libres {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.3rem;
+  margin: 0.5rem 0;
+}
+
+.des-libres .choix {
+  min-height: 42px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.des-libres .poignee {
+  background: var(--accent);
+  color: #1a1206;
+}
+
+/* ------------------------------------------------ compagnie (V1) */
+
+.fiche-heros h1 {
+  color: var(--b-compagnie);
+}
+
+.fiche-heros .fiche-bloc,
+.fiche-heros .fiche-section {
+  border-top-color: var(--b-compagnie);
+}
+
+.fiche-heros .fiche-section summary {
+  color: var(--b-compagnie);
+}
+
+.modifier-lien {
+  border: none;
+  background: none;
+  padding: 0.2rem 0.3rem;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  font-style: normal;
+  text-decoration: underline;
+}
+
+.fiche-lien {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--doux);
+  text-align: right;
+}
+
+.marque {
+  margin-left: 0.2rem;
+  font-size: 0.6rem;
+  color: var(--b-compagnie);
+  vertical-align: middle;
+}
+
+.competences {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.15rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.competence {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.9rem;
+  color: var(--doux);
+}
+
+.competence.maitrisee {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.pv-carte {
+  border-left: 6px solid var(--b-route);
+}
+
+.pv-carte.a-terre {
+  border-left-color: var(--alerte);
+}
+
+.pv-total {
+  font-size: 1.1rem;
+}
+
+.pv-total strong {
+  font-size: 1.8rem;
+}
+
+.pv-temp {
+  color: var(--b-crepuscule);
+  font-size: 0.9rem;
+  filter: brightness(1.8);
+}
+
+.pv-saisie {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.8fr;
+  gap: 0.4rem;
+}
+
+.pv-saisie .saisie {
+  margin: 0;
+  text-align: center;
+}
+
+.pv-saisie .choix {
+  min-height: 48px;
+  padding: 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.choix:disabled {
+  opacity: 0.4;
+}
+
+.emplacements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+}
+
+.emplacements > span {
+  width: 3.5rem;
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+.emplacement {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--b-fil);
+  border-radius: 50%;
+  background: var(--b-fil);
+}
+
+.emplacement.vide {
+  background: transparent;
+  opacity: 0.6;
+}
+
+.capacite {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+}
+
+.heros-ligne .barre {
+  display: block;
+  height: 6px;
+  margin: 0.35rem 0 0;
+}
+
+.champ-titre {
+  margin: 0.75rem 0 0.4rem;
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+.grille-caracs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.carac-saisie {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: var(--carte);
+}
+
+.carac-saisie > span {
+  grid-column: 1 / -1;
+  color: var(--doux);
+  font-size: 0.85rem;
+}
+
+.carac-saisie strong {
+  font-size: 1.2rem;
+  color: var(--b-compagnie);
+}
+
+.saisie.nombre {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.carac-saisie .saisie.nombre {
+  width: 100%;
+}
+
+.corrigeable {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.corrigeable > .contexte {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.ligne-degats {
+  display: grid;
+  grid-template-columns: 5rem 1fr auto;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--carte-2);
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.ligne-degats .saisie {
+  margin: 0;
+}
+
+.ligne-degats .case {
+  grid-column: 1 / 3;
+}
+
+.ligne-degats .choix {
+  grid-column: 3;
+  grid-row: 1;
+  width: 40px;
+  min-height: 40px;
+}
+
+.saisie.invalide {
+  border-color: var(--alerte);
+}
+
+.apercu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: var(--carte-2);
+}
+
+.apercu p {
+  margin: 0;
+}
+
+.apercu .choix {
+  flex: none;
+  padding: 0 0.9rem;
+}
+
+.arme-options {
+  align-items: center;
+}
+
+.arme-options .case {
+  margin: 0;
+}
+
+.capacite-saisie .rangee {
+  align-items: center;
 }

@@ -10,6 +10,7 @@ export interface Lancer {
   mod: number;
   total: number;
   critique?: 'reussite' | 'echec'; // 20 ou 1 naturel sur un d20 gardé
+  detail?: string; // « 7 contondant + 4 foudre » quand les dégâts sont de plusieurs types
   le: number;
 }
 
@@ -64,6 +65,32 @@ export function lancerFormule(libelle: string, formule: string, h: Hasard, criti
     total: Math.max(0, des.reduce((s, d) => s + d.valeur, 0) + mod),
     le: maintenant,
   };
+}
+
+/** Plusieurs lignes de dégâts lancées d'un coup (« 1d8 + 3 contondant » + « 1d6 foudre »). */
+export function lancerDegats(
+  libelle: string,
+  lignes: { formule: string; type: string }[],
+  h: Hasard,
+  critique = false,
+  maintenant = Date.now(),
+): Lancer {
+  const parts = lignes.map((l) => ({ l: lancerFormule(libelle, l.formule, h, critique, maintenant), type: l.type }));
+  const total = parts.reduce((s, p) => s + p.l.total, 0);
+  return {
+    libelle: critique ? `${libelle} (critique)` : libelle,
+    formule: parts.map((p) => `${p.l.formule}${p.type ? ` ${p.type}` : ''}`).join(' + '),
+    des: parts.flatMap((p) => p.l.des),
+    mod: parts.reduce((s, p) => s + p.l.mod, 0),
+    total,
+    ...(parts.length > 1 ? { detail: parts.map((p) => `${p.l.total} ${p.type}`.trim()).join(' + ') } : {}),
+    le: maintenant,
+  };
+}
+
+/** Une poignée de dés libres : « 3d8 », « 1d100 ». */
+export function lancerPoignee(nombre: number, faces: number, h: Hasard, maintenant = Date.now()): Lancer {
+  return lancerFormule(`${nombre}d${faces}`, `${nombre}d${faces}`, h, false, maintenant);
 }
 
 export const estFormule = (t: string) => FORMULE.test(t.replace(/ /g, ' '));

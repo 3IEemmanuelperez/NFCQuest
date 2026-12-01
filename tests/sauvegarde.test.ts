@@ -225,3 +225,12 @@ it('les fils font l’aller-retour de la sauvegarde', async () => {
   await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
   expect(await vide.fils.toArray()).toEqual(await source.fils.toArray());
 });
+
+it('la Compagnie fait l’aller-retour de la sauvegarde', async () => {
+  const { creerHeros, enregistrerHeros } = await import('../src/domaine/compagnie');
+  await partie(source);
+  await enregistrerHeros(source, { ...creerHeros(), nom: 'Aldric' });
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await vide.heros.toArray()).toEqual(await source.heros.toArray());
+});

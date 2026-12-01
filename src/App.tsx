@@ -34,6 +34,7 @@ import { EcranCarnetFils, EcranFil } from './ui/fil';
 import { EcranCrepuscule } from './ui/crepuscule';
 import { EcranBestiaire } from './ui/bestiaire';
 import { PlateauDes } from './ui/des';
+import { EcranCompagnie } from './ui/compagnie';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -56,6 +57,7 @@ type Vue =
   | { type: 'fil'; entreeId: Id }
   | { type: 'carnet-fils' }
   | { type: 'bestiaire'; depart: 'chercher' | 'rencontre' }
+  | { type: 'compagnie' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -165,6 +167,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
           onBestiaire={() => setVue({ type: 'bestiaire', depart: 'chercher' })}
+          onCompagnie={() => setVue({ type: 'compagnie' })}
         />
       );
 
@@ -270,6 +273,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onCombatNote={(entreeId) => setVue({ type: 'combat', entreeId })}
         />
       );
+
+    case 'compagnie':
+      return <EcranCompagnie onTermine={accueil} />;
 
     case 'jalon':
     case 'modifier':

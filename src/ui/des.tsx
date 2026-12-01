@@ -1,6 +1,6 @@
 // Le plateau de dés : chaque jet roule à l'écran, les critiques brillent, l'historique reste à portée.
 import { useEffect, useState } from 'preact/hooks';
-import { lancerD20, lancerFormule, type Lancer, type ModeD20 } from '../domaine/des';
+import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -11,9 +11,13 @@ interface EtatDes {
   son: boolean;
   /** Dégâts à relancer en critique, proposés après un 20 naturel au toucher. */
   critiquePossible?: { libelle: string; formules: string[] };
+  /** Après l'attaque d'un héros : ses dégâts, à un toucher (doublés si le toucher est critique). */
+  suite?: { libelle: string; lignes: { formule: string; type: string }[]; critique: boolean };
+  /** Nombre de dés de la poignée libre. */
+  poignee: number;
 }
 
-let etat: EtatDes = { historique: [], mode: 'normal', ouvert: false, son: lireSon() };
+let etat: EtatDes = { historique: [], mode: 'normal', ouvert: false, son: lireSon(), poignee: 1 };
 const abonnes = new Set<(e: EtatDes) => void>();
 
 function lireSon(): boolean {
@@ -44,11 +48,12 @@ export function choisirMode(mode: ModeD20) {
   publier({ mode });
 }
 
-function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible']) {
+function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible'], suite?: EtatDes['suite']) {
   publier({
     historique: [l, ...etat.historique].slice(0, 20),
     ouvert: true,
-    ...(critiquePossible ? { critiquePossible } : { critiquePossible: undefined }),
+    critiquePossible,
+    suite,
   });
   if (etat.son) bruitDeDes(l.des.length);
   if (l.critique) navigator.vibrate?.(l.critique === 'reussite' ? [40, 60, 40] : 120);
@@ -64,6 +69,35 @@ export function jeterD20(libelle: string, mod: number, degatsAssocies: string[] 
 export function jeterFormule(libelle: string, formule: string, critique = false) {
   jouer(lancerFormule(libelle, formule, Math.random, critique));
 }
+
+/** L'attaque d'un héros : le d20, puis ses dégâts proposés juste dessous. */
+export function jeterAttaque(libelle: string, mod: number, lignes: { formule: string; type: string }[]) {
+  const l = lancerD20(`${libelle} : attaque`, mod, etat.mode, Math.random);
+  jouer(l, undefined, lignes.length ? { libelle, lignes, critique: l.critique === 'reussite' } : undefined);
+  if (etat.mode !== 'normal') publier({ mode: 'normal' });
+}
+
+/** Des dégâts de plusieurs types d'un coup (sans passer par l'attaque). */
+export function jeterDegats(libelle: string, lignes: { formule: string; type: string }[], critique = false) {
+  jouer(lancerDegats(`${libelle} : dégâts`, lignes, Math.random, critique));
+}
+
+/** Ouvre le plateau sans lancer : les dés libres. */
+export function ouvrirPlateau() {
+  publier({ ouvert: true });
+}
+
+function jeterLibre(faces: number) {
+  if (faces === 20 && etat.poignee === 1) {
+    jouer(lancerD20('d20', 0, etat.mode, Math.random));
+    if (etat.mode !== 'normal') publier({ mode: 'normal' });
+    return;
+  }
+  jouer(lancerPoignee(etat.poignee, faces, Math.random));
+  publier({ poignee: 1 }); // la poignée se vide après chaque lancer
+}
+
+const FACES_LIBRES = [4, 6, 8, 10, 12, 20, 100];
 
 export function jeterRecharge(libelle: string, min: number) {
   const l = lancerFormule(`${libelle} : recharge ${min}–6`, '1d6', Math.random);
@@ -129,9 +163,54 @@ function Face({ l }: { l: Lancer }) {
   );
 }
 
+function DesLibres({ poignee }: { poignee: number }) {
+  return (
+    <div class="des-libres">
+      <button
+        class="choix poignee"
+        onClick={() => publier({ poignee: poignee >= 8 ? 1 : poignee + 1 })}
+        aria-label={`Nombre de dés : ${poignee}. Toucher pour en ajouter.`}
+      >
+        ×{poignee}
+      </button>
+      {FACES_LIBRES.map((f) => (
+        <button key={f} class="choix de-libre" onClick={() => jeterLibre(f)} aria-label={`Lancer ${poignee}d${f}`}>
+          d{f}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Modes({ mode }: { mode: ModeD20 }) {
+  return (
+    <div class="plateau-actions">
+      {(['desavantage', 'normal', 'avantage'] as const).map((m) => (
+        <button key={m} class={mode === m ? 'choix actif' : 'choix'} onClick={() => choisirMode(m)}>
+          {{ desavantage: 'Désavantage', normal: 'Normal', avantage: 'Avantage' }[m]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function PlateauDes() {
   const e = useDes();
   const dernier = e.historique[0];
+  if (e.ouvert && !dernier) {
+    return (
+      <div class="plateau" role="dialog" aria-label="Plateau de dés">
+        <div class="plateau-tete">
+          <span class="plateau-libelle">Dés libres · choisis le nombre, puis le dé</span>
+          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
+            ×
+          </button>
+        </div>
+        <DesLibres poignee={e.poignee} />
+        <Modes mode={e.mode} />
+      </div>
+    );
+  }
   if (!e.ouvert || !dernier) {
     return e.historique.length ? (
       <button class="plateau-ferme" onClick={() => publier({ ouvert: true })} aria-label="Ouvrir le plateau de dés">
@@ -159,6 +238,7 @@ export function PlateauDes() {
             ))}
             {dernier.mod ? <span class="plateau-mod">{dernier.mod > 0 ? `+${dernier.mod}` : `−${-dernier.mod}`}</span> : null}
           </p>
+          {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
           {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
           {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
           {dernier.critique === 'reussite' && dernier.des[0]?.faces === 6 && <p class="crit-texte reussite">Rechargé !</p>}
@@ -173,13 +253,18 @@ export function PlateauDes() {
           ))}
         </div>
       )}
-      <div class="plateau-actions">
-        {(['desavantage', 'normal', 'avantage'] as const).map((m) => (
-          <button key={m} class={e.mode === m ? 'choix actif' : 'choix'} onClick={() => choisirMode(m)}>
-            {{ desavantage: 'Désavantage', normal: 'Normal', avantage: 'Avantage' }[m]}
+      {e.suite && (
+        <div class="plateau-actions">
+          <button
+            class={e.suite.critique ? 'choix crit' : 'choix actif'}
+            onClick={() => jeterDegats(e.suite!.libelle, e.suite!.lignes, e.suite!.critique)}
+          >
+            {e.suite.critique ? 'Dégâts critiques' : 'Dégâts'}
           </button>
-        ))}
-      </div>
+        </div>
+      )}
+      <Modes mode={e.mode} />
+      <DesLibres poignee={e.poignee} />
       {e.historique.length > 1 && (
         <ul class="plateau-historique">
           {e.historique.slice(1, 6).map((l) => (
