@@ -21,6 +21,16 @@ import {
   type Trajet,
 } from './voyage';
 import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
+import {
+  formatXp,
+  libelleAdversaires,
+  nomIssue,
+  progression,
+  type Combat,
+  type GroupeAdversaires,
+  type Issue,
+  type Progression,
+} from './combat';
 import { descriptionPnj, nomAttitude, type Attitude, type ContexteRencontre, type Pnj } from './pnj';
 import {
   climatDe,
@@ -559,6 +569,106 @@ export async function modifierPnj(db: BaseQuete, id: Id, modif: Partial<Omit<Pnj
       if (v === undefined || v === '') delete (p as unknown as Record<string, unknown>)[k];
       else (p as unknown as Record<string, unknown>)[k] = v;
     }
+  });
+}
+
+// ---------------------------------------------------------------- combat (journal) et XP
+
+export interface SaisieCombat {
+  adversaires: GroupeAdversaires[];
+  issue: Issue;
+  xp: number;
+  pvPerdus?: number;
+  ressources?: string;
+}
+
+export async function xpTotal(db: BaseQuete): Promise<number> {
+  const combats = await db.combats.toArray();
+  const bonus = await db.xpBonus.toArray();
+  return combats.reduce((s, c) => s + c.xp, 0) + bonus.reduce((s, b) => s + b.montant, 0);
+}
+
+export async function progressionHeros(db: BaseQuete): Promise<Progression> {
+  return progression(await xpTotal(db));
+}
+
+export interface ResultatCombat {
+  combat: Combat;
+  avant: Progression;
+  apres: Progression;
+}
+
+/** Note (ou corrige) le combat d'une entrée de journal : un seul combat par tap. */
+export async function noterCombat(
+  db: BaseQuete,
+  entreeId: Id,
+  saisie: SaisieCombat,
+  maintenant = new Date(),
+): Promise<ResultatCombat> {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.combats, db.xpBonus], async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete || !journee) throw new Error('Aucune quête en cours.');
+    const avant = await progressionHeros(db);
+    const existant = await db.combats.where('entreeId').equals(entreeId).first();
+    const adversaires = saisie.adversaires.filter((g) => g.nombre > 0 && g.nom.trim());
+    const combat: Combat = {
+      id: existant?.id ?? crypto.randomUUID(),
+      entreeId,
+      queteId: quete.id,
+      jour: journee.numero,
+      adversaires,
+      issue: saisie.issue,
+      xp: Math.max(0, Math.round(saisie.xp)),
+      le: existant?.le ?? maintenant.toISOString(),
+      ...(journee.lieuId ? { lieuId: journee.lieuId } : {}),
+      ...(saisie.pvPerdus ? { pvPerdus: Math.max(0, Math.round(saisie.pvPerdus)) } : {}),
+      ...(saisie.ressources?.trim() ? { ressources: saisie.ressources.trim() } : {}),
+    };
+    await db.combats.put(combat);
+    const qui = libelleAdversaires(adversaires) || 'adversaires inconnus';
+    const morceaux = [`Combat : ${qui}`, nomIssue(combat.issue)];
+    if (combat.xp > 0) morceaux.push(`${formatXp(combat.xp)} XP`);
+    if (combat.pvPerdus) morceaux.push(`${combat.pvPerdus} PV perdus`);
+    await db.entrees.update(entreeId, { resume: morceaux.join(' ; ') });
+    return { combat, avant, apres: await progressionHeros(db) };
+  });
+}
+
+export async function combatDeLEntree(db: BaseQuete, entreeId: Id): Promise<Combat | undefined> {
+  return db.combats.where('entreeId').equals(entreeId).first();
+}
+
+/** XP bonus accordés par le joueur, notés au journal. */
+export async function accorderXpBonus(
+  db: BaseQuete,
+  montant: number,
+  raison: string,
+  maintenant = new Date(),
+): Promise<ResultatCombat['apres']> {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.xpBonus, db.combats], async () => {
+    const { quete, journee } = await lireEtat(db);
+    const m = Math.max(0, Math.round(montant));
+    await db.xpBonus.add({
+      id: crypto.randomUUID(),
+      montant: m,
+      le: maintenant.toISOString(),
+      ...(raison.trim() ? { raison: raison.trim() } : {}),
+      ...(quete ? { queteId: quete.id } : {}),
+      ...(journee ? { jour: journee.numero } : {}),
+    });
+    await ajouterEntree(db, {
+      badge: 'note',
+      contexte: {
+        jour: journee?.numero ?? 0,
+        moment: journee?.moment ?? momentReel(maintenant),
+        mode: journee?.mode ?? 'indetermine',
+      },
+      resume: `XP bonus : ${formatXp(m)}${raison.trim() ? ` (${raison.trim()})` : ''}`,
+      creeLe: maintenant.toISOString(),
+      ...(quete ? { queteId: quete.id } : {}),
+      ...(journee ? { journeeId: journee.id } : {}),
+    });
+    return progressionHeros(db);
   });
 }
 

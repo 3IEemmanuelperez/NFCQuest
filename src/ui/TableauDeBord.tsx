@@ -10,6 +10,7 @@ import { Bouton, LigneEntree } from './commun';
 import { ResumeQuete } from './ecrans';
 import { depuis } from './EcranSauvegarde';
 import { StatutApp } from './StatutApp';
+import { CarteHeros } from './combat';
 
 interface GroupeJour {
   cle: string;
@@ -57,6 +58,7 @@ export function TableauDeBord({
   const [titres, setTitres] = useState(new Map<Id, string>());
   const [sauvegarde, setSauvegarde] = useState<Date>();
   const [meteos, setMeteos] = useState(new Map<string, string>());
+  const [rev, setRev] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -72,7 +74,7 @@ export function TableauDeBord({
         ),
       );
     })();
-  }, []);
+  }, [rev]);
 
   if (!etat) return null;
 
@@ -88,6 +90,8 @@ export function TableauDeBord({
       ) : (
         <ResumeQuete etat={etat} />
       )}
+
+      <CarteHeros onChange={() => setRev((r) => r + 1)} />
 
       <h2>Journal</h2>
       {entrees.length === 0 ? (

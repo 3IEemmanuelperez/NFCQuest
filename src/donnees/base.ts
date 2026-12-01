@@ -3,6 +3,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
+import type { Combat, XpBonus } from '../domaine/combat';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
 
@@ -18,6 +19,8 @@ export class BaseQuete extends Dexie {
   declare meta: Table<Meta, string>;
   declare lieux: Table<Lieu, string>;
   declare pnjs: Table<Pnj, string>;
+  declare combats: Table<Combat, string>;
+  declare xpBonus: Table<XpBonus, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -43,6 +46,8 @@ export class BaseQuete extends Dexie {
     this.version(3).stores({ lieux: 'id' });
     // V1 (Rencontre) : le carnet des PNJ, commun à toutes les quêtes.
     this.version(4).stores({ pnjs: 'id, lieuId' });
+    // V1 (Combat) : le journal des combats et les XP bonus.
+    this.version(5).stores({ combats: 'id, queteId, entreeId', xpBonus: 'id' });
   }
 }
 

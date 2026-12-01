@@ -190,3 +190,14 @@ it('le carnet de PNJ fait l’aller-retour de la sauvegarde', async () => {
   await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
   expect(await vide.pnjs.toArray()).toEqual(await source.pnjs.toArray());
 });
+
+it('combats et XP bonus font l’aller-retour de la sauvegarde', async () => {
+  const { noterCombat, accorderXpBonus, xpTotal } = await import('../src/domaine/jeu');
+  await partie(source);
+  const c = await traiterTap(source, 'combat', new Date('2026-12-01T12:00:00Z'));
+  await noterCombat(source, c.entreeId!, { adversaires: [{ nom: 'loups', fp: '1/4', nombre: 2 }], issue: 'victoire', xp: 100 });
+  await accorderXpBonus(source, 50, 'ruse');
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await xpTotal(vide)).toBe(150);
+});

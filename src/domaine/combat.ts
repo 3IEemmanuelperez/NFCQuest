@@ -1,0 +1,87 @@
+// Combat : journal des combats joués (adversaires, issue, XP, PV) et progression du héros.
+import donnees from '../../data/progression.json';
+import type { Id } from './types';
+
+export type Fp = keyof typeof donnees.xpParFp;
+export type Issue = keyof typeof donnees.issues;
+
+export const FPS = Object.keys(donnees.xpParFp) as Fp[];
+export const ISSUES = Object.keys(donnees.issues) as Issue[];
+export const NOTE_FP0 = donnees.noteFp0;
+export const nomIssue = (i: Issue) => donnees.issues[i].nom;
+export const issueDonneXp = (i: Issue) => donnees.issues[i].xp;
+export const xpDuFp = (fp: Fp): number => donnees.xpParFp[fp];
+
+/** « ¼ », « ½ », « ⅛ » : plus lisible sur un petit écran. */
+export function libelleFp(fp: Fp): string {
+  return ({ '1/8': '⅛', '1/4': '¼', '1/2': '½' } as Record<string, string>)[fp] ?? fp;
+}
+
+export interface GroupeAdversaires {
+  nom: string;
+  fp: Fp;
+  nombre: number;
+}
+
+export interface Combat {
+  id: Id;
+  entreeId: Id;
+  queteId: Id;
+  jour: number;
+  lieuId?: Id;
+  adversaires: GroupeAdversaires[];
+  issue: Issue;
+  xp: number; // XP retenus (calculés, ou ajustés par le joueur)
+  pvPerdus?: number;
+  ressources?: string; // sorts, potions, munitions…
+  le: string;
+}
+
+/** XP bonus accordés par le joueur lui-même (exploit, audace, quête héroïque). */
+export interface XpBonus {
+  id: Id;
+  montant: number;
+  raison?: string;
+  queteId?: Id;
+  jour?: number;
+  le: string;
+}
+
+/** XP calculés : somme des XP par FP × nombre, si l'issue en donne. */
+export function xpCalcules(adversaires: GroupeAdversaires[], issue: Issue): number {
+  if (!issueDonneXp(issue)) return 0;
+  return adversaires.reduce((s, g) => s + xpDuFp(g.fp) * Math.max(0, g.nombre), 0);
+}
+
+export interface Progression {
+  xp: number;
+  niveau: number;
+  /** XP du palier suivant (absent au niveau 20). */
+  prochainPalier?: number;
+  manque?: number;
+}
+
+/** XP nécessaires pour atteindre ce niveau (0 au niveau 1). */
+export function palierDuNiveau(niveau: number): number {
+  return donnees.paliers[Math.min(Math.max(niveau, 1), donnees.paliers.length) - 1]!;
+}
+
+export function progression(xp: number): Progression {
+  const p = donnees.paliers;
+  let niveau = 1;
+  while (niveau < p.length && xp >= p[niveau]!) niveau++;
+  const prochain = p[niveau];
+  return prochain === undefined ? { xp, niveau } : { xp, niveau, prochainPalier: prochain, manque: prochain - xp };
+}
+
+/** « 3 gobelins (FP ¼), un worg (FP ½) » */
+export function libelleAdversaires(groupes: GroupeAdversaires[]): string {
+  return groupes
+    .filter((g) => g.nombre > 0 && g.nom.trim())
+    .map((g) => `${g.nombre > 1 ? `${g.nombre} ` : ''}${g.nom.trim()} (FP ${libelleFp(g.fp)})`)
+    .join(', ');
+}
+
+export function formatXp(n: number): string {
+  return n.toLocaleString('fr-FR');
+}

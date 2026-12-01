@@ -2,6 +2,7 @@
 // Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
 import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
+import type { Combat, XpBonus } from '../domaine/combat';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
 import { normaliserQuete } from './normaliser';
@@ -23,6 +24,8 @@ export interface Sauvegarde {
   entrees: Entree[];
   lieux?: Lieu[]; // absent des sauvegardes d'avant le carnet de lieux
   pnjs?: Pnj[]; // absent des sauvegardes d'avant le carnet de PNJ
+  combats?: Combat[];
+  xpBonus?: XpBonus[];
 }
 
 export interface ResumeSauvegarde {
@@ -39,7 +42,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -50,6 +53,8 @@ export async function exporterSauvegarde(
     entrees: await db.entrees.orderBy('creeLe').toArray(),
     lieux: await db.lieux.toArray(),
     pnjs: await db.pnjs.toArray(),
+    combats: await db.combats.toArray(),
+    xpBonus: await db.xpBonus.toArray(),
   }));
 }
 
@@ -94,7 +99,7 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
     }
   }
-  for (const table of ['lieux', 'pnjs'] as const) {
+  for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus'] as const) {
     const liste = brut[table];
     if (liste !== undefined && (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string'))) {
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
@@ -123,7 +128,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -131,6 +136,8 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       db.meta.clear(),
       db.lieux.clear(),
       db.pnjs.clear(),
+      db.combats.clear(),
+      db.xpBonus.clear(),
     ]);
     // Une sauvegarde d'une version précédente est mise à niveau au passage.
     await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
@@ -138,6 +145,8 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.entrees.bulkAdd(s.entrees);
     await db.lieux.bulkAdd(s.lieux ?? []);
     await db.pnjs.bulkAdd(s.pnjs ?? []);
+    await db.combats.bulkAdd(s.combats ?? []);
+    await db.xpBonus.bulkAdd(s.xpBonus ?? []);
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });
   });

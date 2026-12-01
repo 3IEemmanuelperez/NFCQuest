@@ -386,3 +386,32 @@ describe('badge Rencontre (V1)', () => {
     expect(await contexteRencontre(db)).toEqual({ terrain: 'route' });
   });
 });
+
+describe('badge Combat (V1)', () => {
+  it('noter un combat, le corriger, XP bonus, niveau atteint', async () => {
+    const { noterCombat, accorderXpBonus, progressionHeros, arriver } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const l = await traiterTap(db, 'lieu', h());
+    const lieu = await arriver(db, l.entreeId!, { nouveau: { nom: 'Ruines de Valcreux', type: 'ruines', eau: false } }, false);
+
+    const c = await traiterTap(db, 'combat', h());
+    const r = await noterCombat(db, c.entreeId!, {
+      adversaires: [{ nom: 'gobelins', fp: '1/4', nombre: 3 }, { nom: '', fp: '1', nombre: 1 }],
+      issue: 'victoire', xp: 150, pvPerdus: 7, ressources: '1 potion de soins',
+    });
+    expect(r.combat.lieuId).toBe(lieu.id);
+    expect(r.combat.adversaires).toHaveLength(1); // le groupe sans nom est ignoré
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat : 3 gobelins (FP ¼) ; victoire ; 150 XP ; 7 PV perdus');
+    expect(r.avant.niveau).toBe(1);
+
+    // Corriger le même combat ne le compte pas deux fois.
+    await noterCombat(db, c.entreeId!, { adversaires: [{ nom: 'gobelins', fp: '1/4', nombre: 4 }], issue: 'victoire', xp: 200 });
+    expect(await db.combats.count()).toBe(1);
+    expect((await progressionHeros(db)).xp).toBe(200);
+
+    const p = await accorderXpBonus(db, 100, 'sauvetage audacieux');
+    expect(p).toEqual({ xp: 300, niveau: 2, prochainPalier: 900, manque: 600 });
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('XP bonus : 100 (sauvetage audacieux)');
+  });
+});

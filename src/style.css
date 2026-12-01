@@ -435,3 +435,64 @@ h3 {
   background: var(--carte);
   color: var(--doux);
 }
+
+/* ------------------------------------------------ combat et XP (V1) */
+
+.groupe {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--carte-2);
+}
+
+.groupe .saisie {
+  margin: 0;
+}
+
+.groupe .fp {
+  grid-column: 1 / -1;
+}
+
+.compteur {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.compteur .choix {
+  width: 44px;
+  min-height: 44px;
+  font-size: 1.3rem;
+}
+
+.compteur span {
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.niveau {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--b-trouvaille);
+}
+
+.jauge-xp p {
+  margin: 0 0 0.5rem;
+}
+
+.barre {
+  height: 10px;
+  margin-bottom: 0.75rem;
+  border-radius: 5px;
+  background: var(--carte-2);
+  overflow: hidden;
+}
+
+.barre-pleine {
+  height: 100%;
+  background: var(--b-trouvaille);
+}

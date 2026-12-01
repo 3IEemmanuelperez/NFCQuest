@@ -28,6 +28,7 @@ import { EcranLieu } from './ui/lieu';
 import { EcranCarnet } from './ui/carnet';
 import { EcranRencontre } from './ui/rencontre';
 import { EcranCarnetPnj } from './ui/carnetPnj';
+import { EcranCombat } from './ui/combat';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -44,6 +45,7 @@ type Vue =
   | { type: 'carnet' }
   | { type: 'rencontre'; entreeId: Id }
   | { type: 'carnet-pnj' }
+  | { type: 'combat'; entreeId: Id }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -67,6 +69,7 @@ function vueDepuisTap(r: ResultatTap): Vue {
       if (r.etape) return { type: 'route', entreeId: r.entreeId!, etape: r.etape };
       if (r.etapeLieu) return { type: 'lieu', entreeId: r.entreeId!, etapeLieu: r.etapeLieu };
       if (a.badge === 'rencontre') return { type: 'rencontre', entreeId: r.entreeId! };
+      if (a.badge === 'combat') return { type: 'combat', entreeId: r.entreeId! };
       return { type: 'jalon', entreeId: r.entreeId! };
     case 'afficher-etat':
       return { type: 'etat' };
@@ -173,6 +176,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       if (vue.rejoueeId && vue.badge === 'route') {
         return <EcranRoute key={vue.rejoueeId} entreeId={vue.rejoueeId} etape="depart" onTermine={accueil} />;
       }
+      if (vue.rejoueeId && vue.badge === 'combat') {
+        return <EcranCombat key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
+      }
       if (vue.rejoueeId && vue.badge === 'rencontre') {
         return <EcranRencontre key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
       }
@@ -223,6 +229,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'carnet-pnj':
       return <EcranCarnetPnj onTermine={accueil} />;
+
+    case 'combat':
+      return <EcranCombat key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
 
     case 'jalon':
     case 'modifier':
