@@ -18,6 +18,7 @@ import {
 import {
   accorderXpBonus,
   combatDeLEntree,
+  lireBourse,
   contexteRencontre,
   lireEtat,
   noterCombat,
@@ -28,6 +29,7 @@ import { libelleMeteo } from '../domaine/meteo';
 import { NOMS_MOMENTS, type Id } from '../domaine/types';
 import { nomTerrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
+import { libelleBourse } from '../domaine/trouvailles';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 
@@ -230,13 +232,16 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
   const [bonus, setBonus] = useState(false);
   const [montant, setMontant] = useState('');
   const [raison, setRaison] = useState('');
+  const [bourse, setBourse] = useState('');
   useEffect(() => {
     progressionHeros(base).then(setP);
+    lireBourse(base).then((b) => setBourse(libelleBourse(b)));
   }, []);
   if (!p) return null;
   return (
     <div class="carte heros">
       <JaugeXp p={p} />
+      <p class="contexte">Bourse : {bourse}</p>
       {bonus ? (
         <>
           <div class="rangee">

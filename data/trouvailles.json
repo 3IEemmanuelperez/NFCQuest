@@ -1,0 +1,109 @@
+{
+  "_note": "Trouvailles : objets ordinaires par lieu, pièces, gemmes et objets d'art, objets magiques (noms du SRD 5.2). Les montants et les chances sont des choix de jeu, réglables ici.",
+  "sortes": {
+    "equipement": "équipement",
+    "consommable": "consommable",
+    "tresor": "trésor",
+    "magique": "objet magique",
+    "divers": "divers"
+  },
+  "chances": {
+    "_note": "Probabilités par palier de niveau (1-4, 5-10, 11-16, 17-20) : pièces, trésor (gemme ou objet d'art), magie ; le reste est ordinaire.",
+    "pieces": [0.3, 0.3, 0.3, 0.3],
+    "tresor": [0.1, 0.15, 0.2, 0.25],
+    "magie": [0.04, 0.07, 0.1, 0.12]
+  },
+  "pieces": [
+    { "po": [0, 4], "pa": [2, 12], "pc": [5, 30] },
+    { "po": [5, 40], "pa": [5, 30], "pc": [0, 20] },
+    { "po": [40, 250], "pa": [0, 50], "pc": [0, 0] },
+    { "po": [200, 1500], "pa": [0, 0], "pc": [0, 0] }
+  ],
+  "tresors": [
+    [
+      { "nom": "agate rubanée", "valeurPo": 10 },
+      { "nom": "morceau d'obsidienne polie", "valeurPo": 10 },
+      { "nom": "chope en étain gravée", "valeurPo": 25 },
+      { "nom": "broche de cuivre émaillé", "valeurPo": 25 }
+    ],
+    [
+      { "nom": "pierre de lune", "valeurPo": 50 },
+      { "nom": "quartz étoilé", "valeurPo": 50 },
+      { "nom": "calice d'argent ciselé", "valeurPo": 250 },
+      { "nom": "petit miroir dans un cadre d'or", "valeurPo": 250 }
+    ],
+    [
+      { "nom": "perle noire", "valeurPo": 500 },
+      { "nom": "topaze", "valeurPo": 500 },
+      { "nom": "masque de cérémonie en or", "valeurPo": 750 },
+      { "nom": "tapisserie brodée de fil d'argent", "valeurPo": 750 }
+    ],
+    [
+      { "nom": "saphir étoilé", "valeurPo": 1000 },
+      { "nom": "émeraude", "valeurPo": 1000 },
+      { "nom": "couronne d'un roi oublié", "valeurPo": 2500 },
+      { "nom": "statuette d'ivoire et de platine", "valeurPo": 2500 }
+    ]
+  ],
+  "magiques": [
+    [
+      { "nom": "potion de soins", "sorte": "consommable" },
+      { "nom": "potion d'escalade", "sorte": "consommable" },
+      { "nom": "parchemin de sort (niveau 1)", "sorte": "consommable" },
+      { "nom": "corde d'escalade", "sorte": "magique" }
+    ],
+    [
+      { "nom": "potion de soins supérieurs", "sorte": "consommable" },
+      { "nom": "sac sans fond", "sorte": "magique" },
+      { "nom": "cape elfique", "sorte": "magique" },
+      { "nom": "bottes elfiques", "sorte": "magique" },
+      { "nom": "arme +1", "sorte": "magique" },
+      { "nom": "baguette de projectiles magiques", "sorte": "magique" }
+    ],
+    [
+      { "nom": "potion de soins majeurs", "sorte": "consommable" },
+      { "nom": "anneau de protection", "sorte": "magique" },
+      { "nom": "armure +1", "sorte": "magique" },
+      { "nom": "arme +2", "sorte": "magique" },
+      { "nom": "cape de protection", "sorte": "magique" }
+    ],
+    [
+      { "nom": "potion de soins suprêmes", "sorte": "consommable" },
+      { "nom": "armure +2", "sorte": "magique" },
+      { "nom": "arme +3", "sorte": "magique" },
+      { "nom": "anneau de régénération", "sorte": "magique" }
+    ]
+  ],
+  "ordinaires": {
+    "commun": [
+      { "nom": "ration de voyage", "sorte": "consommable", "quantite": [1, 3] },
+      { "nom": "torche", "sorte": "consommable", "quantite": [1, 3] },
+      { "nom": "outre d'eau", "sorte": "equipement" },
+      { "nom": "corde de chanvre", "sorte": "equipement" },
+      { "nom": "silex et briquet", "sorte": "equipement" },
+      { "nom": "dague ébréchée", "sorte": "equipement" }
+    ],
+    "village": [{ "nom": "miche de pain et fromage", "sorte": "consommable" }, { "nom": "sac de toile", "sorte": "equipement" }],
+    "ville": [{ "nom": "lettre scellée, adressée à un inconnu", "sorte": "divers" }, { "nom": "carte de la ville, annotée", "sorte": "divers" }],
+    "auberge": [{ "nom": "jeu de dés pipés", "sorte": "divers" }, { "nom": "flasque d'eau-de-vie", "sorte": "consommable" }],
+    "ferme": [{ "nom": "fourche solide", "sorte": "equipement" }, { "nom": "pommes séchées", "sorte": "consommable", "quantite": [2, 5] }],
+    "ruines": [{ "nom": "clé de bronze rongée", "sorte": "divers" }, { "nom": "fragment de fresque peinte", "sorte": "divers" }],
+    "souterrain": [{ "nom": "lanterne à capote", "sorte": "equipement" }, { "nom": "fiole d'huile", "sorte": "consommable", "quantite": [1, 3] }],
+    "sanctuaire": [{ "nom": "fiole d'eau bénite", "sorte": "consommable" }, { "nom": "symbole sacré en bois", "sorte": "equipement" }],
+    "forteresse": [{ "nom": "carreaux d'arbalète", "sorte": "consommable", "quantite": [5, 20] }, { "nom": "bouclier cabossé", "sorte": "equipement" }],
+    "campement": [{ "nom": "couverture de laine", "sorte": "equipement" }, { "nom": "flèches", "sorte": "consommable", "quantite": [5, 20] }],
+    "port": [{ "nom": "longue-vue fêlée", "sorte": "equipement" }, { "nom": "filet de pêche", "sorte": "equipement" }],
+    "site": [{ "nom": "herbes médicinales", "sorte": "consommable", "quantite": [1, 4] }, { "nom": "plume d'un oiseau inconnu", "sorte": "divers" }],
+    "route": [{ "nom": "fer à cheval", "sorte": "divers" }, { "nom": "sacoche oubliée", "sorte": "divers" }]
+  },
+  "indices": [
+    "des traces de pas qui ne mènent nulle part",
+    "un nom gravé à la hâte, à moitié effacé",
+    "une carte déchirée, dont il manque le coin nord",
+    "une lettre qui parle d'un rendez-vous à la nouvelle lune",
+    "un sceau de cire aux armes inconnues",
+    "un symbole peint à l'envers sur une porte",
+    "une plume noire, laissée en évidence",
+    "une rumeur entendue deux fois en deux lieux différents"
+  ]
+}

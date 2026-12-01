@@ -31,6 +31,14 @@ import {
   type Issue,
   type Progression,
 } from './combat';
+import {
+  ajouterPieces,
+  BOURSE_VIDE,
+  libelleTrouvaille,
+  type Bourse,
+  type Objet,
+  type Trouvaille,
+} from './trouvailles';
 import { descriptionPnj, nomAttitude, type Attitude, type ContexteRencontre, type Pnj } from './pnj';
 import {
   climatDe,
@@ -669,6 +677,80 @@ export async function accorderXpBonus(
       ...(journee ? { journeeId: journee.id } : {}),
     });
     return progressionHeros(db);
+  });
+}
+
+// ---------------------------------------------------------------- trouvailles, inventaire, bourse
+
+export async function lireBourse(db: BaseQuete): Promise<Bourse> {
+  return ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { ...BOURSE_VIDE };
+}
+
+export async function ajusterBourse(db: BaseQuete, delta: Bourse): Promise<Bourse> {
+  return db.transaction('rw', db.meta, async () => {
+    const b = ajouterPieces(await lireBourse(db), delta);
+    await db.meta.put({ cle: 'bourse', valeur: b });
+    return b;
+  });
+}
+
+/** Ajoute une trouvaille (objet, pièces ou indice) ; plusieurs trouvailles peuvent suivre un même tap. */
+export async function ajouterTrouvaille(
+  db: BaseQuete,
+  entreeId: Id,
+  t: Trouvaille,
+  maintenant = new Date(),
+): Promise<void> {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.objets, db.indices, db.meta], async () => {
+    const { quete, journee } = await lireEtat(db);
+    const origine = {
+      ...(quete ? { queteId: quete.id } : {}),
+      ...(journee ? { jour: journee.numero } : {}),
+      ...(journee?.lieuId ? { lieuId: journee.lieuId } : {}),
+    };
+    if (t.type === 'objet') {
+      const nom = t.nom.trim() || 'objet sans nom';
+      // Même nom, encore dans l'inventaire : on empile.
+      const deja = (await db.objets.where('nom').equals(nom).toArray()).find((o) => !o.epuise);
+      if (deja) await db.objets.update(deja.id, { quantite: deja.quantite + Math.max(1, t.quantite) });
+      else {
+        await db.objets.add({
+          id: crypto.randomUUID(),
+          nom,
+          quantite: Math.max(1, t.quantite),
+          sorte: t.sorte,
+          origine,
+          creeLe: maintenant.toISOString(),
+          ...(t.valeurPo ? { valeurPo: t.valeurPo } : {}),
+        });
+      }
+    } else if (t.type === 'pieces') {
+      const b = ajouterPieces(await lireBourse(db), t.pieces);
+      await db.meta.put({ cle: 'bourse', valeur: b });
+    } else {
+      await db.indices.add({ id: crypto.randomUUID(), texte: t.texte.trim(), origine, creeLe: maintenant.toISOString() });
+    }
+    const e = await db.entrees.get(entreeId);
+    if (e) {
+      const ajout = libelleTrouvaille(t);
+      const resume = e.resume.startsWith('Trouvaille : ') ? `${e.resume}, ${ajout}` : `Trouvaille : ${ajout}`;
+      await db.entrees.update(entreeId, { resume });
+    }
+  });
+}
+
+/** Objets encore portés, par sorte puis par nom. */
+export async function listerObjets(db: BaseQuete): Promise<Objet[]> {
+  const o = await db.objets.toArray();
+  return o.filter((x) => !x.epuise).sort((a, b) => a.sorte.localeCompare(b.sorte) || a.nom.localeCompare(b.nom));
+}
+
+/** + ou − : à zéro, l'objet quitte l'inventaire (il reste dans l'historique). */
+export async function changerQuantite(db: BaseQuete, id: Id, delta: number): Promise<void> {
+  await db.objets.where('id').equals(id).modify((o) => {
+    o.quantite = Math.max(0, o.quantite + delta);
+    if (o.quantite === 0) o.epuise = true;
+    else delete o.epuise;
   });
 }
 

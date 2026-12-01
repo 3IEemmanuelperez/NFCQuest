@@ -29,6 +29,7 @@ import { EcranCarnet } from './ui/carnet';
 import { EcranRencontre } from './ui/rencontre';
 import { EcranCarnetPnj } from './ui/carnetPnj';
 import { EcranCombat } from './ui/combat';
+import { EcranInventaire, EcranTrouvaille } from './ui/trouvaille';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -46,6 +47,8 @@ type Vue =
   | { type: 'rencontre'; entreeId: Id }
   | { type: 'carnet-pnj' }
   | { type: 'combat'; entreeId: Id }
+  | { type: 'trouvaille'; entreeId: Id }
+  | { type: 'inventaire' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -70,6 +73,7 @@ function vueDepuisTap(r: ResultatTap): Vue {
       if (r.etapeLieu) return { type: 'lieu', entreeId: r.entreeId!, etapeLieu: r.etapeLieu };
       if (a.badge === 'rencontre') return { type: 'rencontre', entreeId: r.entreeId! };
       if (a.badge === 'combat') return { type: 'combat', entreeId: r.entreeId! };
+      if (a.badge === 'trouvaille') return { type: 'trouvaille', entreeId: r.entreeId! };
       return { type: 'jalon', entreeId: r.entreeId! };
     case 'afficher-etat':
       return { type: 'etat' };
@@ -147,6 +151,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onSauvegarde={() => setVue({ type: 'sauvegarde' })}
           onCarnet={() => setVue({ type: 'carnet' })}
           onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
+          onInventaire={() => setVue({ type: 'inventaire' })}
         />
       );
 
@@ -175,6 +180,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       // Si un badge de fait attendait, c'est lui que le joueur veut compléter.
       if (vue.rejoueeId && vue.badge === 'route') {
         return <EcranRoute key={vue.rejoueeId} entreeId={vue.rejoueeId} etape="depart" onTermine={accueil} />;
+      }
+      if (vue.rejoueeId && vue.badge === 'trouvaille') {
+        return <EcranTrouvaille key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
       }
       if (vue.rejoueeId && vue.badge === 'combat') {
         return <EcranCombat key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
@@ -232,6 +240,12 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'combat':
       return <EcranCombat key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+
+    case 'trouvaille':
+      return <EcranTrouvaille key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+
+    case 'inventaire':
+      return <EcranInventaire onTermine={accueil} />;
 
     case 'jalon':
     case 'modifier':

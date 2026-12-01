@@ -415,3 +415,32 @@ describe('badge Combat (V1)', () => {
     expect((await toutesLesEntrees(db))[0]?.resume).toBe('XP bonus : 100 (sauvetage audacieux)');
   });
 });
+
+describe('badge Trouvaille (V1)', () => {
+  it('objets empilés, pièces dans la bourse, indice au carnet, un seul résumé', async () => {
+    const { ajouterTrouvaille, listerObjets, lireBourse, changerQuantite, ajusterBourse } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const t = await traiterTap(db, 'trouvaille', h());
+    await ajouterTrouvaille(db, t.entreeId!, { type: 'objet', nom: 'torche', sorte: 'consommable', quantite: 2 });
+    await ajouterTrouvaille(db, t.entreeId!, { type: 'pieces', pieces: { po: 12, pa: 3, pc: 0 } });
+    await ajouterTrouvaille(db, t.entreeId!, { type: 'indice', texte: 'un sceau aux armes inconnues' });
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe(
+      'Trouvaille : 2 × torche, 12 po, 3 pa, indice : un sceau aux armes inconnues',
+    );
+    const t2 = await traiterTap(db, 'trouvaille', new Date(h().getTime() + 20_000));
+    await ajouterTrouvaille(db, t2.entreeId!, { type: 'objet', nom: 'torche', sorte: 'consommable', quantite: 1 });
+    let objets = await listerObjets(db);
+    expect(objets).toHaveLength(1);
+    expect(objets[0]?.quantite).toBe(3);
+    expect(await lireBourse(db)).toEqual({ po: 12, pa: 3, pc: 0 });
+    expect(await db.indices.count()).toBe(1);
+
+    await changerQuantite(db, objets[0]!.id, -3);
+    objets = await listerObjets(db);
+    expect(objets).toHaveLength(0);
+    expect(await db.objets.count()).toBe(1); // gardé dans l'historique
+
+    expect(await ajusterBourse(db, { po: -20, pa: 0, pc: 0 })).toEqual({ po: 0, pa: 3, pc: 0 });
+  });
+});

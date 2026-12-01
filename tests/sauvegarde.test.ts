@@ -201,3 +201,17 @@ it('combats et XP bonus font l’aller-retour de la sauvegarde', async () => {
   await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
   expect(await xpTotal(vide)).toBe(150);
 });
+
+it('inventaire, indices et bourse font l’aller-retour de la sauvegarde', async () => {
+  const { ajouterTrouvaille, lireBourse, listerObjets } = await import('../src/domaine/jeu');
+  await partie(source);
+  const t = await traiterTap(source, 'trouvaille', new Date('2026-12-01T12:00:00Z'));
+  await ajouterTrouvaille(source, t.entreeId!, { type: 'objet', nom: 'corde', sorte: 'equipement', quantite: 1 });
+  await ajouterTrouvaille(source, t.entreeId!, { type: 'pieces', pieces: { po: 5, pa: 0, pc: 0 } });
+  await ajouterTrouvaille(source, t.entreeId!, { type: 'indice', texte: 'une plume noire' });
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await listerObjets(vide)).toHaveLength(1);
+  expect(await lireBourse(vide)).toEqual({ po: 5, pa: 0, pc: 0 });
+  expect(await vide.indices.count()).toBe(1);
+});

@@ -46,12 +46,14 @@ export function TableauDeBord({
   onSauvegarde,
   onCarnet,
   onCarnetPnj,
+  onInventaire,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
   onSauvegarde: () => void;
   onCarnet: () => void;
   onCarnetPnj: () => void;
+  onInventaire: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -100,6 +102,9 @@ export function TableauDeBord({
         <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
       )}
 
+      <Bouton discret onClick={onInventaire}>
+        Inventaire
+      </Bouton>
       <div class="rangee">
         <Bouton discret onClick={onCarnet}>
           Carnet de lieux
