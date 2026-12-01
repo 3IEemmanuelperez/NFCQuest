@@ -7,7 +7,6 @@ import {
   contexteRencontre,
   lireBourse,
   listerObjets,
-  progressionHeros,
 } from '../domaine/jeu';
 import {
   libelleBourse,
@@ -25,6 +24,7 @@ import {
 } from '../domaine/trouvailles';
 import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
+import { niveauxCompagnie } from '../domaine/compagnie';
 import { Bouton, Ecran } from './commun';
 import { EcranEntree } from './EcranEntree';
 
@@ -64,7 +64,7 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
     (async () => {
       const c = await contexteRencontre(base);
       setCtx({ ...(c.typeLieu ? { typeLieu: c.typeLieu } : {}), ...(c.terrain ? { terrain: c.terrain } : {}) });
-      setNiveau((await progressionHeros(base)).niveau);
+      setNiveau(Math.max(...(await niveauxCompagnie(base))));
     })();
   }, []);
   if (!ctx) return null;

@@ -16,6 +16,11 @@ import {
   pvMaxCalcules,
   sansCorrection,
   subirDegats,
+  soigner,
+  jetContreLaMort,
+  reposLong,
+  reposCourt,
+  depenserDeVie,
   armeDepuisSrd,
   tirer4d6,
   type ArmeSrd,
@@ -224,5 +229,125 @@ describe('armes : bonus par ligne, armes du SRD, anciennes fiches', () => {
       expect(t.total).toBeGreaterThanOrEqual(3);
       expect(t.total).toBeLessThanOrEqual(18);
     }
+  });
+});
+
+const soignerH = (h: Heros, n: number) => soigner(h, n, calculer(h).pvMax);
+
+describe('à terre, et la mort', () => {
+  const h0 = () => ({ ...paladin(1), pv: { actuels: 5, temporaires: 0 } });
+  it('tomber à 0 : en péril ; dégâts massifs : mort sur le coup', () => {
+    expect(subirDegats(h0(), 7, 12).agonie).toEqual({ succes: 0, echecs: 0, etat: 'en-peril' });
+    expect(subirDegats(h0(), 5 + 12, 12).agonie?.etat).toBe('mort');
+  });
+  it('touché à terre : un échec, deux sur un critique', () => {
+    const a = subirDegats(h0(), 7, 12);
+    expect(subirDegats(a, 3, 12).agonie?.echecs).toBe(1);
+    expect(subirDegats(a, 3, 12, true).agonie?.echecs).toBe(2);
+  });
+  it('jets contre la mort : 10+ réussit, 1 compte double, 20 relève, trois de chaque', () => {
+    let h = subirDegats(h0(), 7, 12);
+    h = jetContreLaMort(h, 12).h;
+    h = jetContreLaMort(h, 1).h;
+    expect(h.agonie).toEqual({ succes: 1, echecs: 2, etat: 'en-peril' });
+    expect(jetContreLaMort(h, 4).h.agonie?.etat).toBe('mort');
+    expect(jetContreLaMort(jetContreLaMort(h, 15).h, 10).h.agonie?.etat).toBe('stabilise');
+    const releve = jetContreLaMort(h, 20).h;
+    expect(releve.pv.actuels).toBe(1);
+    expect(releve.agonie).toBeUndefined();
+  });
+  it('un soin efface l’agonie ; un mort ne se soigne pas', () => {
+    const a = subirDegats(h0(), 7, 12);
+    expect(soignerH(a, 3).agonie).toBeUndefined();
+    const mort = subirDegats(h0(), 40, 12);
+    expect(soignerH(mort, 3).pv.actuels).toBe(0);
+  });
+});
+
+describe('repos et dés de vie', () => {
+  it('repos long : tout revient ; repos court : les capacités courtes', () => {
+    const h: Heros = {
+      ...paladin(5),
+      pv: { actuels: 3, temporaires: 0 },
+      desDeVieUtilises: 4,
+      emplacementsUtilises: [3, 1],
+      capacites: [
+        { id: 'c', nom: 'Conduit divin', max: 2, restant: 0, recup: 'court' },
+        { id: 'i', nom: 'Imposition des mains', max: 25, restant: 5, recup: 'long' },
+      ],
+    };
+    const long = reposLong(h);
+    expect(long.pv.actuels).toBe(44);
+    expect(long.desDeVieUtilises).toBe(0);
+    expect(long.emplacementsUtilises).toEqual([]);
+    expect(long.capacites.map((c) => c.restant)).toEqual([2, 25]);
+    const court = reposCourt(h);
+    expect(court.capacites.map((c) => c.restant)).toEqual([2, 5]);
+    expect(court.emplacementsUtilises).toEqual([3, 1]);
+    const occultiste = { ...h, classe: 'occultiste', emplacementsUtilises: [0, 2] };
+    expect(reposCourt(occultiste).emplacementsUtilises).toEqual([]);
+  });
+  it('un dé de vie rend le dé + Con, au moins 1', () => {
+    const h = { ...paladin(5), pv: { actuels: 10, temporaires: 0 } };
+    const r = depenserDeVie(h, 4);
+    expect(r.soin).toBe(6);
+    expect(r.h.pv.actuels).toBe(16);
+    expect(calculer(r.h).desDeVieRestants).toBe(4);
+    const faible = { ...h, carac: { ...h.carac, con: 6 } };
+    expect(depenserDeVie(faible, 1).soin).toBe(1);
+    expect(depenserDeVie({ ...h, desDeVieUtilises: 5 }, 6).soin).toBe(0);
+  });
+});
+
+describe('armes magiques', () => {
+  it('magique sans bonus : rien ne change aux nombres, mais elle est magique', () => {
+    const h = paladin();
+    h.armes[0]!.estMagique = true;
+    const a = calculer(h).armes['marteau']!;
+    expect(a.magique).toBe(true);
+    expect(a.toucher).toBe(6);
+    h.armes[0]!.estMagique = false;
+    expect(calculer(h).armes['marteau']!.magique).toBe(false);
+    h.armes[0]!.magique = 2;
+    expect(calculer(h).armes['marteau']!.magique).toBe(true);
+  });
+});
+
+describe('XP partagés dans la Compagnie', () => {
+  const bases: BaseQuete[] = [];
+  let n = 0;
+  afterEach(async () => {
+    await Promise.all(bases.splice(0).map((db) => db.delete()));
+  });
+  it('chaque combat se divise entre les héros présents ; la nuit réparatrice vaut un repos long', async () => {
+    const { declarerQuete, traiterTap, noterCombat, accorderXpBonus } = await import('../src/domaine/jeu');
+    const { xpDesHeros, niveauxCompagnie, reposDeLaNuit } = await import('../src/domaine/compagnie');
+    const db = new BaseQuete(`xp-${n++}`);
+    await db.open();
+    bases.push(db);
+    const a = await enregistrerHeros(db, { ...paladin(1), id: 'a', xpDepart: 0 });
+    const b = await enregistrerHeros(db, { ...paladin(3), id: 'b', nom: 'Mira', xpDepart: 900 });
+    await declarerQuete(db, 'Test', '', new Date('2026-12-01T08:00:00Z'));
+    const t = await traiterTap(db, 'combat', new Date('2026-12-01T10:00:00Z'));
+    await noterCombat(db, t.entreeId!, { adversaires: [], issue: 'victoire', xp: 301, herosIds: ['a', 'b'] });
+    const t2 = await traiterTap(db, 'combat', new Date('2026-12-01T11:00:00Z'));
+    await noterCombat(db, t2.entreeId!, { adversaires: [], issue: 'victoire', xp: 100, herosIds: ['b'] });
+    await accorderXpBonus(db, 50, 'ruse', new Date('2026-12-01T12:00:00Z'), ['a', 'b']);
+    const xp = await xpDesHeros(db);
+    expect(xp.get('a')).toBe(150 + 25);
+    expect(xp.get('b')).toBe(900 + 150 + 100 + 25);
+    expect(await niveauxCompagnie(db)).toEqual([1, 3]);
+    // Une nuit au camp, puis l'Aube : repos long.
+    await changerPv(db, a.id, -10);
+    await traiterTap(db, 'crepuscule', new Date('2026-12-01T20:00:00Z'));
+    const { dormir, lireEtat } = await import('../src/domaine/jeu');
+    const { journee } = await lireEtat(db);
+    await dormir(db, (await db.entrees.toArray()).at(-1)!.id, 'abri');
+    expect(journee).toBeDefined();
+    await traiterTap(db, 'aube', new Date('2026-12-02T07:00:00Z'));
+    expect(await reposDeLaNuit(db)).toEqual({ sorte: 'long', heros: ['Aldric', 'Mira'] });
+    expect((await lireHeros(db, a.id))!.pv.actuels).toBe(12);
+    expect(await reposDeLaNuit(db)).toEqual({ sorte: 'aucun' });
+    void b;
   });
 });

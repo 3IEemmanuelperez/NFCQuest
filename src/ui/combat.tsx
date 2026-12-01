@@ -13,8 +13,12 @@ import {
   type Fp,
   type GroupeAdversaires,
   type Issue,
+  type Combat,
   type Progression,
 } from '../domaine/combat';
+import { listerHeros, xpDesHeros } from '../domaine/compagnie';
+import { chargerBestiaire, chercher, cle, type Bestiaire, type Creature } from '../domaine/bestiaire';
+import { calculer, progressionDuHeros, type Heros } from '../domaine/heros';
 import {
   accorderXpBonus,
   combatDeLEntree,
@@ -68,9 +72,16 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
   const [xpManuel, setXpManuel] = useState<string>();
   const [pv, setPv] = useState('');
   const [ressources, setRessources] = useState('');
+  const [compagnie, setCompagnie] = useState<Heros[]>([]);
+  const [bestiaire, setBestiaire] = useState<Bestiaire>();
+  const [presents, setPresents] = useState<string[]>([]);
 
   useEffect(() => {
+    chargerBestiaire().then(setBestiaire);
     (async () => {
+      const actifs = (await listerHeros(base)).filter((h) => h.actif);
+      setCompagnie(actifs);
+      setPresents(actifs.map((h) => h.id));
       const ctx = await contexteRencontre(base);
       const { journee } = await lireEtat(base);
       const entree = await base.entrees.get(entreeId);
@@ -88,6 +99,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
         setXpManuel(String(c.xp));
         setPv(c.pvPerdus ? String(c.pvPerdus) : '');
         setRessources(c.ressources ?? '');
+        if (c.herosIds) setPresents(c.herosIds);
       }
     })();
   }, []);
@@ -105,6 +117,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
         xp,
         ...(Number(pv) > 0 ? { pvPerdus: Number(pv) } : {}),
         ...(ressources.trim() ? { ressources } : {}),
+        ...(compagnie.length ? { herosIds: presents } : {}),
       }),
     );
 
@@ -123,11 +136,14 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
               +
             </button>
           </div>
-          <input
-            class="saisie"
-            placeholder="Qui ? (gobelins, loup…)"
-            value={g.nom}
-            onInput={(e) => maj(i, { nom: (e.target as HTMLInputElement).value })}
+          <ChoixAdversaire
+            groupe={g}
+            b={bestiaire}
+            onNom={(nom) => {
+              const { creatureId: _, ...reste } = g;
+              setGroupes((gs) => gs.map((x, k) => (k === i ? { ...reste, nom } : x)));
+            }}
+            onCreature={(c) => maj(i, { nom: c.nom, fp: c.fp as Fp, creatureId: c.id })}
           />
           <select
             class="saisie fp"
@@ -168,6 +184,25 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
       {!issueDonneXp(issue) && xpManuel === undefined && (
         <p class="contexte">Pas d'XP quand les adversaires ne sont pas vaincus ; tu peux en accorder quand même.</p>
       )}
+      {compagnie.length > 0 && (
+        <>
+          <h2>Qui a combattu ?</h2>
+          <div class="grille-choix">
+            {compagnie.map((h) => (
+              <button
+                key={h.id}
+                class={presents.includes(h.id) ? 'choix actif' : 'choix'}
+                onClick={() => setPresents((p) => (p.includes(h.id) ? p.filter((x) => x !== h.id) : [...p, h.id]))}
+              >
+                {h.nom}
+              </button>
+            ))}
+          </div>
+          <p class="contexte">
+            Les XP se partagent entre eux : {presents.length ? `${formatXp(Math.floor(xp / presents.length))} chacun` : 'personne'}.
+          </p>
+        </>
+      )}
       <div class="rangee">
         <label class="champ">
           PV perdus
@@ -190,6 +225,63 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
   );
 }
 
+/** Le nom d'un adversaire : écrit à la main, ou choisi parmi les créatures du SRD (FP rempli d'office). */
+function ChoixAdversaire({
+  groupe,
+  b,
+  onNom,
+  onCreature,
+}: {
+  groupe: GroupeAdversaires;
+  b: Bestiaire | undefined;
+  onNom: (nom: string) => void;
+  onCreature: (c: Creature) => void;
+}) {
+  const [ouvert, setOuvert] = useState(false);
+  const q = cle(groupe.nom);
+  const suggestions =
+    b && ouvert && q.length >= 2 && !groupe.creatureId
+      ? chercher(b.creatures, { texte: groupe.nom })
+          .sort((x, y) => Number(cle(y.nom).startsWith(q)) - Number(cle(x.nom).startsWith(q)))
+          .slice(0, 6)
+      : [];
+  return (
+    <div class="choix-adversaire">
+      <input
+        class="saisie"
+        placeholder="Qui ? Tape un nom : loup, gobelin…"
+        value={groupe.nom}
+        onFocus={() => setOuvert(true)}
+        onInput={(e) => {
+          setOuvert(true);
+          onNom((e.target as HTMLInputElement).value);
+        }}
+      />
+      {groupe.creatureId && <span class="srd-marque">fiche du Bestiaire</span>}
+      {suggestions.length > 0 && (
+        <div class="suggestions">
+          {suggestions.map((c) => (
+            <button
+              key={c.id}
+              class="ligne"
+              onClick={() => {
+                onCreature(c);
+                setOuvert(false);
+              }}
+            >
+              <span class="pastille b-bestiaire" aria-hidden="true" />
+              <span class="ligne-texte">
+                <span class="ligne-resume">{c.nom}</span>
+              </span>
+              <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BilanCombat({ resultat, onCorriger }: { resultat: ResultatCombat; onCorriger: () => void }) {
   const { combat, avant, apres } = resultat;
   const monte = apres.niveau > avant.niveau;
@@ -201,12 +293,49 @@ function BilanCombat({ resultat, onCorriger }: { resultat: ResultatCombat; onCor
         {combat.pvPerdus ? ` · ${combat.pvPerdus} PV perdus` : ''}
         {combat.ressources ? ` · ${combat.ressources}` : ''}
       </p>
-      {monte && <p class="niveau">Niveau {apres.niveau} atteint !</p>}
-      <JaugeXp p={apres} />
+      <XpCompagnie combat={combat} repli={
+        <>
+          {monte && <p class="niveau">Niveau {apres.niveau} atteint !</p>}
+          <JaugeXp p={apres} />
+        </>
+      } />
       <Bouton discret onClick={onCorriger}>
         Corriger
       </Bouton>
     </div>
+  );
+}
+
+/** Après un combat : la part de chaque héros présent, et ceux qui peuvent monter de niveau. */
+function XpCompagnie({ combat, repli }: { combat: Combat; repli: preact.ComponentChildren }) {
+  const [lignes, setLignes] = useState<{ h: Heros; xp: number }[]>();
+  useEffect(() => {
+    (async () => {
+      const hs = await listerHeros(base);
+      const xp = await xpDesHeros(base);
+      const ids = combat.herosIds ?? hs.filter((h) => h.actif).map((h) => h.id);
+      setLignes(hs.filter((h) => ids.includes(h.id)).map((h) => ({ h, xp: xp.get(h.id) ?? 0 })));
+    })();
+  }, [combat]);
+  if (!lignes) return null;
+  if (!lignes.length) return <>{repli}</>;
+  const part = Math.floor(combat.xp / lignes.length);
+  return (
+    <>
+      <p class="contexte">
+        {lignes.length > 1 ? `${formatXp(part)} XP chacun` : `${formatXp(part)} XP pour ${lignes[0]!.h.nom}`}
+      </p>
+      {lignes.map(({ h, xp }) => {
+        const p = progressionDuHeros(h, xp);
+        return (
+          <div key={h.id}>
+            <p class="heros-nom">{h.nom}</p>
+            {p.peutMonter && <p class="niveau">Niveau {h.niveau + 1} atteint ! À valider sur sa fiche.</p>}
+            <JaugeXp p={p} />
+          </div>
+        );
+      })}
+    </>
   );
 }
 
@@ -230,6 +359,7 @@ export function JaugeXp({ p }: { p: Progression }) {
 /** Sur l'accueil : la jauge du héros et les XP bonus que le joueur s'accorde. */
 export function CarteHeros({ onChange }: { onChange?: () => void }) {
   const [p, setP] = useState<Progression>();
+  const [compagnie, setCompagnie] = useState<{ h: Heros; xp: number }[]>([]);
   const [bonus, setBonus] = useState(false);
   const [montant, setMontant] = useState('');
   const [raison, setRaison] = useState('');
@@ -237,11 +367,36 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
   useEffect(() => {
     progressionHeros(base).then(setP);
     lireBourse(base).then((b) => setBourse(libelleBourse(b)));
-  }, []);
+    (async () => {
+      const xp = await xpDesHeros(base);
+      setCompagnie((await listerHeros(base)).filter((h) => h.actif).map((h) => ({ h, xp: xp.get(h.id) ?? 0 })));
+    })();
+  }, [p]);
   if (!p) return null;
   return (
     <div class="carte heros">
-      <JaugeXp p={p} />
+      {compagnie.length ? (
+        compagnie.map(({ h, xp }) => {
+          const pr = progressionDuHeros(h, xp);
+          const v = calculer(h);
+          return (
+            <div key={h.id} class="heros-accueil">
+              <p>
+                <strong>{h.nom}</strong> · niv. {h.niveau} · {h.pv.actuels}/{v.pvMax} PV
+                {pr.peutMonter && <span class="niveau-dispo"> · niveau {h.niveau + 1} !</span>}
+              </p>
+              <div class="barre fine">
+                <div
+                  class="barre-pleine"
+                  style={{ width: `${Math.round(100 * Math.min(1, pr.prochainPalier ? (xp - palierDuNiveau(h.niveau)) / (pr.prochainPalier - palierDuNiveau(h.niveau)) : 1))}%` }}
+                />
+              </div>
+            </div>
+          );
+        })
+      ) : (
+        <JaugeXp p={p} />
+      )}
       <p class="contexte">Bourse : {bourse}</p>
       {bonus ? (
         <>
@@ -263,7 +418,8 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
           <Bouton
             desactive={!(Number(montant) > 0)}
             onClick={async () => {
-              setP(await accorderXpBonus(base, Number(montant), raison));
+              const ids = compagnie.map((c) => c.h.id);
+              setP(await accorderXpBonus(base, Number(montant), raison, new Date(), ids.length ? ids : undefined));
               setBonus(false);
               setMontant('');
               setRaison('');

@@ -61,14 +61,17 @@ function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible'], suite?
 }
 
 /** Un jet de d20 (attaque, test, sauvegarde, initiative) avec le mode Avantage/Désavantage choisi. */
-export function jeterD20(libelle: string, mod: number, degatsAssocies: string[] = []) {
+export function jeterD20(libelle: string, mod: number, degatsAssocies: string[] = []): Lancer {
   const l = lancerD20(libelle, mod, etat.mode, Math.random);
   jouer(l, l.critique === 'reussite' && degatsAssocies.length ? { libelle, formules: degatsAssocies } : undefined);
   if (etat.mode !== 'normal') publier({ mode: 'normal' }); // l'Avantage ne vaut que pour un jet
+  return l;
 }
 
-export function jeterFormule(libelle: string, formule: string, critique = false) {
-  jouer(lancerFormule(libelle, formule, Math.random, critique));
+export function jeterFormule(libelle: string, formule: string, critique = false): Lancer {
+  const l = lancerFormule(libelle, formule, Math.random, critique);
+  jouer(l);
+  return l;
 }
 
 /** L'attaque d'un héros : le d20, puis ses dégâts proposés juste dessous. */
@@ -212,7 +215,7 @@ function Modes({ mode }: { mode: ModeD20 }) {
 }
 
 /** L'onglet Dés : le plateau posé dans la page, toujours ouvert. */
-export function OngletDes() {
+export function OngletDes({ children }: { children?: preact.ComponentChildren }) {
   const e = useDes();
   const dernier = e.historique[0];
   return (
@@ -223,6 +226,23 @@ export function OngletDes() {
         <DesLibres poignee={e.poignee} enLigne />
         <Modes mode={e.mode} />
         {dernier && <Resultat e={e} dernier={dernier} />}
+        {children}
+        <label class="case petite">
+        <input
+          type="checkbox"
+          checked={e.son}
+          onChange={(ev) => {
+            const son = (ev.target as HTMLInputElement).checked;
+            try {
+              localStorage.setItem('nfcquest.son', son ? 'oui' : 'non');
+            } catch {
+              /* rien */
+            }
+            publier({ son });
+          }}
+        />
+        Bruit des dés
+      </label>
       </div>
     </section>
   );
@@ -263,7 +283,7 @@ function Resultat({ e, dernier }: { e: EtatDes; dernier: Lancer }) {
   );
 }
 
-export function PlateauDes() {
+export function PlateauDes({ children }: { children?: preact.ComponentChildren }) {
   const e = useDes();
   const dernier = e.historique[0];
   if (e.ouvert && !dernier) {
@@ -317,6 +337,7 @@ export function PlateauDes() {
           ))}
         </div>
       )}
+      {children}
       {e.suite && (
         <div class="plateau-actions">
           <button
@@ -328,10 +349,9 @@ export function PlateauDes() {
         </div>
       )}
       <Modes mode={e.mode} />
-      <DesLibres poignee={e.poignee} />
       {e.historique.length > 1 && (
         <ul class="plateau-historique">
-          {e.historique.slice(1, 6).map((l) => (
+          {e.historique.slice(1, 3).map((l) => (
             <li key={l.le}>
               <span>{l.libelle}</span>
               <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
@@ -339,22 +359,6 @@ export function PlateauDes() {
           ))}
         </ul>
       )}
-      <label class="case petite">
-        <input
-          type="checkbox"
-          checked={e.son}
-          onChange={(ev) => {
-            const son = (ev.target as HTMLInputElement).checked;
-            try {
-              localStorage.setItem('nfcquest.son', son ? 'oui' : 'non');
-            } catch {
-              /* rien */
-            }
-            publier({ son });
-          }}
-        />
-        Bruit des dés
-      </label>
     </div>
   );
 }

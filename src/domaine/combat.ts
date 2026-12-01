@@ -35,6 +35,8 @@ export interface Combat {
   xp: number; // XP retenus (calculés, ou ajustés par le joueur)
   pvPerdus?: number;
   ressources?: string; // sorts, potions, munitions…
+  /** Les héros de la Compagnie qui ont combattu : ils se partagent les XP. */
+  herosIds?: string[];
   le: string;
 }
 
@@ -42,6 +44,8 @@ export interface Combat {
 export interface XpBonus {
   id: Id;
   montant: number;
+  /** Les héros qui se partagent ce bonus (toute la Compagnie, par défaut). */
+  herosIds?: string[];
   raison?: string;
   queteId?: Id;
   jour?: number;

@@ -597,6 +597,7 @@ export interface SaisieCombat {
   xp: number;
   pvPerdus?: number;
   ressources?: string;
+  herosIds?: string[];
 }
 
 export async function xpTotal(db: BaseQuete): Promise<number> {
@@ -640,6 +641,8 @@ export async function noterCombat(
       ...(journee.lieuId ? { lieuId: journee.lieuId } : {}),
       ...(saisie.pvPerdus ? { pvPerdus: Math.max(0, Math.round(saisie.pvPerdus)) } : {}),
       ...(saisie.ressources?.trim() ? { ressources: saisie.ressources.trim() } : {}),
+      // Une correction sans liste de héros garde ceux du combat d'origine.
+      ...((saisie.herosIds ?? existant?.herosIds) ? { herosIds: saisie.herosIds ?? existant!.herosIds! } : {}),
     };
     await db.combats.put(combat);
     const qui = libelleAdversaires(adversaires) || 'adversaires inconnus';
@@ -661,6 +664,7 @@ export async function accorderXpBonus(
   montant: number,
   raison: string,
   maintenant = new Date(),
+  herosIds?: string[],
 ): Promise<ResultatCombat['apres']> {
   return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.xpBonus, db.combats], async () => {
     const { quete, journee } = await lireEtat(db);
@@ -670,6 +674,7 @@ export async function accorderXpBonus(
       montant: m,
       le: maintenant.toISOString(),
       ...(raison.trim() ? { raison: raison.trim() } : {}),
+      ...(herosIds?.length ? { herosIds } : {}),
       ...(quete ? { queteId: quete.id } : {}),
       ...(journee ? { jour: journee.numero } : {}),
     });
@@ -945,7 +950,7 @@ export async function combatDepuisBestiaire(
   db: BaseQuete,
   adversaires: GroupeAdversaires[],
   maintenant = new Date(),
-  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources'> = {},
+  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources' | 'herosIds'> = {},
 ): Promise<Id | undefined> {
   const { etat } = await lireEtat(db);
   if (etat === 'E0') return undefined;
@@ -953,6 +958,8 @@ export async function combatDepuisBestiaire(
     etat === 'E2'
       ? await db.transaction('rw', db.quetes, db.journees, db.entrees, () => jalonInterne(db, 'combat', maintenant))
       : await entreeDeNuit(db, 'combat', maintenant);
+  // Jouer l'initiative la nuit interrompt le repos long (SRD 5.2.1).
+  if (etat !== 'E2') await marquerReposInterrompu(db, true);
   await noterCombat(db, entreeId, { adversaires, issue: 'victoire', xp: xpCalcules(adversaires, 'victoire'), ...extra }, maintenant);
   return entreeId;
 }

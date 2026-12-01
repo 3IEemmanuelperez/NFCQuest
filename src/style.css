@@ -1357,3 +1357,152 @@ main {
 .plateau.en-ligne .plateau-libelle {
   margin: 0.75rem 0 0;
 }
+
+/* ------------------------------------------------ combat : dégâts appliqués, agonie, repos (V1) */
+
+.magique {
+  color: var(--b-fil);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.appliquer {
+  margin: 0.25rem 0 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--carte-2);
+}
+
+.appliquer .grille-choix {
+  margin-bottom: 0.4rem;
+}
+
+.appliquer .choix {
+  min-height: 40px;
+  padding: 0 0.2rem;
+  font-size: 0.8rem;
+}
+
+.cibles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cibles .puce:disabled {
+  opacity: 0.45;
+}
+
+.cibles .puce.actif:disabled {
+  opacity: 1;
+  color: var(--b-route);
+}
+
+.agonie {
+  margin: 0.5rem 0;
+}
+
+.agonie-etat {
+  margin: 0 0 0.3rem;
+  color: var(--alerte);
+  font-weight: 700;
+}
+
+.agonie-ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--doux);
+}
+
+.agonie-ligne span:not(.mort-pastille) {
+  margin-left: 0.4rem;
+}
+
+.mort-pastille {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--doux);
+  border-radius: 50%;
+}
+
+.mort-pastille.reussie {
+  border-color: var(--b-route);
+  background: var(--b-route);
+}
+
+.mort-pastille.ratee {
+  border-color: var(--alerte);
+  background: var(--alerte);
+}
+
+.agonie .choix {
+  width: 100%;
+}
+
+.repos {
+  border-left: 6px solid var(--b-crepuscule);
+}
+
+.repos-heros {
+  margin-bottom: 0.75rem;
+}
+
+.repos-heros p {
+  margin: 0 0 0.35rem;
+}
+
+.repos-heros .choix {
+  width: 100%;
+  padding: 0 0.5rem;
+}
+
+.heros-accueil p {
+  margin: 0 0 0.3rem;
+}
+
+.barre.fine {
+  height: 6px;
+  margin-bottom: 0.6rem;
+}
+
+.niveau-dispo,
+.heros-nom {
+  color: var(--b-trouvaille);
+  font-weight: 700;
+}
+
+.heros-nom {
+  margin: 0.5rem 0 0.2rem;
+}
+
+.choix-adversaire {
+  grid-column: 1 / -1;
+  order: -1;
+  min-width: 0;
+}
+
+.groupe .choix-adversaire ~ .fp {
+  grid-column: auto;
+}
+
+.srd-marque {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--b-bestiaire);
+}
+
+.suggestions {
+  margin-top: 0.3rem;
+  border-radius: 12px;
+  background: var(--carte-2);
+  overflow: hidden;
+}
+
+.suggestions .ligne {
+  margin: 0;
+  border-radius: 0;
+}

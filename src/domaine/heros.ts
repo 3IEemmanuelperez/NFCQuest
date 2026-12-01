@@ -2,6 +2,7 @@
 // Les nombres sont calculés depuis les caractéristiques, la classe et le niveau ;
 // chacun peut être corrigé à la main (corrections[clé]), et la correction l'emporte.
 import { CARACS, type Carac } from './bestiaire';
+import { palierDuNiveau, progression, type Progression } from './combat';
 
 export type { Carac };
 
@@ -112,7 +113,9 @@ export interface Arme {
   nom: string;
   carac: Carac;
   maitrise: boolean;
-  magique: number; // +1, +2, +3
+  /** Arme magique : ses dégâts passent les résistances et immunités aux dégâts non magiques. */
+  estMagique?: boolean;
+  magique: number; // bonus +1, +2, +3 (0 : magique sans bonus, ou arme ordinaire)
   degats: LigneDegats[];
   notes?: string;
 }
@@ -150,6 +153,11 @@ export interface Heros {
   notes?: string;
   /** Les corrections à la main : clé → valeur imposée (voir CLES ci-dessous). */
   corrections: Record<string, number>;
+  /** XP acquis avant d'entrer dans l'app (par défaut : le palier de son niveau). */
+  xpDepart: number;
+  desDeVieUtilises: number;
+  /** À 0 PV : les jets de sauvegarde contre la mort. */
+  agonie?: { succes: number; echecs: number; etat: 'en-peril' | 'stabilise' | 'mort' };
 }
 
 /**
@@ -168,7 +176,9 @@ export interface Valeurs {
   ddSorts: number;
   attaqueSorts: number;
   emplacements: number[];
-  armes: Record<string, { toucher: number; lignes: { formule: string; type: string }[] }>;
+  armes: Record<string, { toucher: number; magique: boolean; lignes: { formule: string; type: string }[] }>;
+  deDeVie: number;
+  desDeVieRestants: number;
 }
 
 /** PV max D&D 2024 : dé max + Con au niveau 1, puis la moyenne arrondie au supérieur + Con par niveau. */
@@ -196,6 +206,7 @@ export function calculer(h: Heros): Valeurs {
   for (const a of h.armes) {
     const m = mod[a.carac];
     armes[a.id] = {
+      magique: estMagique(a),
       toucher: val(`arme.${a.id}.toucher`, m + (a.maitrise ? maitrise : 0) + a.magique),
       // Le bonus magique s'ajoute une fois, à la première ligne (les dégâts de l'arme elle-même).
       lignes: a.degats.map((l, i) => ({
@@ -218,6 +229,8 @@ export function calculer(h: Heros): Valeurs {
     attaqueSorts: val('attaqueSorts', maitrise + mod[h.caracSorts]),
     emplacements: Array.from({ length: nEmp }, (_, i) => val(`emp.${i}`, emplacements[i] ?? 0)),
     armes,
+    deDeVie: CLASSES[h.classe]?.de ?? 8,
+    desDeVieRestants: Math.max(0, h.niveau - h.desDeVieUtilises),
   };
 }
 
@@ -259,8 +272,12 @@ export function nouveauHeros(id: string, maintenant: Date): Heros {
     emplacementsUtilises: [],
     capacites: [],
     corrections: {},
+    xpDepart: 0,
+    desDeVieUtilises: 0,
   };
 }
+
+export const estMagique = (a: Arme) => Boolean(a.estMagique) || a.magique > 0;
 
 /** Changer de classe met à jour ce qui en découle (JS, magie), sans toucher au reste. */
 export function appliquerClasse(h: Heros, classe: string): Heros {
@@ -282,14 +299,94 @@ export function nomClasse(h: Heros): string {
 
 // ---------------------------------------------------------------- points de vie
 
-/** Des dégâts : les PV temporaires d'abord, jamais sous 0. */
-export function subirDegats(h: Heros, n: number): Heros {
+/**
+ * Des dégâts : les PV temporaires d'abord, jamais sous 0. À 0 PV, le héros est en péril ;
+ * si le reste des dégâts atteint ses PV max, il meurt sur le coup (règle des dégâts massifs).
+ * Déjà à 0 PV, chaque coup est un échec contre la mort (deux pour un critique).
+ */
+export function subirDegats(h: Heros, n: number, pvMax = Infinity, critique = false): Heros {
+  if (n <= 0 || h.agonie?.etat === 'mort') return h;
   const tmp = Math.min(h.pv.temporaires, n);
-  return { ...h, pv: { temporaires: h.pv.temporaires - tmp, actuels: Math.max(0, h.pv.actuels - (n - tmp)) } };
+  const reste = n - tmp;
+  const pv = { temporaires: h.pv.temporaires - tmp, actuels: Math.max(0, h.pv.actuels - reste) };
+  if (pv.actuels > 0 || reste === 0) return { ...h, pv };
+  if (h.pv.actuels > 0) {
+    // Il tombe : dégâts massifs, ou en péril.
+    const mort = reste - h.pv.actuels >= pvMax;
+    return { ...h, pv, agonie: { succes: 0, echecs: mort ? 3 : 0, etat: mort ? 'mort' : 'en-peril' } };
+  }
+  if (reste >= pvMax) return { ...h, pv, agonie: { succes: 0, echecs: 3, etat: 'mort' } };
+  const echecs = Math.min(3, (h.agonie?.echecs ?? 0) + (critique ? 2 : 1));
+  return { ...h, pv, agonie: { succes: h.agonie?.succes ?? 0, echecs, etat: echecs >= 3 ? 'mort' : 'en-peril' } };
 }
 
+/** Des soins : jusqu'au max ; dès 1 PV, l'agonie est oubliée. Les morts ne se soignent pas. */
 export function soigner(h: Heros, n: number, pvMax: number): Heros {
-  return { ...h, pv: { ...h.pv, actuels: Math.min(pvMax, h.pv.actuels + n) } };
+  if (n <= 0 || h.agonie?.etat === 'mort') return h;
+  const { agonie: _, ...reste } = h;
+  return { ...reste, pv: { ...h.pv, actuels: Math.min(pvMax, h.pv.actuels + n) } };
+}
+
+export interface ResultatMort {
+  h: Heros;
+  texte: string;
+}
+
+/** Un jet de sauvegarde contre la mort (d20 naturel) : 10+ réussite, 1 = deux échecs, 20 = 1 PV. */
+export function jetContreLaMort(h: Heros, d20: number): ResultatMort {
+  if (h.pv.actuels > 0 || h.agonie?.etat === 'mort' || h.agonie?.etat === 'stabilise') return { h, texte: '' };
+  if (d20 === 20) {
+    const { agonie: _, ...reste } = h;
+    return { h: { ...reste, pv: { ...h.pv, actuels: 1 } }, texte: `${h.nom} se relève avec 1 PV !` };
+  }
+  const a = h.agonie ?? { succes: 0, echecs: 0, etat: 'en-peril' as const };
+  const succes = a.succes + (d20 >= 10 ? 1 : 0);
+  const echecs = Math.min(3, a.echecs + (d20 === 1 ? 2 : d20 < 10 ? 1 : 0));
+  const etat = echecs >= 3 ? 'mort' : succes >= 3 ? 'stabilise' : 'en-peril';
+  const texte =
+    etat === 'mort' ? `${h.nom} succombe…` : etat === 'stabilise' ? `${h.nom} est stabilisé.` : d20 >= 10 ? 'Réussite.' : d20 === 1 ? 'Deux échecs !' : 'Échec.';
+  return { h: { ...h, agonie: { succes, echecs, etat } }, texte };
+}
+
+// ---------------------------------------------------------------- repos (SRD 5.2.1)
+
+/** Repos long : tous les PV, tous les dés de vie, les emplacements et toutes les capacités. */
+export function reposLong(h: Heros): Heros {
+  if (h.agonie?.etat === 'mort') return h;
+  const { agonie: _, ...reste } = h;
+  return {
+    ...reste,
+    pv: { ...h.pv, actuels: calculer(h).pvMax },
+    desDeVieUtilises: 0,
+    emplacementsUtilises: [],
+    capacites: h.capacites.map((c) => ({ ...c, restant: c.max })),
+  };
+}
+
+/** Repos court : les capacités « repos court », et la magie de pacte de l'occultiste. */
+export function reposCourt(h: Heros): Heros {
+  if (h.agonie?.etat === 'mort' || h.pv.actuels < 1) return h;
+  return {
+    ...h,
+    capacites: h.capacites.map((c) => (c.recup === 'court' ? { ...c, restant: c.max } : c)),
+    ...(CLASSES[h.classe]?.lanceur === 'pacte' ? { emplacementsUtilises: [] } : {}),
+  };
+}
+
+/** Un dé de vie dépensé pendant un repos court : le dé + Con, au moins 1 PV. */
+export function depenserDeVie(h: Heros, de: number): { h: Heros; soin: number } {
+  const v = calculer(h);
+  if (v.desDeVieRestants < 1 || h.pv.actuels < 1) return { h, soin: 0 };
+  const soin = Math.max(1, de + v.mod.con);
+  return { h: { ...soigner(h, soin, v.pvMax), desDeVieUtilises: h.desDeVieUtilises + 1 }, soin };
+}
+
+// ---------------------------------------------------------------- expérience
+
+/** Progression d'un héros, avec la montée de niveau à proposer quand le palier est franchi. */
+export function progressionDuHeros(h: Heros, xp: number): Progression & { peutMonter: boolean } {
+  const p = progression(xp);
+  return { ...p, peutMonter: h.niveau < 20 && xp >= palierDuNiveau(h.niveau + 1) };
 }
 
 // ---------------------------------------------------------------- dégâts d'une arme
@@ -346,7 +443,14 @@ export function armeDepuisSrd(a: ArmeSrd, h: Heros, id: string): Arme {
 /** Complète une fiche venue d'une version plus ancienne (champs ajoutés depuis). */
 export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
   const neuf = nouveauHeros(h.id, new Date(h.creeLe ?? Date.now()));
-  const fiche = { ...neuf, ...h, carac: { ...neuf.carac, ...h.carac }, pv: { ...neuf.pv, ...h.pv } } as Heros;
+  const fiche = {
+    ...neuf,
+    // 0.14 et avant : pas d'XP de départ ; on part du palier de son niveau.
+    xpDepart: palierDuNiveau(h.niveau ?? 1),
+    ...h,
+    carac: { ...neuf.carac, ...h.carac },
+    pv: { ...neuf.pv, ...h.pv },
+  } as Heros;
   // 0.13 : les dégâts étaient « des: '1d8' » et leur bonus une correction cachée ; ils ont maintenant leurs champs.
   const corrections = { ...fiche.corrections };
   const armes = fiche.armes.map((a) => ({

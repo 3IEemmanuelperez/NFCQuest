@@ -20,7 +20,8 @@ import {
 } from '../domaine/bestiaire';
 import { libelleFp, type Fp } from '../domaine/combat';
 import { segmenter } from '../domaine/des';
-import { contexteRencontre, creaturesAffrontees, lireEtat, progressionHeros } from '../domaine/jeu';
+import { contexteRencontre, creaturesAffrontees, lireEtat } from '../domaine/jeu';
+import { niveauxCompagnie } from '../domaine/compagnie';
 import { nomTypeLieu } from '../domaine/lieux';
 import { NOMS_MOMENTS } from '../domaine/types';
 import { nomTerrain } from '../domaine/voyage';
@@ -399,14 +400,14 @@ function Generateur({
     (async () => {
       const c = await contexteRencontre(base);
       const { journee } = await lireEtat(base);
-      const niveau = (await progressionHeros(base)).niveau;
+      const niveaux = await niveauxCompagnie(base);
       const ou = c.lieu
         ? `${c.lieu.nom} (${nomTypeLieu(c.lieu.type)})`
         : c.terrain
           ? `en chemin, ${nomTerrain(c.terrain)}`
           : 'partout';
       setCtx({
-        niveau,
+        niveaux,
         ou,
         ...(c.typeLieu ? { typeLieu: c.typeLieu } : {}),
         ...(c.terrain ? { terrain: c.terrain } : {}),
@@ -438,7 +439,7 @@ function Generateur({
     <>
       <p class="contexte">
         {ctx.ou}
-        {ctx.moment ? ` · ${NOMS_MOMENTS[ctx.moment]}` : ''} · héros de niveau {ctx.niveau}
+        {ctx.moment ? ` · ${NOMS_MOMENTS[ctx.moment]}` : ''} · {ctx.niveaux.length > 1 ? `Compagnie de ${ctx.niveaux.length} (niveaux ${ctx.niveaux.join(', ')})` : `héros de niveau ${ctx.niveaux[0]}`}
       </p>
       {vue.type === 'base' && (
         <div class="rangee">
@@ -497,7 +498,7 @@ function Generateur({
         </>
       )}
       <p class="contexte">
-        Difficulté selon le budget de PX de 2024 pour un héros seul ({DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(', ')}).
+        Difficulté selon le budget de PX de 2024, additionné pour chaque héros ({DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(', ')}).
       </p>
     </>
   );

@@ -147,7 +147,13 @@ export interface ContexteBestiaire {
   terrain?: Terrain;
   typeLieu?: TypeLieu;
   moment?: Moment;
-  niveau: number;
+  /** Le niveau de chaque héros de la Compagnie (un seul s'il est seul). */
+  niveaux: number[];
+}
+
+/** Le budget d'une rencontre : la somme des budgets de chaque personnage (règle 2024). */
+export function budgetCompagnie(niveaux: number[], d: Difficulte): number {
+  return (niveaux.length ? niveaux : [1]).reduce((s, n) => s + budget(n, d), 0);
 }
 
 export interface Rencontre {
@@ -186,7 +192,7 @@ export function signeDe(c: Creature, h: Hasard): string {
  * de la difficulté voulue sans tomber trop bas (au moins la moitié du budget).
  */
 export function tirerRencontre(b: Bestiaire, ctx: ContexteBestiaire, d: Difficulte, h: Hasard): Rencontre | undefined {
-  const plafond = budget(ctx.niveau, d);
+  const plafond = budgetCompagnie(ctx.niveaux, d);
   const possibles = candidates(b, ctx).filter((c) => {
     const n = nombreDans(c, plafond);
     return n >= 1 && n * Math.max(c.xp, 10) >= plafond / 2;

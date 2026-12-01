@@ -87,16 +87,16 @@ describe('générateur de rencontres', () => {
     expect(budget(20, 'elevee')).toBe(22000);
   });
   it('les créatures viennent du lieu ou du terrain, la nuit en ajoute', () => {
-    const ruines = candidates(b, { typeLieu: 'ruines', niveau: 1 }).map((c) => c.nom);
+    const ruines = candidates(b, { typeLieu: 'ruines', niveaux: [1] }).map((c) => c.nom);
     expect(ruines).toContain('Squelette');
     expect(ruines).not.toContain('Requin géant');
-    const jour = candidates(b, { terrain: 'plaine', niveau: 1 }).length;
-    expect(candidates(b, { terrain: 'plaine', moment: 'nuit', niveau: 1 }).length).toBeGreaterThan(jour);
+    const jour = candidates(b, { terrain: 'plaine', niveaux: [1] }).length;
+    expect(candidates(b, { terrain: 'plaine', moment: 'nuit', niveaux: [1] }).length).toBeGreaterThan(jour);
   });
   it('3 propositions calibrées : le total de PX tient dans le budget', () => {
     for (const niveau of [1, 3, 5, 10, 15]) {
       const h = hasardAGraine(niveau);
-      const p = proposerRencontres(b, { terrain: 'foret', niveau }, h);
+      const p = proposerRencontres(b, { terrain: 'foret', niveaux: [niveau] }, h);
       expect(p.length).toBeGreaterThan(0);
       for (const r of p) {
         expect(r.xp).toBeLessThanOrEqual(budget(niveau, r.difficulte));
@@ -105,8 +105,13 @@ describe('générateur de rencontres', () => {
       }
     }
   });
+  it('le budget d’une Compagnie est la somme des budgets de chacun', async () => {
+    const { budgetCompagnie } = await import('../src/domaine/bestiaire');
+    expect(budgetCompagnie([5, 5, 3], 'moderee')).toBe(750 + 750 + 225);
+    expect(budgetCompagnie([], 'faible')).toBe(50);
+  });
   it('la surprise trouve toujours quelqu’un au niveau 1 en forêt', () => {
     const h = hasardAGraine(9);
-    for (let i = 0; i < 50; i++) expect(surpriseRencontre(b, { terrain: 'foret', niveau: 1 }, h)).toBeDefined();
+    for (let i = 0; i < 50; i++) expect(surpriseRencontre(b, { terrain: 'foret', niveaux: [1] }, h)).toBeDefined();
   });
 });

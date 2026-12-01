@@ -34,6 +34,8 @@ import { EcranCarnetFils, EcranFil } from './ui/fil';
 import { EcranCrepuscule } from './ui/crepuscule';
 import { OngletDes, PlateauDes, useDes } from './ui/des';
 import { Grimoire } from './ui/grimoire';
+import { ReposNuit } from './ui/compagnie';
+import { AppliquerJet } from './ui/melee';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
@@ -168,9 +170,15 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         <Contenu vue={vue} setVue={setVue} accueil={accueil} />
       </div>
       <div hidden={nav.onglet !== 'des'}>
-        <OngletDes />
+        <OngletDes>
+          <AppliquerJet />
+        </OngletDes>
       </div>
-      {nav.onglet !== 'des' && <PlateauDes />}
+      {nav.onglet !== 'des' && (
+        <PlateauDes>
+          <AppliquerJet />
+        </PlateauDes>
+      )}
       <BarreOnglets
         actif={nav.onglet}
         onChoisir={(o) => {
@@ -419,6 +427,7 @@ function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => voi
       invite="Le programme du jour (facultatif)"
       avant={
         <>
+          <ReposNuit />
           <CarteMeteo onTexte={(texte) => setAjout((a) => ({ texte, n: (a?.n ?? 0) + 1 }))} />
           <Precedemment />
         </>

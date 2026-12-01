@@ -3,15 +3,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { chargerBestiaire, type Bestiaire, type Creature } from '../domaine/bestiaire';
 import type { Fp } from '../domaine/combat';
-import { changerPv, listerHeros } from '../domaine/compagnie';
+import { changerPv, jeterContreLaMort, listerHeros } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
 import { combatDepuisBestiaire, lireEtat } from '../domaine/jeu';
 import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { FicheCreature } from './bestiaire';
 import { Bouton } from './commun';
-import { FicheHeros, signalerHeros } from './compagnie';
+import { FicheHeros, signalerHeros, surModifHeros } from './compagnie';
 import { allerA } from './navigation';
+import { jeterD20, useDes } from './des';
 
 export interface Combattant {
   cle: string;
@@ -28,6 +29,116 @@ export interface Combattant {
 }
 
 const estHeros = (c: Combattant) => c.sorte === 'heros';
+
+/** État de santé d'un héros à 0 PV, en mots. */
+export function libelleAgonie(h: Heros): string | undefined {
+  if (h.pv.actuels > 0) return undefined;
+  switch (h.agonie?.etat) {
+    case 'mort':
+      return 'Mort';
+    case 'stabilise':
+      return 'Stabilisé, inconscient';
+    default:
+      return 'À terre : jets contre la mort';
+  }
+}
+
+/** Les pastilles des jets contre la mort, et le bouton pour en lancer un. */
+export function AgonieHeros({ h, onChange }: { h: Heros; onChange: () => void }) {
+  const [texte, setTexte] = useState('');
+  if (h.pv.actuels > 0) return null;
+  const a = h.agonie ?? { succes: 0, echecs: 0, etat: 'en-peril' as const };
+  const pastilles = (n: number, classe: string) =>
+    Array.from({ length: 3 }, (_, i) => <span key={i} class={i < n ? `mort-pastille ${classe}` : 'mort-pastille'} />);
+  return (
+    <div class="agonie">
+      <p class={a.etat === 'mort' ? 'alerte' : 'agonie-etat'}>{libelleAgonie(h)}</p>
+      <p class="agonie-ligne">
+        <span>réussites</span> {pastilles(a.succes, 'reussie')}
+        <span>échecs</span> {pastilles(a.echecs, 'ratee')}
+      </p>
+      {a.etat === 'en-peril' && (
+        <button
+          class="choix actif"
+          onClick={async () => {
+            const l = jeterD20(`${h.nom} : jet contre la mort`, 0);
+            const d = l.des.find((x) => x.garde)!.valeur;
+            const r = await jeterContreLaMort(base, h.id, d);
+            setTexte(r?.texte ?? '');
+            signalerHeros();
+            onChange();
+          }}
+        >
+          Jet contre la mort
+        </button>
+      )}
+      {texte && <p class="contexte">{texte}</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- appliquer un jet aux PV
+
+type ModeApplication = 'degats' | 'moitie' | 'soins';
+
+/**
+ * Sous le résultat d'un jet de dégâts, pendant un combat : à qui l'appliquer ?
+ * On choisit soi-même la cible (ou plusieurs, pour une boule de feu).
+ */
+export function AppliquerJet() {
+  const des = useDes();
+  const cs = useCombat();
+  const l = des.historique[0];
+  const [mode, setMode] = useState<ModeApplication>('degats');
+  const [faits, setFaits] = useState<{ le: number; cibles: Record<string, string> }>({ le: 0, cibles: {} });
+  const [heros, setHeros] = useState<Map<string, Heros>>(new Map());
+  useEffect(() => {
+    listerHeros(base).then((hs) => setHeros(new Map(hs.map((h) => [h.id, h]))));
+  }, [l?.le, cs.length]);
+  useEffect(() => setMode('degats'), [l?.le]);
+  if (!l || !cs.length || l.des.some((d) => d.faces === 20)) return null;
+
+  const montant = mode === 'moitie' ? Math.floor(l.total / 2) : l.total;
+  const deja = faits.le === l.le ? faits.cibles : {};
+  const appliquer = async (c: Combattant) => {
+    const delta = mode === 'soins' ? montant : -montant;
+    if (estHeros(c)) {
+      await changerPv(base, c.herosId!, delta, l.libelle.includes('critique'));
+      signalerHeros();
+      setHeros(new Map((await listerHeros(base)).map((h) => [h.id, h])));
+    } else {
+      publier(combat.map((x) => (x.cle === c.cle ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) } : x)));
+    }
+    setFaits({ le: l.le, cibles: { ...deja, [c.cle]: `${mode === 'soins' ? '+' : '−'}${montant}` } });
+  };
+  return (
+    <div class="appliquer">
+      <div class="grille-choix trois">
+        {(['degats', 'moitie', 'soins'] as const).map((m) => (
+          <button key={m} class={mode === m ? 'choix actif' : 'choix'} onClick={() => setMode(m)}>
+            {{ degats: `−${l.total} PV`, moitie: `moitié (−${Math.floor(l.total / 2)})`, soins: `soins (+${l.total})` }[m]}
+          </button>
+        ))}
+      </div>
+      <div class="cibles">
+        {cs.map((c) => {
+          const h = c.herosId ? heros.get(c.herosId) : undefined;
+          const hors = h ? h.agonie?.etat === 'mort' : c.pv <= 0 && mode !== 'soins';
+          return (
+            <button
+              key={c.cle}
+              class={`puce ${estHeros(c) ? 'heros' : ''} ${deja[c.cle] ? 'actif' : ''}`}
+              disabled={hors || Boolean(deja[c.cle])}
+              onClick={() => appliquer(c)}
+            >
+              {c.nom} {deja[c.cle] ? `✓ ${deja[c.cle]}` : ''}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const ETATS = [
   'À terre', 'Agrippé', 'Assourdi', 'Aveuglé', 'Charmé', 'Effrayé', 'Empoisonné',
@@ -107,6 +218,7 @@ export function OngletCombat({ onCombatNote }: { onCombatNote: (entreeId: Id) =>
   useEffect(() => {
     listerHeros(base).then(setHeros);
   }, [rev, vue.type, cs.length]);
+  useEffect(() => surModifHeros(() => setRev((r) => r + 1)), []);
   if (!b) return <p class="contexte">Ouverture du bestiaire…</p>;
 
   const parHeros = new Map(heros.map((h) => [h.id, h]));
@@ -246,9 +358,11 @@ function Suivi({
       const perdu = Math.max(0, c.pvDepart - h.pv.actuels);
       return perdu ? [{ nom: h.nom, perdu }] : [];
     });
+    const herosIds = cs.flatMap((c) => (c.herosId ? [c.herosId] : []));
     publier([]);
     if (!noter || !groupes.length) return;
     const id = await combatDepuisBestiaire(base, groupes, new Date(), {
+      ...(herosIds.length ? { herosIds } : {}),
       ...(pertes.length ? { pvPerdus: pertes.reduce((s, p) => s + p.perdu, 0) } : {}),
       ...(pertes.length > 1 ? { ressources: `PV perdus : ${pertes.map((p) => `${p.nom} ${p.perdu}`).join(', ')}` } : {}),
     });
@@ -264,7 +378,8 @@ function Suivi({
       </div>
       {cs.map((c) => {
         const { pv, max, ca, tmp } = pvDe(c);
-        const ko = pv <= 0;
+        const h = c.herosId ? heros.get(c.herosId) : undefined;
+        const ko = h ? h.agonie?.etat === 'mort' : pv <= 0;
         return (
           <div key={c.cle} class={`carte combattant ${estHeros(c) ? 'heros' : ''} ${ko ? 'ko' : ''}`}>
             <div class="combattant-tete" onClick={() => setOuvert(ouvert === c.cle ? undefined : c.cle)}>
@@ -282,6 +397,7 @@ function Suivi({
               <div class="barre-pleine pv-barre" style={{ width: `${max ? Math.max(0, (pv / max) * 100) : 0}%` }} />
             </div>
             {c.etats.length > 0 && <p class="contexte">{c.etats.join(', ')}</p>}
+            {c.herosId && heros.get(c.herosId) && <AgonieHeros h={heros.get(c.herosId)!} onChange={onRafraichir} />}
             {ouvert === c.cle && (
               <>
                 <div class="rangee pv-boutons">

@@ -1,11 +1,17 @@
 // La Compagnie : la liste des héros, leurs fiches vivantes, et la saisie pas à pas.
 import { useEffect, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
-import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros } from '../domaine/compagnie';
+import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, type BilanNuit } from '../domaine/compagnie';
+import { palierDuNiveau } from '../domaine/combat';
+import { JaugeXp } from './combat';
+import { AgonieHeros } from './melee';
 import {
   appliquerClasse,
+  estMagique,
+  progressionDuHeros,
   calculer,
   CLASSES,
+  depenserDeVie,
   COMPETENCES,
   armeDepuisSrd,
   ESPECES_SRD,
@@ -25,7 +31,7 @@ import {
 import { base } from '../donnees/base';
 import armesJson from '../../data/armes.json';
 import { Bouton, Ecran } from './commun';
-import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, Jet } from './des';
+import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -71,7 +77,7 @@ const ecouteurs = new Set<() => void>();
 export function signalerHeros() {
   for (const f of ecouteurs) f();
 }
-function surModifHeros(f: () => void) {
+export function surModifHeros(f: () => void) {
   ecouteurs.add(f);
   return () => {
     ecouteurs.delete(f);
@@ -118,6 +124,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
         <div class="bloc">{actifs.map(ligne)}</div>
       )}
       <Bouton onClick={onNouveau}>Nouveau héros</Bouton>
+      {actifs.length > 0 && <Repos heros={actifs} onFait={() => listerHeros(base).then(setHeros)} />}
       {repos.length > 0 && (
         <details class="anciens">
           <summary>Au repos ({repos.length})</summary>
@@ -125,6 +132,128 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
         </details>
       )}
     </>
+  );
+}
+
+// ---------------------------------------------------------------- repos
+
+/** À l'Aube : ce que la nuit a rendu à la Compagnie (appliqué une seule fois). */
+export function ReposNuit() {
+  const [bilan, setBilan] = useState<BilanNuit>();
+  useEffect(() => {
+    reposDeLaNuit(base).then((b) => {
+      setBilan(b);
+      if (b.sorte !== 'aucun') signalerHeros();
+    });
+  }, []);
+  if (!bilan || bilan.sorte === 'aucun') return null;
+  return (
+    <div class="carte repos">
+      {bilan.sorte === 'long' ? (
+        <p>
+          <strong>Une nuit réparatrice.</strong> {bilan.heros.join(', ')} {bilan.heros.length > 1 ? 'retrouvent' : 'retrouve'}{' '}
+          PV, dés de vie, emplacements de sorts et capacités.
+        </p>
+      ) : (
+        <p>
+          <strong>Une nuit hachée.</strong> Le repos a été interrompu : il ne vaut qu'un repos court. Les dés de vie se
+          dépensent dans la Compagnie.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Repos({ heros, onFait }: { heros: Heros[]; onFait: () => void }) {
+  const [vue, setVue] = useState<'' | 'court' | 'long' | 'fait-long' | 'fait-court'>('');
+  if (vue === 'court') return <ReposCourt heros={heros} onFini={() => (setVue('fait-court'), onFait())} />;
+  return (
+    <div class="carte repos">
+      {vue === 'long' ? (
+        <>
+          <p>
+            Repos long : 8 heures, dont 6 de sommeil. Toute la Compagnie récupère ses PV, ses dés de vie, ses emplacements
+            de sorts et ses capacités.
+          </p>
+          <div class="rangee">
+            <Bouton
+              onClick={async () => {
+                await reposDeLaCompagnie(base, 'long');
+                signalerHeros();
+                setVue('fait-long');
+                onFait();
+              }}
+            >
+              Se reposer
+            </Bouton>
+            <Bouton discret onClick={() => setVue('')}>
+              Annuler
+            </Bouton>
+          </div>
+        </>
+      ) : (
+        <>
+          {vue === 'fait-long' && <p class="contexte">Repos long terminé : la Compagnie est d'attaque.</p>}
+          {vue === 'fait-court' && <p class="contexte">Repos court terminé.</p>}
+          <div class="rangee">
+            <Bouton discret onClick={() => setVue('court')}>
+              Repos court
+            </Bouton>
+            <Bouton discret onClick={() => setVue('long')}>
+              Repos long
+            </Bouton>
+          </div>
+          <p class="contexte">Le Crépuscule s'en charge aussi : une nuit sans interruption vaut un repos long, à l'Aube.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Repos court : chacun dépense ses dés de vie, puis les capacités « repos court » reviennent. */
+function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => void }) {
+  const [hs, setHs] = useState(heros);
+  const [soins, setSoins] = useState<Record<string, number[]>>({});
+  return (
+    <div class="carte repos">
+      <p>
+        Repos court : une heure de halte. Chaque dé de vie dépensé rend le dé + Constitution (au moins 1 PV).
+      </p>
+      {hs.map((h) => {
+        const v = calculer(h);
+        return (
+          <div key={h.id} class="repos-heros">
+            <p>
+              <strong>{h.nom}</strong> · {h.pv.actuels}/{v.pvMax} PV · dés de vie {v.desDeVieRestants}/{h.niveau}
+              {(soins[h.id] ?? []).length > 0 && <span class="contexte"> · +{soins[h.id]!.join(', +')}</span>}
+            </p>
+            <button
+              class="choix"
+              disabled={v.desDeVieRestants < 1 || h.pv.actuels < 1 || h.pv.actuels >= v.pvMax}
+              onClick={async () => {
+                const l = jeterFormule(`${h.nom} : dé de vie`, `1d${v.deDeVie}`);
+                const r = depenserDeVie(h, l.total);
+                await base.heros.put(r.h);
+                setHs(hs.map((x) => (x.id === h.id ? r.h : x)));
+                setSoins({ ...soins, [h.id]: [...(soins[h.id] ?? []), r.soin] });
+                signalerHeros();
+              }}
+            >
+              Dépenser un dé de vie (d{v.deDeVie} {signe(v.mod.con)})
+            </button>
+          </div>
+        );
+      })}
+      <Bouton
+        onClick={async () => {
+          await reposDeLaCompagnie(base, 'court');
+          signalerHeros();
+          onFini();
+        }}
+      >
+        Terminer le repos court
+      </Bouton>
+    </div>
   );
 }
 
@@ -143,13 +272,19 @@ export function FicheHeros({
   enCombat?: boolean;
 }) {
   const [h, setH] = useState<Heros>();
+  const [xp, setXp] = useState(0);
   const [effacer, setEffacer] = useState(false);
   useEffect(() => {
-    lireHeros(base, id).then(setH);
+    const lire = () => {
+      lireHeros(base, id).then(setH);
+      xpDesHeros(base).then((m) => setXp(m.get(id) ?? 0));
+    };
+    lire();
+    // Le Grimoire garde ses onglets ouverts : quand le Combat touche aux PV, la fiche se relit.
+    return surModifHeros(lire);
   }, [id]);
-  // Le Grimoire garde ses onglets ouverts : quand le Combat touche aux PV, la fiche se relit.
-  useEffect(() => surModifHeros(() => lireHeros(base, id).then(setH)), [id]);
   if (!h) return null;
+  const p = progressionDuHeros(h, xp);
 
   const v = calculer(h);
   const garder = async (suivant: Heros) => {
@@ -174,6 +309,19 @@ export function FicheHeros({
 
       <PointsDeVie h={h} pvMax={v.pvMax} onChange={setH} />
 
+      <JaugeXp p={p} />
+      {p.peutMonter && !enCombat && (
+        <Bouton
+          onClick={async () => {
+            const suivant = await enregistrerHeros(base, { ...h, niveau: h.niveau + 1 });
+            setH(suivant);
+            signalerHeros();
+          }}
+        >
+          Passer au niveau {h.niveau + 1}
+        </Bouton>
+      )}
+
       <div class="fiche-bloc">
         <p>
           <strong>CA</strong> {h.ca}
@@ -186,6 +334,8 @@ export function FicheHeros({
           <strong>Vitesse</strong> {h.vitesse}
         </p>
         <p>
+          <strong>Dés de vie</strong> {v.desDeVieRestants}/{h.niveau} (d{v.deDeVie})
+          <span class="fiche-sep" />
           <strong>Maîtrise</strong> {signe(v.maitrise)}
           <span class="fiche-sep" />
           <strong>Perception passive</strong> {v.perceptionPassive} {lien('combat')}
@@ -255,10 +405,14 @@ export function FicheHeros({
               <strong>
                 <em>{a.nom || 'Arme'}.</em>
               </strong>{' '}
-              <Jet titre={`Attaque : ${a.nom}`} onJet={() => jeterAttaque(`${nom} · ${a.nom}`, va.toucher, va.lignes)}>
+              {va.magique && <span class="magique">✦ magique </span>}
+              <Jet
+                titre={`Attaque : ${a.nom}`}
+                onJet={() => jeterAttaque(`${nom} · ${a.nom}${va.magique ? ' (magique)' : ''}`, va.toucher, va.lignes)}
+              >
                 {signe(va.toucher)}
               </Jet>{' '}
-              · <Jet titre={`Dégâts : ${a.nom}`} onJet={() => jeterDegats(`${nom} · ${a.nom}`, va.lignes)}>
+              · <Jet titre={`Dégâts : ${a.nom}`} onJet={() => jeterDegats(`${nom} · ${a.nom}${va.magique ? ' (magique)' : ''}`, va.lignes)}>
                 {libelleDegats(va.lignes)}
               </Jet>
               {a.notes && <span class="ligne-joueur"> {a.notes}</span>}
@@ -411,7 +565,7 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
       <div class="barre">
         <span class="barre-pleine pv-barre" style={{ width: `${Math.min(100, (100 * h.pv.actuels) / pvMax)}%` }} />
       </div>
-      {h.pv.actuels === 0 && <p class="alerte">À terre : jets de sauvegarde contre la mort.</p>}
+      <AgonieHeros h={h} onChange={async () => onChange((await lireHeros(base, h.id)) ?? h)} />
       <div class="pv-saisie">
         <input
           class="saisie"
@@ -619,17 +773,29 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
       />
       <p class="champ-titre">Niveau</p>
       <div class="compteur">
-        <button class="choix" onClick={() => setH({ ...h, niveau: Math.max(1, h.niveau - 1) })} aria-label="Niveau de moins">
+        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau - 1))} aria-label="Niveau de moins">
           −
         </button>
         <span>{h.niveau}</span>
-        <button class="choix" onClick={() => setH({ ...h, niveau: Math.min(20, h.niveau + 1) })} aria-label="Niveau de plus">
+        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau + 1))} aria-label="Niveau de plus">
           +
         </button>
       </div>
+      <label class="corrigeable">
+        <span>XP déjà acquis</span>
+        <Nombre valeur={h.xpDepart} max={355000} libelle="XP déjà acquis" onChange={(xpDepart) => setH({ ...h, xpDepart })} />
+        <span class="contexte">avant d'entrer dans la Compagnie ; ses parts de combat s'y ajouteront</span>
+      </label>
       <p class="contexte">La classe règle d'elle-même les jets de sauvegarde maîtrisés, les points de vie et la magie.</p>
     </>
   );
+}
+
+/** Le niveau change : les XP de départ suivent s'ils étaient au palier (cas d'une création). */
+function changerNiveau(h: Heros, niveau: number): Heros {
+  const n = Math.max(1, Math.min(20, niveau));
+  const auPalier = h.xpDepart === palierDuNiveau(h.niveau);
+  return { ...h, niveau: n, ...(auPalier ? { xpDepart: palierDuNiveau(n) } : {}) };
 }
 
 /** Une liste de choix tirée des règles, plus « Autre… » pour ce qui vient d'ailleurs. */
@@ -879,22 +1045,42 @@ function EditeurArme({
           </button>
         ))}
       </div>
+      <label class="case">
+        <input type="checkbox" checked={a.maitrise} onChange={() => onChange({ ...a, maitrise: !a.maitrise })} />
+        Maîtrisée (+{v.maitrise} au toucher)
+      </label>
       <div class="rangee arme-options">
         <label class="case">
-          <input type="checkbox" checked={a.maitrise} onChange={() => onChange({ ...a, maitrise: !a.maitrise })} />
-          Maîtrisée (+{v.maitrise} au toucher)
-        </label>
-        <label class="champ">
+          <input
+            type="checkbox"
+            checked={estMagique(a)}
+            onChange={() => onChange(estMagique(a) ? { ...a, estMagique: false, magique: 0 } : { ...a, estMagique: true })}
+          />
           Arme magique
-          <select class="saisie" value={a.magique} onChange={(e) => onChange({ ...a, magique: Number((e.target as HTMLSelectElement).value) })}>
-            {[0, 1, 2, 3].map((n) => (
-              <option key={n} value={n}>
-                {n ? `+${n}` : 'non'}
-              </option>
-            ))}
-          </select>
         </label>
+        {estMagique(a) && (
+          <label class="champ">
+            Bonus
+            <select
+              class="saisie"
+              value={a.magique}
+              onChange={(e) => onChange({ ...a, estMagique: true, magique: Number((e.target as HTMLSelectElement).value) })}
+            >
+              {[0, 1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  {n ? `+${n}` : 'aucun'}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
+      {estMagique(a) && (
+        <p class="contexte">
+          Ses dégâts sont magiques : ils passent les résistances et immunités aux attaques non magiques. Un bonus +1 à +3
+          s'ajoute au toucher et aux dégâts de l'arme.
+        </p>
+      )}
 
       <p class="champ-titre">Dégâts</p>
       {a.degats.map((l, i) => (
