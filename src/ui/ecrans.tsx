@@ -194,6 +194,11 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
 
 export function ResumeQuete({ etat }: { etat: EtatJeu }) {
   const { quete, journee } = etat;
+  const [lieu, setLieu] = useState<string>();
+  useEffect(() => {
+    if (journee?.lieuId) base.lieux.get(journee.lieuId).then((l) => setLieu(l?.nom));
+    else setLieu(undefined);
+  }, [journee?.lieuId]);
   if (!quete) return null;
   const mode = journee ? NOMS_MODES[journee.mode] : '';
   return (
@@ -206,6 +211,10 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
           : `Jour ${quete.jourCourant} terminé · touche l’Aube pour repartir`}
       </p>
       {etat.etat === 'E2' && <LigneMeteo etat={etat} />}
+      {lieu && <p class="meteo-ligne">à {lieu}</p>}
+      {!lieu && quete.trajet && etat.etat === 'E2' && (
+        <p class="meteo-ligne">en route vers {quete.trajet.destination}</p>
+      )}
     </div>
   );
 }

@@ -1,0 +1,85 @@
+{
+  "_note": "Lieux : types et détails d'ambiance (odeur, son, élément étrange). Modifiable sans toucher au code.",
+  "chanceQuelqueChoseCloche": 0.25,
+  "types": {
+    "village": {
+      "nom": "village",
+      "odeurs": ["fumée de tourbe et pain chaud", "fumier frais et foin coupé"],
+      "sons": ["un forgeron qui bat le fer", "des enfants qui se poursuivent en criant"],
+      "etranges": ["toutes les portes portent la même marque à la craie", "le puits a été condamné avec des planches neuves"]
+    },
+    "ville": {
+      "nom": "ville",
+      "odeurs": ["épices, sueur et poisson du marché", "égouts à ciel ouvert et encens de temple"],
+      "sons": ["un crieur public annonce une pendaison", "les cloches de plusieurs temples se répondent"],
+      "etranges": ["des gardes en armure inconnue patrouillent", "une affiche montre un visage qui te ressemble"]
+    },
+    "auberge": {
+      "nom": "auberge",
+      "odeurs": ["ragoût qui mijote depuis l'aube", "bière renversée et bougies de suif"],
+      "sons": ["un ménestrel qui accorde son luth", "des dés qui roulent sur une table, puis un juron"],
+      "etranges": ["une chaise reste vide et personne ne s'y assoit", "l'aubergiste sert un verre de trop, toujours au même coin"]
+    },
+    "ferme": {
+      "nom": "ferme",
+      "odeurs": ["lait caillé et paille humide", "pommes qui fermentent dans le cellier"],
+      "sons": ["un chien qui aboie sans s'arrêter", "le grincement d'une girouette rouillée"],
+      "etranges": ["les bêtes sont toutes tournées vers la forêt", "un épouvantail neuf, vêtu d'habits de noble"]
+    },
+    "ruines": {
+      "nom": "ruines",
+      "odeurs": ["pierre mouillée et lierre écrasé", "cendre froide d'un très vieux feu"],
+      "sons": ["le vent qui siffle dans une arche brisée", "des pierres qui roulent au loin, seules"],
+      "etranges": ["des inscriptions fraîches sur un mur millénaire", "une statue intacte au milieu des décombres"]
+    },
+    "souterrain": {
+      "nom": "souterrain",
+      "odeurs": ["terre humide et moisissure", "une odeur métallique, comme du sang"],
+      "sons": ["l'eau qui goutte dans le noir", "un grattement derrière la paroi"],
+      "etranges": ["l'air est tiède alors qu'il devrait être froid", "des marques de griffes au plafond"]
+    },
+    "sanctuaire": {
+      "nom": "sanctuaire",
+      "odeurs": ["encens éteint et fleurs fanées", "huile sainte et cire d'abeille"],
+      "sons": ["une prière murmurée, sans prêtre en vue", "le carillon d'une clochette au vent"],
+      "etranges": ["les offrandes sont fraîches, mais le lieu est abandonné", "le visage de la divinité a été martelé"]
+    },
+    "forteresse": {
+      "nom": "forteresse",
+      "odeurs": ["poix chaude et cuir graissé", "chevaux, foin et fer"],
+      "sons": ["des ordres aboyés dans la cour", "le grincement d'une herse qu'on lève"],
+      "etranges": ["la bannière a été retournée", "aucune sentinelle sur les remparts"]
+    },
+    "campement": {
+      "nom": "campement",
+      "odeurs": ["feu de bois et viande grillée", "toile mouillée et chevaux"],
+      "sons": ["une chanson à boire, reprise en chœur", "le cliquetis d'armes qu'on affûte"],
+      "etranges": ["les tentes sont dressées, mais personne ne dort", "un feu brûle sans dégager de fumée"]
+    },
+    "port": {
+      "nom": "port",
+      "odeurs": ["sel, goudron et poisson séché", "algues pourrissantes à marée basse"],
+      "sons": ["les mouettes et les cordages qui claquent", "un marin qui jure dans une langue lointaine"],
+      "etranges": ["un navire sans équipage à quai", "la marée est basse à une heure impossible"]
+    },
+    "site": {
+      "nom": "site naturel",
+      "odeurs": ["mousse, résine et sous-bois", "eau vive et pierre fraîche"],
+      "sons": ["une cascade invisible", "un silence trop parfait"],
+      "etranges": ["un cercle de pierres où rien ne pousse", "un arbre immense dont l'écorce porte des visages"]
+    }
+  },
+  "communs": {
+    "odeurs": ["pluie sur la poussière", "un parfum de lavande, sans fleurs alentour", "brûlé, très léger"],
+    "sons": ["un rire au loin", "des pas qui s'arrêtent quand tu t'arrêtes", "un oiseau qui imite une voix"],
+    "etranges": ["un objet t'appartenant, posé là", "ton ombre semble en retard", "une porte peinte sur un mur plein"]
+  },
+  "quelqueChoseCloche": [
+    "Quelque chose cloche : les gens se taisent tous quand tu passes.",
+    "Quelque chose cloche : personne ne se souvient de la veille.",
+    "Quelque chose cloche : les chiens refusent d'entrer ici.",
+    "Quelque chose cloche : tu es certain d'être déjà venu, sans en avoir le souvenir.",
+    "Quelque chose cloche : l'horloge du lieu tourne à l'envers."
+  ],
+  "reposCourt": "Repos court (1 h) : tu peux dépenser des dés de vie pour regagner des points de vie ; certaines capacités se rechargent."
+}

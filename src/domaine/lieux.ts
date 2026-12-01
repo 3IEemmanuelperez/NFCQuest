@@ -1,0 +1,73 @@
+// Lieux : carnet des lieux visités et détails d'ambiance (badge Lieu).
+import donnees from '../../data/lieux.json';
+import { choisir, type Hasard } from './hasard';
+import type { Climat } from './meteo';
+import type { Id } from './types';
+
+export type TypeLieu = keyof typeof donnees.types;
+export const TYPES_LIEU = Object.keys(donnees.types) as TypeLieu[];
+export const nomTypeLieu = (t: TypeLieu): string => donnees.types[t].nom;
+export const REGLE_REPOS_COURT = donnees.reposCourt;
+
+export interface Visite {
+  queteId: Id;
+  jour: number;
+  le: string; // date réelle ISO
+}
+
+export interface Lieu {
+  id: Id;
+  nom: string;
+  type: TypeLieu;
+  eau: boolean;
+  climat?: Climat; // absent : le climat de la quête en cours
+  notes?: string;
+  visites: Visite[];
+  creeLe: string;
+}
+
+export interface DetailAmbiance {
+  sorte: 'odeur' | 'son' | 'etrange' | 'cloche';
+  texte: string;
+}
+
+const NOMS_SORTES = { odeur: 'Odeur', son: 'Son', etrange: 'Étrange', cloche: 'Étrange' } as const;
+export const nomSorte = (s: DetailAmbiance['sorte']) => NOMS_SORTES[s];
+
+function reserve(type: TypeLieu, sorte: 'odeurs' | 'sons' | 'etranges'): string[] {
+  return [...donnees.types[type][sorte], ...donnees.communs[sorte]];
+}
+
+/** 3 propositions : une odeur, un son, un élément étrange. */
+export function proposerAmbiance(type: TypeLieu, h: Hasard): DetailAmbiance[] {
+  return [
+    { sorte: 'odeur', texte: choisir(reserve(type, 'odeurs'), h) },
+    { sorte: 'son', texte: choisir(reserve(type, 'sons'), h) },
+    { sorte: 'etrange', texte: choisir(reserve(type, 'etranges'), h) },
+  ];
+}
+
+/** Surprise : un détail, et parfois « quelque chose cloche ». */
+export function surpriseAmbiance(type: TypeLieu, h: Hasard): DetailAmbiance {
+  if (h() < donnees.chanceQuelqueChoseCloche) {
+    return { sorte: 'cloche', texte: choisir(donnees.quelqueChoseCloche, h) };
+  }
+  const sorte = choisir(['odeur', 'son', 'etrange'] as const, h);
+  const cle = ({ odeur: 'odeurs', son: 'sons', etrange: 'etranges' } as const)[sorte];
+  return { sorte, texte: choisir(reserve(type, cle), h) };
+}
+
+/** Texte versé au journal : « Odeur : fumée de tourbe et pain chaud ». */
+export function texteAmbiance(d: DetailAmbiance): string {
+  return d.sorte === 'cloche' ? d.texte : `${nomSorte(d.sorte)} : ${d.texte}`;
+}
+
+/** Recherche tolérante : « gue du loup » retrouve « Gué-du-Loup ». */
+export function cleNom(nom: string): string {
+  return nom
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}

@@ -1,5 +1,6 @@
 // Sauvegarde et restauration (voir « Spécification technique → Sauvegarde »).
 // Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
+import type { Lieu } from '../domaine/lieux';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
 import { normaliserQuete } from './normaliser';
@@ -19,6 +20,7 @@ export interface Sauvegarde {
   quetes: Quete[];
   journees: Journee[];
   entrees: Entree[];
+  lieux?: Lieu[]; // absent des sauvegardes d'avant le carnet de lieux
 }
 
 export interface ResumeSauvegarde {
@@ -35,7 +37,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', db.quetes, db.journees, db.entrees, async () => ({
+  return db.transaction('r', db.quetes, db.journees, db.entrees, db.lieux, async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -44,6 +46,7 @@ export async function exporterSauvegarde(
     quetes: await db.quetes.toArray(),
     journees: await db.journees.toArray(),
     entrees: await db.entrees.orderBy('creeLe').toArray(),
+    lieux: await db.lieux.toArray(),
   }));
 }
 
@@ -88,6 +91,9 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
     }
   }
+  if (brut.lieux !== undefined && (!Array.isArray(brut.lieux) || !brut.lieux.every((x) => estObjet(x) && typeof x.id === 'string'))) {
+    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « lieux » illisible).');
+  }
   if (typeof brut.creeLe !== 'string') {
     throw new SauvegardeInvalide('Cette sauvegarde est abîmée (date illisible).');
   }
@@ -111,12 +117,19 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
-    await Promise.all([db.quetes.clear(), db.journees.clear(), db.entrees.clear(), db.meta.clear()]);
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux], async () => {
+    await Promise.all([
+      db.quetes.clear(),
+      db.journees.clear(),
+      db.entrees.clear(),
+      db.meta.clear(),
+      db.lieux.clear(),
+    ]);
     // Une sauvegarde d'une version précédente est mise à niveau au passage.
     await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
     await db.journees.bulkAdd(s.journees);
     await db.entrees.bulkAdd(s.entrees);
+    await db.lieux.bulkAdd(s.lieux ?? []);
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });
   });

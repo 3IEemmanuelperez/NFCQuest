@@ -285,3 +285,67 @@ it('Route après l’arrivée : un nouveau départ, plus une halte', async () =>
   const ensuite = await traiterTap(db, 'route', new Date(h().getTime() + 40_000));
   expect(ensuite.etape).toBe('depart');
 });
+
+describe('badge Lieu (V1)', () => {
+  it('arrivée à destination : carnet, fin du voyage, climat du lieu, retour plus tard', async () => {
+    const { partir, faireHalte, arriver, listerLieux, laisserPasserTemps } = await import('../src/domaine/jeu');
+    const { hasardAGraine } = await import('../src/domaine/hasard');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h(), { saison: 'ete', climat: 'tempere' });
+    const d = await traiterTap(db, 'route', h());
+    await partir(db, d.entreeId!, { destination: 'Sable-Rouge', distanceKm: 18, terrain: 'plaine', allure: 'normale', eau: false, moyen: 'pied' });
+    const t = await traiterTap(db, 'route', new Date(h().getTime() + 20_000));
+    expect((await faireHalte(db, t.entreeId!, 4)).arrive).toBe(true);
+
+    const l = await traiterTap(db, 'lieu', new Date(h().getTime() + 40_000));
+    expect(l.etapeLieu).toBe('arrivee');
+    const lieu = await arriver(db, l.entreeId!, { nouveau: { nom: 'Sable-Rouge', type: 'village', eau: false, climat: 'aride' } }, true);
+    let etat = await lireEtat(db);
+    expect(etat.quete?.trajet).toBeUndefined();
+    expect(etat.quete?.climatActuel).toBe('aride');
+    expect(etat.journee?.lieuId).toBe(lieu.id);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : arrivée à Sable-Rouge (village)');
+
+    // Le temps passe sur place, sans compter comme de la marche.
+    expect(await laisserPasserTemps(db, 2)).toBe(12);
+    expect((await lireEtat(db)).journee?.heuresMarche).toBe(4);
+
+    // Second tap Lieu : on y est déjà.
+    expect((await traiterTap(db, 'lieu', new Date(h().getTime() + 60_000))).etapeLieu).toBe('present');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : toujours à Sable-Rouge');
+
+    // Nuit sur place : on se réveille au même lieu, sous le climat du lieu.
+    await traiterTap(db, 'crepuscule', h());
+    await traiterTap(db, 'aube', h(), hasardAGraine(1));
+    etat = await lireEtat(db);
+    expect(etat.journee?.lieuId).toBe(lieu.id);
+    expect(etat.journee?.mode).toBe('sur-place');
+    expect(etat.journee?.meteo?.type).not.toBe('neige');
+
+    // On repart, puis on revient : même fiche, deux visites, pas de doublon (accents près).
+    const d2 = await traiterTap(db, 'route', h());
+    await partir(db, d2.entreeId!, { destination: 'Oasis', distanceKm: 4, terrain: 'plaine', allure: 'normale', eau: false, moyen: 'pied' });
+    expect((await lireEtat(db)).journee?.lieuId).toBeUndefined();
+    await traiterTap(db, 'crepuscule', h());
+    await traiterTap(db, 'aube', h());
+    const l2 = await traiterTap(db, 'lieu', h());
+    await arriver(db, l2.entreeId!, { nouveau: { nom: 'sable rouge', type: 'village', eau: false } }, false);
+    const carnet = await listerLieux(db);
+    expect(carnet).toHaveLength(1);
+    expect(carnet[0]?.visites).toHaveLength(2);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : Sable-Rouge (village), étape sur la route de Oasis');
+  });
+
+  it('un lieu en chemin ne termine pas le voyage', async () => {
+    const { partir, arriver } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const d = await traiterTap(db, 'route', h());
+    await partir(db, d.entreeId!, { destination: 'Loin', distanceKm: 100, terrain: 'plaine', allure: 'normale', eau: false, moyen: 'pied' });
+    const l = await traiterTap(db, 'lieu', h());
+    await arriver(db, l.entreeId!, { nouveau: { nom: 'Auberge du Pendu', type: 'auberge', eau: false } }, false);
+    expect((await lireEtat(db)).quete?.trajet?.destination).toBe('Loin');
+    const r = await traiterTap(db, 'route', h());
+    expect(r.etape).toBe('depart'); // on reprend la route (reprise du même voyage)
+  });
+});

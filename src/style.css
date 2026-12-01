@@ -420,3 +420,18 @@ h3 {
   flex: 0 0 auto;
   width: auto;
 }
+
+/* ------------------------------------------------ journal replié (V1) */
+
+.anciens {
+  margin: 0 0 1rem;
+}
+
+.anciens summary {
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--doux);
+}

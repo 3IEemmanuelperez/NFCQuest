@@ -19,6 +19,7 @@ import {
   type MeteoProposee,
 } from '../domaine/meteo';
 import { base } from '../donnees/base';
+import { climatDe } from '../domaine/types';
 import { Bouton } from './commun';
 
 /** Une ligne courte : « hiver · pluie, frais ». */
@@ -34,7 +35,7 @@ export function LigneMeteo({ etat }: { etat: EtatJeu }) {
 }
 
 export function Regles({ meteo, etat }: { meteo: Meteo; etat: EtatJeu }) {
-  const effets = etat.quete ? effetsRegles(meteo, etat.quete.climat) : [];
+  const effets = etat.quete ? effetsRegles(meteo, climatDe(etat.quete)) : [];
   if (effets.length === 0) return null;
   return (
     <ul class="regles">
@@ -147,7 +148,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
             onClick={() =>
               setMode({
                 type: 'surprise',
-                tirage: surpriseMeteo(quete.climat, saison, veille, Math.random),
+                tirage: surpriseMeteo(climatDe(quete), saison, veille, Math.random),
                 relancee: true,
               })
             }
@@ -167,7 +168,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
   return (
     <div class="carte meteo">
       <p class="contexte">
-        {NOMS_SAISONS[saison]} · climat {nomClimat(quete.climat)}
+        {NOMS_SAISONS[saison]} · climat {nomClimat(climatDe(quete))}
       </p>
       {meteo ? (
         <>
@@ -190,7 +191,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
         <Bouton
           discret
           onClick={() =>
-            setMode({ type: 'propositions', liste: proposerMeteos(quete.climat, saison, veille, Math.random) })
+            setMode({ type: 'propositions', liste: proposerMeteos(climatDe(quete), saison, veille, Math.random) })
           }
         >
           3 propositions
@@ -200,7 +201,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           onClick={() =>
             setMode({
               type: 'surprise',
-              tirage: surpriseMeteo(quete.climat, saison, veille, Math.random),
+              tirage: surpriseMeteo(climatDe(quete), saison, veille, Math.random),
               relancee: false,
             })
           }

@@ -1,0 +1,285 @@
+// Badge Lieu : arrivée (destination ou étape, lieu connu ou nouveau), puis vie sur place.
+import { useEffect, useState } from 'preact/hooks';
+import { arriver, laisserPasserTemps, lieuActuel, lireEtat, listerLieux, type EtatJeu } from '../domaine/jeu';
+import {
+  cleNom,
+  nomTypeLieu,
+  proposerAmbiance,
+  REGLE_REPOS_COURT,
+  surpriseAmbiance,
+  texteAmbiance,
+  TYPES_LIEU,
+  type DetailAmbiance,
+  type Lieu,
+  type TypeLieu,
+} from '../domaine/lieux';
+import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
+import { NOMS_MOMENTS, type Id } from '../domaine/types';
+import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
+import { base } from '../donnees/base';
+import { Bouton } from './commun';
+import { EcranEntree } from './EcranEntree';
+
+export function EcranLieu({
+  entreeId,
+  etapeLieu,
+  onTermine,
+}: {
+  entreeId: Id;
+  etapeLieu: 'arrivee' | 'present';
+  onTermine: () => void;
+}) {
+  const [arrive, setArrive] = useState(etapeLieu === 'present');
+  const [version, setVersion] = useState(0);
+  const [ajout, setAjout] = useState<{ texte: string; n: number }>();
+  const verser = (texte: string) => setAjout((a) => ({ texte, n: (a?.n ?? 0) + 1 }));
+
+  return (
+    <EcranEntree
+      entreeId={entreeId}
+      rafraichir={version}
+      invite="Ce que tu fais ici (facultatif)"
+      avant={
+        arrive ? (
+          <SurPlace onTexte={verser} />
+        ) : (
+          <Arrivee
+            entreeId={entreeId}
+            onArrive={() => {
+              setArrive(true);
+              setVersion((v) => v + 1);
+            }}
+          />
+        )
+      }
+      {...(ajout ? { ajout } : {})}
+      onTermine={onTermine}
+    />
+  );
+}
+
+// ---------------------------------------------------------------- arrivée
+
+function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void }) {
+  const [etat, setEtat] = useState<EtatJeu>();
+  const [carnet, setCarnet] = useState<Lieu[]>([]);
+  const [fin, setFin] = useState<boolean>(); // fin du voyage, ou étape
+  const [nom, setNom] = useState('');
+  const [type, setType] = useState<TypeLieu>('village');
+  const [eau, setEau] = useState(false);
+  const [climat, setClimat] = useState<Climat | ''>('');
+
+  useEffect(() => {
+    (async () => {
+      const e = await lireEtat(base);
+      setEtat(e);
+      setCarnet(await listerLieux(base));
+      if (!e.quete?.trajet) setFin(false); // pas de voyage en cours : simple lieu
+    })();
+  }, []);
+
+  if (!etat) return null;
+  const trajet = etat.quete?.trajet;
+
+  // 1. Destination atteinte, ou étape en chemin ?
+  if (trajet && fin === undefined) {
+    return (
+      <div class="carte lieu">
+        <h2>J'arrive à…</h2>
+        <Bouton
+          onClick={() => {
+            setFin(true);
+            setNom(trajet.destination);
+          }}
+        >
+          {trajet.destination}, ma destination
+        </Bouton>
+        <Bouton discret onClick={() => setFin(false)}>
+          Une étape en chemin
+        </Bouton>
+      </div>
+    );
+  }
+
+  const valider = async (choix: { lieuId: Id } | 'nouveau') => {
+    await arriver(
+      base,
+      entreeId,
+      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}) } } : choix,
+      !!fin,
+    );
+    onArrive();
+  };
+
+  // 2. Un lieu connu ? (proposé dès qu'un nom correspond, et en liste)
+  const cle = cleNom(nom);
+  const connu = cle ? carnet.find((l) => cleNom(l.nom) === cle) : undefined;
+  const suggestions = carnet.filter((l) => !cle || cleNom(l.nom).includes(cle)).slice(0, 6);
+
+  return (
+    <div class="carte lieu">
+      <h2>{fin ? `Arrivée à ${trajet?.destination}` : 'J’arrive à…'}</h2>
+      <input
+        class="saisie"
+        placeholder="Nom du lieu"
+        value={nom}
+        onInput={(e) => setNom((e.target as HTMLInputElement).value)}
+      />
+      {connu ? (
+        <Bouton onClick={() => valider({ lieuId: connu.id })}>
+          Retour à {connu.nom} ({nomTypeLieu(connu.type)})
+        </Bouton>
+      ) : (
+        suggestions.length > 0 && (
+          <>
+            <p class="contexte">Un lieu déjà visité ?</p>
+            <div class="grille-choix">
+              {suggestions.map((l) => (
+                <button key={l.id} class="choix" onClick={() => valider({ lieuId: l.id })}>
+                  {l.nom}
+                </button>
+              ))}
+            </div>
+          </>
+        )
+      )}
+      {!connu && (
+        <>
+          <h2>Un nouveau lieu</h2>
+          <div class="grille-choix">
+            {TYPES_LIEU.map((t) => (
+              <button key={t} class={t === type ? 'choix actif' : 'choix'} onClick={() => setType(t)}>
+                {nomTypeLieu(t)}
+              </button>
+            ))}
+          </div>
+          <label class="case">
+            <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
+            Près de l'eau
+          </label>
+          <label class="champ">
+            Climat de la région
+            <select
+              class="saisie"
+              value={climat}
+              onChange={(e) => setClimat((e.target as HTMLSelectElement).value as Climat | '')}
+            >
+              <option value="">comme jusqu'ici</option>
+              {CLIMATS.map((c) => (
+                <option key={c} value={c}>
+                  {nomClimat(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Bouton onClick={() => valider('nouveau')}>J'y suis</Bouton>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- sur place
+
+type Ambiance = { type: 'aucune' } | { type: 'propositions'; liste: DetailAmbiance[] } | { type: 'surprise'; detail: DetailAmbiance };
+
+function SurPlace({ onTexte }: { onTexte: (t: string) => void }) {
+  const [lieu, setLieu] = useState<Lieu>();
+  const [etat, setEtat] = useState<EtatJeu>();
+  const [ambiance, setAmbiance] = useState<Ambiance>({ type: 'aucune' });
+  const [repos, setRepos] = useState(false);
+
+  const recharger = async () => {
+    setLieu(await lieuActuel(base));
+    setEtat(await lireEtat(base));
+  };
+  useEffect(() => {
+    recharger();
+  }, []);
+
+  if (!lieu || !etat?.journee) return null;
+  const heure = etat.journee.heure ?? 6;
+
+  const passer = async (h: number, reposCourt = false) => {
+    const nouvelle = await laisserPasserTemps(base, h);
+    onTexte(
+      reposCourt
+        ? `Repos court (jusqu'à ${libelleHeure(nouvelle)}).`
+        : `Le temps passe : ${h} h (${libelleHeure(nouvelle)}, ${NOMS_MOMENTS[momentDeLHeure(nouvelle)]}).`,
+    );
+    setRepos(reposCourt);
+    await recharger();
+  };
+  const garder = (d: DetailAmbiance) => {
+    onTexte(texteAmbiance(d));
+    setAmbiance({ type: 'aucune' });
+  };
+
+  const visites = lieu.visites.length;
+  return (
+    <div class="carte lieu">
+      <p class="meteo-titre">{lieu.nom}</p>
+      <p class="contexte">
+        {nomTypeLieu(lieu.type)}
+        {lieu.eau ? ' · près de l’eau' : ''}
+        {lieu.climat ? ` · climat ${nomClimat(lieu.climat)}` : ''}
+        {visites > 1 ? ` · ${visites}e visite` : ''}
+      </p>
+      {lieu.notes && <p class="presage">{lieu.notes}</p>}
+
+      {ambiance.type === 'aucune' && (
+        <div class="rangee">
+          <Bouton discret onClick={() => setAmbiance({ type: 'propositions', liste: proposerAmbiance(lieu.type, Math.random) })}>
+            3 propositions
+          </Bouton>
+          <Bouton discret onClick={() => setAmbiance({ type: 'surprise', detail: surpriseAmbiance(lieu.type, Math.random) })}>
+            Surprise
+          </Bouton>
+        </div>
+      )}
+      {ambiance.type === 'propositions' && (
+        <>
+          {ambiance.liste.map((d) => (
+            <button key={d.texte} class="proposition" onClick={() => garder(d)}>
+              <span class="proposition-titre">{d.sorte === 'odeur' ? 'Une odeur' : d.sorte === 'son' ? 'Un son' : 'Un détail étrange'}</span>
+              <span class="proposition-texte">{d.texte}</span>
+            </button>
+          ))}
+          <Bouton discret onClick={() => setAmbiance({ type: 'aucune' })}>
+            Aucune
+          </Bouton>
+        </>
+      )}
+      {ambiance.type === 'surprise' && (
+        <>
+          <p class="presage">{texteAmbiance(ambiance.detail)}</p>
+          <div class="rangee">
+            <Bouton onClick={() => garder(ambiance.detail)}>Garder</Bouton>
+            <Bouton discret onClick={() => setAmbiance({ type: 'aucune' })}>
+              Non
+            </Bouton>
+          </div>
+        </>
+      )}
+
+      <h2>
+        Le temps passe · {libelleHeure(heure)}, {NOMS_MOMENTS[etat.journee.moment]}
+      </h2>
+      <div class="grille-choix quatre">
+        {[1, 2, 4].map((h) => (
+          <button key={h} class="choix" onClick={() => passer(h)}>
+            {h} h
+          </button>
+        ))}
+        <button class="choix" onClick={() => passer(1, true)}>
+          repos court
+        </button>
+      </div>
+      {repos && (
+        <ul class="regles">
+          <li>{REGLE_REPOS_COURT}</li>
+        </ul>
+      )}
+    </div>
+  );
+}

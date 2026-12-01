@@ -21,6 +21,7 @@ export interface Quete {
   saison: Saison; // saison du jour 1 ; elle avance avec les jours de quête
   climat: Climat; // climat de la région (par lieu plus tard, avec le Voyage)
   trajet?: Trajet; // voyage en cours, qui peut durer plusieurs jours
+  climatActuel?: Climat; // climat du dernier lieu atteint (sinon, celui de la quête)
 }
 
 export interface Journee {
@@ -35,6 +36,7 @@ export interface Journee {
   meteo?: Meteo; // absente pour les journées créées avant la V1
   heure?: number; // heure de jeu (6 à l'Aube) ; avance avec les haltes
   heuresMarche?: number; // heures de marche du jour (marche forcée au-delà de 8)
+  lieuId?: Id; // lieu où l'on se trouve (mode sur place)
 }
 
 export interface Entree {
@@ -68,3 +70,8 @@ export const NOMS_ISSUES: Record<IssueQuete, string> = {
   echouee: 'échouée',
   abandonnee: 'abandonnée',
 };
+
+/** Le climat qui gouverne la météo : celui du dernier lieu atteint, sinon celui de la quête. */
+export function climatDe(q: Quete): Climat {
+  return q.climatActuel ?? q.climat;
+}

@@ -1,6 +1,7 @@
 // Base locale IndexedDB (via Dexie). Chaque version du schéma est numérotée ;
 // une nouvelle version = un nouveau bloc this.version(n) avec sa migration testée.
 import Dexie, { type Table } from 'dexie';
+import type { Lieu } from '../domaine/lieux';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
 
@@ -14,6 +15,7 @@ export class BaseQuete extends Dexie {
   declare journees: Table<Journee, string>;
   declare entrees: Table<Entree, string>;
   declare meta: Table<Meta, string>;
+  declare lieux: Table<Lieu, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -35,6 +37,8 @@ export class BaseQuete extends Dexie {
             normaliserQuete(q);
           }),
       );
+    // V1 (Lieu) : le carnet des lieux visités, commun à toutes les quêtes.
+    this.version(3).stores({ lieux: 'id' });
   }
 }
 

@@ -170,3 +170,13 @@ it('une sauvegarde de la V0 (schéma 1) est mise à niveau à l’import', async
 it('nom de fichier daté', () => {
   expect(nomFichier(new Date(2026, 11, 1, 9, 5))).toBe('nfcquest-2026-12-01-0905.json');
 });
+
+it('le carnet de lieux fait l’aller-retour de la sauvegarde', async () => {
+  const { arriver } = await import('../src/domaine/jeu');
+  await partie(source);
+  const l = await traiterTap(source, 'lieu', new Date('2026-12-01T12:00:00Z'));
+  await arriver(source, l.entreeId!, { nouveau: { nom: 'Gué-du-Loup', type: 'village', eau: true } }, false);
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await vide.lieux.toArray()).toEqual(await source.lieux.toArray());
+});

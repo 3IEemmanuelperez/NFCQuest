@@ -20,7 +20,9 @@ import {
   terrainImpose,
   type Trajet,
 } from './voyage';
+import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
 import {
+  climatDe,
   NOMS_ISSUES,
   NOMS_MODES,
   type Entree,
@@ -48,6 +50,8 @@ export interface ResultatTap {
   doublon: boolean;
   /** Badge Route : départ (on se met en route) ou halte (on était déjà en route). */
   etape?: 'depart' | 'halte';
+  /** Badge Lieu : arrivée quelque part, ou on y est déjà. */
+  etapeLieu?: 'arrivee' | 'present';
 }
 
 interface DernierTap {
@@ -103,7 +107,7 @@ export async function traiterTap(
   maintenant = new Date(),
   h: Hasard = Math.random,
 ): Promise<ResultatTap> {
-  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux], async () => {
     const dernier = (await db.meta.get('dernierTap'))?.valeur as DernierTap | undefined;
     if (dernier && dernier.badge === badge && maintenant.getTime() - dernier.at < DELAI_DOUBLON_MS) {
       return { ...dernier.resultat, doublon: true };
@@ -119,6 +123,12 @@ export async function traiterTap(
           ? ('halte' as const)
           : ('depart' as const)
         : undefined;
+    const etapeLieu =
+      badge === 'lieu' && action.type === 'jalon'
+        ? journee?.mode === 'sur-place' && journee.lieuId
+          ? ('present' as const)
+          : ('arrivee' as const)
+        : undefined;
 
     switch (action.type) {
       case 'ouvrir-journee':
@@ -129,6 +139,10 @@ export async function traiterTap(
         break;
       case 'jalon':
         entreeId = await jalonInterne(db, action.badge, maintenant, action.mode);
+        if (badge === 'lieu' && journee?.mode === 'sur-place' && journee.lieuId) {
+          const lieu = await db.lieux.get(journee.lieuId);
+          if (lieu) await db.entrees.update(entreeId, { resume: `Lieu : toujours à ${lieu.nom}` });
+        }
         break;
       case 'declarer-quete':
       case 'proposer-quete':
@@ -143,6 +157,7 @@ export async function traiterTap(
       doublon: false,
       ...(entreeId ? { entreeId } : {}),
       ...(etape ? { etape } : {}),
+      ...(etapeLieu ? { etapeLieu } : {}),
     };
     const souvenir: DernierTap = { badge, at: maintenant.getTime(), resultat };
     await db.meta.put({ cle: 'dernierTap', valeur: souvenir });
@@ -295,7 +310,10 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       moyen: choix.moyen,
     };
     await db.quetes.update(quete.id, { trajet });
-    await db.journees.update(journee.id, { mode: 'en-route' });
+    await db.journees.where('id').equals(journee.id).modify((j) => {
+      j.mode = 'en-route';
+      delete j.lieuId; // on quitte le lieu
+    });
     const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain, trajet.moyen));
     const duree = memeVoyage
       ? dureeFloue(trajet.distanceKm - trajet.parcouruKm, trajet.moyen)
@@ -348,6 +366,106 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): P
   });
 }
 
+// ---------------------------------------------------------------- lieux (badge Lieu)
+
+export interface NouveauLieu {
+  nom: string;
+  type: TypeLieu;
+  eau: boolean;
+  climat?: Climat;
+}
+
+/** Les lieux du carnet, le plus récemment visité en premier. */
+export async function listerLieux(db: BaseQuete): Promise<Lieu[]> {
+  const lieux = await db.lieux.toArray();
+  const derniere = (l: Lieu) => l.visites.at(-1)?.le ?? l.creeLe;
+  return lieux.sort((a, b) => derniere(b).localeCompare(derniere(a)));
+}
+
+export async function lieuActuel(db: BaseQuete): Promise<Lieu | undefined> {
+  const { journee } = await lireEtat(db);
+  return journee?.lieuId ? db.lieux.get(journee.lieuId) : undefined;
+}
+
+/**
+ * Arrivée dans un lieu (connu ou nouveau). Si c'est la destination du voyage,
+ * le voyage se termine ; sinon c'est une étape et le voyage reprendra.
+ */
+export async function arriver(
+  db: BaseQuete,
+  entreeId: Id,
+  choix: { lieuId: Id } | { nouveau: NouveauLieu },
+  finDuVoyage: boolean,
+  maintenant = new Date(),
+): Promise<Lieu> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.lieux, async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+
+    let lieu: Lieu | undefined;
+    if ('lieuId' in choix) {
+      lieu = await db.lieux.get(choix.lieuId);
+    } else {
+      const cle = cleNom(choix.nouveau.nom);
+      // Un nom déjà connu (aux accents près) désigne le même lieu : pas de doublon.
+      lieu = cle ? (await db.lieux.toArray()).find((l) => cleNom(l.nom) === cle) : undefined;
+      if (!lieu) {
+        lieu = {
+          id: crypto.randomUUID(),
+          nom: choix.nouveau.nom.trim() || 'Lieu sans nom',
+          type: choix.nouveau.type,
+          eau: choix.nouveau.eau,
+          ...(choix.nouveau.climat ? { climat: choix.nouveau.climat } : {}),
+          visites: [],
+          creeLe: maintenant.toISOString(),
+        };
+      }
+    }
+    if (!lieu) throw new Error('Lieu introuvable.');
+
+    const dejaVenu = lieu.visites.length > 0;
+    const memeJour = lieu.visites.some((v) => v.queteId === quete.id && v.jour === journee.numero);
+    if (!memeJour) lieu.visites.push({ queteId: quete.id, jour: journee.numero, le: maintenant.toISOString() });
+    await db.lieux.put(lieu);
+
+    await db.journees.update(journee.id, { mode: 'sur-place', lieuId: lieu.id });
+    const trajet = quete.trajet;
+    await db.quetes.where('id').equals(quete.id).modify((q) => {
+      q.climatActuel = lieu.climat ?? q.climat;
+      if (finDuVoyage) delete q.trajet;
+    });
+
+    const quoi = `${lieu.nom} (${nomTypeLieu(lieu.type)})`;
+    const resume =
+      finDuVoyage && trajet
+        ? `Lieu : arrivée à ${quoi}`
+        : trajet
+          ? `Lieu : ${quoi}, étape sur la route de ${trajet.destination}`
+          : dejaVenu
+            ? `Lieu : retour à ${quoi}`
+            : `Lieu : ${quoi}`;
+    await db.entrees.update(entreeId, { resume });
+    return lieu;
+  });
+}
+
+/** Sur place, le temps passe : l'heure et le moment avancent (pas les heures de marche). */
+export async function laisserPasserTemps(db: BaseQuete, heures: number): Promise<number> {
+  const { journee } = await lireEtat(db);
+  if (!journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  const heure = (journee.heure ?? HEURE_AUBE) + heures;
+  await db.journees.update(journee.id, { heure, moment: momentDeLHeure(heure) });
+  return heure;
+}
+
+export async function modifierLieu(db: BaseQuete, id: Id, modif: Partial<Omit<Lieu, 'id'>>): Promise<void> {
+  await db.lieux.where('id').equals(id).modify((l) => {
+    Object.assign(l, modif);
+    if (modif.climat === undefined && 'climat' in modif) delete l.climat;
+    if (modif.notes !== undefined && !modif.notes.trim()) delete l.notes;
+  });
+}
+
 /** La météo de la veille de la journée en cours (base des propositions). */
 export async function meteoVeille(db: BaseQuete): Promise<Meteo | undefined> {
   const { quete } = await lireEtat(db);
@@ -372,18 +490,21 @@ async function ouvrirJourneeInterne(
   const numero = quete.jourCourant + 1;
   // La météo évolue depuis celle de la veille, selon le climat et la saison du jour.
   const veille = await db.journees.where('[queteId+numero]').equals([quete.id, quete.jourCourant]).first();
-  const meteo = tirerMeteo(quete.climat, saisonDuJour(quete.saison, numero), veille?.meteo, h);
+  const meteo = tirerMeteo(climatDe(quete), saisonDuJour(quete.saison, numero), veille?.meteo, h);
+  // On se réveille là où l'on a dormi : un lieu de la veille reste le lieu du matin.
+  const lieuId = veille?.mode === 'sur-place' ? veille.lieuId : undefined;
   const journee: Journee = {
     id: nouvelId(),
     queteId: quete.id,
     numero,
     ouverte: true,
     moment: 'matin',
-    mode: 'indetermine',
+    mode: lieuId ? 'sur-place' : 'indetermine',
     ouverteLe: maintenant.toISOString(),
     meteo,
     heure: HEURE_AUBE,
     heuresMarche: 0,
+    ...(lieuId ? { lieuId } : {}),
   };
   await db.journees.add(journee);
   await db.quetes.update(quete.id, { jourCourant: numero });

@@ -43,10 +43,12 @@ export function TableauDeBord({
   onModifier,
   onDeclarer,
   onSauvegarde,
+  onCarnet,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
   onSauvegarde: () => void;
+  onCarnet: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -89,16 +91,12 @@ export function TableauDeBord({
       {entrees.length === 0 ? (
         <p class="contexte">Le journal est vide. Chaque badge touché y ajoute une ligne.</p>
       ) : (
-        grouperParJour(entrees, titres, meteos).map((g) => (
-          <div class="bloc" key={g.cle + g.entrees[0]!.id}>
-            <h3>{g.titre}</h3>
-            {g.entrees.map((e) => (
-              <LigneEntree key={e.id} e={e} onClick={() => onModifier(e.id)} />
-            ))}
-          </div>
-        ))
+        <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
       )}
 
+      <Bouton discret onClick={onCarnet}>
+        Carnet de lieux
+      </Bouton>
       <Bouton discret onClick={onSauvegarde}>
         Sauvegarde · dernière : {depuis(sauvegarde)}
       </Bouton>
@@ -116,5 +114,34 @@ export function TableauDeBord({
 
       <StatutApp />
     </section>
+  );
+}
+
+/** Les 3 derniers jours en détail ; les plus anciens dans un bloc repliable. */
+const JOURS_VISIBLES = 3;
+
+function Journal({ groupes, onModifier }: { groupes: GroupeJour[]; onModifier: (id: Id) => void }) {
+  const bloc = (g: GroupeJour) => (
+    <div class="bloc" key={g.cle + g.entrees[0]!.id}>
+      <h3>{g.titre}</h3>
+      {g.entrees.map((e) => (
+        <LigneEntree key={e.id} e={e} onClick={() => onModifier(e.id)} />
+      ))}
+    </div>
+  );
+  const recents = groupes.slice(0, JOURS_VISIBLES);
+  const anciens = groupes.slice(JOURS_VISIBLES);
+  return (
+    <>
+      {recents.map(bloc)}
+      {anciens.length > 0 && (
+        <details class="anciens">
+          <summary>
+            Jours plus anciens ({anciens.length})
+          </summary>
+          {anciens.map(bloc)}
+        </details>
+      )}
+    </>
   );
 }
