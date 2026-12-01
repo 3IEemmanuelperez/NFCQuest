@@ -39,23 +39,27 @@ export interface InfoClasse {
   js: Carac[];
   lanceur: Lanceur;
   caracSorts?: Carac;
+  sousClasseSrd: string; // la seule que donne le SRD 5.2.1
 }
 
 export const CLASSES: Record<string, InfoClasse> = {
-  barbare: { nom: 'Barbare', de: 12, js: ['for', 'con'], lanceur: 'aucun' },
-  barde: { nom: 'Barde', de: 8, js: ['dex', 'cha'], lanceur: 'complet', caracSorts: 'cha' },
-  clerc: { nom: 'Clerc', de: 8, js: ['sag', 'cha'], lanceur: 'complet', caracSorts: 'sag' },
-  druide: { nom: 'Druide', de: 8, js: ['int', 'sag'], lanceur: 'complet', caracSorts: 'sag' },
-  ensorceleur: { nom: 'Ensorceleur', de: 6, js: ['con', 'cha'], lanceur: 'complet', caracSorts: 'cha' },
-  guerrier: { nom: 'Guerrier', de: 10, js: ['for', 'con'], lanceur: 'aucun' },
-  magicien: { nom: 'Magicien', de: 6, js: ['int', 'sag'], lanceur: 'complet', caracSorts: 'int' },
-  moine: { nom: 'Moine', de: 8, js: ['for', 'dex'], lanceur: 'aucun' },
-  occultiste: { nom: 'Occultiste', de: 8, js: ['sag', 'cha'], lanceur: 'pacte', caracSorts: 'cha' },
-  paladin: { nom: 'Paladin', de: 10, js: ['sag', 'cha'], lanceur: 'demi', caracSorts: 'cha' },
-  rodeur: { nom: 'Rôdeur', de: 10, js: ['for', 'dex'], lanceur: 'demi', caracSorts: 'sag' },
-  roublard: { nom: 'Roublard', de: 8, js: ['dex', 'int'], lanceur: 'aucun' },
+  barbare: { nom: 'Barbare', de: 12, js: ['for', 'con'], lanceur: 'aucun', sousClasseSrd: 'Voie du Berserker' },
+  barde: { nom: 'Barde', de: 8, js: ['dex', 'cha'], lanceur: 'complet', caracSorts: 'cha', sousClasseSrd: 'Collège du Savoir' },
+  clerc: { nom: 'Clerc', de: 8, js: ['sag', 'cha'], lanceur: 'complet', caracSorts: 'sag', sousClasseSrd: 'Domaine de la Vie' },
+  druide: { nom: 'Druide', de: 8, js: ['int', 'sag'], lanceur: 'complet', caracSorts: 'sag', sousClasseSrd: 'Cercle de la Terre' },
+  ensorceleur: { nom: 'Ensorceleur', de: 6, js: ['con', 'cha'], lanceur: 'complet', caracSorts: 'cha', sousClasseSrd: 'Sorcellerie draconique' },
+  guerrier: { nom: 'Guerrier', de: 10, js: ['for', 'con'], lanceur: 'aucun', sousClasseSrd: 'Champion' },
+  magicien: { nom: 'Magicien', de: 6, js: ['int', 'sag'], lanceur: 'complet', caracSorts: 'int', sousClasseSrd: 'Évocateur' },
+  moine: { nom: 'Moine', de: 8, js: ['for', 'dex'], lanceur: 'aucun', sousClasseSrd: 'Credo de la Paume' },
+  occultiste: { nom: 'Occultiste', de: 8, js: ['sag', 'cha'], lanceur: 'pacte', caracSorts: 'cha', sousClasseSrd: 'Protecteur Fiélon' },
+  paladin: { nom: 'Paladin', de: 10, js: ['sag', 'cha'], lanceur: 'demi', caracSorts: 'cha', sousClasseSrd: 'Serment de Dévotion' },
+  rodeur: { nom: 'Rôdeur', de: 10, js: ['for', 'dex'], lanceur: 'demi', caracSorts: 'sag', sousClasseSrd: 'Chasseur' },
+  roublard: { nom: 'Roublard', de: 8, js: ['dex', 'int'], lanceur: 'aucun', sousClasseSrd: 'Voleur' },
 };
 export const ORDRE_CLASSES = Object.keys(CLASSES);
+
+/** Les espèces du SRD 5.2.1 ; on peut en saisir une autre. */
+export const ESPECES_SRD = ['Drakéide', 'Elfe', 'Gnome', 'Goliath', 'Halfelin', 'Humain', 'Nain', 'Orc', 'Tieffelin'];
 
 /** Emplacements de sorts d'un lanceur complet, par niveau de personnage (niveaux de sort 1 à 9). */
 const TABLE_COMPLET: number[][] = [
@@ -93,10 +97,15 @@ export const TYPES_DEGATS = [
 // ---------------------------------------------------------------- la fiche
 
 export interface LigneDegats {
-  des: string; // « 1d8 », « 2d6 »
+  nombre: number; // nombre de dés (0 = dégâts fixes, ex. la sarbacane)
+  faces: number; // 4, 6, 8, 10, 12, 20
+  bonus: number; // bonus fixe de la ligne : « 1d8 + 3 », « 1d6 + 2 »
   type: string;
-  plusMod: boolean; // ajouter le modificateur de caractéristique (et le bonus magique)
+  plusMod: boolean; // ajouter aussi le modificateur de la caractéristique de l'arme
 }
+
+export const FACES = [4, 6, 8, 10, 12, 20];
+export const libelleDes = (l: Pick<LigneDegats, 'nombre' | 'faces'>) => (l.nombre ? `${l.nombre}d${l.faces}` : '');
 
 export interface Arme {
   id: string;
@@ -170,7 +179,7 @@ export function pvMaxCalcules(classe: string, niveau: number, con: number): numb
 }
 
 const formule = (des: string, bonus: number) =>
-  bonus ? `${des} ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : des;
+  !des ? String(Math.max(0, bonus)) : bonus ? `${des} ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : des;
 
 export function calculer(h: Heros): Valeurs {
   const c = h.corrections;
@@ -188,8 +197,9 @@ export function calculer(h: Heros): Valeurs {
     const m = mod[a.carac];
     armes[a.id] = {
       toucher: val(`arme.${a.id}.toucher`, m + (a.maitrise ? maitrise : 0) + a.magique),
+      // Le bonus magique s'ajoute une fois, à la première ligne (les dégâts de l'arme elle-même).
       lignes: a.degats.map((l, i) => ({
-        formule: formule(l.des, val(`arme.${a.id}.${i}`, l.plusMod ? m + a.magique : 0)),
+        formule: formule(libelleDes(l), val(`arme.${a.id}.${i}`, l.bonus + (l.plusMod ? m : 0) + (i === 0 ? a.magique : 0))),
         type: l.type,
       })),
     };
@@ -289,11 +299,73 @@ export function libelleDegats(lignes: { formule: string; type: string }[]): stri
   return lignes.map((l) => `${l.formule} ${l.type}`.trim()).join(' + ');
 }
 
-const DES = /^\s*\d*d\d+\s*$/;
-export const desValides = (t: string) => DES.test(t.replace(/\s/g, ''));
+/** Les 4d6 du tirage des caractéristiques : on garde les trois meilleurs. */
+export function tirer4d6(h: () => number): { des: number[]; ecarte: number; total: number } {
+  const des = Array.from({ length: 4 }, () => 1 + Math.floor(h() * 6));
+  const ecarte = des.indexOf(Math.min(...des));
+  return { des, ecarte, total: des.reduce((s, d) => s + d, 0) - des[ecarte]! };
+}
+
+// ---------------------------------------------------------------- les armes du SRD
+
+export interface ArmeSrd {
+  nom: string;
+  des: string; // « 1d8 », « 2d6 », ou « 1 » (dégâts fixes)
+  type: string;
+  proprietes: string;
+  botte: string;
+  categorie: 'courante' | 'guerre';
+  portee: 'cac' | 'dist';
+}
+
+/** Une arme du SRD devient une arme de la fiche : dés, type, caractéristique, propriétés. */
+export function armeDepuisSrd(a: ArmeSrd, h: Heros, id: string): Arme {
+  const m = /^(\d+)d(\d+)$/.exec(a.des);
+  const finesse = a.proprietes.includes('Finesse');
+  const carac: Carac =
+    a.portee === 'dist' && !a.proprietes.includes('Lancer') ? 'dex' : finesse && h.carac.dex > h.carac.for ? 'dex' : 'for';
+  return {
+    id,
+    nom: a.nom,
+    carac,
+    maitrise: true,
+    magique: 0,
+    degats: [
+      {
+        nombre: m ? Number(m[1]) : 0,
+        faces: m ? Number(m[2]) : 4,
+        bonus: m ? 0 : Number(a.des) || 0,
+        type: a.type,
+        plusMod: true,
+      },
+    ],
+    notes: [a.proprietes !== '—' ? a.proprietes : '', a.botte ? `botte : ${a.botte}` : ''].filter(Boolean).join(' · '),
+  };
+}
 
 /** Complète une fiche venue d'une version plus ancienne (champs ajoutés depuis). */
 export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
   const neuf = nouveauHeros(h.id, new Date(h.creeLe ?? Date.now()));
-  return { ...neuf, ...h, carac: { ...neuf.carac, ...h.carac }, pv: { ...neuf.pv, ...h.pv } } as Heros;
+  const fiche = { ...neuf, ...h, carac: { ...neuf.carac, ...h.carac }, pv: { ...neuf.pv, ...h.pv } } as Heros;
+  // 0.13 : les dégâts étaient « des: '1d8' » et leur bonus une correction cachée ; ils ont maintenant leurs champs.
+  const corrections = { ...fiche.corrections };
+  const armes = fiche.armes.map((a) => ({
+    ...a,
+    degats: a.degats.map((l, i) => {
+      const ancien = l as LigneDegats & { des?: string };
+      if (ancien.des === undefined) return l;
+      const m = /(\d*)d(\d+)/.exec(ancien.des);
+      const cle = `arme.${a.id}.${i}`;
+      const force = corrections[cle];
+      delete corrections[cle];
+      return {
+        nombre: m ? Number(m[1]) || 1 : 1,
+        faces: m ? Number(m[2]) : 8,
+        bonus: force ?? 0,
+        type: ancien.type,
+        plusMod: force === undefined ? ancien.plusMod : false,
+      };
+    }),
+  }));
+  return { ...fiche, armes, corrections };
 }

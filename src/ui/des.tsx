@@ -1,5 +1,6 @@
 // Le plateau de dés : chaque jet roule à l'écran, les critiques brillent, l'historique reste à portée.
 import { useEffect, useState } from 'preact/hooks';
+import { tirer4d6 } from '../domaine/heros';
 import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
 
 // ---------------------------------------------------------------- petit magasin partagé
@@ -82,19 +83,35 @@ export function jeterDegats(libelle: string, lignes: { formule: string; type: st
   jouer(lancerDegats(`${libelle} : dégâts`, lignes, Math.random, critique));
 }
 
+/** Une caractéristique tirée à l'ancienne : 4d6, le plus faible est écarté. Renvoie le total. */
+export function jeter4d6(libelle: string): number {
+  const t = tirer4d6(Math.random);
+  jouer({
+    libelle: `${libelle} : 4d6, on garde les 3 meilleurs`,
+    formule: '4d6 (3 meilleurs)',
+    des: t.des.map((valeur, i) => ({ faces: 6, valeur, garde: i !== t.ecarte })),
+    mod: 0,
+    total: t.total,
+    le: Date.now(),
+  });
+  return t.total;
+}
+
 /** Ouvre le plateau sans lancer : les dés libres. */
 export function ouvrirPlateau() {
   publier({ ouvert: true });
 }
 
-function jeterLibre(faces: number) {
+function jeterLibre(faces: number, enLigne: boolean) {
+  const ouvert = etat.ouvert;
   if (faces === 20 && etat.poignee === 1) {
     jouer(lancerD20('d20', 0, etat.mode, Math.random));
     if (etat.mode !== 'normal') publier({ mode: 'normal' });
-    return;
+  } else {
+    jouer(lancerPoignee(etat.poignee, faces, Math.random));
   }
-  jouer(lancerPoignee(etat.poignee, faces, Math.random));
-  publier({ poignee: 1 }); // la poignée se vide après chaque lancer
+  // La poignée se vide après chaque lancer ; depuis l'onglet Dés, le plateau flottant reste comme il était.
+  publier({ poignee: 1, ...(enLigne ? { ouvert } : {}) });
 }
 
 const FACES_LIBRES = [4, 6, 8, 10, 12, 20, 100];
@@ -163,7 +180,7 @@ function Face({ l }: { l: Lancer }) {
   );
 }
 
-function DesLibres({ poignee }: { poignee: number }) {
+function DesLibres({ poignee, enLigne = false }: { poignee: number; enLigne?: boolean }) {
   return (
     <div class="des-libres">
       <button
@@ -174,7 +191,7 @@ function DesLibres({ poignee }: { poignee: number }) {
         ×{poignee}
       </button>
       {FACES_LIBRES.map((f) => (
-        <button key={f} class="choix de-libre" onClick={() => jeterLibre(f)} aria-label={`Lancer ${poignee}d${f}`}>
+        <button key={f} class="choix de-libre" onClick={() => jeterLibre(f, enLigne)} aria-label={`Lancer ${poignee}d${f}`}>
           d{f}
         </button>
       ))}
@@ -191,6 +208,58 @@ function Modes({ mode }: { mode: ModeD20 }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** L'onglet Dés : le plateau posé dans la page, toujours ouvert. */
+export function OngletDes() {
+  const e = useDes();
+  const dernier = e.historique[0];
+  return (
+    <section class="ecran">
+      <h1>Dés</h1>
+      <p class="contexte">Choisis combien de dés (×1, ×2…), puis le dé. Le d20 seul suit le mode Avantage ou Désavantage.</p>
+      <div class="plateau en-ligne">
+        <DesLibres poignee={e.poignee} enLigne />
+        <Modes mode={e.mode} />
+        {dernier && <Resultat e={e} dernier={dernier} />}
+      </div>
+    </section>
+  );
+}
+
+function Resultat({ e, dernier }: { e: EtatDes; dernier: Lancer }) {
+  return (
+    <>
+      <p class="plateau-libelle">{dernier.libelle}</p>
+      <div class="plateau-centre">
+        <Face l={dernier} />
+        <div class="plateau-detail">
+          <p class="plateau-formule">{dernier.formule}</p>
+          <p class="plateau-des">
+            {dernier.des.map((d, i) => (
+              <span key={i} class={d.garde ? 'de-mini' : 'de-mini ecarte'}>
+                {d.valeur}
+              </span>
+            ))}
+            {dernier.mod ? <span class="plateau-mod">{dernier.mod > 0 ? `+${dernier.mod}` : `−${-dernier.mod}`}</span> : null}
+          </p>
+          {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
+          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
+          {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
+        </div>
+      </div>
+      {e.historique.length > 1 && (
+        <ul class="plateau-historique">
+          {e.historique.slice(1, 8).map((l) => (
+            <li key={l.le}>
+              <span>{l.libelle}</span>
+              <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -211,13 +280,8 @@ export function PlateauDes() {
       </div>
     );
   }
-  if (!e.ouvert || !dernier) {
-    return e.historique.length ? (
-      <button class="plateau-ferme" onClick={() => publier({ ouvert: true })} aria-label="Ouvrir le plateau de dés">
-        dés · {e.historique[0]!.total}
-      </button>
-    ) : null;
-  }
+  // Plateau refermé : le dernier résultat reste lisible sur l'onglet Dés, en bas.
+  if (!e.ouvert || !dernier) return null;
   return (
     <div class="plateau" role="dialog" aria-label="Plateau de dés">
       <div class="plateau-tete">

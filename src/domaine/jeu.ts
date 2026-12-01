@@ -945,6 +945,7 @@ export async function combatDepuisBestiaire(
   db: BaseQuete,
   adversaires: GroupeAdversaires[],
   maintenant = new Date(),
+  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources'> = {},
 ): Promise<Id | undefined> {
   const { etat } = await lireEtat(db);
   if (etat === 'E0') return undefined;
@@ -952,7 +953,7 @@ export async function combatDepuisBestiaire(
     etat === 'E2'
       ? await db.transaction('rw', db.quetes, db.journees, db.entrees, () => jalonInterne(db, 'combat', maintenant))
       : await entreeDeNuit(db, 'combat', maintenant);
-  await noterCombat(db, entreeId, { adversaires, issue: 'victoire', xp: xpCalcules(adversaires, 'victoire') }, maintenant);
+  await noterCombat(db, entreeId, { adversaires, issue: 'victoire', xp: xpCalcules(adversaires, 'victoire'), ...extra }, maintenant);
   return entreeId;
 }
 

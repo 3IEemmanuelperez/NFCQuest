@@ -7,20 +7,25 @@ import {
   calculer,
   CLASSES,
   COMPETENCES,
-  desValides,
+  armeDepuisSrd,
+  ESPECES_SRD,
+  FACES,
   libelleDegats,
   nomClasse,
   ORDRE_CLASSES,
   sansCorrection,
   TYPES_DEGATS,
   type Arme,
+  type ArmeSrd,
   type Capacite,
+  type LigneDegats,
   type Carac,
   type Heros,
 } from '../domaine/heros';
 import { base } from '../donnees/base';
+import armesJson from '../../data/armes.json';
 import { Bouton, Ecran } from './commun';
-import { jeterAttaque, jeterD20, jeterDegats, Jet } from './des';
+import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, Jet } from './des';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -29,7 +34,7 @@ type Vue =
   | { type: 'fiche'; id: string }
   | { type: 'edition'; h: Heros; etape: Etape; creation: boolean };
 
-export function EcranCompagnie({ onTermine }: { onTermine: () => void }) {
+export function EcranCompagnie() {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
 
   if (vue.type === 'edition') {
@@ -55,25 +60,31 @@ export function EcranCompagnie({ onTermine }: { onTermine: () => void }) {
     <ListeCompagnie
       onOuvrir={(id) => setVue({ type: 'fiche', id })}
       onNouveau={() => setVue({ type: 'edition', h: creerHeros(), etape: 'identite', creation: true })}
-      onTermine={onTermine}
     />
   );
 }
 
+// ---------------------------------------------------------------- les fiches changent ailleurs
+
+const ecouteurs = new Set<() => void>();
+/** À appeler quand une fiche change hors de la Compagnie (PV en combat, repos…). */
+export function signalerHeros() {
+  for (const f of ecouteurs) f();
+}
+function surModifHeros(f: () => void) {
+  ecouteurs.add(f);
+  return () => {
+    ecouteurs.delete(f);
+  };
+}
+
 // ---------------------------------------------------------------- la liste
 
-function ListeCompagnie({
-  onOuvrir,
-  onNouveau,
-  onTermine,
-}: {
-  onOuvrir: (id: string) => void;
-  onNouveau: () => void;
-  onTermine: () => void;
-}) {
+function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => void; onNouveau: () => void }) {
   const [heros, setHeros] = useState<Heros[]>();
   useEffect(() => {
     listerHeros(base).then(setHeros);
+    return surModifHeros(() => listerHeros(base).then(setHeros));
   }, []);
   if (!heros) return null;
   const actifs = heros.filter((h) => h.actif);
@@ -100,7 +111,7 @@ function ListeCompagnie({
     );
   };
   return (
-    <Ecran titre="Compagnie">
+    <>
       {actifs.length === 0 ? (
         <p class="contexte">Personne encore. Crée ton premier héros : la saisie se fait pas à pas.</p>
       ) : (
@@ -113,41 +124,45 @@ function ListeCompagnie({
           <div class="bloc">{repos.map(ligne)}</div>
         </details>
       )}
-      <Bouton discret onClick={onTermine}>
-        Retour
-      </Bouton>
-    </Ecran>
+    </>
   );
 }
 
 // ---------------------------------------------------------------- la fiche vivante
 
-function FicheHeros({
+export function FicheHeros({
   id,
   onModifier,
   onRetour,
+  enCombat = false,
 }: {
   id: string;
-  onModifier: (h: Heros, etape: Etape) => void;
+  onModifier?: (h: Heros, etape: Etape) => void;
   onRetour: () => void;
+  /** Ouverte depuis le Combat : on joue, on ne modifie pas la fiche. */
+  enCombat?: boolean;
 }) {
   const [h, setH] = useState<Heros>();
   const [effacer, setEffacer] = useState(false);
   useEffect(() => {
     lireHeros(base, id).then(setH);
   }, [id]);
+  // Le Grimoire garde ses onglets ouverts : quand le Combat touche aux PV, la fiche se relit.
+  useEffect(() => surModifHeros(() => lireHeros(base, id).then(setH)), [id]);
   if (!h) return null;
 
   const v = calculer(h);
   const garder = async (suivant: Heros) => {
     setH(suivant);
     await base.heros.put(suivant);
+    signalerHeros();
   };
-  const lien = (etape: Etape) => (
-    <button class="modifier-lien" onClick={() => onModifier(h, etape)}>
-      modifier
-    </button>
-  );
+  const lien = (etape: Etape) =>
+    onModifier && !enCombat ? (
+      <button class="modifier-lien" onClick={() => onModifier(h, etape)}>
+        modifier
+      </button>
+    ) : null;
   const nom = h.nom || 'Sans nom';
 
   return (
@@ -212,7 +227,7 @@ function FicheHeros({
       </table>
       <p class="fiche-lien">{lien('caracs')}</p>
 
-      <details class="fiche-section" open>
+      <details class="fiche-section">
         <summary>Compétences</summary>
         <div class="competences">
           {COMPETENCES.map(({ nom: c }) => (
@@ -230,7 +245,7 @@ function FicheHeros({
         <p class="fiche-lien">● maîtrise · ◆ expertise {lien('maitrises')}</p>
       </details>
 
-      <details class="fiche-section" open>
+      <details class="fiche-section">
         <summary>Armes et attaques</summary>
         {h.armes.length === 0 && <p class="contexte">Aucune arme encore.</p>}
         {h.armes.map((a) => {
@@ -256,7 +271,7 @@ function FicheHeros({
       </details>
 
       {h.sorts && (
-        <details class="fiche-section" open>
+        <details class="fiche-section">
           <summary>Magie</summary>
           <p>
             <strong>DD des sorts</strong> {v.ddSorts}
@@ -294,7 +309,7 @@ function FicheHeros({
         </details>
       )}
 
-      <details class="fiche-section" open={h.capacites.length > 0}>
+      <details class="fiche-section">
         <summary>Capacités</summary>
         {h.capacites.length === 0 && <p class="contexte">Imposition des mains, Conduit divin, Rage… avec leurs usages.</p>}
         {h.capacites.map((c) => (
@@ -327,7 +342,7 @@ function FicheHeros({
         <p class="fiche-lien">{lien('magie')}</p>
       </details>
 
-      <details class="fiche-section" open={Boolean(h.equipement || h.notes)}>
+      <details class="fiche-section">
         <summary>Équipement et notes</summary>
         {h.equipement && <p class="fiche-entree">{h.equipement}</p>}
         {h.notes && <p class="fiche-entree">{h.notes}</p>}
@@ -335,8 +350,9 @@ function FicheHeros({
       </details>
 
       <Bouton discret onClick={onRetour}>
-        Retour à la Compagnie
+        {enCombat ? 'Retour au combat' : 'Retour à la Compagnie'}
       </Bouton>
+      {!enCombat && (
       <div class="rangee">
         <Bouton
           discret
@@ -361,6 +377,7 @@ function FicheHeros({
           </Bouton>
         )}
       </div>
+      )}
     </section>
   );
 }
@@ -376,12 +393,14 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
     const suivant = await changerPv(base, h.id, delta);
     if (suivant) onChange(suivant);
     setN('');
+    signalerHeros();
   };
   const temporaires = async () => {
     const suivant = { ...h, pv: { ...h.pv, temporaires: valeur } };
     await base.heros.put(suivant);
     onChange(suivant);
     setN('');
+    signalerHeros();
   };
   return (
     <div class={h.pv.actuels === 0 ? 'carte pv-carte a-terre' : 'carte pv-carte'}>
@@ -446,7 +465,11 @@ function Edition({
   const [h, setH] = useState(initial);
   const [etape, setEtape] = useState(depart);
   const i = ETAPES.indexOf(etape);
-  const enregistrer = async () => onFini(await enregistrerHeros(base, h));
+  const enregistrer = async () => {
+    const fiche = await enregistrerHeros(base, h);
+    signalerHeros();
+    onFini(fiche);
+  };
   const nomManquant = !h.nom.trim();
 
   return (
@@ -568,15 +591,13 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
         Nom
         <input class="saisie" value={h.nom} onInput={(e) => setH({ ...h, nom: (e.target as HTMLInputElement).value })} />
       </label>
-      <label class="champ">
-        Espèce
-        <input
-          class="saisie"
-          placeholder="Humain, Nain, Elfe…"
-          value={h.espece}
-          onInput={(e) => setH({ ...h, espece: (e.target as HTMLInputElement).value })}
-        />
-      </label>
+      <ChoixOuAutre
+        titre="Espèce"
+        options={ESPECES_SRD}
+        valeur={h.espece}
+        exemple="Demi-elfe, Aasimar…"
+        onChange={(espece) => setH({ ...h, espece })}
+      />
       <p class="champ-titre">Classe</p>
       <div class="grille-choix trois">
         {ORDRE_CLASSES.map((c) => (
@@ -585,19 +606,17 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
           </button>
         ))}
       </div>
-      <label class="champ">
-        Sous-classe
-        <input
-          class="saisie"
-          placeholder="Serment de dévotion…"
-          value={h.sousClasse ?? ''}
-          onInput={(e) => {
-            const t = (e.target as HTMLInputElement).value;
-            const { sousClasse: _, ...reste } = h;
-            setH(t ? { ...reste, sousClasse: t } : reste);
-          }}
-        />
-      </label>
+      <ChoixOuAutre
+        titre="Sous-classe"
+        options={CLASSES[h.classe] ? [CLASSES[h.classe]!.sousClasseSrd] : []}
+        valeur={h.sousClasse ?? ''}
+        exemple="une sous-classe d'un autre livre"
+        aucune
+        onChange={(t) => {
+          const { sousClasse: _, ...reste } = h;
+          setH(t ? { ...reste, sousClasse: t } : reste);
+        }}
+      />
       <p class="champ-titre">Niveau</p>
       <div class="compteur">
         <button class="choix" onClick={() => setH({ ...h, niveau: Math.max(1, h.niveau - 1) })} aria-label="Niveau de moins">
@@ -609,6 +628,54 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
         </button>
       </div>
       <p class="contexte">La classe règle d'elle-même les jets de sauvegarde maîtrisés, les points de vie et la magie.</p>
+    </>
+  );
+}
+
+/** Une liste de choix tirée des règles, plus « Autre… » pour ce qui vient d'ailleurs. */
+function ChoixOuAutre({
+  titre,
+  options,
+  valeur,
+  exemple,
+  aucune = false,
+  onChange,
+}: {
+  titre: string;
+  options: string[];
+  valeur: string;
+  exemple: string;
+  aucune?: boolean;
+  onChange: (t: string) => void;
+}) {
+  const [autre, setAutre] = useState(Boolean(valeur) && !options.includes(valeur));
+  return (
+    <>
+      <p class="champ-titre">{titre}</p>
+      <div class="grille-choix trois">
+        {aucune && (
+          <button class={!valeur && !autre ? 'choix actif' : 'choix'} onClick={() => (setAutre(false), onChange(''))}>
+            aucune
+          </button>
+        )}
+        {options.map((o) => (
+          <button key={o} class={valeur === o && !autre ? 'choix actif' : 'choix'} onClick={() => (setAutre(false), onChange(o))}>
+            {o}
+          </button>
+        ))}
+        <button class={autre ? 'choix actif' : 'choix'} onClick={() => (setAutre(true), onChange(''))}>
+          Autre…
+        </button>
+      </div>
+      {autre && (
+        <input
+          class="saisie"
+          placeholder={exemple}
+          value={valeur}
+          aria-label={titre}
+          onInput={(e) => onChange((e.target as HTMLInputElement).value)}
+        />
+      )}
     </>
   );
 }
@@ -628,10 +695,20 @@ function EtapeCaracs({ h, setH }: PropsEtape) {
               onChange={(n) => setH({ ...h, carac: { ...h.carac, [k]: n } })}
             />
             <strong>{signe(Math.floor((h.carac[k] - 10) / 2))}</strong>
+            <button
+              class="choix tirer"
+              aria-label={`Tirer ${NOMS_CARACS_LONGS[k]} : 4d6, on garde les 3 meilleurs`}
+              onClick={() => setH({ ...h, carac: { ...h.carac, [k]: jeter4d6(NOMS_CARACS_LONGS[k]) } })}
+            >
+              tirer 4d6
+            </button>
           </label>
         ))}
       </div>
-      <p class="contexte">Les valeurs finales, bonus d'espèce et d'historique compris. Le modificateur suit tout seul.</p>
+      <p class="contexte">
+        Saisis les valeurs finales, bonus d'espèce et d'historique compris, ou tire-les : 4d6, on garde les 3 meilleurs.
+        Le modificateur suit tout seul.
+      </p>
     </>
   );
 }
@@ -711,7 +788,7 @@ function EtapeArmes({ h, setH }: PropsEtape) {
       carac: 'for',
       maitrise: true,
       magique: 0,
-      degats: [{ des: '1d8', type: 'tranchant', plusMod: true }],
+      degats: [{ nombre: 1, faces: 8, bonus: 0, type: 'tranchant', plusMod: true }],
     };
     setH({ ...h, armes: [...h.armes, a] });
     setOuverte(a.id);
@@ -756,57 +833,94 @@ function EditeurArme({
   onFermer,
   onRetirer,
 }: PropsEtape & { a: Arme; onChange: (a: Arme) => void; onFermer: () => void; onRetirer: () => void }) {
-  const v = calculer(h).armes[a.id]!;
-  const ligne = (i: number, modif: Partial<Arme['degats'][number]>) =>
+  const v = calculer(h);
+  const va = v.armes[a.id]!;
+  const ligne = (i: number, modif: Partial<LigneDegats>) =>
     onChange({ ...a, degats: a.degats.map((l, k) => (k === i ? { ...l, ...modif } : l)) });
-  const valide = a.degats.every((l) => desValides(l.des));
+  const nbre = (t: string) => Number(t.replace('−', '-'));
   return (
     <div class="carte arme">
+      <label class="champ">
+        Choisir dans les armes du SRD
+        <select
+          class="saisie"
+          value=""
+          onChange={(e) => {
+            const choisie = ARMES_SRD.find((x) => x.nom === (e.target as HTMLSelectElement).value);
+            if (choisie) onChange({ ...armeDepuisSrd(choisie, h, a.id), magique: a.magique });
+          }}
+        >
+          <option value="">— une arme —</option>
+          {(['courante', 'guerre'] as const).map((cat) => (
+            <optgroup key={cat} label={cat === 'courante' ? 'Armes courantes' : 'Armes de guerre'}>
+              {ARMES_SRD.filter((x) => x.categorie === cat).map((x) => (
+                <option key={x.nom} value={x.nom}>
+                  {x.nom} ({x.des} {x.type})
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
       <label class="champ">
         Nom
         <input
           class="saisie"
-          placeholder="Marteau de guerre"
+          placeholder="Marteau de guerre du dragonnet"
           value={a.nom}
           onInput={(e) => onChange({ ...a, nom: (e.target as HTMLInputElement).value })}
         />
       </label>
-      <p class="champ-titre">Caractéristique</p>
+      <p class="champ-titre">Caractéristique d'attaque</p>
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button key={k} class={a.carac === k ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, carac: k })}>
-            {NOMS_CARACS[k]}
+            {NOMS_CARACS[k]} {signe(v.mod[k])}
           </button>
         ))}
       </div>
       <div class="rangee arme-options">
         <label class="case">
           <input type="checkbox" checked={a.maitrise} onChange={() => onChange({ ...a, maitrise: !a.maitrise })} />
-          Maîtrisée
+          Maîtrisée (+{v.maitrise} au toucher)
         </label>
-        <div class="compteur" aria-label="Bonus magique">
-          <button class="choix" onClick={() => onChange({ ...a, magique: Math.max(0, a.magique - 1) })} aria-label="Bonus magique de moins">
-            −
-          </button>
-          <span>magie +{a.magique}</span>
-          <button class="choix" onClick={() => onChange({ ...a, magique: Math.min(3, a.magique + 1) })} aria-label="Bonus magique de plus">
-            +
-          </button>
-        </div>
+        <label class="champ">
+          Arme magique
+          <select class="saisie" value={a.magique} onChange={(e) => onChange({ ...a, magique: Number((e.target as HTMLSelectElement).value) })}>
+            {[0, 1, 2, 3].map((n) => (
+              <option key={n} value={n}>
+                {n ? `+${n}` : 'non'}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
-      <p class="contexte">Une arme magique +1 à +3 ajoute ce bonus au toucher et aux dégâts.</p>
 
       <p class="champ-titre">Dégâts</p>
       {a.degats.map((l, i) => (
         <div key={i} class="ligne-degats">
-          <input
-            class={desValides(l.des) ? 'saisie' : 'saisie invalide'}
-            value={l.des}
-            placeholder="1d8"
-            aria-label="Dés de dégâts"
-            onInput={(e) => ligne(i, { des: (e.target as HTMLInputElement).value })}
-          />
-          <select class="saisie" value={l.type} onChange={(e) => ligne(i, { type: (e.target as HTMLSelectElement).value })}>
+          <select class="saisie" value={l.nombre} aria-label="Nombre de dés" onChange={(e) => ligne(i, { nombre: Number((e.target as HTMLSelectElement).value) })}>
+            {NOMBRES_DES.map((n) => (
+              <option key={n} value={n}>
+                {n || '—'}
+              </option>
+            ))}
+          </select>
+          <select class="saisie" value={l.faces} aria-label="Dé" disabled={!l.nombre} onChange={(e) => ligne(i, { faces: Number((e.target as HTMLSelectElement).value) })}>
+            {FACES.map((f) => (
+              <option key={f} value={f}>
+                d{f}
+              </option>
+            ))}
+          </select>
+          <select class="saisie" value={l.bonus} aria-label="Bonus" onChange={(e) => ligne(i, { bonus: nbre((e.target as HTMLSelectElement).value) })}>
+            {BONUS.map((n) => (
+              <option key={n} value={n}>
+                {n >= 0 ? `+ ${n}` : `− ${-n}`}
+              </option>
+            ))}
+          </select>
+          <select class="saisie type" value={l.type} aria-label="Type de dégâts" onChange={(e) => ligne(i, { type: (e.target as HTMLSelectElement).value })}>
             {TYPES_DEGATS.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -815,16 +929,19 @@ function EditeurArme({
           </select>
           <label class="case petite">
             <input type="checkbox" checked={l.plusMod} onChange={() => ligne(i, { plusMod: !l.plusMod })} />
-            {i === 0 ? '+ modificateur (et bonus magique)' : '+ modificateur'}
+            ajouter aussi le mod. de {NOMS_CARACS[a.carac]} ({signe(v.mod[a.carac])})
           </label>
           {i > 0 && (
-            <button class="choix" aria-label="Retirer ces dégâts" onClick={() => onChange({ ...a, degats: a.degats.filter((_, k) => k !== i) })}>
+            <button class="choix retirer" aria-label="Retirer ces dégâts" onClick={() => onChange({ ...a, degats: a.degats.filter((_, k) => k !== i) })}>
               ×
             </button>
           )}
         </div>
       ))}
-      <Bouton discret onClick={() => onChange({ ...a, degats: [...a.degats, { des: '1d6', type: 'feu', plusMod: false }] })}>
+      <Bouton
+        discret
+        onClick={() => onChange({ ...a, degats: [...a.degats, { nombre: 1, faces: 6, bonus: 0, type: 'foudre', plusMod: false }] })}
+      >
         + Ajouter des dégâts (foudre, feu…)
       </Bouton>
 
@@ -833,21 +950,15 @@ function EditeurArme({
           <strong>
             <em>{a.nom || 'Arme'}.</em>
           </strong>{' '}
-          {signe(v.toucher)} · {valide ? libelleDegats(v.lignes) : 'dés à corriger (ex. 1d8, 2d6)'}
+          {signe(va.toucher)} · {libelleDegats(va.lignes)}
         </p>
-        {valide && (
-          <button class="choix actif" onClick={() => jeterAttaque(`${h.nom || 'Héros'} · ${a.nom || 'arme'}`, v.toucher, v.lignes)}>
-            Essayer
-          </button>
-        )}
+        <button class="choix actif" onClick={() => jeterAttaque(`${h.nom || 'Héros'} · ${a.nom || 'arme'}`, va.toucher, va.lignes)}>
+          Essayer
+        </button>
       </div>
 
       <details class="anciens">
-        <summary>Ajuster à la main</summary>
-        <Corrigeable h={h} setH={setH} cle={`arme.${a.id}.toucher`} libelle="Bonus au toucher" />
-        {a.degats.map((l, i) => (
-          <Corrigeable key={i} h={h} setH={setH} cle={`arme.${a.id}.${i}`} libelle={`Bonus aux dégâts (${l.des} ${l.type})`} />
-        ))}
+        <summary>Note et toucher à la main</summary>
         <label class="champ">
           Note
           <input
@@ -861,12 +972,11 @@ function EditeurArme({
             }}
           />
         </label>
+        <Corrigeable h={h} setH={setH} cle={`arme.${a.id}.toucher`} libelle="Bonus au toucher" />
       </details>
 
       <div class="rangee">
-        <Bouton desactive={!valide} onClick={onFermer}>
-          Ranger
-        </Bouton>
+        <Bouton onClick={onFermer}>Ranger</Bouton>
         <Bouton discret onClick={onRetirer}>
           Retirer l'arme
         </Bouton>
@@ -874,6 +984,10 @@ function EditeurArme({
     </div>
   );
 }
+
+const NOMBRES_DES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const BONUS = Array.from({ length: 21 }, (_, i) => i - 5);
+const ARMES_SRD = (armesJson as { armes: ArmeSrd[] }).armes;
 
 // ---------------------------------------------------------------- magie et capacités
 

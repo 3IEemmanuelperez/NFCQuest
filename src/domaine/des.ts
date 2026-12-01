@@ -75,7 +75,13 @@ export function lancerDegats(
   critique = false,
   maintenant = Date.now(),
 ): Lancer {
-  const parts = lignes.map((l) => ({ l: lancerFormule(libelle, l.formule, h, critique, maintenant), type: l.type }));
+  const parts = lignes.map((l) => ({
+    // « 1 » : des dégâts fixes, sans dé (la sarbacane)
+    l: /^\s*\d+\s*$/.test(l.formule)
+      ? { formule: l.formule.trim(), des: [], mod: Number(l.formule), total: Number(l.formule) }
+      : lancerFormule(libelle, l.formule, h, critique, maintenant),
+    type: l.type,
+  }));
   const total = parts.reduce((s, p) => s + p.l.total, 0);
   return {
     libelle: critique ? `${libelle} (critique)` : libelle,

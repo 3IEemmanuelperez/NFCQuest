@@ -32,9 +32,9 @@ import { EcranCombat } from './ui/combat';
 import { EcranInventaire, EcranTrouvaille } from './ui/trouvaille';
 import { EcranCarnetFils, EcranFil } from './ui/fil';
 import { EcranCrepuscule } from './ui/crepuscule';
-import { EcranBestiaire } from './ui/bestiaire';
-import { PlateauDes } from './ui/des';
-import { EcranCompagnie } from './ui/compagnie';
+import { OngletDes, PlateauDes, useDes } from './ui/des';
+import { Grimoire } from './ui/grimoire';
+import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -56,8 +56,7 @@ type Vue =
   | { type: 'inventaire' }
   | { type: 'fil'; entreeId: Id }
   | { type: 'carnet-fils' }
-  | { type: 'bestiaire'; depart: 'chercher' | 'rencontre' }
-  | { type: 'compagnie' }
+  | { type: 'bestiaire' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -98,12 +97,17 @@ function vueDepuisTap(r: ResultatTap): Vue {
     case 'proposer-journee':
       return { type: 'proposer-journee', badge: a.badge };
     case 'bestiaire':
-      return { type: 'bestiaire', depart: 'rencontre' };
+      return { type: 'bestiaire' };
   }
 }
 
 export function App({ lecture }: { lecture: LectureBadge }) {
   const [vue, setVue] = useState<Vue>({ type: 'chargement' });
+  const nav = useNavigation();
+  const [grimoireVu, setGrimoireVu] = useState(false);
+  useEffect(() => {
+    if (nav.onglet === 'grimoire') setGrimoireVu(true);
+  }, [nav.onglet]);
   const [doublon, setDoublon] = useState(false);
   const {
     needRefresh: [majDispo],
@@ -126,7 +130,12 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           // Le jalon est enregistré ici, avant tout affichage.
           const r = await traiterTap(base, lecture.badge);
           setDoublon(r.doublon);
-          setVue(vueDepuisTap(r));
+          const v = vueDepuisTap(r);
+          if (v.type === 'bestiaire') {
+            // Le badge Bestiaire : le générateur de rencontres, dans le Grimoire.
+            allerA({ onglet: 'grimoire', haut: 'bestiaire', departBestiaire: 'rencontre' });
+            setVue({ type: 'tableau' });
+          } else setVue(v);
         }
       }
     })().catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }));
@@ -144,10 +153,55 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           Nouvelle version disponible — toucher pour recharger
         </button>
       )}
-      {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
-      <Contenu vue={vue} setVue={setVue} accueil={accueil} />
-      <PlateauDes />
+      <div hidden={nav.onglet !== 'grimoire'}>
+        {grimoireVu && (
+          <Grimoire
+            onCombatNote={(entreeId) => {
+              setVue({ type: 'combat', entreeId });
+              allerA({ onglet: 'quete' });
+            }}
+          />
+        )}
+      </div>
+      <div hidden={nav.onglet !== 'quete'}>
+        {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
+        <Contenu vue={vue} setVue={setVue} accueil={accueil} />
+      </div>
+      <div hidden={nav.onglet !== 'des'}>
+        <OngletDes />
+      </div>
+      {nav.onglet !== 'des' && <PlateauDes />}
+      <BarreOnglets
+        actif={nav.onglet}
+        onChoisir={(o) => {
+          // Toucher « Quête » alors qu'on y est déjà ramène à l'accueil.
+          if (o === 'quete' && nav.onglet === 'quete' && vue.type !== 'tableau') accueil();
+          allerA({ onglet: o });
+        }}
+      />
     </main>
+  );
+}
+
+const ONGLETS: { o: Onglet; nom: string; signe: string }[] = [
+  { o: 'grimoire', nom: 'Grimoire', signe: '❦' },
+  { o: 'quete', nom: 'Quête', signe: '✦' },
+  { o: 'des', nom: 'Dés', signe: '⬢' },
+];
+
+function BarreOnglets({ actif, onChoisir }: { actif: Onglet; onChoisir: (o: Onglet) => void }) {
+  const dernier = useDes().historique[0];
+  return (
+    <nav class="barre-onglets" role="tablist">
+      {ONGLETS.map(({ o, nom, signe }) => (
+        <button key={o} role="tab" aria-selected={actif === o} class={actif === o ? 'onglet actif' : 'onglet'} onClick={() => onChoisir(o)}>
+          <span class="onglet-signe" aria-hidden="true">
+            {signe}
+          </span>
+          {o === 'des' && dernier ? `${nom} · ${dernier.total}` : nom}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -166,8 +220,6 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
-          onBestiaire={() => setVue({ type: 'bestiaire', depart: 'chercher' })}
-          onCompagnie={() => setVue({ type: 'compagnie' })}
         />
       );
 
@@ -266,16 +318,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       return <EcranCarnetFils onTermine={accueil} />;
 
     case 'bestiaire':
-      return (
-        <EcranBestiaire
-          depart={vue.depart}
-          onTermine={accueil}
-          onCombatNote={(entreeId) => setVue({ type: 'combat', entreeId })}
-        />
-      );
-
-    case 'compagnie':
-      return <EcranCompagnie onTermine={accueil} />;
+      return null; // le badge ouvre le Grimoire (voir App)
 
     case 'jalon':
     case 'modifier':

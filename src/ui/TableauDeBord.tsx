@@ -11,7 +11,6 @@ import { ResumeQuete } from './ecrans';
 import { depuis } from './EcranSauvegarde';
 import { StatutApp } from './StatutApp';
 import { CarteHeros } from './combat';
-import { ouvrirPlateau } from './des';
 
 interface GroupeJour {
   cle: string;
@@ -49,8 +48,6 @@ export function TableauDeBord({
   onCarnetPnj,
   onInventaire,
   onFils,
-  onBestiaire,
-  onCompagnie,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -59,8 +56,6 @@ export function TableauDeBord({
   onCarnetPnj: () => void;
   onInventaire: () => void;
   onFils: () => void;
-  onBestiaire: () => void;
-  onCompagnie: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -109,13 +104,6 @@ export function TableauDeBord({
         <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
       )}
 
-      <div class="rangee">
-        <Bouton onClick={onCompagnie}>Compagnie</Bouton>
-        <Bouton onClick={onBestiaire}>Bestiaire</Bouton>
-      </div>
-      <Bouton discret onClick={ouvrirPlateau}>
-        Dés
-      </Bouton>
       <div class="rangee">
         <Bouton discret onClick={onInventaire}>
           Inventaire

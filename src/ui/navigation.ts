@@ -1,0 +1,35 @@
+// La navigation par onglets : en bas (Grimoire · Quête · Dés) et, dans le Grimoire,
+// en haut (Compagnie · Bestiaire · Combat). Un petit magasin partagé, comme pour les dés.
+import { useEffect, useState } from 'preact/hooks';
+
+export type Onglet = 'grimoire' | 'quete' | 'des';
+export type OngletHaut = 'compagnie' | 'bestiaire' | 'combat';
+
+export interface EtatNavigation {
+  onglet: Onglet;
+  haut: OngletHaut;
+  /** Le badge Bestiaire ouvre directement le générateur de rencontres. */
+  departBestiaire: 'chercher' | 'rencontre';
+  /** Change à chaque demande, pour que l'écran visé se remette à son point de départ. */
+  jeton: number;
+}
+
+let etat: EtatNavigation = { onglet: 'quete', haut: 'compagnie', departBestiaire: 'chercher', jeton: 0 };
+const abonnes = new Set<(e: EtatNavigation) => void>();
+
+export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
+  etat = { ...etat, ...modif, jeton: etat.jeton + 1 };
+  for (const f of abonnes) f(etat);
+  window.scrollTo?.(0, 0);
+}
+
+export function useNavigation(): EtatNavigation {
+  const [e, setE] = useState(etat);
+  useEffect(() => {
+    abonnes.add(setE);
+    return () => {
+      abonnes.delete(setE);
+    };
+  }, []);
+  return e;
+}

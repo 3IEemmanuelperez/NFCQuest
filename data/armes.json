@@ -1,0 +1,347 @@
+{
+ "_source": "SRD 5.2.1 (CC-BY-4.0), tableau « Armes »",
+ "armes": [
+  {
+   "nom": "Bâton de combat",
+   "des": "1d6",
+   "type": "contondant",
+   "proprietes": "Polyvalente (1d8)",
+   "botte": "Renversement",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Dague",
+   "des": "1d4",
+   "type": "perforant",
+   "proprietes": "Finesse, Lancer (portée 6/18), Légère",
+   "botte": "Coup double",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Gourdin",
+   "des": "1d4",
+   "type": "contondant",
+   "proprietes": "Légère",
+   "botte": "Ralentissement",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Hachette",
+   "des": "1d6",
+   "type": "tranchant",
+   "proprietes": "Lancer (portée 6/18), Légère",
+   "botte": "Ouverture",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Javeline",
+   "des": "1d6",
+   "type": "perforant",
+   "proprietes": "Lancer (portée 9/36)",
+   "botte": "Ralentissement",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Lance",
+   "des": "1d6",
+   "type": "perforant",
+   "proprietes": "Lancer (portée 6/18), Polyvalente (1d8)",
+   "botte": "Sape",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Marteau léger",
+   "des": "1d4",
+   "type": "contondant",
+   "proprietes": "Lancer (portée 6/18), Légère",
+   "botte": "Coup double",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Masse d’armes",
+   "des": "1d6",
+   "type": "contondant",
+   "proprietes": "—",
+   "botte": "Sape",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Massue",
+   "des": "1d8",
+   "type": "contondant",
+   "proprietes": "Deux mains",
+   "botte": "Poussée",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Serpe",
+   "des": "1d4",
+   "type": "tranchant",
+   "proprietes": "Légère",
+   "botte": "Coup double",
+   "categorie": "courante",
+   "portee": "cac"
+  },
+  {
+   "nom": "Arbalète légère",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "Chargement, Deux mains, Munitions (portée 24/96 ; carreaux)",
+   "botte": "Ralentissement",
+   "categorie": "courante",
+   "portee": "dist"
+  },
+  {
+   "nom": "Arc court",
+   "des": "1d6",
+   "type": "perforant",
+   "proprietes": "Deux mains, Munitions (portée 24/96 ; flèches)",
+   "botte": "Ouverture",
+   "categorie": "courante",
+   "portee": "dist"
+  },
+  {
+   "nom": "Fléchette",
+   "des": "1d4",
+   "type": "perforant",
+   "proprietes": "Finesse, Lancer (portée 6/18)",
+   "botte": "Ouverture",
+   "categorie": "courante",
+   "portee": "dist"
+  },
+  {
+   "nom": "Fronde",
+   "des": "1d4",
+   "type": "contondant",
+   "proprietes": "Munitions (portée 9/36 ; billes)",
+   "botte": "Ralentissement",
+   "categorie": "courante",
+   "portee": "dist"
+  },
+  {
+   "nom": "Cimeterre",
+   "des": "1d6",
+   "type": "tranchant",
+   "proprietes": "Finesse, Légère",
+   "botte": "Coup double",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Coutille",
+   "des": "1d10",
+   "type": "tranchant",
+   "proprietes": "Allonge, Deux mains, Lourde",
+   "botte": "Écorchure",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Épée à deux mains",
+   "des": "2d6",
+   "type": "tranchant",
+   "proprietes": "Deux mains, Lourde",
+   "botte": "Écorchure",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Épée courte",
+   "des": "1d6",
+   "type": "perforant",
+   "proprietes": "Finesse, Légère",
+   "botte": "Ouverture",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Épée longue",
+   "des": "1d8",
+   "type": "tranchant",
+   "proprietes": "Polyvalente (1d10)",
+   "botte": "Sape",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Fléau d’armes",
+   "des": "1d8",
+   "type": "contondant",
+   "proprietes": "—",
+   "botte": "Sape",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Fouet",
+   "des": "1d4",
+   "type": "tranchant",
+   "proprietes": "Allonge, Finesse",
+   "botte": "Ralentissement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Hache à deux mains",
+   "des": "1d12",
+   "type": "tranchant",
+   "proprietes": "Deux mains, Lourde",
+   "botte": "Enchaînement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Hache d’armes",
+   "des": "1d8",
+   "type": "tranchant",
+   "proprietes": "Polyvalente (1d10)",
+   "botte": "Renversement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Hallebarde",
+   "des": "1d10",
+   "type": "tranchant",
+   "proprietes": "Allonge, Deux mains, Lourde",
+   "botte": "Enchaînement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Lance d’arçon",
+   "des": "1d10",
+   "type": "perforant",
+   "proprietes": "Allonge, Deux mains (sauf à cheval), Lourde",
+   "botte": "Renversement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Maillet d’armes",
+   "des": "2d6",
+   "type": "contondant",
+   "proprietes": "Deux mains, Lourde",
+   "botte": "Renversement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Marteau de guerre",
+   "des": "1d8",
+   "type": "contondant",
+   "proprietes": "Polyvalente (1d10)",
+   "botte": "Poussée",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Morgenstern",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "—",
+   "botte": "Sape",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Pic de guerre",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "Polyvalente (1d10)",
+   "botte": "Sape",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Pique",
+   "des": "1d10",
+   "type": "perforant",
+   "proprietes": "Allonge, Deux mains, Lourde",
+   "botte": "Poussée",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Rapière",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "Finesse",
+   "botte": "Ouverture",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Trident",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "Lancer (portée 6/18), Polyvalente (1d10)",
+   "botte": "Renversement",
+   "categorie": "guerre",
+   "portee": "cac"
+  },
+  {
+   "nom": "Arbalète de poing",
+   "des": "1d6",
+   "type": "perforant",
+   "proprietes": "Chargement, Légère, Munitions (portée 9/36 ; carreaux)",
+   "botte": "Ouverture",
+   "categorie": "guerre",
+   "portee": "dist"
+  },
+  {
+   "nom": "Arbalète lourde",
+   "des": "1d10",
+   "type": "perforant",
+   "proprietes": "Chargement, Deux mains, Lourde, Munitions (portée 30/120 ; carreaux)",
+   "botte": "Poussée",
+   "categorie": "guerre",
+   "portee": "dist"
+  },
+  {
+   "nom": "Arc long",
+   "des": "1d8",
+   "type": "perforant",
+   "proprietes": "Deux mains, Lourde, Munitions (portée 45/180 ; flèches)",
+   "botte": "Ralentissement",
+   "categorie": "guerre",
+   "portee": "dist"
+  },
+  {
+   "nom": "Mousquet",
+   "des": "1d12",
+   "type": "perforant",
+   "proprietes": "Chargement, Deux mains, Munitions (portée 12/36 ; balles)",
+   "botte": "Ralentissement",
+   "categorie": "guerre",
+   "portee": "dist"
+  },
+  {
+   "nom": "Pistolet",
+   "des": "1d10",
+   "type": "perforant",
+   "proprietes": "Chargement, Munitions (portée 9/27 ; balles)",
+   "botte": "Ouverture",
+   "categorie": "guerre",
+   "portee": "dist"
+  },
+  {
+   "nom": "Sarbacane",
+   "des": "1",
+   "type": "perforant",
+   "proprietes": "Chargement, Munitions (portée 7,50/30 ; dards)",
+   "botte": "Ouverture",
+   "categorie": "guerre",
+   "portee": "dist"
+  }
+ ]
+}

@@ -16,6 +16,9 @@ import {
   pvMaxCalcules,
   sansCorrection,
   subirDegats,
+  armeDepuisSrd,
+  tirer4d6,
+  type ArmeSrd,
   type Heros,
 } from '../src/domaine/heros';
 
@@ -34,8 +37,8 @@ function paladin(niveau = 5): Heros {
         maitrise: true,
         magique: 0,
         degats: [
-          { des: '1d8', type: 'contondant', plusMod: true },
-          { des: '1d6', type: 'foudre', plusMod: false },
+          { nombre: 1, faces: 8, bonus: 0, type: 'contondant', plusMod: true },
+          { nombre: 1, faces: 6, bonus: 0, type: 'foudre', plusMod: false },
         ],
       },
     ],
@@ -161,5 +164,65 @@ describe('la Compagnie en base', () => {
     const a = await enregistrerHeros(db, { ...creerHeros(new Date('2026-12-01')), nom: 'A', actif: false });
     const b = await enregistrerHeros(db, { ...creerHeros(new Date('2026-12-02')), nom: 'B' });
     expect((await listerHeros(db)).map((h) => h.id)).toEqual([b.id, a.id]);
+  });
+});
+
+describe('armes : bonus par ligne, armes du SRD, anciennes fiches', () => {
+  it('le marteau d’Emmanuel : 1d8 + 3 contondant et 1d6 + 2 foudre, sans le mod', () => {
+    const h = paladin();
+    h.armes[0]!.degats = [
+      { nombre: 1, faces: 8, bonus: 3, type: 'contondant', plusMod: false },
+      { nombre: 1, faces: 6, bonus: 2, type: 'foudre', plusMod: false },
+    ];
+    expect(libelleDegats(calculer(h).armes['marteau']!.lignes)).toBe('1d8 + 3 contondant + 1d6 + 2 foudre');
+  });
+  it('une arme du SRD remplit dés, type, caractéristique et propriétés', async () => {
+    const { armes } = (await import('../data/armes.json')).default as { armes: ArmeSrd[] };
+    expect(armes).toHaveLength(38);
+    const h = paladin();
+    const marteau = armeDepuisSrd(armes.find((a) => a.nom === 'Marteau de guerre')!, h, 'm');
+    expect(marteau.carac).toBe('for');
+    expect(marteau.notes).toContain('Polyvalente (1d10)');
+    h.armes = [marteau];
+    expect(libelleDegats(calculer(h).armes['m']!.lignes)).toBe('1d8 + 3 contondant');
+    const rapiere = armeDepuisSrd(armes.find((a) => a.nom === 'Rapière')!, { ...h, carac: { ...h.carac, dex: 18 } }, 'r');
+    expect(rapiere.carac).toBe('dex');
+    expect(armeDepuisSrd(armes.find((a) => a.nom === 'Arc long')!, h, 'a').carac).toBe('dex');
+    const sarbacane = armeDepuisSrd(armes.find((a) => a.nom === 'Sarbacane')!, h, 's');
+    h.armes = [{ ...sarbacane, carac: 'dex' }];
+    const lignes = calculer(h).armes['s']!.lignes;
+    expect(lignes[0]!.formule).toBe('1');
+    expect(lancerDegats('Sarbacane', lignes, hasardAGraine(1)).total).toBe(1);
+  });
+  it('une fiche de la 0.13 passe au nouveau format sans rien perdre', () => {
+    const ancienne = {
+      ...paladin(),
+      armes: [
+        {
+          id: 'm', nom: 'Marteau', carac: 'for', maitrise: true, magique: 0,
+          degats: [
+            { des: '1d8', type: 'contondant', plusMod: true },
+            { des: '2d6', type: 'foudre', plusMod: false },
+          ],
+        },
+      ],
+      corrections: { 'arme.m.1': 2, pvMax: 50 },
+    } as unknown as Heros;
+    const h = normaliserHeros(ancienne);
+    expect(h.armes[0]!.degats).toEqual([
+      { nombre: 1, faces: 8, bonus: 0, type: 'contondant', plusMod: true },
+      { nombre: 2, faces: 6, bonus: 2, type: 'foudre', plusMod: false },
+    ]);
+    expect(h.corrections).toEqual({ pvMax: 50 });
+  });
+  it('4d6 : le plus faible est écarté', () => {
+    const h = hasardAGraine(9);
+    for (let i = 0; i < 100; i++) {
+      const t = tirer4d6(h);
+      const tries = [...t.des].sort((a, b) => a - b);
+      expect(t.total).toBe(tries[1]! + tries[2]! + tries[3]!);
+      expect(t.total).toBeGreaterThanOrEqual(3);
+      expect(t.total).toBeLessThanOrEqual(18);
+    }
   });
 });
