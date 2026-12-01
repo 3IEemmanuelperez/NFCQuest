@@ -13,6 +13,7 @@ export function EcranEntree({
   avant,
   apres,
   ajout,
+  rafraichir,
   onTermine,
 }: {
   entreeId: Id;
@@ -22,6 +23,8 @@ export function EcranEntree({
   apres?: ComponentChildren;
   /** Texte à ajouter au champ (présage, rêve…) ; n change à chaque ajout. */
   ajout?: { texte: string; n: number };
+  /** Change de valeur quand le résumé de l'entrée a été modifié ailleurs (départ, halte…). */
+  rafraichir?: number;
   onTermine: () => void;
 }) {
   const [entree, setEntree] = useState<Entree>();
@@ -33,6 +36,11 @@ export function EcranEntree({
       setTexte(e?.texteJoueur ?? '');
     });
   }, [entreeId]);
+
+  useEffect(() => {
+    // Recharge le résumé sans toucher au texte en cours de saisie.
+    if (rafraichir) base.entrees.get(entreeId).then(setEntree);
+  }, [rafraichir]);
 
   useEffect(() => {
     if (ajout) setTexte((t) => (t.trim() ? `${t.trim()}\n${ajout.texte}` : ajout.texte));

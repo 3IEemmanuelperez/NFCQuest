@@ -3,6 +3,7 @@
 // (personnage, fils, PNJ, lieux, objets) arriveront par migration en V1.
 import type { BadgeId } from '../badges';
 import type { Climat, Meteo, Saison } from './meteo';
+import type { Trajet } from './voyage';
 
 export type Id = string;
 export type Moment = 'matin' | 'apres-midi' | 'soir' | 'nuit';
@@ -19,6 +20,7 @@ export interface Quete {
   jourCourant: number; // jour de quête
   saison: Saison; // saison du jour 1 ; elle avance avec les jours de quête
   climat: Climat; // climat de la région (par lieu plus tard, avec le Voyage)
+  trajet?: Trajet; // voyage en cours, qui peut durer plusieurs jours
 }
 
 export interface Journee {
@@ -31,6 +33,8 @@ export interface Journee {
   ouverteLe: string;
   fermeeLe?: string;
   meteo?: Meteo; // absente pour les journées créées avant la V1
+  heure?: number; // heure de jeu (6 à l'Aube) ; avance avec les haltes
+  heuresMarche?: number; // heures de marche du jour (marche forcée au-delà de 8)
 }
 
 export interface Entree {

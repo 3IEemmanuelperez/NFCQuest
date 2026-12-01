@@ -6,6 +6,18 @@ import type { Hasard } from './hasard';
 import { decider, type Action, type EtatGlobal } from './machine';
 import { saisonDuJour, saisonReelle, tirerMeteo, type Climat, type Meteo, type Saison } from './meteo';
 import {
+  allureEffective,
+  HEURE_AUBE,
+  marcheForcee,
+  km,
+  marcher,
+  momentDeLHeure,
+  resteKm,
+  nomAllure,
+  nomTerrain,
+  type Trajet,
+} from './voyage';
+import {
   NOMS_ISSUES,
   NOMS_MODES,
   type Entree,
@@ -31,6 +43,8 @@ export interface ResultatTap {
   entreeId?: Id;
   /** Vrai si le même badge a déjà été touché il y a moins de 10 secondes. */
   doublon: boolean;
+  /** Badge Route : départ (on se met en route) ou halte (on était déjà en route). */
+  etape?: 'depart' | 'halte';
 }
 
 interface DernierTap {
@@ -92,9 +106,16 @@ export async function traiterTap(
       return { ...dernier.resultat, doublon: true };
     }
 
-    const { etat } = await lireEtat(db);
+    const { etat, quete, journee } = await lireEtat(db);
     const action = decider(etat, badge);
     let entreeId: Id | undefined;
+    // Route touchée alors qu'on marche déjà vers une destination : c'est une halte.
+    const etape =
+      badge === 'route' && action.type === 'jalon'
+        ? journee?.mode === 'en-route' && quete?.trajet && resteKm(quete.trajet) > 0
+          ? ('halte' as const)
+          : ('depart' as const)
+        : undefined;
 
     switch (action.type) {
       case 'ouvrir-journee':
@@ -114,7 +135,12 @@ export async function traiterTap(
         break;
     }
 
-    const resultat: ResultatTap = entreeId ? { action, entreeId, doublon: false } : { action, doublon: false };
+    const resultat: ResultatTap = {
+      action,
+      doublon: false,
+      ...(entreeId ? { entreeId } : {}),
+      ...(etape ? { etape } : {}),
+    };
     const souvenir: DernierTap = { badge, at: maintenant.getTime(), resultat };
     await db.meta.put({ cle: 'dernierTap', valeur: souvenir });
     return resultat;
@@ -236,6 +262,84 @@ export async function changerMeteo(db: BaseQuete, meteo: Meteo): Promise<void> {
   await db.journees.update(journee.id, { meteo });
 }
 
+// ---------------------------------------------------------------- voyage (badge Route)
+
+export interface ChoixTrajet {
+  destination: string;
+  distanceKm: number;
+  terrain: Trajet['terrain'];
+  allure: Trajet['allure'];
+  eau: boolean;
+}
+
+/** Départ : fixe (ou reprend) le trajet et décrit le départ dans l'entrée de journal. */
+export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): Promise<Trajet> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+    const destination = choix.destination.trim() || 'une destination inconnue';
+    const ancien = quete.trajet;
+    const memeVoyage = ancien && ancien.destination === destination;
+    const trajet: Trajet = {
+      destination,
+      distanceKm: Math.max(0, choix.distanceKm),
+      parcouruKm: memeVoyage ? ancien.parcouruKm : 0,
+      terrain: choix.terrain,
+      allure: choix.allure,
+      eau: choix.eau,
+      depuisJour: memeVoyage ? ancien.depuisJour : journee.numero,
+    };
+    await db.quetes.update(quete.id, { trajet });
+    await db.journees.update(journee.id, { mode: 'en-route' });
+    const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain));
+    await db.entrees.update(entreeId, {
+      resume: `Route : ${memeVoyage ? 'reprise' : 'départ'} vers ${destination} (${nomTerrain(trajet.terrain)}, allure ${allure})`,
+    });
+    return trajet;
+  });
+}
+
+export interface ResultatHalte {
+  heures: number;
+  km: number;
+  reste: number;
+  arrive: boolean;
+  heure: number;
+  /** DD des jets de marche forcée à faire (vide si moins de 8 h de marche). */
+  marcheForcee: number[];
+  trajet: Trajet;
+}
+
+/** Halte : le temps et la distance avancent, le moment de la journée suit. */
+export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): Promise<ResultatHalte> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
+    const { quete, journee } = await lireEtat(db);
+    if (!quete?.trajet || !journee?.ouverte) throw new Error('Aucun voyage en cours.');
+    const avant = journee.heuresMarche ?? 0;
+    const heure = (journee.heure ?? HEURE_AUBE) + heures;
+    const moment = momentDeLHeure(heure);
+    const m = marcher(quete.trajet, heures);
+    await db.quetes.update(quete.id, { trajet: m.trajet });
+    await db.journees.update(journee.id, { heure, heuresMarche: avant + heures, moment });
+    const resume = m.arrive
+      ? `Route : halte après ${heures} h de marche, ${km(m.km)} ; arrivée en vue de ${m.trajet.destination}`
+      : `Route : halte après ${heures} h de marche, ${km(m.km)} ; reste ${km(m.reste)}`;
+    await db.entrees.where('id').equals(entreeId).modify((e) => {
+      e.resume = resume;
+      e.contexte.moment = moment;
+    });
+    return {
+      heures,
+      km: m.km,
+      reste: m.reste,
+      arrive: m.arrive,
+      heure,
+      marcheForcee: marcheForcee(avant, heures),
+      trajet: m.trajet,
+    };
+  });
+}
+
 /** La météo de la veille de la journée en cours (base des propositions). */
 export async function meteoVeille(db: BaseQuete): Promise<Meteo | undefined> {
   const { quete } = await lireEtat(db);
@@ -270,6 +374,8 @@ async function ouvrirJourneeInterne(
     mode: 'indetermine',
     ouverteLe: maintenant.toISOString(),
     meteo,
+    heure: HEURE_AUBE,
+    heuresMarche: 0,
   };
   await db.journees.add(journee);
   await db.quetes.update(quete.id, { jourCourant: numero });

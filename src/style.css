@@ -387,3 +387,36 @@ h3 {
 .presage {
   font-style: italic;
 }
+
+/* ------------------------------------------------ route (V1) */
+
+.grille-choix.trois {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grille-choix.quatre {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  margin-bottom: 0.75rem;
+}
+
+.case input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--accent);
+}
+
+.alerte-regles {
+  border-left: 4px solid var(--alerte);
+}
+
+.route select.saisie {
+  flex: 0 0 auto;
+  width: auto;
+}

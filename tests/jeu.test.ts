@@ -232,3 +232,56 @@ describe('météo à l’Aube (V1)', () => {
     expect(await meteoVeille(db)).toEqual({ type: 'orage', temperature: 3 });
   });
 });
+
+describe('badge Route (V1)', () => {
+  it('départ, haltes, moment qui avance, arrivée, puis reprise le lendemain', async () => {
+    const { partir, faireHalte } = await import('../src/domaine/jeu');
+    const h = horloge();
+    await declarerQuete(db, 'Q', '', h());
+    const d = await traiterTap(db, 'route', h());
+    expect(d.etape).toBe('depart');
+    await partir(db, d.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 40, terrain: 'plaine', allure: 'normale', eau: true });
+
+    const t1 = await traiterTap(db, 'route', h());
+    expect(t1.etape).toBe('halte');
+    const r1 = await faireHalte(db, t1.entreeId!, 4); // 6 h → 10 h
+    expect(r1.km).toBe(18);
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Route : halte après 4 h de marche, 18 km ; reste 22 km');
+    expect(r1.reste).toBe(22);
+    expect((await lireEtat(db)).journee?.moment).toBe('matin');
+
+    const t2 = await traiterTap(db, 'route', new Date(h().getTime() + 20_000));
+    const r2 = await faireHalte(db, t2.entreeId!, 4); // 10 h → 14 h
+    expect((await lireEtat(db)).journee?.moment).toBe('apres-midi');
+    expect(r2.marcheForcee).toEqual([]);
+
+    const t3 = await traiterTap(db, 'route', new Date(h().getTime() + 40_000));
+    const r3 = await faireHalte(db, t3.entreeId!, 2); // 9e et 10e heures
+    expect(r3.marcheForcee).toEqual([11, 12]);
+    expect(r3.reste).toBe(0);
+    expect(r3.arrive).toBe(true);
+
+    // Le lendemain, la Route est un départ (mode indéterminé à l'Aube) et reprend le trajet.
+    await traiterTap(db, 'crepuscule', h());
+    await traiterTap(db, 'aube', h());
+    const d2 = await traiterTap(db, 'route', h());
+    expect(d2.etape).toBe('depart');
+    const t = await partir(db, d2.entreeId!, { destination: 'Gué-du-Loup', distanceKm: 50, terrain: 'foret', allure: 'normale', eau: false });
+    expect(t.parcouruKm).toBe(45);
+    expect(t.depuisJour).toBe(1);
+    const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
+    expect(resumes[0]).toBe('Route : reprise vers Gué-du-Loup (forêt, allure normale)');
+  });
+});
+
+it('Route après l’arrivée : un nouveau départ, plus une halte', async () => {
+  const { partir, faireHalte } = await import('../src/domaine/jeu');
+  const h = horloge();
+  await declarerQuete(db, 'Q', '', h());
+  const d = await traiterTap(db, 'route', h());
+  await partir(db, d.entreeId!, { destination: 'A', distanceKm: 4, terrain: 'plaine', allure: 'normale', eau: false });
+  const t = await traiterTap(db, 'route', new Date(h().getTime() + 20_000));
+  expect((await faireHalte(db, t.entreeId!, 1)).arrive).toBe(true);
+  const ensuite = await traiterTap(db, 'route', new Date(h().getTime() + 40_000));
+  expect(ensuite.etape).toBe('depart');
+});

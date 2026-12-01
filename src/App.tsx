@@ -23,6 +23,7 @@ import {
 } from './ui/ecrans';
 import { EcranSauvegarde, RappelSauvegarde } from './ui/EcranSauvegarde';
 import { CarteMeteo } from './ui/meteo';
+import { EcranRoute } from './ui/route';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
 
@@ -31,9 +32,10 @@ type Vue =
   | { type: 'tableau' }
   | { type: 'erreur'; texte: string }
   | { type: 'declarer'; badge?: BadgeId }
-  | { type: 'aube'; entreeId: Id; rejoueeId?: Id }
+  | { type: 'aube'; entreeId: Id; rejoueeId?: Id; badge?: BadgeId }
   | { type: 'crepuscule'; entreeId: Id }
   | { type: 'jalon'; entreeId: Id; precision?: string }
+  | { type: 'route'; entreeId: Id; etape: 'depart' | 'halte' }
   | { type: 'modifier'; entreeId: Id }
   | { type: 'etat' }
   | { type: 'memoire' }
@@ -54,7 +56,9 @@ function vueDepuisTap(r: ResultatTap): Vue {
     case 'fermer-journee':
       return { type: 'crepuscule', entreeId: r.entreeId! };
     case 'jalon':
-      return { type: 'jalon', entreeId: r.entreeId! };
+      return r.etape
+        ? { type: 'route', entreeId: r.entreeId!, etape: r.etape }
+        : { type: 'jalon', entreeId: r.entreeId! };
     case 'afficher-etat':
       return { type: 'etat' };
     case 'memoire':
@@ -139,7 +143,13 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       return (
         <EcranDeclarerQuete
           {...(vue.badge ? { badgeEnAttente: vue.badge } : {})}
-          onDeclaree={(r) => setVue(r.rejoueeId ? { type: 'aube', ...r } : { type: 'aube', entreeId: r.entreeId })}
+          onDeclaree={(r) =>
+            setVue(
+              r.rejoueeId
+                ? { type: 'aube', ...r, ...(vue.badge ? { badge: vue.badge } : {}) }
+                : { type: 'aube', entreeId: r.entreeId },
+            )
+          }
           onAnnuler={async () => {
             await annulerAttente(base);
             accueil();
@@ -149,6 +159,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'aube':
       // Si un badge de fait attendait, c'est lui que le joueur veut compléter.
+      if (vue.rejoueeId && vue.badge === 'route') {
+        return <EcranRoute key={vue.rejoueeId} entreeId={vue.rejoueeId} etape="depart" onTermine={accueil} />;
+      }
       return vue.rejoueeId ? (
         <EcranEntree
           key={vue.rejoueeId}
@@ -178,6 +191,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onTermine={accueil}
         />
       );
+
+    case 'route':
+      return <EcranRoute key={vue.entreeId} entreeId={vue.entreeId} etape={vue.etape} onTermine={accueil} />;
 
     case 'jalon':
     case 'modifier':
@@ -252,7 +268,11 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
               libelle: 'Ouvrir la journée',
               faire: async () => {
                 const r = await ouvrirJournee(base);
-                setVue(r.rejoueeId ? { type: 'aube', ...r } : { type: 'aube', entreeId: r.entreeId });
+                setVue(
+                  r.rejoueeId
+                    ? { type: 'aube', ...r, badge: vue.badge }
+                    : { type: 'aube', entreeId: r.entreeId },
+                );
               },
             },
           ]}
