@@ -2,12 +2,18 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS, NOMS_TAILLES, type Carac, type Creature } from '../domaine/bestiaire';
 import { FPS, libelleFp, xpDuFp, type Fp } from '../domaine/combat';
-import { FACES, TYPES_DEGATS } from '../domaine/heros';
+import { COMPETENCES, FACES, TYPES_DEGATS } from '../domaine/heros';
 import { nomTypeLieu, type TypeLieu } from '../domaine/lieux';
 import {
   ALIGNEMENTS,
   bmDuFp,
+  bonusPvAuto,
   COULEURS,
+  DEGATS_PROFIL,
+  DISTANCES,
+  ETATS_IMMUNITE,
+  LANGUES,
+  SENS,
   DE_PAR_TAILLE,
   effacerUnivers,
   enregistrerCreature,
@@ -38,6 +44,9 @@ import { Nombre } from './compagnie';
 import { FicheCreature } from './bestiaire';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
+const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
+const BONUS_LIGNE = Array.from({ length: 41 }, (_, i) => i - 10);
+const BONUS_COMP = Array.from({ length: 31 }, (_, i) => i - 5);
 const TYPES_LIEUX = Object.keys(donneesLieux.types) as TypeLieu[];
 
 /** La pastille d'un univers. */
@@ -90,7 +99,7 @@ export function EditionCreature({
   };
 
   return (
-    <Ecran titre={`${initiale ? s.nom || 'Créature' : 'Nouvelle créature'} · ${TITRES[etape]}`}>
+    <Ecran titre={`${s.nom.trim() || 'Nouvelle créature'} · ${TITRES[etape]}`}>
       <p class="contexte">
         Étape {i + 1} sur {ETAPES.length}
       </p>
@@ -288,9 +297,28 @@ function EtapeDefenses({ s, setS }: PropsEtape) {
             </option>
           ))}
         </select>
+        <select
+          class="saisie"
+          aria-label="Bonus aux points de vie"
+          value={s.pv.bonus ?? bonusPvAuto(s)}
+          onChange={(e) => setS({ ...s, pv: { ...s.pv, bonus: Number((e.target as HTMLSelectElement).value) } })}
+        >
+          {BONUS_PV.map((n) => (
+            <option key={n} value={n}>
+              {n >= 0 ? `+ ${n}` : `− ${-n}`}
+            </option>
+          ))}
+        </select>
       </div>
       <p class="contexte">
-        {pv.moyenne} PV ({pv.formule}). Le dé suit la taille, et la Constitution s'ajoute toute seule.
+        <strong>{pv.moyenne} PV</strong> ({pv.formule}).{' '}
+        {s.pv.bonus === undefined ? (
+          'Le bonus suit la Constitution ; change-le si ton livre dit autre chose.'
+        ) : (
+          <button class="modifier-lien" onClick={() => setS({ ...s, pv: { nombre: s.pv.nombre, faces: s.pv.faces } })}>
+            revenir au calcul ({signe(bonusPvAuto(s))})
+          </button>
+        )}
       </p>
       <label class="champ">
         Vitesse
@@ -331,16 +359,99 @@ function EtapeCaracs({ s, setS }: PropsEtape) {
   );
 }
 
-function Texte({ s, setS, cle, libelle, exemple }: PropsEtape & { cle: keyof SaisieCreature; libelle: string; exemple: string }) {
+/** Une liste de lignes : chacune a son « + » à droite pour en ajouter une juste après, et son « × ». */
+function Lignes<T>({
+  titre,
+  lignes,
+  nouvelle,
+  onChange,
+  rendu,
+  vide,
+}: {
+  titre: string;
+  lignes: T[];
+  nouvelle: () => T;
+  onChange: (l: T[]) => void;
+  rendu: (ligne: T, maj: (t: T) => void) => preact.ComponentChildren;
+  vide: string;
+}) {
   return (
-    <label class="champ">
-      {libelle}
-      <input class="saisie" placeholder={exemple} value={s[cle] as string} onInput={(e) => setS({ ...s, [cle]: (e.target as HTMLInputElement).value })} />
-    </label>
+    <div class="lignes">
+      <p class="champ-titre">{titre}</p>
+      {lignes.map((l, k) => (
+        <div key={k} class="ligne-liste">
+          <div class="ligne-liste-corps">{rendu(l, (t) => onChange(lignes.map((x, j) => (j === k ? t : x))))}</div>
+          <button class="choix" aria-label={`Ajouter une ligne après`} onClick={() => onChange([...lignes.slice(0, k + 1), nouvelle(), ...lignes.slice(k + 1)])}>
+            +
+          </button>
+          <button class="choix" aria-label="Retirer cette ligne" onClick={() => onChange(lignes.filter((_, j) => j !== k))}>
+            ×
+          </button>
+        </div>
+      ))}
+      {lignes.length === 0 && (
+        <button class="choix vide" onClick={() => onChange([nouvelle()])}>
+          + {vide}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Une liste déroulante tirée des règles, avec « Autre… » qui ouvre un champ libre. */
+function ListeOuAutre({ valeur, options, onChange, libelle, exemple }: { valeur: string; options: string[]; onChange: (v: string) => void; libelle: string; exemple: string }) {
+  const [autre, setAutre] = useState(Boolean(valeur) && !options.includes(valeur));
+  if (autre) {
+    return (
+      <input
+        class="saisie"
+        aria-label={libelle}
+        placeholder={exemple}
+        value={valeur}
+        onInput={(e) => onChange((e.target as HTMLInputElement).value)}
+      />
+    );
+  }
+  return (
+    <select
+      class="saisie"
+      aria-label={libelle}
+      value={valeur}
+      onChange={(e) => {
+        const v = (e.target as HTMLSelectElement).value;
+        if (v === '__autre') {
+          setAutre(true);
+          onChange('');
+        } else onChange(v);
+      }}
+    >
+      <option value="">— choisir —</option>
+      {options.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+      <option value="__autre">Autre…</option>
+    </select>
   );
 }
 
 function EtapeDetails({ s, setS }: PropsEtape) {
+  const bm = bmDuFp(s.fp);
+  const bonusCompetence = (nom: string) => {
+    const c = COMPETENCES.find((x) => x.nom === nom);
+    return c ? mod(s.carac[c.carac]) + bm : 0;
+  };
+  const listeSimple = (cle: 'resistances' | 'vulnerabilites' | 'immunites' | 'langues', titre: string, options: string[], vide: string, exemple: string) => (
+    <Lignes
+      titre={titre}
+      lignes={s[cle]}
+      nouvelle={() => ''}
+      vide={vide}
+      onChange={(l) => setS({ ...s, [cle]: l })}
+      rendu={(v, maj) => <ListeOuAutre valeur={v} options={options} onChange={maj} libelle={titre} exemple={exemple} />}
+    />
+  );
   return (
     <>
       <label class="champ">
@@ -353,12 +464,66 @@ function EtapeDetails({ s, setS }: PropsEtape) {
           ))}
         </select>
       </label>
-      <Texte s={s} setS={setS} cle="competences" libelle="Compétences" exemple="Discrétion +5, Perception +3" />
-      <Texte s={s} setS={setS} cle="resistances" libelle="Résistances" exemple="froid ; contondant, perforant et tranchant non magiques" />
-      <Texte s={s} setS={setS} cle="vulnerabilites" libelle="Vulnérabilités" exemple="feu" />
-      <Texte s={s} setS={setS} cle="immunites" libelle="Immunités" exemple="poison ; Empoisonné, Charmé" />
-      <Texte s={s} setS={setS} cle="sens" libelle="Sens" exemple="Vision dans le noir 18 m ; Perception passive 13" />
-      <Texte s={s} setS={setS} cle="langues" libelle="Langues" exemple="commun, draconique" />
+      <Lignes
+        titre="Compétences"
+        lignes={s.competences}
+        nouvelle={() => ({ nom: '', bonus: 0 })}
+        vide="Ajouter une compétence"
+        onChange={(competences) => setS({ ...s, competences })}
+        rendu={(c, maj) => (
+          <div class="deux-champs">
+            <select
+              class="saisie"
+              aria-label="Compétence"
+              value={c.nom}
+              onChange={(e) => {
+                const nom = (e.target as HTMLSelectElement).value;
+                maj({ nom, bonus: bonusCompetence(nom) });
+              }}
+            >
+              <option value="">— compétence —</option>
+              {COMPETENCES.map((x) => (
+                <option key={x.nom} value={x.nom}>
+                  {x.nom}
+                </option>
+              ))}
+            </select>
+            <select class="saisie" aria-label="Bonus" value={c.bonus} onChange={(e) => maj({ ...c, bonus: Number((e.target as HTMLSelectElement).value) })}>
+              {BONUS_COMP.map((n) => (
+                <option key={n} value={n}>
+                  {signe(n)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      />
+      {listeSimple('resistances', 'Résistances', DEGATS_PROFIL, 'Ajouter une résistance', 'dégâts d’une arme non magique')}
+      {listeSimple('vulnerabilites', 'Vulnérabilités', DEGATS_PROFIL, 'Ajouter une vulnérabilité', 'argent')}
+      {listeSimple('immunites', 'Immunités (dégâts et états)', [...DEGATS_PROFIL, ...ETATS_IMMUNITE], 'Ajouter une immunité', 'sommeil magique')}
+      <Lignes
+        titre="Sens"
+        lignes={s.sens}
+        nouvelle={() => ({ nom: 'Vision dans le noir', distance: '18 m' })}
+        vide="Ajouter un sens"
+        onChange={(sens) => setS({ ...s, sens })}
+        rendu={(x, maj) => (
+          <div class="deux-champs">
+            <ListeOuAutre valeur={x.nom} options={SENS} onChange={(nom) => maj({ ...x, nom })} libelle="Sens" exemple="Odorat" />
+            <select class="saisie" aria-label="Portée" value={x.distance} onChange={(e) => maj({ ...x, distance: (e.target as HTMLSelectElement).value })}>
+              <option value="">—</option>
+              {DISTANCES.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+        )}
+      />
+      <p class="contexte">
+        Perception passive {10 + (s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag))} : elle se calcule
+        toute seule.
+      </p>
+      {listeSimple('langues', 'Langues', LANGUES, 'Ajouter une langue', 'comprend le commun mais ne le parle pas')}
     </>
   );
 }
@@ -460,7 +625,7 @@ function EtapeActions({ s, setS }: PropsEtape) {
             carac: 'for',
             allonge: '1,50 m',
             portee: '24/96 m',
-            degats: [{ nombre: 1, faces: 6, type: 'tranchant', plusMod: true }],
+            degats: [{ nombre: 1, faces: 6, bonus: 0, type: 'tranchant', plusMod: true }],
             texte: '',
           };
           setS({ ...s, actions: [...s.actions, a] });
@@ -550,6 +715,13 @@ function EditeurAttaque({
                   </option>
                 ))}
               </select>
+              <select class="saisie" aria-label="Bonus" value={l.bonus ?? 0} onChange={(e) => ligne(k, { bonus: Number((e.target as HTMLSelectElement).value) })}>
+                {BONUS_LIGNE.map((n) => (
+                  <option key={n} value={n}>
+                    {n >= 0 ? `+ ${n}` : `− ${-n}`}
+                  </option>
+                ))}
+              </select>
               <select class="saisie type" aria-label="Type de dégâts" value={l.type} onChange={(e) => ligne(k, { type: (e.target as HTMLSelectElement).value })}>
                 {TYPES_DEGATS.map((t) => (
                   <option key={t}>{t}</option>
@@ -557,7 +729,7 @@ function EditeurAttaque({
               </select>
               <label class="case petite">
                 <input type="checkbox" checked={l.plusMod} onChange={() => ligne(k, { plusMod: !l.plusMod })} />
-                ajouter le mod. de {NOMS_CARACS[a.carac]} ({signe(mod(s.carac[a.carac]))})
+                ajouter aussi le mod. de {NOMS_CARACS[a.carac]} ({signe(mod(s.carac[a.carac]))})
               </label>
               {k > 0 && (
                 <button class="choix retirer" aria-label="Retirer ces dégâts" onClick={() => onChange({ ...a, degats: a.degats.filter((_, j) => j !== k) })}>
@@ -566,7 +738,7 @@ function EditeurAttaque({
               )}
             </div>
           ))}
-          <Bouton discret onClick={() => onChange({ ...a, degats: [...a.degats, { nombre: 1, faces: 6, type: 'feu', plusMod: false }] })}>
+          <Bouton discret onClick={() => onChange({ ...a, degats: [...a.degats, { nombre: 1, faces: 6, bonus: 0, type: 'feu', plusMod: false }] })}>
             + Des dégâts en plus
           </Bouton>
         </>

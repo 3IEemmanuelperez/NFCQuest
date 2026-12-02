@@ -25,8 +25,21 @@ export const COULEURS = ['#c0563f', '#d9a441', '#7a9e4a', '#4f8fc0', '#8a6bbf', 
 export interface LigneDegatsCreature {
   nombre: number;
   faces: number;
+  bonus: number; // bonus ou malus fixe de la ligne
   type: string;
   plusMod: boolean; // la première ligne ajoute le modificateur ; les dégâts en plus, rarement
+}
+
+/** Une compétence et son bonus total (« Discrétion +5 »). */
+export interface CompetenceCreature {
+  nom: string;
+  bonus: number;
+}
+
+/** Un sens et sa portée (« Vision dans le noir 18 m »). */
+export interface SensCreature {
+  nom: string;
+  distance: string;
 }
 
 export interface AttaqueSaisie {
@@ -56,17 +69,17 @@ export interface SaisieCreature {
   alignement: string;
   ca: number;
   caDetail: string; // « armure naturelle »
-  pv: { nombre: number; faces: number };
+  pv: { nombre: number; faces: number; bonus?: number }; // bonus absent : nombre × mod. de Con
   vitesse: string;
   carac: Record<Carac, number>;
   jsMaitrise: Carac[];
   fp: Fp;
-  competences: string;
-  resistances: string;
-  vulnerabilites: string;
-  immunites: string;
-  sens: string;
-  langues: string;
+  competences: CompetenceCreature[];
+  resistances: string[];
+  vulnerabilites: string[];
+  immunites: string[]; // types de dégâts et états
+  sens: SensCreature[];
+  langues: string[];
   traits: { nom: string; texte: string }[];
   actions: AttaqueSaisie[];
   actionsBonus: { nom: string; texte: string }[];
@@ -101,6 +114,23 @@ const ADJECTIFS: Record<string, string> = {
 };
 
 export const mod = (v: number) => Math.floor((v - 10) / 2);
+
+export const SENS = ['Vision aveugle', 'Vision dans le noir', 'Perception des vibrations', 'Vision véritable'];
+export const DISTANCES = ['3 m', '6 m', '9 m', '12 m', '18 m', '24 m', '27 m', '36 m', '45 m', '90 m'];
+export const LANGUES = [
+  'commun', 'draconique', 'elfique', 'gigant', 'gnome', 'gobelin', 'halfelin', 'nain', 'orc',
+  'langue multiverselle des signes', 'abyssal', 'céleste', 'commun des profondeurs', 'druidique', 'infernal',
+  'primordial', 'profond', 'sylvestre', 'argot des voleurs', 'télépathie 18 m', 'télépathie 36 m', 'toutes',
+];
+export const ETATS_IMMUNITE = [
+  'À terre', 'Agrippé', 'Assourdi', 'Aveuglé', 'Charmé', 'Effrayé', 'Empoisonné', 'Entravé', 'Épuisement',
+  'Étourdi', 'Inconscient', 'Neutralisé', 'Paralysé', 'Pétrifié',
+];
+/** Les types de dégâts au pluriel, comme dans les profils : « contondants, feu ». */
+export const DEGATS_PROFIL = [
+  'acide', 'contondants', 'feu', 'force', 'foudre', 'froid', 'nécrotiques', 'perforants', 'poison', 'psychiques',
+  'radiants', 'tonnerre', 'tranchants',
+];
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
 /** Bonus de maîtrise d'après le FP (SRD 5.2.1). */
@@ -111,9 +141,11 @@ export function bmDuFp(fp: Fp): number {
   return Math.min(9, 3 + Math.floor((v - 5) / 4));
 }
 
-/** « 8d10 + 24 » et sa moyenne. */
+export const bonusPvAuto = (s: SaisieCreature) => s.pv.nombre * mod(s.carac.con);
+
+/** « 9d8 + 9 » et sa moyenne. */
 export function pvDeSaisie(s: SaisieCreature): { moyenne: number; formule: string } {
-  const bonus = s.pv.nombre * mod(s.carac.con);
+  const bonus = s.pv.bonus ?? bonusPvAuto(s);
   const moyenne = Math.max(1, Math.floor(s.pv.nombre * ((s.pv.faces + 1) / 2) + bonus));
   return { moyenne, formule: `${s.pv.nombre}d${s.pv.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}` };
 }
@@ -132,7 +164,7 @@ export function texteAttaque(a: AttaqueSaisie, s: SaisieCreature): string {
     a.sorte !== 'cac' ? `portée ${a.portee || '24/96 m'}` : '',
   ].filter(Boolean).join(' ou ');
   const lignes = a.degats.map((l) => {
-    const bonus = l.plusMod ? m : 0;
+    const bonus = (l.plusMod ? m : 0) + (l.bonus ?? 0);
     const moyenne = Math.max(1, Math.floor((l.nombre * (l.faces + 1)) / 2 + bonus));
     const formule = `${l.nombre}d${l.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`;
     return `${moyenne} (${formule}) dégâts ${ADJECTIFS[l.type] ?? l.type}`;
@@ -160,8 +192,17 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
     { titre: 'Réactions', entrees: entrees(s.reactions) },
     { titre: 'Actions Légendaires', entrees: entrees(s.legendaires) },
   ].filter((x) => x.entrees.length);
-  const texte = (t: string) => (t.trim() ? { v: t.trim() } : undefined);
-  const opt = (cle: keyof Creature, t: string) => (texte(t) ? { [cle]: texte(t)!.v } : {});
+  const opt = (cle: keyof Creature, t: string) => (t.trim() ? { [cle]: t.trim() } : {});
+  const sansVide = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
+  const competences = s.competences.filter((c) => c.nom.trim()).map((c) => `${c.nom.trim()} ${signe(c.bonus)}`).join(', ');
+  // Perception passive : 10 + Perception si elle est maîtrisée, sinon 10 + Sagesse.
+  const perception = s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag);
+  const sens = [...s.sens.filter((x) => x.nom.trim()).map((x) => `${x.nom.trim()}${x.distance ? ` ${x.distance}` : ''}`), `Perception passive ${10 + perception}`].join(' ; ');
+  const immu = sansVide(s.immunites);
+  const immuDegats = immu.filter((x) => !ETATS_IMMUNITE.includes(x));
+  const immuEtats = immu.filter((x) => ETATS_IMMUNITE.includes(x));
+  const immunites = [immuDegats.join(', '), immuEtats.join(', ')].filter(Boolean).join(' ; ');
+  const langues = sansVide(s.langues).join(', ') || 'aucune';
   return {
     id,
     nom: s.nom.trim() || 'Créature sans nom',
@@ -174,12 +215,12 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
     pv: pvDeSaisie(s),
     vitesse: s.vitesse || '9 m',
     carac,
-    ...opt('competences', s.competences),
-    ...opt('resistances', s.resistances),
-    ...opt('vulnerabilites', s.vulnerabilites),
-    ...opt('immunites', s.immunites),
-    ...opt('sens', s.sens),
-    ...opt('langues', s.langues),
+    ...opt('competences', competences),
+    ...opt('resistances', sansVide(s.resistances).join(', ')),
+    ...opt('vulnerabilites', sansVide(s.vulnerabilites).join(', ')),
+    ...opt('immunites', immunites),
+    sens,
+    langues,
     fp: s.fp,
     xp,
     bm,
@@ -206,12 +247,12 @@ export function nouvelleSaisie(universId: string): SaisieCreature {
     carac: { for: 10, dex: 10, con: 10, int: 10, sag: 10, cha: 10 },
     jsMaitrise: [],
     fp: '1',
-    competences: '',
-    resistances: '',
-    vulnerabilites: '',
-    immunites: '',
-    sens: '',
-    langues: '',
+    competences: [],
+    resistances: [],
+    vulnerabilites: [],
+    immunites: [],
+    sens: [],
+    langues: [],
     traits: [],
     actions: [],
     actionsBonus: [],
@@ -222,6 +263,36 @@ export function nouvelleSaisie(universId: string): SaisieCreature {
 }
 
 // ---------------------------------------------------------------- en base
+
+/** Une saisie venue de la 0.16 (détails en texte libre) ou d'un fichier : complétée et mise au format. */
+export function normaliserSaisie(universId: string, brute: Partial<SaisieCreature> | Record<string, unknown>): SaisieCreature {
+  const s = { ...nouvelleSaisie(universId), ...(brute as Partial<SaisieCreature>) } as SaisieCreature;
+  const liste = (v: unknown): string[] =>
+    Array.isArray(v) ? (v as string[]) : typeof v === 'string' && v.trim() ? v.split(/\s*[;,]\s*/).filter(Boolean) : [];
+  const competences = (s.competences as unknown) as unknown;
+  return {
+    ...s,
+    competences: Array.isArray(competences)
+      ? (competences as CompetenceCreature[])
+      : liste(competences).map((t) => {
+          const m = /^(.*?)\s*([+−-]\s?\d+)$/.exec(t);
+          return m ? { nom: m[1]!, bonus: Number(m[2]!.replace(/[−\s]/g, (x) => (x === '−' ? '-' : ''))) } : { nom: t, bonus: 0 };
+        }),
+    resistances: liste(s.resistances),
+    vulnerabilites: liste(s.vulnerabilites),
+    immunites: liste(s.immunites),
+    sens: Array.isArray(s.sens)
+      ? s.sens
+      : liste(s.sens)
+          .filter((t) => !t.startsWith('Perception passive'))
+          .map((t) => {
+            const m = /^(.*?)\s+(\d+(?:,\d+)?\s?m)$/.exec(t);
+            return m ? { nom: m[1]!, distance: m[2]! } : { nom: t, distance: '' };
+          }),
+    langues: liste(s.langues),
+    actions: s.actions.map((a) => ({ ...a, degats: a.degats.map((l) => ({ ...l, bonus: l.bonus ?? 0 })) })),
+  };
+}
 
 export async function listerUnivers(db: BaseQuete): Promise<Univers[]> {
   const perso = (await db.univers.toArray()).sort((a, b) => a.creeLe.localeCompare(b.creeLe));
@@ -254,7 +325,7 @@ export async function effacerCreature(db: BaseQuete, id: string): Promise<void> 
 /** Tout le Bestiaire : le SRD, puis les créatures du joueur (refabriquées, pour suivre les règles à jour). */
 export async function chargerBestiaireComplet(db: BaseQuete): Promise<Bestiaire & { univers: Univers[] }> {
   const srd = await chargerBestiaire();
-  const perso = (await db.creatures.toArray()).map((c) => fabriquerCreature(c.id, { ...nouvelleSaisie(c.universId), ...c.saisie }));
+  const perso = (await db.creatures.toArray()).map((c) => fabriquerCreature(c.id, normaliserSaisie(c.universId, c.saisie)));
   const creatures = [...srd.creatures, ...perso];
   return {
     attribution: srd.attribution,
@@ -308,7 +379,7 @@ export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise
     await db.creatures.where('universId').equals(f.univers.id).delete();
     await db.univers.put(f.univers);
     await db.creatures.bulkPut(
-      f.creatures.map((c) => fabriquerCreature(c.id, { ...nouvelleSaisie(f.univers.id), ...c.saisie, universId: f.univers.id })),
+      f.creatures.map((c) => fabriquerCreature(c.id, { ...normaliserSaisie(f.univers.id, c.saisie), universId: f.univers.id })),
     );
   });
   return f.creatures.length;

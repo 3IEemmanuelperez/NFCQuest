@@ -1,0 +1,93 @@
+{
+ "_source": "SRD 5.2.1 (CC-BY-4.0), tableau « Armures »",
+ "armures": [
+  {
+   "nom": "Armure matelassée",
+   "categorie": "legere",
+   "base": 11,
+   "force": 0,
+   "discretion": true
+  },
+  {
+   "nom": "Armure de cuir",
+   "categorie": "legere",
+   "base": 11,
+   "force": 0,
+   "discretion": false
+  },
+  {
+   "nom": "Armure de cuir clouté",
+   "categorie": "legere",
+   "base": 12,
+   "force": 0,
+   "discretion": false
+  },
+  {
+   "nom": "Armure de peaux",
+   "categorie": "intermediaire",
+   "base": 12,
+   "force": 0,
+   "discretion": false
+  },
+  {
+   "nom": "Chemise de mailles",
+   "categorie": "intermediaire",
+   "base": 13,
+   "force": 0,
+   "discretion": false
+  },
+  {
+   "nom": "Armure d’écailles",
+   "categorie": "intermediaire",
+   "base": 14,
+   "force": 0,
+   "discretion": true
+  },
+  {
+   "nom": "Cuirasse",
+   "categorie": "intermediaire",
+   "base": 14,
+   "force": 0,
+   "discretion": false
+  },
+  {
+   "nom": "Demi-plate",
+   "categorie": "intermediaire",
+   "base": 15,
+   "force": 0,
+   "discretion": true
+  },
+  {
+   "nom": "Broigne",
+   "categorie": "lourde",
+   "base": 14,
+   "force": 0,
+   "discretion": true
+  },
+  {
+   "nom": "Cotte de mailles",
+   "categorie": "lourde",
+   "base": 16,
+   "force": 13,
+   "discretion": true
+  },
+  {
+   "nom": "Clibanion",
+   "categorie": "lourde",
+   "base": 17,
+   "force": 15,
+   "discretion": true
+  },
+  {
+   "nom": "Harnois",
+   "categorie": "lourde",
+   "base": 18,
+   "force": 15,
+   "discretion": true
+  }
+ ],
+ "bouclier": {
+  "nom": "Bouclier",
+  "bonus": 2
+ }
+}

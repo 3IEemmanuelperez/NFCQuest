@@ -23,6 +23,12 @@ import {
   TYPES_DEGATS,
   type Arme,
   type ArmeSrd,
+  type ArmureSrd,
+  type Possession,
+  NOMS_CATEGORIES,
+  possessionArmure,
+  possessionBouclier,
+  possessionObjet,
   type Capacite,
   type LigneDegats,
   type Carac,
@@ -30,6 +36,7 @@ import {
 } from '../domaine/heros';
 import { base } from '../donnees/base';
 import armesJson from '../../data/armes.json';
+import armuresJson from '../../data/armures.json';
 import { Bouton, Ecran } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 
@@ -103,7 +110,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
         <span class="ligne-texte">
           <span class="ligne-resume">{h.nom || 'Sans nom'}</span>
           <span class="ligne-joueur">
-            {nomClasse(h)} {h.niveau} · CA {h.ca}
+            {nomClasse(h)} {h.niveau} · CA {v.ca}
           </span>
           <span class="barre">
             <span class="barre-pleine pv-barre" style={{ width: `${Math.min(100, (100 * h.pv.actuels) / v.pvMax)}%` }} />
@@ -324,7 +331,7 @@ export function FicheHeros({
 
       <div class="fiche-bloc">
         <p>
-          <strong>CA</strong> {h.ca}
+          <strong>CA</strong> {v.ca}
           <span class="fiche-sep" />
           <strong>Initiative</strong>{' '}
           <Jet titre="Lancer l'initiative" onJet={() => jeterD20(`${nom} : initiative`, v.initiative)}>
@@ -497,9 +504,36 @@ export function FicheHeros({
       </details>
 
       <details class="fiche-section">
-        <summary>Équipement et notes</summary>
+        <summary>Équipement</summary>
+        <p class="contexte">CA {v.ca} : {v.caDetail.join(' + ')}</p>
+        {v.alertes.map((a) => (
+          <p key={a} class="alerte">
+            {a}
+          </p>
+        ))}
+        {h.possessions.length === 0 && <p class="contexte">Rien encore.</p>}
+        {h.possessions.map((p) => (
+          <label key={p.id} class="case possession">
+            <input
+              type="checkbox"
+              checked={p.equipe}
+              onChange={() => garder({ ...h, possessions: h.possessions.map((x) => (x.id === p.id ? { ...x, equipe: !x.equipe } : x)) })}
+            />
+            <span>
+              {p.quantite > 1 ? `${p.quantite} × ` : ''}
+              {p.nom || 'Objet'}
+              {p.magique && <span class="magique"> ✦</span>}
+              <span class="contexte"> {resumePossession(p)}</span>
+            </span>
+          </label>
+        ))}
         {h.equipement && <p class="fiche-entree">{h.equipement}</p>}
-        {h.notes && <p class="fiche-entree">{h.notes}</p>}
+        <p class="fiche-lien">Coché : porté sur soi. {lien('equipement')}</p>
+      </details>
+
+      <details class="fiche-section">
+        <summary>Notes</summary>
+        {h.notes ? <p class="fiche-entree">{h.notes}</p> : <p class="contexte">Aucune note.</p>}
         <p class="fiche-lien">{lien('notes')}</p>
       </details>
 
@@ -593,16 +627,17 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
 
 // ---------------------------------------------------------------- la saisie, une étape par écran
 
-export type Etape = 'identite' | 'caracs' | 'maitrises' | 'combat' | 'armes' | 'magie' | 'notes';
-const ETAPES: Etape[] = ['identite', 'caracs', 'maitrises', 'combat', 'armes', 'magie', 'notes'];
+export type Etape = 'identite' | 'caracs' | 'maitrises' | 'equipement' | 'combat' | 'armes' | 'magie' | 'notes';
+const ETAPES: Etape[] = ['identite', 'caracs', 'maitrises', 'equipement', 'combat', 'armes', 'magie', 'notes'];
 const TITRES: Record<Etape, string> = {
   identite: 'Qui est-ce ?',
   caracs: 'Caractéristiques',
   maitrises: 'Maîtrises',
+  equipement: 'Armure et équipement',
   combat: 'Au combat',
   armes: 'Armes et attaques',
   magie: 'Magie et capacités',
-  notes: 'Équipement et notes',
+  notes: 'Autres affaires et notes',
 };
 
 function Edition({
@@ -627,7 +662,7 @@ function Edition({
   const nomManquant = !h.nom.trim();
 
   return (
-    <Ecran titre={creation ? `Nouveau héros · ${TITRES[etape]}` : `${h.nom || 'Héros'} · ${TITRES[etape]}`}>
+    <Ecran titre={`${h.nom.trim() || 'Nouveau héros'} · ${TITRES[etape]}`}>
       {creation && (
         <p class="contexte">
           Étape {i + 1} sur {ETAPES.length}
@@ -636,6 +671,7 @@ function Edition({
       {etape === 'identite' && <EtapeIdentite h={h} setH={setH} />}
       {etape === 'caracs' && <EtapeCaracs h={h} setH={setH} />}
       {etape === 'maitrises' && <EtapeMaitrises h={h} setH={setH} />}
+      {etape === 'equipement' && <EtapeEquipement h={h} setH={setH} />}
       {etape === 'combat' && <EtapeCombat h={h} setH={setH} />}
       {etape === 'armes' && <EtapeArmes h={h} setH={setH} />}
       {etape === 'magie' && <EtapeMagie h={h} setH={setH} />}
@@ -922,11 +958,8 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
 function EtapeCombat({ h, setH }: PropsEtape) {
   return (
     <>
-      <label class="corrigeable">
-        <span>Classe d'armure</span>
-        <Nombre valeur={h.ca} min={1} max={40} libelle="Classe d'armure" onChange={(ca) => setH({ ...h, ca })} />
-        <span class="contexte">armure et bouclier compris</span>
-      </label>
+      <Corrigeable h={h} setH={setH} cle="ca" libelle="Classe d'armure" />
+      <p class="contexte ca-detail">{calculer(h).caDetail.join(' + ')}</p>
       <label class="champ">
         Vitesse
         <input class="saisie" value={h.vitesse} onInput={(e) => setH({ ...h, vitesse: (e.target as HTMLInputElement).value })} />
@@ -1253,6 +1286,223 @@ function EtapeMagie({ h, setH }: PropsEtape) {
   );
 }
 
+// ---------------------------------------------------------------- armure et équipement
+
+const ARMURES_SRD = (armuresJson as { armures: ArmureSrd[] }).armures;
+
+function resumePossession(p: Possession): string {
+  const morceaux: string[] = [];
+  if (p.armure) morceaux.push(`armure ${NOMS_CATEGORIES[p.armure.categorie]}, CA ${p.armure.base}`);
+  if (p.sorte === 'bouclier') morceaux.push('+2 CA');
+  if (p.bonusCa) morceaux.push(`${signe(p.bonusCa)} CA`);
+  if (p.bonusJs) morceaux.push(`${signe(p.bonusJs)} aux JS`);
+  if (p.harmonisation) morceaux.push('harmonisé');
+  if (p.notes) morceaux.push(p.notes);
+  return morceaux.length ? `· ${morceaux.join(', ')}` : '';
+}
+
+function EtapeEquipement({ h, setH }: PropsEtape) {
+  const [ouverte, setOuverte] = useState<string>();
+  const v = calculer(h);
+  const ajouter = (p: Possession) => {
+    // Une nouvelle armure (ou un bouclier) portée remplace l'ancienne sur soi.
+    const autres = h.possessions.map((x) => (p.equipe && x.sorte === p.sorte && p.sorte !== 'objet' ? { ...x, equipe: false } : x));
+    setH({ ...h, possessions: [...autres, p] });
+    setOuverte(p.id);
+  };
+  const maj = (p: Possession) => setH({ ...h, possessions: h.possessions.map((x) => (x.id === p.id ? p : x)) });
+  return (
+    <>
+      <div class="carte ca-carte">
+        <p>
+          <strong>CA {v.ca}</strong>
+        </p>
+        <p class="contexte">{v.caDetail.join(' + ')}</p>
+        {v.alertes.map((a) => (
+          <p key={a} class="alerte">
+            {a}
+          </p>
+        ))}
+      </div>
+      {h.possessions.map((p) =>
+        ouverte === p.id ? (
+          <EditeurPossession
+            key={p.id}
+            p={p}
+            onChange={maj}
+            onFermer={() => setOuverte(undefined)}
+            onRetirer={() => setH({ ...h, possessions: h.possessions.filter((x) => x.id !== p.id) })}
+          />
+        ) : (
+          <button key={p.id} class="ligne" onClick={() => setOuverte(p.id)}>
+            <span class="ligne-texte">
+              <span class="ligne-resume">
+                {p.quantite > 1 ? `${p.quantite} × ` : ''}
+                {p.nom || 'Objet sans nom'}
+                {p.magique ? ' ✦' : ''}
+              </span>
+              <span class="ligne-joueur">
+                {p.equipe ? 'porté' : 'dans le sac'} {resumePossession(p)}
+              </span>
+            </span>
+          </button>
+        ),
+      )}
+      <label class="champ">
+        Ajouter une armure du SRD
+        <select
+          class="saisie"
+          value=""
+          onChange={(e) => {
+            const a = ARMURES_SRD.find((x) => x.nom === (e.target as HTMLSelectElement).value);
+            if (a) ajouter(possessionArmure(a, crypto.randomUUID()));
+          }}
+        >
+          <option value="">— une armure —</option>
+          {(['legere', 'intermediaire', 'lourde'] as const).map((cat) => (
+            <optgroup key={cat} label={`Armures ${NOMS_CATEGORIES[cat]}s`}>
+              {ARMURES_SRD.filter((a) => a.categorie === cat).map((a) => (
+                <option key={a.nom} value={a.nom}>
+                  {a.nom} (CA {a.base}
+                  {cat === 'legere' ? ' + Dex' : cat === 'intermediaire' ? ' + Dex max 2' : ''})
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <div class="grille-choix trois">
+        <button class="choix" onClick={() => ajouter(possessionBouclier(crypto.randomUUID()))}>
+          + Bouclier
+        </button>
+        <button
+          class="choix"
+          onClick={() =>
+            ajouter({
+              ...possessionArmure({ nom: '', categorie: 'intermediaire', base: 14, force: 0, discretion: false }, crypto.randomUUID()),
+              magique: true,
+            })
+          }
+        >
+          + Armure trouvée
+        </button>
+        <button class="choix" onClick={() => ajouter(possessionObjet(crypto.randomUUID()))}>
+          + Objet
+        </button>
+      </div>
+      <p class="contexte">
+        La CA se calcule avec l'armure et le bouclier portés, la Dextérité et les objets magiques. Les armes se règlent à
+        l'étape suivante.
+      </p>
+    </>
+  );
+}
+
+function EditeurPossession({
+  p,
+  onChange,
+  onFermer,
+  onRetirer,
+}: {
+  p: Possession;
+  onChange: (p: Possession) => void;
+  onFermer: () => void;
+  onRetirer: () => void;
+}) {
+  const armure = p.armure;
+  const choixNombre = (libelle: string, valeur: number, valeurs: number[], f: (n: number) => void, fmt = (n: number) => String(n)) => (
+    <label class="champ">
+      {libelle}
+      <select class="saisie" value={valeur} onChange={(e) => f(Number((e.target as HTMLSelectElement).value))}>
+        {valeurs.map((n) => (
+          <option key={n} value={n}>
+            {fmt(n)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const bonus = (n: number) => (n ? signe(n) : 'aucun');
+  return (
+    <div class="carte arme">
+      <label class="champ">
+        Nom
+        <input
+          class="saisie"
+          placeholder={p.sorte === 'armure' ? 'Cotte d’écailles de dragon bleu' : p.sorte === 'bouclier' ? 'Bouclier' : 'Cape de protection'}
+          value={p.nom}
+          onInput={(e) => onChange({ ...p, nom: (e.target as HTMLInputElement).value })}
+        />
+      </label>
+      {armure && (
+        <>
+          <p class="champ-titre">Catégorie</p>
+          <div class="grille-choix trois">
+            {(['legere', 'intermediaire', 'lourde'] as const).map((c) => (
+              <button key={c} class={armure.categorie === c ? 'choix actif' : 'choix'} onClick={() => onChange({ ...p, armure: { ...armure, categorie: c } })}>
+                {NOMS_CATEGORIES[c]}
+              </button>
+            ))}
+          </div>
+          <div class="rangee">
+            {choixNombre('CA de base', armure.base, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], (base) => onChange({ ...p, armure: { ...armure, base } }))}
+            {choixNombre('Force requise', armure.force, [0, 11, 12, 13, 14, 15, 16, 17, 18], (force) => onChange({ ...p, armure: { ...armure, force } }), (n) => (n ? `For ${n}` : 'aucune'))}
+          </div>
+          <label class="case">
+            <input type="checkbox" checked={armure.discretion} onChange={() => onChange({ ...p, armure: { ...armure, discretion: !armure.discretion } })} />
+            Désavantage en Discrétion
+          </label>
+        </>
+      )}
+      {p.sorte === 'objet' && (
+        <label class="corrigeable">
+          <span>Quantité</span>
+          <Nombre valeur={p.quantite} min={1} max={999} libelle="Quantité" onChange={(quantite) => onChange({ ...p, quantite })} />
+        </label>
+      )}
+      <label class="case">
+        <input type="checkbox" checked={p.equipe} onChange={() => onChange({ ...p, equipe: !p.equipe })} />
+        Porté sur soi
+      </label>
+      <label class="case">
+        <input type="checkbox" checked={p.magique} onChange={() => onChange({ ...p, magique: !p.magique })} />
+        Magique
+      </label>
+      {p.magique && (
+        <>
+          <div class="rangee">
+            {choixNombre('Bonus à la CA', p.bonusCa, [0, 1, 2, 3], (bonusCa) => onChange({ ...p, bonusCa }), bonus)}
+            {choixNombre('Bonus aux JS', p.bonusJs, [0, 1, 2, 3], (bonusJs) => onChange({ ...p, bonusJs }), bonus)}
+          </div>
+          <label class="case">
+            <input type="checkbox" checked={p.harmonisation} onChange={() => onChange({ ...p, harmonisation: !p.harmonisation })} />
+            Harmonisé (trois objets au plus)
+          </label>
+        </>
+      )}
+      <label class="champ">
+        Note
+        <input
+          class="saisie"
+          placeholder="Résistance à la foudre, trouvée dans l’antre du dragonnet…"
+          value={p.notes ?? ''}
+          onInput={(e) => {
+            const t = (e.target as HTMLInputElement).value;
+            const { notes: _, ...reste } = p;
+            onChange(t ? { ...reste, notes: t } : reste);
+          }}
+        />
+      </label>
+      <div class="rangee">
+        <Bouton onClick={onFermer}>Ranger</Bouton>
+        <Bouton discret onClick={onRetirer}>
+          Retirer
+        </Bouton>
+      </div>
+    </div>
+  );
+}
+
 function EtapeNotes({ h, setH }: PropsEtape) {
   const texte = (cle: 'equipement' | 'notes', t: string) => {
     const { [cle]: _, ...reste } = h;
@@ -1261,11 +1511,11 @@ function EtapeNotes({ h, setH }: PropsEtape) {
   return (
     <>
       <label class="champ">
-        Équipement
+        Autres affaires (texte libre)
         <textarea
           class="saisie"
           rows={4}
-          placeholder="Cotte de mailles, bouclier, symbole sacré…"
+          placeholder="Corde de chanvre, rations, lettre scellée…"
           value={h.equipement ?? ''}
           onInput={(e) => texte('equipement', (e.target as HTMLTextAreaElement).value)}
         />

@@ -325,7 +325,7 @@ function Suivi({
   const maj = (cle: string, f: (c: Combattant) => Combattant) => publier(cs.map((c) => (c.cle === cle ? f(c) : c)));
   const pvDe = (c: Combattant) => {
     const h = c.herosId ? heros.get(c.herosId) : undefined;
-    return h ? { pv: h.pv.actuels, max: calculer(h).pvMax, ca: String(h.ca), tmp: h.pv.temporaires } : { pv: c.pv, max: c.pvMax, ca: b.parId.get(c.creatureId!)?.ca.split(' ')[0] ?? '?', tmp: 0 };
+    return h ? { pv: h.pv.actuels, max: calculer(h).pvMax, ca: String(calculer(h).ca), tmp: h.pv.temporaires } : { pv: c.pv, max: c.pvMax, ca: b.parId.get(c.creatureId!)?.ca.split(' ')[0] ?? '?', tmp: 0 };
   };
   const pvChanger = async (c: Combattant, delta: number) => {
     if (estHeros(c)) {

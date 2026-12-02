@@ -1594,3 +1594,58 @@ main {
 .apercu-creature .ecran {
   padding: 0;
 }
+
+/* ------------------------------------------------ listes à lignes, équipement (B4) */
+
+.lignes {
+  margin-bottom: 0.75rem;
+}
+
+.ligne-liste {
+  display: grid;
+  grid-template-columns: 1fr 40px 40px;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.ligne-liste .saisie {
+  margin: 0;
+  padding: 0.7rem 0.45rem;
+}
+
+.ligne-liste > .choix {
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.deux-champs {
+  display: grid;
+  grid-template-columns: 1fr 4.4rem;
+  gap: 0.3rem;
+}
+
+.choix.vide {
+  width: 100%;
+}
+
+.ca-carte {
+  border-left: 6px solid var(--b-compagnie);
+}
+
+.ca-carte p {
+  margin: 0 0 0.25rem;
+}
+
+.possession {
+  align-items: flex-start;
+  margin: 0.2rem 0;
+}
+
+.pv-des {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.4rem;
+}

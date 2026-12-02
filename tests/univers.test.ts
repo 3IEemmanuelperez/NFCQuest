@@ -34,7 +34,7 @@ function drake(): SaisieCreature {
     carac: { for: 18, dex: 12, con: 16, int: 6, sag: 12, cha: 8 },
     jsMaitrise: ['dex', 'con'],
     fp: '4',
-    sens: 'Vision dans le noir 18 m ; Perception passive 11',
+    sens: [{ nom: 'Vision dans le noir', distance: '18 m' }],
     traits: [{ nom: 'Amphibie', texte: 'Le drake respire dans l’air et dans l’eau.' }],
     actions: [
       {
@@ -45,8 +45,8 @@ function drake(): SaisieCreature {
         allonge: '3 m',
         portee: '',
         degats: [
-          { nombre: 2, faces: 8, type: 'perforant', plusMod: true },
-          { nombre: 1, faces: 6, type: 'acide', plusMod: false },
+          { nombre: 2, faces: 8, bonus: 0, type: 'perforant', plusMod: true },
+          { nombre: 1, faces: 6, bonus: 0, type: 'acide', plusMod: false },
         ],
         texte: '',
       },
@@ -132,5 +132,56 @@ describe('en base', () => {
     await effacerUnivers(autre, 'u-tob');
     expect(await autre.creatures.count()).toBe(0);
     expect(() => lireFichierUnivers('{"format":"autre"}')).toThrow(UniversInvalide);
+  });
+});
+
+describe('B4 : bonus partout, détails en listes', () => {
+  it('PV « 9d8 + 9 » : le bonus se règle à la main', () => {
+    const s = { ...drake(), pv: { nombre: 9, faces: 8, bonus: 9 } };
+    expect(pvDeSaisie(s)).toEqual({ moyenne: 49, formule: '9d8 + 9' });
+  });
+  it('une ligne de dégâts a son bonus ou malus', () => {
+    const s = drake();
+    s.actions[0]!.degats[1] = { nombre: 1, faces: 6, bonus: 2, type: 'acide', plusMod: false };
+    expect(texteAttaque(s.actions[0]!, s)).toContain('plus 5 (1d6 + 2) dégâts d\'acide');
+  });
+  it('les détails s’écrivent comme dans le SRD', () => {
+    const c = fabriquerCreature('x', {
+      ...drake(),
+      competences: [
+        { nom: 'Discrétion', bonus: 3 },
+        { nom: 'Perception', bonus: 3 },
+      ],
+      resistances: ['froid', 'foudre'],
+      immunites: ['poison', 'Empoisonné', 'Charmé'],
+      sens: [{ nom: 'Vision dans le noir', distance: '18 m' }],
+      langues: ['commun', 'draconique'],
+    });
+    expect(c.competences).toBe('Discrétion +3, Perception +3');
+    expect(c.resistances).toBe('froid, foudre');
+    expect(c.immunites).toBe('poison ; Empoisonné, Charmé');
+    expect(c.sens).toBe('Vision dans le noir 18 m ; Perception passive 13');
+    expect(c.langues).toBe('commun, draconique');
+    expect(fabriquerCreature('y', { ...drake(), langues: [] }).langues).toBe('aucune');
+  });
+  it('une créature saisie en 0.16 (détails en texte) passe au nouveau format', async () => {
+    const { normaliserSaisie } = await import('../src/domaine/univers');
+    const vieille = {
+      ...drake(),
+      competences: 'Discrétion +5, Perception +3',
+      resistances: 'froid, feu',
+      sens: 'Vision dans le noir 18 m ; Perception passive 13',
+      langues: 'commun',
+      actions: [{ ...drake().actions[0]!, degats: [{ nombre: 2, faces: 8, type: 'perforant', plusMod: true }] }],
+    } as unknown as SaisieCreature;
+    const s = normaliserSaisie('u-tob', vieille);
+    expect(s.competences).toEqual([
+      { nom: 'Discrétion', bonus: 5 },
+      { nom: 'Perception', bonus: 3 },
+    ]);
+    expect(s.resistances).toEqual(['froid', 'feu']);
+    expect(s.sens).toEqual([{ nom: 'Vision dans le noir', distance: '18 m' }]);
+    expect(s.langues).toEqual(['commun']);
+    expect(s.actions[0]!.degats[0]!.bonus).toBe(0);
   });
 });

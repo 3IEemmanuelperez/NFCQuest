@@ -351,3 +351,35 @@ describe('XP partagés dans la Compagnie', () => {
     void b;
   });
 });
+
+describe('B4 : la CA se calcule avec l’équipement', () => {
+  it('armures légère, intermédiaire, lourde, bouclier, objets magiques', async () => {
+    const { possessionArmure, possessionBouclier, possessionObjet } = await import('../src/domaine/heros');
+    const h = { ...paladin(), carac: { ...paladin().carac, dex: 16 } };
+    expect(calculer(h).ca).toBe(13);
+    const cuir = possessionArmure({ nom: 'Armure de cuir', categorie: 'legere', base: 11, force: 0, discretion: false }, 'a');
+    expect(calculer({ ...h, possessions: [cuir] }).ca).toBe(14);
+    const cuirasse = possessionArmure({ nom: 'Cuirasse', categorie: 'intermediaire', base: 14, force: 0, discretion: false }, 'b');
+    expect(calculer({ ...h, possessions: [cuirasse] }).ca).toBe(16);
+    const cotte = possessionArmure({ nom: 'Cotte de mailles', categorie: 'lourde', base: 16, force: 13, discretion: true }, 'c');
+    const cape = { ...possessionObjet('d'), nom: 'Cape de protection', equipe: true, magique: true, bonusCa: 1, bonusJs: 1, harmonisation: true };
+    const v = calculer({ ...h, possessions: [{ ...cotte, bonusCa: 1 }, possessionBouclier('e'), cape] });
+    expect(v.ca).toBe(16 + 1 + 2 + 1);
+    expect(v.caDetail).toEqual(['Cotte de mailles 16', 'Bouclier 2', 'Cotte de mailles +1', 'Cape de protection +1']);
+    expect(v.alertes).toEqual(['Cotte de mailles : désavantage aux tests de Discrétion.']);
+    expect(v.js.sag).toBe(1 + 3 + 1);
+    const faible = calculer({ ...h, carac: { ...h.carac, for: 10 }, possessions: [cotte] });
+    expect(faible.alertes[0]).toContain('Force 13 requise');
+    expect(calculer({ ...h, possessions: [{ ...cotte, equipe: false }] }).ca).toBe(13);
+  });
+  it('défense sans armure du Barbare et du Moine ; une ancienne CA devient une correction', () => {
+    const b = { ...appliquerClasse(paladin(), 'barbare'), carac: { ...paladin().carac, dex: 14, con: 16 } };
+    expect(calculer(b).ca).toBe(10 + 2 + 3);
+    const m = { ...appliquerClasse(paladin(), 'moine'), carac: { ...paladin().carac, dex: 16, sag: 14 } };
+    expect(calculer(m).ca).toBe(10 + 3 + 2);
+    const ancien = normaliserHeros({ ...paladin(), ca: 18 } as Heros);
+    expect(ancien.corrections['ca']).toBe(18);
+    expect(calculer(ancien).ca).toBe(18);
+    expect(normaliserHeros({ ...paladin(), ca: 10 } as Heros).corrections['ca']).toBeUndefined();
+  });
+});

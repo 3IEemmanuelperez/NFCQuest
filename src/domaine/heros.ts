@@ -128,6 +128,38 @@ export interface Capacite {
   recup: 'long' | 'court';
 }
 
+// ---------------------------------------------------------------- équipement
+
+export type CategorieArmure = 'legere' | 'intermediaire' | 'lourde';
+export const NOMS_CATEGORIES: Record<CategorieArmure, string> = {
+  legere: 'légère',
+  intermediaire: 'intermédiaire',
+  lourde: 'lourde',
+};
+
+export interface ArmureSrd {
+  nom: string;
+  categorie: CategorieArmure;
+  base: number;
+  force: number; // 0 = aucune exigence
+  discretion: boolean; // désavantage en Discrétion
+}
+
+/** Une chose que l'on possède : une armure, un bouclier, un objet (magique ou non). */
+export interface Possession {
+  id: string;
+  nom: string;
+  sorte: 'armure' | 'bouclier' | 'objet';
+  equipe: boolean; // porté sur soi (une armure, un bouclier, une cape…)
+  quantite: number;
+  armure?: ArmureSrd;
+  bonusCa: number; // armure +1, bouclier +1, cape de protection…
+  bonusJs: number; // cape ou anneau de protection
+  magique: boolean;
+  harmonisation: boolean;
+  notes?: string;
+}
+
 export interface Heros {
   id: string;
   nom: string;
@@ -140,7 +172,9 @@ export interface Heros {
   carac: Record<Carac, number>;
   jsMaitrise: Carac[];
   competences: Record<string, 1 | 2>; // 1 = maîtrise, 2 = expertise
-  ca: number;
+  /** CA saisie à la main avant la 0.17 ; elle devient une correction si elle diffère du calcul. */
+  ca?: number;
+  possessions: Possession[];
   vitesse: string;
   pv: { actuels: number; temporaires: number };
   inspiration: boolean;
@@ -177,6 +211,10 @@ export interface Valeurs {
   attaqueSorts: number;
   emplacements: number[];
   armes: Record<string, { toucher: number; magique: boolean; lignes: { formule: string; type: string }[] }>;
+  ca: number;
+  /** Le détail de la CA : « Cotte de mailles 16 + Bouclier 2 + Cape de protection 1 ». */
+  caDetail: string[];
+  alertes: string[]; // Force insuffisante, désavantage en Discrétion, trop d'harmonisations…
   deDeVie: number;
   desDeVieRestants: number;
 }
@@ -196,9 +234,12 @@ export function calculer(h: Heros): Valeurs {
   const val = (cle: string, calcule: number) => c[cle] ?? calcule;
   const maitrise = bonusMaitrise(h.niveau);
   const mod = Object.fromEntries(CARACS.map((k) => [k, modificateur(h.carac[k])])) as Record<Carac, number>;
+  const portees = h.possessions.filter((p) => p.equipe);
+  const bonusJs = portees.reduce((t, p) => t + p.bonusJs, 0);
   const js = Object.fromEntries(
-    CARACS.map((k) => [k, val(`js.${k}`, mod[k] + (h.jsMaitrise.includes(k) ? maitrise : 0))]),
+    CARACS.map((k) => [k, val(`js.${k}`, mod[k] + (h.jsMaitrise.includes(k) ? maitrise : 0) + bonusJs)]),
   ) as Record<Carac, number>;
+  const { ca, detail: caDetail, alertes } = classeArmure(h, mod, portees);
   const comp = Object.fromEntries(
     COMPETENCES.map(({ nom, carac }) => [nom, val(`comp.${nom}`, mod[carac] + (h.competences[nom] ?? 0) * maitrise)]),
   );
@@ -229,9 +270,69 @@ export function calculer(h: Heros): Valeurs {
     attaqueSorts: val('attaqueSorts', maitrise + mod[h.caracSorts]),
     emplacements: Array.from({ length: nEmp }, (_, i) => val(`emp.${i}`, emplacements[i] ?? 0)),
     armes,
+    ca: val('ca', ca),
+    caDetail: c['ca'] !== undefined ? ['corrigée à la main'] : caDetail,
+    alertes,
     deDeVie: CLASSES[h.classe]?.de ?? 8,
     desDeVieRestants: Math.max(0, h.niveau - h.desDeVieUtilises),
   };
+}
+
+/**
+ * La CA (SRD 5.2.1) : l'armure portée (légère : base + Dex ; intermédiaire : Dex max 2 ; lourde : base),
+ * sinon 10 + Dex (Barbare : + Con ; Moine sans bouclier : + Sag), puis le bouclier et les objets portés.
+ */
+function classeArmure(h: Heros, mod: Record<Carac, number>, portees: Possession[]) {
+  const detail: string[] = [];
+  const alertes: string[] = [];
+  const armure = portees.find((p) => p.sorte === 'armure' && p.armure);
+  const bouclier = portees.find((p) => p.sorte === 'bouclier');
+  let ca: number;
+  if (armure?.armure) {
+    const a = armure.armure;
+    const dex = a.categorie === 'lourde' ? 0 : a.categorie === 'intermediaire' ? Math.min(2, mod.dex) : mod.dex;
+    ca = a.base + dex;
+    detail.push(`${armure.nom} ${a.base}${dex ? ` ${dex > 0 ? '+' : '−'} Dex ${Math.abs(dex)}` : ''}`);
+    if (a.force && h.carac.for < a.force) alertes.push(`Force ${a.force} requise pour ${armure.nom} : vitesse −3 m.`);
+    if (a.discretion) alertes.push(`${armure.nom} : désavantage aux tests de Discrétion.`);
+  } else if (h.classe === 'barbare') {
+    ca = 10 + mod.dex + mod.con;
+    detail.push(`Défense sans armure 10 + Dex + Con`);
+  } else if (h.classe === 'moine' && !bouclier) {
+    ca = 10 + mod.dex + mod.sag;
+    detail.push(`Défense sans armure 10 + Dex + Sag`);
+  } else {
+    ca = 10 + mod.dex;
+    detail.push(`Sans armure 10${mod.dex ? ` ${mod.dex > 0 ? '+' : '−'} Dex ${Math.abs(mod.dex)}` : ''}`);
+  }
+  if (bouclier) {
+    ca += 2;
+    detail.push(`${bouclier.nom} 2`);
+  }
+  for (const p of portees) {
+    if (p.bonusCa) {
+      ca += p.bonusCa;
+      detail.push(`${p.nom} ${p.bonusCa > 0 ? '+' : '−'}${Math.abs(p.bonusCa)}`);
+    }
+  }
+  if (portees.filter((p) => p.sorte === 'armure').length > 1) alertes.push('Une seule armure à la fois : la première portée compte.');
+  if (portees.filter((p) => p.sorte === 'bouclier').length > 1) alertes.push('Un seul bouclier à la fois.');
+  const harmonises = h.possessions.filter((p) => p.harmonisation).length;
+  if (harmonises > 3) alertes.push(`${harmonises} objets harmonisés : trois au plus.`);
+  return { ca, detail, alertes };
+}
+
+/** Une armure du SRD devient une possession, portée d'office. */
+export function possessionArmure(a: ArmureSrd, id: string): Possession {
+  return { id, nom: a.nom, sorte: 'armure', equipe: true, quantite: 1, armure: { ...a }, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
+}
+
+export function possessionBouclier(id: string): Possession {
+  return { id, nom: 'Bouclier', sorte: 'bouclier', equipe: true, quantite: 1, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
+}
+
+export function possessionObjet(id: string): Possession {
+  return { id, nom: '', sorte: 'objet', equipe: false, quantite: 1, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
 }
 
 /** Ce que vaut une clé sans correction (pour l'afficher à côté du champ de correction). */
@@ -239,6 +340,7 @@ export function sansCorrection(h: Heros, cle: string): number | undefined {
   const { [cle]: _, ...reste } = h.corrections;
   const v = calculer({ ...h, corrections: reste });
   if (cle === 'pvMax') return v.pvMax;
+  if (cle === 'ca') return v.ca;
   if (cle === 'initiative') return v.initiative;
   if (cle === 'perceptionPassive') return v.perceptionPassive;
   if (cle === 'ddSorts') return v.ddSorts;
@@ -262,7 +364,7 @@ export function nouveauHeros(id: string, maintenant: Date): Heros {
     carac: { for: 10, dex: 10, con: 10, int: 10, sag: 10, cha: 10 },
     jsMaitrise: [...CLASSES['guerrier']!.js],
     competences: {},
-    ca: 10,
+    possessions: [],
     vitesse: '9 m',
     pv: { actuels: 0, temporaires: 0 },
     inspiration: false,
@@ -471,5 +573,12 @@ export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
       };
     }),
   }));
+  // 0.16 et avant : la CA était saisie à la main. Elle reste telle quelle, en correction, si le calcul diffère.
+  if (fiche.ca !== undefined) {
+    const { ca, ...sans } = fiche;
+    const calcule = calculer({ ...sans, armes: [], corrections: {} } as Heros).ca;
+    if (ca !== calcule && corrections['ca'] === undefined) corrections['ca'] = ca;
+    return { ...sans, armes, corrections } as Heros;
+  }
   return { ...fiche, armes, corrections };
 }
