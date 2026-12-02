@@ -1869,3 +1869,19 @@ main {
 .chronique-ligne p {
   margin: 0.2rem 0;
 }
+
+.oups {
+  border-left: 6px solid var(--alerte);
+}
+
+.oups-detail {
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: #0d0b11;
+  color: var(--doux);
+  font-size: 0.7rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

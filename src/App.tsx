@@ -37,6 +37,7 @@ import { Grimoire } from './ui/grimoire';
 import { ReposNuit } from './ui/compagnie';
 import { QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet } from './ui/melee';
+import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import type { EtatJeu } from './domaine/jeu';
@@ -151,6 +152,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
 
   return (
     <main>
+      <ErreursGlobales />
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
           Nouvelle version disponible — toucher pour recharger
@@ -158,17 +160,21 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       )}
       <div hidden={nav.onglet !== 'grimoire'}>
         {grimoireVu && (
+          <Garde>
           <Grimoire
             onCombatNote={(entreeId) => {
               setVue({ type: 'combat', entreeId });
               allerA({ onglet: 'quete' });
             }}
           />
+          </Garde>
         )}
       </div>
       <div hidden={nav.onglet !== 'quete'}>
         {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
-        <Contenu vue={vue} setVue={setVue} accueil={accueil} />
+        <Garde cle={vue}>
+          <Contenu vue={vue} setVue={setVue} accueil={accueil} />
+        </Garde>
       </div>
       <div hidden={nav.onglet !== 'des'}>
         <OngletDes>
@@ -217,7 +223,7 @@ function BarreOnglets({ actif, onChoisir }: { actif: Onglet; onChoisir: (o: Ongl
 function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void; accueil: () => void }) {
   switch (vue.type) {
     case 'chargement':
-      return null;
+      return <Attente />;
 
     case 'tableau':
       return (
