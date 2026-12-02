@@ -173,7 +173,16 @@ export function candidates(b: Bestiaire, ctx: ContexteBestiaire): Creature[] {
   ]);
   const parNom = new Map(b.creatures.map((c) => [c.nom, c]));
   const liste = [...noms].flatMap((n) => (parNom.has(n) ? [parNom.get(n)!] : []));
-  return liste.length ? liste : b.creatures;
+  // Les créatures du joueur disent elles-mêmes où elles vivent (étape « Où la rencontrer »).
+  const perso = b.creatures.filter((c) => {
+    const ou = (c as Creature & { ou?: { terrains: string[]; lieux: string[]; nuit: boolean } }).ou;
+    if (!ou) return false;
+    if (ctx.moment === 'nuit' && ou.nuit) return true;
+    if (ctx.typeLieu) return ou.lieux.includes(ctx.typeLieu);
+    return ctx.terrain ? ou.terrains.includes(ctx.terrain) : false;
+  });
+  const toutes = [...liste, ...perso];
+  return toutes.length ? toutes : b.creatures;
 }
 
 /** Le plus grand nombre de cette créature qui tient dans le budget (au moins une si elle y tient seule). */

@@ -682,7 +682,7 @@ interface PropsEtape {
   setH: (h: Heros) => void;
 }
 
-function Nombre({
+export function Nombre({
   valeur,
   onChange,
   libelle,
@@ -714,7 +714,7 @@ function Nombre({
 }
 
 /** Un nombre calculé que l'on peut corriger : vide = le calcul, sinon la valeur imposée. */
-function Corrigeable({ h, setH, cle, libelle }: PropsEtape & { cle: string; libelle: string }) {
+export function Corrigeable({ h, setH, cle, libelle }: PropsEtape & { cle: string; libelle: string }) {
   const calcule = sansCorrection(h, cle) ?? 0;
   const corrige = h.corrections[cle];
   const changer = (t: string) => {
@@ -799,7 +799,7 @@ function changerNiveau(h: Heros, niveau: number): Heros {
 }
 
 /** Une liste de choix tirée des règles, plus « Autre… » pour ce qui vient d'ailleurs. */
-function ChoixOuAutre({
+export function ChoixOuAutre({
   titre,
   options,
   valeur,

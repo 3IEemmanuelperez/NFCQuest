@@ -17,7 +17,8 @@ import {
   type Progression,
 } from '../domaine/combat';
 import { listerHeros, xpDesHeros } from '../domaine/compagnie';
-import { chargerBestiaire, chercher, cle, type Bestiaire, type Creature } from '../domaine/bestiaire';
+import { chercher, cle, type Bestiaire, type Creature } from '../domaine/bestiaire';
+import { chargerBestiaireComplet } from '../domaine/univers';
 import { calculer, progressionDuHeros, type Heros } from '../domaine/heros';
 import {
   accorderXpBonus,
@@ -77,7 +78,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
   const [presents, setPresents] = useState<string[]>([]);
 
   useEffect(() => {
-    chargerBestiaire().then(setBestiaire);
+    chargerBestiaireComplet(base).then(setBestiaire);
     (async () => {
       const actifs = (await listerHeros(base)).filter((h) => h.actif);
       setCompagnie(actifs);

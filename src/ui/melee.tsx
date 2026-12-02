@@ -1,14 +1,15 @@
 // Le Combat : héros et monstres dans un même suivi, chacun avec sa fiche à un toucher.
 // L'état du combat survit à la fermeture de l'app (localStorage), comme avant.
 import { useEffect, useState } from 'preact/hooks';
-import { chargerBestiaire, type Bestiaire, type Creature } from '../domaine/bestiaire';
+import type { Bestiaire, Creature } from '../domaine/bestiaire';
+import { chargerBestiaireComplet } from '../domaine/univers';
 import type { Fp } from '../domaine/combat';
 import { changerPv, jeterContreLaMort, listerHeros } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
 import { combatDepuisBestiaire, lireEtat } from '../domaine/jeu';
 import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
-import { FicheCreature } from './bestiaire';
+import { FicheCreature, surModifBestiaire } from './bestiaire';
 import { Bouton } from './commun';
 import { FicheHeros, signalerHeros, surModifHeros } from './compagnie';
 import { allerA } from './navigation';
@@ -213,7 +214,9 @@ export function OngletCombat({ onCombatNote }: { onCombatNote: (entreeId: Id) =>
   const [vue, setVue] = useState<Vue>({ type: 'suivi' });
   const [rev, setRev] = useState(0);
   useEffect(() => {
-    chargerBestiaire().then(setB);
+    const lire = () => chargerBestiaireComplet(base).then(setB);
+    lire();
+    return surModifBestiaire(lire);
   }, []);
   useEffect(() => {
     listerHeros(base).then(setHeros);

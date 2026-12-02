@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import {
   CARACS,
-  chargerBestiaire,
   chercher,
   DIFFICULTES,
   NOMS_CARACS,
@@ -29,17 +28,33 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { jeterD20, jeterFormule, jeterRecharge, Jet } from './des';
 import { engagerCreature } from './melee';
+import { EditionCreature, GestionUnivers, Pastille } from './creatures';
+import {
+  chargerBestiaireComplet,
+  effacerCreature,
+  estPerso,
+  SRD,
+  universDe,
+  type SaisieCreature,
+  type Univers,
+} from '../domaine/univers';
 
 type Onglet = 'chercher' | 'rencontre';
 
+type BestiaireComplet = Bestiaire & { univers: Univers[] };
+
 /** Le Bestiaire, dans le Grimoire : chercher une créature ou en faire surgir une. */
 export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: Onglet; jeton?: number }) {
-  const [b, setB] = useState<Bestiaire>();
+  const [b, setB] = useState<BestiaireComplet>();
   const [onglet, setOnglet] = useState<Onglet>(depart);
   const [fiche, setFiche] = useState<Creature>();
+  const [edition, setEdition] = useState<{ id?: string; saisie?: SaisieCreature; univers?: string }>();
+  const [gestion, setGestion] = useState(false);
+  const [effacer, setEffacer] = useState(false);
 
+  const relire = () => chargerBestiaireComplet(base).then(setB);
   useEffect(() => {
-    chargerBestiaire().then(setB);
+    relire();
   }, []);
   // Un tap sur le badge Bestiaire ramène au générateur, même si une fiche était ouverte.
   useEffect(() => {
@@ -54,8 +69,57 @@ export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: On
     void engagerCreature(c, n);
   };
 
+  if (edition) {
+    return (
+      <EditionCreature
+        {...(edition.id ? { id: edition.id } : {})}
+        {...(edition.saisie ? { initiale: edition.saisie } : {})}
+        {...(edition.univers ? { universDepart: edition.univers } : {})}
+        onFini={async (id) => {
+          setEdition(undefined);
+          const nb = await chargerBestiaireComplet(base);
+          setB(nb);
+          setFiche(id ? nb.parId.get(id) : fiche && nb.parId.get(fiche.id));
+          signalerBestiaire();
+        }}
+      />
+    );
+  }
+  if (gestion) {
+    return <GestionUnivers creatures={b.creatures} onRetour={() => setGestion(false)} onChange={() => (relire(), signalerBestiaire())} />;
+  }
+
   if (fiche) {
-    return <FicheCreature c={fiche} onRetour={() => setFiche(undefined)} onCombattre={(n) => engager(fiche, n)} />;
+    const u = b.univers.find((x) => x.id === universDe(fiche));
+    return (
+      <>
+        <FicheCreature c={fiche} univers={u} onRetour={() => setFiche(undefined)} onCombattre={(n) => engager(fiche, n)} />
+        {estPerso(fiche) && (
+          <div class="rangee">
+            <Bouton discret onClick={() => setEdition({ id: fiche.id, saisie: fiche.saisie })}>
+              Modifier
+            </Bouton>
+            {effacer ? (
+              <Bouton
+                onClick={async () => {
+                  await effacerCreature(base, fiche.id);
+                  setEffacer(false);
+                  setFiche(undefined);
+                  relire();
+                  signalerBestiaire();
+                }}
+              >
+                Oui, l'effacer
+              </Bouton>
+            ) : (
+              <Bouton discret onClick={() => setEffacer(true)}>
+                Effacer
+              </Bouton>
+            )}
+          </div>
+        )}
+      </>
+    );
   }
 
   return (
@@ -67,11 +131,30 @@ export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: On
           </button>
         ))}
       </div>
-      {onglet === 'chercher' && <Recherche b={b} onOuvrir={setFiche} />}
+      {onglet === 'chercher' && (
+        <Recherche
+          b={b}
+          onOuvrir={(c) => (setEffacer(false), setFiche(c))}
+          onAjouter={(univers) => setEdition(univers ? { univers } : {})}
+          onGerer={() => setGestion(true)}
+        />
+      )}
       {onglet === 'rencontre' && <Generateur b={b} onOuvrir={setFiche} onCombattre={engager} />}
       <p class="attribution">{b.attribution}</p>
     </>
   );
+}
+
+// Les autres écrans qui lisent le Bestiaire (Combat, badge Combat) se relisent quand il change.
+const ecouteursBestiaire = new Set<() => void>();
+export function signalerBestiaire() {
+  for (const f of ecouteursBestiaire) f();
+}
+export function surModifBestiaire(f: () => void) {
+  ecouteursBestiaire.add(f);
+  return () => {
+    ecouteursBestiaire.delete(f);
+  };
 }
 
 // ---------------------------------------------------------------- recherche
@@ -85,8 +168,19 @@ const FP_PALIERS: [string, number, number][] = [
   ['17 et plus', 17, 30],
 ];
 
-function Recherche({ b, onOuvrir }: { b: Bestiaire; onOuvrir: (c: Creature) => void }) {
+function Recherche({
+  b,
+  onOuvrir,
+  onAjouter,
+  onGerer,
+}: {
+  b: BestiaireComplet;
+  onOuvrir: (c: Creature) => void;
+  onAjouter: (universId?: string) => void;
+  onGerer: () => void;
+}) {
   const [texte, setTexte] = useState('');
+  const [univers, setUnivers] = useState('');
   const [fp, setFp] = useState(0);
   const [type, setType] = useState('');
   const [taille, setTaille] = useState('');
@@ -97,7 +191,8 @@ function Recherche({ b, onOuvrir }: { b: Bestiaire; onOuvrir: (c: Creature) => v
   }, []);
   const types = useMemo(() => typesPresents(b.creatures), [b]);
   const [, min, max] = FP_PALIERS[fp]!;
-  const liste = chercher(b.creatures, {
+  const couleurs = new Map(b.univers.map((u) => [u.id, u.couleur]));
+  const liste = chercher(univers ? b.creatures.filter((c) => universDe(c) === univers) : b.creatures, {
     texte,
     fpMin: min,
     fpMax: max,
@@ -150,13 +245,37 @@ function Recherche({ b, onOuvrir }: { b: Bestiaire; onOuvrir: (c: Creature) => v
           déjà affrontées
         </label>
       </div>
-      <p class="contexte">
-        {liste.length} créature{liste.length > 1 ? 's' : ''}
-      </p>
+      {b.univers.length > 1 && (
+        <div class="univers-filtre">
+          <button class={!univers ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
+            tous
+          </button>
+          {b.univers.map((u) => (
+            <button key={u.id} class={univers === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
+              <Pastille couleur={u.couleur} /> {u.nom}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="compte-creatures">
+        <p class="contexte">
+          {liste.length} créature{liste.length > 1 ? 's' : ''}
+        </p>
+        <button class="choix" onClick={onGerer}>
+          Univers
+        </button>
+        <button
+          class="choix actif ajouter"
+          aria-label="Ajouter une créature"
+          onClick={() => onAjouter(univers && univers !== SRD.id ? univers : undefined)}
+        >
+          +
+        </button>
+      </div>
       <div class="bloc">
         {liste.map((c) => (
           <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
-            <span class="pastille b-bestiaire" aria-hidden="true" />
+            <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
             <span class="ligne-texte">
               <span class="ligne-resume">{c.nom}</span>
               <span class="ligne-joueur">
@@ -233,11 +352,13 @@ export function FicheCreature({
   onRetour,
   onCombattre,
   retour = 'Retour',
+  univers,
 }: {
   c: Creature;
   onRetour: () => void;
   onCombattre?: (n: number) => void;
   retour?: string;
+  univers?: Univers | undefined;
 }) {
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
@@ -247,6 +368,11 @@ export function FicheCreature({
       <p class="fiche-type">
         {c.type} de taille {c.taille}, {c.alignement}
       </p>
+      {univers && univers.id !== SRD.id && (
+        <p class="fiche-univers">
+          <Pastille couleur={univers.couleur} /> {univers.nom}
+        </p>
+      )}
       <div class="fiche-bloc">
         <p>
           <strong>CA</strong> {c.ca}

@@ -7,6 +7,7 @@ import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
 import type { Fil } from '../domaine/fils';
 import type { Heros } from '../domaine/heros';
+import type { CreaturePerso, Univers } from '../domaine/univers';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
 
@@ -28,6 +29,8 @@ export class BaseQuete extends Dexie {
   declare indices: Table<Indice, string>;
   declare fils: Table<Fil, string>;
   declare heros: Table<Heros, string>;
+  declare univers: Table<Univers, string>;
+  declare creatures: Table<CreaturePerso, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -61,6 +64,8 @@ export class BaseQuete extends Dexie {
     this.version(7).stores({ fils: 'id, statut' });
     // V1 (Compagnie) : les fiches de personnage, communes à toutes les quêtes.
     this.version(8).stores({ heros: 'id' });
+    // V1 (Bestiaire perso) : les univers du joueur et ses créatures.
+    this.version(9).stores({ univers: 'id', creatures: 'id, universId' });
   }
 }
 

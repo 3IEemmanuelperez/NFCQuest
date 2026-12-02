@@ -234,3 +234,14 @@ it('la Compagnie fait l’aller-retour de la sauvegarde', async () => {
   await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
   expect(await vide.heros.toArray()).toEqual(await source.heros.toArray());
 });
+
+it('les univers et les créatures du joueur font l’aller-retour de la sauvegarde', async () => {
+  const { enregistrerUnivers, enregistrerCreature, nouvelleSaisie } = await import('../src/domaine/univers');
+  await partie(source);
+  await enregistrerUnivers(source, { id: 'u1', nom: 'Héros & Dragons', couleur: '#4f8fc0', creeLe: '2026-12-02' });
+  await enregistrerCreature(source, 'perso-1', { ...nouvelleSaisie('u1'), nom: 'Vouivre des brumes' });
+  const vide = await nouvelleBase();
+  await importerSauvegarde(vide, lireSauvegarde(enTexte(await exporterSauvegarde(source, 'x')), vide.verno));
+  expect(await vide.univers.toArray()).toEqual(await source.univers.toArray());
+  expect(await vide.creatures.toArray()).toEqual(await source.creatures.toArray());
+});
