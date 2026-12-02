@@ -7,10 +7,8 @@ import {
   dernieresEntrees,
   filsOuverts,
   lireEtat,
-  ouvrirJournee,
   precedemment,
   quetesOuvertes,
-  reprendreQuete,
   toutesLesQuetes,
   type EtatJeu,
 } from '../domaine/jeu';
@@ -56,49 +54,32 @@ export function EcranDeclarerQuete({
   const [envoi, setEnvoi] = useState(false);
   const [lien, setLien] = useState<{ queteId: Id; nature: NatureLien }>();
   const [herosIds, setHerosIds] = useState<string[]>();
-  const [enPause, setEnPause] = useState<Quete[]>([]);
   const [suivie, setSuivie] = useState<Quete>();
   useEffect(() => {
-    quetesOuvertes(base).then((q) => {
-      setEnPause(q.filter((x) => x.statut === 'pause'));
-      setSuivie(q.find((x) => x.statut === 'active'));
-    });
+    quetesOuvertes(base).then((q) => setSuivie(q.find((x) => x.statut === 'active')));
   }, []);
 
   const partir = async () => {
     setEnvoi(true);
-    onDeclaree(
-      await declarerQuete(base, titre, objectif, new Date(), {
-        saison,
-        climat,
-        ...(lien ? { lien } : {}),
-        ...(herosIds ? { herosIds } : {}),
-      }),
-    );
+    try {
+      onDeclaree(
+        await declarerQuete(base, titre, objectif, new Date(), {
+          saison,
+          climat,
+          ...(lien ? { lien } : {}),
+          ...(herosIds ? { herosIds } : {}),
+        }),
+      );
+    } catch (e) {
+      setEnvoi(false); // le bouton ne doit jamais rester grisé
+      throw e;
+    }
   };
 
   return (
     <Ecran titre="Nouvelle quête">
       {badgeEnAttente && badgeEnAttente !== 'aube' && (
         <p class="contexte">Le badge {NOMS_BADGES[badgeEnAttente]} sera noté juste après.</p>
-      )}
-      {!suivie && enPause.length > 0 && (
-        <div class="carte reprise">
-          <p>Ou reprendre une quête en pause :</p>
-          {enPause.map((q) => (
-            <Bouton
-              key={q.id}
-              discret
-              onClick={async () => {
-                setEnvoi(true);
-                await reprendreQuete(base, q.id);
-                onDeclaree(await ouvrirJournee(base, new Date()));
-              }}
-            >
-              Reprendre « {q.titre} » (jour {q.jourCourant + 1})
-            </Bouton>
-          ))}
-        </div>
       )}
       {suivie && <p class="contexte">« {suivie.titre} » passera en pause : tu pourras la reprendre depuis l’accueil.</p>}
       <form
