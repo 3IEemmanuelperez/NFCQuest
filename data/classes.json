@@ -1,0 +1,661 @@
+{
+ "_attribution": "Tables de classe du SRD 5.2.1 (CC-BY-4.0).",
+ "classes": {
+  "barde": [
+   {
+    "mineurs": 2,
+    "prepares": 4
+   },
+   {
+    "mineurs": 2,
+    "prepares": 5
+   },
+   {
+    "mineurs": 2,
+    "prepares": 6
+   },
+   {
+    "mineurs": 3,
+    "prepares": 7
+   },
+   {
+    "mineurs": 3,
+    "prepares": 9
+   },
+   {
+    "mineurs": 3,
+    "prepares": 10
+   },
+   {
+    "mineurs": 3,
+    "prepares": 11
+   },
+   {
+    "mineurs": 3,
+    "prepares": 12
+   },
+   {
+    "mineurs": 3,
+    "prepares": 14
+   },
+   {
+    "mineurs": 4,
+    "prepares": 15
+   },
+   {
+    "mineurs": 4,
+    "prepares": 16
+   },
+   {
+    "mineurs": 4,
+    "prepares": 16
+   },
+   {
+    "mineurs": 4,
+    "prepares": 17
+   },
+   {
+    "mineurs": 4,
+    "prepares": 17
+   },
+   {
+    "mineurs": 4,
+    "prepares": 18
+   },
+   {
+    "mineurs": 4,
+    "prepares": 18
+   },
+   {
+    "mineurs": 4,
+    "prepares": 19
+   },
+   {
+    "mineurs": 4,
+    "prepares": 20
+   },
+   {
+    "mineurs": 4,
+    "prepares": 21
+   },
+   {
+    "mineurs": 4,
+    "prepares": 22
+   }
+  ],
+  "clerc": [
+   {
+    "mineurs": 3,
+    "prepares": 4
+   },
+   {
+    "mineurs": 3,
+    "prepares": 5
+   },
+   {
+    "mineurs": 3,
+    "prepares": 6
+   },
+   {
+    "mineurs": 4,
+    "prepares": 7
+   },
+   {
+    "mineurs": 4,
+    "prepares": 9
+   },
+   {
+    "mineurs": 4,
+    "prepares": 10
+   },
+   {
+    "mineurs": 4,
+    "prepares": 11
+   },
+   {
+    "mineurs": 4,
+    "prepares": 12
+   },
+   {
+    "mineurs": 4,
+    "prepares": 14
+   },
+   {
+    "mineurs": 5,
+    "prepares": 15
+   },
+   {
+    "mineurs": 5,
+    "prepares": 16
+   },
+   {
+    "mineurs": 5,
+    "prepares": 16
+   },
+   {
+    "mineurs": 5,
+    "prepares": 17
+   },
+   {
+    "mineurs": 5,
+    "prepares": 17
+   },
+   {
+    "mineurs": 5,
+    "prepares": 18
+   },
+   {
+    "mineurs": 5,
+    "prepares": 18
+   },
+   {
+    "mineurs": 5,
+    "prepares": 19
+   },
+   {
+    "mineurs": 5,
+    "prepares": 20
+   },
+   {
+    "mineurs": 5,
+    "prepares": 21
+   },
+   {
+    "mineurs": 5,
+    "prepares": 22
+   }
+  ],
+  "druide": [
+   {
+    "mineurs": 2,
+    "prepares": 4
+   },
+   {
+    "mineurs": 2,
+    "prepares": 5
+   },
+   {
+    "mineurs": 2,
+    "prepares": 6
+   },
+   {
+    "mineurs": 3,
+    "prepares": 7
+   },
+   {
+    "mineurs": 3,
+    "prepares": 9
+   },
+   {
+    "mineurs": 3,
+    "prepares": 10
+   },
+   {
+    "mineurs": 3,
+    "prepares": 11
+   },
+   {
+    "mineurs": 3,
+    "prepares": 12
+   },
+   {
+    "mineurs": 3,
+    "prepares": 14
+   },
+   {
+    "mineurs": 4,
+    "prepares": 15
+   },
+   {
+    "mineurs": 4,
+    "prepares": 16
+   },
+   {
+    "mineurs": 4,
+    "prepares": 16
+   },
+   {
+    "mineurs": 4,
+    "prepares": 17
+   },
+   {
+    "mineurs": 4,
+    "prepares": 17
+   },
+   {
+    "mineurs": 4,
+    "prepares": 18
+   },
+   {
+    "mineurs": 4,
+    "prepares": 18
+   },
+   {
+    "mineurs": 4,
+    "prepares": 19
+   },
+   {
+    "mineurs": 4,
+    "prepares": 20
+   },
+   {
+    "mineurs": 4,
+    "prepares": 21
+   },
+   {
+    "mineurs": 4,
+    "prepares": 22
+   }
+  ],
+  "ensorceleur": [
+   {
+    "mineurs": 4,
+    "prepares": 2
+   },
+   {
+    "mineurs": 4,
+    "prepares": 4
+   },
+   {
+    "mineurs": 4,
+    "prepares": 6
+   },
+   {
+    "mineurs": 5,
+    "prepares": 7
+   },
+   {
+    "mineurs": 5,
+    "prepares": 9
+   },
+   {
+    "mineurs": 5,
+    "prepares": 10
+   },
+   {
+    "mineurs": 5,
+    "prepares": 11
+   },
+   {
+    "mineurs": 5,
+    "prepares": 12
+   },
+   {
+    "mineurs": 5,
+    "prepares": 14
+   },
+   {
+    "mineurs": 6,
+    "prepares": 15
+   },
+   {
+    "mineurs": 6,
+    "prepares": 16
+   },
+   {
+    "mineurs": 6,
+    "prepares": 16
+   },
+   {
+    "mineurs": 6,
+    "prepares": 17
+   },
+   {
+    "mineurs": 6,
+    "prepares": 17
+   },
+   {
+    "mineurs": 6,
+    "prepares": 18
+   },
+   {
+    "mineurs": 6,
+    "prepares": 18
+   },
+   {
+    "mineurs": 6,
+    "prepares": 19
+   },
+   {
+    "mineurs": 6,
+    "prepares": 20
+   },
+   {
+    "mineurs": 6,
+    "prepares": 21
+   },
+   {
+    "mineurs": 6,
+    "prepares": 22
+   }
+  ],
+  "magicien": [
+   {
+    "mineurs": 3,
+    "prepares": 4
+   },
+   {
+    "mineurs": 3,
+    "prepares": 5
+   },
+   {
+    "mineurs": 3,
+    "prepares": 6
+   },
+   {
+    "mineurs": 4,
+    "prepares": 7
+   },
+   {
+    "mineurs": 4,
+    "prepares": 9
+   },
+   {
+    "mineurs": 4,
+    "prepares": 10
+   },
+   {
+    "mineurs": 4,
+    "prepares": 11
+   },
+   {
+    "mineurs": 4,
+    "prepares": 12
+   },
+   {
+    "mineurs": 4,
+    "prepares": 14
+   },
+   {
+    "mineurs": 5,
+    "prepares": 15
+   },
+   {
+    "mineurs": 5,
+    "prepares": 16
+   },
+   {
+    "mineurs": 5,
+    "prepares": 16
+   },
+   {
+    "mineurs": 5,
+    "prepares": 17
+   },
+   {
+    "mineurs": 5,
+    "prepares": 18
+   },
+   {
+    "mineurs": 5,
+    "prepares": 19
+   },
+   {
+    "mineurs": 5,
+    "prepares": 21
+   },
+   {
+    "mineurs": 5,
+    "prepares": 22
+   },
+   {
+    "mineurs": 5,
+    "prepares": 23
+   },
+   {
+    "mineurs": 5,
+    "prepares": 24
+   },
+   {
+    "mineurs": 5,
+    "prepares": 25
+   }
+  ],
+  "occultiste": [
+   {
+    "mineurs": 2,
+    "prepares": 2
+   },
+   {
+    "mineurs": 2,
+    "prepares": 3
+   },
+   {
+    "mineurs": 2,
+    "prepares": 4
+   },
+   {
+    "mineurs": 3,
+    "prepares": 5
+   },
+   {
+    "mineurs": 3,
+    "prepares": 6
+   },
+   {
+    "mineurs": 3,
+    "prepares": 7
+   },
+   {
+    "mineurs": 3,
+    "prepares": 8
+   },
+   {
+    "mineurs": 3,
+    "prepares": 9
+   },
+   {
+    "mineurs": 3,
+    "prepares": 10
+   },
+   {
+    "mineurs": 4,
+    "prepares": 10
+   },
+   {
+    "mineurs": 4,
+    "prepares": 11
+   },
+   {
+    "mineurs": 4,
+    "prepares": 11
+   },
+   {
+    "mineurs": 4,
+    "prepares": 12
+   },
+   {
+    "mineurs": 4,
+    "prepares": 12
+   },
+   {
+    "mineurs": 4,
+    "prepares": 13
+   },
+   {
+    "mineurs": 4,
+    "prepares": 13
+   },
+   {
+    "mineurs": 4,
+    "prepares": 14
+   },
+   {
+    "mineurs": 4,
+    "prepares": 14
+   },
+   {
+    "mineurs": 4,
+    "prepares": 15
+   },
+   {
+    "mineurs": 4,
+    "prepares": 15
+   }
+  ],
+  "paladin": [
+   {
+    "mineurs": 0,
+    "prepares": 2
+   },
+   {
+    "mineurs": 0,
+    "prepares": 3
+   },
+   {
+    "mineurs": 0,
+    "prepares": 4
+   },
+   {
+    "mineurs": 0,
+    "prepares": 5
+   },
+   {
+    "mineurs": 0,
+    "prepares": 6
+   },
+   {
+    "mineurs": 0,
+    "prepares": 6
+   },
+   {
+    "mineurs": 0,
+    "prepares": 7
+   },
+   {
+    "mineurs": 0,
+    "prepares": 7
+   },
+   {
+    "mineurs": 0,
+    "prepares": 9
+   },
+   {
+    "mineurs": 0,
+    "prepares": 9
+   },
+   {
+    "mineurs": 0,
+    "prepares": 10
+   },
+   {
+    "mineurs": 0,
+    "prepares": 10
+   },
+   {
+    "mineurs": 0,
+    "prepares": 11
+   },
+   {
+    "mineurs": 0,
+    "prepares": 11
+   },
+   {
+    "mineurs": 0,
+    "prepares": 12
+   },
+   {
+    "mineurs": 0,
+    "prepares": 12
+   },
+   {
+    "mineurs": 0,
+    "prepares": 14
+   },
+   {
+    "mineurs": 0,
+    "prepares": 14
+   },
+   {
+    "mineurs": 0,
+    "prepares": 15
+   },
+   {
+    "mineurs": 0,
+    "prepares": 15
+   }
+  ],
+  "rodeur": [
+   {
+    "mineurs": 0,
+    "prepares": 2
+   },
+   {
+    "mineurs": 0,
+    "prepares": 3
+   },
+   {
+    "mineurs": 0,
+    "prepares": 4
+   },
+   {
+    "mineurs": 0,
+    "prepares": 5
+   },
+   {
+    "mineurs": 0,
+    "prepares": 6
+   },
+   {
+    "mineurs": 0,
+    "prepares": 6
+   },
+   {
+    "mineurs": 0,
+    "prepares": 7
+   },
+   {
+    "mineurs": 0,
+    "prepares": 7
+   },
+   {
+    "mineurs": 0,
+    "prepares": 9
+   },
+   {
+    "mineurs": 0,
+    "prepares": 9
+   },
+   {
+    "mineurs": 0,
+    "prepares": 10
+   },
+   {
+    "mineurs": 0,
+    "prepares": 10
+   },
+   {
+    "mineurs": 0,
+    "prepares": 11
+   },
+   {
+    "mineurs": 0,
+    "prepares": 11
+   },
+   {
+    "mineurs": 0,
+    "prepares": 12
+   },
+   {
+    "mineurs": 0,
+    "prepares": 12
+   },
+   {
+    "mineurs": 0,
+    "prepares": 14
+   },
+   {
+    "mineurs": 0,
+    "prepares": 14
+   },
+   {
+    "mineurs": 0,
+    "prepares": 15
+   },
+   {
+    "mineurs": 0,
+    "prepares": 15
+   }
+  ]
+ }
+}

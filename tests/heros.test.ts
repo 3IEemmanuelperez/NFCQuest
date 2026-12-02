@@ -345,7 +345,13 @@ describe('XP partagés dans la Compagnie', () => {
     await dormir(db, (await db.entrees.toArray()).at(-1)!.id, 'abri');
     expect(journee).toBeDefined();
     await traiterTap(db, 'aube', new Date('2026-12-02T07:00:00Z'));
-    expect(await reposDeLaNuit(db)).toEqual({ sorte: 'long', heros: ['Aldric', 'Mira'] });
+    expect(await reposDeLaNuit(db)).toEqual({
+      sorte: 'long',
+      heros: [
+        { id: 'a', nom: 'Aldric', classe: 'paladin' },
+        { id: 'b', nom: 'Mira', classe: 'paladin' },
+      ],
+    });
     expect((await lireHeros(db, a.id))!.pv.actuels).toBe(12);
     expect(await reposDeLaNuit(db)).toEqual({ sorte: 'aucun' });
     void b;

@@ -39,10 +39,13 @@ Chaque envoi sur `main` lance les tests puis publie le site sur GitHub Pages
 - [x] V0 · étape 5 — une semaine de jeu réel
 - [x] V1 — les dix badges : Aube, Route, Lieu, Rencontre, Combat, Trouvaille, Fil, Crépuscule, Mémoire, Bestiaire
 
-## Bestiaire et licence du SRD
+## Bestiaire, sorts et licence du SRD
 
 Le Bestiaire (`data/bestiaire.json`) est extrait du PDF officiel français du SRD 5.2.1 par
 `scripts/extraire_bestiaire.py`.
+
+Les sorts (`data/sorts.json`), les tables de classe (`data/classes.json`), les armes et les armures
+viennent du même PDF : `scripts/extraire_sorts.py` et `scripts/extraire_tables_classes.py`.
 
 Ce travail comprend des documents tirés du Document de Référence du Système 5.2.1 (« SRD 5.2.1 »)
 par Wizards of the Coast LLC, disponible à l'adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est

@@ -4,9 +4,10 @@ import type { Id } from '../domaine/types';
 import { EcranBestiaire } from './bestiaire';
 import { EcranCompagnie } from './compagnie';
 import { OngletCombat, useCombat } from './melee';
+import { RecueilSorts } from './sorts';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
 
-const NOMS: Record<OngletHaut, string> = { compagnie: 'Compagnie', bestiaire: 'Bestiaire', combat: 'Combat' };
+const NOMS: Record<OngletHaut, string> = { compagnie: 'Compagnie', bestiaire: 'Bestiaire', sorts: 'Sorts', combat: 'Combat' };
 
 export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => void }) {
   const nav = useNavigation();
@@ -20,7 +21,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   return (
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
-        {(['compagnie', 'bestiaire', 'combat'] as const).map((o) => (
+        {(['compagnie', 'bestiaire', 'sorts', 'combat'] as const).map((o) => (
           <button key={o} role="tab" aria-selected={nav.haut === o} class={nav.haut === o ? 'choix actif' : 'choix'} onClick={() => allerA({ haut: o })}>
             {NOMS[o]}
             {o === 'combat' && combat.length > 0 ? ` (${combat.length})` : ''}
@@ -31,6 +32,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
       <div hidden={nav.haut !== 'bestiaire'}>
         {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} />}
       </div>
+      <div hidden={nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
       <div hidden={nav.haut !== 'combat'}>{visites.has('combat') && <OngletCombat onCombatNote={onCombatNote} />}</div>
     </section>
   );

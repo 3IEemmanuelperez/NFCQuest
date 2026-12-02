@@ -5,6 +5,9 @@ import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, liste
 import { palierDuNiveau } from '../domaine/combat';
 import { JaugeXp } from './combat';
 import { AgonieHeros } from './melee';
+import { BlocMagie, ChoixSorts, FicheSort } from './sorts';
+import { CHANGEMENT, lanceDesSorts, nouveautesDuNiveau, type Sort } from '../domaine/sorts';
+import { allerA, useNavigation } from './navigation';
 import {
   appliquerClasse,
   estMagique,
@@ -44,11 +47,16 @@ const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
 type Vue =
   | { type: 'liste' }
-  | { type: 'fiche'; id: string }
+  | { type: 'fiche'; id: string; ouvrirSorts?: boolean; n?: number }
   | { type: 'edition'; h: Heros; etape: Etape; creation: boolean };
 
 export function EcranCompagnie() {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
+  const nav = useNavigation();
+  // Depuis l'Aube : « Changer les sorts préparés de Mira » ouvre directement son choix de sorts.
+  useEffect(() => {
+    if (nav.herosId) setVue({ type: 'fiche', id: nav.herosId, ouvrirSorts: nav.ouvrirSorts ?? false, n: nav.jeton });
+  }, [nav.jeton]);
 
   if (vue.type === 'edition') {
     return (
@@ -63,7 +71,9 @@ export function EcranCompagnie() {
   if (vue.type === 'fiche') {
     return (
       <FicheHeros
+        key={`${vue.id}-${vue.n ?? 0}`}
         id={vue.id}
+        ouvrirSorts={vue.ouvrirSorts ?? false}
         onModifier={(h, etape) => setVue({ type: 'edition', h, etape, creation: false })}
         onRetour={() => setVue({ type: 'liste' })}
       />
@@ -158,8 +168,8 @@ export function ReposNuit() {
     <div class="carte repos">
       {bilan.sorte === 'long' ? (
         <p>
-          <strong>Une nuit réparatrice.</strong> {bilan.heros.join(', ')} {bilan.heros.length > 1 ? 'retrouvent' : 'retrouve'}{' '}
-          PV, dés de vie, emplacements de sorts et capacités.
+          <strong>Une nuit réparatrice.</strong> {bilan.heros.map((h) => h.nom).join(', ')}{' '}
+          {bilan.heros.length > 1 ? 'retrouvent' : 'retrouve'} PV, dés de vie, emplacements de sorts et capacités.
         </p>
       ) : (
         <p>
@@ -167,6 +177,14 @@ export function ReposNuit() {
           dépensent dans la Compagnie.
         </p>
       )}
+      {bilan.sorte === 'long' &&
+        bilan.heros
+          .filter((h) => CHANGEMENT[h.classe] === 'tous' || CHANGEMENT[h.classe] === 'un')
+          .map((h) => (
+            <Bouton key={h.id} discret onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', herosId: h.id, ouvrirSorts: true })}>
+              {CHANGEMENT[h.classe] === 'tous' ? `Changer les sorts préparés de ${h.nom}` : `${h.nom} : remplacer un sort préparé ?`}
+            </Bouton>
+          ))}
     </div>
   );
 }
@@ -271,8 +289,10 @@ export function FicheHeros({
   onModifier,
   onRetour,
   enCombat = false,
+  ouvrirSorts = false,
 }: {
   id: string;
+  ouvrirSorts?: boolean;
   onModifier?: (h: Heros, etape: Etape) => void;
   onRetour: () => void;
   /** Ouverte depuis le Combat : on joue, on ne modifie pas la fiche. */
@@ -281,6 +301,9 @@ export function FicheHeros({
   const [h, setH] = useState<Heros>();
   const [xp, setXp] = useState(0);
   const [effacer, setEffacer] = useState(false);
+  const [sortOuvert, setSortOuvert] = useState<Sort>();
+  const [choix, setChoix] = useState(ouvrirSorts);
+  const [nouveautes, setNouveautes] = useState<string[]>();
   useEffect(() => {
     const lire = () => {
       lireHeros(base, id).then(setH);
@@ -292,6 +315,32 @@ export function FicheHeros({
   }, [id]);
   if (!h) return null;
   const p = progressionDuHeros(h, xp);
+  if (choix) {
+    return (
+      <ChoixSorts
+        h={h}
+        onFini={(x) => {
+          setH(x);
+          setChoix(false);
+          signalerHeros();
+        }}
+      />
+    );
+  }
+  if (sortOuvert) {
+    return (
+      <FicheSort
+        s={sortOuvert}
+        h={h}
+        onChange={(x) => {
+          setH(x);
+          signalerHeros();
+        }}
+        onRetour={() => setSortOuvert(undefined)}
+        retour={`Retour à ${h.nom || 'la fiche'}`}
+      />
+    );
+  }
 
   const v = calculer(h);
   const garder = async (suivant: Heros) => {
@@ -322,11 +371,25 @@ export function FicheHeros({
           onClick={async () => {
             const suivant = await enregistrerHeros(base, { ...h, niveau: h.niveau + 1 });
             setH(suivant);
+            setNouveautes(nouveautesDuNiveau(suivant));
             signalerHeros();
           }}
         >
           Passer au niveau {h.niveau + 1}
         </Bouton>
+      )}
+      {nouveautes && nouveautes.length > 0 && (
+        <div class="carte nouveautes">
+          <p>
+            <strong>Niveau {h.niveau} !</strong> {nouveautes.join(' ; ')}.
+          </p>
+          <div class="rangee">
+            <Bouton onClick={() => (setNouveautes(undefined), setChoix(true))}>Choisir mes sorts</Bouton>
+            <Bouton discret onClick={() => setNouveautes(undefined)}>
+              Plus tard
+            </Bouton>
+          </div>
+        </div>
       )}
 
       <div class="fiche-bloc">
@@ -431,7 +494,13 @@ export function FicheHeros({
         </p>
       </details>
 
-      {h.sorts && (
+      {lanceDesSorts(h) && (
+        <details class="fiche-section">
+          <summary>Magie</summary>
+          <BlocMagie h={h} garder={garder} onSort={setSortOuvert} onChoisir={() => setChoix(true)} lien={lien('magie')} />
+        </details>
+      )}
+      {h.sorts && !lanceDesSorts(h) && (
         <details class="fiche-section">
           <summary>Magie</summary>
           <p>

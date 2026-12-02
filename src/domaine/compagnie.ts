@@ -107,7 +107,7 @@ export async function reposDeLaCompagnie(db: BaseQuete, sorte: 'long' | 'court')
 }
 
 export type BilanNuit =
-  | { sorte: 'long' | 'interrompu'; heros: string[] }
+  | { sorte: 'long' | 'interrompu'; heros: { id: string; nom: string; classe: string }[] }
   | { sorte: 'aucun' };
 
 /**
@@ -126,5 +126,5 @@ export async function reposDeLaNuit(db: BaseQuete): Promise<BilanNuit> {
   const sorte = nuit.reposInterrompu ? 'court' : 'long';
   const heros = await reposDeLaCompagnie(db, sorte);
   if (!heros.length) return { sorte: 'aucun' };
-  return { sorte: sorte === 'long' ? 'long' : 'interrompu', heros: heros.map((h) => h.nom) };
+  return { sorte: sorte === 'long' ? 'long' : 'interrompu', heros: heros.map((h) => ({ id: h.id, nom: h.nom, classe: h.classe })) };
 }

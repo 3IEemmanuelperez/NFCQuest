@@ -190,6 +190,8 @@ export interface Heros {
   /** XP acquis avant d'entrer dans l'app (par défaut : le palier de son niveau). */
   xpDepart: number;
   desDeVieUtilises: number;
+  /** Les sorts : mineurs et préparés ; le livre du Magicien ; le sort maintenu par concentration. */
+  grimoire: { mineurs: string[]; prepares: string[]; livre: string[]; concentration?: string };
   /** À 0 PV : les jets de sauvegarde contre la mort. */
   agonie?: { succes: number; echecs: number; etat: 'en-peril' | 'stabilise' | 'mort' };
 }
@@ -376,6 +378,7 @@ export function nouveauHeros(id: string, maintenant: Date): Heros {
     corrections: {},
     xpDepart: 0,
     desDeVieUtilises: 0,
+    grimoire: { mineurs: [], prepares: [], livre: [] },
   };
 }
 
@@ -414,8 +417,10 @@ export function subirDegats(h: Heros, n: number, pvMax = Infinity, critique = fa
   if (pv.actuels > 0 || reste === 0) return { ...h, pv };
   if (h.pv.actuels > 0) {
     // Il tombe : dégâts massifs, ou en péril.
+    // Tomber inconscient met fin à la concentration.
     const mort = reste - h.pv.actuels >= pvMax;
-    return { ...h, pv, agonie: { succes: 0, echecs: mort ? 3 : 0, etat: mort ? 'mort' : 'en-peril' } };
+    const { concentration: _c, ...grimoire } = h.grimoire ?? { mineurs: [], prepares: [], livre: [] };
+    return { ...h, pv, grimoire, agonie: { succes: 0, echecs: mort ? 3 : 0, etat: mort ? 'mort' : 'en-peril' } };
   }
   if (reste >= pvMax) return { ...h, pv, agonie: { succes: 0, echecs: 3, etat: 'mort' } };
   const echecs = Math.min(3, (h.agonie?.echecs ?? 0) + (critique ? 2 : 1));
@@ -462,6 +467,8 @@ export function reposLong(h: Heros): Heros {
     desDeVieUtilises: 0,
     emplacementsUtilises: [],
     capacites: h.capacites.map((c) => ({ ...c, restant: c.max })),
+    // Dormir met fin aux sorts de concentration.
+    grimoire: { mineurs: h.grimoire.mineurs, prepares: h.grimoire.prepares, livre: h.grimoire.livre },
   };
 }
 
@@ -552,6 +559,7 @@ export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
     ...h,
     carac: { ...neuf.carac, ...h.carac },
     pv: { ...neuf.pv, ...h.pv },
+    grimoire: { ...neuf.grimoire, ...h.grimoire },
   } as Heros;
   // 0.13 : les dégâts étaient « des: '1d8' » et leur bonus une correction cachée ; ils ont maintenant leurs champs.
   const corrections = { ...fiche.corrections };

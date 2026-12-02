@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export type Onglet = 'grimoire' | 'quete' | 'des';
-export type OngletHaut = 'compagnie' | 'bestiaire' | 'combat';
+export type OngletHaut = 'compagnie' | 'bestiaire' | 'sorts' | 'combat';
 
 export interface EtatNavigation {
   onglet: Onglet;
   haut: OngletHaut;
   /** Le badge Bestiaire ouvre directement le générateur de rencontres. */
   departBestiaire: 'chercher' | 'rencontre';
+  /** Ouvrir la fiche d'un héros (et son choix de sorts) dans la Compagnie. */
+  herosId?: string | undefined;
+  ouvrirSorts?: boolean | undefined;
   /** Change à chaque demande, pour que l'écran visé se remette à son point de départ. */
   jeton: number;
 }
@@ -18,7 +21,8 @@ let etat: EtatNavigation = { onglet: 'quete', haut: 'compagnie', departBestiaire
 const abonnes = new Set<(e: EtatNavigation) => void>();
 
 export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
-  etat = { ...etat, ...modif, jeton: etat.jeton + 1 };
+  // Une demande sans héros n'en rouvre pas un ancien.
+  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, ...modif, jeton: etat.jeton + 1 };
   for (const f of abonnes) f(etat);
   window.scrollTo?.(0, 0);
 }

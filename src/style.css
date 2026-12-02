@@ -1649,3 +1649,92 @@ main {
   grid-template-columns: 1fr 1fr 1fr;
   gap: 0.4rem;
 }
+
+/* ------------------------------------------------ sorts (0.18) */
+
+.onglets-haut {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.onglets-haut .choix {
+  font-size: 0.8rem;
+}
+
+.fiche-sort h1 {
+  color: var(--b-fil);
+}
+
+.fiche-sort .fiche-bloc {
+  border-top-color: var(--b-fil);
+}
+
+.marque-sort {
+  display: inline-block;
+  min-width: 1.2rem;
+  margin-left: 0.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--b-fil);
+  border-radius: 6px;
+  color: var(--b-fil);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.lancer-sort {
+  border-left: 6px solid var(--b-fil);
+}
+
+.niveaux-sorts {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+  scrollbar-width: none;
+}
+
+.filtres .saisie {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.sort-choix {
+  min-height: 48px;
+  margin: 0;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--carte-2);
+}
+
+.sort-choix.coche {
+  color: var(--b-fil);
+}
+
+.concentration {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: var(--carte-2);
+  border-left: 4px solid var(--b-fil);
+}
+
+.concentration .choix {
+  min-height: 40px;
+  padding: 0 0.75rem;
+}
+
+.concentration-jet {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.nouveautes {
+  border-left: 6px solid var(--b-trouvaille);
+}

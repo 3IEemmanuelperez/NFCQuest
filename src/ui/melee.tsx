@@ -13,6 +13,7 @@ import { FicheCreature, surModifBestiaire } from './bestiaire';
 import { Bouton } from './commun';
 import { FicheHeros, signalerHeros, surModifHeros } from './compagnie';
 import { allerA } from './navigation';
+import { ddConcentration, finirConcentration } from '../domaine/sorts';
 import { jeterD20, useDes } from './des';
 
 export interface Combattant {
@@ -93,10 +94,22 @@ export function AppliquerJet() {
   const [mode, setMode] = useState<ModeApplication>('degats');
   const [faits, setFaits] = useState<{ le: number; cibles: Record<string, string> }>({ le: 0, cibles: {} });
   const [heros, setHeros] = useState<Map<string, Heros>>(new Map());
+  const [rappel, setRappel] = useState<{ h: Heros; dd: number; texte?: string }>();
   useEffect(() => {
     listerHeros(base).then((hs) => setHeros(new Map(hs.map((h) => [h.id, h]))));
   }, [l?.le, cs.length]);
-  useEffect(() => setMode('degats'), [l?.le]);
+  useEffect(() => {
+    setMode('degats');
+    if (l && !l.libelle.includes('Concentration')) setRappel(undefined);
+  }, [l?.le]);
+  // Le jet de Constitution d'un héros concentré se lance sous le jet de dés qui l'a touché.
+  if (rappel && l?.libelle.includes('Concentration')) {
+    return (
+      <div class="appliquer">
+        <p class="contexte">{rappel.texte}</p>
+      </div>
+    );
+  }
   if (!l || !cs.length || l.des.some((d) => d.faces === 20)) return null;
 
   const montant = mode === 'moitie' ? Math.floor(l.total / 2) : l.total;
@@ -104,9 +117,10 @@ export function AppliquerJet() {
   const appliquer = async (c: Combattant) => {
     const delta = mode === 'soins' ? montant : -montant;
     if (estHeros(c)) {
-      await changerPv(base, c.herosId!, delta, l.libelle.includes('critique'));
+      const h = await changerPv(base, c.herosId!, delta, l.libelle.includes('critique'));
       signalerHeros();
-      setHeros(new Map((await listerHeros(base)).map((h) => [h.id, h])));
+      setHeros(new Map((await listerHeros(base)).map((x) => [x.id, x])));
+      if (h && delta < 0 && h.grimoire.concentration) setRappel({ h, dd: ddConcentration(-delta) });
     } else {
       publier(combat.map((x) => (x.cle === c.cle ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) } : x)));
     }
@@ -114,6 +128,22 @@ export function AppliquerJet() {
   };
   return (
     <div class="appliquer">
+      {rappel && (
+        <button
+          class="choix actif concentration-jet"
+          onClick={async () => {
+            const r = rappel;
+            const jet = jeterD20(`${r.h.nom} : Concentration (JS Con, DD ${r.dd})`, calculer(r.h).js.con);
+            if (jet.total < r.dd) {
+              await base.heros.put(finirConcentration(r.h));
+              signalerHeros();
+              setRappel({ ...r, texte: `${jet.total} : raté, ${r.h.nom} perd sa concentration.` });
+            } else setRappel({ ...r, texte: `${jet.total} : réussi, ${r.h.nom} garde sa concentration.` });
+          }}
+        >
+          {rappel.h.nom} se concentre : JS de Constitution, DD {rappel.dd}
+        </button>
+      )}
       <div class="grille-choix trois">
         {(['degats', 'moitie', 'soins'] as const).map((m) => (
           <button key={m} class={mode === m ? 'choix actif' : 'choix'} onClick={() => setMode(m)}>
