@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { listerHeros } from '../domaine/compagnie';
 import type { Heros } from '../domaine/heros';
-import { assignerHeros, lireEtat, queteAReprendre, quetesOuvertes, reprendreQuete, toutesLesQuetes, type EtatJeu } from '../domaine/jeu';
+import { assignerHeros, lireEtat, ouvrirJournee, queteAReprendre, quetesOuvertes, reprendreQuete, toutesLesQuetes, type EtatJeu } from '../domaine/jeu';
 import { estOuverte, NOMS_ISSUES, NOMS_LIENS, type IssueQuete, type NatureLien, type Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
@@ -257,5 +257,54 @@ export function Chronique() {
       <h2>Chronique</h2>
       {racines.map((q) => branche(q, 0))}
     </div>
+  );
+}
+
+/** L'Aube quand d'autres quêtes attendent : laquelle vivre aujourd'hui ? Rien n'est noté avant le choix. */
+export function EcranMatin({
+  onOuverte,
+  onNouvelle,
+  onAnnuler,
+}: {
+  onOuverte: (r: { entreeId: string }) => void;
+  onNouvelle: () => void;
+  onAnnuler: () => void;
+}) {
+  const [ouvertes, setOuvertes] = useState<Quete[]>();
+  const [envoi, setEnvoi] = useState(false);
+  useEffect(() => {
+    quetesOuvertes(base).then(setOuvertes);
+  }, []);
+  if (!ouvertes) return null;
+  const suivie = ouvertes.find((q) => q.statut === 'active');
+  const pauses = ouvertes.filter((q) => q.statut === 'pause');
+  const partir = async (q: Quete) => {
+    setEnvoi(true);
+    if (q.statut === 'pause') await reprendreQuete(base, q.id);
+    onOuverte(await ouvrirJournee(base, new Date()));
+  };
+  return (
+    <section class="ecran">
+      <h1>Aube : que fais-tu ce matin ?</h1>
+      {suivie && (
+        <Bouton desactive={envoi} onClick={() => partir(suivie)}>
+          Continuer « {suivie.titre} » · jour {suivie.jourCourant + 1}
+        </Bouton>
+      )}
+      {pauses.map((q) => (
+        <Bouton key={q.id} discret desactive={envoi} onClick={() => partir(q)}>
+          Reprendre « {q.titre} » · jour {q.jourCourant + 1}
+        </Bouton>
+      ))}
+      <Bouton discret desactive={envoi} onClick={onNouvelle}>
+        Nouvelle quête
+      </Bouton>
+      <p class="contexte">
+        {suivie ? `Changer de quête met « ${suivie.titre} » en pause.` : 'Tes quêtes en pause t’attendent là où tu les as laissées.'}
+      </p>
+      <Bouton discret onClick={onAnnuler}>
+        Plus tard
+      </Bouton>
+    </section>
   );
 }

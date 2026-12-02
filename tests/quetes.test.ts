@@ -80,3 +80,29 @@ describe('plusieurs quêtes ouvertes', () => {
     expect((await db.quetes.get(a.id))!.herosIds).toEqual([]);
   });
 });
+
+describe('par les badges', () => {
+  it('Crépuscule met en pause ; l’Aube demande alors quelle quête vivre, sans rien noter', async () => {
+    const { mettreEnPause } = await import('../src/domaine/jeu');
+    const db = await nouvelleBase();
+    await declarerQuete(db, 'A', '', t(8));
+    await traiterTap(db, 'crepuscule', t(9));
+    await mettreEnPause(db);
+    expect((await lireEtat(db)).etat).toBe('E0');
+    const avant = await db.entrees.count();
+    const r = await traiterTap(db, 'aube', t(10));
+    expect(r.action.type).toBe('choisir-matin');
+    expect(await db.entrees.count()).toBe(avant);
+    // Une autre quête, puis l'Aube suivante : encore le choix, puisque A attend.
+    await declarerQuete(db, 'B', '', t(10));
+    await traiterTap(db, 'crepuscule', t(11));
+    expect((await traiterTap(db, 'aube', t(12))).action.type).toBe('choisir-matin');
+  });
+
+  it('sans quête en pause, l’Aube ouvre la journée directement', async () => {
+    const db = await nouvelleBase();
+    await declarerQuete(db, 'A', '', t(8));
+    await traiterTap(db, 'crepuscule', t(9));
+    expect((await traiterTap(db, 'aube', t(10))).action.type).toBe('ouvrir-journee');
+  });
+});

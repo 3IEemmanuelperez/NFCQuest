@@ -157,7 +157,11 @@ export async function traiterTap(
           : ('arrivee' as const)
         : undefined;
 
-    switch (action.type) {
+    // Aube avec d'autres quêtes en pause : on demande d'abord laquelle vivre aujourd'hui.
+    const autresEnPause =
+      (action.type === 'ouvrir-journee' || (action.type === 'declarer-quete' && badge === 'aube')) &&
+      (await db.quetes.where('statut').equals('pause').count()) > 0;
+    if (!autresEnPause) switch (action.type) {
       case 'ouvrir-journee':
         entreeId = await ouvrirJourneeInterne(db, maintenant, h);
         break;
@@ -180,7 +184,7 @@ export async function traiterTap(
     }
 
     const resultat: ResultatTap = {
-      action,
+      action: autresEnPause ? { type: 'choisir-matin' } : action,
       doublon: false,
       ...(entreeId ? { entreeId } : {}),
       ...(etape ? { etape } : {}),
@@ -293,6 +297,16 @@ export async function quetesOuvertes(db: BaseQuete): Promise<Quete[]> {
 
 export async function toutesLesQuetes(db: BaseQuete): Promise<Quete[]> {
   return (await db.quetes.toArray()).sort((a, b) => a.debut.localeCompare(b.debut));
+}
+
+/** Mettre la quête suivie en pause (au Crépuscule, journée fermée) : demain, l'Aube proposera le choix. */
+export async function mettreEnPause(db: BaseQuete): Promise<void> {
+  await db.transaction('rw', db.quetes, db.journees, async () => {
+    const { etat, quete } = await lireEtat(db);
+    if (!quete) return;
+    if (etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    await db.quetes.update(quete.id, { statut: 'pause' });
+  });
 }
 
 /** Suivre une autre quête : la quête suivie passe en pause. Jamais au milieu d'une journée. */

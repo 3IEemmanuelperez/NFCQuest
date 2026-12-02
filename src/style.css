@@ -1885,3 +1885,17 @@ main {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+.et-la-quete {
+  border-left: 6px solid var(--b-crepuscule);
+}
+
+.et-la-quete p {
+  margin: 0 0 0.5rem;
+}
+
+.et-la-quete .choix {
+  min-height: 48px;
+  padding: 0 0.3rem;
+  font-size: 0.85rem;
+}

@@ -35,7 +35,7 @@ import { EcranCrepuscule } from './ui/crepuscule';
 import { OngletDes, PlateauDes, useDes } from './ui/des';
 import { Grimoire } from './ui/grimoire';
 import { ReposNuit } from './ui/compagnie';
-import { QuiTAccompagne } from './ui/quetes';
+import { EcranMatin, QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet } from './ui/melee';
 import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
@@ -65,6 +65,7 @@ type Vue =
   | { type: 'etat' }
   | { type: 'memoire' }
   | { type: 'cloture' }
+  | { type: 'matin' }
   | { type: 'sauvegarde' }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
@@ -78,6 +79,8 @@ function vueDepuisTap(r: ResultatTap): Vue {
       return { type: 'declarer' };
     case 'ouvrir-journee':
       return { type: 'aube', entreeId: r.entreeId! };
+    case 'choisir-matin':
+      return { type: 'matin' };
     case 'fermer-journee':
       return { type: 'crepuscule', entreeId: r.entreeId! };
     case 'jalon':
@@ -288,6 +291,15 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
         />
       ) : (
         <EcranAube key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />
+      );
+
+    case 'matin':
+      return (
+        <EcranMatin
+          onOuverte={(r) => setVue({ type: 'aube', entreeId: r.entreeId })}
+          onNouvelle={() => setVue({ type: 'declarer' })}
+          onAnnuler={accueil}
+        />
       );
 
     case 'crepuscule':

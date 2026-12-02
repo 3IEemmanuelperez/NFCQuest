@@ -9,6 +9,7 @@ export type EtatGlobal = 'E0' | 'E1' | 'E2';
 export type Action =
   | { type: 'declarer-quete' } // Aube en E0
   | { type: 'ouvrir-journee' } // Aube en E1
+  | { type: 'choisir-matin' } // Aube en E1 quand d'autres quêtes sont en pause (décidé par le service)
   | { type: 'afficher-etat' } // Aube en E2
   | { type: 'aucune-quete' } // Crépuscule en E0
   | { type: 'proposer-cloture' } // Crépuscule en E1

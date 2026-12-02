@@ -1,5 +1,6 @@
 // Crépuscule V1 : où dormir, la garde, le repos long, la revue des fils, le mot pour demain.
 import { useEffect, useState } from 'preact/hooks';
+import { mettreEnPause } from '../domaine/jeu';
 import {
   dormir,
   entreeDeNuit,
@@ -57,15 +58,51 @@ export function EcranCrepuscule({
       }
       apres={
         <>
-          <Bouton discret onClick={onCloture}>
-            Clore la quête…
-          </Bouton>
+          <EtLaQuete onCloture={onCloture} />
           <RappelSauvegarde onSauvegarder={onSauvegarde} />
         </>
       }
       {...(ajout ? { ajout } : {})}
       onTermine={onTermine}
     />
+  );
+}
+
+/** Après la journée : continuer demain, mettre la quête en pause, ou la clore. */
+function EtLaQuete({ onCloture }: { onCloture: () => void }) {
+  const [pause, setPause] = useState(false);
+  return (
+    <div class="carte et-la-quete">
+      <p>
+        <strong>Et la quête ?</strong>
+      </p>
+      {pause ? (
+        <>
+          <p class="contexte">
+            Elle est en pause. Demain, l'Aube te proposera de la reprendre, d'en reprendre une autre ou d'en commencer une
+            nouvelle.
+          </p>
+        </>
+      ) : (
+        <div class="grille-choix trois">
+          <button class="choix actif" aria-pressed="true">
+            Continuer demain
+          </button>
+          <button
+            class="choix"
+            onClick={async () => {
+              await mettreEnPause(base);
+              setPause(true);
+            }}
+          >
+            Mettre en pause
+          </button>
+          <button class="choix" onClick={onCloture}>
+            Clore…
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
