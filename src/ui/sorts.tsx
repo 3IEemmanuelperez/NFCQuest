@@ -414,9 +414,11 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
                 onChange={() => basculer(s.id)}
               />
               <button class="sort-nom" onClick={() => setLu(s)}>
-                {s.nom} <Marques s={s} />
-                <span class="contexte"> · {s.niveau === 0 ? 'mineur' : `niv. ${s.niveau}`}</span>
+                {s.nom}
               </button>
+              <span class="sort-droite">
+                {s.niveau === 0 ? 'mineur' : `niv. ${s.niveau}`} <Marques s={s} />
+              </span>
             </div>
           );
         })}

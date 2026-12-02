@@ -6,6 +6,8 @@ import { palierDuNiveau } from '../domaine/combat';
 import { JaugeXp } from './combat';
 import { AgonieHeros } from './melee';
 import { BlocMagie, ChoixSorts, FicheSort } from './sorts';
+import { BlocAptitudes } from './aptitudes';
+import { chargerAptitudes, nouvellesAptitudes } from '../domaine/aptitudes';
 import { CHANGEMENT, lanceDesSorts, nouveautesDuNiveau, type Sort } from '../domaine/sorts';
 import { allerA, useNavigation } from './navigation';
 import {
@@ -371,7 +373,8 @@ export function FicheHeros({
           onClick={async () => {
             const suivant = await enregistrerHeros(base, { ...h, niveau: h.niveau + 1 });
             setH(suivant);
-            setNouveautes(nouveautesDuNiveau(suivant));
+            const apt = nouvellesAptitudes(suivant, await chargerAptitudes()).map((x) => x.nom);
+            setNouveautes([...(apt.length ? [`nouvelles aptitudes : ${apt.join(', ')}`] : []), ...nouveautesDuNiveau(suivant)]);
             signalerHeros();
           }}
         >
@@ -384,7 +387,7 @@ export function FicheHeros({
             <strong>Niveau {h.niveau} !</strong> {nouveautes.join(' ; ')}.
           </p>
           <div class="rangee">
-            <Bouton onClick={() => (setNouveautes(undefined), setChoix(true))}>Choisir mes sorts</Bouton>
+            {lanceDesSorts(h) && <Bouton onClick={() => (setNouveautes(undefined), setChoix(true))}>Choisir mes sorts</Bouton>}
             <Bouton discret onClick={() => setNouveautes(undefined)}>
               Plus tard
             </Bouton>
@@ -539,9 +542,16 @@ export function FicheHeros({
         </details>
       )}
 
+      {CLASSES[h.classe] && (
+        <details class="fiche-section">
+          <summary>Aptitudes de classe</summary>
+          <BlocAptitudes h={h} garder={garder} />
+        </details>
+      )}
+
       <details class="fiche-section">
-        <summary>Capacités</summary>
-        {h.capacites.length === 0 && <p class="contexte">Imposition des mains, Conduit divin, Rage… avec leurs usages.</p>}
+        <summary>Autres capacités</summary>
+        {h.capacites.length === 0 && <p class="contexte">Dons, objets, aptitudes d’autres livres… avec leurs usages.</p>}
         {h.capacites.map((c) => (
           <div key={c.id} class="capacite">
             <span>

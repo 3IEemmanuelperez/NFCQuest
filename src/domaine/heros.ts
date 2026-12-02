@@ -192,6 +192,8 @@ export interface Heros {
   desDeVieUtilises: number;
   /** Les sorts : mineurs et préparés ; le livre du Magicien ; le sort maintenu par concentration. */
   grimoire: { mineurs: string[]; prepares: string[]; livre: string[]; concentration?: string };
+  /** Les usages dépensés des ressources de classe (Rage, Conduit divin…), par clé. */
+  ressourcesUtilisees: Record<string, number>;
   /** À 0 PV : les jets de sauvegarde contre la mort. */
   agonie?: { succes: number; echecs: number; etat: 'en-peril' | 'stabilise' | 'mort' };
 }
@@ -379,6 +381,7 @@ export function nouveauHeros(id: string, maintenant: Date): Heros {
     xpDepart: 0,
     desDeVieUtilises: 0,
     grimoire: { mineurs: [], prepares: [], livre: [] },
+    ressourcesUtilisees: {},
   };
 }
 

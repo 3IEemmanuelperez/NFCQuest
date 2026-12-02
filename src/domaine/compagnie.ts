@@ -14,6 +14,7 @@ import {
   type ResultatMort,
 } from './heros';
 import { lireEtat } from './jeu';
+import { chargerAptitudes, recupererRessources, ressourcesDuHeros } from './aptitudes';
 
 /** Les héros, ceux de la Compagnie d'abord, puis par ordre d'arrivée. */
 export async function listerHeros(db: BaseQuete): Promise<Heros[]> {
@@ -101,7 +102,12 @@ export async function niveauxCompagnie(db: BaseQuete): Promise<number[]> {
 
 export async function reposDeLaCompagnie(db: BaseQuete, sorte: 'long' | 'court'): Promise<Heros[]> {
   const actifs = (await listerHeros(db)).filter((h) => h.actif);
-  const apres = actifs.map((h) => (sorte === 'long' ? reposLong(h) : reposCourt(h)));
+  const a = await chargerAptitudes();
+  const apres = actifs.map((h) => {
+    const repose = sorte === 'long' ? reposLong(h) : reposCourt(h);
+    if (repose === h) return h; // les morts (et les héros à terre, pour un repos court) ne récupèrent rien
+    return { ...repose, ressourcesUtilisees: recupererRessources(h, ressourcesDuHeros(h, a), sorte) };
+  });
   await db.heros.bulkPut(apres);
   return apres;
 }

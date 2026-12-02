@@ -39,7 +39,7 @@ def lignes(doc):
                     continue  # numéro de page
                 x0, y0 = l["bbox"][0], l["bbox"][1]
                 col = 0 if x0 < milieu else 1
-                lst.append((col, round(y0, 1), x0, spans, col * milieu))
+                lst.append((col, round(spans[0]["origin"][1], 1), x0, spans, 63 if col == 0 else 313))
         lst.sort(key=lambda x: (x[0], x[1], x[2]))
         for col, y, x, spans, gauche in lst:
             yield spans, x - gauche
@@ -94,7 +94,7 @@ def extraire(pdf):
             i += 1
             continue
         # Le corps : un retrait marque un nouveau paragraphe, comme un intitulé en gras italique.
-        nouveau = x > 66 or f == "Cambria-BoldItalic" or not courant["paras"]
+        nouveau = ((4 < x < 11) and courant["paras"] and re.search(r"[.:!?»)]\s*$", courant["paras"][-1])) or t.startswith("•") or f == "Cambria-BoldItalic" or not courant["paras"]
         if nouveau:
             courant["paras"].append(t.strip())
         else:

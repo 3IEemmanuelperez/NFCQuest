@@ -1741,8 +1741,14 @@ main {
 
 .sort-choix {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
+}
+
+.sort-droite {
+  color: var(--doux);
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .sort-choix input {
@@ -1758,6 +1764,48 @@ main {
   color: inherit;
   font: inherit;
   text-align: left;
-  text-decoration: underline dotted;
+  text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------ aptitudes de classe (0.18.2) */
+
+.aptitude {
+  border-bottom: 1px solid var(--carte-2);
+}
+
+.aptitude summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.aptitude summary::-webkit-details-marker {
+  display: none;
+}
+
+.fiche-heros .fiche-section .aptitude summary {
+  color: var(--texte);
+}
+
+.aptitude summary > span:first-child {
+  font-weight: 600;
+}
+
+.aptitude summary > .contexte {
+  flex: none;
+  margin: 0;
+}
+
+.fiche-heros .fiche-section .aptitude[open] summary > span:first-child {
+  color: var(--b-compagnie);
+}
+
+.de-classe {
+  display: inline-block;
+  margin-right: 1rem;
 }

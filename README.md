@@ -45,7 +45,9 @@ Le Bestiaire (`data/bestiaire.json`) est extrait du PDF officiel français du SR
 `scripts/extraire_bestiaire.py`.
 
 Les sorts (`data/sorts.json`), les tables de classe (`data/classes.json`), les armes et les armures
-viennent du même PDF : `scripts/extraire_sorts.py` et `scripts/extraire_tables_classes.py`.
+viennent du même PDF : `scripts/extraire_sorts.py`, `scripts/extraire_tables_classes.py` et
+`scripts/extraire_aptitudes.py` (aptitudes de classe et de sous-classe). Les effets chiffrés des sorts
+(`data/sorts-effets.json`) sont écrits à la main dans `scripts/effets_sorts.py`, vérifiés contre le texte.
 
 Ce travail comprend des documents tirés du Document de Référence du Système 5.2.1 (« SRD 5.2.1 »)
 par Wizards of the Coast LLC, disponible à l'adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est
