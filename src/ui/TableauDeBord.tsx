@@ -11,6 +11,7 @@ import { ResumeQuete } from './ecrans';
 import { depuis } from './EcranSauvegarde';
 import { StatutApp } from './StatutApp';
 import { CarteHeros } from './combat';
+import { MesQuetes } from './quetes';
 
 interface GroupeJour {
   cle: string;
@@ -94,6 +95,7 @@ export function TableauDeBord({
       ) : (
         <ResumeQuete etat={etat} />
       )}
+      <MesQuetes etat={etat} onNouvelle={onDeclarer} onChange={() => setRev((r) => r + 1)} />
 
       <CarteHeros onChange={() => setRev((r) => r + 1)} />
 

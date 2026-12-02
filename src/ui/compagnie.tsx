@@ -1,7 +1,9 @@
 // La Compagnie : la liste des héros, leurs fiches vivantes, et la saisie pas à pas.
 import { useEffect, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
-import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, type BilanNuit } from '../domaine/compagnie';
+import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, herosPresents, type BilanNuit } from '../domaine/compagnie';
+import { quetesOuvertes } from '../domaine/jeu';
+import type { Quete } from '../domaine/types';
 import { palierDuNiveau } from '../domaine/combat';
 import { JaugeXp } from './combat';
 import { AgonieHeros } from './melee';
@@ -107,13 +109,22 @@ export function surModifHeros(f: () => void) {
 
 function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => void; onNouveau: () => void }) {
   const [heros, setHeros] = useState<Heros[]>();
+  const [quetes, setQuetes] = useState<Quete[]>([]);
+  const [presents, setPresents] = useState<string[]>([]);
   useEffect(() => {
-    listerHeros(base).then(setHeros);
-    return surModifHeros(() => listerHeros(base).then(setHeros));
+    const lire = async () => {
+      setHeros(await listerHeros(base));
+      setQuetes(await quetesOuvertes(base));
+      setPresents((await herosPresents(base)).map((h) => h.id));
+    };
+    lire();
+    return surModifHeros(lire);
   }, []);
   if (!heros) return null;
   const actifs = heros.filter((h) => h.actif);
   const repos = heros.filter((h) => !h.actif);
+  // Avec plusieurs quêtes ouvertes, chaque héros dit laquelle il vit.
+  const ouLe = (h: Heros) => (quetes.length > 1 ? quetes.find((q) => q.herosIds?.includes(h.id)) : undefined);
   const ligne = (h: Heros) => {
     const v = calculer(h);
     return (
@@ -123,6 +134,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
           <span class="ligne-resume">{h.nom || 'Sans nom'}</span>
           <span class="ligne-joueur">
             {nomClasse(h)} {h.niveau} · CA {v.ca}
+            {ouLe(h) && ` · ${ouLe(h)!.statut === 'active' ? 'avec toi' : `dans « ${ouLe(h)!.titre} »`}`}
           </span>
           <span class="barre">
             <span class="barre-pleine pv-barre" style={{ width: `${Math.min(100, (100 * h.pv.actuels) / v.pvMax)}%` }} />
@@ -143,7 +155,9 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
         <div class="bloc">{actifs.map(ligne)}</div>
       )}
       <Bouton onClick={onNouveau}>Nouveau héros</Bouton>
-      {actifs.length > 0 && <Repos heros={actifs} onFait={() => listerHeros(base).then(setHeros)} />}
+      {presents.length > 0 && (
+        <Repos heros={actifs.filter((h) => presents.includes(h.id))} onFait={() => listerHeros(base).then(setHeros)} />
+      )}
       {repos.length > 0 && (
         <details class="anciens">
           <summary>Au repos ({repos.length})</summary>

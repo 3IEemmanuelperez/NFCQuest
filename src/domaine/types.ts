@@ -14,7 +14,12 @@ export interface Quete {
   id: Id;
   titre: string;
   objectif: string;
-  statut: 'active' | IssueQuete;
+  /** « active » : la quête suivie (une seule) ; « pause » : ouverte, en attente ; sinon close. */
+  statut: 'active' | 'pause' | IssueQuete;
+  /** D'où vient cette quête : une autre quête, et la nature du lien. */
+  lien?: { queteId: Id; nature: NatureLien };
+  /** Les héros qui la vivent ; absent (avant la 0.19) : toute la Compagnie. */
+  herosIds?: string[];
   debut: string; // date réelle ISO
   fin?: string;
   jourCourant: number; // jour de quête
@@ -66,6 +71,15 @@ export const NOMS_MODES: Record<Mode, string> = {
   'en-route': 'en route',
   'sur-place': 'sur place',
 };
+
+export type NatureLien = 'separation' | 'rencontre' | 'suite';
+export const NOMS_LIENS: Record<NatureLien, string> = {
+  separation: 'le groupe s’est séparé',
+  rencontre: 'née d’une rencontre',
+  suite: 'suite de',
+};
+
+export const estOuverte = (q: Quete) => q.statut === 'active' || q.statut === 'pause';
 
 export const NOMS_ISSUES: Record<IssueQuete, string> = {
   accomplie: 'accomplie',

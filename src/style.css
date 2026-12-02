@@ -1809,3 +1809,63 @@ main {
   display: inline-block;
   margin-right: 1rem;
 }
+
+/* ------------------------------------------------ plusieurs quêtes (0.19) */
+
+.mes-quetes h2 {
+  margin-top: 0;
+}
+
+.quete-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--carte-2);
+}
+
+.quete-ligne p {
+  margin: 0;
+}
+
+.quete-ligne .choix {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.8rem;
+}
+
+.pastille-quete {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.4rem;
+  border: 2px solid var(--b-aube);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.pastille-quete.suivie {
+  background: var(--b-aube);
+}
+
+.lien-quete {
+  margin-top: 0.15rem !important;
+  font-size: 0.8rem;
+}
+
+.qui {
+  border-left: 6px solid var(--b-compagnie);
+}
+
+.qui p {
+  margin: 0 0 0.5rem;
+}
+
+.reprise {
+  border-left: 6px solid var(--b-aube);
+}
+
+.chronique-ligne p {
+  margin: 0.2rem 0;
+}

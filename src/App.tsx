@@ -35,6 +35,7 @@ import { EcranCrepuscule } from './ui/crepuscule';
 import { OngletDes, PlateauDes, useDes } from './ui/des';
 import { Grimoire } from './ui/grimoire';
 import { ReposNuit } from './ui/compagnie';
+import { QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet } from './ui/melee';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
@@ -428,6 +429,7 @@ function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => voi
       avant={
         <>
           <ReposNuit />
+          <QuiTAccompagne />
           <CarteMeteo onTexte={(texte) => setAjout((a) => ({ texte, n: (a?.n ?? 0) + 1 }))} />
           <Precedemment />
         </>

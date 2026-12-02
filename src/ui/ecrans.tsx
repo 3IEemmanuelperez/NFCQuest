@@ -7,7 +7,11 @@ import {
   dernieresEntrees,
   filsOuverts,
   lireEtat,
+  ouvrirJournee,
   precedemment,
+  quetesOuvertes,
+  reprendreQuete,
+  toutesLesQuetes,
   type EtatJeu,
 } from '../domaine/jeu';
 import {
@@ -17,6 +21,7 @@ import {
   type Entree,
   type Id,
   type IssueQuete,
+  type NatureLien,
   type Quete,
 } from '../domaine/types';
 import {
@@ -31,6 +36,7 @@ import {
 import { base } from '../donnees/base';
 import { Bouton, Ecran, LigneEntree } from './commun';
 import { LigneMeteo } from './meteo';
+import { Chronique, libelleLien, LienEtCompagnie, ProposerReprise, QuiTAccompagne } from './quetes';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -48,10 +54,27 @@ export function EcranDeclarerQuete({
   const [saison, setSaison] = useState<Saison>(saisonReelle(new Date()));
   const [climat, setClimat] = useState<Climat>('tempere');
   const [envoi, setEnvoi] = useState(false);
+  const [lien, setLien] = useState<{ queteId: Id; nature: NatureLien }>();
+  const [herosIds, setHerosIds] = useState<string[]>();
+  const [enPause, setEnPause] = useState<Quete[]>([]);
+  const [suivie, setSuivie] = useState<Quete>();
+  useEffect(() => {
+    quetesOuvertes(base).then((q) => {
+      setEnPause(q.filter((x) => x.statut === 'pause'));
+      setSuivie(q.find((x) => x.statut === 'active'));
+    });
+  }, []);
 
   const partir = async () => {
     setEnvoi(true);
-    onDeclaree(await declarerQuete(base, titre, objectif, new Date(), { saison, climat }));
+    onDeclaree(
+      await declarerQuete(base, titre, objectif, new Date(), {
+        saison,
+        climat,
+        ...(lien ? { lien } : {}),
+        ...(herosIds ? { herosIds } : {}),
+      }),
+    );
   };
 
   return (
@@ -59,6 +82,25 @@ export function EcranDeclarerQuete({
       {badgeEnAttente && badgeEnAttente !== 'aube' && (
         <p class="contexte">Le badge {NOMS_BADGES[badgeEnAttente]} sera noté juste après.</p>
       )}
+      {!suivie && enPause.length > 0 && (
+        <div class="carte reprise">
+          <p>Ou reprendre une quête en pause :</p>
+          {enPause.map((q) => (
+            <Bouton
+              key={q.id}
+              discret
+              onClick={async () => {
+                setEnvoi(true);
+                await reprendreQuete(base, q.id);
+                onDeclaree(await ouvrirJournee(base, new Date()));
+              }}
+            >
+              Reprendre « {q.titre} » (jour {q.jourCourant + 1})
+            </Bouton>
+          ))}
+        </div>
+      )}
+      {suivie && <p class="contexte">« {suivie.titre} » passera en pause : tu pourras la reprendre depuis l’accueil.</p>}
       <form
         onSubmit={(ev) => {
           ev.preventDefault();
@@ -110,6 +152,7 @@ export function EcranDeclarerQuete({
             </select>
           </label>
         </div>
+        <LienEtCompagnie lien={lien} setLien={setLien} herosIds={herosIds} setHerosIds={setHerosIds} />
         <button class="bouton" type="submit" disabled={envoi}>
           Partir — ouvrir le jour 1
         </button>
@@ -170,6 +213,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
       {etat.quete ? (
         <>
           <ResumeQuete etat={etat} />
+          <QuiTAccompagne />
           {derniers.length > 0 && (
             <div class="bloc">
               <h2>Derniers faits</h2>
@@ -190,6 +234,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
           )}
         </>
       )}
+      <Chronique />
       {fils.length > 0 && (
         <div class="bloc">
           <h2>Fils ouverts</h2>
@@ -218,6 +263,7 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
     <div class="carte quete">
       <p class="quete-titre">{quete.titre}</p>
       {quete.objectif && <p class="objectif">Objectif : {quete.objectif}</p>}
+      <InfosQuete quete={quete} />
       <p class="quete-jour">
         {etat.etat === 'E2' && journee
           ? `Jour ${journee.numero} · ${NOMS_MOMENTS[journee.moment]}${mode ? ` · ${mode}` : ''}`
@@ -229,6 +275,32 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
         <p class="meteo-ligne">en route vers {quete.trajet.destination}</p>
       )}
     </div>
+  );
+}
+
+/** Le lien de la quête et ceux qui la vivent. */
+function InfosQuete({ quete }: { quete: Quete }) {
+  const [texte, setTexte] = useState<string[]>([]);
+  useEffect(() => {
+    (async () => {
+      const t: string[] = [];
+      const lien = libelleLien(quete, await toutesLesQuetes(base));
+      if (lien) t.push(lien[0]!.toUpperCase() + lien.slice(1));
+      if (quete.herosIds) {
+        const noms = (await base.heros.bulkGet(quete.herosIds)).flatMap((h) => (h ? [h.nom] : []));
+        t.push(noms.length ? `Avec ${noms.join(', ')}` : 'Seul, sans la Compagnie');
+      }
+      setTexte(t);
+    })();
+  }, [quete.id, quete.herosIds?.join()]);
+  return (
+    <>
+      {texte.map((x) => (
+        <p key={x} class="meteo-ligne">
+          {x}
+        </p>
+      ))}
+    </>
   );
 }
 
@@ -266,9 +338,17 @@ const ISSUES: IssueQuete[] = ['accomplie', 'heroique', 'echouee', 'abandonnee'];
 
 export function EcranCloture({ onClose, onAnnuler }: { onClose: (id: Id) => void; onAnnuler: () => void }) {
   const [etat, setEtat] = useState<EtatJeu>();
+  const [close, setClose] = useState<{ quete: Quete; entreeId: Id }>();
   useEffect(() => {
     lireEtat(base).then(setEtat);
   }, []);
+  if (close) {
+    return (
+      <Ecran titre="Quête close">
+        <ProposerReprise close={close.quete} onFini={() => onClose(close.entreeId)} />
+      </Ecran>
+    );
+  }
   if (!etat?.quete) return null;
   return (
     <Ecran titre="Clore la quête ?">
@@ -277,7 +357,13 @@ export function EcranCloture({ onClose, onAnnuler }: { onClose: (id: Id) => void
         dans le journal.
       </p>
       {ISSUES.map((issue) => (
-        <Bouton key={issue} onClick={async () => onClose(await cloreQuete(base, issue))}>
+        <Bouton
+          key={issue}
+          onClick={async () => {
+            const entreeId = await cloreQuete(base, issue);
+            setClose({ quete: (await base.quetes.get(etat.quete!.id))!, entreeId });
+          }}
+        >
           {NOMS_ISSUES[issue][0]!.toUpperCase() + NOMS_ISSUES[issue].slice(1)}
         </Bouton>
       ))}

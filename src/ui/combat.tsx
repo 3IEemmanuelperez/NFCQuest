@@ -16,7 +16,7 @@ import {
   type Combat,
   type Progression,
 } from '../domaine/combat';
-import { listerHeros, xpDesHeros } from '../domaine/compagnie';
+import { herosPresents, listerHeros, xpDesHeros } from '../domaine/compagnie';
 import { chercher, cle, type Bestiaire, type Creature } from '../domaine/bestiaire';
 import { chargerBestiaireComplet } from '../domaine/univers';
 import { calculer, progressionDuHeros, type Heros } from '../domaine/heros';
@@ -82,7 +82,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
     (async () => {
       const actifs = (await listerHeros(base)).filter((h) => h.actif);
       setCompagnie(actifs);
-      setPresents(actifs.map((h) => h.id));
+      setPresents((await herosPresents(base)).map((h) => h.id));
       const ctx = await contexteRencontre(base);
       const { journee } = await lireEtat(base);
       const entree = await base.entrees.get(entreeId);
@@ -370,7 +370,7 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
     lireBourse(base).then((b) => setBourse(libelleBourse(b)));
     (async () => {
       const xp = await xpDesHeros(base);
-      setCompagnie((await listerHeros(base)).filter((h) => h.actif).map((h) => ({ h, xp: xp.get(h.id) ?? 0 })));
+      setCompagnie((await herosPresents(base)).map((h) => ({ h, xp: xp.get(h.id) ?? 0 })));
     })();
   }, [p]);
   if (!p) return null;

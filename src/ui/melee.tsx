@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Bestiaire, Creature } from '../domaine/bestiaire';
 import { chargerBestiaireComplet } from '../domaine/univers';
 import type { Fp } from '../domaine/combat';
-import { changerPv, jeterContreLaMort, listerHeros } from '../domaine/compagnie';
+import { changerPv, herosPresents, jeterContreLaMort, listerHeros } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
 import { combatDepuisBestiaire, lireEtat } from '../domaine/jeu';
 import type { Id } from '../domaine/types';
@@ -223,8 +223,8 @@ export async function engagerCreature(c: Creature, n: number) {
     pv: c.pv.moyenne,
     etats: [],
   }));
-  const herosPresents = combat.some(estHeros);
-  const compagnie = herosPresents ? [] : (await listerHeros(base)).filter((h) => h.actif).map(combattantHeros);
+  const dejaLa = combat.some(estHeros);
+  const compagnie = dejaLa ? [] : (await herosPresents(base)).map(combattantHeros);
   publier([...compagnie, ...combat, ...nouveaux]);
   allerA({ onglet: 'grimoire', haut: 'combat' });
 }

@@ -22,6 +22,16 @@ export async function listerHeros(db: BaseQuete): Promise<Heros[]> {
   return tous.sort((a, b) => Number(b.actif) - Number(a.actif) || a.creeLe.localeCompare(b.creeLe));
 }
 
+/**
+ * Les héros présents : ceux de la Compagnie qui vivent la quête suivie (tous, sans quête ou pour
+ * une quête d'avant la 0.19). Combat, repos, XP par défaut et rencontres ne concernent qu'eux.
+ */
+export async function herosPresents(db: BaseQuete): Promise<Heros[]> {
+  const { quete } = await lireEtat(db);
+  const ids = quete?.herosIds;
+  return (await listerHeros(db)).filter((h) => h.actif && (!ids || ids.includes(h.id)));
+}
+
 export async function lireHeros(db: BaseQuete, id: string): Promise<Heros | undefined> {
   const h = await db.heros.get(id);
   return h && normaliserHeros(h);
@@ -92,7 +102,7 @@ export async function xpDesHeros(db: BaseQuete): Promise<Map<string, number>> {
 
 /** Les niveaux de la Compagnie (pour calibrer rencontres et trésors) ; sans héros, l'ancien héros unique. */
 export async function niveauxCompagnie(db: BaseQuete): Promise<number[]> {
-  const actifs = (await listerHeros(db)).filter((h) => h.actif && h.agonie?.etat !== 'mort');
+  const actifs = (await herosPresents(db)).filter((h) => h.agonie?.etat !== 'mort');
   if (actifs.length) return actifs.map((h) => h.niveau);
   const xp = (await db.combats.toArray()).reduce((s, c) => s + c.xp, 0) + (await db.xpBonus.toArray()).reduce((s, b) => s + b.montant, 0);
   return [progression(xp).niveau];
@@ -101,7 +111,7 @@ export async function niveauxCompagnie(db: BaseQuete): Promise<number[]> {
 // ---------------------------------------------------------------- repos
 
 export async function reposDeLaCompagnie(db: BaseQuete, sorte: 'long' | 'court'): Promise<Heros[]> {
-  const actifs = (await listerHeros(db)).filter((h) => h.actif);
+  const actifs = await herosPresents(db);
   const a = await chargerAptitudes();
   const apres = actifs.map((h) => {
     const repose = sorte === 'long' ? reposLong(h) : reposCourt(h);

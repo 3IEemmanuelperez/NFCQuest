@@ -59,8 +59,7 @@ import {
   type Journee,
   type Mode,
   type Moment,
-  type Quete,
-} from './types';
+  type Quete, estOuverte, type NatureLien } from './types';
 
 export const DELAI_DOUBLON_MS = 10_000;
 
@@ -123,7 +122,7 @@ export async function precedemment(db: BaseQuete): Promise<Entree[]> {
 }
 
 export async function derniereQueteClose(db: BaseQuete): Promise<Quete | undefined> {
-  const closes = await db.quetes.filter((q) => q.statut !== 'active').toArray();
+  const closes = await db.quetes.filter((q) => !estOuverte(q)).toArray();
   return closes.sort((a, b) => (a.fin ?? '').localeCompare(b.fin ?? '')).at(-1);
 }
 
@@ -206,6 +205,8 @@ export interface OptionsQuete {
   saison?: Saison;
   climat?: Climat;
   hasard?: Hasard;
+  lien?: { queteId: Id; nature: NatureLien };
+  herosIds?: string[];
 }
 
 export async function declarerQuete(
@@ -215,8 +216,11 @@ export async function declarerQuete(
   maintenant = new Date(),
   options: OptionsQuete = {},
 ): Promise<ResultatOuverture> {
-  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
-    if ((await lireEtat(db)).etat !== 'E0') throw new Error('Une quête est déjà en cours.');
+  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.heros], async () => {
+    const avant = await lireEtat(db);
+    if (avant.etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    // Une quête en cours (journée fermée) passe en pause : on y reviendra.
+    if (avant.quete) await db.quetes.update(avant.quete.id, { statut: 'pause' });
     const titreNet = titre.trim() || 'Quête sans nom';
     const quete: Quete = {
       id: nouvelId(),
@@ -227,8 +231,12 @@ export async function declarerQuete(
       jourCourant: 0,
       saison: options.saison ?? saisonReelle(maintenant),
       climat: options.climat ?? 'tempere',
+      ...(options.lien ? { lien: options.lien } : {}),
+      ...(options.herosIds ? { herosIds: options.herosIds } : {}),
     };
     await db.quetes.add(quete);
+    // Un héros ne vit qu'une quête à la fois : ceux qui partent quittent les autres.
+    if (options.herosIds) await retirerDesAutres(db, quete.id, options.herosIds);
     const entreeId = await ouvrirJourneeInterne(
       db,
       maintenant,
@@ -273,6 +281,54 @@ export async function cloreQuete(db: BaseQuete, issue: IssueQuete, maintenant = 
     await db.meta.delete('enAttente');
     return entreeId;
   });
+}
+
+// ---------------------------------------------------------------- plusieurs quêtes (0.19)
+
+/** Les quêtes ouvertes : la quête suivie d'abord, puis celles en pause (la plus récente d'abord). */
+export async function quetesOuvertes(db: BaseQuete): Promise<Quete[]> {
+  const q = await db.quetes.filter(estOuverte).toArray();
+  return q.sort((a, b) => Number(b.statut === 'active') - Number(a.statut === 'active') || b.debut.localeCompare(a.debut));
+}
+
+export async function toutesLesQuetes(db: BaseQuete): Promise<Quete[]> {
+  return (await db.quetes.toArray()).sort((a, b) => a.debut.localeCompare(b.debut));
+}
+
+/** Suivre une autre quête : la quête suivie passe en pause. Jamais au milieu d'une journée. */
+export async function reprendreQuete(db: BaseQuete, queteId: Id): Promise<void> {
+  await db.transaction('rw', db.quetes, db.journees, async () => {
+    const { etat, quete } = await lireEtat(db);
+    if (etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    const cible = await db.quetes.get(queteId);
+    if (!cible || cible.statut !== 'pause') throw new Error('Cette quête n’est pas en pause.');
+    if (quete) await db.quetes.update(quete.id, { statut: 'pause' });
+    await db.quetes.update(queteId, { statut: 'active' });
+  });
+}
+
+/** La quête à reprendre en priorité après une clôture : celle d'où elle venait, sinon la dernière en pause. */
+export async function queteAReprendre(db: BaseQuete, close: Quete): Promise<Quete | undefined> {
+  const pauses = (await quetesOuvertes(db)).filter((q) => q.statut === 'pause');
+  return pauses.find((q) => q.id === close.lien?.queteId) ?? pauses[0];
+}
+
+/** Qui accompagne la quête : ces héros la rejoignent, et quittent toute autre quête ouverte. */
+export async function assignerHeros(db: BaseQuete, queteId: Id, herosIds: string[]): Promise<void> {
+  await db.transaction('rw', db.quetes, db.heros, async () => {
+    await db.quetes.update(queteId, { herosIds });
+    await retirerDesAutres(db, queteId, herosIds);
+  });
+}
+
+async function retirerDesAutres(db: BaseQuete, queteId: Id, herosIds: string[]) {
+  for (const q of await db.quetes.filter(estOuverte).toArray()) {
+    if (q.id === queteId) continue;
+    // Une ancienne quête sans liste est la Compagnie entière : on la fige d'abord, puis on retire.
+    const avant = q.herosIds ?? (await db.heros.toArray()).filter((h) => h.actif).map((h) => h.id);
+    const apres = avant.filter((id) => !herosIds.includes(id));
+    if (apres.length !== avant.length || !q.herosIds) await db.quetes.update(q.id, { herosIds: apres });
+  }
 }
 
 /** Note un fait hors de toute quête (badge de fait touché en E0). */
