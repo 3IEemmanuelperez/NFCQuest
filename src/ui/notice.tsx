@@ -145,22 +145,22 @@ const CHAPITRES: Chapitre[] = [
     titre: 'Le Grimoire',
     contenu: (
       <>
-        <p>Quatre onglets en haut :</p>
+        <p>Quatre onglets en haut, en icônes :</p>
         <ul>
           <li>
-            <strong>Compagnie</strong> : tes héros. Création en 8 étapes, puis une fiche vivante : tout chiffre se
+            <strong>⚜︎ Compagnie</strong> : tes héros. Création en 8 étapes, puis une fiche vivante : tout chiffre se
             touche et lance les dés. PV, repos, XP et passage de niveau s’y font.
           </li>
           <li>
-            <strong>Bestiaire</strong> : les créatures du SRD et les tiennes, rangées par univers. Le « + » à côté du
+            <strong>♞︎ Bestiaire</strong> : les créatures du SRD et les tiennes, rangées par univers. Le « + » à côté du
             nombre de créatures en crée une ; le générateur propose des rencontres à la mesure de tes héros.
           </li>
           <li>
-            <strong>Sorts</strong> : le recueil des sorts. Sur la fiche d’un lanceur de sorts, choisis tes sorts puis
+            <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un lanceur de sorts, choisis tes sorts puis
             lance-les : l’app compte les emplacements et la concentration.
           </li>
           <li>
-            <strong>Combat</strong> : initiative, tours, PV de chacun. Les dégâts roulés s’appliquent d’un toucher ;
+            <strong>⚔︎ Combat</strong> : initiative, tours, PV de chacun. Les dégâts roulés s’appliquent d’un toucher ;
             à la fin, le combat se note au journal.
           </li>
         </ul>

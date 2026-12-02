@@ -9,6 +9,14 @@ import { allerA, useNavigation, type OngletHaut } from './navigation';
 
 const NOMS: Record<OngletHaut, string> = { compagnie: 'Compagnie', bestiaire: 'Bestiaire', sorts: 'Sorts', combat: 'Combat' };
 
+/** Les onglets du haut n'affichent qu'une icône ; le nom reste pour la lecture vocale. */
+const SIGNES: Record<OngletHaut, string> = {
+  compagnie: '⚜\uFE0E',
+  bestiaire: '♞\uFE0E',
+  sorts: '✧',
+  combat: '⚔\uFE0E',
+};
+
 export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => void }) {
   const nav = useNavigation();
   const combat = useCombat();
@@ -22,9 +30,21 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
         {(['compagnie', 'bestiaire', 'sorts', 'combat'] as const).map((o) => (
-          <button key={o} role="tab" aria-selected={nav.haut === o} class={nav.haut === o ? 'choix actif' : 'choix'} onClick={() => allerA({ haut: o })}>
-            {NOMS[o]}
-            {o === 'combat' && combat.length > 0 ? ` (${combat.length})` : ''}
+          <button
+            key={o}
+            role="tab"
+            aria-selected={nav.haut === o}
+            aria-label={o === 'combat' && combat.length > 0 ? `${NOMS[o]} (${combat.length})` : NOMS[o]}
+            title={NOMS[o]}
+            class={nav.haut === o ? 'choix actif onglet-icone' : 'choix onglet-icone'}
+            onClick={() => allerA({ haut: o })}
+          >
+            <span aria-hidden="true">{SIGNES[o]}</span>
+            {o === 'combat' && combat.length > 0 && (
+              <span class="onglet-compte" aria-hidden="true">
+                {combat.length}
+              </span>
+            )}
           </button>
         ))}
       </div>

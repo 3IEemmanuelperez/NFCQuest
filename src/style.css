@@ -2027,3 +2027,24 @@ main {
 .notice-corps code {
   font-size: 0.85em;
 }
+
+/* ------------------------------------------------ onglets du Grimoire en icônes (1.0.1) */
+
+.onglets-haut .choix.onglet-icone {
+  position: relative;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.onglet-compte {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 1.1rem;
+  padding: 0.1rem 0.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1206;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
