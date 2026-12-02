@@ -12,6 +12,8 @@ import {
 import type { Id } from './domaine/types';
 import { base } from './donnees/base';
 import { Bouton } from './ui/commun';
+import { Ico, type NomIcone } from './ui/icones';
+import { EcranNotice } from './ui/notice';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -67,6 +69,7 @@ type Vue =
   | { type: 'cloture' }
   | { type: 'matin' }
   | { type: 'sauvegarde' }
+  | { type: 'notice' }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
   | { type: 'proposer-quete'; badge: BadgeId; horsQuete: boolean }
@@ -158,7 +161,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       <ErreursGlobales />
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
-          Nouvelle version disponible — toucher pour recharger
+          <Ico n="relancer" />
+          Nouvelle version · toucher pour recharger
         </button>
       )}
       <div hidden={nav.onglet !== 'grimoire'}>
@@ -238,6 +242,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
+          onNotice={() => setVue({ type: 'notice' })}
         />
       );
 
@@ -360,6 +365,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
     case 'sauvegarde':
       return <EcranSauvegarde onTermine={accueil} />;
 
+    case 'notice':
+      return <EcranNotice onTermine={accueil} />;
+
     case 'cloture':
       return (
         <EcranCloture
@@ -382,17 +390,17 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
         <EcranMessage
           titre="Crépuscule"
           texte="La journée est déjà fermée. Veux-tu clore la quête ?"
-          actions={[{ libelle: 'Clore la quête…', faire: () => setVue({ type: 'cloture' }) }]}
+          actions={[{ libelle: 'Clore la quête…', icone: 'clore' as const, faire: () => setVue({ type: 'cloture' }) }]}
           onTermine={accueil}
         />
       );
 
     case 'proposer-quete': {
       const nom = NOMS_BADGES[vue.badge];
-      const actions = [{ libelle: 'Déclarer une quête', faire: () => setVue({ type: 'declarer', badge: vue.badge }) }];
+      const actions = [{ libelle: 'Déclarer une quête', icone: 'quete' as NomIcone, faire: () => setVue({ type: 'declarer', badge: vue.badge }) }];
       if (vue.horsQuete) {
         actions.push({
-          libelle: 'Noter hors quête',
+          libelle: 'Noter hors quête', icone: 'noter' as NomIcone,
           faire: async () => setVue({ type: 'jalon', entreeId: await noterHorsQuete(base, vue.badge) }),
         });
       }
@@ -417,7 +425,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           texte={`La journée est fermée. Ouvre-la d'abord : le badge ${nom} sera noté juste après.`}
           actions={[
             {
-              libelle: 'Ouvrir la journée',
+              libelle: 'Ouvrir la journée', icone: 'suivant' as const,
               faire: async () => {
                 const r = await ouvrirJournee(base);
                 setVue(

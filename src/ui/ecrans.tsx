@@ -35,6 +35,7 @@ import { base } from '../donnees/base';
 import { Bouton, Ecran, LigneEntree } from './commun';
 import { LigneMeteo } from './meteo';
 import { Chronique, libelleLien, LienEtCompagnie, ProposerReprise, QuiTAccompagne } from './quetes';
+import { Ico, type NomIcone } from './icones';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -135,7 +136,8 @@ export function EcranDeclarerQuete({
         </div>
         <LienEtCompagnie lien={lien} setLien={setLien} herosIds={herosIds} setHerosIds={setHerosIds} />
         <button class="bouton" type="submit" disabled={envoi}>
-          Partir — ouvrir le jour 1
+          <Ico n="route" />
+          Partir · jour 1
         </button>
       </form>
       <Bouton discret onClick={onAnnuler}>
@@ -295,14 +297,14 @@ export function EcranMessage({
 }: {
   titre: string;
   texte: string;
-  actions?: { libelle: string; faire: () => void }[];
+  actions?: { libelle: string; faire: () => void; icone?: NomIcone }[];
   onTermine: () => void;
 }) {
   return (
     <Ecran titre={titre}>
       <p>{texte}</p>
       {actions?.map((a) => (
-        <Bouton key={a.libelle} onClick={a.faire}>
+        <Bouton key={a.libelle} {...(a.icone ? { icone: a.icone } : {})} onClick={a.faire}>
           {a.libelle}
         </Bouton>
       ))}
@@ -348,8 +350,8 @@ export function EcranCloture({ onClose, onAnnuler }: { onClose: (id: Id) => void
           {NOMS_ISSUES[issue][0]!.toUpperCase() + NOMS_ISSUES[issue].slice(1)}
         </Bouton>
       ))}
-      <Bouton discret onClick={onAnnuler}>
-        Annuler, la quête continue
+      <Bouton discret icone="annuler" onClick={onAnnuler}>
+        La quête continue
       </Bouton>
     </Ecran>
   );

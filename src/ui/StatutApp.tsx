@@ -1,5 +1,6 @@
 // État technique de l'app : réseau, hors ligne, stockage protégé, version.
 import { useEffect, useState } from 'preact/hooks';
+import { Ico } from './icones';
 
 type EtatStockage = 'verification' | 'accorde' | 'refuse' | 'indisponible';
 
@@ -41,7 +42,7 @@ function useEnLigne(): boolean {
   return enLigne;
 }
 
-export function StatutApp() {
+export function StatutApp({ onNotice }: { onNotice?: () => void }) {
   const stockage = useStockagePersistant();
   const enLigne = useEnLigne();
   const horsLigne = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
@@ -55,6 +56,14 @@ export function StatutApp() {
       <dd>{TEXTE_STOCKAGE[stockage]}</dd>
       <dt>Version</dt>
       <dd>{__APP_VERSION__}</dd>
+      {onNotice && (
+        <dd class="statut-notice">
+          <button class="lien" onClick={onNotice}>
+            <Ico n="notice" />
+            Lire la notice
+          </button>
+        </dd>
+      )}
     </dl>
   );
 }

@@ -286,6 +286,66 @@ h3 {
   margin: 0;
 }
 
+.statut .statut-notice {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+}
+
+.lien {
+  padding: 0.5rem 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------ icônes (1.0) */
+
+.ico {
+  display: inline-block;
+  min-width: 1.1em;
+  margin-right: 0.4em;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 76px;
+  padding: 0.5rem 0.25rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--carte-2);
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.tuile-icone {
+  color: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.tuile-detail {
+  color: var(--doux);
+  font-size: 0.72rem;
+}
+
 /* ------------------------------------------------ météo (V1) */
 
 .meteo-ligne {
@@ -1898,4 +1958,72 @@ main {
   min-height: 48px;
   padding: 0 0.3rem;
   font-size: 0.85rem;
+}
+
+/* ------------------------------------------------ notice (1.0) */
+
+.notice-chapitre {
+  margin: 0 0 0.5rem;
+  border-radius: 14px;
+  background: var(--carte);
+}
+
+.notice-chapitre > summary {
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notice-chapitre > summary .ico {
+  color: var(--accent);
+}
+
+.notice-corps {
+  padding: 0 1rem 0.75rem;
+}
+
+.notice-corps p,
+.notice-corps li {
+  margin: 0 0 0.5rem;
+}
+
+.notice-corps ol,
+.notice-corps ul {
+  padding-left: 1.2rem;
+}
+
+.notice-corps h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.notice-badges {
+  padding-left: 0 !important;
+  list-style: none;
+}
+
+.notice-badges li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.notice-badges .pastille {
+  flex: none;
+  margin-top: 0.35rem;
+}
+
+.notice-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--fond);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.notice-corps code {
+  font-size: 0.85em;
 }

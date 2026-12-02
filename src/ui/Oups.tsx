@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useErrorBoundary } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { Ico } from './icones';
 
 function Message({ erreur, onReset }: { erreur: unknown; onReset?: () => void }) {
   const e = erreur instanceof Error ? erreur : new Error(String(erreur));
@@ -18,6 +19,7 @@ function Message({ erreur, onReset }: { erreur: unknown; onReset?: () => void })
       </pre>
       {onReset && (
         <button class="choix" onClick={onReset}>
+          <Ico n="relancer" />
           Réessayer
         </button>
       )}

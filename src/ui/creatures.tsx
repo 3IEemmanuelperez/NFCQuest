@@ -42,6 +42,7 @@ import donneesLieux from '../../data/lieux.json';
 import { Bouton, Ecran } from './commun';
 import { Nombre } from './compagnie';
 import { FicheCreature } from './bestiaire';
+import { Ico } from './icones';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
@@ -130,7 +131,7 @@ export function EditionCreature({
           Suivant
         </Bouton>
       ) : (
-        <Bouton desactive={!pret} onClick={enregistrer}>
+        <Bouton desactive={!pret} icone="valider" onClick={enregistrer}>
           {initiale ? 'Enregistrer' : 'Ajouter au Bestiaire'}
         </Bouton>
       )}
@@ -187,7 +188,8 @@ function EtapeIdentite({
             </button>
           ))}
         <button class={nouveau ? 'choix actif' : 'choix'} onClick={() => setNouveau(true)}>
-          + Nouvel univers
+          <Ico n="ajouter" />
+          Nouvel univers
         </button>
       </div>
       {nouveau && (
@@ -202,7 +204,7 @@ function EtapeIdentite({
             />
           </label>
           <PaletteCouleurs couleur={couleur} onChange={setCouleur} />
-          <Bouton desactive={!nom.trim()} onClick={creer}>
+          <Bouton desactive={!nom.trim()} icone="valider" onClick={creer}>
             Créer l'univers
           </Bouton>
         </div>

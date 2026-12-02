@@ -483,22 +483,22 @@ function Suivi({
           ))}
         </div>
       )}
-      <Bouton discret onClick={() => allerA({ haut: 'bestiaire' })}>
-        + Des créatures
+      <Bouton discret icone="ajouter" onClick={() => allerA({ haut: 'bestiaire' })}>
+        Des créatures
       </Bouton>
       <p class="contexte">
         {creatures.filter((c) => c.pv > 0).length} créature(s) debout sur {creatures.length} · total{' '}
         {creatures.reduce((s, c) => s + (b.parId.get(c.creatureId!)?.xp ?? 0), 0)} PX
       </p>
       {quete && creatures.length > 0 ? (
-        <Bouton onClick={() => fin(true)}>Fin du combat : le noter au journal</Bouton>
+        <Bouton icone="noter" onClick={() => fin(true)}>Fin du combat · au journal</Bouton>
       ) : (
         <p class="contexte">
           {quete ? 'Aucune créature : rien à noter au journal.' : 'Pas de quête en cours : le combat ne sera pas noté au journal.'}
         </p>
       )}
-      <Bouton discret onClick={() => fin(false)}>
-        {quete ? 'Abandonner sans noter' : 'Terminer le combat'}
+      <Bouton discret icone={quete ? 'annuler' : 'valider'} onClick={() => fin(false)}>
+        {quete ? 'Sans noter' : 'Fin du combat'}
       </Bouton>
     </>
   );

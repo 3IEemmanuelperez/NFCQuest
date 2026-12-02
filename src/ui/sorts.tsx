@@ -146,7 +146,7 @@ export function FicheSort({
           {lance === undefined ? (
             <>
               {s.niveau === 0 ? (
-                <Bouton onClick={() => lancer('mineur')}>
+                <Bouton icone="sort" onClick={() => lancer('mineur')}>
                   Lancer{effet ? ` · ${effet.libelle}` : ''}
                 </Bouton>
               ) : possibles.length ? (
@@ -174,7 +174,7 @@ export function FicheSort({
               )}
               {ritualPossible && (
                 <Bouton discret onClick={() => lancer('rituel')}>
-                  En rituel (+10 minutes, sans emplacement)
+                  En rituel · +10 min, sans emplacement
                 </Bouton>
               )}
               {!prepare && s.niveau > 0 && !ritualPossible && <p class="contexte">Ce sort n'est pas préparé.</p>}
@@ -541,8 +541,8 @@ export function BlocMagie({
             </div>
           </div>
         ))}
-      <Bouton discret onClick={onChoisir}>
-        Choisir mes sorts ({h.grimoire.prepares.length}/{l.prepares} préparés{l.mineurs ? `, ${h.grimoire.mineurs.length}/${l.mineurs} mineurs` : ''})
+      <Bouton discret icone="sort" onClick={onChoisir}>
+        Mes sorts ({h.grimoire.prepares.length}/{l.prepares} préparés{l.mineurs ? `, ${h.grimoire.mineurs.length}/${l.mineurs} mineurs` : ''})
       </Bouton>
       <p class="fiche-lien">Touche un sort pour le lire et le lancer. {lien}</p>
     </>

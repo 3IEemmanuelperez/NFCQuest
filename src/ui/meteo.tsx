@@ -107,7 +107,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           ))}
         </div>
         <p class="contexte">{plageTemperature(m.temperature)}</p>
-        <Bouton onClick={() => garder(m)}>Garder {libelleMeteo(m)}</Bouton>
+        <Bouton icone="valider" onClick={() => garder(m)}>Garder {libelleMeteo(m)}</Bouton>
         <Bouton discret onClick={() => setMode({ type: 'vue' })}>
           Annuler
         </Bouton>
@@ -127,7 +127,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           </button>
         ))}
         <Bouton discret onClick={() => setMode({ type: 'vue' })}>
-          Aucune, garder le temps actuel
+          Aucune
         </Bouton>
       </div>
     );

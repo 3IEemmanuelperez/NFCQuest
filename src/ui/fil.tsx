@@ -132,7 +132,7 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
           </span>
         </button>
       ))}
-      <Bouton onClick={() => setVue({ type: 'nouveau' })}>+ Un nouveau fil</Bouton>
+      <Bouton icone="ajouter" onClick={() => setVue({ type: 'nouveau' })}>Un nouveau fil</Bouton>
     </div>
   );
 }
@@ -244,8 +244,8 @@ function NouveauFil({
         Ouvrir le fil
       </Bouton>
       {onAnnuler && (
-        <Bouton discret onClick={onAnnuler}>
-          Retour aux fils ouverts
+        <Bouton discret icone="retour" onClick={onAnnuler}>
+          Fils ouverts
         </Bouton>
       )}
     </div>
@@ -362,8 +362,8 @@ function EvoluerFil({
               Abandonné
             </Bouton>
           </div>
-          <Bouton discret onClick={onRetour}>
-            Retour aux fils ouverts
+          <Bouton discret icone="retour" onClick={onRetour}>
+            Fils ouverts
           </Bouton>
         </>
       )}

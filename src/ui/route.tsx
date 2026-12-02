@@ -284,7 +284,7 @@ function Halte({
 
       {incidents.type === 'aucun' && (
         <div class="rangee">
-          <Bouton discret onClick={surprise}>
+          <Bouton discret icone="surprise" onClick={surprise}>
             Que se passe-t-il ?
           </Bouton>
           <Bouton

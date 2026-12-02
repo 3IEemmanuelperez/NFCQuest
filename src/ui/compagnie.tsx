@@ -46,6 +46,7 @@ import armesJson from '../../data/armes.json';
 import armuresJson from '../../data/armures.json';
 import { Bouton, Ecran } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
+import { Ico } from './icones';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -154,7 +155,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
       ) : (
         <div class="bloc">{actifs.map(ligne)}</div>
       )}
-      <Bouton onClick={onNouveau}>Nouveau héros</Bouton>
+      <Bouton icone="ajouter" onClick={onNouveau}>Nouveau héros</Bouton>
       {presents.length > 0 && (
         <Repos heros={actifs.filter((h) => presents.includes(h.id))} onFait={() => listerHeros(base).then(setHeros)} />
       )}
@@ -197,8 +198,8 @@ export function ReposNuit() {
         bilan.heros
           .filter((h) => CHANGEMENT[h.classe] === 'tous' || CHANGEMENT[h.classe] === 'un')
           .map((h) => (
-            <Bouton key={h.id} discret onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', herosId: h.id, ouvrirSorts: true })}>
-              {CHANGEMENT[h.classe] === 'tous' ? `Changer les sorts préparés de ${h.nom}` : `${h.nom} : remplacer un sort préparé ?`}
+            <Bouton key={h.id} discret icone="sort" onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', herosId: h.id, ouvrirSorts: true })}>
+              {CHANGEMENT[h.classe] === 'tous' ? `Sorts préparés de ${h.nom}` : `${h.nom} : changer un sort ?`}
             </Bouton>
           ))}
     </div>
@@ -292,7 +293,7 @@ function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => void }) {
           onFini();
         }}
       >
-        Terminer le repos court
+        Fin du repos court
       </Bouton>
     </div>
   );
@@ -630,8 +631,8 @@ export function FicheHeros({
         <p class="fiche-lien">{lien('notes')}</p>
       </details>
 
-      <Bouton discret onClick={onRetour}>
-        {enCombat ? 'Retour au combat' : 'Retour à la Compagnie'}
+      <Bouton discret icone="retour" onClick={onRetour}>
+        {enCombat ? 'Combat' : 'Compagnie'}
       </Bouton>
       {!enCombat && (
       <div class="rangee">
@@ -650,6 +651,7 @@ export function FicheHeros({
               onRetour();
             }}
           >
+            <Ico n="effacer" />
             Oui, effacer {nom}
           </Bouton>
         ) : (
@@ -778,8 +780,8 @@ function Edition({
               Suivant
             </Bouton>
           ) : (
-            <Bouton desactive={nomManquant} onClick={enregistrer}>
-              Accueillir {h.nom} dans la Compagnie
+            <Bouton desactive={nomManquant} icone="valider" onClick={enregistrer}>
+              Accueillir {h.nom}
             </Bouton>
           )}
           {i > 0 ? (
@@ -1110,8 +1112,8 @@ function EtapeArmes({ h, setH }: PropsEtape) {
           </button>
         ),
       )}
-      <Bouton discret onClick={ajouter}>
-        + Ajouter une arme
+      <Bouton discret icone="ajouter" onClick={ajouter}>
+        Une arme
       </Bouton>
     </>
   );

@@ -8,6 +8,7 @@ import { estOuverte, NOMS_ISSUES, NOMS_LIENS, type IssueQuete, type NatureLien, 
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { signalerHeros } from './compagnie';
+import { Ico } from './icones';
 
 export const libelleLien = (q: Quete, toutes: Quete[]) => {
   if (!q.lien) return undefined;
@@ -52,6 +53,7 @@ export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNou
                 onChange();
               }}
             >
+              <Ico n="reprendre" />
               Reprendre
             </button>
           )}
@@ -61,8 +63,8 @@ export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNou
         <p class="contexte">Pour changer de quête ou en ouvrir une autre, clos d'abord la journée au Crépuscule.</p>
       ) : (
         etat.quete && (
-          <Bouton discret onClick={onNouvelle}>
-            Nouvelle quête (celle-ci passe en pause)
+          <Bouton discret icone="quete" onClick={onNouvelle}>
+            Nouvelle quête · celle-ci en pause
           </Bouton>
         )
       )}
@@ -224,6 +226,7 @@ export function ProposerReprise({ close, onFini }: { close: Quete; onFini: () =>
           onFini();
         }}
       >
+        <Ico n="reprendre" />
         Reprendre « {cible.titre} »
       </Bouton>
       <Bouton discret onClick={onFini}>
@@ -287,13 +290,13 @@ export function EcranMatin({
     <section class="ecran">
       <h1>Aube : que fais-tu ce matin ?</h1>
       {suivie && (
-        <Bouton desactive={envoi} onClick={() => partir(suivie)}>
-          Continuer « {suivie.titre} » · jour {suivie.jourCourant + 1}
+        <Bouton desactive={envoi} icone="suivant" onClick={() => partir(suivie)}>
+          « {suivie.titre} » · jour {suivie.jourCourant + 1}
         </Bouton>
       )}
       {pauses.map((q) => (
-        <Bouton key={q.id} discret desactive={envoi} onClick={() => partir(q)}>
-          Reprendre « {q.titre} » · jour {q.jourCourant + 1}
+        <Bouton key={q.id} discret desactive={envoi} icone="reprendre" onClick={() => partir(q)}>
+          « {q.titre} » · jour {q.jourCourant + 1}
         </Bouton>
       ))}
       <Bouton discret desactive={envoi} onClick={onNouvelle}>

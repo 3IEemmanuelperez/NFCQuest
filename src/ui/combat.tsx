@@ -159,8 +159,8 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
           </select>
         </div>
       ))}
-      <Bouton discret onClick={() => setGroupes((gs) => [...gs, { nom: '', fp: '1/4', nombre: 1 }])}>
-        + Un autre groupe
+      <Bouton discret icone="ajouter" onClick={() => setGroupes((gs) => [...gs, { nom: '', fp: '1/4', nombre: 1 }])}>
+        Un autre groupe
       </Bouton>
       {groupes.some((g) => g.fp === '0') && <p class="contexte">{NOTE_FP0}</p>}
 

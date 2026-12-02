@@ -156,8 +156,8 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
                   </button>
                 ))}
               </div>
-              <Bouton desactive={!nom.trim()} onClick={() => ajouter({ type: 'objet', nom, sorte, quantite })}>
-                Ajouter à l'inventaire
+              <Bouton desactive={!nom.trim()} icone="inventaire" onClick={() => ajouter({ type: 'objet', nom, sorte, quantite })}>
+                Dans l'inventaire
               </Bouton>
             </>
           )}
@@ -181,7 +181,7 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
                 value={indice}
                 onInput={(e) => setIndice((e.target as HTMLTextAreaElement).value)}
               />
-              <Bouton desactive={!indice.trim()} onClick={() => ajouter({ type: 'indice', texte: indice })}>
+              <Bouton desactive={!indice.trim()} icone="noter" onClick={() => ajouter({ type: 'indice', texte: indice })}>
                 Noter l'indice
               </Bouton>
             </>

@@ -26,6 +26,7 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { RappelSauvegarde } from './EcranSauvegarde';
+import { Ico } from './icones';
 
 export function EcranCrepuscule({
   entreeId,
@@ -86,6 +87,7 @@ function EtLaQuete({ onCloture }: { onCloture: () => void }) {
       ) : (
         <div class="grille-choix trois">
           <button class="choix actif" aria-pressed="true">
+            <Ico n="suivant" />
             Continuer demain
           </button>
           <button
@@ -95,9 +97,11 @@ function EtLaQuete({ onCloture }: { onCloture: () => void }) {
               setPause(true);
             }}
           >
-            Mettre en pause
+            <Ico n="pause" />
+            Pause
           </button>
           <button class="choix" onClick={onCloture}>
+            <Ico n="clore" />
             Clore…
           </button>
         </div>
@@ -197,6 +201,7 @@ function Soir({
                 else setGarde({ type: 'signe', nuit: n });
               }}
             >
+              <Ico n="repos" />
               Que se passe-t-il cette nuit ?
             </Bouton>
             <Bouton discret onClick={() => setGarde({ type: 'propositions', liste: proposerNuits(couchage, Math.random) })}>
@@ -228,7 +233,7 @@ function Soir({
       {garde.type === 'faite' && (
         <>
           <p class="presage">{garde.nuit.signe ? `${garde.nuit.signe} ${garde.nuit.texte}` : garde.nuit.texte}</p>
-          {garde.combat && <Bouton onClick={combat}>Ça tourne au combat : le noter</Bouton>}
+          {garde.combat && <Bouton icone="combat" onClick={combat}>Ça tourne au combat</Bouton>}
         </>
       )}
 

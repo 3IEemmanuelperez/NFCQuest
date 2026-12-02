@@ -12,6 +12,7 @@ import { depuis } from './EcranSauvegarde';
 import { StatutApp } from './StatutApp';
 import { CarteHeros } from './combat';
 import { MesQuetes } from './quetes';
+import { ICONES, type NomIcone } from './icones';
 
 interface GroupeJour {
   cle: string;
@@ -49,6 +50,7 @@ export function TableauDeBord({
   onCarnetPnj,
   onInventaire,
   onFils,
+  onNotice,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -57,6 +59,7 @@ export function TableauDeBord({
   onCarnetPnj: () => void;
   onInventaire: () => void;
   onFils: () => void;
+  onNotice: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -88,8 +91,8 @@ export function TableauDeBord({
       {etat.etat === 'E0' ? (
         <div class="carte">
           <p>Aucune quête en cours. Touche le badge Aube pour en commencer une.</p>
-          <Bouton discret onClick={onDeclarer}>
-            Déclarer une quête sans badge
+          <Bouton discret icone="quete" onClick={onDeclarer}>
+            Quête sans badge
           </Bouton>
         </div>
       ) : (
@@ -106,25 +109,14 @@ export function TableauDeBord({
         <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
       )}
 
-      <div class="rangee">
-        <Bouton discret onClick={onInventaire}>
-          Inventaire
-        </Bouton>
-        <Bouton discret onClick={onFils}>
-          Fils
-        </Bouton>
+      <div class="tuiles">
+        <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
+        <Tuile icone="fil" nom="Fils" onClick={onFils} />
+        <Tuile icone="lieu" nom="Lieux" onClick={onCarnet} />
+        <Tuile icone="pnj" nom="PNJ" onClick={onCarnetPnj} />
+        <Tuile icone="sauvegarde" nom="Sauvegarde" detail={depuis(sauvegarde)} onClick={onSauvegarde} />
+        <Tuile icone="notice" nom="Notice" onClick={onNotice} />
       </div>
-      <div class="rangee">
-        <Bouton discret onClick={onCarnet}>
-          Carnet de lieux
-        </Bouton>
-        <Bouton discret onClick={onCarnetPnj}>
-          Carnet de PNJ
-        </Bouton>
-      </div>
-      <Bouton discret onClick={onSauvegarde}>
-        Sauvegarde · dernière : {depuis(sauvegarde)}
-      </Bouton>
 
       <details class="test">
         <summary>Simuler un badge (essais sans NFC)</summary>
@@ -137,7 +129,7 @@ export function TableauDeBord({
         </div>
       </details>
 
-      <StatutApp />
+      <StatutApp onNotice={onNotice} />
     </section>
   );
 }
@@ -168,5 +160,28 @@ function Journal({ groupes, onModifier }: { groupes: GroupeJour[]; onModifier: (
         </details>
       )}
     </>
+  );
+}
+
+/** Une tuile de l'accueil : une grande icône, un mot. */
+function Tuile({
+  icone,
+  nom,
+  detail,
+  onClick,
+}: {
+  icone: NomIcone;
+  nom: string;
+  detail?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button class="tuile" onClick={onClick}>
+      <span class="tuile-icone" aria-hidden="true">
+        {ICONES[icone]}
+      </span>
+      <span class="tuile-nom">{nom}</span>
+      {detail && <span class="tuile-detail">{detail}</span>}
+    </button>
   );
 }

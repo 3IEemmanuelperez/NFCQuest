@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { NOMS_BADGES } from '../badges';
 import { NOMS_MODES, NOMS_MOMENTS, type Entree } from '../domaine/types';
+import { ICONES_AUTO, Ico, type NomIcone } from './icones';
 
 export function Ecran({ titre, children }: { titre: string; children: ComponentChildren }) {
   return (
@@ -16,14 +17,20 @@ export function Bouton({
   onClick,
   discret = false,
   desactive = false,
+  icone,
 }: {
   children: ComponentChildren;
   onClick: () => void;
   discret?: boolean;
   desactive?: boolean;
+  /** L'icône posée devant le libellé ; les libellés courants la reçoivent seuls. */
+  icone?: NomIcone;
 }) {
+  const auto = typeof children === 'string' ? ICONES_AUTO[children.trim()] : undefined;
+  const n = icone ?? auto;
   return (
     <button class={discret ? 'bouton discret' : 'bouton'} onClick={onClick} disabled={desactive}>
+      {n && <Ico n={n} />}
       {children}
     </button>
   );

@@ -16,7 +16,7 @@ https://3ieemmanuelperez.github.io/NFCQuest/?b=<badge>&v=1
 ```
 
 `<badge>` : `aube`, `crepuscule`, `memoire`, `route`, `lieu`, `rencontre`, `combat`,
-`trouvaille`, `fil`. Ne verrouiller les badges qu'une fois l'adresse définitive.
+`trouvaille`, `fil`, `bestiaire`. Ne verrouiller les badges qu'une fois l'adresse définitive.
 
 ## Développement
 
@@ -30,6 +30,28 @@ npm run build    # vérification des types + site dans dist/
 Chaque envoi sur `main` lance les tests puis publie le site sur GitHub Pages
 (`.github/workflows/deploy.yml`).
 
+## Publier une mise à jour
+
+Claude envoie un fichier `.patch`. Dans la console cmd, dans le dossier du projet :
+
+```
+git branch
+git am %USERPROFILE%\Downloads\NOM-DU-PATCH.patch
+git push
+git switch main
+git merge v1
+git push
+git switch v1
+```
+
+1. `git branch` : l'étoile doit être devant `v1` (sinon `git switch v1`).
+2. `git am` : « Applying: … » sans erreur.
+3. Sur GitHub, onglet **Actions** : attendre la coche verte.
+4. Sur le téléphone : ouvrir l'app, toucher « Nouvelle version », puis **fermer complètement Safari**
+   (sinon un badge peut ouvrir l'ancienne version et donner un écran noir).
+
+La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
+
 ## État
 
 - [x] V0 · étape 1 — squelette, mise en ligne automatique, page « Bonjour »
@@ -38,6 +60,7 @@ Chaque envoi sur `main` lance les tests puis publie le site sur GitHub Pages
 - [x] V0 · étape 4 — export et import de sauvegarde
 - [x] V0 · étape 5 — une semaine de jeu réel
 - [x] V1 — les dix badges : Aube, Route, Lieu, Rencontre, Combat, Trouvaille, Fil, Crépuscule, Mémoire, Bestiaire
+- [x] 1.0.0 — Grimoire (Compagnie, Bestiaire, Sorts, Combat), plusieurs quêtes, notice dans l'app
 
 ## Bestiaire, sorts et licence du SRD
 
