@@ -12,7 +12,10 @@ import {
   ECOLES,
   emplacementsPossibles,
   finirConcentration,
-  formuleDuSort,
+  effetDuSort,
+  peutCopier,
+  plafondsDuLivre,
+  regleDuLivre,
   lancerSort,
   libelleNiveau,
   limites,
@@ -25,7 +28,7 @@ import {
 } from '../domaine/sorts';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
-import { jeterD20, jeterFormule, Jet } from './des';
+import { jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -105,7 +108,7 @@ export function FicheSort({
   const ritualPossible = h && s.rituel && (prepare || (h.classe === 'magicien' && h.grimoire.livre.includes(s.id)));
   const possibles = h ? emplacementsPossibles(h, s) : [];
   const niveauLance = typeof lance === 'number' ? lance : s.niveau;
-  const formule = h ? formuleDuSort(s, niveauLance, h.niveau, modInc) : undefined;
+  const effet = h ? effetDuSort(s, niveauLance, h.niveau, modInc) : undefined;
   const sauvegarde = sauvegardeDemandee(s);
 
   const lancer = async (e: number | 'rituel' | 'mineur') => {
@@ -143,16 +146,27 @@ export function FicheSort({
           {lance === undefined ? (
             <>
               {s.niveau === 0 ? (
-                <Bouton onClick={() => lancer('mineur')}>Lancer</Bouton>
+                <Bouton onClick={() => lancer('mineur')}>
+                  Lancer{effet ? ` · ${effet.libelle}` : ''}
+                </Bouton>
               ) : possibles.length ? (
                 <>
                   <p class="champ-titre">Lancer avec un emplacement</p>
-                  <div class="grille-choix trois">
-                    {possibles.map((e) => (
-                      <button key={e.niveau} class="choix" onClick={() => lancer(e.niveau)}>
-                        niv. {e.niveau} ({e.restants})
-                      </button>
-                    ))}
+                  <div class="bloc">
+                    {possibles.map((e) => {
+                      const ef = effetDuSort(s, e.niveau, h.niveau, modInc);
+                      return (
+                        <button key={e.niveau} class="ligne" onClick={() => lancer(e.niveau)}>
+                          <span class="ligne-texte">
+                            <span class="ligne-resume">Niveau {e.niveau}</span>
+                            {ef && <span class="ligne-joueur">{ef.libelle}</span>}
+                          </span>
+                          <span class="ligne-heure">
+                            {e.restants} emplacement{e.restants > 1 ? 's' : ''}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </>
               ) : (
@@ -176,8 +190,25 @@ export function FicheSort({
                 {demandeAttaque(s) && (
                   <Bouton onClick={() => jeterD20(`${h.nom} · ${s.nom} : attaque`, v.attaqueSorts)}>Attaque {signe(v.attaqueSorts)}</Bouton>
                 )}
-                {formule && <Bouton onClick={() => jeterFormule(`${h.nom} · ${s.nom}`, formule)}>{formule}</Bouton>}
+                {effet && (
+                  <Bouton
+                    onClick={() =>
+                      jeterDegats(
+                        `${h.nom} · ${s.nom}${typeof lance === 'number' && lance > s.niveau ? ` (niv. ${lance})` : ''}`,
+                        Array.from({ length: effet.fois }, () => effet.lignes).flat(),
+                      )
+                    }
+                  >
+                    {effet.libelle}
+                  </Bouton>
+                )}
               </div>
+              {effet && effet.fois > 1 && (
+                <p class="contexte">
+                  {effet.fois} {s.id === 'projectile-magique' ? 'traits' : 'rayons'} : le plateau donne chacun et le total.
+                </p>
+              )}
+              {!effet && <p class="contexte">Les dés du sort se lancent depuis son texte, plus bas.</p>}
               {sauvegarde && (
                 <p class="contexte">
                   Les cibles font un jet de sauvegarde de {sauvegarde}, DD {v.ddSorts}.
@@ -309,8 +340,11 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
   const [partie, setPartie] = useState<Partie>(h.classe === 'magicien' && !h.grimoire.livre.length ? 'livre' : 'prepares');
   const [niveau, setNiveau] = useState<number>();
   const [texte, setTexte] = useState('');
+  const [lu, setLu] = useState<Sort>();
   if (!g) return <p class="contexte">Ouverture du recueil de sorts…</p>;
+  if (lu) return <FicheSort s={lu} onRetour={() => setLu(undefined)} retour="Retour au choix des sorts" />;
   const l = limites(x);
+  const livre = x.grimoire.livre.map((id) => g.parId.get(id)).filter(Boolean) as Sort[];
   const magicien = x.classe === 'magicien';
   const max = partie === 'mineurs' ? l.mineurs : partie === 'prepares' ? l.prepares : pagesDuLivre(x.niveau);
   const choisis = x.grimoire[partie];
@@ -319,9 +353,10 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
       ? s.niveau === 0
       : s.niveau >= 1 && s.niveau <= l.niveauMax && (partie !== 'prepares' || !magicien || x.grimoire.livre.includes(s.id)),
   );
+  const permis = (sort: Sort) => partie !== 'livre' || peutCopier(x, sort, livre);
   const basculer = (id: string) => {
     const deja = choisis.includes(id);
-    if (!deja && choisis.length >= max) return;
+    if (!deja && (choisis.length >= max || !permis(g.parId.get(id)!))) return;
     const liste = deja ? choisis.filter((y) => y !== id) : [...choisis, id];
     // Retirer un sort du livre le retire aussi des sorts préparés.
     const prepares = partie === 'livre' && deja ? x.grimoire.prepares.filter((y) => y !== id) : x.grimoire.prepares;
@@ -340,7 +375,18 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
           </button>
         ))}
       </div>
-      {partie === 'livre' && <p class="contexte">Ton grimoire : six sorts du 1er niveau au départ, deux de plus à chaque niveau.</p>}
+      {partie === 'livre' && (
+        <p class="contexte">
+          Ton grimoire : six sorts du 1er niveau au départ, puis deux à chaque niveau gagné, d'un niveau que tu pouvais lancer
+          à ce moment-là. Au niveau {x.niveau} : {regleDuLivre(x)}
+        </p>
+      )}
+      {partie === 'livre' && livreTropPlein(x, livre) && (
+        <p class="alerte">Ton grimoire dépasse ce que la règle permet : retire quelques sorts de haut niveau.</p>
+      )}
+      {partie === 'prepares' && (
+        <p class="contexte">Tu prépares les sorts de ton choix, de n'importe quel niveau que tu peux lancer.</p>
+      )}
       {partie === 'prepares' && magicien && <p class="contexte">Le Magicien prépare ses sorts parmi ceux de son grimoire.</p>}
       <input class="saisie" type="search" placeholder="Chercher…" value={texte} onInput={(e) => setTexte((e.target as HTMLInputElement).value)} />
       {partie !== 'mineurs' && (
@@ -359,13 +405,19 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
         {candidats.map((s) => {
           const coche = choisis.includes(s.id);
           return (
-            <label key={s.id} class={coche ? 'case sort-choix coche' : 'case sort-choix'}>
-              <input type="checkbox" checked={coche} disabled={!coche && choisis.length >= max} onChange={() => basculer(s.id)} />
-              <span>
+            <div key={s.id} class={coche ? 'sort-choix coche' : 'sort-choix'}>
+              <input
+                type="checkbox"
+                aria-label={`Choisir ${s.nom}`}
+                checked={coche}
+                disabled={!coche && (choisis.length >= max || !permis(s))}
+                onChange={() => basculer(s.id)}
+              />
+              <button class="sort-nom" onClick={() => setLu(s)}>
                 {s.nom} <Marques s={s} />
                 <span class="contexte"> · {s.niveau === 0 ? 'mineur' : `niv. ${s.niveau}`}</span>
-              </span>
-            </label>
+              </button>
+            </div>
           );
         })}
         {candidats.length === 0 && (
@@ -385,6 +437,11 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
       </Bouton>
     </section>
   );
+}
+
+function livreTropPlein(h: Heros, livre: Sort[]): boolean {
+  const p = plafondsDuLivre(h);
+  return p.some((max, k) => k > 0 && livre.filter((x) => x.niveau >= k).length > max);
 }
 
 // ---------------------------------------------------------------- le bloc Magie de la fiche

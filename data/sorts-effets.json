@@ -1,0 +1,939 @@
+{
+ "aspersion-acide": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "acide",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "bouffee-de-poison": {
+  "lignes": [
+   {
+    "des": "1d12",
+    "bonus": 0,
+    "type": "poison",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "contact-glacial": {
+  "lignes": [
+   {
+    "des": "1d10",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "flamme-sacree": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "flammes": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "moquerie-cruelle": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "poigne-electrique": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "foudre",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "poussiere-d-etoile": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "rayon-de-givre": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "trait-de-feu": {
+  "lignes": [
+   {
+    "des": "1d10",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "eruption-ensorcelee": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "au choix",
+    "parNiveau": ""
+   }
+  ],
+  "paliers": true
+ },
+ "decharge-occulte": {
+  "lignes": [
+   {
+    "des": "1d10",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": ""
+   }
+  ],
+  "foisPaliers": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "projectile-magique": {
+  "lignes": [
+   {
+    "des": "1d4",
+    "bonus": 1,
+    "type": "force",
+    "parNiveau": ""
+   }
+  ],
+  "fois": 3,
+  "foisParNiveau": 1
+ },
+ "rayon-ardent": {
+  "lignes": [
+   {
+    "des": "2d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   }
+  ],
+  "fois": 3,
+  "foisParNiveau": 1
+ },
+ "appel-de-la-foudre": {
+  "lignes": [
+   {
+    "des": "3d10",
+    "bonus": 0,
+    "type": "foudre",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "arme-spirituelle": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": "1d8"
+   }
+  ],
+  "mod": true
+ },
+ "assassin-imaginaire": {
+  "lignes": [
+   {
+    "des": "4d10",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "blessure": {
+  "lignes": [
+   {
+    "des": "2d10",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "boule-de-feu": {
+  "lignes": [
+   {
+    "des": "8d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "brume-mortelle": {
+  "lignes": [
+   {
+    "des": "5d8",
+    "bonus": 0,
+    "type": "poison",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "caresse-du-vampire": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "cercle-de-mort": {
+  "lignes": [
+   {
+    "des": "8d8",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": "2d8"
+   }
+  ]
+ },
+ "chaine-d-eclairs": {
+  "lignes": [
+   {
+    "des": "10d8",
+    "bonus": 0,
+    "type": "foudre",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "chatiment-de-fournaise": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "chatiment-de-revelation": {
+  "lignes": [
+   {
+    "des": "2d6",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "chatiment-divin": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "colonne-de-flamme": {
+  "lignes": [
+   {
+    "des": "5d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   },
+   {
+    "des": "5d6",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "cone-de-froid": {
+  "lignes": [
+   {
+    "des": "8d8",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "couteau-de-glace": {
+  "lignes": [
+   {
+    "des": "1d10",
+    "bonus": 0,
+    "type": "perforant",
+    "parNiveau": ""
+   },
+   {
+    "des": "2d6",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "desintegration": {
+  "lignes": [
+   {
+    "des": "10d6",
+    "bonus": 40,
+    "type": "force",
+    "parNiveau": "3d6"
+   }
+  ]
+ },
+ "doigt-de-mort": {
+  "lignes": [
+   {
+    "des": "7d8",
+    "bonus": 30,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "eclair": {
+  "lignes": [
+   {
+    "des": "8d6",
+    "bonus": 0,
+    "type": "foudre",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "epine-mentale": {
+  "lignes": [
+   {
+    "des": "3d8",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "esprits-gardiens": {
+  "lignes": [
+   {
+    "des": "3d8",
+    "bonus": 0,
+    "type": "radiant ou nécrotique",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "fleche-acide": {
+  "lignes": [
+   {
+    "des": "4d4",
+    "bonus": 0,
+    "type": "acide",
+    "parNiveau": "1d4"
+   }
+  ]
+ },
+ "fleau-d-insectes": {
+  "lignes": [
+   {
+    "des": "4d10",
+    "bonus": 0,
+    "type": "perforant",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "fletrissement": {
+  "lignes": [
+   {
+    "des": "8d8",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "fracassement": {
+  "lignes": [
+   {
+    "des": "3d8",
+    "bonus": 0,
+    "type": "tonnerre",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "frappe-piegeuse": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "perforant",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "lame-de-feu": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "mains-brulantes": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "metal-brulant": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "murmures-dissonants": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "mur-de-feu": {
+  "lignes": [
+   {
+    "des": "5d8",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "mur-d-epines": {
+  "lignes": [
+   {
+    "des": "7d8",
+    "bonus": 0,
+    "type": "perforant",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "mur-de-glace": {
+  "lignes": [
+   {
+    "des": "10d6",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": "2d6"
+   }
+  ]
+ },
+ "orbe-chromatique": {
+  "lignes": [
+   {
+    "des": "3d8",
+    "bonus": 0,
+    "type": "au choix",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "rayon-de-lune": {
+  "lignes": [
+   {
+    "des": "2d10",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "rayon-empoisonne": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "poison",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "rayon-tracant": {
+  "lignes": [
+   {
+    "des": "4d6",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "represailles-infernales": {
+  "lignes": [
+   {
+    "des": "2d10",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "souffle-du-dragon": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "au choix",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "sphere-de-feu": {
+  "lignes": [
+   {
+    "des": "2d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "sphere-glacee": {
+  "lignes": [
+   {
+    "des": "10d6",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": "1d6"
+   }
+  ]
+ },
+ "sphere-de-vitriol": {
+  "lignes": [
+   {
+    "des": "10d4",
+    "bonus": 0,
+    "type": "acide",
+    "parNiveau": "2d4"
+   }
+  ]
+ },
+ "vague-tonnante": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "tonnerre",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "tempete-de-grele": {
+  "lignes": [
+   {
+    "des": "2d10",
+    "bonus": 0,
+    "type": "contondant",
+    "parNiveau": "1d10"
+   },
+   {
+    "des": "4d6",
+    "bonus": 0,
+    "type": "froid",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "barriere-de-lames": {
+  "lignes": [
+   {
+    "des": "6d10",
+    "bonus": 0,
+    "type": "tranchant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "nuage-incendiaire": {
+  "lignes": [
+   {
+    "des": "10d8",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "rayon-de-soleil": {
+  "lignes": [
+   {
+    "des": "6d8",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "eclat-du-soleil": {
+  "lignes": [
+   {
+    "des": "12d6",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "tempete-de-feu": {
+  "lignes": [
+   {
+    "des": "7d10",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "nuee-de-meteores": {
+  "lignes": [
+   {
+    "des": "20d6",
+    "bonus": 0,
+    "type": "feu",
+    "parNiveau": ""
+   },
+   {
+    "des": "20d6",
+    "bonus": 0,
+    "type": "contondant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "alienation": {
+  "lignes": [
+   {
+    "des": "10d12",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "contamination": {
+  "lignes": [
+   {
+    "des": "14d6",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "mur-de-vent": {
+  "lignes": [
+   {
+    "des": "4d8",
+    "bonus": 0,
+    "type": "contondant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "tentacules-noirs": {
+  "lignes": [
+   {
+    "des": "3d6",
+    "bonus": 0,
+    "type": "contondant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "symbole": {
+  "lignes": [
+   {
+    "des": "10d10",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "glyphe-de-garde": {
+  "lignes": [
+   {
+    "des": "5d8",
+    "bonus": 0,
+    "type": "au choix",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "malefice": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "marque-du-chasseur": {
+  "lignes": [
+   {
+    "des": "1d6",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "faveur-divine": {
+  "lignes": [
+   {
+    "des": "1d4",
+    "bonus": 0,
+    "type": "radiant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "malediction": {
+  "lignes": [
+   {
+    "des": "1d8",
+    "bonus": 0,
+    "type": "nécrotique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "bouclier-de-feu": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "feu ou froid",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "chien-de-garde": {
+  "lignes": [
+   {
+    "des": "4d8",
+    "bonus": 0,
+    "type": "perforant",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "invocation-d-animaux": {
+  "lignes": [
+   {
+    "des": "3d10",
+    "bonus": 0,
+    "type": "tranchant",
+    "parNiveau": "1d10"
+   }
+  ]
+ },
+ "invocation-d-etres-sylvestres": {
+  "lignes": [
+   {
+    "des": "5d8",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "invocation-de-fee": {
+  "lignes": [
+   {
+    "des": "3d12",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": "1d12"
+   }
+  ]
+ },
+ "invocation-d-elementaires-mineurs": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "au choix",
+    "parNiveau": "1d8"
+   }
+  ]
+ },
+ "ennemi-subconscient": {
+  "lignes": [
+   {
+    "des": "10d10",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "mot-de-pouvoir-mortel": {
+  "lignes": [
+   {
+    "des": "12d12",
+    "bonus": 0,
+    "type": "psychique",
+    "parNiveau": ""
+   }
+  ]
+ },
+ "epee-arcanique": {
+  "lignes": [
+   {
+    "des": "4d12",
+    "bonus": 0,
+    "type": "force",
+    "parNiveau": ""
+   }
+  ],
+  "mod": true
+ },
+ "soins": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "",
+    "parNiveau": "2d8"
+   }
+  ],
+  "soins": true,
+  "mod": true
+ },
+ "mot-de-guerison": {
+  "lignes": [
+   {
+    "des": "2d4",
+    "bonus": 0,
+    "type": "",
+    "parNiveau": "2d4"
+   }
+  ],
+  "soins": true,
+  "mod": true
+ },
+ "mot-de-guerison-de-groupe": {
+  "lignes": [
+   {
+    "des": "2d4",
+    "bonus": 0,
+    "type": "",
+    "parNiveau": "1d4"
+   }
+  ],
+  "soins": true,
+  "mod": true
+ },
+ "priere-de-guerison": {
+  "lignes": [
+   {
+    "des": "2d8",
+    "bonus": 0,
+    "type": "",
+    "parNiveau": "1d8"
+   }
+  ],
+  "soins": true
+ },
+ "soins-de-groupe": {
+  "lignes": [
+   {
+    "des": "5d8",
+    "bonus": 0,
+    "type": "",
+    "parNiveau": "1d8"
+   }
+  ],
+  "soins": true,
+  "mod": true
+ },
+ "regeneration": {
+  "lignes": [
+   {
+    "des": "4d8",
+    "bonus": 15,
+    "type": "",
+    "parNiveau": ""
+   }
+  ],
+  "soins": true
+ }
+}

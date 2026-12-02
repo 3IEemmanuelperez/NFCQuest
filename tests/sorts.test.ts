@@ -5,7 +5,7 @@ import {
   chercherSorts,
   ddConcentration,
   emplacementsPossibles,
-  formuleDuSort,
+  effetDuSort,
   lancerSort,
   limites,
   nouveautesDuNiveau,
@@ -27,15 +27,22 @@ describe('les sorts du SRD', () => {
     expect(chercherSorts(g.sorts, { texte: 'boule de feu' })[0]!.id).toBe('boule-de-feu');
   });
 
-  it('formules : emplacement supérieur, sort mineur selon le niveau, modificateur d’incantation', async () => {
+  it('effets : traits en plus, dés en plus, sorts mineurs par palier, modificateur', async () => {
     const g = await chargerSorts();
-    expect(formuleDuSort(g.parId.get('boule-de-feu')!, 3, 5, 4)).toBe('8d6');
-    expect(formuleDuSort(g.parId.get('boule-de-feu')!, 5, 9, 4)).toBe('10d6');
-    expect(formuleDuSort(g.parId.get('soins')!, 2, 3, 3)).toBe('4d8 + 3');
-    const trait = g.parId.get('trait-de-feu')!;
-    expect(formuleDuSort(trait, 0, 1, 4)).toBe('1d10');
-    expect(formuleDuSort(trait, 0, 5, 4)).toBe('2d10');
-    expect(formuleDuSort(trait, 0, 17, 4)).toBe('4d10');
+    const e = (id: string, emp: number, niv = 5, mod = 3) => effetDuSort(g.parId.get(id)!, emp, niv, mod)!;
+    expect(e('projectile-magique', 1)).toMatchObject({ fois: 3, libelle: '3 × (1d4 + 1 force)' });
+    expect(e('projectile-magique', 3).fois).toBe(5);
+    expect(e('rayon-ardent', 4).fois).toBe(5);
+    expect(e('boule-de-feu', 3).libelle).toBe('8d6 feu');
+    expect(e('boule-de-feu', 5).libelle).toBe('10d6 feu');
+    expect(e('colonne-de-flamme', 6).libelle).toBe('6d6 feu + 6d6 radiant');
+    expect(e('couteau-de-glace', 2).libelle).toBe('1d10 perforant + 3d6 froid');
+    expect(e('soins', 2)).toMatchObject({ soins: true, libelle: '4d8 + 3 soins' });
+    expect(e('trait-de-feu', 0, 1).libelle).toBe('1d10 feu');
+    expect(e('trait-de-feu', 0, 11).libelle).toBe('3d10 feu');
+    expect(e('decharge-occulte', 0, 17).fois).toBe(4);
+    expect(e('desintegration', 7).libelle).toBe('13d6 + 40 force');
+    expect(effetDuSort(g.parId.get('agrandissement-rapetissement')!, 2, 5, 3)).toBeUndefined();
   });
 });
 
@@ -64,5 +71,18 @@ describe('les règles de classe', () => {
     expect(tombe.grimoire.concentration).toBeUndefined();
     expect(ddConcentration(8)).toBe(10);
     expect(ddConcentration(30)).toBe(15);
+  });
+});
+
+describe('le grimoire du Magicien', () => {
+  it('6 sorts du 1er niveau, puis 2 par niveau, d’un niveau qu’il peut lancer à ce moment-là', async () => {
+    const { plafondsDuLivre, peutCopier, regleDuLivre } = await import('../src/domaine/sorts');
+    const g = await chargerSorts();
+    expect(plafondsDuLivre(mage(1)).slice(1, 4)).toEqual([6, 0, 0]);
+    expect(plafondsDuLivre(mage(5)).slice(1, 5)).toEqual([14, 6, 2, 0]);
+    expect(regleDuLivre(mage(5))).toBe('14 sorts en tout, dont 6 au plus du niveau 2 ou plus, 2 au plus du niveau 3 ou plus.');
+    const niv3 = chercherSorts(g.sorts, { classe: 'magicien', niveau: 3 });
+    expect(peutCopier(mage(5), niv3[2]!, niv3.slice(0, 2))).toBe(false);
+    expect(peutCopier(mage(5), niv3[1]!, niv3.slice(0, 1))).toBe(true);
   });
 });

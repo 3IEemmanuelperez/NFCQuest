@@ -1738,3 +1738,26 @@ main {
 .nouveautes {
   border-left: 6px solid var(--b-trouvaille);
 }
+
+.sort-choix {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+}
+
+.sort-choix input {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+}
+
+.sort-nom {
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

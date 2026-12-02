@@ -1,5 +1,6 @@
 // Les sorts du SRD 5.2.1 et les règles d'incantation des classes (D&D 2024).
 import tables from '../../data/classes.json';
+import effetsJson from '../../data/sorts-effets.json';
 import { calculer, CLASSES, type Heros } from './heros';
 
 export interface Sort {
@@ -110,6 +111,38 @@ export function limites(h: Heros): { mineurs: number; prepares: number; niveauMa
 /** Le grimoire du Magicien : six sorts du 1er niveau au départ, deux de plus à chaque niveau. */
 export const pagesDuLivre = (niveau: number) => 6 + 2 * (Math.max(1, niveau) - 1);
 
+/**
+ * Ce que le grimoire du Magicien peut contenir (SRD 5.2.1) : six sorts du 1er niveau au départ ;
+ * à chaque niveau gagné, deux sorts d'un niveau pour lequel il a des emplacements à ce moment-là.
+ * Renvoie, pour chaque niveau de sort k, combien de sorts de niveau k ou plus le livre peut avoir.
+ */
+export function plafondsDuLivre(h: Heros): number[] {
+  const plafonds: number[] = []; // un « choix » par sort, avec le niveau maximal permis
+  for (let i = 0; i < 6; i++) plafonds.push(1);
+  for (let n = 2; n <= Math.max(1, h.niveau); n++) {
+    const max = limites({ ...h, niveau: n }).niveauMax;
+    plafonds.push(max, max);
+  }
+  return Array.from({ length: 10 }, (_, k) => plafonds.filter((p) => p >= k).length);
+}
+
+/** Peut-on ajouter ce sort au grimoire sans dépasser ce que la règle permet ? */
+export function peutCopier(h: Heros, s: Sort, livre: Sort[]): boolean {
+  const plafonds = plafondsDuLivre(h);
+  for (let k = 1; k <= s.niveau; k++) {
+    if (livre.filter((x) => x.niveau >= k).length + 1 > plafonds[k]!) return false;
+  }
+  return true;
+}
+
+/** « 6 sorts du 1er niveau ou plus, 4 du 2e ou plus, 2 du 3e » : la règle du grimoire, en clair. */
+export function regleDuLivre(h: Heros): string {
+  const p = plafondsDuLivre(h);
+  const morceaux = [];
+  for (let k = 2; k <= 9 && p[k]! > 0; k++) morceaux.push(`${p[k]} au plus du niveau ${k} ou plus`);
+  return `${p[1]} sorts en tout${morceaux.length ? `, dont ${morceaux.join(', ')}` : ', tous du 1er niveau'}.`;
+}
+
 /** Ce qui change en passant au niveau suivant, pour le dire au joueur. */
 export function nouveautesDuNiveau(h: Heros): string[] {
   if (!lanceDesSorts(h)) return [];
@@ -130,34 +163,59 @@ export function nouveautesDuNiveau(h: Heros): string[] {
 /** Les formules de dés d'un texte : « 8d6 », « 2d8 + 4 ». */
 export const RE_FORMULE = /\b(\d+d\d+)(\s*\+\s*\d+)?\b/g;
 
+interface EffetBrut {
+  lignes: { des: string; bonus: number; type: string; parNiveau: string }[];
+  fois?: number;
+  foisParNiveau?: number;
+  foisPaliers?: number[];
+  paliers?: boolean;
+  soins?: boolean;
+  mod?: boolean;
+}
+const EFFETS = effetsJson as Record<string, EffetBrut>;
+
+export interface EffetSort {
+  /** Les lignes d'un lancer, répétées autant de fois qu'il y a de traits ou de rayons. */
+  lignes: { formule: string; type: string }[];
+  fois: number;
+  soins: boolean;
+  /** « 3 × (1d4 + 1) force », « 10d6 feu », « 4d8 + 3 soins » */
+  libelle: string;
+}
+
+const palier = (niveauPerso: number) => (niveauPerso >= 17 ? 3 : niveauPerso >= 11 ? 2 : niveauPerso >= 5 ? 1 : 0);
+
 /**
- * La formule principale d'un sort, ajustée :
- * - lancé avec un emplacement supérieur (« augmentent de 1d6 par niveau d'emplacement au-delà du 3e ») ;
- * - sort mineur, selon le niveau du personnage (« niveaux 5 (2d10), 11 (3d10) et 17 (4d10) ») ;
- * - plus le modificateur d'incantation quand le texte le dit.
+ * Ce que fait un sort aux PV, d'après une table écrite à la main (data/sorts-effets.json) :
+ * emplacement supérieur (dés ou traits en plus), sort mineur selon le niveau du personnage,
+ * modificateur d'incantation quand le texte le dit. Les sorts absents de la table n'ont pas de bouton :
+ * les dés de leur texte restent à lancer d'un toucher.
  */
-export function formuleDuSort(s: Sort, emplacement: number, niveauPerso: number, modIncantation: number): string | undefined {
-  const corps = s.texte.join(' ');
-  const m = /(\d+)d(\d+)(\s*\+\s*votre modificateur de caractéristique d’incantation)?/.exec(corps);
-  if (!m) return undefined;
-  let nombre = Number(m[1]);
-  let faces = Number(m[2]);
-  const sup = s.superieur ?? '';
-  if (s.niveau === 0) {
-    const t = /niveaux\s*5\s*\((\d*)d(\d+)\),\s*11\s*\((\d*)d(\d+)\)\s*et\s*17\s*\((\d*)d(\d+)\)/.exec(sup);
-    if (t) {
-      const palier = niveauPerso >= 17 ? 5 : niveauPerso >= 11 ? 3 : niveauPerso >= 5 ? 1 : 0;
-      if (palier) {
-        nombre = Number(t[palier]) || 1;
-        faces = Number(t[palier + 1]);
-      }
-    }
-  } else if (emplacement > s.niveau) {
-    const u = /de (\d+)d(\d+) par niveau d’emplacement/.exec(sup);
-    if (u && Number(u[2]) === faces) nombre += Number(u[1]) * (emplacement - s.niveau);
-  }
-  const bonus = m[3] ? modIncantation : 0;
-  return `${nombre}d${faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`;
+export function effetDuSort(s: Sort, emplacement: number, niveauPerso: number, modIncantation: number): EffetSort | undefined {
+  const e = EFFETS[s.id];
+  if (!e) return undefined;
+  const au = Math.max(0, emplacement - s.niveau);
+  const p = palier(niveauPerso);
+  const lignes = e.lignes.map((l, i) => {
+    const [, n, f] = /(\d+)d(\d+)/.exec(l.des)!;
+    let nombre = Number(n);
+    if (e.paliers) nombre += p;
+    const plus = /(\d+)d(\d+)/.exec(l.parNiveau);
+    if (plus && au) nombre += Number(plus[1]) * au;
+    const bonus = l.bonus + (e.mod && i === 0 ? modIncantation : 0);
+    return {
+      formule: `${nombre}d${f}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`,
+      type: e.soins ? 'soins' : l.type,
+    };
+  });
+  const fois = e.foisPaliers ? e.foisPaliers[p]! : (e.fois ?? 1) + (e.foisParNiveau ?? 0) * au;
+  const un = lignes.map((l) => `${l.formule} ${l.type}`.trim()).join(' + ');
+  return {
+    lignes,
+    fois,
+    soins: Boolean(e.soins),
+    libelle: fois > 1 ? `${fois} × (${un})` : un,
+  };
 }
 
 export const demandeAttaque = (s: Sort) => /attaque de sort/i.test(s.texte.join(' '));
