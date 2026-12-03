@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Bestiaire, Creature } from '../domaine/bestiaire';
 import { chargerBestiaireComplet } from '../domaine/univers';
-import type { Fp } from '../domaine/combat';
-import { changerPv, herosPresents, jeterContreLaMort, listerHeros } from '../domaine/compagnie';
+import { xpDuFp, type Fp } from '../domaine/combat';
+import { changerPv, herosPresents, jeterContreLaMort, listerAntagonistes, listerHeros } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
 import { combatDepuisBestiaire, lireEtat } from '../domaine/jeu';
 import type { Id } from '../domaine/types';
@@ -19,18 +19,23 @@ import { jeterD20, useDes } from './des';
 export interface Combattant {
   cle: string;
   /** Absent dans les combats commencés avant la 0.14 : c'était forcément une créature. */
-  sorte?: 'creature' | 'heros';
+  sorte?: 'creature' | 'heros' | 'antagoniste';
   creatureId?: string;
   herosId?: string;
   nom: string; // « Loup 2 », « Aldric »
-  pvMax: number; // créatures seulement ; les héros gardent leurs PV sur leur fiche
+  pvMax: number; // créatures seulement ; héros et antagonistes gardent leurs PV sur leur fiche
   pv: number;
   pvDepart?: number; // héros : PV au début du combat, pour le bilan
   etats: string[];
   initiative?: number;
 }
 
+/** Le camp de la Compagnie. */
 const estHeros = (c: Combattant) => c.sorte === 'heros';
+/** Toutes les fiches qu'un combat peut toucher : la Compagnie et les antagonistes. */
+const fichesDuCombat = async () => [...(await listerHeros(base)), ...(await listerAntagonistes(base))];
+/** Une fiche de héros (héros ou antagoniste) : les PV vivent sur la fiche, pas dans le combat. */
+const surFiche = (c: Combattant) => Boolean(c.herosId);
 
 /** État de santé d'un héros à 0 PV, en mots. */
 export function libelleAgonie(h: Heros): string | undefined {
@@ -49,6 +54,14 @@ export function libelleAgonie(h: Heros): string | undefined {
 export function AgonieHeros({ h, onChange }: { h: Heros; onChange: () => void }) {
   const [texte, setTexte] = useState('');
   if (h.pv.actuels > 0) return null;
+  // Un antagoniste tombe comme un monstre : vaincu à 0 PV, sans jets contre la mort.
+  if (h.antagoniste) {
+    return (
+      <div class="agonie">
+        <p class="alerte">Vaincu</p>
+      </div>
+    );
+  }
   const a = h.agonie ?? { succes: 0, echecs: 0, etat: 'en-peril' as const };
   const pastilles = (n: number, classe: string) =>
     Array.from({ length: 3 }, (_, i) => <span key={i} class={i < n ? `mort-pastille ${classe}` : 'mort-pastille'} />);
@@ -96,7 +109,7 @@ export function AppliquerJet() {
   const [heros, setHeros] = useState<Map<string, Heros>>(new Map());
   const [rappel, setRappel] = useState<{ h: Heros; dd: number; texte?: string }>();
   useEffect(() => {
-    listerHeros(base).then((hs) => setHeros(new Map(hs.map((h) => [h.id, h]))));
+    fichesDuCombat().then((hs) => setHeros(new Map(hs.map((h) => [h.id, h]))));
   }, [l?.le, cs.length]);
   useEffect(() => {
     setMode('degats');
@@ -116,10 +129,10 @@ export function AppliquerJet() {
   const deja = faits.le === l.le ? faits.cibles : {};
   const appliquer = async (c: Combattant) => {
     const delta = mode === 'soins' ? montant : -montant;
-    if (estHeros(c)) {
+    if (surFiche(c)) {
       const h = await changerPv(base, c.herosId!, delta, l.libelle.includes('critique'));
       signalerHeros();
-      setHeros(new Map((await listerHeros(base)).map((x) => [x.id, x])));
+      setHeros(new Map((await fichesDuCombat()).map((x) => [x.id, x])));
       if (h && delta < 0 && h.grimoire.concentration) setRappel({ h, dd: ddConcentration(-delta) });
     } else {
       publier(combat.map((x) => (x.cle === c.cle ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) } : x)));
@@ -154,7 +167,11 @@ export function AppliquerJet() {
       <div class="cibles">
         {cs.map((c) => {
           const h = c.herosId ? heros.get(c.herosId) : undefined;
-          const hors = h ? h.agonie?.etat === 'mort' : c.pv <= 0 && mode !== 'soins';
+          const hors = h
+            ? h.antagoniste
+              ? h.pv.actuels <= 0 && mode !== 'soins'
+              : h.agonie?.etat === 'mort'
+            : c.pv <= 0 && mode !== 'soins';
           return (
             <button
               key={c.cle}
@@ -229,6 +246,18 @@ export async function engagerCreature(c: Creature, n: number) {
   allerA({ onglet: 'grimoire', haut: 'combat' });
 }
 
+/** Depuis sa fiche : un antagoniste entre en lice (une seule fois), et la Compagnie avec lui. */
+export async function engagerAntagoniste(h: Heros) {
+  const deja = combat.some((x) => x.herosId === h.id);
+  const lui: Combattant[] = deja
+    ? []
+    : [{ cle: `antagoniste-${h.id}`, sorte: 'antagoniste', herosId: h.id, nom: h.nom, pvMax: 0, pv: 0, pvDepart: h.pv.actuels, etats: [] }];
+  const dejaLa = combat.some(estHeros);
+  const compagnie = dejaLa ? [] : (await herosPresents(base)).map(combattantHeros);
+  publier([...compagnie, ...combat, ...lui]);
+  allerA({ onglet: 'grimoire', haut: 'combat' });
+}
+
 function combattantHeros(h: Heros): Combattant {
   return { cle: `heros-${h.id}`, sorte: 'heros', herosId: h.id, nom: h.nom, pvMax: 0, pv: 0, pvDepart: h.pv.actuels, etats: [] };
 }
@@ -249,7 +278,7 @@ export function OngletCombat({ onCombatNote }: { onCombatNote: (entreeId: Id) =>
     return surModifBestiaire(lire);
   }, []);
   useEffect(() => {
-    listerHeros(base).then(setHeros);
+    fichesDuCombat().then(setHeros);
   }, [rev, vue.type, cs.length]);
   useEffect(() => surModifHeros(() => setRev((r) => r + 1)), []);
   if (!b) return <p class="contexte">Ouverture du bestiaire…</p>;
@@ -264,13 +293,13 @@ export function OngletCombat({ onCombatNote }: { onCombatNote: (entreeId: Id) =>
       </button>
       {cs.map((c) => {
         const actif = (vue.type === 'heros' && vue.id === c.herosId) || (vue.type === 'creature' && c.creatureId === vue.c.id);
+        const ouvrir = () =>
+          surFiche(c) ? setVue({ type: 'heros', id: c.herosId! }) : setVue({ type: 'creature', c: b.parId.get(c.creatureId!)! });
         return (
           <button
             key={c.cle}
             class={`puce ${estHeros(c) ? 'heros' : ''} ${actif ? 'actif' : ''}`}
-            onClick={() =>
-              estHeros(c) ? setVue({ type: 'heros', id: c.herosId! }) : setVue({ type: 'creature', c: b.parId.get(c.creatureId!)! })
-            }
+            onClick={ouvrir}
           >
             {c.nom}
           </button>
@@ -305,7 +334,7 @@ export function OngletCombat({ onCombatNote }: { onCombatNote: (entreeId: Id) =>
         tous={heros}
         onRafraichir={() => setRev((r) => r + 1)}
         onOuvrir={(c) =>
-          estHeros(c) ? setVue({ type: 'heros', id: c.herosId! }) : setVue({ type: 'creature', c: b.parId.get(c.creatureId!)! })
+          surFiche(c) ? setVue({ type: 'heros', id: c.herosId! }) : setVue({ type: 'creature', c: b.parId.get(c.creatureId!)! })
         }
         onCombatNote={onCombatNote}
       />
@@ -358,7 +387,7 @@ function Suivi({
     return h ? { pv: h.pv.actuels, max: calculer(h).pvMax, ca: String(calculer(h).ca), tmp: h.pv.temporaires } : { pv: c.pv, max: c.pvMax, ca: b.parId.get(c.creatureId!)?.ca.split(' ')[0] ?? '?', tmp: 0 };
   };
   const pvChanger = async (c: Combattant, delta: number) => {
-    if (estHeros(c)) {
+    if (surFiche(c)) {
       await changerPv(base, c.herosId!, delta);
       signalerHeros();
       onRafraichir();
@@ -377,21 +406,33 @@ function Suivi({
         .sort((x, y) => (y.initiative ?? 0) - (x.initiative ?? 0)),
     );
 
+  // Les adversaires : les créatures du Bestiaire et les antagonistes (fiches de héros, avec leur FP).
   const creatures = cs.filter((c) => !estHeros(c));
+  const debout = (c: Combattant) => (surFiche(c) ? (heros.get(c.herosId!)?.pv.actuels ?? 0) > 0 : c.pv > 0);
+  const xpDe = (c: Combattant) => {
+    const a = c.herosId ? heros.get(c.herosId)?.antagoniste : undefined;
+    return a ? xpDuFp(a.fp) : (b.parId.get(c.creatureId!)?.xp ?? 0);
+  };
   const fin = async (noter: boolean) => {
     const parId = new Map<string, number>();
-    for (const c of creatures) parId.set(c.creatureId!, (parId.get(c.creatureId!) ?? 0) + 1);
-    const groupes = [...parId].map(([id, nombre]) => {
-      const cr = b.parId.get(id)!;
-      return { nom: cr.nom, fp: cr.fp as Fp, nombre, creatureId: id };
-    });
+    for (const c of creatures) if (c.creatureId) parId.set(c.creatureId, (parId.get(c.creatureId) ?? 0) + 1);
+    const groupes = [
+      ...[...parId].map(([id, nombre]) => {
+        const cr = b.parId.get(id)!;
+        return { nom: cr.nom, fp: cr.fp as Fp, nombre, creatureId: id };
+      }),
+      ...creatures.flatMap((c) => {
+        const h = c.herosId ? heros.get(c.herosId) : undefined;
+        return h?.antagoniste ? [{ nom: h.nom, fp: h.antagoniste.fp, nombre: 1 }] : [];
+      }),
+    ];
     const pertes = cs.flatMap((c) => {
-      const h = c.herosId ? heros.get(c.herosId) : undefined;
+      const h = estHeros(c) && c.herosId ? heros.get(c.herosId) : undefined;
       if (!h || c.pvDepart === undefined) return [];
       const perdu = Math.max(0, c.pvDepart - h.pv.actuels);
       return perdu ? [{ nom: h.nom, perdu }] : [];
     });
-    const herosIds = cs.flatMap((c) => (c.herosId ? [c.herosId] : []));
+    const herosIds = cs.flatMap((c) => (estHeros(c) && c.herosId ? [c.herosId] : []));
     publier([]);
     if (!noter || !groupes.length) return;
     const id = await combatDepuisBestiaire(base, groupes, new Date(), {
@@ -412,7 +453,7 @@ function Suivi({
       {cs.map((c) => {
         const { pv, max, ca, tmp } = pvDe(c);
         const h = c.herosId ? heros.get(c.herosId) : undefined;
-        const ko = h ? h.agonie?.etat === 'mort' : pv <= 0;
+        const ko = h ? (h.antagoniste ? h.pv.actuels <= 0 : h.agonie?.etat === 'mort') : pv <= 0;
         return (
           <div key={c.cle} class={`carte combattant ${estHeros(c) ? 'heros' : ''} ${ko ? 'ko' : ''}`}>
             <div class="combattant-tete" onClick={() => setOuvert(ouvert === c.cle ? undefined : c.cle)}>
@@ -487,14 +528,14 @@ function Suivi({
         Des créatures
       </Bouton>
       <p class="contexte">
-        {creatures.filter((c) => c.pv > 0).length} créature(s) debout sur {creatures.length} · total{' '}
-        {creatures.reduce((s, c) => s + (b.parId.get(c.creatureId!)?.xp ?? 0), 0)} PX
+        {creatures.filter(debout).length} adversaire(s) debout sur {creatures.length} · total{' '}
+        {creatures.reduce((s, c) => s + xpDe(c), 0).toLocaleString('fr-FR')} PX
       </p>
       {quete && creatures.length > 0 ? (
         <Bouton icone="noter" onClick={() => fin(true)}>Fin du combat · au journal</Bouton>
       ) : (
         <p class="contexte">
-          {quete ? 'Aucune créature : rien à noter au journal.' : 'Pas de quête en cours : le combat ne sera pas noté au journal.'}
+          {quete ? 'Aucun adversaire : rien à noter au journal.' : 'Pas de quête en cours : le combat ne sera pas noté au journal.'}
         </p>
       )}
       <Bouton discret icone={quete ? 'annuler' : 'valider'} onClick={() => fin(false)}>

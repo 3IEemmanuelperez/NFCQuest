@@ -44,6 +44,8 @@ export interface Journee {
   lieuId?: Id; // lieu où l'on se trouve (mode sur place)
   couchage?: 'camp' | 'abri'; // où l'on a dormi (Crépuscule)
   reposInterrompu?: boolean;
+  /** Rouverte de nuit par un second Crépuscule : le prochain Crépuscule clôt la sortie nocturne. */
+  sortieDeNuit?: boolean;
   rationId?: Id; // la ration mangée au camp (rendue si l'on change d'avis)
 }
 

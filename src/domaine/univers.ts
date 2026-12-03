@@ -3,6 +3,7 @@
 import type { BaseQuete } from '../donnees/base';
 import { CARACS, chargerBestiaire, type Bestiaire, type Carac, type Creature } from './bestiaire';
 import { xpDuFp, type Fp } from './combat';
+import { calculer, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
 import type { Terrain } from './voyage';
 
@@ -303,11 +304,12 @@ export async function enregistrerUnivers(db: BaseQuete, u: Univers): Promise<voi
   if (u.id !== SRD.id) await db.univers.put(u);
 }
 
-/** Effacer un univers efface ses créatures avec lui. */
+/** Effacer un univers efface ses créatures et ses antagonistes avec lui. */
 export async function effacerUnivers(db: BaseQuete, id: string): Promise<void> {
   if (id === SRD.id) return;
-  await db.transaction('rw', [db.univers, db.creatures], async () => {
+  await db.transaction('rw', [db.univers, db.creatures, db.heros], async () => {
     await db.creatures.where('universId').equals(id).delete();
+    await db.heros.filter((h) => h.antagoniste?.universId === id).delete();
     await db.univers.delete(id);
   });
 }
@@ -347,13 +349,16 @@ export interface FichierUnivers {
   version: 1;
   univers: Univers;
   creatures: { id: string; saisie: SaisieCreature }[];
+  /** Depuis la 1.1 : les antagonistes de l'univers, fiches complètes (PV remis au maximum à l'import). */
+  antagonistes?: Heros[];
 }
 
 export async function exporterUnivers(db: BaseQuete, id: string): Promise<FichierUnivers> {
   const univers = await db.univers.get(id);
   if (!univers) throw new Error('Univers introuvable');
   const creatures = (await db.creatures.where('universId').equals(id).toArray()).map((c) => ({ id: c.id, saisie: c.saisie }));
-  return { format: FORMAT_UNIVERS, version: 1, univers, creatures };
+  const antagonistes = await db.heros.filter((h) => h.antagoniste?.universId === id).toArray();
+  return { format: FORMAT_UNIVERS, version: 1, univers, creatures, ...(antagonistes.length ? { antagonistes } : {}) };
 }
 
 export class UniversInvalide extends Error {}
@@ -373,14 +378,34 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
   return f as FichierUnivers;
 }
 
-/** Importer : l'univers et ses créatures sont ajoutés, ou remplacent la version déjà présente. */
+/** Importer : l'univers, ses créatures et ses antagonistes sont ajoutés, ou remplacent la version déjà présente. */
 export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise<number> {
-  await db.transaction('rw', [db.univers, db.creatures], async () => {
+  const antagonistes = (f.antagonistes ?? []).filter((h) => h?.id && h.antagoniste);
+  await db.transaction('rw', [db.univers, db.creatures, db.heros], async () => {
     await db.creatures.where('universId').equals(f.univers.id).delete();
+    await db.heros.filter((h) => h.antagoniste?.universId === f.univers.id).delete();
     await db.univers.put(f.univers);
     await db.creatures.bulkPut(
       f.creatures.map((c) => fabriquerCreature(c.id, { ...normaliserSaisie(f.univers.id, c.saisie), universId: f.univers.id })),
     );
+    await db.heros.bulkPut(
+      antagonistes.map((brut) => {
+        const h = normaliserHeros(brut);
+        const { concentration: _, ...grimoire } = h.grimoire;
+        const { agonie: __, ...reste } = h;
+        const pret: Heros = {
+          ...reste,
+          actif: false,
+          antagoniste: { ...brut.antagoniste!, universId: f.univers.id },
+          pv: { actuels: calculer(h).pvMax, temporaires: 0 },
+          emplacementsUtilises: [],
+          ressourcesUtilisees: {},
+          desDeVieUtilises: 0,
+          grimoire,
+        };
+        return pret;
+      }),
+    );
   });
-  return f.creatures.length;
+  return f.creatures.length + antagonistes.length;
 }

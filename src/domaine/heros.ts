@@ -2,7 +2,7 @@
 // Les nombres sont calculés depuis les caractéristiques, la classe et le niveau ;
 // chacun peut être corrigé à la main (corrections[clé]), et la correction l'emporte.
 import { CARACS, type Carac } from './bestiaire';
-import { palierDuNiveau, progression, type Progression } from './combat';
+import { palierDuNiveau, progression, type Fp, type Progression } from './combat';
 
 export type { Carac };
 
@@ -196,7 +196,14 @@ export interface Heros {
   ressourcesUtilisees: Record<string, number>;
   /** À 0 PV : les jets de sauvegarde contre la mort. */
   agonie?: { succes: number; echecs: number; etat: 'en-peril' | 'stabilise' | 'mort' };
+  /**
+   * Un antagoniste (Auril…) : une fiche de héros rangée dans un univers du Bestiaire, avec le FP
+   * des aventures publiées. Il n'est jamais de la Compagnie : ni repos, ni XP, ni quête.
+   */
+  antagoniste?: { universId: string; fp: Fp };
 }
+
+export const estAntagoniste = (h: Pick<Heros, 'antagoniste'>): boolean => Boolean(h.antagoniste);
 
 /**
  * Clés des corrections : 'pvMax', 'initiative', 'perceptionPassive', 'ddSorts', 'attaqueSorts',

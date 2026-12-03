@@ -339,7 +339,7 @@ async function retirerDesAutres(db: BaseQuete, queteId: Id, herosIds: string[]) 
   for (const q of await db.quetes.filter(estOuverte).toArray()) {
     if (q.id === queteId) continue;
     // Une ancienne quête sans liste est la Compagnie entière : on la fige d'abord, puis on retire.
-    const avant = q.herosIds ?? (await db.heros.toArray()).filter((h) => h.actif).map((h) => h.id);
+    const avant = q.herosIds ?? (await db.heros.toArray()).filter((h) => h.actif && !h.antagoniste).map((h) => h.id);
     const apres = avant.filter((id) => !herosIds.includes(id));
     if (apres.length !== avant.length || !q.herosIds) await db.quetes.update(q.id, { herosIds: apres });
   }
@@ -985,7 +985,8 @@ export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'ab
     const lieu = journee.lieuId ? await db.lieux.get(journee.lieuId) : undefined;
     if (lieu) resultat.lieu = lieu.nom;
     const ou = couchage === 'camp' ? 'au camp' : lieu ? `à l'abri, à ${lieu.nom}` : "à l'abri";
-    await db.entrees.update(entreeId, { resume: `Crépuscule : fin du jour ${journee.numero}, nuit ${ou}` });
+    const debut = journee.sortieDeNuit ? `fin de la sortie de nuit, jour ${journee.numero}` : `fin du jour ${journee.numero}`;
+    await db.entrees.update(entreeId, { resume: `Crépuscule : ${debut}, nuit ${ou}` });
     return resultat;
   });
 }
@@ -1095,14 +1096,56 @@ async function ouvrirJourneeInterne(
 async function fermerJourneeInterne(db: BaseQuete, maintenant: Date): Promise<Id> {
   const { quete, journee } = await lireEtat(db);
   if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
-  await db.journees.update(journee.id, { ouverte: false, moment: 'soir', fermeeLe: maintenant.toISOString() });
+  // Une sortie de nuit se termine en pleine nuit, pas au soir.
+  const moment = journee.sortieDeNuit ? 'nuit' : 'soir';
+  await db.journees.update(journee.id, { ouverte: false, moment, fermeeLe: maintenant.toISOString() });
   return ajouterEntree(db, {
     queteId: quete.id,
     journeeId: journee.id,
     badge: 'crepuscule',
-    contexte: { jour: journee.numero, moment: 'soir', mode: journee.mode },
-    resume: `Crépuscule : fin du jour ${journee.numero}`,
+    contexte: { jour: journee.numero, moment, mode: journee.mode },
+    resume: journee.sortieDeNuit
+      ? `Crépuscule : fin de la sortie de nuit, jour ${journee.numero}`
+      : `Crépuscule : fin du jour ${journee.numero}`,
     creeLe: maintenant.toISOString(),
+  });
+}
+
+/** L'heure de jeu d'un départ en pleine nuit. */
+export const HEURE_NUIT = 22;
+
+/** Une journée fermée peut-elle repartir de nuit ? (quête suivie, dernière journée fermée) */
+export async function peutRepartirDeNuit(db: BaseQuete): Promise<boolean> {
+  const { etat, journee } = await lireEtat(db);
+  return etat === 'E1' && Boolean(journee) && !journee!.ouverte;
+}
+
+/**
+ * Crépuscule touché une seconde fois : on repart en pleine nuit, sur la même journée.
+ * Le repos long est perdu (une activité de plus d'une heure l'interrompt, SRD 5.2.1) ;
+ * le Crépuscule suivant clôt la sortie et propose de nouveau le camp et la garde.
+ */
+export async function repartirDeNuit(db: BaseQuete, maintenant = new Date()): Promise<Id> {
+  return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
+    const { etat, quete, journee } = await lireEtat(db);
+    if (etat !== 'E1' || !quete || !journee) throw new Error('Aucune journée fermée à rouvrir.');
+    const heure = Math.max(journee.heure ?? HEURE_NUIT, HEURE_NUIT);
+    await db.journees.update(journee.id, {
+      ouverte: true,
+      moment: 'nuit',
+      heure,
+      sortieDeNuit: true,
+      reposInterrompu: true,
+      fermeeLe: undefined,
+    });
+    return ajouterEntree(db, {
+      queteId: quete.id,
+      journeeId: journee.id,
+      badge: 'crepuscule',
+      contexte: { jour: journee.numero, moment: 'nuit', mode: journee.mode },
+      resume: `Crépuscule : on repart de nuit, jour ${journee.numero}`,
+      creeLe: maintenant.toISOString(),
+    });
   });
 }
 

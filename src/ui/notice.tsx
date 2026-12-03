@@ -106,6 +106,10 @@ const CHAPITRES: Chapitre[] = [
             commencer la quête ou d’ouvrir la journée, puis le rejoue.
           </li>
           <li>Toucher une ligne du journal (onglet Quête) permet de la compléter ou de la corriger.</li>
+          <li>
+            <strong>Repartir de nuit</strong> : touche Crépuscule une seconde fois (au moins 10 secondes après). La
+            journée se rouvre en pleine nuit ; le repos long est perdu. Le Crépuscule suivant ramène au camp.
+          </li>
           <li>Le temps se compte en jours et en heures de marche, jamais en kilomètres.</li>
         </ul>
       </>
@@ -154,6 +158,11 @@ const CHAPITRES: Chapitre[] = [
           <li>
             <strong>♞︎ Bestiaire</strong> : les créatures du SRD et les tiennes, rangées par univers. Le « + » à côté du
             nombre de créatures en crée une ; le générateur propose des rencontres à la mesure de tes héros.
+          </li>
+          <li>
+            <strong>⚜︎ Antagonistes</strong> : le « + » du Bestiaire crée aussi un antagoniste (Auril…), avec le
+            même assistant qu’un héros, plus son univers et son FP. Sa fiche est vivante ; « Combattre » le fait entrer
+            en lice face à la Compagnie. Vaincu à 0 PV, il rapporte les PX de son FP.
           </li>
           <li>
             <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un lanceur de sorts, choisis tes sorts puis

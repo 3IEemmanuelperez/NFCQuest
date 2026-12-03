@@ -144,6 +144,8 @@ function Soir({
     (async () => {
       // Par défaut : à l'abri si l'on est dans un lieu, sinon au camp (modifiable d'un geste).
       const { journee } = await lireEtat(base);
+      // Après une sortie de nuit, le repos est déjà interrompu.
+      setInterrompu(Boolean(journee?.reposInterrompu));
       await choisirCouchage(journee?.lieuId ? 'abri' : 'camp');
       setFils(await filsOuverts(base));
     })();

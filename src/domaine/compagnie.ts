@@ -16,10 +16,23 @@ import {
 import { lireEtat } from './jeu';
 import { chargerAptitudes, recupererRessources, ressourcesDuHeros } from './aptitudes';
 
-/** Les héros, ceux de la Compagnie d'abord, puis par ordre d'arrivée. */
+/** Les héros, ceux de la Compagnie d'abord, puis par ordre d'arrivée. Les antagonistes n'en sont pas. */
 export async function listerHeros(db: BaseQuete): Promise<Heros[]> {
-  const tous = (await db.heros.toArray()).map(normaliserHeros);
+  const tous = (await db.heros.toArray()).filter((h) => !h.antagoniste).map(normaliserHeros);
   return tous.sort((a, b) => Number(b.actif) - Number(a.actif) || a.creeLe.localeCompare(b.creeLe));
+}
+
+/** Les antagonistes du Bestiaire, par nom (ceux d'un univers seulement, si demandé). */
+export async function listerAntagonistes(db: BaseQuete, universId?: string): Promise<Heros[]> {
+  const tous = (await db.heros.toArray())
+    .filter((h) => h.antagoniste && (!universId || h.antagoniste.universId === universId))
+    .map(normaliserHeros);
+  return tous.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+
+/** Une fiche d'antagoniste toute neuve, rangée dans un univers. */
+export function creerAntagoniste(universId: string, maintenant = new Date()): Heros {
+  return { ...nouveauHeros(crypto.randomUUID(), maintenant), actif: false, antagoniste: { universId, fp: '1' } };
 }
 
 /**

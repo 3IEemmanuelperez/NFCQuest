@@ -4,9 +4,10 @@ import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
 import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, herosPresents, type BilanNuit } from '../domaine/compagnie';
 import { quetesOuvertes } from '../domaine/jeu';
 import type { Quete } from '../domaine/types';
-import { palierDuNiveau } from '../domaine/combat';
+import { FPS, libelleFp, palierDuNiveau, xpDuFp, type Fp } from '../domaine/combat';
+import { listerUnivers, type Univers } from '../domaine/univers';
 import { JaugeXp } from './combat';
-import { AgonieHeros } from './melee';
+import { AgonieHeros, engagerAntagoniste } from './melee';
 import { BlocMagie, ChoixSorts, FicheSort } from './sorts';
 import { BlocAptitudes } from './aptitudes';
 import { chargerAptitudes, nouvellesAptitudes } from '../domaine/aptitudes';
@@ -377,13 +378,15 @@ export function FicheHeros({
     <section class="ecran fiche fiche-heros">
       <h1>{nom}</h1>
       <p class="fiche-type">
-        {[h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(', ')} {lien('identite')}
+        {[h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(', ')}
+        {h.antagoniste && ` · antagoniste, FP ${libelleFp(h.antagoniste.fp)} (${xpDuFp(h.antagoniste.fp).toLocaleString('fr-FR')} PX)`}{' '}
+        {lien('identite')}
       </p>
 
       <PointsDeVie h={h} pvMax={v.pvMax} onChange={setH} />
 
-      <JaugeXp p={p} />
-      {p.peutMonter && !enCombat && (
+      {!h.antagoniste && <JaugeXp p={p} />}
+      {p.peutMonter && !enCombat && !h.antagoniste && (
         <Bouton
           onClick={async () => {
             const suivant = await enregistrerHeros(base, { ...h, niveau: h.niveau + 1 });
@@ -631,19 +634,26 @@ export function FicheHeros({
         <p class="fiche-lien">{lien('notes')}</p>
       </details>
 
+      {h.antagoniste && !enCombat && (
+        <Bouton icone="combat" onClick={() => void engagerAntagoniste(h)}>
+          Combattre {nom}
+        </Bouton>
+      )}
       <Bouton discret icone="retour" onClick={onRetour}>
-        {enCombat ? 'Combat' : 'Compagnie'}
+        {enCombat ? 'Combat' : h.antagoniste ? 'Bestiaire' : 'Compagnie'}
       </Bouton>
       {!enCombat && (
       <div class="rangee">
-        <Bouton
-          discret
-          onClick={async () => {
-            await garder({ ...h, actif: !h.actif });
-          }}
-        >
-          {h.actif ? 'Mettre au repos' : 'Rappeler dans la Compagnie'}
-        </Bouton>
+        {!h.antagoniste && (
+          <Bouton
+            discret
+            onClick={async () => {
+              await garder({ ...h, actif: !h.actif });
+            }}
+          >
+            {h.actif ? 'Mettre au repos' : 'Rappeler dans la Compagnie'}
+          </Bouton>
+        )}
         {effacer ? (
           <Bouton
             onClick={async () => {
@@ -735,7 +745,7 @@ const TITRES: Record<Etape, string> = {
   notes: 'Autres affaires et notes',
 };
 
-function Edition({
+export function Edition({
   initial,
   etape: depart,
   creation,
@@ -757,7 +767,7 @@ function Edition({
   const nomManquant = !h.nom.trim();
 
   return (
-    <Ecran titre={`${h.nom.trim() || 'Nouveau héros'} · ${TITRES[etape]}`}>
+    <Ecran titre={`${h.nom.trim() || (h.antagoniste ? 'Nouvel antagoniste' : 'Nouveau héros')} · ${TITRES[etape]}`}>
       {creation && (
         <p class="contexte">
           Étape {i + 1} sur {ETAPES.length}
@@ -781,7 +791,7 @@ function Edition({
             </Bouton>
           ) : (
             <Bouton desactive={nomManquant} icone="valider" onClick={enregistrer}>
-              Accueillir {h.nom}
+              {h.antagoniste ? `Ranger ${h.nom} au Bestiaire` : `Accueillir ${h.nom}`}
             </Bouton>
           )}
           {i > 0 ? (
@@ -912,12 +922,56 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
           +
         </button>
       </div>
-      <label class="corrigeable">
-        <span>XP déjà acquis</span>
-        <Nombre valeur={h.xpDepart} max={355000} libelle="XP déjà acquis" onChange={(xpDepart) => setH({ ...h, xpDepart })} />
-        <span class="contexte">avant d'entrer dans la Compagnie ; ses parts de combat s'y ajouteront</span>
-      </label>
+      {h.antagoniste ? (
+        <ChoixAntagoniste h={h} setH={setH} />
+      ) : (
+        <label class="corrigeable">
+          <span>XP déjà acquis</span>
+          <Nombre valeur={h.xpDepart} max={355000} libelle="XP déjà acquis" onChange={(xpDepart) => setH({ ...h, xpDepart })} />
+          <span class="contexte">avant d'entrer dans la Compagnie ; ses parts de combat s'y ajouteront</span>
+        </label>
+      )}
       <p class="contexte">La classe règle d'elle-même les jets de sauvegarde maîtrisés, les points de vie et la magie.</p>
+    </>
+  );
+}
+
+/** Un antagoniste : son univers du Bestiaire et son FP (celui de l'aventure publiée). */
+function ChoixAntagoniste({ h, setH }: PropsEtape) {
+  const [univers, setUnivers] = useState<Univers[]>([]);
+  useEffect(() => {
+    listerUnivers(base).then(setUnivers);
+  }, []);
+  const a = h.antagoniste!;
+  return (
+    <>
+      <p class="champ-titre">Univers</p>
+      <div class="univers-filtre">
+        {univers.map((u) => (
+          <button
+            key={u.id}
+            class={a.universId === u.id ? 'puce actif' : 'puce'}
+            onClick={() => setH({ ...h, antagoniste: { ...a, universId: u.id } })}
+          >
+            <span class="pastille" style={{ background: u.couleur }} aria-hidden="true" /> {u.nom}
+          </button>
+        ))}
+      </div>
+      <label class="champ">
+        Facteur de puissance
+        <select
+          class="saisie"
+          value={a.fp}
+          onChange={(e) => setH({ ...h, antagoniste: { ...a, fp: (e.target as HTMLSelectElement).value as Fp } })}
+        >
+          {FPS.map((f) => (
+            <option key={f} value={f}>
+              FP {libelleFp(f)} · {xpDuFp(f).toLocaleString('fr-FR')} PX
+            </option>
+          ))}
+        </select>
+      </label>
+      <p class="contexte">Le FP donné par l'aventure : il fixe les PX gagnés quand ton groupe le vainc.</p>
     </>
   );
 }

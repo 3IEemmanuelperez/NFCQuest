@@ -7,6 +7,8 @@ import {
   noterHorsQuete,
   ouvrirJournee,
   traiterTap,
+  peutRepartirDeNuit,
+  repartirDeNuit,
   type ResultatTap,
 } from './domaine/jeu';
 import type { Id } from './domaine/types';
@@ -64,7 +66,7 @@ type Vue =
   | { type: 'carnet-fils' }
   | { type: 'bestiaire' }
   | { type: 'modifier'; entreeId: Id }
-  | { type: 'etat' }
+  | { type: 'etat'; nuit?: boolean }
   | { type: 'memoire' }
   | { type: 'cloture' }
   | { type: 'matin' }
@@ -357,7 +359,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
 
     case 'etat':
-      return <EcranEtat onTermine={accueil} />;
+      return <EcranEtat nuit={Boolean(vue.nuit)} onTermine={accueil} />;
 
     case 'memoire':
       return <EcranMemoire onTermine={accueil} />;
@@ -387,10 +389,12 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'proposer-cloture':
       return (
-        <EcranMessage
-          titre="Crépuscule"
-          texte="La journée est déjà fermée. Veux-tu clore la quête ?"
-          actions={[{ libelle: 'Clore la quête…', icone: 'clore' as const, faire: () => setVue({ type: 'cloture' }) }]}
+        <CrepusculeDejaFerme
+          onNuit={async () => {
+            await repartirDeNuit(base);
+            setVue({ type: 'etat', nuit: true });
+          }}
+          onClore={() => setVue({ type: 'cloture' })}
           onTermine={accueil}
         />
       );
@@ -466,7 +470,7 @@ function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => voi
   );
 }
 
-function EcranEtat({ onTermine }: { onTermine: () => void }) {
+function EcranEtat({ nuit = false, onTermine }: { nuit?: boolean; onTermine: () => void }) {
   const [etat, setEtat] = useState<EtatJeu>();
   useEffect(() => {
     lireEtat(base).then(setEtat);
@@ -474,10 +478,57 @@ function EcranEtat({ onTermine }: { onTermine: () => void }) {
   if (!etat) return null;
   return (
     <section class="ecran">
-      <h1>Aube</h1>
-      <p>La journée est déjà ouverte : rien n'a changé.</p>
+      {nuit ? (
+        <>
+          <h1>
+            <Ico n="repos" />
+            Pleine nuit
+          </h1>
+          <p>
+            Tu repars en pleine nuit, jour {etat.journee?.numero}. Les badges notent de nouveau tes faits ; le prochain
+            Crépuscule clôt cette sortie et te ramène au camp.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>Aube</h1>
+          <p>La journée est déjà ouverte : rien n'a changé.</p>
+        </>
+      )}
       <ResumeQuete etat={etat} />
       <Bouton onClick={onTermine}>Terminé</Bouton>
     </section>
+  );
+}
+
+/** Crépuscule touché sur une journée déjà fermée : repartir en pleine nuit, ou clore la quête. */
+function CrepusculeDejaFerme({
+  onNuit,
+  onClore,
+  onTermine,
+}: {
+  onNuit: () => Promise<void>;
+  onClore: () => void;
+  onTermine: () => void;
+}) {
+  const [nuit, setNuit] = useState<boolean>();
+  useEffect(() => {
+    peutRepartirDeNuit(base).then(setNuit);
+  }, []);
+  if (nuit === undefined) return null;
+  return (
+    <EcranMessage
+      titre="Crépuscule"
+      texte={
+        nuit
+          ? 'La journée est déjà fermée. Tu peux repartir sur ta quête en pleine nuit (le repos long est alors perdu), ou clore la quête.'
+          : 'La journée est déjà fermée. Veux-tu clore la quête ?'
+      }
+      actions={[
+        ...(nuit ? [{ libelle: 'Repartir de nuit', icone: 'repos' as const, faire: () => void onNuit() }] : []),
+        { libelle: 'Clore la quête…', icone: 'clore' as const, faire: onClore },
+      ]}
+      onTermine={onTermine}
+    />
   );
 }
