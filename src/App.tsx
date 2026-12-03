@@ -19,6 +19,7 @@ import { EcranNotice } from './ui/notice';
 import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
 import { Demarrage } from './ui/Demarrage';
+import { dernierBadge, doitAccueillir } from './accueil';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -126,7 +127,22 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   const [doublon, setDoublon] = useState(false);
   const demandeCarte = useDemandeCarte();
   // L'écran de démarrage, à chaque ouverture normale ; un badge entre directement.
-  const [demarrage, setDemarrage] = useState(lecture.kind === 'aucun');
+  const [demarrage, setDemarrage] = useState(
+    () => lecture.kind === 'aucun' && doitAccueillir(Date.now(), dernierBadge()),
+  );
+  // Retour dans l'app après 2 minutes d'absence, sans badge entre-temps : l'écran se représente.
+  useEffect(() => {
+    let cacheeLe: number | undefined;
+    const changement = () => {
+      if (document.visibilityState === 'hidden') cacheeLe = Date.now();
+      else if (cacheeLe !== undefined) {
+        if (doitAccueillir(Date.now(), dernierBadge(), cacheeLe)) setDemarrage(true);
+        cacheeLe = undefined;
+      }
+    };
+    document.addEventListener('visibilitychange', changement);
+    return () => document.removeEventListener('visibilitychange', changement);
+  }, []);
   const {
     needRefresh: [majDispo],
     updateServiceWorker,
