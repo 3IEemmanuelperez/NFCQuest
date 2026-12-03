@@ -29,6 +29,7 @@ import {
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { jeterD20, jeterDegats, jeterFormule, Jet } from './des';
+import { Termes } from './regles';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -59,11 +60,12 @@ function Marques({ s }: { s: Sort }) {
 
 /** Un paragraphe de sort : chaque formule de dés se lance d'un toucher. */
 function Paragraphe({ texte, libelle }: { texte: string; libelle: string }) {
+  const intitule = /^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/.exec(texte);
   const morceaux: preact.ComponentChildren[] = [];
   let dernier = 0;
   for (const m of texte.matchAll(RE_FORMULE)) {
     const f = m[0];
-    morceaux.push(texte.slice(dernier, m.index));
+    morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(intitule && dernier === 0 ? intitule[0].length : dernier, m.index)} />);
     morceaux.push(
       <Jet key={m.index} titre={`Lancer ${f}`} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
         {f}
@@ -71,8 +73,7 @@ function Paragraphe({ texte, libelle }: { texte: string; libelle: string }) {
     );
     dernier = m.index! + f.length;
   }
-  morceaux.push(texte.slice(dernier));
-  const intitule = /^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/.exec(texte);
+  morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(intitule && dernier === 0 ? intitule[0].length : dernier)} />);
   return (
     <p class="fiche-entree">
       {intitule && (
@@ -80,7 +81,7 @@ function Paragraphe({ texte, libelle }: { texte: string; libelle: string }) {
           <em>{intitule[1]}. </em>
         </strong>
       )}
-      {intitule ? morceaux.map((x, i) => (i === 0 && typeof x === 'string' ? x.slice(intitule[0].length) : x)) : morceaux}
+      {morceaux}
     </p>
   );
 }

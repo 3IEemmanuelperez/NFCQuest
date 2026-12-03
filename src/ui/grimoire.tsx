@@ -5,9 +5,16 @@ import { EcranBestiaire } from './bestiaire';
 import { EcranCompagnie } from './compagnie';
 import { OngletCombat, useCombat } from './melee';
 import { RecueilSorts } from './sorts';
+import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
 
-const NOMS: Record<OngletHaut, string> = { compagnie: 'Compagnie', bestiaire: 'Bestiaire', sorts: 'Sorts', combat: 'Combat' };
+const NOMS: Record<OngletHaut, string> = {
+  compagnie: 'Compagnie',
+  bestiaire: 'Bestiaire',
+  sorts: 'Sorts',
+  combat: 'Combat',
+  regles: 'Règles',
+};
 
 /** Les onglets du haut n'affichent qu'une icône ; le nom reste pour la lecture vocale. */
 const SIGNES: Record<OngletHaut, string> = {
@@ -15,6 +22,7 @@ const SIGNES: Record<OngletHaut, string> = {
   bestiaire: '♞\uFE0E',
   sorts: '✧',
   combat: '⚔\uFE0E',
+  regles: '§',
 };
 
 export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => void }) {
@@ -29,7 +37,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   return (
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
-        {(['compagnie', 'bestiaire', 'sorts', 'combat'] as const).map((o) => (
+        {(['compagnie', 'bestiaire', 'sorts', 'combat', 'regles'] as const).map((o) => (
           <button
             key={o}
             role="tab"
@@ -54,6 +62,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
       </div>
       <div hidden={nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
       <div hidden={nav.haut !== 'combat'}>{visites.has('combat') && <OngletCombat onCombatNote={onCombatNote} />}</div>
+      <div hidden={nav.haut !== 'regles'}>{visites.has('regles') && <OngletRegles />}</div>
     </section>
   );
 }

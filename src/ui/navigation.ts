@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export type Onglet = 'grimoire' | 'quete' | 'des';
-export type OngletHaut = 'compagnie' | 'bestiaire' | 'sorts' | 'combat';
+export type OngletHaut = 'compagnie' | 'bestiaire' | 'sorts' | 'combat' | 'regles';
 
 export interface EtatNavigation {
   onglet: Onglet;
@@ -13,6 +13,8 @@ export interface EtatNavigation {
   /** Ouvrir la fiche d'un héros (et son choix de sorts) dans la Compagnie. */
   herosId?: string | undefined;
   ouvrirSorts?: boolean | undefined;
+  /** Ouvrir une section des Règles (depuis la définition d'un terme). */
+  regle?: string | undefined;
   /** Change à chaque demande, pour que l'écran visé se remette à son point de départ. */
   jeton: number;
 }
@@ -22,7 +24,7 @@ const abonnes = new Set<(e: EtatNavigation) => void>();
 
 export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
   // Une demande sans héros n'en rouvre pas un ancien.
-  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, ...modif, jeton: etat.jeton + 1 };
+  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, ...modif, jeton: etat.jeton + 1 };
   for (const f of abonnes) f(etat);
   window.scrollTo?.(0, 0);
 }

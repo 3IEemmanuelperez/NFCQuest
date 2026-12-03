@@ -19,6 +19,7 @@ import { EcranNotice } from './ui/notice';
 import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
 import { Demarrage } from './ui/Demarrage';
+import { FicheTerme, useTermeOuvert } from './ui/regles';
 import { dernierBadge, doitAccueillir } from './accueil';
 import { EcranEntree } from './ui/EcranEntree';
 import {
@@ -126,6 +127,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   }, [nav.onglet]);
   const [doublon, setDoublon] = useState(false);
   const demandeCarte = useDemandeCarte();
+  const terme = useTermeOuvert();
   // L'écran de démarrage, à chaque ouverture normale ; un badge entre directement.
   const [demarrage, setDemarrage] = useState(
     () => lecture.kind === 'aucun' && doitAccueillir(Date.now(), dernierBadge()),
@@ -218,6 +220,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         </PlateauDes>
       )}
       {demarrage && <Demarrage onEntrer={() => setDemarrage(false)} />}
+      {terme && <FicheTerme id={terme} />}
       {demandeCarte && (
         <Garde>
           <FenetreCarte d={demandeCarte} />

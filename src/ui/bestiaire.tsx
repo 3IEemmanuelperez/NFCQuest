@@ -40,6 +40,7 @@ import {
   type SaisieCreature,
   type Univers,
 } from '../domaine/univers';
+import { Termes } from './regles';
 
 type Onglet = 'chercher' | 'rencontre';
 
@@ -386,7 +387,11 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
       {segs.map((s, i) => {
         switch (s.type) {
           case 'texte':
-            return <span key={i}>{s.t}</span>;
+            return (
+              <span key={i}>
+                <Termes texte={s.t} />
+              </span>
+            );
           case 'toucher':
             return (
               <Jet key={i} titre={`Lancer l'attaque ${libelle}`} onJet={() => jeterD20(`${libelle} : toucher`, s.mod, degats)}>

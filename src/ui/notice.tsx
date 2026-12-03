@@ -212,7 +212,7 @@ const CHAPITRES: Chapitre[] = [
     titre: "Le Grimoire",
     contenu: (
       <>
-        <p>Quatre onglets en haut, en icônes :</p>
+        <p>Cinq onglets en haut, en icônes :</p>
         <ul>
           <li>
             <strong>⚜︎ Compagnie</strong> : tes héros. Création en 8 étapes, puis
@@ -248,6 +248,19 @@ const CHAPITRES: Chapitre[] = [
               contre camp ◇. Rien n’est noté, et à la fin toutes les fiches
               reviennent comme avant (PV, sorts, ressources, concentration).
             </p>
+          </li>
+          <li>
+            <strong>§ Règles</strong> : le SRD dans la poche, PHB et DMG.
+            Comment jouer, création de personnage, origines, dons, équipement,
+            incantation, glossaire, boîte à outils du MJ (voyage, poisons,
+            pièges, rencontres) et les objets magiques de A à Z. Une recherche
+            sans accents, des marque-pages (☆) et des dés qui se lancent d’un
+            toucher.
+          </li>
+          <li>
+            Partout dans l’app (règles, sorts, aptitudes, monstres), les termes
+            soulignés en pointillé (Agrippé, Repos long, Avantage…) ouvrent leur
+            définition d’un toucher.
           </li>
         </ul>
       </>

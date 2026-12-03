@@ -66,6 +66,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.3.0 — photo du jour en bandeau (Aube, départ de nuit), journal repliable
 - [x] 1.4.0 — écran de démarrage (NFCQuest, version, auteurs), crédits complétés
 - [x] 1.5.0 — camps (alliés sans XP) et combat libre (entraînement, monstre contre monstre, fiches remises)
+- [x] 1.6.0 — § Règles : le SRD (règles, glossaire, équipement, boîte à outils du MJ, objets magiques), recherche, marque-pages, termes touchables partout
 
 ## Crédits
 
@@ -81,7 +82,8 @@ Le Bestiaire (`data/bestiaire.json`) est extrait du PDF officiel français du SR
 
 Les sorts (`data/sorts.json`), les tables de classe (`data/classes.json`), les armes et les armures
 viennent du même PDF : `scripts/extraire_sorts.py`, `scripts/extraire_tables_classes.py` et
-`scripts/extraire_aptitudes.py` (aptitudes de classe et de sous-classe). Les effets chiffrés des sorts
+`scripts/extraire_aptitudes.py` (aptitudes de classe et de sous-classe). Les règles, le glossaire et les objets
+magiques (`data/regles.json`, `data/glossaire.json`) viennent de `scripts/extraire_regles.py`. Les effets chiffrés des sorts
 (`data/sorts-effets.json`) sont écrits à la main dans `scripts/effets_sorts.py`, vérifiés contre le texte.
 
 Ce travail comprend des documents tirés du Document de Référence du Système 5.2.1 (« SRD 5.2.1 »)

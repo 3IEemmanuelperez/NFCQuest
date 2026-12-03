@@ -2530,3 +2530,171 @@ main {
   font-size: 0.7rem;
   vertical-align: middle;
 }
+
+/* ------------------------------------------------ règles du SRD (1.6) */
+
+/* Un terme du glossaire, dans n'importe quel texte : souligné en pointillé, il ouvre sa définition. */
+.terme {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.feuille-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.feuille {
+  width: 100%;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: var(--fond);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.feuille-titre {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.regle-p {
+  margin: 0 0 0.6rem;
+  line-height: 1.5;
+}
+
+.regle-note {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--doux);
+  border-radius: 6px;
+  background: var(--carte);
+  font-size: 0.92rem;
+}
+
+.regle-etape {
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--accent);
+}
+
+.regle-liste {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.regle-titre-tableau {
+  margin: 0.9rem 0 0.3rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.regle-tableau {
+  overflow-x: auto;
+  margin: 0 0 0.9rem;
+  border-radius: 10px;
+  background: var(--carte);
+}
+
+.regle-tableau table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.regle-tableau th {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--doux);
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.regle-tableau td {
+  padding: 0.4rem 0.5rem;
+  vertical-align: top;
+}
+
+.regle-tableau tbody tr:nth-child(even) {
+  background: var(--carte-2);
+}
+
+.regle-fil {
+  margin: 0;
+  color: var(--doux);
+  font-size: 0.85rem;
+}
+
+.regle-entete {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.regle-entete h1 {
+  margin-top: 0.2rem;
+}
+
+.etoile {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+
+.regle-sous {
+  margin-top: 1rem;
+}
+
+.regle-sous-titre {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.regle-sous.n4 .regle-sous-titre {
+  color: var(--texte);
+  font-size: 1rem;
+}
+
+.regle-icone {
+  flex: none;
+  width: 1.8rem;
+  color: var(--accent);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.regle-extrait {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--doux);
+  font-size: 0.8rem;
+}
+
+.sous-titre {
+  margin: 0 0 0.6rem;
+  color: var(--doux);
+}
+
+/* 1.6 : cinq onglets en haut du Grimoire (§ Règles), sur une seule ligne. */
+.grimoire .onglets-haut {
+  grid-template-columns: repeat(5, 1fr);
+}

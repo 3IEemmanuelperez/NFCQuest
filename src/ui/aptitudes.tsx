@@ -12,6 +12,7 @@ import {
 import type { Heros } from '../domaine/heros';
 import { RE_FORMULE } from '../domaine/sorts';
 import { jeterFormule, Jet } from './des';
+import { Termes } from './regles';
 
 export function useAptitudes(): Aptitudes | undefined {
   const [a, setA] = useState<Aptitudes>();
@@ -29,7 +30,7 @@ export function TexteVivant({ texte, libelle }: { texte: string; libelle: string
   let dernier = 0;
   const re = new RegExp(`${RE_FORMULE.source}|_([^_]+)_`, 'g');
   for (const m of reste.matchAll(re)) {
-    morceaux.push(reste.slice(dernier, m.index));
+    morceaux.push(<Termes key={`t${dernier}`} texte={reste.slice(dernier, m.index)} />);
     if (m[0].startsWith('_')) {
       morceaux.push(<em key={m.index}>{m[3] ?? m[0].slice(1, -1)} </em>);
     } else {
@@ -42,7 +43,7 @@ export function TexteVivant({ texte, libelle }: { texte: string; libelle: string
     }
     dernier = m.index! + m[0].length;
   }
-  morceaux.push(reste.slice(dernier));
+  morceaux.push(<Termes key={`t${dernier}`} texte={reste.slice(dernier)} />);
   return (
     <p class="fiche-entree">
       {gras && (
