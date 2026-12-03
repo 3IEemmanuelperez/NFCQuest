@@ -463,6 +463,12 @@ h3 {
   grid-template-columns: repeat(4, 1fr);
 }
 
+/* Toutes les cases et boutons radio prennent l'orange de l'app (sinon le bleu d'iOS). */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
 .case {
   display: flex;
   align-items: center;
