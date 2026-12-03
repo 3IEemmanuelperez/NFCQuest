@@ -240,6 +240,14 @@ const CHAPITRES: Chapitre[] = [
             <strong>⚔︎ Combat</strong> : initiative, tours, PV de chacun. Les
             dégâts roulés s’appliquent d’un toucher ; à la fin, le combat se
             note au journal.
+            <p>
+              <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
+              d’un antagoniste un allié ; il ne rapporte pas d’XP et n’en prend
+              pas. <strong>Combat libre</strong> (case à cocher avant le premier
+              combattant) : pour s’entraîner ou opposer deux monstres, camp ◆
+              contre camp ◇. Rien n’est noté, et à la fin toutes les fiches
+              reviennent comme avant (PV, sorts, ressources, concentration).
+            </p>
           </li>
         </ul>
       </>

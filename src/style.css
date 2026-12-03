@@ -2476,3 +2476,47 @@ main {
   padding-left: 0 !important;
   list-style: none;
 }
+
+/* ------------------------------------------------ combat libre et camps (1.5) */
+
+.combat-libre-case {
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: var(--carte);
+}
+
+.combat-libre-case input {
+  margin-top: 0.15rem;
+}
+
+.combat-libre-bandeau {
+  display: flex;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.camp-marque {
+  margin-right: 0.35rem;
+  color: var(--doux);
+}
+
+.camp-marque.nous {
+  color: var(--accent);
+}
+
+.camp-allie {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--doux);
+  border-radius: 6px;
+  color: var(--doux);
+  font-size: 0.7rem;
+  vertical-align: middle;
+}

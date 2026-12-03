@@ -65,6 +65,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.2.0 — cartes du monde (images choisies dans le téléphone, jamais dans le dépôt), lieux épinglés, « tu es ici »
 - [x] 1.3.0 — photo du jour en bandeau (Aube, départ de nuit), journal repliable
 - [x] 1.4.0 — écran de démarrage (NFCQuest, version, auteurs), crédits complétés
+- [x] 1.5.0 — camps (alliés sans XP) et combat libre (entraînement, monstre contre monstre, fiches remises)
 
 ## Crédits
 
