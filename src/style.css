@@ -2399,6 +2399,16 @@ main {
   color: #f3a865;
 }
 
+.demarrage-devise {
+  margin: 0.2rem 0 0.9rem;
+  color: var(--texte);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.95rem, 4.2vw, 1.15rem);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
 .demarrage-filet {
   display: flex;
   gap: 0.75rem;
