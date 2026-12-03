@@ -29,6 +29,7 @@ import { NOMS_MOMENTS } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { ouvrirCarte } from './carte';
 
 type Ajout = { texte: string; n: number };
 
@@ -143,6 +144,9 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         value={destination}
         onInput={(e) => setDestination((e.target as HTMLInputElement).value)}
       />
+      <Bouton discret icone="carte" onClick={() => ouvrirCarte()}>
+        Voir la carte
+      </Bouton>
       <h2>Comment voyages-tu ?</h2>
       <div class="grille-choix">
         {MOYENS.map((m) => (

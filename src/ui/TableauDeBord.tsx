@@ -51,6 +51,7 @@ export function TableauDeBord({
   onInventaire,
   onFils,
   onNotice,
+  onCarte,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -60,6 +61,7 @@ export function TableauDeBord({
   onInventaire: () => void;
   onFils: () => void;
   onNotice: () => void;
+  onCarte: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -110,6 +112,7 @@ export function TableauDeBord({
       )}
 
       <div class="tuiles">
+        <Tuile icone="carte" nom="Carte du monde" large onClick={onCarte} />
         <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
         <Tuile icone="fil" nom="Fils" onClick={onFils} />
         <Tuile icone="lieu" nom="Lieux" onClick={onCarnet} />
@@ -168,15 +171,17 @@ function Tuile({
   icone,
   nom,
   detail,
+  large = false,
   onClick,
 }: {
   icone: NomIcone;
   nom: string;
   detail?: string;
+  large?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button class="tuile" onClick={onClick}>
+    <button class={large ? 'tuile large' : 'tuile'} onClick={onClick}>
       <span class="tuile-icone" aria-hidden="true">
         {ICONES[icone]}
       </span>

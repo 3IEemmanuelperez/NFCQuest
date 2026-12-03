@@ -177,6 +177,35 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: 'carte',
+    icone: 'carte',
+    titre: 'La carte du monde',
+    contenu: (
+      <>
+        <p>
+          La tuile <strong>Carte du monde</strong> de l’accueil ouvre tes cartes : Toril, Faerûn, une région, ou ta
+          propre carte dessinée. Tu choisis l’image dans Fichiers ou Photos ; elle reste dans le téléphone et
+          s’ouvre hors ligne. Chaque carte va avec un univers ; une quête retient la carte que tu y regardes.
+        </p>
+        <ul>
+          <li>Un doigt fait glisser, deux doigts zooment, deux touchers rapides zooment sur un point.</li>
+          <li>
+            <strong>Épingler</strong> : choisis un lieu de ton carnet, puis touche la carte où il se trouve. Le
+            bouton <strong>Sur la carte</strong> du badge Lieu fait la même chose pour le lieu où tu arrives.
+          </li>
+          <li>
+            Le lieu du jour pulse en orange : <strong>◎ Ici</strong> te ramène dessus. Le badge Route a un bouton
+            <strong> Voir la carte</strong> pour choisir ta destination.
+          </li>
+          <li>
+            La sauvegarde garde tes cartes et tes épingles, pas les images (trop lourdes). Après une restauration
+            sur un autre téléphone, l’app te demande de choisir l’image de nouveau.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: 'des',
     icone: 'des',
     titre: 'Les dés',

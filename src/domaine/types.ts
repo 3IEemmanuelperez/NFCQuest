@@ -20,6 +20,8 @@ export interface Quete {
   lien?: { queteId: Id; nature: NatureLien };
   /** Les héros qui la vivent ; absent (avant la 0.19) : toute la Compagnie. */
   herosIds?: string[];
+  /** Depuis la 1.2 : la carte du monde de cette quête. */
+  carteId?: Id;
   debut: string; // date réelle ISO
   fin?: string;
   jourCourant: number; // jour de quête

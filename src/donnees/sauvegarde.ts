@@ -1,5 +1,6 @@
 // Sauvegarde et restauration (voir « Spécification technique → Sauvegarde »).
 // Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
+import type { Carte } from '../domaine/cartes';
 import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
@@ -37,6 +38,8 @@ export interface Sauvegarde {
   heros?: Heros[];
   univers?: Univers[];
   creatures?: CreaturePerso[];
+  /** Depuis la 1.2 : les cartes du monde, sans leurs images. */
+  cartes?: Carte[];
 }
 
 export interface ResumeSauvegarde {
@@ -53,7 +56,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.meta], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.meta], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -72,6 +75,7 @@ export async function exporterSauvegarde(
     heros: await db.heros.toArray(),
     univers: await db.univers.toArray(),
     creatures: await db.creatures.toArray(),
+    cartes: await db.cartes.toArray(),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
   }));
 }
@@ -146,7 +150,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -162,6 +166,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       db.heros.clear(),
       db.univers.clear(),
       db.creatures.clear(),
+      db.cartes.clear(),
     ]);
     // Une sauvegarde d'une version précédente est mise à niveau au passage.
     await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
@@ -177,6 +182,8 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.heros.bulkAdd(s.heros ?? []);
     await db.univers.bulkAdd(s.univers ?? []);
     await db.creatures.bulkAdd(s.creatures ?? []);
+    // Les images des cartes restent dans le téléphone : celles qui manquent se rechargent depuis Fichiers.
+    await db.cartes.bulkAdd(s.cartes ?? []);
     if (s.bourse) await db.meta.put({ cle: 'bourse', valeur: s.bourse });
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });

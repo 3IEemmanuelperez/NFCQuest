@@ -1,0 +1,155 @@
+// Les cartes du monde (Toril, Faerûn, Icewind Dale…) : des images choisies dans le téléphone,
+// jamais livrées avec l'app (droits d'auteur, dépôt public). Chaque carte va avec un univers ;
+// les lieux du carnet s'y épinglent. La sauvegarde garde les cartes et les épingles, pas les images.
+import type { BaseQuete } from '../donnees/base';
+import type { Lieu } from './lieux';
+import type { Id } from './types';
+import { lireEtat } from './jeu';
+
+export interface Carte {
+  id: Id;
+  nom: string;
+  universId: string;
+  largeur: number;
+  hauteur: number;
+  creeLe: string;
+}
+
+/** L'image d'une carte, rangée à part : lourde, elle n'entre pas dans la sauvegarde. */
+export interface ImageCarte {
+  id: Id; // celui de la carte
+  type: string; // image/jpeg…
+  donnees: ArrayBuffer;
+}
+
+/** Une position sur la carte, en fraction de sa largeur et de sa hauteur (0 à 1). */
+export interface Position {
+  x: number;
+  y: number;
+}
+
+export interface ImagePrete {
+  type: string;
+  donnees: ArrayBuffer;
+  largeur: number;
+  hauteur: number;
+}
+
+/** Côté le plus long d'une carte importée : au-delà, Safari sur iPhone peine à l'afficher. */
+export const COTE_MAX = 4000;
+
+/** Les dimensions réduites (proportions gardées) pour tenir dans COTE_MAX et 16 millions de pixels. */
+export function dimensionsReduites(largeur: number, hauteur: number): { largeur: number; hauteur: number } {
+  const parCote = Math.min(1, COTE_MAX / Math.max(largeur, hauteur));
+  const parSurface = Math.min(1, Math.sqrt(16_000_000 / (largeur * hauteur)));
+  const k = Math.min(parCote, parSurface);
+  return { largeur: Math.max(1, Math.round(largeur * k)), hauteur: Math.max(1, Math.round(hauteur * k)) };
+}
+
+export async function listerCartes(db: BaseQuete): Promise<Carte[]> {
+  return (await db.cartes.toArray()).sort((a, b) => a.creeLe.localeCompare(b.creeLe));
+}
+
+export async function ajouterCarte(
+  db: BaseQuete,
+  nom: string,
+  universId: string,
+  image: ImagePrete,
+  maintenant = new Date(),
+): Promise<Carte> {
+  const carte: Carte = {
+    id: crypto.randomUUID(),
+    nom: nom.trim() || 'Carte',
+    universId,
+    largeur: image.largeur,
+    hauteur: image.hauteur,
+    creeLe: maintenant.toISOString(),
+  };
+  await db.transaction('rw', db.cartes, db.imagesCartes, async () => {
+    await db.cartes.add(carte);
+    await db.imagesCartes.put({ id: carte.id, type: image.type, donnees: image.donnees });
+  });
+  return carte;
+}
+
+/** Une nouvelle image (après une restauration, ou une meilleure version) : les épingles restent. */
+export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete): Promise<void> {
+  await db.transaction('rw', db.cartes, db.imagesCartes, async () => {
+    await db.cartes.update(id, { largeur: image.largeur, hauteur: image.hauteur });
+    await db.imagesCartes.put({ id, type: image.type, donnees: image.donnees });
+  });
+}
+
+export async function modifierCarte(db: BaseQuete, id: Id, champs: Partial<Pick<Carte, 'nom' | 'universId'>>): Promise<void> {
+  await db.cartes.update(id, champs);
+}
+
+/** Effacer une carte retire aussi ses épingles des lieux. */
+export async function effacerCarte(db: BaseQuete, id: Id): Promise<void> {
+  await db.transaction('rw', [db.cartes, db.imagesCartes, db.lieux, db.meta], async () => {
+    await db.cartes.delete(id);
+    await db.imagesCartes.delete(id);
+    await db.lieux
+      .filter((l) => Boolean(l.positions?.[id]))
+      .modify((l) => {
+        delete l.positions![id];
+      });
+    if ((await db.meta.get('carteCourante'))?.valeur === id) await db.meta.delete('carteCourante');
+  });
+}
+
+export async function lireImage(db: BaseQuete, id: Id): Promise<ImageCarte | undefined> {
+  return db.imagesCartes.get(id);
+}
+
+/** Épingler un lieu sur une carte, ou retirer son épingle (position absente). */
+export async function placerLieu(db: BaseQuete, lieuId: Id, carteId: Id, position?: Position): Promise<void> {
+  await db.lieux
+    .where('id')
+    .equals(lieuId)
+    .modify((l: Lieu) => {
+      const positions = { ...(l.positions ?? {}) };
+      if (position) positions[carteId] = { x: borner(position.x), y: borner(position.y) };
+      else delete positions[carteId];
+      l.positions = positions;
+    });
+}
+
+const borner = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Les lieux épinglés sur une carte. */
+export async function lieuxDeLaCarte(db: BaseQuete, carteId: Id): Promise<(Lieu & { position: Position })[]> {
+  return (await db.lieux.toArray()).flatMap((l) => {
+    const p = l.positions?.[carteId];
+    return p ? [{ ...l, position: p }] : [];
+  });
+}
+
+/**
+ * La carte à ouvrir : celle de la quête suivie, sinon la dernière regardée, sinon la première.
+ */
+export async function carteAOuvrir(db: BaseQuete): Promise<Id | undefined> {
+  const cartes = await listerCartes(db);
+  if (!cartes.length) return undefined;
+  const existe = (id: unknown): id is Id => typeof id === 'string' && cartes.some((c) => c.id === id);
+  const { quete } = await lireEtat(db);
+  if (existe(quete?.carteId)) return quete!.carteId;
+  const courante = (await db.meta.get('carteCourante'))?.valeur;
+  if (existe(courante)) return courante;
+  return cartes[0]!.id;
+}
+
+/** Regarder une carte : elle devient celle de la quête suivie (et la dernière regardée). */
+export async function choisirCarte(db: BaseQuete, id: Id): Promise<void> {
+  await db.transaction('rw', db.quetes, db.journees, db.meta, async () => {
+    await db.meta.put({ cle: 'carteCourante', valeur: id });
+    const { quete } = await lireEtat(db);
+    if (quete && quete.carteId !== id) await db.quetes.update(quete.id, { carteId: id });
+  });
+}
+
+/** Où l'on est : le lieu de la journée en cours (ou de la dernière, la nuit). */
+export async function lieuDuJour(db: BaseQuete): Promise<Id | undefined> {
+  const { journee } = await lireEtat(db);
+  return journee?.lieuId;
+}

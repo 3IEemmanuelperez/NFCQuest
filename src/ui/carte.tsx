@@ -1,0 +1,688 @@
+// La carte du monde : une fenêtre plein écran, ouverte depuis l'accueil, Lieu ou Route.
+// On la parcourt du doigt (glisser, pincer, toucher deux fois), on y épingle les lieux du carnet.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  ajouterCarte,
+  carteAOuvrir,
+  choisirCarte,
+  dimensionsReduites,
+  effacerCarte,
+  lieuDuJour,
+  lieuxDeLaCarte,
+  lireImage,
+  listerCartes,
+  modifierCarte,
+  placerLieu,
+  remplacerImage,
+  type Carte,
+  type ImagePrete,
+  type Position,
+} from '../domaine/cartes';
+import { listerLieux } from '../domaine/jeu';
+import { nomTypeLieu, type Lieu } from '../domaine/lieux';
+import { listerUnivers, SRD, type Univers } from '../domaine/univers';
+import { base } from '../donnees/base';
+import { Bouton } from './commun';
+import { Ico } from './icones';
+
+// ---------------------------------------------------------------- ouvrir et fermer, de partout
+
+export interface DemandeCarte {
+  /** Ouvrir sur ce lieu : centré s'il est épinglé, sinon prêt à l'épingler. */
+  lieuId?: string;
+  jeton: number;
+}
+
+let demande: DemandeCarte | undefined;
+const abonnes = new Set<(d: DemandeCarte | undefined) => void>();
+
+export function ouvrirCarte(o: { lieuId?: string } = {}) {
+  demande = { ...(o.lieuId ? { lieuId: o.lieuId } : {}), jeton: Date.now() };
+  for (const f of abonnes) f(demande);
+}
+
+export function fermerCarte() {
+  demande = undefined;
+  for (const f of abonnes) f(undefined);
+}
+
+export function useDemandeCarte(): DemandeCarte | undefined {
+  const [d, setD] = useState(demande);
+  useEffect(() => {
+    abonnes.add(setD);
+    return () => {
+      abonnes.delete(setD);
+    };
+  }, []);
+  return d;
+}
+
+// ---------------------------------------------------------------- préparer une image choisie
+
+/** L'image choisie dans Fichiers, réduite (4000 px au plus) et recompressée en JPEG. */
+export async function preparerImage(f: File): Promise<ImagePrete> {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const { largeur, hauteur } = dimensionsReduites(img.naturalWidth, img.naturalHeight);
+    const toile = document.createElement('canvas');
+    toile.width = largeur;
+    toile.height = hauteur;
+    const ctx = toile.getContext('2d');
+    if (!ctx) throw new Error('Toile indisponible');
+    ctx.fillStyle = '#ffffff'; // une carte au fond transparent reste lisible
+    ctx.fillRect(0, 0, largeur, hauteur);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, largeur, hauteur);
+    const blob = await new Promise<Blob>((ok, ko) =>
+      toile.toBlob((b) => (b ? ok(b) : ko(new Error('Image illisible'))), 'image/jpeg', 0.85),
+    );
+    return { type: 'image/jpeg', donnees: await blob.arrayBuffer(), largeur, hauteur };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Un bouton qui ouvre le choix d'une image dans Fichiers (ou Photos). */
+function ChoixImage({ libelle, onImage, discret = false }: { libelle: string; onImage: (i: ImagePrete) => void; discret?: boolean }) {
+  const [attente, setAttente] = useState(false);
+  const [erreur, setErreur] = useState('');
+  return (
+    <>
+      <label class={discret ? 'bouton discret choix-image' : 'bouton choix-image'}>
+        <Ico n="importer" />
+        {attente ? 'Préparation de la carte…' : libelle}
+        <input
+          type="file"
+          accept="image/*"
+          hidden
+          disabled={attente}
+          onChange={async (e) => {
+            const input = e.target as HTMLInputElement;
+            const f = input.files?.[0];
+            input.value = '';
+            if (!f) return;
+            setAttente(true);
+            setErreur('');
+            try {
+              onImage(await preparerImage(f));
+            } catch {
+              setErreur('Cette image ne se lit pas. Essaie un JPEG ou un PNG plus petit.');
+            } finally {
+              setAttente(false);
+            }
+          }}
+        />
+      </label>
+      {erreur && <p class="alerte">{erreur}</p>}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- la fenêtre
+
+type Mode =
+  | { type: 'voir' }
+  | { type: 'choisir-lieu' }
+  | { type: 'placer'; lieu: Lieu }
+  | { type: 'reglages' }
+  | { type: 'nouvelle' };
+
+type Epingle = Lieu & { position: Position };
+
+export function FenetreCarte({ d }: { d: DemandeCarte }) {
+  const [cartes, setCartes] = useState<Carte[]>();
+  const [univers, setUnivers] = useState<Univers[]>([]);
+  const [id, setId] = useState<string>();
+  const [url, setUrl] = useState<string | null>();
+  const [epingles, setEpingles] = useState<Epingle[]>([]);
+  const [ici, setIci] = useState<string>();
+  const [mode, setMode] = useState<Mode>({ type: 'voir' });
+  const [choisi, setChoisi] = useState<string>();
+  const [viser, setViser] = useState<{ position: Position; n: number }>();
+  const [message, setMessage] = useState('');
+
+  const carte = cartes?.find((c) => c.id === id);
+
+  const relireCartes = async (prefere?: string) => {
+    const cs = await listerCartes(base);
+    setCartes(cs);
+    setUnivers(await listerUnivers(base));
+    setIci(await lieuDuJour(base));
+    const cible = prefere && cs.some((c) => c.id === prefere) ? prefere : await carteAOuvrir(base);
+    setId(cible);
+    if (!cible) setMode({ type: 'nouvelle' });
+    return cible;
+  };
+
+  // Ouverture (ou nouvelle demande) : la bonne carte, et le lieu demandé.
+  useEffect(() => {
+    (async () => {
+      const cible = await relireCartes();
+      if (!cible || !d.lieuId) return;
+      const l = (await listerLieux(base)).find((x) => x.id === d.lieuId);
+      if (!l) return;
+      const p = l.positions?.[cible];
+      if (p) {
+        setChoisi(l.id);
+        setViser({ position: p, n: Date.now() });
+      } else setMode({ type: 'placer', lieu: l });
+    })();
+  }, [d.jeton]);
+
+  // L'image et les épingles de la carte regardée.
+  useEffect(() => {
+    if (!id) return;
+    let lien: string | undefined;
+    let annule = false;
+    (async () => {
+      await choisirCarte(base, id);
+      const img = await lireImage(base, id);
+      setEpingles(await lieuxDeLaCarte(base, id));
+      if (annule) return;
+      if (img) {
+        lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }));
+        setUrl(lien);
+      } else setUrl(null);
+    })();
+    return () => {
+      annule = true;
+      if (lien) URL.revokeObjectURL(lien);
+    };
+  }, [id, carte?.largeur]);
+
+  // La fenêtre se ferme avec le bouton retour du geste iOS : rien à faire, elle vit au-dessus de l'app.
+  const placer = async (lieu: Lieu, p: Position) => {
+    await placerLieu(base, lieu.id, id!, p);
+    setEpingles(await lieuxDeLaCarte(base, id!));
+    setChoisi(lieu.id);
+    setMode({ type: 'voir' });
+    setMessage(`${lieu.nom} est épinglé sur la carte.`);
+  };
+
+  const couleur = (c: Carte) => univers.find((u) => u.id === c.universId)?.couleur ?? SRD.couleur;
+  const selection = epingles.find((e) => e.id === choisi);
+
+  return (
+    <div class="fenetre-carte" role="dialog" aria-label="Carte du monde">
+      <div class="carte-haut">
+        <button class="choix carte-fermer" aria-label="Fermer la carte" onClick={fermerCarte}>
+          ✕
+        </button>
+        <div class="carte-puces">
+          {(cartes ?? []).map((c) => (
+            <button
+              key={c.id}
+              class={c.id === id && mode.type !== 'nouvelle' ? 'puce actif' : 'puce'}
+              onClick={() => (setChoisi(undefined), setMode({ type: 'voir' }), setId(c.id))}
+            >
+              <span class="pastille" style={{ background: couleur(c) }} aria-hidden="true" /> {c.nom}
+            </button>
+          ))}
+        </div>
+        <button
+          class={mode.type === 'nouvelle' ? 'choix actif carte-plus' : 'choix carte-plus'}
+          aria-label="Ajouter une carte"
+          onClick={() => setMode(mode.type === 'nouvelle' && carte ? { type: 'voir' } : { type: 'nouvelle' })}
+        >
+          +
+        </button>
+      </div>
+
+      {mode.type === 'nouvelle' || !carte ? (
+        cartes && (
+          <NouvelleCarte
+            univers={univers}
+            premiere={!cartes.length}
+            onCree={async (c) => {
+              await relireCartes(c.id);
+              setMode({ type: 'voir' });
+            }}
+            {...(carte ? { onAnnuler: () => setMode({ type: 'voir' }) } : {})}
+          />
+        )
+      ) : url === null ? (
+        <div class="carte-manque">
+          <p>
+            L'image de « {carte.nom} » n'est pas dans ce téléphone (après une restauration, par exemple). Les épingles sont
+            gardées : choisis de nouveau l'image dans Fichiers.
+          </p>
+          <ChoixImage
+            libelle="Choisir l'image"
+            onImage={async (i) => {
+              await remplacerImage(base, carte.id, i);
+              await relireCartes(carte.id);
+            }}
+          />
+        </div>
+      ) : url ? (
+        <Visionneuse
+          key={carte.id}
+          url={url}
+          carte={carte}
+          epingles={epingles}
+          ici={ici}
+          choisi={choisi}
+          viser={viser}
+          placement={mode.type === 'placer'}
+          onTouche={(p, lieuId) => {
+            setMessage('');
+            if (mode.type === 'placer') void placer(mode.lieu, p);
+            else setChoisi(lieuId);
+          }}
+        />
+      ) : (
+        <p class="contexte carte-attente">Ouverture de la carte…</p>
+      )}
+
+      {carte && url && mode.type !== 'nouvelle' && (
+        <div class="carte-bas">
+          {mode.type === 'placer' ? (
+            <div class="carte-feuille">
+              <p>
+                <Ico n="lieu" />
+                Touche la carte là où se trouve <strong>{mode.lieu.nom}</strong>.
+              </p>
+              <Bouton discret onClick={() => setMode({ type: 'voir' })}>
+                Annuler
+              </Bouton>
+            </div>
+          ) : mode.type === 'choisir-lieu' ? (
+            <ChoixLieu
+              carteId={carte.id}
+              onChoisi={(l) => setMode({ type: 'placer', lieu: l })}
+              onAnnuler={() => setMode({ type: 'voir' })}
+            />
+          ) : mode.type === 'reglages' ? (
+            <Reglages
+              carte={carte}
+              univers={univers}
+              onFini={async (efface) => {
+                setMode({ type: 'voir' });
+                await relireCartes(efface ? undefined : carte.id);
+              }}
+            />
+          ) : selection ? (
+            <div class="carte-feuille">
+              <p class="meteo-titre">
+                {selection.id === ici && <span class="carte-ici-mot">tu es ici · </span>}
+                {selection.nom}
+              </p>
+              <p class="contexte">
+                {nomTypeLieu(selection.type)}
+                {selection.visites.length ? ` · ${selection.visites.length} visite${selection.visites.length > 1 ? 's' : ''}` : ''}
+              </p>
+              <div class="rangee">
+                <Bouton discret icone="lieu" onClick={() => setMode({ type: 'placer', lieu: selection })}>
+                  Déplacer
+                </Bouton>
+                <Bouton
+                  discret
+                  icone="annuler"
+                  onClick={async () => {
+                    await placerLieu(base, selection.id, carte.id);
+                    setEpingles(await lieuxDeLaCarte(base, carte.id));
+                    setChoisi(undefined);
+                  }}
+                >
+                  Retirer
+                </Bouton>
+                <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={() => setChoisi(undefined)}>
+                  ✕
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {message && <p class="contexte carte-message">{message}</p>}
+              <div class="carte-actions">
+                <button class="choix" onClick={() => setMode({ type: 'choisir-lieu' })}>
+                  <Ico n="lieu" />
+                  Épingler
+                </button>
+                <button
+                  class="choix"
+                  disabled={!epingles.some((e) => e.id === ici)}
+                  onClick={() => {
+                    const e = epingles.find((x) => x.id === ici);
+                    if (e) (setChoisi(e.id), setViser({ position: e.position, n: Date.now() }));
+                  }}
+                >
+                  ◎ Ici
+                </button>
+                <button class="choix" aria-label="Réglages de la carte" onClick={() => setMode({ type: 'reglages' })}>
+                  ⚙︎
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- glisser, pincer, toucher
+
+interface Vue {
+  s: number;
+  x: number;
+  y: number;
+}
+
+function Visionneuse({
+  url,
+  carte,
+  epingles,
+  ici,
+  choisi,
+  viser,
+  placement,
+  onTouche,
+}: {
+  url: string;
+  carte: Carte;
+  epingles: Epingle[];
+  ici: string | undefined;
+  choisi: string | undefined;
+  viser: { position: Position; n: number } | undefined;
+  placement: boolean;
+  onTouche: (p: Position, lieuId: string | undefined) => void;
+}) {
+  const boite = useRef<HTMLDivElement>(null);
+  const [vue, setVue] = useState<Vue>();
+  const vueRef = useRef<Vue | undefined>(undefined);
+  vueRef.current = vue;
+  const doigts = useRef(new Map<number, { x: number; y: number }>());
+  const geste = useRef<{ debut: number; x: number; y: number; bouge: boolean; cible: string | undefined } | undefined>(undefined);
+  const dernierTap = useRef<{ t: number; x: number; y: number } | undefined>(undefined);
+
+  const taille = () => {
+    const r = boite.current!.getBoundingClientRect();
+    return { W: r.width, H: r.height, gauche: r.left, haut: r.top };
+  };
+  const ajuste = () => {
+    const { W, H } = taille();
+    return Math.min(W / carte.largeur, H / carte.hauteur);
+  };
+  const borner = (v: Vue): Vue => {
+    const { W, H } = taille();
+    const min = ajuste();
+    const s = Math.min(Math.max(v.s, min), Math.max(min * 12, 2));
+    const w = carte.largeur * s;
+    const h = carte.hauteur * s;
+    // L'image garde toujours un morceau au centre de l'écran.
+    const x = Math.min(W / 2, Math.max(W / 2 - w, v.x));
+    const y = Math.min(H / 2, Math.max(H / 2 - h, v.y));
+    return { s, x, y };
+  };
+  const centrer = () => {
+    const { W, H } = taille();
+    const s = ajuste();
+    setVue({ s, x: (W - carte.largeur * s) / 2, y: (H - carte.hauteur * s) / 2 });
+  };
+  const zoomer = (k: number, px: number, py: number) => {
+    const v = vueRef.current!;
+    const n = borner({ ...v, s: v.s * k });
+    const kk = n.s / v.s;
+    setVue(borner({ s: n.s, x: px - (px - v.x) * kk, y: py - (py - v.y) * kk }));
+  };
+
+  useEffect(() => {
+    centrer();
+    const el = boite.current!;
+    // Safari zoome la page entière sur un pincement : on le lui interdit ici.
+    const bloquer = (e: Event) => e.preventDefault();
+    el.addEventListener('gesturestart', bloquer);
+    const roue = (e: WheelEvent) => {
+      e.preventDefault();
+      const { gauche, haut } = taille();
+      zoomer(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - gauche, e.clientY - haut);
+    };
+    el.addEventListener('wheel', roue, { passive: false });
+    return () => {
+      el.removeEventListener('gesturestart', bloquer);
+      el.removeEventListener('wheel', roue);
+    };
+  }, [url]);
+
+  // Aller voir un lieu : zoom raisonnable, centré dessus.
+  useEffect(() => {
+    if (!viser || !boite.current) return;
+    const { W, H } = taille();
+    const s = Math.max(ajuste() * 3, vueRef.current?.s ?? 0);
+    setVue(borner({ s, x: W / 2 - viser.position.x * carte.largeur * s, y: H / 2 - viser.position.y * carte.hauteur * s }));
+  }, [viser?.n]);
+
+  const local = (e: PointerEvent) => {
+    const { gauche, haut } = taille();
+    return { x: e.clientX - gauche, y: e.clientY - haut };
+  };
+
+  const appui = (e: PointerEvent) => {
+    boite.current!.setPointerCapture(e.pointerId);
+    const p = local(e);
+    doigts.current.set(e.pointerId, p);
+    if (doigts.current.size === 1) {
+      const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lieu]')?.dataset.lieu;
+      geste.current = { debut: Date.now(), x: p.x, y: p.y, bouge: false, cible };
+    } else if (geste.current) geste.current.bouge = true;
+  };
+
+  const glisse = (e: PointerEvent) => {
+    const avant = doigts.current.get(e.pointerId);
+    if (!avant || !vueRef.current) return;
+    const p = local(e);
+    const v = vueRef.current;
+    if (doigts.current.size === 1) {
+      if (geste.current && Math.hypot(p.x - geste.current.x, p.y - geste.current.y) > 6) geste.current.bouge = true;
+      if (geste.current?.bouge) setVue(borner({ s: v.s, x: v.x + p.x - avant.x, y: v.y + p.y - avant.y }));
+      doigts.current.set(e.pointerId, p);
+      return;
+    }
+    // Deux doigts : l'écart donne le zoom, le milieu suit les doigts.
+    const [a, b] = [...doigts.current.entries()];
+    const autre = a![0] === e.pointerId ? b![1] : a![1];
+    const dAvant = Math.hypot(avant.x - autre.x, avant.y - autre.y) || 1;
+    const dApres = Math.hypot(p.x - autre.x, p.y - autre.y) || 1;
+    const mAvant = { x: (avant.x + autre.x) / 2, y: (avant.y + autre.y) / 2 };
+    const mApres = { x: (p.x + autre.x) / 2, y: (p.y + autre.y) / 2 };
+    const n = borner({ ...v, s: (v.s * dApres) / dAvant });
+    const kk = n.s / v.s;
+    setVue(borner({ s: n.s, x: mApres.x - (mAvant.x - v.x) * kk, y: mApres.y - (mAvant.y - v.y) * kk }));
+    doigts.current.set(e.pointerId, p);
+  };
+
+  const leve = (e: PointerEvent) => {
+    doigts.current.delete(e.pointerId);
+    const g = geste.current;
+    if (doigts.current.size > 0 || !g) return;
+    geste.current = undefined;
+    if (g.bouge || Date.now() - g.debut > 500 || !vueRef.current) return;
+    // Un toucher : deux de suite zooment, un seul choisit une épingle ou place un lieu.
+    const t = dernierTap.current;
+    if (!placement && !g.cible && t && Date.now() - t.t < 320 && Math.hypot(g.x - t.x, g.y - t.y) < 30) {
+      dernierTap.current = undefined;
+      zoomer(2, g.x, g.y);
+      return;
+    }
+    dernierTap.current = { t: Date.now(), x: g.x, y: g.y };
+    const v = vueRef.current;
+    onTouche({ x: (g.x - v.x) / v.s / carte.largeur, y: (g.y - v.y) / v.s / carte.hauteur }, g.cible);
+  };
+
+  return (
+    <div
+      ref={boite}
+      class={placement ? 'carte-vue placement' : 'carte-vue'}
+      onPointerDown={appui}
+      onPointerMove={glisse}
+      onPointerUp={leve}
+      onPointerCancel={leve}
+    >
+      {vue && (
+        <div
+          class="carte-plan"
+          style={{
+            width: `${carte.largeur}px`,
+            height: `${carte.hauteur}px`,
+            transform: `translate(${vue.x}px, ${vue.y}px) scale(${vue.s})`,
+          }}
+        >
+          <img src={url} alt={carte.nom} draggable={false} width={carte.largeur} height={carte.hauteur} />
+          {epingles.map((e) => (
+            <div
+              key={e.id}
+              data-lieu={e.id}
+              class={`epingle ${e.id === ici ? 'ici' : ''} ${e.id === choisi ? 'choisie' : ''}`}
+              style={{
+                left: `${e.position.x * carte.largeur}px`,
+                top: `${e.position.y * carte.hauteur}px`,
+                transform: `scale(${1 / vue.s})`,
+              }}
+            >
+              <span class="epingle-point" />
+              <span class="epingle-nom">{e.nom}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- feuilles du bas
+
+function ChoixLieu({ carteId, onChoisi, onAnnuler }: { carteId: string; onChoisi: (l: Lieu) => void; onAnnuler: () => void }) {
+  const [lieux, setLieux] = useState<Lieu[]>();
+  useEffect(() => {
+    listerLieux(base).then(setLieux);
+  }, []);
+  if (!lieux) return null;
+  return (
+    <div class="carte-feuille carte-liste">
+      <p class="meteo-titre">Quel lieu épingler ?</p>
+      {lieux.length === 0 ? (
+        <p class="contexte">Ton carnet de lieux est vide : touche le badge Lieu en arrivant quelque part.</p>
+      ) : (
+        <div class="bloc">
+          {lieux.map((l) => (
+            <button key={l.id} class="ligne" onClick={() => onChoisi(l)}>
+              <span class="ligne-texte">
+                <span class="ligne-resume">{l.nom}</span>
+                <span class="ligne-joueur">{nomTypeLieu(l.type)}</span>
+              </span>
+              <span class="ligne-heure">{l.positions?.[carteId] ? 'épinglé' : ''}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <Bouton discret onClick={onAnnuler}>
+        Annuler
+      </Bouton>
+    </div>
+  );
+}
+
+function ChoixUnivers({ univers, valeur, onChange }: { univers: Univers[]; valeur: string; onChange: (id: string) => void }) {
+  return (
+    <div class="univers-filtre">
+      {univers.map((u) => (
+        <button key={u.id} class={valeur === u.id ? 'puce actif' : 'puce'} onClick={() => onChange(u.id)}>
+          <span class="pastille" style={{ background: u.couleur }} aria-hidden="true" /> {u.nom}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function NouvelleCarte({
+  univers,
+  premiere,
+  onCree,
+  onAnnuler,
+}: {
+  univers: Univers[];
+  premiere: boolean;
+  onCree: (c: Carte) => void;
+  onAnnuler?: () => void;
+}) {
+  const [nom, setNom] = useState('');
+  const [universId, setUniversId] = useState((univers.at(-1) ?? SRD).id);
+  return (
+    <div class="carte-nouvelle">
+      <h1>{premiere ? 'Ta première carte' : 'Une nouvelle carte'}</h1>
+      {premiere && (
+        <p class="contexte">
+          Choisis une image de carte dans Fichiers ou Photos : Toril, Faerûn, une région, ou ta propre carte dessinée. Elle
+          reste dans ce téléphone et s'ouvre hors ligne.
+        </p>
+      )}
+      <label class="champ">
+        Nom
+        <input class="saisie" placeholder="Toril, Icewind Dale…" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+      </label>
+      <p class="champ-titre">Univers</p>
+      <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
+      <ChoixImage libelle="Choisir l'image" onImage={async (i) => onCree(await ajouterCarte(base, nom, universId, i))} />
+      {onAnnuler && (
+        <Bouton discret onClick={onAnnuler}>
+          Annuler
+        </Bouton>
+      )}
+    </div>
+  );
+}
+
+function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]; onFini: (efface: boolean) => void }) {
+  const [nom, setNom] = useState(carte.nom);
+  const [universId, setUniversId] = useState(carte.universId);
+  const [effacer, setEffacer] = useState(false);
+  return (
+    <div class="carte-feuille carte-liste">
+      <label class="champ">
+        Nom
+        <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+      </label>
+      <p class="champ-titre">Univers</p>
+      <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
+      <Bouton
+        icone="valider"
+        onClick={async () => {
+          await modifierCarte(base, carte.id, { nom: nom.trim() || carte.nom, universId });
+          onFini(false);
+        }}
+      >
+        Enregistrer
+      </Bouton>
+      <ChoixImage
+        discret
+        libelle="Remplacer l'image"
+        onImage={async (i) => {
+          await remplacerImage(base, carte.id, i);
+          onFini(false);
+        }}
+      />
+      {effacer ? (
+        <Bouton
+          icone="effacer"
+          onClick={async () => {
+            await effacerCarte(base, carte.id);
+            onFini(true);
+          }}
+        >
+          Oui, effacer « {carte.nom} » et ses épingles
+        </Bouton>
+      ) : (
+        <Bouton discret onClick={() => setEffacer(true)}>
+          Effacer la carte
+        </Bouton>
+      )}
+      <Bouton discret onClick={() => onFini(false)}>
+        Retour
+      </Bouton>
+    </div>
+  );
+}

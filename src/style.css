@@ -2048,3 +2048,184 @@ main {
   font-size: 0.65rem;
   font-weight: 700;
 }
+
+/* ------------------------------------------------ carte du monde (1.2) */
+
+.fenetre-carte {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  padding-top: env(safe-area-inset-top);
+}
+
+.carte-haut {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+}
+
+.carte-haut .choix {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.carte-puces {
+  display: flex;
+  flex: 1;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.carte-vue {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--carte);
+}
+
+.carte-vue.placement {
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.carte-plan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.carte-plan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.epingle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  transform-origin: 0 0;
+}
+
+.epingle-point {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid var(--fond);
+  border-radius: 50%;
+  background: var(--b-lieu);
+  box-shadow: 0 0 0 2px var(--texte);
+}
+
+.epingle-nom {
+  margin-top: -8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(20, 18, 26, 0.8);
+  color: var(--texte);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.epingle.choisie .epingle-point {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.epingle.ici .epingle-point {
+  background: var(--accent);
+  animation: ici 1.8s ease-out infinite;
+}
+
+.epingle.ici .epingle-nom {
+  color: var(--accent);
+}
+
+@keyframes ici {
+  0% { box-shadow: 0 0 0 2px var(--texte), 0 0 0 2px rgba(232, 135, 58, 0.7); }
+  100% { box-shadow: 0 0 0 2px var(--texte), 0 0 0 18px rgba(232, 135, 58, 0); }
+}
+
+.carte-bas {
+  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: var(--fond);
+}
+
+.carte-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.4rem;
+}
+
+.carte-actions .choix {
+  min-height: 48px;
+}
+
+.carte-feuille .bouton {
+  margin-bottom: 0.4rem;
+}
+
+.carte-liste {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.carte-message {
+  margin: 0 0 0.4rem;
+}
+
+.carte-ici-mot {
+  color: var(--accent);
+}
+
+.carte-nouvelle,
+.carte-manque {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 1rem 2rem;
+}
+
+.carte-attente {
+  flex: 1;
+  padding: 1rem;
+}
+
+.choix-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tuile.large {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 0.6rem;
+  min-height: 56px;
+  font-size: 1rem;
+}
+
+.carte-feuille .rangee .carte-fermer-feuille {
+  flex: none;
+  min-width: 52px;
+  min-height: 52px;
+  margin-bottom: 0.4rem;
+}

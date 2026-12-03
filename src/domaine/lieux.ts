@@ -24,6 +24,8 @@ export interface Lieu {
   notes?: string;
   visites: Visite[];
   creeLe: string;
+  /** Depuis la 1.2 : l'épingle du lieu sur chaque carte (id de carte → position, en fractions). */
+  positions?: Record<string, { x: number; y: number }>;
 }
 
 export interface DetailAmbiance {

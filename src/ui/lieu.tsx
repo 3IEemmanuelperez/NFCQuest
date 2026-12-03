@@ -19,6 +19,7 @@ import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { ouvrirCarte } from './carte';
 
 export function EcranLieu({
   entreeId,
@@ -226,6 +227,9 @@ function SurPlace({ onTexte }: { onTexte: (t: string) => void }) {
         {visites > 1 ? ` · ${visites}e visite` : ''}
       </p>
       {lieu.notes && <p class="presage">{lieu.notes}</p>}
+      <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>
+        Sur la carte
+      </Bouton>
 
       {ambiance.type === 'aucune' && (
         <div class="rangee">

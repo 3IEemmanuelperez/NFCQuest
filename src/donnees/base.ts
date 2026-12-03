@@ -8,6 +8,7 @@ import type { Indice, Objet } from '../domaine/trouvailles';
 import type { Fil } from '../domaine/fils';
 import type { Heros } from '../domaine/heros';
 import type { CreaturePerso, Univers } from '../domaine/univers';
+import type { Carte, ImageCarte } from '../domaine/cartes';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
 
@@ -31,6 +32,8 @@ export class BaseQuete extends Dexie {
   declare heros: Table<Heros, string>;
   declare univers: Table<Univers, string>;
   declare creatures: Table<CreaturePerso, string>;
+  declare cartes: Table<Carte, string>;
+  declare imagesCartes: Table<ImageCarte, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -66,6 +69,8 @@ export class BaseQuete extends Dexie {
     this.version(8).stores({ heros: 'id' });
     // V1 (Bestiaire perso) : les univers du joueur et ses créatures.
     this.version(9).stores({ univers: 'id', creatures: 'id, universId' });
+    // 1.2 (cartes du monde) : les cartes, et leurs images à part (hors sauvegarde).
+    this.version(10).stores({ cartes: 'id, universId', imagesCartes: 'id' });
   }
 }
 

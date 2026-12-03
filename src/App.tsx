@@ -16,6 +16,7 @@ import { base } from './donnees/base';
 import { Bouton } from './ui/commun';
 import { Ico, type NomIcone } from './ui/icones';
 import { EcranNotice } from './ui/notice';
+import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -121,6 +122,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
     if (nav.onglet === 'grimoire') setGrimoireVu(true);
   }, [nav.onglet]);
   const [doublon, setDoublon] = useState(false);
+  const demandeCarte = useDemandeCarte();
   const {
     needRefresh: [majDispo],
     updateServiceWorker,
@@ -195,6 +197,11 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           <AppliquerJet />
         </PlateauDes>
       )}
+      {demandeCarte && (
+        <Garde>
+          <FenetreCarte d={demandeCarte} />
+        </Garde>
+      )}
       <BarreOnglets
         actif={nav.onglet}
         onChoisir={(o) => {
@@ -245,6 +252,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
+          onCarte={() => ouvrirCarte()}
         />
       );
 
