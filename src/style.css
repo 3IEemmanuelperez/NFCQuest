@@ -2322,3 +2322,123 @@ main {
 .journal:not([open]) {
   margin-bottom: 0.75rem;
 }
+
+/* ------------------------------------------------ écran de démarrage (1.4) */
+
+.demarrage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+  background: #000;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.45s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.demarrage.sortie {
+  opacity: 0;
+}
+
+.demarrage-centre {
+  animation: demarrage-apparait 1.4s ease-out both;
+}
+
+.demarrage-nom {
+  margin: 0.35rem 0;
+  color: var(--accent);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(2.6rem, 14vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  text-shadow: 0 0 28px rgba(232, 135, 58, 0.35);
+}
+
+/* « Quest » un ton plus clair : le même orange, éclairé. */
+.demarrage-quest {
+  color: #f3a865;
+}
+
+.demarrage-filet {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.demarrage-filet span {
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+.demarrage-filet span:last-child {
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.demarrage-version {
+  margin: 1.5rem 0 0.4rem;
+  color: var(--texte);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.demarrage-auteurs {
+  margin: 0;
+  color: var(--doux);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.demarrage-entrer {
+  position: absolute;
+  bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  margin: 0;
+  color: var(--doux);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: demarrage-pulse 2.2s ease-in-out 1.4s infinite both;
+}
+
+@keyframes demarrage-apparait {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    letter-spacing: 0.02em;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes demarrage-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demarrage-centre,
+  .demarrage-entrer {
+    animation: none;
+  }
+}
+
+.credits {
+  padding-left: 0 !important;
+  list-style: none;
+}

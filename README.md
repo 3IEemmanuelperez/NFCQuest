@@ -64,6 +64,14 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.1.0 — antagonistes (fiches de héros rangées au Bestiaire, avec FP), repartir de nuit au second Crépuscule
 - [x] 1.2.0 — cartes du monde (images choisies dans le téléphone, jamais dans le dépôt), lieux épinglés, « tu es ici »
 - [x] 1.3.0 — photo du jour en bandeau (Aube, départ de nuit), journal repliable
+- [x] 1.4.0 — écran de démarrage (NFCQuest, version, auteurs), crédits complétés
+
+## Crédits
+
+- Original concept - Emmanuel Perez
+- Design and project managing : Emmanuel Perez
+- Code : Claude AI
+- Police du titre : [Cinzel](https://fonts.google.com/specimen/Cinzel), Natanael Gama, SIL Open Font License 1.1
 
 ## Bestiaire, sorts et licence du SRD
 

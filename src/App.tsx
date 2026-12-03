@@ -18,6 +18,7 @@ import { Ico, type NomIcone } from './ui/icones';
 import { EcranNotice } from './ui/notice';
 import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
+import { Demarrage } from './ui/Demarrage';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -124,6 +125,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   }, [nav.onglet]);
   const [doublon, setDoublon] = useState(false);
   const demandeCarte = useDemandeCarte();
+  // L'écran de démarrage, à chaque ouverture normale ; un badge entre directement.
+  const [demarrage, setDemarrage] = useState(lecture.kind === 'aucun');
   const {
     needRefresh: [majDispo],
     updateServiceWorker,
@@ -198,6 +201,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           <AppliquerJet />
         </PlateauDes>
       )}
+      {demarrage && <Demarrage onEntrer={() => setDemarrage(false)} />}
       {demandeCarte && (
         <Garde>
           <FenetreCarte d={demandeCarte} />
