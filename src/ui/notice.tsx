@@ -107,6 +107,14 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>Toucher une ligne du journal (onglet Quête) permet de la compléter ou de la corriger.</li>
           <li>
+            <strong>Photo du jour</strong> (facultatif) : à l’Aube, ou au départ d’une sortie de nuit, « Photo du jour »
+            prend ou choisit une photo. Elle orne la journée d’un bandeau : glisse du doigt pour la cadrer. On la
+            retrouve à l’accueil, dans le journal, dans Mémoire et dans « Précédemment… ». La sauvegarde l’emporte.
+          </li>
+          <li>
+            Le titre <strong>Journal</strong> de l’accueil replie le journal ; l’app se souvient de ton choix.
+          </li>
+          <li>
             <strong>Repartir de nuit</strong> : touche Crépuscule une seconde fois (au moins 10 secondes après). La
             journée se rouvre en pleine nuit ; le repos long est perdu. Le Crépuscule suivant ramène au camp.
           </li>

@@ -59,14 +59,14 @@ export function useDemandeCarte(): DemandeCarte | undefined {
 
 // ---------------------------------------------------------------- préparer une image choisie
 
-/** L'image choisie dans Fichiers, réduite (4000 px au plus) et recompressée en JPEG. */
-export async function preparerImage(f: File): Promise<ImagePrete> {
+/** L'image choisie dans Fichiers, réduite (4000 px au plus, ou le côté demandé) et recompressée en JPEG. */
+export async function preparerImage(f: File, cote?: number): Promise<ImagePrete> {
   const url = URL.createObjectURL(f);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const { largeur, hauteur } = dimensionsReduites(img.naturalWidth, img.naturalHeight);
+    const { largeur, hauteur } = dimensionsReduites(img.naturalWidth, img.naturalHeight, cote);
     const toile = document.createElement('canvas');
     toile.width = largeur;
     toile.height = hauteur;

@@ -36,6 +36,7 @@ import { Bouton, Ecran, LigneEntree } from './commun';
 import { LigneMeteo } from './meteo';
 import { Chronique, libelleLien, LienEtCompagnie, ProposerReprise, QuiTAccompagne } from './quetes';
 import { Ico, type NomIcone } from './icones';
+import { BandeauDeLaVeille, BandeauJour } from './photo';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -162,6 +163,7 @@ export function Precedemment() {
       {veille && veille.length > 0 && (
         <div class="bloc">
           <h2>Précédemment…</h2>
+          <BandeauDeLaVeille />
           {veille.map((e) => (
             <LigneEntree key={e.id} e={e} />
           ))}
@@ -195,6 +197,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
     <Ecran titre="Où en suis-je ?">
       {etat.quete ? (
         <>
+          <BandeauJour journeeId={etat.journee?.id} />
           <ResumeQuete etat={etat} />
           <QuiTAccompagne />
           {derniers.length > 0 && (

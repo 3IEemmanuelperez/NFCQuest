@@ -13,17 +13,22 @@ import { StatutApp } from './StatutApp';
 import { CarteHeros } from './combat';
 import { MesQuetes } from './quetes';
 import { ICONES, type NomIcone } from './icones';
+import { BandeauJour } from './photo';
+
+const CLE_JOURNAL = 'nfcquest.journal';
 
 interface GroupeJour {
   cle: string;
   titre: string;
   entrees: Entree[];
+  journeeId?: Id;
 }
 
 function grouperParJour(
   entrees: Entree[],
   titres: Map<Id, string>,
   meteos: Map<string, string>,
+  journees: Map<string, Id>,
 ): GroupeJour[] {
   const groupes: GroupeJour[] = [];
   for (const e of entrees) {
@@ -34,7 +39,8 @@ function grouperParJour(
       const titre = e.queteId
         ? `Jour ${e.contexte.jour} — ${titres.get(e.queteId) ?? 'quête'}${meteo ? ` · ${meteo}` : ''}`
         : 'Hors quête';
-      g = { cle, titre, entrees: [] };
+      const journeeId = e.journeeId ?? journees.get(cle);
+      g = { cle, titre, entrees: [], ...(journeeId ? { journeeId } : {}) };
       groupes.push(g);
     }
     g.entrees.push(e);
@@ -68,6 +74,15 @@ export function TableauDeBord({
   const [titres, setTitres] = useState(new Map<Id, string>());
   const [sauvegarde, setSauvegarde] = useState<Date>();
   const [meteos, setMeteos] = useState(new Map<string, string>());
+  const [journeesParCle, setJourneesParCle] = useState(new Map<string, Id>());
+  // Le journal se replie ; l'app se souvient du choix (ouvert par défaut).
+  const [journalOuvert, setJournalOuvert] = useState(() => {
+    try {
+      return localStorage.getItem(CLE_JOURNAL) !== 'ferme';
+    } catch {
+      return true;
+    }
+  });
   const [rev, setRev] = useState(0);
 
   useEffect(() => {
@@ -78,6 +93,7 @@ export function TableauDeBord({
       setTitres(new Map(quetes.map((q) => [q.id, q.titre])));
       setSauvegarde(await derniereSauvegarde(base));
       const journees = await base.journees.toArray();
+      setJourneesParCle(new Map(journees.map((j) => [`${j.queteId}-${j.numero}`, j.id] as const)));
       setMeteos(
         new Map(
           journees.flatMap((j) => (j.meteo ? [[`${j.queteId}-${j.numero}`, libelleMeteo(j.meteo)] as const] : [])),
@@ -98,18 +114,37 @@ export function TableauDeBord({
           </Bouton>
         </div>
       ) : (
-        <ResumeQuete etat={etat} />
+        <>
+          <BandeauJour journeeId={etat.journee?.id} />
+          <ResumeQuete etat={etat} />
+        </>
       )}
       <MesQuetes etat={etat} onNouvelle={onDeclarer} onChange={() => setRev((r) => r + 1)} />
 
       <CarteHeros onChange={() => setRev((r) => r + 1)} />
 
-      <h2>Journal</h2>
-      {entrees.length === 0 ? (
-        <p class="contexte">Le journal est vide. Chaque badge touché y ajoute une ligne.</p>
-      ) : (
-        <Journal groupes={grouperParJour(entrees, titres, meteos)} onModifier={onModifier} />
-      )}
+      <details
+        class="journal"
+        open={journalOuvert}
+        onToggle={(e) => {
+          const ouvert = (e.currentTarget as HTMLDetailsElement).open;
+          setJournalOuvert(ouvert);
+          try {
+            localStorage.setItem(CLE_JOURNAL, ouvert ? 'ouvert' : 'ferme');
+          } catch {
+            /* rien */
+          }
+        }}
+      >
+        <summary>
+          <h2>Journal</h2>
+        </summary>
+        {entrees.length === 0 ? (
+          <p class="contexte">Le journal est vide. Chaque badge touché y ajoute une ligne.</p>
+        ) : (
+          <Journal groupes={grouperParJour(entrees, titres, meteos, journeesParCle)} onModifier={onModifier} />
+        )}
+      </details>
 
       <div class="tuiles">
         <Tuile icone="carte" nom="Carte du monde" large onClick={onCarte} />
@@ -143,6 +178,7 @@ const JOURS_VISIBLES = 3;
 function Journal({ groupes, onModifier }: { groupes: GroupeJour[]; onModifier: (id: Id) => void }) {
   const bloc = (g: GroupeJour) => (
     <div class="bloc" key={g.cle + g.entrees[0]!.id}>
+      {g.journeeId && <BandeauJour journeeId={g.journeeId} petit />}
       <h3>{g.titre}</h3>
       {g.entrees.map((e) => (
         <LigneEntree key={e.id} e={e} onClick={() => onModifier(e.id)} />

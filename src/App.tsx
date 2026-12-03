@@ -17,6 +17,7 @@ import { Bouton } from './ui/commun';
 import { Ico, type NomIcone } from './ui/icones';
 import { EcranNotice } from './ui/notice';
 import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
+import { BandeauDuJourCourant } from './ui/photo';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -466,6 +467,7 @@ function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => voi
       invite="Le programme du jour (facultatif)"
       avant={
         <>
+          <BandeauDuJourCourant modifiable />
           <ReposNuit />
           <QuiTAccompagne />
           <CarteMeteo onTexte={(texte) => setAjout((a) => ({ texte, n: (a?.n ?? 0) + 1 }))} />
@@ -492,6 +494,7 @@ function EcranEtat({ nuit = false, onTermine }: { nuit?: boolean; onTermine: () 
             <Ico n="repos" />
             Pleine nuit
           </h1>
+          <BandeauDuJourCourant modifiable />
           <p>
             Tu repars en pleine nuit, jour {etat.journee?.numero}. Les badges notent de nouveau tes faits ; le prochain
             Crépuscule clôt cette sortie et te ramène au camp.

@@ -39,8 +39,8 @@ export interface ImagePrete {
 export const COTE_MAX = 4000;
 
 /** Les dimensions réduites (proportions gardées) pour tenir dans COTE_MAX et 16 millions de pixels. */
-export function dimensionsReduites(largeur: number, hauteur: number): { largeur: number; hauteur: number } {
-  const parCote = Math.min(1, COTE_MAX / Math.max(largeur, hauteur));
+export function dimensionsReduites(largeur: number, hauteur: number, cote = COTE_MAX): { largeur: number; hauteur: number } {
+  const parCote = Math.min(1, cote / Math.max(largeur, hauteur));
   const parSurface = Math.min(1, Math.sqrt(16_000_000 / (largeur * hauteur)));
   const k = Math.min(parCote, parSurface);
   return { largeur: Math.max(1, Math.round(largeur * k)), hauteur: Math.max(1, Math.round(hauteur * k)) };

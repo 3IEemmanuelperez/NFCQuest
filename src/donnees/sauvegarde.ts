@@ -1,6 +1,7 @@
 // Sauvegarde et restauration (voir « Spécification technique → Sauvegarde »).
 // Un seul fichier JSON lisible contient toute la partie. L'import remplace tout.
 import type { Carte } from '../domaine/cartes';
+import { photoDepuisSauvegarde, photoVersSauvegarde, type PhotoSauvegardee } from '../domaine/photos';
 import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
@@ -40,6 +41,8 @@ export interface Sauvegarde {
   creatures?: CreaturePerso[];
   /** Depuis la 1.2 : les cartes du monde, sans leurs images. */
   cartes?: Carte[];
+  /** Depuis la 1.3 : les photos du jour, réduites, en base64. */
+  photos?: PhotoSauvegardee[];
 }
 
 export interface ResumeSauvegarde {
@@ -56,7 +59,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.meta], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -76,6 +79,7 @@ export async function exporterSauvegarde(
     univers: await db.univers.toArray(),
     creatures: await db.creatures.toArray(),
     cartes: await db.cartes.toArray(),
+    photos: (await db.photos.toArray()).map(photoVersSauvegarde),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
   }));
 }
@@ -127,6 +131,13 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
     }
   }
+  const photos = brut.photos;
+  if (
+    photos !== undefined &&
+    (!Array.isArray(photos) || !photos.every((x) => estObjet(x) && typeof x.journeeId === 'string' && typeof x.base64 === 'string'))
+  ) {
+    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « photos » illisible).');
+  }
   if (typeof brut.creeLe !== 'string') {
     throw new SauvegardeInvalide('Cette sauvegarde est abîmée (date illisible).');
   }
@@ -150,7 +161,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -167,6 +178,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       db.univers.clear(),
       db.creatures.clear(),
       db.cartes.clear(),
+      db.photos.clear(),
     ]);
     // Une sauvegarde d'une version précédente est mise à niveau au passage.
     await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
@@ -184,6 +196,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.creatures.bulkAdd(s.creatures ?? []);
     // Les images des cartes restent dans le téléphone : celles qui manquent se rechargent depuis Fichiers.
     await db.cartes.bulkAdd(s.cartes ?? []);
+    await db.photos.bulkAdd((s.photos ?? []).map(photoDepuisSauvegarde));
     if (s.bourse) await db.meta.put({ cle: 'bourse', valeur: s.bourse });
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });

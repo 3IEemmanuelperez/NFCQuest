@@ -30,7 +30,7 @@ it('une partie de la V0 est reprise en V1, avec saison et climat par défaut', a
 
   const db = new BaseQuete(nom);
   await db.open();
-  expect(db.verno).toBe(10);
+  expect(db.verno).toBe(11);
   const [q] = await db.quetes.toArray();
   expect(q?.titre).toBe('Le phare noir');
   expect(q?.saison).toBe('automne'); // 30 novembre

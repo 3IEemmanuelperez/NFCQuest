@@ -2235,3 +2235,90 @@ main {
   min-height: 52px;
   margin-bottom: 0.4rem;
 }
+
+/* ------------------------------------------------ photo du jour (1.3) */
+
+.bandeau {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 1;
+  margin: 0 0 0.75rem;
+  border-radius: 14px;
+  background: var(--carte);
+}
+
+.bandeau.petit {
+  margin-bottom: 0.5rem;
+  border-radius: 10px;
+}
+
+.bandeau img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.bandeau.cadrable {
+  touch-action: none;
+  cursor: grab;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.bandeau-aide {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(20, 18, 26, 0.75);
+  color: var(--texte);
+  font-size: 0.75rem;
+}
+
+.choix-photo {
+  min-height: 48px;
+  margin-bottom: 0.75rem;
+  gap: 0.2rem;
+}
+
+.bandeau-actions .choix-photo {
+  margin-bottom: 0;
+}
+
+.bandeau-actions {
+  margin-bottom: 0.75rem;
+}
+
+/* Le journal de l'accueil se replie (1.3). */
+.journal > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.journal > summary::-webkit-details-marker {
+  display: none;
+}
+
+.journal > summary::before {
+  content: '▸';
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+
+.journal[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.journal > summary h2 {
+  margin: 0.75rem 0;
+}
+
+.journal:not([open]) {
+  margin-bottom: 0.75rem;
+}
