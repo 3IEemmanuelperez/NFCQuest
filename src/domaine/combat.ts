@@ -22,6 +22,7 @@ export interface GroupeAdversaires {
   fp: Fp;
   nombre: number;
   creatureId?: string; // venu du Bestiaire
+  antagonisteId?: string; // un antagoniste du Bestiaire (1.4.2)
 }
 
 export interface Combat {

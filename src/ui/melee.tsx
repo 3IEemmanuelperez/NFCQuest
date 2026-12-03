@@ -423,7 +423,7 @@ function Suivi({
       }),
       ...creatures.flatMap((c) => {
         const h = c.herosId ? heros.get(c.herosId) : undefined;
-        return h?.antagoniste ? [{ nom: h.nom, fp: h.antagoniste.fp, nombre: 1 }] : [];
+        return h?.antagoniste ? [{ nom: h.nom, fp: h.antagoniste.fp, nombre: 1, antagonisteId: h.id }] : [];
       }),
     ];
     const pertes = cs.flatMap((c) => {

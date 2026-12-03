@@ -16,7 +16,7 @@ import {
   type Combat,
   type Progression,
 } from '../domaine/combat';
-import { herosPresents, listerHeros, xpDesHeros } from '../domaine/compagnie';
+import { herosPresents, listerAntagonistes, listerHeros, xpDesHeros } from '../domaine/compagnie';
 import { chercher, cle, type Bestiaire, type Creature } from '../domaine/bestiaire';
 import { chargerBestiaireComplet } from '../domaine/univers';
 import { calculer, progressionDuHeros, type Heros } from '../domaine/heros';
@@ -76,9 +76,11 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
   const [compagnie, setCompagnie] = useState<Heros[]>([]);
   const [bestiaire, setBestiaire] = useState<Bestiaire>();
   const [presents, setPresents] = useState<string[]>([]);
+  const [antagonistes, setAntagonistes] = useState<Heros[]>([]);
 
   useEffect(() => {
     chargerBestiaireComplet(base).then(setBestiaire);
+    listerAntagonistes(base).then(setAntagonistes);
     (async () => {
       const actifs = (await listerHeros(base)).filter((h) => h.actif);
       setCompagnie(actifs);
@@ -140,11 +142,21 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
           <ChoixAdversaire
             groupe={g}
             b={bestiaire}
+            antagonistes={antagonistes}
             onNom={(nom) => {
-              const { creatureId: _, ...reste } = g;
+              const { creatureId: _, antagonisteId: __, ...reste } = g;
               setGroupes((gs) => gs.map((x, k) => (k === i ? { ...reste, nom } : x)));
             }}
-            onCreature={(c) => maj(i, { nom: c.nom, fp: c.fp as Fp, creatureId: c.id })}
+            onCreature={(c) => {
+              const { antagonisteId: _, ...reste } = g;
+              setGroupes((gs) => gs.map((x, k) => (k === i ? { ...reste, nom: c.nom, fp: c.fp as Fp, creatureId: c.id } : x)));
+            }}
+            onAntagoniste={(h) => {
+              const { creatureId: _, ...reste } = g;
+              setGroupes((gs) =>
+                gs.map((x, k) => (k === i ? { ...reste, nom: h.nom, fp: h.antagoniste!.fp, antagonisteId: h.id } : x)),
+              );
+            }}
           />
           <select
             class="saisie fp"
@@ -230,21 +242,33 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
 function ChoixAdversaire({
   groupe,
   b,
+  antagonistes,
   onNom,
   onCreature,
+  onAntagoniste,
 }: {
   groupe: GroupeAdversaires;
   b: Bestiaire | undefined;
+  antagonistes: Heros[];
   onNom: (nom: string) => void;
   onCreature: (c: Creature) => void;
+  onAntagoniste: (h: Heros) => void;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const q = cle(groupe.nom);
+  const cherche = ouvert && q.length >= 2 && !groupe.creatureId && !groupe.antagonisteId;
+  // Les antagonistes d'abord (ils sont rares et nommés), puis les créatures : six propositions en tout.
+  const leurs = cherche
+    ? antagonistes
+        .filter((h) => cle(h.nom).includes(q))
+        .sort((x, y) => Number(cle(y.nom).startsWith(q)) - Number(cle(x.nom).startsWith(q)))
+        .slice(0, 6)
+    : [];
   const suggestions =
-    b && ouvert && q.length >= 2 && !groupe.creatureId
+    b && cherche
       ? chercher(b.creatures, { texte: groupe.nom })
           .sort((x, y) => Number(cle(y.nom).startsWith(q)) - Number(cle(x.nom).startsWith(q)))
-          .slice(0, 6)
+          .slice(0, 6 - leurs.length)
       : [];
   return (
     <div class="choix-adversaire">
@@ -259,8 +283,25 @@ function ChoixAdversaire({
         }}
       />
       {groupe.creatureId && <span class="srd-marque">fiche du Bestiaire</span>}
-      {suggestions.length > 0 && (
+      {groupe.antagonisteId && <span class="srd-marque">⚜︎ antagoniste du Bestiaire</span>}
+      {leurs.length + suggestions.length > 0 && (
         <div class="suggestions">
+          {leurs.map((h) => (
+            <button
+              key={h.id}
+              class="ligne"
+              onClick={() => {
+                onAntagoniste(h);
+                setOuvert(false);
+              }}
+            >
+              <span class="pastille b-bestiaire" aria-hidden="true" />
+              <span class="ligne-texte">
+                <span class="ligne-resume">⚜︎ {h.nom}</span>
+              </span>
+              <span class="ligne-heure">FP {libelleFp(h.antagoniste!.fp)}</span>
+            </button>
+          ))}
           {suggestions.map((c) => (
             <button
               key={c.id}
