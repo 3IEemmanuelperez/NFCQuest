@@ -223,6 +223,9 @@ const CHAPITRES: Chapitre[] = [
             <strong>♞︎ Bestiaire</strong> : les créatures du SRD et les tiennes,
             rangées par univers. Le « + » à côté du nombre de créatures en crée
             une ; le générateur propose des rencontres à la mesure de tes héros.
+            Le dé ⚄ tire une créature au hasard pour un FP, dans les univers
+            cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
+            ou « Combat libre ».
           </li>
           <li>
             <strong>⚜︎ Antagonistes</strong> : le « + » du Bestiaire crée aussi

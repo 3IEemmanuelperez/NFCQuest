@@ -2698,3 +2698,32 @@ main {
 .grimoire .onglets-haut {
   grid-template-columns: repeat(5, 1fr);
 }
+
+/* ------------------------------------------------ tirage au hasard du Bestiaire (1.7) */
+
+.tirage {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.75rem;
+}
+
+.tirage .bouton {
+  margin-top: 0.5rem;
+}
+
+.tirage-sortie {
+  margin-top: 0.5rem;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+}
+
+.combattre-modes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* 1.7 : le dé du tirage s'ajoute à la rangée (compte · Univers · ⚄ · +). */
+.compte-creatures {
+  grid-template-columns: 1fr auto auto auto;
+}

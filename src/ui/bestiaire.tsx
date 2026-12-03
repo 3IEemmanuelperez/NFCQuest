@@ -1,5 +1,5 @@
 // Bestiaire : le Monster Manual de poche (SRD 5.2.1), ses fiches vivantes, le générateur et le mode combat.
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from "preact/hooks";
 import {
   CARACS,
   chercher,
@@ -16,21 +16,31 @@ import {
   type ContexteBestiaire,
   type Creature,
   type Rencontre,
-} from '../domaine/bestiaire';
-import { libelleFp, type Fp } from '../domaine/combat';
-import { segmenter } from '../domaine/des';
-import { contexteRencontre, creaturesAffrontees, lireEtat } from '../domaine/jeu';
-import { creerAntagoniste, listerAntagonistes, niveauxCompagnie } from '../domaine/compagnie';
-import { calculer, nomClasse, type Heros } from '../domaine/heros';
-import { nomTypeLieu } from '../domaine/lieux';
-import { NOMS_MOMENTS } from '../domaine/types';
-import { nomTerrain } from '../domaine/voyage';
-import { base } from '../donnees/base';
-import { Bouton } from './commun';
-import { jeterD20, jeterFormule, jeterRecharge, Jet } from './des';
-import { engagerCreature } from './melee';
-import { EditionCreature, GestionUnivers, Pastille } from './creatures';
-import { Edition, FicheHeros, surModifHeros, type Etape } from './compagnie';
+} from "../domaine/bestiaire";
+import { libelleFp, type Fp } from "../domaine/combat";
+import { segmenter } from "../domaine/des";
+import {
+  contexteRencontre,
+  creaturesAffrontees,
+  lireEtat,
+} from "../domaine/jeu";
+import {
+  creerAntagoniste,
+  listerAntagonistes,
+  niveauxCompagnie,
+} from "../domaine/compagnie";
+import { calculer, nomClasse, type Heros } from "../domaine/heros";
+import { nomTypeLieu } from "../domaine/lieux";
+import { NOMS_MOMENTS } from "../domaine/types";
+import { nomTerrain } from "../domaine/voyage";
+import { base } from "../donnees/base";
+import { Bouton } from "./commun";
+import { jeterD20, jeterFormule, jeterRecharge, Jet } from "./des";
+import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
+import { tirerCreature } from "../domaine/tirage";
+import { FPS } from "../domaine/combat";
+import { EditionCreature, GestionUnivers, Pastille } from "./creatures";
+import { Edition, FicheHeros, surModifHeros, type Etape } from "./compagnie";
 import {
   chargerBestiaireComplet,
   effacerCreature,
@@ -39,24 +49,35 @@ import {
   universDe,
   type SaisieCreature,
   type Univers,
-} from '../domaine/univers';
-import { Termes } from './regles';
+} from "../domaine/univers";
+import { Termes } from "./regles";
 
-type Onglet = 'chercher' | 'rencontre';
+type Onglet = "chercher" | "rencontre";
 
 type BestiaireComplet = Bestiaire & { univers: Univers[] };
 
 /** Le Bestiaire, dans le Grimoire : chercher une créature ou en faire surgir une. */
-export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: Onglet; jeton?: number }) {
+export function EcranBestiaire({
+  depart = "chercher",
+  jeton = 0,
+}: {
+  depart?: Onglet;
+  jeton?: number;
+}) {
   const [b, setB] = useState<BestiaireComplet>();
   const [onglet, setOnglet] = useState<Onglet>(depart);
   const [fiche, setFiche] = useState<Creature>();
-  const [edition, setEdition] = useState<{ id?: string; saisie?: SaisieCreature; univers?: string }>();
+  const [edition, setEdition] = useState<{
+    id?: string;
+    saisie?: SaisieCreature;
+    univers?: string;
+  }>();
   const [gestion, setGestion] = useState(false);
   const [effacer, setEffacer] = useState(false);
   // Les antagonistes : une fiche de héros ouverte, ou en cours de saisie.
   const [antagoniste, setAntagoniste] = useState<
-    { type: 'fiche'; id: string } | { type: 'edition'; h: Heros; etape: Etape; creation: boolean }
+    | { type: "fiche"; id: string }
+    | { type: "edition"; h: Heros; etape: Etape; creation: boolean }
   >();
 
   const relire = () => chargerBestiaireComplet(base).then(setB);
@@ -72,27 +93,33 @@ export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: On
 
   if (!b) return <p class="contexte">Ouverture du bestiaire…</p>;
 
-  const engager = (c: Creature, n: number) => {
+  // libre : défini quand le combat est vide (choix « combat de quête » ou « combat libre »).
+  const engager = (c: Creature, n: number, libre?: boolean) => {
     setFiche(undefined);
+    if (libre !== undefined) choisirCombatLibre(libre);
     void engagerCreature(c, n);
   };
 
-  if (antagoniste?.type === 'edition') {
+  if (antagoniste?.type === "edition") {
     return (
       <Edition
         initial={antagoniste.h}
         etape={antagoniste.etape}
         creation={antagoniste.creation}
-        onFini={(h) => setAntagoniste(h ? { type: 'fiche', id: h.id } : undefined)}
+        onFini={(h) =>
+          setAntagoniste(h ? { type: "fiche", id: h.id } : undefined)
+        }
       />
     );
   }
-  if (antagoniste?.type === 'fiche') {
+  if (antagoniste?.type === "fiche") {
     return (
       <FicheHeros
         key={antagoniste.id}
         id={antagoniste.id}
-        onModifier={(h, etape) => setAntagoniste({ type: 'edition', h, etape, creation: false })}
+        onModifier={(h, etape) =>
+          setAntagoniste({ type: "edition", h, etape, creation: false })
+        }
         onRetour={() => setAntagoniste(undefined)}
       />
     );
@@ -115,17 +142,31 @@ export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: On
     );
   }
   if (gestion) {
-    return <GestionUnivers creatures={b.creatures} onRetour={() => setGestion(false)} onChange={() => (relire(), signalerBestiaire())} />;
+    return (
+      <GestionUnivers
+        creatures={b.creatures}
+        onRetour={() => setGestion(false)}
+        onChange={() => (relire(), signalerBestiaire())}
+      />
+    );
   }
 
   if (fiche) {
     const u = b.univers.find((x) => x.id === universDe(fiche));
     return (
       <>
-        <FicheCreature c={fiche} univers={u} onRetour={() => setFiche(undefined)} onCombattre={(n) => engager(fiche, n)} />
+        <FicheCreature
+          c={fiche}
+          univers={u}
+          onRetour={() => setFiche(undefined)}
+          onCombattre={(n, libre) => engager(fiche, n, libre)}
+        />
         {estPerso(fiche) && (
           <div class="rangee">
-            <Bouton discret onClick={() => setEdition({ id: fiche.id, saisie: fiche.saisie })}>
+            <Bouton
+              discret
+              onClick={() => setEdition({ id: fiche.id, saisie: fiche.saisie })}
+            >
               Modifier
             </Bouton>
             {effacer ? (
@@ -154,25 +195,36 @@ export function EcranBestiaire({ depart = 'chercher', jeton = 0 }: { depart?: On
   return (
     <>
       <div class="grille-choix">
-        {(['chercher', 'rencontre'] as const).map((o) => (
-          <button key={o} class={o === onglet ? 'choix actif' : 'choix'} onClick={() => setOnglet(o)}>
-            {{ chercher: 'chercher', rencontre: 'rencontre' }[o]}
+        {(["chercher", "rencontre"] as const).map((o) => (
+          <button
+            key={o}
+            class={o === onglet ? "choix actif" : "choix"}
+            onClick={() => setOnglet(o)}
+          >
+            {{ chercher: "chercher", rencontre: "rencontre" }[o]}
           </button>
         ))}
       </div>
-      {onglet === 'chercher' && (
+      {onglet === "chercher" && (
         <Recherche
           b={b}
           onOuvrir={(c) => (setEffacer(false), setFiche(c))}
-          onOuvrirAntagoniste={(id) => setAntagoniste({ type: 'fiche', id })}
+          onOuvrirAntagoniste={(id) => setAntagoniste({ type: "fiche", id })}
           onAjouter={(univers) => setEdition(univers ? { univers } : {})}
           onAjouterAntagoniste={(univers) =>
-            setAntagoniste({ type: 'edition', h: creerAntagoniste(univers), etape: 'identite', creation: true })
+            setAntagoniste({
+              type: "edition",
+              h: creerAntagoniste(univers),
+              etape: "identite",
+              creation: true,
+            })
           }
           onGerer={() => setGestion(true)}
         />
       )}
-      {onglet === 'rencontre' && <Generateur b={b} onOuvrir={setFiche} onCombattre={engager} />}
+      {onglet === "rencontre" && (
+        <Generateur b={b} onOuvrir={setFiche} onCombattre={engager} />
+      )}
       <p class="attribution">{b.attribution}</p>
     </>
   );
@@ -193,12 +245,12 @@ export function surModifBestiaire(f: () => void) {
 // ---------------------------------------------------------------- recherche
 
 const FP_PALIERS: [string, number, number][] = [
-  ['tous', 0, 30],
-  ['0 à ½', 0, 0.5],
-  ['1 à 4', 1, 4],
-  ['5 à 10', 5, 10],
-  ['11 à 16', 11, 16],
-  ['17 et plus', 17, 30],
+  ["tous", 0, 30],
+  ["0 à ½", 0, 0.5],
+  ["1 à 4", 1, 4],
+  ["5 à 10", 5, 10],
+  ["11 à 16", 11, 16],
+  ["17 et plus", 17, 30],
 ];
 
 function Recherche({
@@ -218,16 +270,17 @@ function Recherche({
 }) {
   const [antagonistes, setAntagonistes] = useState<Heros[]>([]);
   const [ajout, setAjout] = useState(false);
+  const [tirage, setTirage] = useState(false);
   useEffect(() => {
     const lire = () => listerAntagonistes(base).then(setAntagonistes);
     lire();
     return surModifHeros(lire);
   }, []);
-  const [texte, setTexte] = useState('');
-  const [univers, setUnivers] = useState('');
+  const [texte, setTexte] = useState("");
+  const [univers, setUnivers] = useState("");
   const [fp, setFp] = useState(0);
-  const [type, setType] = useState('');
-  const [taille, setTaille] = useState('');
+  const [type, setType] = useState("");
+  const [taille, setTaille] = useState("");
   const [deja, setDeja] = useState<Set<string>>();
   const [seulementDeja, setSeulementDeja] = useState(false);
   useEffect(() => {
@@ -236,26 +289,37 @@ function Recherche({
   const types = useMemo(() => typesPresents(b.creatures), [b]);
   const [, min, max] = FP_PALIERS[fp]!;
   const couleurs = new Map(b.univers.map((u) => [u.id, u.couleur]));
-  const liste = chercher(univers ? b.creatures.filter((c) => universDe(c) === univers) : b.creatures, {
-    texte,
-    fpMin: min,
-    fpMax: max,
-    ...(type ? { type } : {}),
-    ...(taille ? { taille } : {}),
-    ...(seulementDeja && deja ? { ids: deja } : {}),
-  });
+  const liste = chercher(
+    univers ? b.creatures.filter((c) => universDe(c) === univers) : b.creatures,
+    {
+      texte,
+      fpMin: min,
+      fpMax: max,
+      ...(type ? { type } : {}),
+      ...(taille ? { taille } : {}),
+      ...(seulementDeja && deja ? { ids: deja } : {}),
+    },
+  );
   // Les antagonistes suivent le texte, l'univers et le FP ; les filtres de créature (type, taille…) les écartent.
-  const normal = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-  const fpNum = (f: string) => (f.includes('/') ? 1 / Number(f.split('/')[1]) : Number(f));
-  const leurs = type || taille || seulementDeja
-    ? []
-    : antagonistes.filter(
-        (h) =>
-          (!univers || h.antagoniste!.universId === univers) &&
-          normal(`${h.nom} ${nomClasse(h)} ${h.espece}`).includes(normal(texte.trim())) &&
-          fpNum(h.antagoniste!.fp) >= min &&
-          fpNum(h.antagoniste!.fp) <= max,
-      );
+  const normal = (t: string) =>
+    t
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase();
+  const fpNum = (f: string) =>
+    f.includes("/") ? 1 / Number(f.split("/")[1]) : Number(f);
+  const leurs =
+    type || taille || seulementDeja
+      ? []
+      : antagonistes.filter(
+          (h) =>
+            (!univers || h.antagoniste!.universId === univers) &&
+            normal(`${h.nom} ${nomClasse(h)} ${h.espece}`).includes(
+              normal(texte.trim()),
+            ) &&
+            fpNum(h.antagoniste!.fp) >= min &&
+            fpNum(h.antagoniste!.fp) <= max,
+        );
 
   return (
     <>
@@ -267,14 +331,22 @@ function Recherche({
         onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
       />
       <div class="rangee">
-        <select class="saisie" value={fp} onChange={(e) => setFp(Number((e.target as HTMLSelectElement).value))}>
+        <select
+          class="saisie"
+          value={fp}
+          onChange={(e) => setFp(Number((e.target as HTMLSelectElement).value))}
+        >
           {FP_PALIERS.map(([l], i) => (
             <option key={l} value={i}>
               FP {l}
             </option>
           ))}
         </select>
-        <select class="saisie" value={type} onChange={(e) => setType((e.target as HTMLSelectElement).value)}>
+        <select
+          class="saisie"
+          value={type}
+          onChange={(e) => setType((e.target as HTMLSelectElement).value)}
+        >
           <option value="">tous les types</option>
           {types.map((t) => (
             <option key={t} value={t}>
@@ -284,7 +356,11 @@ function Recherche({
         </select>
       </div>
       <div class="rangee">
-        <select class="saisie" value={taille} onChange={(e) => setTaille((e.target as HTMLSelectElement).value)}>
+        <select
+          class="saisie"
+          value={taille}
+          onChange={(e) => setTaille((e.target as HTMLSelectElement).value)}
+        >
           <option value="">toutes les tailles</option>
           {TAILLES.map((t) => (
             <option key={t} value={t}>
@@ -296,18 +372,27 @@ function Recherche({
           <input
             type="checkbox"
             checked={seulementDeja}
-            onChange={(e) => setSeulementDeja((e.target as HTMLInputElement).checked)}
+            onChange={(e) =>
+              setSeulementDeja((e.target as HTMLInputElement).checked)
+            }
           />
           déjà affrontées
         </label>
       </div>
       {b.univers.length > 1 && (
         <div class="univers-filtre">
-          <button class={!univers ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
+          <button
+            class={!univers ? "puce actif" : "puce"}
+            onClick={() => setUnivers("")}
+          >
             tous
           </button>
           {b.univers.map((u) => (
-            <button key={u.id} class={univers === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
+            <button
+              key={u.id}
+              class={univers === u.id ? "puce actif" : "puce"}
+              onClick={() => setUnivers(u.id)}
+            >
               <Pastille couleur={u.couleur} /> {u.nom}
             </button>
           ))}
@@ -315,23 +400,51 @@ function Recherche({
       )}
       <div class="compte-creatures">
         <p class="contexte">
-          {liste.length} créature{liste.length > 1 ? 's' : ''}
+          {liste.length} créature{liste.length > 1 ? "s" : ""}
         </p>
         <button class="choix" onClick={onGerer}>
           Univers
         </button>
-        <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label="Ajouter" aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
-          {ajout ? '×' : '+'}
+        <button
+          class={tirage ? "choix actif ajouter" : "choix ajouter"}
+          aria-label="Tirage au hasard"
+          aria-expanded={tirage}
+          onClick={() => setTirage(!tirage)}
+        >
+          ⚄︎
+        </button>
+        <button
+          class={ajout ? "choix ajouter" : "choix actif ajouter"}
+          aria-label="Ajouter"
+          aria-expanded={ajout}
+          onClick={() => setAjout(!ajout)}
+        >
+          {ajout ? "×" : "+"}
         </button>
       </div>
+      {tirage && <TirageHasard b={b} onOuvrir={onOuvrir} />}
       {ajout && (
         <div class="grille-choix">
-          <button class="choix" onClick={() => onAjouter(univers && univers !== SRD.id ? univers : undefined)}>
-            <span class="ico" aria-hidden="true">♞︎</span>
+          <button
+            class="choix"
+            onClick={() =>
+              onAjouter(univers && univers !== SRD.id ? univers : undefined)
+            }
+          >
+            <span class="ico" aria-hidden="true">
+              ♞︎
+            </span>
             Une créature
           </button>
-          <button class="choix" onClick={() => onAjouterAntagoniste(univers || (b.univers.at(-1) ?? SRD).id)}>
-            <span class="ico" aria-hidden="true">⚜︎</span>
+          <button
+            class="choix"
+            onClick={() =>
+              onAjouterAntagoniste(univers || (b.univers.at(-1) ?? SRD).id)
+            }
+          >
+            <span class="ico" aria-hidden="true">
+              ⚜︎
+            </span>
             Un antagoniste
           </button>
         </div>
@@ -341,18 +454,33 @@ function Recherche({
           <p class="champ-titre">Antagonistes</p>
           <div class="bloc">
             {leurs.map((h) => (
-              <button key={h.id} class="ligne" onClick={() => onOuvrirAntagoniste(h.id)}>
-                <Pastille couleur={couleurs.get(h.antagoniste!.universId) ?? SRD.couleur} />
+              <button
+                key={h.id}
+                class="ligne"
+                onClick={() => onOuvrirAntagoniste(h.id)}
+              >
+                <Pastille
+                  couleur={
+                    couleurs.get(h.antagoniste!.universId) ?? SRD.couleur
+                  }
+                />
                 <span class="ligne-texte">
                   <span class="ligne-resume">
-                    <span class="ico" aria-hidden="true">⚜︎</span>
+                    <span class="ico" aria-hidden="true">
+                      ⚜︎
+                    </span>
                     {h.nom}
                   </span>
                   <span class="ligne-joueur">
-                    {[h.espece, `${nomClasse(h)} ${h.niveau}`].filter(Boolean).join(' · ')} · CA {calculer(h).ca}
+                    {[h.espece, `${nomClasse(h)} ${h.niveau}`]
+                      .filter(Boolean)
+                      .join(" · ")}{" "}
+                    · CA {calculer(h).ca}
                   </span>
                 </span>
-                <span class="ligne-heure">FP {libelleFp(h.antagoniste!.fp)}</span>
+                <span class="ligne-heure">
+                  FP {libelleFp(h.antagoniste!.fp)}
+                </span>
               </button>
             ))}
           </div>
@@ -381,32 +509,44 @@ function Recherche({
 
 function Texte({ texte, libelle }: { texte: string; libelle: string }) {
   const segs = segmenter(texte);
-  const degats = segs.flatMap((s) => (s.type === 'degats' ? [s.formule] : []));
+  const degats = segs.flatMap((s) => (s.type === "degats" ? [s.formule] : []));
   return (
     <>
       {segs.map((s, i) => {
         switch (s.type) {
-          case 'texte':
+          case "texte":
             return (
               <span key={i}>
                 <Termes texte={s.t} />
               </span>
             );
-          case 'toucher':
+          case "toucher":
             return (
-              <Jet key={i} titre={`Lancer l'attaque ${libelle}`} onJet={() => jeterD20(`${libelle} : toucher`, s.mod, degats)}>
+              <Jet
+                key={i}
+                titre={`Lancer l'attaque ${libelle}`}
+                onJet={() => jeterD20(`${libelle} : toucher`, s.mod, degats)}
+              >
                 {s.t}
               </Jet>
             );
-          case 'degats':
+          case "degats":
             return (
-              <Jet key={i} titre={`Lancer les dégâts ${s.formule}`} onJet={() => jeterFormule(`${libelle} : dégâts`, s.formule)}>
+              <Jet
+                key={i}
+                titre={`Lancer les dégâts ${s.formule}`}
+                onJet={() => jeterFormule(`${libelle} : dégâts`, s.formule)}
+              >
                 {s.t}
               </Jet>
             );
-          case 'recharge':
+          case "recharge":
             return (
-              <Jet key={i} titre="Lancer la recharge" onJet={() => jeterRecharge(libelle, s.min)}>
+              <Jet
+                key={i}
+                titre="Lancer la recharge"
+                onJet={() => jeterRecharge(libelle, s.min)}
+              >
                 {s.t}
               </Jet>
             );
@@ -424,11 +564,14 @@ function ListeBonus({ texte, nom }: { texte: string; nom: string }) {
       {morceaux.map((m, i) => {
         const x = /^(.+?)\s*([+−-]\d+)$/.exec(m.trim());
         if (!x) return <span key={i}>{m}</span>;
-        const mod = Number(x[2]!.replace('−', '-'));
+        const mod = Number(x[2]!.replace("−", "-"));
         return (
           <span key={i}>
-            {x[1]}{' '}
-            <Jet titre={`Test de ${x[1]}`} onJet={() => jeterD20(`${nom} : ${x[1]}`, mod)}>
+            {x[1]}{" "}
+            <Jet
+              titre={`Test de ${x[1]}`}
+              onJet={() => jeterD20(`${nom} : ${x[1]}`, mod)}
+            >
               {x[2]}
             </Jet>
           </span>
@@ -442,15 +585,16 @@ export function FicheCreature({
   c,
   onRetour,
   onCombattre,
-  retour = 'Retour',
+  retour = "Retour",
   univers,
 }: {
   c: Creature;
   onRetour: () => void;
-  onCombattre?: (n: number) => void;
+  onCombattre?: (n: number, libre?: boolean) => void;
   retour?: string;
   univers?: Univers | undefined;
 }) {
+  const enCours = useCombat().length > 0;
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
@@ -468,21 +612,29 @@ export function FicheCreature({
         <p>
           <strong>CA</strong> {c.ca}
           <span class="fiche-sep" />
-          <strong>Initiative</strong>{' '}
-          <Jet titre="Lancer l'initiative" onJet={() => jeterD20(`${c.nom} : initiative`, c.initiative.mod)}>
+          <strong>Initiative</strong>{" "}
+          <Jet
+            titre="Lancer l'initiative"
+            onJet={() => jeterD20(`${c.nom} : initiative`, c.initiative.mod)}
+          >
             {signe(c.initiative.mod)}
-          </Jet>{' '}
+          </Jet>{" "}
           ({c.initiative.score})
         </p>
         <p>
           <strong>Pv</strong> {c.pv.moyenne}
           {c.pv.formule && (
             <>
-              {' ('}
-              <Jet titre="Tirer les points de vie" onJet={() => jeterFormule(`${c.nom} : points de vie`, c.pv.formule!)}>
+              {" ("}
+              <Jet
+                titre="Tirer les points de vie"
+                onJet={() =>
+                  jeterFormule(`${c.nom} : points de vie`, c.pv.formule!)
+                }
+              >
                 {c.pv.formule}
               </Jet>
-              {')'}
+              {")"}
             </>
           )}
         </p>
@@ -505,14 +657,27 @@ export function FicheCreature({
               <th>{NOMS_CARACS[k]}</th>
               <td>{c.carac[k].valeur}</td>
               <td>
-                <Jet titre={`Test de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${c.nom} : ${NOMS_CARACS_LONGS[k]}`, c.carac[k].mod)}>
+                <Jet
+                  titre={`Test de ${NOMS_CARACS_LONGS[k]}`}
+                  onJet={() =>
+                    jeterD20(
+                      `${c.nom} : ${NOMS_CARACS_LONGS[k]}`,
+                      c.carac[k].mod,
+                    )
+                  }
+                >
                   {signe(c.carac[k].mod)}
                 </Jet>
               </td>
               <td>
                 <Jet
                   titre={`Jet de sauvegarde de ${NOMS_CARACS_LONGS[k]}`}
-                  onJet={() => jeterD20(`${c.nom} : JS ${NOMS_CARACS_LONGS[k]}`, c.carac[k].js)}
+                  onJet={() =>
+                    jeterD20(
+                      `${c.nom} : JS ${NOMS_CARACS_LONGS[k]}`,
+                      c.carac[k].js,
+                    )
+                  }
                 >
                   {signe(c.carac[k].js)}
                 </Jet>
@@ -524,7 +689,8 @@ export function FicheCreature({
       <div class="fiche-bloc">
         {c.competences && (
           <p>
-            <strong>Compétences</strong> <ListeBonus texte={c.competences} nom={c.nom} />
+            <strong>Compétences</strong>{" "}
+            <ListeBonus texte={c.competences} nom={c.nom} />
           </p>
         )}
         {c.vulnerabilites && (
@@ -562,32 +728,63 @@ export function FicheCreature({
         </p>
       </div>
       {c.sections.map((s) => (
-        <details key={s.titre} class="fiche-section" open={s.titre !== 'Actions Légendaires' || c.sections.length < 4}>
+        <details
+          key={s.titre}
+          class="fiche-section"
+          open={s.titre !== "Actions Légendaires" || c.sections.length < 4}
+        >
           <summary>{s.titre}</summary>
           {s.intro && <p class="fiche-intro">{s.intro}</p>}
           {s.entrees.map((e) => (
             <p key={e.nom} class="fiche-entree">
               <strong>
                 <em>{e.nom}.</em>
-              </strong>{' '}
+              </strong>{" "}
               <Texte texte={e.texte} libelle={`${c.nom} : ${e.nom}`} />
             </p>
           ))}
         </details>
       ))}
-      <p class="contexte">Touche un nombre souligné pour le lancer. SRD 5.2.1, p. {c.page}.</p>
+      <p class="contexte">
+        Touche un nombre souligné pour le lancer. SRD 5.2.1, p. {c.page}.
+      </p>
       {onCombattre && (
         <div class="combattre">
           <div class="compteur">
-            <button class="choix" onClick={() => setN((x) => Math.max(1, x - 1))} aria-label="Un de moins">
+            <button
+              class="choix"
+              onClick={() => setN((x) => Math.max(1, x - 1))}
+              aria-label="Un de moins"
+            >
               −
             </button>
             <span>{n}</span>
-            <button class="choix" onClick={() => setN((x) => x + 1)} aria-label="Un de plus">
+            <button
+              class="choix"
+              onClick={() => setN((x) => x + 1)}
+              aria-label="Un de plus"
+            >
               +
             </button>
           </div>
-          <Bouton onClick={() => onCombattre(n)}>Combattre</Bouton>
+          {enCours ? (
+            <Bouton icone="combat" onClick={() => onCombattre(n)}>
+              Rejoindre le combat
+            </Bouton>
+          ) : (
+            <div class="combattre-modes">
+              <Bouton icone="combat" onClick={() => onCombattre(n, false)}>
+                Combat de quête
+              </Bouton>
+              <Bouton
+                discret
+                icone="relancer"
+                onClick={() => onCombattre(n, true)}
+              >
+                Combat libre
+              </Bouton>
+            </div>
+          )}
         </div>
       )}
       <Bouton discret onClick={onRetour}>
@@ -610,8 +807,12 @@ function Generateur({
 }) {
   const [ctx, setCtx] = useState<ContexteBestiaire & { ou: string }>();
   const [vue, setVue] = useState<
-    { type: 'base' } | { type: 'liste'; l: Rencontre[] } | { type: 'signe'; r: Rencontre } | { type: 'revele'; r: Rencontre } | { type: 'personne' }
-  >({ type: 'base' });
+    | { type: "base" }
+    | { type: "liste"; l: Rencontre[] }
+    | { type: "signe"; r: Rencontre }
+    | { type: "revele"; r: Rencontre }
+    | { type: "personne" }
+  >({ type: "base" });
 
   useEffect(() => {
     (async () => {
@@ -622,7 +823,7 @@ function Generateur({
         ? `${c.lieu.nom} (${nomTypeLieu(c.lieu.type)})`
         : c.terrain
           ? `en chemin, ${nomTerrain(c.terrain)}`
-          : 'partout';
+          : "partout";
       setCtx({
         niveaux,
         ou,
@@ -637,17 +838,20 @@ function Generateur({
   const carte = (r: Rencontre) => (
     <div class="carte rencontre-b" key={r.creature.id + r.nombre}>
       <p class="meteo-titre">
-        {r.nombre > 1 ? `${r.nombre} × ` : ''}
+        {r.nombre > 1 ? `${r.nombre} × ` : ""}
         {r.creature.nom}
       </p>
       <p class="contexte">
-        FP {libelleFp(r.creature.fp as Fp)} · {r.xp} PX · difficulté {NOMS_DIFFICULTES[r.difficulte]}
+        FP {libelleFp(r.creature.fp as Fp)} · {r.xp} PX · difficulté{" "}
+        {NOMS_DIFFICULTES[r.difficulte]}
       </p>
       <div class="rangee">
         <Bouton discret onClick={() => onOuvrir(r.creature)}>
           Voir la fiche
         </Bouton>
-        <Bouton onClick={() => onCombattre(r.creature, r.nombre)}>Combattre</Bouton>
+        <Bouton onClick={() => onCombattre(r.creature, r.nombre)}>
+          Combattre
+        </Bouton>
       </div>
     </div>
   );
@@ -656,25 +860,36 @@ function Generateur({
     <>
       <p class="contexte">
         {ctx.ou}
-        {ctx.moment ? ` · ${NOMS_MOMENTS[ctx.moment]}` : ''} · {ctx.niveaux.length > 1 ? `Compagnie de ${ctx.niveaux.length} (niveaux ${ctx.niveaux.join(', ')})` : `héros de niveau ${ctx.niveaux[0]}`}
+        {ctx.moment ? ` · ${NOMS_MOMENTS[ctx.moment]}` : ""} ·{" "}
+        {ctx.niveaux.length > 1
+          ? `Compagnie de ${ctx.niveaux.length} (niveaux ${ctx.niveaux.join(", ")})`
+          : `héros de niveau ${ctx.niveaux[0]}`}
       </p>
-      {vue.type === 'base' && (
+      {vue.type === "base" && (
         <div class="rangee">
-          <Bouton discret onClick={() => setVue({ type: 'liste', l: proposerRencontres(b, ctx, Math.random) })}>
+          <Bouton
+            discret
+            onClick={() =>
+              setVue({
+                type: "liste",
+                l: proposerRencontres(b, ctx, Math.random),
+              })
+            }
+          >
             3 propositions
           </Bouton>
           <Bouton
             discret
             onClick={() => {
               const r = surpriseRencontre(b, ctx, Math.random);
-              setVue(r ? { type: 'signe', r } : { type: 'personne' });
+              setVue(r ? { type: "signe", r } : { type: "personne" });
             }}
           >
             Surprise
           </Bouton>
         </div>
       )}
-      {vue.type === 'liste' && (
+      {vue.type === "liste" && (
         <>
           {vue.l.map((r) => (
             <div key={r.difficulte}>
@@ -682,41 +897,115 @@ function Generateur({
               {carte(r)}
             </div>
           ))}
-          <Bouton discret onClick={() => setVue({ type: 'base' })}>
+          <Bouton discret onClick={() => setVue({ type: "base" })}>
             Autre chose
           </Bouton>
         </>
       )}
-      {vue.type === 'signe' && (
+      {vue.type === "signe" && (
         <div class="carte">
           <p class="presage">{vue.r.signe}</p>
           <div class="rangee">
-            <Bouton onClick={() => setVue({ type: 'revele', r: vue.r })}>S'approcher</Bouton>
-            <Bouton discret onClick={() => setVue({ type: 'base' })}>
+            <Bouton onClick={() => setVue({ type: "revele", r: vue.r })}>
+              S'approcher
+            </Bouton>
+            <Bouton discret onClick={() => setVue({ type: "base" })}>
               S'éloigner
             </Bouton>
           </div>
         </div>
       )}
-      {vue.type === 'revele' && (
+      {vue.type === "revele" && (
         <>
           {carte(vue.r)}
-          <Bouton discret onClick={() => setVue({ type: 'base' })}>
+          <Bouton discret onClick={() => setVue({ type: "base" })}>
             Autre chose
           </Bouton>
         </>
       )}
-      {vue.type === 'personne' && (
+      {vue.type === "personne" && (
         <>
           <p class="presage">Rien ne rôde ici à ta mesure.</p>
-          <Bouton discret onClick={() => setVue({ type: 'base' })}>
+          <Bouton discret onClick={() => setVue({ type: "base" })}>
             Retour
           </Bouton>
         </>
       )}
       <p class="contexte">
-        Difficulté selon le budget de PX de 2024, additionné pour chaque héros ({DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(', ')}).
+        Difficulté selon le budget de PX de 2024, additionné pour chaque héros (
+        {DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(", ")}).
       </p>
     </>
+  );
+}
+
+/** Le tirage au hasard : un FP, les univers voulus (le SRD seul par défaut), et le dé décide. */
+function TirageHasard({
+  b,
+  onOuvrir,
+}: {
+  b: BestiaireComplet;
+  onOuvrir: (c: Creature) => void;
+}) {
+  const [fp, setFp] = useState("1");
+  const [univers, setUnivers] = useState<string[]>([SRD.id]);
+  const [sortie, setSortie] = useState<Creature | null>();
+  const tirer = () =>
+    setSortie(tirerCreature(b.creatures, fp, univers, sortie?.id) ?? null);
+  return (
+    <div class="carte tirage">
+      <label class="champ">
+        Facteur de puissance
+        <select
+          class="saisie"
+          value={fp}
+          onChange={(e) => (
+            setFp((e.target as HTMLSelectElement).value),
+            setSortie(undefined)
+          )}
+        >
+          <option value="">Tous les FP</option>
+          {FPS.map((f) => (
+            <option key={f} value={f}>
+              FP {libelleFp(f)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p class="champ-titre">Univers</p>
+      {b.univers.map((u) => (
+        <label key={u.id} class="case">
+          <input
+            type="checkbox"
+            checked={univers.includes(u.id)}
+            onChange={(e) => {
+              const oui = (e.target as HTMLInputElement).checked;
+              setUnivers((l) =>
+                oui ? [...l, u.id] : l.filter((x) => x !== u.id),
+              );
+              setSortie(undefined);
+            }}
+          />
+          <Pastille couleur={u.couleur} /> {u.nom}
+        </label>
+      ))}
+      <Bouton icone="des" desactive={!univers.length} onClick={tirer}>
+        {sortie ? "Relancer" : "Tirer au hasard"}
+      </Bouton>
+      {sortie === null && (
+        <p class="contexte">Aucune créature de ce FP dans ces univers.</p>
+      )}
+      {sortie && (
+        <button class="ligne tirage-sortie" onClick={() => onOuvrir(sortie)}>
+          <span class="ligne-texte">
+            <span class="ligne-resume">⚄︎ {sortie.nom}</span>
+            <span class="ligne-joueur">
+              {sortie.type}, {sortie.taille} · touche pour la fiche et le combat
+            </span>
+          </span>
+          <span class="ligne-heure">FP {libelleFp(sortie.fp as Fp)}</span>
+        </button>
+      )}
+    </div>
   );
 }
