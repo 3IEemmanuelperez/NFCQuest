@@ -206,15 +206,35 @@ const CHAPITRES: Chapitre[] = [
           Les noms sont inventés : à toi d’y mettre les tiens.
         </p>
 
+        <h3>0. Avant la première partie : tes héros</h3>
+        <p>
+          Une quête part toujours avec au moins un héros. Avant le premier
+          badge, ouvre <strong>Grimoire › Compagnie</strong> et touche « Nouveau
+          héros ». La fiche se remplit étape par étape : identité,
+          caractéristiques, maîtrises, équipement, combat, armes, magie, notes.
+          Seul le nom est obligatoire ; le reste peut attendre.
+        </p>
+        <Recit>
+          Aldric, guerrier humain, fils de forgeron. Ysolde, clerc, qui a quitté
+          son temple pour le suivre. Deux fiches, deux « Accueillir », et la
+          Compagnie est prête.
+        </Recit>
+        <p class="contexte">
+          Oublié ? Pas de souci : si tu déclares une quête sans aucun héros,
+          l’app t’arrête avec « Personne pour partir ». Le bouton « Créer un
+          héros » t’emmène à la création, puis te ramène à ta quête, son titre
+          déjà écrit et ton héros déjà coché.
+        </p>
+
         <h3>1. Le matin du départ</h3>
         <Recit>
           Le jour se lève sur la vallée. Aldric a promis à Maître Corvin, le
           passeur, de retrouver le messager qui ne revient pas de Hautes-Brumes.
         </Recit>
         <Geste b="aube">
-          Pas encore de quête : l’app t’en fait déclarer une. Tu l’appelles « La
-          dette du passeur », tu coches Aldric et Ysolde dans « Qui part ? », et
-          tu pars.
+          Pas encore de quête : l’app t’en fait déclarer une. Tu l’appelles « La
+          dette du passeur ». Sous « Qui part ? », tes héros de la Compagnie :
+          Aldric et Ysolde, créés juste avant, sont déjà cochés. Tu pars.
         </Geste>
         <Geste b="aube">
           Le lendemain et les jours suivants, l’Aube ouvre la journée : « Trois

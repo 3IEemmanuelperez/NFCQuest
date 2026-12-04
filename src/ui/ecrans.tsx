@@ -61,7 +61,10 @@ export function EcranDeclarerQuete({
     quetesOuvertes(base).then((q) => setSuivie(q.find((x) => x.statut === 'active')));
   }, []);
 
+  // Une quête part toujours avec au moins un héros.
+  const personne = !herosIds?.length;
   const partir = async () => {
+    if (personne) return;
     setEnvoi(true);
     try {
       onDeclaree(
@@ -136,7 +139,7 @@ export function EcranDeclarerQuete({
           </label>
         </div>
         <LienEtCompagnie lien={lien} setLien={setLien} herosIds={herosIds} setHerosIds={setHerosIds} />
-        <button class="bouton" type="submit" disabled={envoi}>
+        <button class="bouton" type="submit" disabled={envoi || personne}>
           <Ico n="route" />
           Partir · jour 1
         </button>

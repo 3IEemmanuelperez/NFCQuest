@@ -15,6 +15,8 @@ export interface EtatNavigation {
   ouvrirSorts?: boolean | undefined;
   /** Ouvrir une section des Règles (depuis la définition d'un terme). */
   regle?: string | undefined;
+  /** Ouvrir la création d'un héros, puis revenir à la Quête une fois le héros accueilli. */
+  nouveauHeros?: boolean | undefined;
   /** Change à chaque demande, pour que l'écran visé se remette à son point de départ. */
   jeton: number;
 }
@@ -24,7 +26,7 @@ const abonnes = new Set<(e: EtatNavigation) => void>();
 
 export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
   // Une demande sans héros n'en rouvre pas un ancien.
-  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, ...modif, jeton: etat.jeton + 1 };
+  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, nouveauHeros: undefined, ...modif, jeton: etat.jeton + 1 };
   for (const f of abonnes) f(etat);
   window.scrollTo?.(0, 0);
 }

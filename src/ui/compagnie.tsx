@@ -54,7 +54,7 @@ const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 type Vue =
   | { type: 'liste' }
   | { type: 'fiche'; id: string; ouvrirSorts?: boolean; n?: number }
-  | { type: 'edition'; h: Heros; etape: Etape; creation: boolean };
+  | { type: 'edition'; h: Heros; etape: Etape; creation: boolean; versQuete?: boolean };
 
 export function EcranCompagnie() {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -62,6 +62,8 @@ export function EcranCompagnie() {
   // Depuis l'Aube : « Changer les sorts préparés de Mira » ouvre directement son choix de sorts.
   useEffect(() => {
     if (nav.herosId) setVue({ type: 'fiche', id: nav.herosId, ouvrirSorts: nav.ouvrirSorts ?? false, n: nav.jeton });
+    // Depuis une quête qui n'a personne pour partir : on crée le héros, puis on y retourne.
+    if (nav.nouveauHeros) setVue({ type: 'edition', h: creerHeros(), etape: 'identite', creation: true, versQuete: true });
   }, [nav.jeton]);
 
   if (vue.type === 'edition') {
@@ -70,7 +72,10 @@ export function EcranCompagnie() {
         initial={vue.h}
         etape={vue.etape}
         creation={vue.creation}
-        onFini={(h) => setVue(h ? { type: 'fiche', id: h.id } : { type: 'liste' })}
+        onFini={(h) => {
+          setVue(h ? { type: 'fiche', id: h.id } : { type: 'liste' });
+          if (h && vue.versQuete) allerA({ onglet: 'quete' });
+        }}
       />
     );
   }

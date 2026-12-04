@@ -7,6 +7,7 @@ import { assignerHeros, lireEtat, ouvrirJournee, queteAReprendre, quetesOuvertes
 import { estOuverte, NOMS_ISSUES, NOMS_LIENS, type IssueQuete, type NatureLien, type Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
+import { allerA, useNavigation } from './navigation';
 import { signalerHeros } from './compagnie';
 import { Ico } from './icones';
 
@@ -85,20 +86,27 @@ export function LienEtCompagnie({
   setHerosIds: (ids: string[]) => void;
 }) {
   const [quetes, setQuetes] = useState<Quete[]>([]);
-  const [heros, setHeros] = useState<Heros[]>([]);
+  const [heros, setHeros] = useState<Heros[]>();
+  const [auRepos, setAuRepos] = useState(0);
   const [suivie, setSuivie] = useState<Quete>();
+  const nav = useNavigation();
   useEffect(() => {
     (async () => {
       const q = await toutesLesQuetes(base);
       setQuetes(q.reverse());
-      const actifs = (await listerHeros(base)).filter((h) => h.actif);
+      const tous = await listerHeros(base);
+      const actifs = tous.filter((h) => h.actif);
       setHeros(actifs);
+      setAuRepos(tous.length - actifs.length);
       const { quete } = await lireEtat(base);
       setSuivie(quete);
       // Par défaut, le groupe de la quête suivie part avec toi ; sans quête, toute la Compagnie.
       if (!herosIds) setHerosIds(quete?.herosIds ?? actifs.map((h) => h.id));
+      // De retour de la Compagnie avec un héros tout neuf : il part (sauf groupe qui se sépare).
+      else if (heros?.length === 0 && !herosIds.length && !lien) setHerosIds(actifs.map((h) => h.id));
     })();
-  }, []);
+    // On relit la Compagnie à chaque retour sur la Quête : un héros a pu y naître.
+  }, [nav.jeton]);
   const basculer = (id: string) => setHerosIds((herosIds ?? []).includes(id) ? herosIds!.filter((x) => x !== id) : [...(herosIds ?? []), id]);
   return (
     <>
@@ -143,7 +151,28 @@ export function LienEtCompagnie({
           )}
         </>
       )}
-      {heros.length > 0 && (
+      {heros && heros.length === 0 && (
+        <div class="carte personne-pour-partir">
+          <p class="meteo-titre">
+            <Ico n="pnj" />
+            Personne pour partir
+          </p>
+          <p class="contexte">
+            {auRepos
+              ? 'Tes héros sont tous au repos. Réveille-en un dans la Compagnie, ou crée un nouveau héros : tu reviendras ici ensuite.'
+              : 'Une quête part toujours avec au moins un héros. Crée le tien : une fois accueilli dans la Compagnie, tu reviendras ici pour partir.'}
+          </p>
+          <Bouton icone="ajouter" onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', nouveauHeros: true })}>
+            Créer un héros
+          </Bouton>
+          {auRepos > 0 && (
+            <Bouton discret onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie' })}>
+              Ouvrir la Compagnie
+            </Bouton>
+          )}
+        </div>
+      )}
+      {heros && heros.length > 0 && (
         <>
           <p class="champ-titre">Qui part ?</p>
           <div class="grille-choix">
@@ -153,6 +182,7 @@ export function LienEtCompagnie({
               </button>
             ))}
           </div>
+          {!(herosIds ?? []).length && <p class="contexte">Coche au moins un héros pour partir.</p>}
           {suivie && <p class="contexte">Ceux qui partent quittent « {suivie.titre} », qui passe en pause.</p>}
         </>
       )}

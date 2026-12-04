@@ -71,6 +71,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.8.0 — l'Oracle dans l'onglet Dés : probabilité, chaos par quête réglé au Crépuscule, coups du destin tirés des carnets, tables d'inspiration originales
 - [x] 1.8.1 — chaque nouvelle page s'ouvre tout en haut ; plus aucun glissement horizontal de l'écran
 - [x] 1.8.2 — notice : « NFCQuest en pratique », une partie racontée badge par badge
+- [x] 1.8.3 — une quête part toujours avec au moins un héros : « Personne pour partir » mène à la création, puis ramène à la quête
 
 ## Crédits
 
