@@ -49,6 +49,7 @@ import { AppliquerJet } from './ui/melee';
 import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
+import { surveillerHautDePage } from './ui/hautDePage';
 import type { EtatJeu } from './domaine/jeu';
 
 type Vue =
@@ -121,6 +122,7 @@ function vueDepuisTap(r: ResultatTap): Vue {
 export function App({ lecture }: { lecture: LectureBadge }) {
   const [vue, setVue] = useState<Vue>({ type: 'chargement' });
   const nav = useNavigation();
+  useEffect(() => surveillerHautDePage(), []);
   const [grimoireVu, setGrimoireVu] = useState(false);
   useEffect(() => {
     if (nav.onglet === 'grimoire') setGrimoireVu(true);
