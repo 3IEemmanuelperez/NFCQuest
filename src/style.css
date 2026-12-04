@@ -2858,3 +2858,38 @@ main {
 .oracle-historique .contexte {
   margin: 0.3rem 0;
 }
+
+/* ------------------------------------------------ notice : NFCQuest en pratique (1.8.2) */
+
+.notice-corps .recit {
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--doux);
+  color: var(--doux);
+  font-style: italic;
+}
+
+.notice-corps .geste {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0.6rem 0;
+}
+
+.notice-corps .geste .pastille {
+  margin-top: 0.35rem;
+}
+
+.notice-corps .geste .ico {
+  flex: none;
+  width: 0.8rem;
+  color: var(--accent);
+  text-align: center;
+}
+
+.notice-corps .geste > .ico {
+  min-width: 0.8rem;
+  width: 0.8rem;
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
+}

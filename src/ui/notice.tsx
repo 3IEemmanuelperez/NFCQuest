@@ -20,11 +20,11 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "crepuscule",
-    role: "Ferme la journée : le camp, la ration, la garde de nuit, et « Et la quête ? ».",
+    role: "Ferme la journée : le camp, la ration, la garde de nuit, et « Et la quête ? ».",
   },
   {
     b: "memoire",
-    role: "« Où en suis-je ? » : la quête, les compagnons, les derniers faits, les fils ouverts.",
+    role: "« Où en suis-je ? » : la quête, les compagnons, les derniers faits, les fils ouverts.",
   },
   {
     b: "route",
@@ -52,6 +52,23 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
     role: "Ouvre le générateur de rencontres du Grimoire, prêt à combattre.",
   },
 ];
+
+/** Une ligne de récit : ce qui se passe dans ta tête. */
+function Recit({ children }: { children: ComponentChildren }) {
+  return <p class="recit">{children}</p>;
+}
+
+/** Un geste : le badge touché, et ce que l'app répond. */
+function Geste({ b, children }: { b: BadgeId; children: ComponentChildren }) {
+  return (
+    <p class="geste">
+      <span class={`pastille b-${b}`} aria-hidden="true" />
+      <span>
+        <strong>{NOMS_BADGES[b]}</strong> — {children}
+      </span>
+    </p>
+  );
+}
 
 const CHAPITRES: Chapitre[] = [
   {
@@ -89,7 +106,7 @@ const CHAPITRES: Chapitre[] = [
           <strong>Sur l’écran d’accueil</strong>.
         </li>
         <li>
-          Ouvre l’app depuis son icône : en bas de l’accueil, « Sans réseau »
+          Ouvre l’app depuis son icône : en bas de l’accueil, « Sans réseau »
           doit dire <em>prêt</em>. L’app marche alors sans connexion.
         </li>
         <li>
@@ -115,11 +132,11 @@ const CHAPITRES: Chapitre[] = [
             Trouvaille, Fil… au fil de l’histoire.
           </li>
           <li>
-            <strong>Crépuscule</strong> : le camp, la nuit, puis « Et la quête ?
-            » : continuer demain, la mettre en pause, ou la clore.
+            <strong>Crépuscule</strong> : le camp, la nuit, puis « Et la
+            quête ? » : continuer demain, la mettre en pause, ou la clore.
           </li>
           <li>
-            Perdu ? <strong>Mémoire</strong> te résume tout.
+            Perdu ? <strong>Mémoire</strong> te résume tout.
           </li>
         </ol>
         <h3>Les dix badges</h3>
@@ -150,10 +167,10 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Photo du jour</strong> (facultatif) : à l’Aube, ou au départ
-            d’une sortie de nuit, « Photo du jour » prend ou choisit une photo.
+            d’une sortie de nuit, « Photo du jour » prend ou choisit une photo.
             Elle orne la journée d’un bandeau : glisse du doigt pour la cadrer.
-            On la retrouve à l’accueil, dans le journal, dans Mémoire et dans «
-            Précédemment… ». La sauvegarde l’emporte.
+            On la retrouve à l’accueil, dans le journal, dans Mémoire et dans
+            « Précédemment… ». La sauvegarde l’emporte.
           </li>
           <li>
             Le titre <strong>Journal</strong> de l’accueil replie le journal ;
@@ -174,6 +191,209 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "pratique",
+    icone: "noter",
+    titre: "NFCQuest en pratique",
+    contenu: (
+      <>
+        <p>
+          Rien ne vaut une partie pour comprendre. Suis Aldric, guerrier, et
+          Ysolde, sa compagne clerc, le temps d’une journée et d’une nuit. En{" "}
+          <em>italique</em>, ce qui se passe dans ta tête ; à côté d’une
+          pastille, le badge que tu touches et ce que l’app te répond.
+        </p>
+        <p class="contexte">
+          Les noms sont inventés : à toi d’y mettre les tiens.
+        </p>
+
+        <h3>1. Le matin du départ</h3>
+        <Recit>
+          Le jour se lève sur la vallée. Aldric a promis à Maître Corvin, le
+          passeur, de retrouver le messager qui ne revient pas de Hautes-Brumes.
+        </Recit>
+        <Geste b="aube">
+          Pas encore de quête : l’app t’en fait déclarer une. Tu l’appelles « La
+          dette du passeur », tu coches Aldric et Ysolde dans « Qui part ? », et
+          tu pars.
+        </Geste>
+        <Geste b="aube">
+          Le lendemain et les jours suivants, l’Aube ouvre la journée : « Trois
+          matins possibles » pour la météo (ou <em>Surprise</em>), « Qui
+          t’accompagne aujourd’hui ? », et si tu veux, la photo du jour.
+        </Geste>
+        <Recit>
+          Brume froide, ciel bas. Ysolde remonte sa capuche : « Mauvais temps
+          pour les chemins de forêt. »
+        </Recit>
+
+        <h3>2. Sur la route</h3>
+        <Geste b="route">
+          « Je pars vers… » Hautes-Brumes. À pied, à un jour de marche à ton
+          estime, terrain <em>forêt</em>, allure <em>normale</em>. L’app te
+          rappelle la règle : désavantage en Discrétion à cette allure. « En
+          route ! »
+        </Geste>
+        <Recit>
+          Quatre heures de marche. Le sentier se rétrécit. Midi : une halte.
+        </Recit>
+        <Geste b="route">
+          Toucher Route en chemin, c’est une halte. « Combien d’heures as-tu
+          voyagé ? » Quatre. Puis « Que se passe-t-il ? » : un signe tombe — des
+          corbeaux tournent au-dessus d’un même point. <em>S’approcher</em>,{" "}
+          <em>Éviter</em> ou <em>Passer</em> ?
+        </Geste>
+        <Recit>
+          Aldric s’approche. À l’écart du chemin, un corps. Le manteau gris des
+          messagers du passeur.
+        </Recit>
+
+        <h3>3. Ce qu’on trouve sur un mort</h3>
+        <Geste b="trouvaille">
+          « Trois trouvailles possibles », ou une <em>Surprise</em>. Tu gardes
+          un indice : un sceau de cire brisé. Tu notes d’où il vient. Il rejoint
+          tes indices, prêt à être rattaché à un fil.
+        </Geste>
+        <Recit>
+          Le messager n’a pas été dépouillé. On ne l’a pas tué pour sa bourse.
+        </Recit>
+
+        <h3>4. L’Oracle répond, un fil s’ouvre</h3>
+        <Recit>
+          Qui a fait ça ? Toi, tu n’en sais rien. Demande au destin.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.oracle}
+          </span>
+          <span>
+            <strong>Oracle</strong> (onglet Dés) — « Le meurtrier est-il encore
+            près d’ici ? », probabilité <em>Probable</em>. Réponse : «{"\u00a0"}
+            <strong>Oui, mais</strong> ». Oui, mais il a fui : des traces
+            fraîches partent vers le village.
+          </span>
+        </p>
+        <Geste b="fil">
+          Une intrigue vient de naître. Tu ouvres un fil : « Le messager
+          assassiné », nature <em>mystère</em>, et tu y rattaches le sceau.
+          Désormais, il te suivra de jour en jour jusqu’à ce que tu le résolves.
+        </Geste>
+
+        <h3>5. Arrivée au village</h3>
+        <Geste b="lieu">
+          « J’arrive à… » Hautes-Brumes, <em>un nouveau lieu</em>. Les idées
+          t’aident à le peindre : une odeur, un son, un détail étrange. Tu
+          gardes : des volets clos en plein jour.
+        </Geste>
+        <Geste b="rencontre">
+          « Trois visages possibles », ou une <em>Surprise</em>. Tu choisis une
+          aubergiste méfiante, tu règles son attitude, tu notes ce qu’elle dit.
+          Elle entre dans ton carnet de PNJ.
+        </Geste>
+        <Recit>
+          « Un homme en noir est passé hier soir. Il cherchait le messager du
+          passeur. » Aldric serre le poing sur le sceau brisé.
+        </Recit>
+        <Geste b="fil">
+          Le fil avance. L’app propose trois suites : une complication, une
+          aide, une révélation. Tu prends la révélation, qui parle de ton
+          aubergiste.
+        </Geste>
+
+        <h3>6. Ça tourne mal</h3>
+        <Recit>
+          À la sortie du village, des grognements. Les bêtes de l’homme en
+          noir ?
+        </Recit>
+        <Geste b="bestiaire">
+          Le générateur de rencontres s’ouvre dans le Grimoire : une meute de
+          loups, à la mesure du groupe. « Combattre » lance la mêlée :
+          initiative, points de vie, attaques, tout est suivi.
+        </Geste>
+        <Recit>
+          Ysolde tombe à terre, Aldric tient bon. Le dernier loup s’enfuit en
+          boitant.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.combat}
+          </span>
+          <span>
+            <strong>Fin du combat · au journal</strong> — le combat est noté,
+            l’XP partagé entre ceux qui ont combattu.
+          </span>
+        </p>
+        <Geste b="combat">
+          Tu as joué un combat de tête, sans la mêlée ? Touche Combat après coup
+          : les adversaires, qui a combattu, l’XP. Le journal est à jour.
+        </Geste>
+
+        <h3>7. Le soir</h3>
+        <Geste b="crepuscule">
+          « Où dors-tu ? » Au camp, cette fois, sous les sapins. La garde :
+          « Que se passe-t-il cette nuit ? » Un signe — une branche craque, tout
+          près. <em>S’approcher</em> ou <em>Rester caché</em> ? Si ça tourne
+          mal, « Ça tourne au combat ».
+        </Geste>
+        <Recit>
+          La nuit reste calme, finalement. Repos long : les forces reviennent,
+          Ysolde peut à nouveau prier.
+        </Recit>
+        <Geste b="crepuscule">
+          Puis le bilan. « Le chaos de l’Oracle » : la journée a été hors de
+          contrôle, +1. « Les fils en suspens » : le messager attend toujours.
+          « Une ligne pour demain » :{" "}
+          <em>L’homme en noir sait que je le cherche.</em> Et la quête ? On
+          continue demain.
+        </Geste>
+
+        <h3>8. Le lendemain</h3>
+        <Geste b="aube">
+          « Précédemment… » te rend la veille et ta ligne pour demain. Le récit
+          reprend exactement où tu l’as laissé.
+        </Geste>
+        <Geste b="memoire">
+          Une semaine sans jouer ? Mémoire te dit tout : la quête, tes
+          compagnons, les derniers faits, les fils ouverts. « Où en suis-je ? »,
+          c’est la question à laquelle il répond.
+        </Geste>
+
+        <h3>9. Une nuit blanche</h3>
+        <Recit>
+          Minuit. Aldric ne dort pas : une lumière bouge dans la tour en ruine.
+        </Recit>
+        <Geste b="crepuscule">
+          Touche Crépuscule une seconde fois, au moins 10 secondes après. La
+          journée se rouvre en pleine nuit, sans repos long. Tous les badges
+          marchent comme le jour. Le prochain Crépuscule te ramène au camp.
+        </Geste>
+
+        <h3>Quand tu sèches</h3>
+        <ul>
+          <li>
+            Presque chaque badge offre <em>Surprise</em> ou{" "}
+            <em>3 propositions</em> : prends, adapte, ou ignore.
+          </li>
+          <li>
+            Une question sans réponse ? L’<strong>Oracle</strong>. Plus de
+            mots ? Ses boutons d’<strong>inspiration</strong>.
+          </li>
+          <li>
+            Tu as oublié de toucher un badge ? Touche-le maintenant : l’ordre
+            exact compte moins que l’histoire. Une ligne du journal se corrige
+            en la touchant.
+          </li>
+          <li>
+            Une règle ? Grimoire, onglet <strong>§ Règles</strong>.
+          </li>
+        </ul>
+        <p>
+          L’app propose, toi tu décides. Tout ce qu’elle tire n’est qu’une idée
+          : si elle ne colle pas à ton histoire, change-la.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "quetes",
     icone: "pause",
     titre: "Plusieurs quêtes",
@@ -185,11 +405,11 @@ const CHAPITRES: Chapitre[] = [
         <ol>
           <li>
             Au <strong>Crépuscule</strong>, choisis <strong>Pause</strong> dans
-            « Et la quête ? ».
+            « Et la quête ? ».
           </li>
           <li>
-            À l’<strong>Aube</strong> suivante, l’app demande « que fais-tu ce
-            matin ? » : reprendre une quête en pause, ou en commencer une
+            À l’<strong>Aube</strong> suivante, l’app demande « que fais-tu ce
+            matin ? » : reprendre une quête en pause, ou en commencer une
             nouvelle.
           </li>
           <li>
@@ -221,16 +441,16 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>♞︎ Bestiaire</strong> : les créatures du SRD et les tiennes,
-            rangées par univers. Le « + » à côté du nombre de créatures en crée
+            rangées par univers. Le « + » à côté du nombre de créatures en crée
             une ; le générateur propose des rencontres à la mesure de tes héros.
             Le dé ⚄ tire une créature au hasard pour un FP, dans les univers
-            cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
-            ou « Combat libre ».
+            cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
+            ou « Combat libre ».
           </li>
           <li>
-            <strong>⚜︎ Antagonistes</strong> : le « + » du Bestiaire crée aussi
+            <strong>⚜︎ Antagonistes</strong> : le « + » du Bestiaire crée aussi
             un antagoniste (Auril…), avec le même assistant qu’un héros, plus
-            son univers et son FP. Sa fiche est vivante ; « Combattre » le fait
+            son univers et son FP. Sa fiche est vivante ; « Combattre » le fait
             entrer en lice face à la Compagnie. Vaincu à 0 PV, il rapporte les
             PX de son FP.
           </li>
@@ -244,7 +464,7 @@ const CHAPITRES: Chapitre[] = [
             dégâts roulés s’appliquent d’un toucher ; à la fin, le combat se
             note au journal.
             <p>
-              <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
+              <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
               d’un antagoniste un allié ; il ne rapporte pas d’XP et n’en prend
               pas. <strong>Combat libre</strong> (case à cocher avant le premier
               combattant) : pour s’entraîner ou opposer deux monstres, camp ◆
@@ -332,19 +552,19 @@ const CHAPITRES: Chapitre[] = [
     contenu: (
       <>
         <p>
-          Seul à la table, qui répond aux questions ? L’Oracle, en haut de
+          Seul à la table, qui répond aux questions ? L’Oracle, en haut de
           l’onglet <strong>Dés</strong>. Pose ta question (ou garde-la en tête),
-          choisis sa probabilité, de <em>Impossible</em> à <em>Certain</em>, puis
-          consulte. Réponse : <strong>oui</strong> ou <strong>non</strong>,
-          parfois nuancée — « oui, mais », « non, et »…
+          choisis sa probabilité, de <em>Impossible</em> à <em>Certain</em>,
+          puis consulte. Réponse : <strong>oui</strong> ou <strong>non</strong>,
+          parfois nuancée — « oui, mais », « non, et »…
         </p>
         <p>
           Le <strong>chaos</strong> (de 1 à 9, 5 au départ) penche la balance
           vers le oui quand il monte, et fait surgir des{" "}
           <strong>coups du destin</strong> : un double au d100 (11, 22, 33…)
           dont le chiffre ne dépasse pas le chaos. Le destin puise d’abord dans
-          tes carnets — un fil ouvert, un PNJ, un lieu, un héros — puis te
-          donne deux mots à interpréter.
+          tes carnets — un fil ouvert, un PNJ, un lieu, un héros — puis te donne
+          deux mots à interpréter.
         </p>
         <p>
           Chaque quête a son chaos. Règle-le avec − et +, ou au{" "}
@@ -391,11 +611,11 @@ const CHAPITRES: Chapitre[] = [
           badge. C’est le plus souvent une ancienne version restée en mémoire.
         </li>
         <li>
-          <strong>Cadre « Oups »</strong> : fais une capture du cadre et
+          <strong>Cadre « Oups »</strong> : fais une capture du cadre et
           envoie-la, puis touche Réessayer.
         </li>
         <li>
-          <strong>« L’enregistrement du badge ne se termine pas »</strong> :
+          <strong>« L’enregistrement du badge ne se termine pas »</strong> :
           ferme l’app et Safari, rouvre, retape.
         </li>
         <li>
@@ -403,7 +623,7 @@ const CHAPITRES: Chapitre[] = [
           NFC sur iPhone. Coupe plutôt le Wi-Fi et les données.
         </li>
         <li>
-          <strong>Bandeau « Nouvelle version »</strong> : touche-le, l’app se
+          <strong>Bandeau « Nouvelle version »</strong> : touche-le, l’app se
           recharge. Puis ferme Safari.
         </li>
       </ul>
@@ -436,7 +656,7 @@ const CHAPITRES: Chapitre[] = [
             <strong>v1</strong>.
           </li>
           <li>
-            <code>git am</code> applique le patch : « Applying: … » sans erreur.
+            <code>git am</code> applique le patch : « Applying: … » sans erreur.
           </li>
           <li>
             Les deux push publient v1 puis main ; on revient sur v1 à la fin.
@@ -446,7 +666,7 @@ const CHAPITRES: Chapitre[] = [
             verte.
           </li>
           <li>
-            Sur le téléphone : ouvre l’app, touche « Nouvelle version », puis{" "}
+            Sur le téléphone : ouvre l’app, touche « Nouvelle version », puis{" "}
             <strong>ferme complètement Safari</strong>.
           </li>
         </ol>
@@ -472,7 +692,7 @@ const CHAPITRES: Chapitre[] = [
         </ul>
         <p class="contexte">
           Ce travail comprend des documents tirés du Document de Référence du
-          Système 5.2.1 (« SRD 5.2.1 ») par Wizards of the Coast LLC, disponible
+          Système 5.2.1 (« SRD 5.2.1 ») par Wizards of the Coast LLC, disponible
           à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est distribué
           sous la licence Creative Commons Attribution 4.0 International.
         </p>
