@@ -18,7 +18,7 @@ export const libelleLien = (q: Quete, toutes: Quete[]) => {
   return q.lien.nature === 'suite' ? `suite de « ${source.titre} »` : `${NOMS_LIENS[q.lien.nature]} : « ${source.titre} »`;
 };
 
-const statutLisible = (q: Quete) =>
+export const statutLisible = (q: Quete) =>
   q.statut === 'active' ? 'suivie' : q.statut === 'pause' ? 'en pause' : NOMS_ISSUES[q.statut as IssueQuete];
 
 /** À l'accueil : les quêtes ouvertes, la reprise d'une quête en pause, une nouvelle quête en parallèle. */

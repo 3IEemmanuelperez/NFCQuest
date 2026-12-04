@@ -603,7 +603,7 @@ const CHAPITRES: Chapitre[] = [
   {
     id: "sauvegarde",
     icone: "sauvegarde",
-    titre: "Sauvegarder",
+    titre: "Sauvegarder et faire le ménage",
     contenu: (
       <>
         <p>
@@ -615,6 +615,19 @@ const CHAPITRES: Chapitre[] = [
         <p>
           <strong>Restaurer</strong> remplace toute la partie par celle du
           fichier : l’app demande confirmation avant.
+        </p>
+        <p>
+          <strong>Faire le ménage</strong>, sur le même écran, efface une quête
+          de test ou une aventure dont tu ne veux plus : son journal, ses
+          combats, ses photos, ses fils, indices et objets, et les lieux ou PNJ
+          croisés seulement là. <strong>Repartir à neuf</strong> efface toutes
+          les quêtes, les carnets et la bourse d’un coup.
+        </p>
+        <p>
+          Dans les deux cas, tes héros restent tels quels : même fiche, même
+          niveau, même XP. Tes univers, créatures et cartes aussi. L’app montre
+          ce qui va partir avant d’effacer ; c’est définitif, alors sauvegarde
+          d’abord.
         </p>
       </>
     ),

@@ -15,6 +15,7 @@ import {
   type Sauvegarde,
 } from '../donnees/sauvegarde';
 import { Bouton, Ecran } from './commun';
+import { ConfirmerEffacement, Menage, type Effacement } from './menage';
 
 /** « aujourd'hui », « hier », « il y a 4 jours », « jamais ». */
 export function depuis(d: Date | undefined, maintenant = new Date()): string {
@@ -37,6 +38,8 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
   const [message, setMessage] = useState<string>();
   const [erreur, setErreur] = useState<string>();
   const [aRestaurer, setARestaurer] = useState<Sauvegarde>();
+  const [aEffacer, setAEffacer] = useState<Effacement>();
+  const [rev, setRev] = useState(0);
   const choixFichier = useRef<HTMLInputElement>(null);
 
   // Le fichier est préparé à l'avance : Safari n'ouvre le menu Partager
@@ -107,6 +110,22 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
     await preparer();
   };
 
+  if (aEffacer) {
+    return (
+      <ConfirmerEffacement
+        e={aEffacer}
+        onAnnuler={() => setAEffacer(undefined)}
+        onFait={async (m) => {
+          setAEffacer(undefined);
+          setErreur(undefined);
+          setMessage(m);
+          setRev((r) => r + 1);
+          await preparer();
+        }}
+      />
+    );
+  }
+
   if (aRestaurer) {
     const r = resumer(aRestaurer);
     return (
@@ -157,6 +176,8 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
       <Bouton discret onClick={() => choixFichier.current?.click()}>
         Choisir un fichier de sauvegarde…
       </Bouton>
+
+      <Menage key={rev} onEffacer={setAEffacer} />
 
       <Bouton discret onClick={onTermine}>
         Retour
