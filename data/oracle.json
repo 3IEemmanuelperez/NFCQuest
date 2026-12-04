@@ -1,0 +1,446 @@
+{
+ "probabilites": [
+  {
+   "id": "impossible",
+   "nom": "Impossible",
+   "chance": 5
+  },
+  {
+   "id": "tres-improbable",
+   "nom": "Très improbable",
+   "chance": 15
+  },
+  {
+   "id": "improbable",
+   "nom": "Improbable",
+   "chance": 30
+  },
+  {
+   "id": "egal",
+   "nom": "50/50",
+   "chance": 50
+  },
+  {
+   "id": "probable",
+   "nom": "Probable",
+   "chance": 70
+  },
+  {
+   "id": "tres-probable",
+   "nom": "Très probable",
+   "chance": 85
+  },
+  {
+   "id": "certain",
+   "nom": "Certain",
+   "chance": 95
+  }
+ ],
+ "reponses": {
+  "oui-et": {
+   "nom": "Oui, et…",
+   "aide": "Oui, et même mieux (ou pire) que prévu : ajoute quelque chose."
+  },
+  "oui": {
+   "nom": "Oui",
+   "aide": "Oui, tout simplement."
+  },
+  "oui-mais": {
+   "nom": "Oui, mais…",
+   "aide": "Oui, avec un prix, une limite ou une complication."
+  },
+  "non-mais": {
+   "nom": "Non, mais…",
+   "aide": "Non, avec une consolation ou une ouverture."
+  },
+  "non": {
+   "nom": "Non",
+   "aide": "Non, tout simplement."
+  },
+  "non-et": {
+   "nom": "Non, et…",
+   "aide": "Non, et les choses empirent."
+  }
+ },
+ "evenements": {
+  "fil-avance": {
+   "nom": "Un fil avance",
+   "poids": 12,
+   "cible": "fils"
+  },
+  "fil-complique": {
+   "nom": "Un fil se complique",
+   "poids": 12,
+   "cible": "fils"
+  },
+  "pnj-surgit": {
+   "nom": "Un visage connu surgit",
+   "poids": 12,
+   "cible": "pnjs"
+  },
+  "pnj-agit": {
+   "nom": "Un PNJ agit en coulisses",
+   "poids": 10,
+   "cible": "pnjs"
+  },
+  "lieu": {
+   "nom": "Un lieu connu fait parler de lui",
+   "poids": 8,
+   "cible": "lieux"
+  },
+  "heros": {
+   "nom": "Un héros est mis à l’épreuve",
+   "poids": 8,
+   "cible": "heros"
+  },
+  "nouveau-pnj": {
+   "nom": "Un inconnu entre en scène",
+   "poids": 10
+  },
+  "menace": {
+   "nom": "Une menace se rapproche",
+   "poids": 10
+  },
+  "aubaine": {
+   "nom": "Une aubaine se présente",
+   "poids": 8
+  },
+  "mystere": {
+   "nom": "Un mystère surgit",
+   "poids": 10
+  }
+ },
+ "tables": {
+  "action": [
+   "Trahir",
+   "Protéger",
+   "Fuir",
+   "Révéler",
+   "Cacher",
+   "Poursuivre",
+   "Négocier",
+   "Corrompre",
+   "Guérir",
+   "Détruire",
+   "Bâtir",
+   "Voler",
+   "Offrir",
+   "Défier",
+   "Implorer",
+   "Tromper",
+   "Unir",
+   "Diviser",
+   "Libérer",
+   "Emprisonner",
+   "Chercher",
+   "Perdre",
+   "Retrouver",
+   "Avertir",
+   "Menacer",
+   "Séduire",
+   "Venger",
+   "Pardonner",
+   "Transformer",
+   "Éveiller",
+   "Endormir",
+   "Maudire",
+   "Bénir",
+   "Sacrifier",
+   "Commercer",
+   "Espionner",
+   "Escorter",
+   "Abandonner",
+   "Hériter",
+   "Usurper",
+   "Profaner",
+   "Sanctifier",
+   "Briser",
+   "Réparer",
+   "Invoquer",
+   "Bannir",
+   "Traquer",
+   "Dissimuler",
+   "Tendre un piège",
+   "Assiéger",
+   "Célébrer",
+   "Pleurer",
+   "Juger",
+   "Racheter",
+   "Égarer",
+   "Ouvrir",
+   "Sceller",
+   "Prédire",
+   "Oublier",
+   "Rassembler"
+  ],
+  "sujet": [
+   "Serment",
+   "Héritage",
+   "Frontière",
+   "Dette",
+   "Secret",
+   "Couronne",
+   "Prophétie",
+   "Rivière",
+   "Forêt",
+   "Tombeau",
+   "Marché",
+   "Temple",
+   "Famille",
+   "Rival",
+   "Allié",
+   "Bête",
+   "Relique",
+   "Carte",
+   "Clef",
+   "Poison",
+   "Remède",
+   "Rumeur",
+   "Lettre",
+   "Pacte",
+   "Trésor",
+   "Dragon",
+   "Guilde",
+   "Garde",
+   "Voyageur",
+   "Enfant",
+   "Ancêtre",
+   "Esprit",
+   "Ombre",
+   "Lumière",
+   "Tempête",
+   "Hiver",
+   "Famine",
+   "Fièvre",
+   "Feu",
+   "Pierre",
+   "Chemin",
+   "Pont",
+   "Tour",
+   "Navire",
+   "Caravane",
+   "Sang",
+   "Nom",
+   "Masque",
+   "Miroir",
+   "Livre",
+   "Chant",
+   "Festin",
+   "Duel",
+   "Exil",
+   "Loi",
+   "Impôt",
+   "Récolte",
+   "Mine",
+   "Portail",
+   "Rêve"
+  ],
+  "descripteur": [
+   "Ancien",
+   "Silencieux",
+   "Brisé",
+   "Doré",
+   "Sombre",
+   "Sacré",
+   "Maudit",
+   "Oublié",
+   "Fragile",
+   "Immense",
+   "Minuscule",
+   "Humide",
+   "Glacé",
+   "Brûlant",
+   "Parfumé",
+   "Pourrissant",
+   "Étincelant",
+   "Caché",
+   "Bruyant",
+   "Élégant",
+   "Grossier",
+   "Vivant",
+   "Inerte",
+   "Inachevé",
+   "Abandonné",
+   "Fortifié",
+   "Sauvage",
+   "Raffiné",
+   "Étrange",
+   "Familier",
+   "Menaçant",
+   "Accueillant",
+   "Lumineux",
+   "Ténébreux",
+   "Venteux",
+   "Paisible",
+   "Agité",
+   "Rouillé",
+   "Neuf",
+   "Sculpté",
+   "Peint",
+   "Moussu",
+   "Enfumé",
+   "Inondé",
+   "Gelé",
+   "Fleuri",
+   "Épineux",
+   "Creux",
+   "Massif",
+   "Délicat",
+   "Royal",
+   "Misérable",
+   "Secret",
+   "Visible de loin",
+   "Tordu",
+   "Parfait",
+   "Chantant",
+   "Murmurant",
+   "Aveuglant",
+   "Poussiéreux"
+  ],
+  "motivation": [
+   "Vengeance",
+   "Richesse",
+   "Amour",
+   "Pouvoir",
+   "Savoir",
+   "Rédemption",
+   "Survie",
+   "Gloire",
+   "Liberté",
+   "Devoir",
+   "Foi",
+   "Famille",
+   "Curiosité",
+   "Peur",
+   "Ambition",
+   "Justice",
+   "Héritage",
+   "Paix",
+   "Plaisir",
+   "Loyauté"
+  ],
+  "attitude": [
+   "Méfiant",
+   "Chaleureux",
+   "Arrogant",
+   "Craintif",
+   "Rusé",
+   "Franc",
+   "Las",
+   "Exalté",
+   "Moqueur",
+   "Solennel",
+   "Nerveux",
+   "Généreux",
+   "Cupide",
+   "Mélancolique",
+   "Joyeux",
+   "Hautain",
+   "Humble",
+   "Colérique",
+   "Patient",
+   "Distrait"
+  ],
+  "trait": [
+   "Une cicatrice au visage",
+   "Une voix grave",
+   "Un rire tonitruant",
+   "Bégaie",
+   "Toujours affamé",
+   "Porte un talisman",
+   "Boite",
+   "Collectionne les os",
+   "Chante faux",
+   "Ne regarde jamais en face",
+   "Sent l’encens",
+   "Mains tachées d’encre",
+   "Un tatouage tribal",
+   "Un œil de verre",
+   "Très grand",
+   "Tout petit",
+   "Vêtu trop richement",
+   "En haillons",
+   "Parle aux animaux",
+   "Superstitieux"
+  ],
+  "lieu": [
+   "Ruines",
+   "Clairière",
+   "Gué",
+   "Cimetière",
+   "Moulin",
+   "Tour de guet",
+   "Caverne",
+   "Auberge",
+   "Sanctuaire",
+   "Marais",
+   "Col",
+   "Falaise",
+   "Lac",
+   "Hameau",
+   "Fortin",
+   "Mine",
+   "Pont",
+   "Bibliothèque",
+   "Marché",
+   "Crypte"
+  ],
+  "ambiance": [
+   "Brume",
+   "Silence",
+   "Pluie fine",
+   "Vent",
+   "Odeur de fumée",
+   "Chants lointains",
+   "Cloches",
+   "Corbeaux",
+   "Lumière dorée",
+   "Obscurité",
+   "Écho",
+   "Froid mordant",
+   "Chaleur lourde",
+   "Feuilles mortes",
+   "Neige",
+   "Orage menaçant",
+   "Grillons",
+   "Eau qui goutte",
+   "Rires",
+   "Pleurs"
+  ]
+ },
+ "inspirations": {
+  "action-sujet": {
+   "nom": "Action + Sujet",
+   "question": "Que se passe-t-il ?",
+   "tables": [
+    "action",
+    "sujet"
+   ]
+  },
+  "descripteurs": {
+   "nom": "Descripteurs",
+   "question": "À quoi cela ressemble-t-il ?",
+   "tables": [
+    "descripteur",
+    "descripteur"
+   ]
+  },
+  "personnage": {
+   "nom": "Personnage",
+   "question": "Qui est-ce, que veut-il ?",
+   "tables": [
+    "motivation",
+    "attitude",
+    "trait"
+   ]
+  },
+  "lieu": {
+   "nom": "Lieu et ambiance",
+   "question": "Où, et dans quelle atmosphère ?",
+   "tables": [
+    "lieu",
+    "ambiance"
+   ]
+  }
+ }
+}

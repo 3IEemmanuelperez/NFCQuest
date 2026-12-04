@@ -37,6 +37,7 @@ export const ICONES = {
   notice: '❧',
   carte: '⛰' + T,
   photo: '☼' + T,
+  oracle: '☉',
   noter: '✍' + T,
   soin: '♥' + T,
   temp: '◇',

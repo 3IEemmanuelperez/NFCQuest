@@ -68,6 +68,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.5.0 — camps (alliés sans XP) et combat libre (entraînement, monstre contre monstre, fiches remises)
 - [x] 1.6.0 — § Règles : le SRD (règles, glossaire, équipement, boîte à outils du MJ, objets magiques), recherche, marque-pages, termes touchables partout
 - [x] 1.7.0 — tirage au hasard d'une créature par FP et par univers ; combat de quête ou libre depuis la fiche
+- [x] 1.8.0 — l'Oracle dans l'onglet Dés : probabilité, chaos par quête réglé au Crépuscule, coups du destin tirés des carnets, tables d'inspiration originales
 
 ## Crédits
 

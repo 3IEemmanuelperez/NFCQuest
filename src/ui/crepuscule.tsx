@@ -27,6 +27,7 @@ import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { RappelSauvegarde } from './EcranSauvegarde';
 import { Ico } from './icones';
+import { ChaosDuJour } from './oracle';
 
 export function EcranCrepuscule({
   entreeId,
@@ -59,6 +60,7 @@ export function EcranCrepuscule({
       }
       apres={
         <>
+          <ChaosDuJour />
           <EtLaQuete onCloture={onCloture} />
           <RappelSauvegarde onSauvegarder={onSauvegarde} />
         </>

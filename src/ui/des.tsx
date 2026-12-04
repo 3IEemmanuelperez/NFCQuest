@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { tirer4d6 } from '../domaine/heros';
 import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
+import { Oracle } from './oracle';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -218,8 +219,29 @@ function Modes({ mode }: { mode: ModeD20 }) {
 export function OngletDes({ children }: { children?: preact.ComponentChildren }) {
   const e = useDes();
   const dernier = e.historique[0];
+  const [vue, setVue] = useState<'des' | 'oracle'>('des');
+  const choixVue = (
+    <div class="onglets-haut des-oracle" role="tablist">
+      <button role="tab" aria-selected={vue === 'des'} class={vue === 'des' ? 'choix actif' : 'choix'} onClick={() => setVue('des')}>
+        ⚄︎ Dés
+      </button>
+      <button role="tab" aria-selected={vue === 'oracle'} class={vue === 'oracle' ? 'choix actif' : 'choix'} onClick={() => setVue('oracle')}>
+        ☉ Oracle
+      </button>
+    </div>
+  );
+  if (vue === 'oracle') {
+    return (
+      <section class="ecran">
+        {choixVue}
+        <h1>Oracle</h1>
+        <Oracle />
+      </section>
+    );
+  }
   return (
     <section class="ecran">
+      {choixVue}
       <h1>Dés</h1>
       <p class="contexte">Choisis combien de dés (×1, ×2…), puis le dé. Le d20 seul suit le mode Avantage ou Désavantage.</p>
       <div class="plateau en-ligne">

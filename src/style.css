@@ -2727,3 +2727,120 @@ main {
 .compte-creatures {
   grid-template-columns: 1fr auto auto auto;
 }
+
+/* ------------------------------------------------ l'Oracle (1.8) */
+
+.onglets-haut.des-oracle {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0.5rem;
+}
+
+.oracle-probas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.oracle-probas .choix:nth-child(4) {
+  grid-column: 1 / -1; /* 50/50 au milieu, seul sur sa ligne */
+}
+
+.oracle-chaos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: var(--carte);
+}
+
+.oracle-chaos .compteur {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.oracle-chaos .choix {
+  min-width: 48px;
+  min-height: 44px;
+}
+
+.oracle-reponse {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border-left: 4px solid var(--accent);
+  text-align: center;
+}
+
+.oracle-reponse.non {
+  border-left-color: var(--doux);
+}
+
+.oracle-question {
+  margin: 0 0 0.3rem;
+  color: var(--doux);
+  font-style: italic;
+}
+
+.oracle-mot {
+  margin: 0.2rem 0;
+  color: var(--accent);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.oracle-reponse.non .oracle-mot {
+  color: var(--texte);
+}
+
+.oracle-de {
+  margin: 0.3rem 0 0;
+  color: var(--doux);
+  font-size: 0.8rem;
+}
+
+.oracle-destin {
+  margin-top: 0.75rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  background: var(--carte-2);
+}
+
+.oracle-destin-titre {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.oracle-cible {
+  margin: 0.3rem 0 0;
+  font-weight: 700;
+}
+
+.oracle-mots {
+  margin: 0.3rem 0 0;
+  font-style: italic;
+}
+
+.oracle-mots.grand {
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.oracle-inspirations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.oracle-historique {
+  margin-top: 0.75rem;
+}
+
+.oracle-historique .contexte {
+  margin: 0.3rem 0;
+}

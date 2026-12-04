@@ -22,6 +22,8 @@ export interface Quete {
   herosIds?: string[];
   /** Depuis la 1.2 : la carte du monde de cette quête. */
   carteId?: Id;
+  /** Depuis la 1.8 : le facteur de chaos de l'Oracle (1 à 9 ; 5 au départ). */
+  chaos?: number;
   debut: string; // date réelle ISO
   fin?: string;
   jourCourant: number; // jour de quête

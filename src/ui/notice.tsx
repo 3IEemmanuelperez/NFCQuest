@@ -326,6 +326,41 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "oracle",
+    icone: "oracle",
+    titre: "L’Oracle",
+    contenu: (
+      <>
+        <p>
+          Seul à la table, qui répond aux questions ? L’Oracle, en haut de
+          l’onglet <strong>Dés</strong>. Pose ta question (ou garde-la en tête),
+          choisis sa probabilité, de <em>Impossible</em> à <em>Certain</em>, puis
+          consulte. Réponse : <strong>oui</strong> ou <strong>non</strong>,
+          parfois nuancée — « oui, mais », « non, et »…
+        </p>
+        <p>
+          Le <strong>chaos</strong> (de 1 à 9, 5 au départ) penche la balance
+          vers le oui quand il monte, et fait surgir des{" "}
+          <strong>coups du destin</strong> : un double au d100 (11, 22, 33…)
+          dont le chiffre ne dépasse pas le chaos. Le destin puise d’abord dans
+          tes carnets — un fil ouvert, un PNJ, un lieu, un héros — puis te
+          donne deux mots à interpréter.
+        </p>
+        <p>
+          Chaque quête a son chaos. Règle-le avec − et +, ou au{" "}
+          <strong>Crépuscule</strong> : journée sous contrôle, il baisse ; hors
+          de contrôle, il monte.
+        </p>
+        <p>
+          Les boutons d’<strong>inspiration</strong> tirent des mots quand tu
+          sèches : une action et un sujet, deux descripteurs, un personnage, un
+          lieu et son ambiance. Les tables sont originales, écrites pour
+          NFCQuest.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "sauvegarde",
     icone: "sauvegarde",
     titre: "Sauvegarder",
