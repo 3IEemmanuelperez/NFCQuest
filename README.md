@@ -77,6 +77,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.9.0 — faire le ménage (écran Sauvegarde) : effacer une quête et tout ce qu'elle a créé, ou repartir à neuf ; les héros restent tels quels
 - [x] 1.9.1 — le panneau des dés en gris chiné, détaché du fond de page
 - [x] 1.10.0 — l'application s'appelle désormais Questaria, devise « Quest everywhere, as you want » (le dépôt et l'adresse restent NFCQuest)
+- [x] 1.10.1 — chaque dé dessiné avec sa silhouette et sa couleur : d4 vert, d6 ivoire, d8 bleu, d10 violet, d12 rouge, d20 orange, d100 turquoise
 
 ## Crédits
 

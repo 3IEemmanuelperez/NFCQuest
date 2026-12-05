@@ -886,25 +886,46 @@ input[type='checkbox']:disabled {
 
 .de-face {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 92px;
-  height: 92px;
-  background: linear-gradient(145deg, #f0a35e, #b85e1e);
+  width: 96px;
+  height: 96px;
+  --c1: #f0a35e;
+  --c2: #b85e1e;
   color: #1a1206;
-  font-size: 2.3rem;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.de-face svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Chaque dé sa couleur. */
+.de-face.de-d4 { --c1: #7fd08a; --c2: #2f7d3d; }
+.de-face.de-d6 { --c1: #f1edf6; --c2: #a7a0b6; }
+.de-face.de-d8 { --c1: #8cb4f0; --c2: #2c5aa8; color: #0d1628; }
+.de-face.de-d10 { --c1: #c4a0ee; --c2: #6a3fa8; color: #170d26; }
+.de-face.de-d12 { --c1: #f08a80; --c2: #a52e27; color: #2a0907; }
+.de-face.de-d20 { --c1: #f0a35e; --c2: #b85e1e; }
+.de-face.de-d100 { --c1: #7fe0d6; --c2: #1f8a80; color: #062320; }
+
+.de-face-haut {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.2;
+}
+
+.de-arete {
+  stroke: rgba(0, 0, 0, 0.22);
+  stroke-width: 1.2;
+}
+
+.de-chiffre {
+  fill: currentColor;
+  font-family: inherit;
   font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.de-face.d20 {
-  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-}
-
-.de-face.dx {
-  border-radius: 18px;
-  background: linear-gradient(145deg, #e8e4ef, #a7a0b6);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.2;
 }
 
 .de-face.roule {
@@ -928,7 +949,8 @@ input[type='checkbox']:disabled {
 }
 
 .de-face.crit-reussite {
-  background: linear-gradient(145deg, #fff3b0, #e0b21b);
+  --c1: #fff3b0;
+  --c2: #e0b21b;
   filter: drop-shadow(0 0 14px rgba(255, 215, 80, 0.9));
   animation: brille 1.2s ease-in-out infinite alternate;
 }
@@ -939,7 +961,8 @@ input[type='checkbox']:disabled {
 }
 
 .de-face.crit-echec {
-  background: linear-gradient(145deg, #e27a76, #8f1f1b);
+  --c1: #e27a76;
+  --c2: #8f1f1b;
   color: #fff;
   animation: tremble 0.4s ease-in-out;
 }

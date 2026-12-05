@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { tirer4d6 } from '../domaine/heros';
 import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
 import { Oracle } from './oracle';
+import { classeCouleur, DessinDe } from './dessinDe';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -173,13 +174,13 @@ function Face({ l }: { l: Lancer }) {
       clearTimeout(fin);
     };
   }, [l.le]);
-  const d20 = l.des[0]?.faces === 20;
-  const classe = ['de-face', d20 ? 'd20' : 'dx', roule ? 'roule' : 'pose', !roule && l.critique ? `crit-${l.critique}` : '']
+  const faces = l.des[0]?.faces ?? 20;
+  const classe = ['de-face', classeCouleur(faces), roule ? 'roule' : 'pose', !roule && l.critique ? `crit-${l.critique}` : '']
     .filter(Boolean)
     .join(' ');
   return (
-    <div class={classe} aria-live="polite">
-      <span>{affiche}</span>
+    <div class={classe} aria-live="polite" aria-label={String(affiche)}>
+      <DessinDe faces={faces} valeur={affiche} />
     </div>
   );
 }
