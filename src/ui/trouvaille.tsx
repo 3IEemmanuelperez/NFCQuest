@@ -27,6 +27,7 @@ import { base } from '../donnees/base';
 import { niveauxCompagnie } from '../domaine/compagnie';
 import { Bouton, Ecran } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { TrouvaillesDeLAventure } from './aventureJeu';
 
 export function EcranTrouvaille({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [version, setVersion] = useState(0);
@@ -84,6 +85,13 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
 
   return (
     <div class="carte trouvaille">
+      <TrouvaillesDeLAventure
+        entreeId={entreeId}
+        onTrouve={(l) => {
+          setAjouts((a) => [...a, l]);
+          onAjout();
+        }}
+      />
       {ajouts.length > 0 && (
         <ul class="regles">
           {ajouts.map((a, i) => (

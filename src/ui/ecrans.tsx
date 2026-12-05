@@ -37,6 +37,7 @@ import { LigneMeteo } from './meteo';
 import { Chronique, libelleLien, LienEtCompagnie, ProposerReprise, QuiTAccompagne } from './quetes';
 import { Ico, type NomIcone } from './icones';
 import { BandeauDeLaVeille, BandeauJour } from './photo';
+import { ResumeAventure } from './aventureJeu';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -202,6 +203,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
         <>
           <BandeauJour journeeId={etat.journee?.id} />
           <ResumeQuete etat={etat} />
+          <ResumeAventure />
           <QuiTAccompagne />
           {derniers.length > 0 && (
             <div class="bloc">

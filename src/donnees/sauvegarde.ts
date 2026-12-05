@@ -12,6 +12,7 @@ import type { CreaturePerso, Univers } from '../domaine/univers';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
 import { normaliserQuete } from './normaliser';
+import type { Aventure } from '../domaine/aventure';
 
 export const FORMAT = 'nfcquest-sauvegarde';
 /** Version du format de fichier. À augmenter si sa structure change. */
@@ -43,6 +44,8 @@ export interface Sauvegarde {
   cartes?: Carte[];
   /** Depuis la 1.3 : les photos du jour, réduites, en base64. */
   photos?: PhotoSauvegardee[];
+  /** Depuis la 2.0 : les aventures écrites ou reçues (cartes comprises). */
+  aventures?: Aventure[];
 }
 
 export interface ResumeSauvegarde {
@@ -59,7 +62,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta, db.aventures], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -80,6 +83,7 @@ export async function exporterSauvegarde(
     creatures: await db.creatures.toArray(),
     cartes: await db.cartes.toArray(),
     photos: (await db.photos.toArray()).map(photoVersSauvegarde),
+    aventures: await db.aventures.toArray(),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
   }));
 }
@@ -138,6 +142,10 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
   ) {
     throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « photos » illisible).');
   }
+  const aventures = brut.aventures;
+  if (aventures !== undefined && (!Array.isArray(aventures) || !aventures.every((x) => estObjet(x) && typeof x.id === 'string' && Array.isArray(x.chapitres)))) {
+    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « aventures » illisible).');
+  }
   if (typeof brut.creeLe !== 'string') {
     throw new SauvegardeInvalide('Cette sauvegarde est abîmée (date illisible).');
   }
@@ -161,7 +169,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.aventures, db.imagesCartes], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -197,6 +205,21 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     // Les images des cartes restent dans le téléphone : celles qui manquent se rechargent depuis Fichiers.
     await db.cartes.bulkAdd(s.cartes ?? []);
     await db.photos.bulkAdd((s.photos ?? []).map(photoDepuisSauvegarde));
+    // Une sauvegarde d'avant la 2.0 ne touche pas aux aventures.
+    if (s.aventures) {
+      await db.aventures.clear();
+      await db.aventures.bulkAdd(s.aventures);
+      // Les cartes nées d'une aventure retrouvent leur image dans l'aventure.
+      for (const q of s.quetes) {
+        const a = s.aventures.find((x) => x.id === q.aventure?.aventureId);
+        for (const c of a?.cartes ?? []) {
+          const id = q.aventure?.cartes?.[c.id];
+          if (id && !(await db.imagesCartes.get(id))) {
+            await db.imagesCartes.put({ id, type: c.type, donnees: Uint8Array.from(atob(c.base64), (x) => x.charCodeAt(0)).buffer });
+          }
+        }
+      }
+    }
     if (s.bourse) await db.meta.put({ cle: 'bourse', valeur: s.bourse });
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });

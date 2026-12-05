@@ -8,6 +8,21 @@ import type { Trajet } from './voyage';
 export type Id = string;
 export type Moment = 'matin' | 'apres-midi' | 'soir' | 'nuit';
 export type Mode = 'indetermine' | 'en-route' | 'sur-place';
+/** Une quête qui joue une Aventure : où l'on en est. */
+export interface QueteAventure {
+  aventureId: Id;
+  /** Le chapitre en cours. */
+  chapitreId: string;
+  /** Les chapitres atteints, dans l'ordre. */
+  parcours: string[];
+  /** Les éléments préparés déjà révélés (leur texte a été lu). */
+  reveles: string[];
+  /** Les cartes de l'aventure, devenues cartes du monde : id préparé → id de la carte. */
+  cartes?: Record<string, Id>;
+  /** L'aventure est arrivée à sa fin. */
+  finie?: boolean;
+}
+
 export type IssueQuete = 'accomplie' | 'heroique' | 'echouee' | 'abandonnee';
 
 export interface Quete {
@@ -24,6 +39,8 @@ export interface Quete {
   carteId?: Id;
   /** Depuis la 1.8 : le facteur de chaos de l'Oracle (1 à 9 ; 5 au départ). */
   chaos?: number;
+  /** Depuis la 2.0 : la quête joue une Aventure préparée. */
+  aventure?: QueteAventure;
   debut: string; // date réelle ISO
   fin?: string;
   jourCourant: number; // jour de quête

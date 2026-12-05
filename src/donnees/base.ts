@@ -12,6 +12,7 @@ import type { Carte, ImageCarte } from '../domaine/cartes';
 import type { PhotoJour } from '../domaine/photos';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import { normaliserQuete } from './normaliser';
+import type { Aventure } from '../domaine/aventure';
 
 export interface Meta {
   cle: string;
@@ -36,6 +37,7 @@ export class BaseQuete extends Dexie {
   declare cartes: Table<Carte, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
+  declare aventures: Table<Aventure, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -75,6 +77,8 @@ export class BaseQuete extends Dexie {
     this.version(10).stores({ cartes: 'id, universId', imagesCartes: 'id' });
     // 1.3 (photo du jour) : une photo par journée, clé = id de la journée.
     this.version(11).stores({ photos: 'journeeId' });
+    // 2.0 (Aventures) : les aventures écrites ou reçues.
+    this.version(12).stores({ aventures: 'id' });
   }
 }
 

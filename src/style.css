@@ -2918,3 +2918,253 @@ main {
   margin: 0.25rem 0 0;
   line-height: 1.5;
 }
+
+/* ------------------------------------------------ les Aventures (2.0) */
+
+.annonce-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 8, 14, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.annonce {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 1.25rem 1.1rem 0.75rem;
+  border: 1px solid var(--carte-2);
+  border-top: 4px solid var(--accent);
+  border-radius: 16px;
+  background: var(--carte);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+}
+
+.annonce-entete {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.annonce-titre {
+  margin: 0.3rem 0 0.75rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.annonce-texte p {
+  margin: 0 0 0.7rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.annonce-objectif {
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: var(--carte-2);
+}
+
+.annonce-fin {
+  border-top-color: #e0b21b;
+}
+
+.annonce-fil {
+  border-top-color: var(--b-fil);
+}
+
+.annonce-lieu {
+  border-top-color: var(--b-lieu);
+}
+
+.annonce-pnj {
+  border-top-color: var(--b-rencontre);
+}
+
+.annonce-indice,
+.annonce-tresor {
+  border-top-color: var(--b-trouvaille);
+}
+
+.aventure-en-cours {
+  border-left: 4px solid var(--accent);
+}
+
+.aventure-chapitre {
+  margin: 0.2rem 0 0.5rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.1rem;
+}
+
+.aventure-en-cours .annonce-texte {
+  margin-top: 0.5rem;
+}
+
+.lien-discret {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.1rem 0 0.6rem;
+  padding: 0.3rem 0;
+  border: none;
+  background: none;
+  color: var(--doux);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aventure-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+
+.aventure-ligne .choix {
+  flex: none;
+}
+
+.aventure-ligne .compteur {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aventure-rencontres {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.aventure-propose {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+
+.aventure-propose .champ-titre {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.choix.aventure {
+  border-color: var(--accent);
+}
+
+.aventure-fiche .aventure-titre {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.aventure-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.aventure-actions .choix {
+  font-size: 0.85rem;
+}
+
+.onglets-haut.atelier-onglets {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.onglets-haut.atelier-onglets .choix {
+  padding-inline: 0.1rem;
+  font-size: 0.72rem;
+}
+
+.atelier-etat {
+  margin: -0.5rem 0 0.75rem;
+  text-align: right;
+}
+
+.atelier-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.atelier-champ .champ-titre {
+  margin: 0;
+}
+
+.atelier-champ textarea.saisie {
+  min-height: 6rem;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.45;
+}
+
+.atelier-champ select.saisie {
+  appearance: auto;
+}
+
+.atelier-suite {
+  border-left: 3px solid var(--doux);
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.atelier-carte {
+  position: relative;
+  margin: 0.75rem 0;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.atelier-carte img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.atelier-epingle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  font-size: 1.5rem;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
+.atelier-epingle.actif {
+  color: #fff3b0;
+  font-size: 1.9rem;
+}
+
+.mj-chapitre h3 {
+  margin-top: 0;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.mj-notes {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--alerte);
+  border-radius: 6px;
+  background: var(--carte-2);
+}

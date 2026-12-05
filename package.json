@@ -1,7 +1,7 @@
 {
   "name": "nfcquest",
   "private": true,
-  "version": "1.10.1",
+  "version": "2.0.0",
   "description": "Gestionnaire de quête NFC pour D&D 2024 en solo",
   "type": "module",
   "scripts": {

@@ -414,6 +414,119 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "aventures",
+    icone: "aventure",
+    titre: "Les Aventures",
+    contenu: (
+      <>
+        <p>
+          Une <strong>aventure</strong>, c’est une quête écrite à l’avance : des
+          chapitres qui se suivent ou bifurquent, des lieux, des PNJ, des fils,
+          des indices, des trésors et des rencontres préparés. Tu la joues seul
+          avec tes badges, tu la mènes en MJ à ta table, ou tu l’envoies à
+          quelqu’un d’autre. Tout part de la tuile 
+          <strong>Aventures</strong> de l’accueil.
+        </p>
+        <p class="contexte">
+          Pour découvrir, touche « Ajouter l’aventure d’exemple » : La dette du
+          passeur, quatre chapitres et deux fins.
+        </p>
+
+        <h3>Jouer une aventure</h3>
+        <ol>
+          <li>
+            Touche <strong>Jouer</strong>, choisis tes héros (ou les prétirés de
+            l’auteur), puis « Partir à l’aventure ».
+          </li>
+          <li>
+            L’introduction et le premier chapitre s’affichent. Chaque annonce
+            reste à l’écran jusqu’à « Continuer ».
+          </li>
+          <li>
+            Joue avec tes badges, comme d’habitude. Quand l’aventure a préparé
+            quelque chose, le badge le propose dans un cadre orange marqué ❖ :
+            ses lieux au badge Lieu, ses personnages au badge Rencontre, ce
+            qu’elle a caché au badge Trouvaille.
+          </li>
+          <li>
+            Rien n’est montré d’avance : un lieu, un PNJ ou un indice apparaît
+            quand son chapitre arrive, et son texte se révèle quand tu le
+            badges.
+          </li>
+          <li>
+            Sur l’accueil, la carte de l’aventure rappelle le chapitre et son
+            objectif. Elle propose aussi les rencontres prêtes ici : 
+            <strong>Combattre</strong> lance la mêlée.
+          </li>
+          <li>
+            Certains chapitres s’enchaînent tout seuls (arriver dans un lieu,
+            trouver un indice, gagner un combat). Sinon, touche 
+            <strong>Objectif atteint</strong> et choisis ce qui s’est passé.
+          </li>
+          <li>
+            Au dernier chapitre, « Terminer l’aventure » donne la dernière
+            récompense et clôt la quête.
+          </li>
+        </ol>
+        <p class="contexte">
+          Les récompenses de chapitre (XP, pièces) arrivent quand tu le quittes.
+          Le badge Mémoire rappelle où tu en es.
+        </p>
+
+        <h3>Écrire une aventure</h3>
+        <p>
+          <strong>Écrire une aventure</strong> ouvre l’Atelier. Tout
+          s’enregistre au fil de la frappe : rien à retenir, rien à perdre. Cinq
+          onglets :
+        </p>
+        <ul>
+          <li>
+            <strong>Présentation</strong> : titre, accroche (visible avant de
+            jouer, sans rien dévoiler), niveau, introduction, objectif.
+          </li>
+          <li>
+            <strong>Chapitres</strong> : ce qui se passe, l’objectif, les notes
+            du MJ, la récompense. Puis les <strong>suites</strong> : « Quand… »,
+            vers quel chapitre, et, si tu veux, « Tout seul, si… » un événement
+            (arriver dans un lieu, rencontrer un PNJ, trouver un indice ou un
+            trésor, gagner une rencontre). Un chapitre sans suite est une fin.
+            Plusieurs suites, c’est un embranchement.
+          </li>
+          <li>
+            <strong>Carnets</strong> : lieux, PNJ, fils, indices, trésors,
+            rencontres. Pour chacun, « Disponible » : dès le début ou à partir
+            d’un chapitre, et souvent « Où ».
+          </li>
+          <li>
+            <strong>Extras</strong> : des héros prétirés copiés de ta Compagnie,
+            et tes cartes du monde, où tu épingles les lieux de l’aventure.
+          </li>
+          <li>
+            <strong>Vérifier</strong> : l’app signale un chapitre que rien
+            n’atteint, une suite qui mène nulle part, une aventure sans fin.
+          </li>
+        </ul>
+
+        <h3>Partager</h3>
+        <p>
+          <strong>Partager</strong> crée un fichier <em>.questaria</em> à
+          envoyer par AirDrop, Messages ou mail. Il emporte tout : chapitres,
+          carnets, créatures maison, cartes et prétirés. De l’autre côté, 
+          <strong>Recevoir une aventure</strong> l’ouvre et l’ajoute à la
+          bibliothèque.
+        </p>
+
+        <h3>En MJ</h3>
+        <p>
+          <strong>Lire en MJ</strong> montre toute l’aventure : chapitres à
+          venir, secrets, notes du MJ, fins possibles. Un avertissement protège
+          ceux qui veulent garder la surprise. Pendant une partie, la carte de
+          l’aventure sur l’accueil y mène aussi.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "quetes",
     icone: "pause",
     titre: "Plusieurs quêtes",

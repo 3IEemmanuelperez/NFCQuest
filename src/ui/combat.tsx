@@ -37,6 +37,7 @@ import { base } from '../donnees/base';
 import { libelleBourse } from '../domaine/trouvailles';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { RencontreDuCombat } from './aventureJeu';
 
 export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [resultat, setResultat] = useState<ResultatCombat>();
@@ -49,6 +50,8 @@ export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: 
       invite="Le récit du combat (facultatif)"
       avant={
         edition ? (
+          <>
+          <RencontreDuCombat />
           <FormCombat
             entreeId={entreeId}
             onNote={(r) => {
@@ -57,6 +60,7 @@ export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: 
               setVersion((v) => v + 1);
             }}
           />
+          </>
         ) : resultat ? (
           <BilanCombat resultat={resultat} onCorriger={() => setEdition(true)} />
         ) : null

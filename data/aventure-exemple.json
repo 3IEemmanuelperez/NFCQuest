@@ -1,0 +1,227 @@
+{
+  "format": "questaria-aventure",
+  "version": 1,
+  "aventure": {
+    "id": "exemple-dette-du-passeur",
+    "titre": "La dette du passeur",
+    "auteur": "Questaria (aventure d’exemple)",
+    "accroche": "Le messager de Maître Corvin, le passeur du gué gris, n’est jamais revenu de Hautes-Brumes. Corvin promet une dette d’honneur à qui le retrouvera.",
+    "niveau": "1 à 2",
+    "groupe": "1 à 3 héros",
+    "introduction": "Le bac grince contre la berge. Maître Corvin, le vieux passeur du gué gris, t’attend, les mains crispées sur sa perche.\n« Mon messager est parti pour Hautes-Brumes il y a cinq jours. Il aurait dû revenir avant-hier. Ramène-le, ou ramène-moi au moins la lettre qu’il portait. Je te devrai une dette, et je paie toujours mes dettes. »\nIl détourne les yeux en disant cela.",
+    "objectif": "Retrouver le messager de Maître Corvin",
+    "chapitres": [
+      {
+        "id": "gue",
+        "titre": "Le gué gris",
+        "texte": "La route de Hautes-Brumes s’enfonce dans la forêt. Le messager l’a prise avant toi : un jour de marche, à peine plus, si la brume le permet.",
+        "objectif": "Gagner Hautes-Brumes en suivant la route du messager",
+        "notesMj": "Le messager a été tué sur la route, près du village, par les hommes de Varenne, l’homme en noir. Ils voulaient la lettre : Corvin y promettait de rembourser une vieille dette de jeu. Corvin n’en dira rien tant qu’on ne le confrontera pas.",
+        "recompense": { "xp": 50 },
+        "suites": [
+          {
+            "id": "s-arrivee",
+            "vers": "village",
+            "libelle": "Tu arrives à Hautes-Brumes",
+            "declencheur": { "sorte": "lieu", "id": "hautes-brumes" }
+          }
+        ]
+      },
+      {
+        "id": "village",
+        "titre": "Hautes-Brumes",
+        "texte": "Les volets sont clos en plein jour. Sur la place, une seule porte est ouverte : celle de l’auberge du Chaudron. Quelqu’un ici a vu passer le messager, et quelqu’un d’autre l’a suivi.",
+        "objectif": "Découvrir ce qui est arrivé au messager",
+        "notesMj": "Berthe, l’aubergiste, a vu l’homme en noir poser des questions sur le messager. Le sceau brisé a été jeté derrière la remise de l’auberge. Des traces de bottes ferrées mènent à la vieille tour fendue, au nord.",
+        "recompense": { "xp": 100 },
+        "suites": [
+          {
+            "id": "s-sceau",
+            "vers": "tour",
+            "libelle": "Tu trouves le sceau brisé",
+            "declencheur": { "sorte": "indice", "id": "sceau" }
+          },
+          {
+            "id": "s-piste",
+            "vers": "tour",
+            "libelle": "Tu apprends où se cache l’homme en noir"
+          }
+        ]
+      },
+      {
+        "id": "tour",
+        "titre": "La tour fendue",
+        "texte": "Au nord du village, une tour de guet fendue en deux par la foudre. De la fumée monte d’entre les pierres. Une voix calme t’interpelle depuis l’ombre : « Tu cherches le messager du passeur ? Tu arrives trop tard pour lui. Pas pour sa lettre. »",
+        "objectif": "Reprendre la lettre à l’homme en noir",
+        "notesMj": "Varenne ne veut pas se battre : il propose un marché. Les héros lui laissent la lettre et repartent avec 40 po ; Corvin paiera. S’ils refusent, Varenne et ses hommes attaquent. Laisse le joueur choisir, ou l’Oracle trancher.",
+        "suites": [
+          {
+            "id": "s-victoire",
+            "vers": "dette",
+            "libelle": "Les hommes de Varenne sont vaincus",
+            "declencheur": { "sorte": "rencontre", "id": "bandits" }
+          },
+          {
+            "id": "s-marche",
+            "vers": "marche",
+            "libelle": "Tu acceptes le marché de Varenne"
+          }
+        ]
+      },
+      {
+        "id": "dette",
+        "titre": "La dette payée",
+        "texte": "Tu rends la lettre à Maître Corvin. Il la lit, la plie, puis la jette au courant. « Une dette de jeu, contractée il y a vingt ans. Varenne voulait me ruiner avec. » Il se tait longtemps. « Je t’en dois une, à présent. Et je paie toujours mes dettes. »",
+        "objectif": "",
+        "recompense": { "xp": 150, "po": 25 },
+        "suites": []
+      },
+      {
+        "id": "marche",
+        "titre": "Le marché",
+        "texte": "Tu repars avec la bourse de Varenne et sans la lettre. Au gué gris, le bac reste amarré : Corvin ne t’attend plus. Une rumeur court déjà la rivière, celle d’un passeur qui ne pourra pas payer.",
+        "objectif": "",
+        "recompense": { "xp": 100, "po": 40 },
+        "suites": []
+      }
+    ],
+    "lieux": [
+      {
+        "id": "gue-gris",
+        "nom": "Le gué gris",
+        "type": "port",
+        "eau": true,
+        "description": "Un bac, une cabane de rondins, des filets qui sèchent. L’eau est grise et lente."
+      },
+      {
+        "id": "hautes-brumes",
+        "nom": "Hautes-Brumes",
+        "type": "village",
+        "eau": true,
+        "description": "Une vingtaine de maisons serrées autour d’un puits. Tous les volets sont clos, même en plein jour."
+      },
+      {
+        "id": "tour-fendue",
+        "nom": "La tour fendue",
+        "type": "ruines",
+        "eau": false,
+        "chapitreId": "village",
+        "description": "Une tour de guet ouverte en deux par la foudre. On a récemment fait du feu entre ses pierres."
+      }
+    ],
+    "pnjs": [
+      {
+        "id": "corvin",
+        "nom": "Maître Corvin",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "passeur",
+        "trait": "Yeux pâles, mains calleuses",
+        "envie": "récupérer la lettre sans dire ce qu’elle contient",
+        "attitude": "amicale",
+        "lieuId": "gue-gris",
+        "description": "Un vieil homme sec, qui parle peu et compte tout. Il évite ton regard quand il parle de la lettre."
+      },
+      {
+        "id": "berthe",
+        "nom": "Berthe",
+        "genre": "f",
+        "peuple": "nain",
+        "role": "aubergiste",
+        "trait": "Bras croisés, voix basse",
+        "envie": "que les étrangers repartent vite",
+        "attitude": "mefiante",
+        "lieuId": "hautes-brumes",
+        "description": "Berthe essuie le même gobelet depuis que tu es entré. « Un homme en noir a posé des questions sur ton messager. Je n’ai rien dit. Toi non plus, tu ne m’as rien demandé. »"
+      },
+      {
+        "id": "varenne",
+        "nom": "Varenne",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "chef de bande",
+        "trait": "Manteau noir, sourire poli",
+        "envie": "ruiner Corvin avec sa vieille dette",
+        "attitude": "hostile",
+        "lieuId": "tour-fendue",
+        "chapitreId": "tour",
+        "description": "Il ne porte pas d’arme visible. Ses hommes, eux, en portent assez pour deux."
+      }
+    ],
+    "fils": [
+      {
+        "id": "fil-messager",
+        "titre": "Le messager disparu",
+        "nature": "mystere",
+        "description": "Parti pour Hautes-Brumes, jamais revenu. Qu’est-il arrivé, et où est sa lettre ?"
+      },
+      {
+        "id": "fil-homme-en-noir",
+        "titre": "L’homme en noir",
+        "nature": "menace",
+        "chapitreId": "village",
+        "horloge": 4,
+        "description": "Il cherche la même chose que toi. Chaque complication le rapproche de son but."
+      }
+    ],
+    "indices": [
+      {
+        "id": "sceau",
+        "texte": "Un sceau de cire brisé, aux armes du passeur",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Jeté derrière la remise de l’auberge. La lettre a été ouverte ici, puis emportée."
+      },
+      {
+        "id": "traces",
+        "texte": "Des traces de bottes ferrées vers le nord",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Trois hommes, peut-être quatre. Elles mènent vers la vieille tour fendue."
+      }
+    ],
+    "tresors": [
+      {
+        "id": "bourse-messager",
+        "nom": "",
+        "sorte": "tresor",
+        "quantite": 1,
+        "pieces": { "po": 8, "pa": 5, "pc": 0 },
+        "chapitreId": "gue",
+        "description": "Au bord de la route, sous les fougères : le corps du messager. Ses assassins n’ont pas pris sa bourse. Ils ne voulaient que la lettre."
+      },
+      {
+        "id": "lettre",
+        "nom": "La lettre de Corvin",
+        "sorte": "divers",
+        "quantite": 1,
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "description": "« Je rembourserai les deux cents pièces avant l’hiver. Sur mon honneur de passeur. — Corvin »"
+      }
+    ],
+    "rencontres": [
+      {
+        "id": "loups",
+        "nom": "Les loups de la route",
+        "description": "Deux loups affamés suivent l’odeur du sang jusqu’au corps du messager.",
+        "chapitreId": "gue",
+        "adversaires": [{ "creatureId": "loup", "nom": "Loup", "nombre": 2 }]
+      },
+      {
+        "id": "bandits",
+        "nom": "Les hommes de Varenne",
+        "description": "Trois bandits sortent de l’ombre de la tour. Varenne recule d’un pas, et sourit.",
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "adversaires": [{ "creatureId": "bandit", "nom": "Bandit", "nombre": 3 }]
+      }
+    ],
+    "creatures": [],
+    "univers": [],
+    "cartes": [],
+    "pretires": [],
+    "creeLe": "2026-12-05T21:00:00.000Z",
+    "modifieLe": "2026-12-05T21:00:00.000Z"
+  }
+}

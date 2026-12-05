@@ -50,6 +50,8 @@ import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import { surveillerHautDePage } from './ui/hautDePage';
+import { AnnoncesAventure } from './ui/aventureJeu';
+import { EcranAventures } from './ui/aventures';
 import type { EtatJeu } from './domaine/jeu';
 
 type Vue =
@@ -78,6 +80,7 @@ type Vue =
   | { type: 'matin' }
   | { type: 'sauvegarde' }
   | { type: 'notice' }
+  | { type: 'aventures'; mj?: string }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
   | { type: 'proposer-quete'; badge: BadgeId; horsQuete: boolean }
@@ -221,6 +224,11 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           <AppliquerJet />
         </PlateauDes>
       )}
+      {!demarrage && (
+        <Garde>
+          <AnnoncesAventure />
+        </Garde>
+      )}
       {demarrage && <Demarrage onEntrer={() => setDemarrage(false)} />}
       {terme && <FicheTerme id={terme} />}
       {demandeCarte && (
@@ -279,6 +287,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => ouvrirCarte()}
+          onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />
       );
 
@@ -403,6 +412,15 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'notice':
       return <EcranNotice onTermine={accueil} />;
+
+    case 'aventures':
+      return (
+        <EcranAventures
+          {...(vue.mj ? { mj: vue.mj } : {})}
+          onDemarree={(r) => setVue({ type: 'aube', entreeId: r.entreeId })}
+          onTermine={accueil}
+        />
+      );
 
     case 'cloture':
       return (

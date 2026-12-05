@@ -78,6 +78,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.9.1 — le panneau des dés en gris chiné, détaché du fond de page
 - [x] 1.10.0 — l'application s'appelle désormais Questaria, devise « Quest everywhere, as you want » (le dépôt et l'adresse restent NFCQuest)
 - [x] 1.10.1 — chaque dé dessiné avec sa silhouette et sa couleur : d4 vert, d6 ivoire, d8 bleu, d10 violet, d12 rouge, d20 orange, d100 turquoise
+- [x] 2.0.0 — les Aventures : écrire des quêtes à l'avance (chapitres, embranchements, déclencheurs, carnets préparés, rencontres, trésors, cartes, prétirés), les jouer avec les badges, les lire en MJ, les partager en fichier .questaria ; aventure d'exemple « La dette du passeur »
 
 ## Crédits
 

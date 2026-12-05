@@ -184,8 +184,10 @@ export async function effacerQuete(db: BaseQuete, queteId: Id): Promise<void> {
       if (q.lien?.queteId === queteId)
         await db.quetes.update(q.id, { lien: undefined });
 
+    const active = (await db.quetes.get(queteId))?.statut === "active";
     await db.quetes.delete(queteId);
     await db.meta.delete("enAttente");
+    if (active) await db.meta.bulkDelete(["annoncesAventure", "rencontreAventure"]);
   });
 }
 
@@ -208,7 +210,7 @@ export async function repartirANeuf(db: BaseQuete): Promise<void> {
       db.photos.clear(),
       db.lieux.clear(),
       db.pnjs.clear(),
-      db.meta.bulkDelete(["bourse", "chaos", "enAttente", "dernierTap"]),
+      db.meta.bulkDelete(["bourse", "chaos", "enAttente", "dernierTap", "annoncesAventure", "rencontreAventure"]),
     ]);
   });
 }

@@ -16,6 +16,8 @@ export interface Origine {
 }
 
 export interface Objet {
+  /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
+  prepare?: string;
   id: Id;
   nom: string;
   quantite: number;
@@ -28,6 +30,8 @@ export interface Objet {
 }
 
 export interface Indice {
+  /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
+  prepare?: string;
   id: Id;
   texte: string;
   origine?: Origine;

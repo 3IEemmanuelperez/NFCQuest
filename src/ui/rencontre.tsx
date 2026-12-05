@@ -20,6 +20,7 @@ import { nomTerrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { PnjsDeLAventure } from './aventureJeu';
 
 export function EcranRencontre({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [pnj, setPnj] = useState<Pnj>();
@@ -135,6 +136,7 @@ function Choix({ entreeId, onNote }: { entreeId: Id; onNote: (p: Pnj) => void })
   return (
     <div class="carte pnj">
       <p class="contexte">{ou}</p>
+      <PnjsDeLAventure onChoisir={async (pnjId) => onNote(await rencontrer(base, entreeId, { pnjId }))} />
       {ici.length > 0 && (
         <>
           <h2>Ils sont d'ici</h2>

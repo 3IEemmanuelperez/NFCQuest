@@ -14,6 +14,7 @@ import { CarteHeros } from './combat';
 import { MesQuetes } from './quetes';
 import { ICONES, type NomIcone } from './icones';
 import { BandeauJour } from './photo';
+import { CarteAventure } from './aventureJeu';
 
 const CLE_JOURNAL = 'nfcquest.journal';
 
@@ -58,6 +59,7 @@ export function TableauDeBord({
   onFils,
   onNotice,
   onCarte,
+  onAventures,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -68,6 +70,7 @@ export function TableauDeBord({
   onFils: () => void;
   onNotice: () => void;
   onCarte: () => void;
+  onAventures: (mj?: string) => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -117,6 +120,7 @@ export function TableauDeBord({
         <>
           <BandeauJour journeeId={etat.journee?.id} />
           <ResumeQuete etat={etat} />
+          <CarteAventure onLireMj={(id) => onAventures(id)} />
         </>
       )}
       <MesQuetes etat={etat} onNouvelle={onDeclarer} onChange={() => setRev((r) => r + 1)} />
@@ -147,6 +151,7 @@ export function TableauDeBord({
       </details>
 
       <div class="tuiles">
+        <Tuile icone="aventure" nom="Aventures" large onClick={() => onAventures()} />
         <Tuile icone="carte" nom="Carte du monde" large onClick={onCarte} />
         <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
         <Tuile icone="fil" nom="Fils" onClick={onFils} />

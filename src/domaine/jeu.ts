@@ -496,7 +496,7 @@ export async function arriver(
   finDuVoyage: boolean,
   maintenant = new Date(),
 ): Promise<Lieu> {
-  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.lieux, async () => {
+  const lieu = await db.transaction('rw', db.quetes, db.journees, db.entrees, db.lieux, async () => {
     const { quete, journee } = await lireEtat(db);
     if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
 
@@ -545,6 +545,9 @@ export async function arriver(
     await db.entrees.update(entreeId, { resume });
     return lieu;
   });
+  // Aventure : un lieu préparé se révèle, et peut ouvrir la suite.
+  if (lieu.prepare) await (await import('./aventure')).surEvenement(db, { sorte: 'lieu', id: lieu.prepare }, maintenant);
+  return lieu;
 }
 
 /** Sur place, le temps passe : l'heure et le moment avancent (pas les heures de marche). */
@@ -597,7 +600,7 @@ export async function rencontrer(
   choix: { pnjId: Id } | { nouveau: NouveauPnj },
   maintenant = new Date(),
 ): Promise<Pnj> {
-  return db.transaction('rw', db.quetes, db.journees, db.entrees, db.pnjs, async () => {
+  const rencontre = await db.transaction('rw', db.quetes, db.journees, db.entrees, db.pnjs, async () => {
     const { quete, journee } = await lireEtat(db);
     if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
     let pnj: Pnj | undefined;
@@ -632,6 +635,8 @@ export async function rencontrer(
     await db.entrees.update(entreeId, { resume: resumeRencontre(pnj, retour) });
     return pnj;
   });
+  if (rencontre.prepare) await (await import('./aventure')).surEvenement(db, { sorte: 'pnj', id: rencontre.prepare }, maintenant);
+  return rencontre;
 }
 
 /** L'attitude change (le joueur la fixe) : la fiche et l'entrée de journal suivent. */
@@ -693,7 +698,7 @@ export async function noterCombat(
   saisie: SaisieCombat,
   maintenant = new Date(),
 ): Promise<ResultatCombat> {
-  return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.combats, db.xpBonus], async () => {
+  const r = await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.combats, db.xpBonus], async () => {
     const { quete, journee } = await lireEtat(db);
     if (!quete || !journee) throw new Error('Aucune quête en cours.');
     const avant = await progressionHeros(db);
@@ -722,6 +727,9 @@ export async function noterCombat(
     await db.entrees.update(entreeId, { resume: morceaux.join(' ; ') });
     return { combat, avant, apres: await progressionHeros(db) };
   });
+  // Aventure : la victoire sur une rencontre préparée compte.
+  await (await import('./aventure')).apresCombat(db, r.combat.issue, maintenant);
+  return r;
 }
 
 export async function combatDeLEntree(db: BaseQuete, entreeId: Id): Promise<Combat | undefined> {
@@ -1175,7 +1183,7 @@ async function rejouerAttente(db: BaseQuete, maintenant: Date): Promise<Id | und
   return jalonInterne(db, attente, new Date(maintenant.getTime() + 1), action.mode);
 }
 
-async function ajouterEntree(db: BaseQuete, e: Omit<Entree, 'id' | 'source'>): Promise<Id> {
+export async function ajouterEntree(db: BaseQuete, e: Omit<Entree, 'id' | 'source'>): Promise<Id> {
   const id = nouvelId();
   await db.entrees.add({ ...e, id, source: 'moi-meme' });
   return id;

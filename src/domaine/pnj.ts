@@ -25,6 +25,8 @@ export interface RencontrePnj {
 }
 
 export interface Pnj {
+  /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
+  prepare?: string;
   id: Id;
   nom: string;
   genre?: Genre;

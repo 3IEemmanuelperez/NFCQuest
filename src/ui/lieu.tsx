@@ -20,6 +20,7 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
+import { LieuxDeLAventure } from './aventureJeu';
 
 export function EcranLieu({
   entreeId,
@@ -120,6 +121,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   return (
     <div class="carte lieu">
       <h2>{fin ? `Arrivée à ${trajet?.destination}` : 'J’arrive à…'}</h2>
+      <LieuxDeLAventure onChoisir={(lieuId) => valider({ lieuId })} />
       <input
         class="saisie"
         placeholder="Nom du lieu"

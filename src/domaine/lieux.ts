@@ -16,6 +16,8 @@ export interface Visite {
 }
 
 export interface Lieu {
+  /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
+  prepare?: string;
   id: Id;
   nom: string;
   type: TypeLieu;

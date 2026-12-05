@@ -26,6 +26,8 @@ export interface Horloge {
 }
 
 export interface Fil {
+  /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
+  prepare?: string;
   id: Id;
   titre: string;
   nature: NatureFil;
