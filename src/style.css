@@ -842,8 +842,10 @@ input[type='checkbox']:disabled {
   margin: 0 auto;
   padding: 0.9rem 1rem 0.6rem;
   border-radius: 18px;
-  background: #1c1925;
-  border: 1px solid var(--carte-2);
+  /* Gris chiné : un gris moyen et un grain léger, pour se détacher du fond de page. */
+  background-color: #3a3842;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  border: 1px solid #4b4855;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
   animation: monte 0.2s ease-out;
 }

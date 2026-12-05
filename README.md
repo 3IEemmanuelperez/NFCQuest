@@ -73,6 +73,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.8.2 — notice : « NFCQuest en pratique », une partie racontée badge par badge
 - [x] 1.8.3 — une quête part toujours avec au moins un héros : « Personne pour partir » mène à la création, puis ramène à la quête
 - [x] 1.9.0 — faire le ménage (écran Sauvegarde) : effacer une quête et tout ce qu'elle a créé, ou repartir à neuf ; les héros restent tels quels
+- [x] 1.9.1 — le panneau des dés en gris chiné, détaché du fond de page
 
 ## Crédits
 
