@@ -22,7 +22,7 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
       class={sortie ? "demarrage sortie" : "demarrage"}
       role="button"
       tabIndex={0}
-      aria-label="Entrer dans NFCQuest"
+      aria-label="Entrer dans Questaria"
       onClick={entrer}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && entrer()}
     >
@@ -31,9 +31,9 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
           <span />✦<span />
         </div>
         <h1 class="demarrage-nom">
-          NFC<span class="demarrage-quest">Quest</span>
+          Quest<span class="demarrage-quest">aria</span>
         </h1>
-        <p class="demarrage-devise">“Quest as you want and everywhere”</p>
+        <p class="demarrage-devise">“Quest everywhere, as you want”</p>
         <div class="demarrage-filet bas" aria-hidden="true">
           <span />❦<span />
         </div>

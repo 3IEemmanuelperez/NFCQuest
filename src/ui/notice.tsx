@@ -193,7 +193,7 @@ const CHAPITRES: Chapitre[] = [
   {
     id: "pratique",
     icone: "noter",
-    titre: "NFCQuest en pratique",
+    titre: "Questaria en pratique",
     contenu: (
       <>
         <p>
@@ -595,7 +595,7 @@ const CHAPITRES: Chapitre[] = [
           Les boutons d’<strong>inspiration</strong> tirent des mots quand tu
           sèches : une action et un sujet, deux descripteurs, un personnage, un
           lieu et son ambiance. Les tables sont originales, écrites pour
-          NFCQuest.
+          Questaria.
         </p>
       </>
     ),

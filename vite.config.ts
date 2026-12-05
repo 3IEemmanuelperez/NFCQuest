@@ -17,8 +17,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
-        name: 'Gestionnaire de quête',
-        short_name: 'Quête',
+        name: 'Questaria',
+        short_name: 'Questaria',
         description: 'Compagnon de route pour D&D 2024 en solo',
         lang: 'fr',
         start_url: BASE,

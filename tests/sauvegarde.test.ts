@@ -168,7 +168,7 @@ it('une sauvegarde de la V0 (schéma 1) est mise à niveau à l’import', async
 });
 
 it('nom de fichier daté', () => {
-  expect(nomFichier(new Date(2026, 11, 1, 9, 5))).toBe('nfcquest-2026-12-01-0905.json');
+  expect(nomFichier(new Date(2026, 11, 1, 9, 5))).toBe('questaria-2026-12-01-0905.json');
 });
 
 it('le carnet de lieux fait l’aller-retour de la sauvegarde', async () => {

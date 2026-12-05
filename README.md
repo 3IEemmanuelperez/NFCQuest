@@ -1,4 +1,6 @@
-# NFCQuest — Gestionnaire de quête NFC
+# Questaria — Quest everywhere, as you want
+
+Compagnon de quête NFC pour D&D 2024 en solo. Le dépôt garde son nom d'origine, NFCQuest.
 
 Compagnon de route pour jouer à D&D 2024 en solo : des badges NFC rythment la quête,
 une web app mobile (PWA, hors ligne) tient la mémoire à la place du joueur.
@@ -74,6 +76,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.8.3 — une quête part toujours avec au moins un héros : « Personne pour partir » mène à la création, puis ramène à la quête
 - [x] 1.9.0 — faire le ménage (écran Sauvegarde) : effacer une quête et tout ce qu'elle a créé, ou repartir à neuf ; les héros restent tels quels
 - [x] 1.9.1 — le panneau des dés en gris chiné, détaché du fond de page
+- [x] 1.10.0 — l'application s'appelle désormais Questaria, devise « Quest everywhere, as you want » (le dépôt et l'adresse restent NFCQuest)
 
 ## Crédits
 

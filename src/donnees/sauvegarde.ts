@@ -84,10 +84,10 @@ export async function exporterSauvegarde(
   }));
 }
 
-/** « nfcquest-2026-12-01-1015.json », triable par date dans Fichiers. */
+/** « questaria-2026-12-01-1015.json », triable par date dans Fichiers. */
 export function nomFichier(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `nfcquest-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+  return `questaria-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
 }
 
 export function enTexte(s: Sauvegarde): string {

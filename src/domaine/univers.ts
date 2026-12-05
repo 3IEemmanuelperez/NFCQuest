@@ -368,11 +368,11 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
   try {
     d = JSON.parse(texte);
   } catch {
-    throw new UniversInvalide("Ce fichier n'est pas un univers NFCQuest.");
+    throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   const f = d as Partial<FichierUnivers>;
   if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || !Array.isArray(f.creatures)) {
-    throw new UniversInvalide("Ce fichier n'est pas un univers NFCQuest.");
+    throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   if (f.univers.id === SRD.id) throw new UniversInvalide('Le SRD est déjà dans l’app.');
   return f as FichierUnivers;

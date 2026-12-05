@@ -68,7 +68,7 @@ export function Attente() {
         <strong>L'enregistrement du badge ne se termine pas.</strong>
       </p>
       <p class="contexte">
-        Version {__APP_VERSION__}. Ferme complètement l'app (et les autres onglets ouverts sur NFCQuest), puis rouvre-la. Si
+        Version {__APP_VERSION__}. Ferme complètement l'app (et les autres onglets ouverts sur Questaria), puis rouvre-la. Si
         cela recommence, envoie une capture de ce message.
       </p>
     </div>
