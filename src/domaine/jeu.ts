@@ -870,8 +870,36 @@ export async function listerFils(db: BaseQuete): Promise<Fil[]> {
   );
 }
 
+/**
+ * La saga d'une quête : elle-même et toutes celles qui lui sont liées (suite, séparation…),
+ * de proche en proche, dans les deux sens.
+ */
+export async function quetesDeLaSaga(db: BaseQuete, queteId: Id): Promise<Set<Id>> {
+  const quetes = await db.quetes.toArray();
+  const saga = new Set<Id>([queteId]);
+  let grandit = true;
+  while (grandit) {
+    grandit = false;
+    for (const q of quetes) {
+      const lie = q.lien?.queteId;
+      if (!lie) continue;
+      if (saga.has(q.id) && !saga.has(lie)) (saga.add(lie), (grandit = true));
+      if (saga.has(lie) && !saga.has(q.id)) (saga.add(q.id), (grandit = true));
+    }
+  }
+  return saga;
+}
+
+/**
+ * Les fils ouverts de la quête suivie et des quêtes qui lui sont liées (depuis la 2.2.1).
+ * Sans quête suivie : tous les fils ouverts.
+ */
 export async function filsOuverts(db: BaseQuete): Promise<Fil[]> {
-  return (await listerFils(db)).filter((f) => f.statut === 'ouvert');
+  const ouverts = (await listerFils(db)).filter((f) => f.statut === 'ouvert');
+  const active = await db.quetes.where('statut').equals('active').first();
+  if (!active) return ouverts;
+  const saga = await quetesDeLaSaga(db, active.id);
+  return ouverts.filter((f) => !f.queteId || saga.has(f.queteId));
 }
 
 /** Les noms des PNJ et des lieux liés à un fil (pour les propositions). */

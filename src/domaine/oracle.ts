@@ -5,7 +5,7 @@ import donnees from '../../data/oracle.json';
 import type { BaseQuete } from '../donnees/base';
 import { herosPresents } from './compagnie';
 import { choisir, choisirPondere, type Hasard } from './hasard';
-import { lireEtat, listerLieux } from './jeu';
+import { filsOuverts, lireEtat, listerLieux } from './jeu';
 
 export type Probabilite = (typeof donnees.probabilites)[number]['id'];
 export type Reponse = keyof typeof donnees.reponses;
@@ -128,13 +128,13 @@ export async function ecrireChaos(db: BaseQuete, chaos: number): Promise<number>
 /** Les noms que le destin peut toucher : fils ouverts, PNJ et lieux connus, héros présents. */
 export async function lireCarnets(db: BaseQuete): Promise<Carnets> {
   const [fils, pnjs, lieux, heros] = await Promise.all([
-    db.fils.toArray(),
+    filsOuverts(db),
     db.pnjs.toArray(),
     listerLieux(db),
     herosPresents(db),
   ]);
   return {
-    fils: fils.filter((f) => f.statut === 'ouvert').map((f) => f.titre),
+    fils: fils.map((f) => f.titre),
     pnjs: pnjs.map((p) => p.nom),
     lieux: lieux.map((l) => l.nom),
     heros: heros.map((x) => x.nom),

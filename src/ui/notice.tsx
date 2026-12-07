@@ -45,7 +45,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "fil",
-    role: "Une intrigue qui court : l’ouvrir, la faire avancer, la résoudre.",
+    role: "Une intrigue qui court : l’ouvrir, la faire avancer, la résoudre. Chaque quête voit ses propres fils, et ceux des quêtes qui lui sont liées (une suite, une séparation du groupe) : les intrigues d’une campagne se croisent, celles d’une quête de test restent à part.",
   },
   {
     b: "bestiaire",

@@ -8,6 +8,7 @@ import {
   listerPnjs,
   nomsDuFil,
   ouvrirFil,
+  filsOuverts,
 } from '../domaine/jeu';
 import {
   HORLOGE_PAR_DEFAUT,
@@ -65,8 +66,7 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
 
   useEffect(() => {
-    listerFils(base).then((f) => {
-      const ouverts = f.filter((x) => x.statut === 'ouvert');
+    filsOuverts(base).then((ouverts) => {
       setFils(ouverts);
       if (ouverts.length === 0) setVue({ type: 'nouveau' });
     });
