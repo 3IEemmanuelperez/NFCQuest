@@ -3281,3 +3281,9 @@ main {
 .tour-combat .tour-qui strong {
   white-space: nowrap;
 }
+
+/* Notice : une adresse longue passe à la ligne au lieu de déborder (2.3.1). */
+.notice-corps code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}

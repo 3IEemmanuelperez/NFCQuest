@@ -53,7 +53,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "evenement",
-    role: "Ce qui arrive et n’entre dans aucun autre badge : un orage, une chute, un rêve, une décision. Idées si tu sèches, ★ moment fort, un fil à faire avancer, la dernière réponse de l’Oracle. Aussi en bouton, au-dessus du journal.",
+    role: "Ce qui arrive et n’entre dans aucun autre badge : un orage, une chute, un rêve, une décision. Idées si tu sèches, ★ moment fort, un fil à faire avancer, la dernière réponse de l’Oracle. Aussi sans badge : le bouton «\u00a0Noter un événement\u00a0», au-dessus du journal de l’accueil.",
   },
 ];
 
@@ -116,6 +116,31 @@ const CHAPITRES: Chapitre[] = [
         <li>
           Les badges ouvrent l’app tout seuls : approche le haut du téléphone du
           badge.
+        </li>
+        <li>
+          <strong>Programmer un badge</strong> (NTAG215, avec une app comme NFC
+          Tools) : écris-y une adresse web, de la forme
+          <br />
+          <code>
+            https://3ieemmanuelperez.github.io/NFCQuest/?b=aube&amp;v=1
+          </code>
+          <br />
+          en remplaçant <code>aube</code> par le nom du badge :{" "}
+          <code>aube</code>, <code>route</code>, <code>lieu</code>,{" "}
+          <code>rencontre</code>, <code>combat</code>, <code>trouvaille</code>,{" "}
+          <code>fil</code>, <code>crepuscule</code>, <code>memoire</code>,{" "}
+          <code>bestiaire</code>, <code>evenement</code>. Sans accent ni
+          majuscule.
+        </li>
+        <li>
+          <strong>Jouer sans badge</strong> : en bas de l’accueil, « Simuler un
+          badge » fait comme si tu touchais celui que tu choisis. Sans quête en
+          cours, « Quête sans badge » en déclare une.
+        </li>
+        <li>
+          La <strong>page de garde</strong> (Questaria, Quest everywhere, as you
+          want) s’affiche à l’ouverture, et revient si l’app n’a reçu aucun
+          badge depuis deux minutes. Touche-la pour entrer.
         </li>
       </ol>
     ),
@@ -621,12 +646,12 @@ const CHAPITRES: Chapitre[] = [
             dégâts roulés s’appliquent d’un toucher ; à la fin, le combat se
             note au journal.
             <p>
-              <strong>Les rounds</strong> : « Initiative de tous » trie
-              la liste, puis « Commencer le round 1 » encadre le premier
-              à jouer. <strong>Tour suivant</strong> passe au suivant (même
-              s’il ne peut rien faire), saute les créatures à terre, garde les
-              héros à terre (leurs jets contre la mort) et compte les rounds.
-              Le combat noté au journal dit « en N rounds ».
+              <strong>Les rounds</strong> : « Initiative de tous » trie la
+              liste, puis « Commencer le round 1 » encadre le premier à jouer.{" "}
+              <strong>Tour suivant</strong> passe au suivant (même s’il ne peut
+              rien faire), saute les créatures à terre, garde les héros à terre
+              (leurs jets contre la mort) et compte les rounds. Le combat noté
+              au journal dit « en N rounds ».
             </p>
             <p>
               <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
@@ -706,6 +731,11 @@ const CHAPITRES: Chapitre[] = [
         <p>
           Un d20 se lance aussi avec avantage ou désavantage. Le dernier total
           reste affiché sur l’onglet du bas.
+        </p>
+        <p>
+          Chaque dé a sa forme et sa couleur : d4 vert, d6 ivoire, d8 bleu, d10
+          violet, d12 rouge, d20 orange, d100 turquoise. Un 20 naturel brille
+          d’or, un 1 naturel tremble en rouge.
         </p>
       </>
     ),
