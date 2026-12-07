@@ -1,0 +1,108 @@
+{
+  "themes": {
+    "ciel": {
+      "nom": "Le ciel change",
+      "idees": [
+        "Un orage éclate sans prévenir : il faut trouver un abri, vite.",
+        "Le brouillard tombe si épais qu’on ne voit plus le bout de sa main.",
+        "Un vent glacé se lève et ne faiblit plus de toute la journée.",
+        "La pluie détrempe tout : les cordes, les vivres, les humeurs.",
+        "Un arc-en-ciel double au-dessus de la vallée : bon ou mauvais signe ?",
+        "La chaleur devient écrasante ; l’eau se boit plus vite que prévu.",
+        "La neige se met à tomber, alors que ce n’est pas la saison.",
+        "Le ciel se teinte de rouge en plein après-midi."
+      ]
+    },
+    "accident": {
+      "nom": "Un incident",
+      "idees": [
+        "Quelqu’un se tord la cheville dans une descente.",
+        "Une sangle cède : un sac s’ouvre et son contenu s’éparpille.",
+        "Un pont de cordes craque dangereusement sous le poids.",
+        "Une ration s’avère moisie ; il faudra se rationner.",
+        "Une lame s’ébrèche sur une pierre ; il faudra la faire reprendre.",
+        "Une monture se met à boiter.",
+        "Le feu de camp prend trop vite et brûle une couverture.",
+        "Un objet précieux a disparu… perdu, ou volé ?"
+      ]
+    },
+    "rumeur": {
+      "nom": "Une rumeur",
+      "idees": [
+        "Un colporteur jure qu’une bête rôde sur la route du nord.",
+        "On murmure que le seigneur du lieu a disparu depuis trois jours.",
+        "On dit qu’une caravane entière s’est volatilisée dans les collines.",
+        "Un enfant raconte avoir vu des lumières dans la forêt la nuit.",
+        "Le prix du pain a doublé : on parle de récoltes empoisonnées.",
+        "On raconte qu’un trésor dort sous la vieille chapelle.",
+        "Des soldats cherchent quelqu’un qui te ressemble beaucoup.",
+        "Une prêtresse annonce la fin d’un âge à qui veut l’entendre."
+      ]
+    },
+    "presage": {
+      "nom": "Un présage",
+      "idees": [
+        "Un corbeau suit le groupe toute la journée, sans un cri.",
+        "Un rêve revient, le même, pour la troisième nuit.",
+        "Une étoile filante traverse le ciel en plein jour.",
+        "L’eau du puits a un goût de fer et de sang.",
+        "Un vieil homme te fixe, puis murmure ton nom avant de disparaître.",
+        "Les chiens du village hurlent tous en même temps.",
+        "Une pièce lancée retombe sur la tranche.",
+        "Une flamme bleue danse un instant dans le feu de camp."
+      ]
+    },
+    "nature": {
+      "nom": "La nature",
+      "idees": [
+        "Un troupeau de cerfs traverse le chemin, sans peur.",
+        "Une rivière a débordé : le gué habituel est noyé.",
+        "Un arbre immense est tombé en travers de la route.",
+        "Des baies inconnues couvrent un buisson ; appétissantes, vraiment ?",
+        "Un silence complet tombe sur la forêt : plus un oiseau.",
+        "Des traces énormes croisent la piste, toutes fraîches.",
+        "Une source chaude fume entre les rochers.",
+        "Un essaim d’abeilles s’est installé juste au-dessus du sentier."
+      ]
+    },
+    "rencontre": {
+      "nom": "Un passage",
+      "idees": [
+        "Un messager au galop te croise sans s’arrêter.",
+        "Des pèlerins chantent sur la route et proposent de faire chemin ensemble.",
+        "Une charrette est renversée ; son propriétaire appelle à l’aide.",
+        "Un chevalier errant défie le premier venu en duel courtois.",
+        "Une famille fuit un village ; elle ne veut pas dire pourquoi.",
+        "Un marchand propose une affaire trop belle pour être honnête.",
+        "Un enfant perdu cherche ses parents.",
+        "Des déserteurs se cachent dans les fourrés et te regardent passer."
+      ]
+    },
+    "coeur": {
+      "nom": "Au fond de soi",
+      "idees": [
+        "Un doute s’installe : cette quête en vaut-elle la peine ?",
+        "Un souvenir d’enfance revient avec une force étrange.",
+        "Une dispute éclate dans le groupe, pour presque rien.",
+        "La fatigue pèse : chacun parle moins, marche plus lentement.",
+        "Un éclat de rire partagé, et le moral remonte d’un coup.",
+        "Une promesse ancienne revient en mémoire au pire moment.",
+        "Une décision s’impose : on ne reviendra pas en arrière.",
+        "Un serment est prononcé autour du feu."
+      ]
+    },
+    "decouverte": {
+      "nom": "Un détail",
+      "idees": [
+        "Une inscription effacée sur une borne de pierre.",
+        "Une vieille carte tombe d’un livre oublié.",
+        "Un campement abandonné, encore tiède.",
+        "Une statue renversée, la tête tournée vers l’est.",
+        "Un sentier qui n’apparaît sur aucune carte.",
+        "Une cloche sonne au loin, là où il n’y a aucun village.",
+        "Des cendres en cercle parfait au milieu d’une clairière.",
+        "Une porte de cave, verrouillée de l’intérieur."
+      ]
+    }
+  }
+}

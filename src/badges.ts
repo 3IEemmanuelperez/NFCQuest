@@ -1,4 +1,4 @@
-// Les neuf badges du kit. Chaque badge NTAG215 contient une URL fixe :
+// Les badges du kit (onze depuis la 2.1 : Événement). Chaque badge NTAG215 contient une URL fixe :
 //   https://3ieemmanuelperez.github.io/NFCQuest/?b=<badge>&v=1
 // (voir « Spécification technique → Badges NFC » dans le document de game design).
 
@@ -13,6 +13,7 @@ export const BADGES = [
   'trouvaille',
   'fil',
   'bestiaire',
+  'evenement',
 ] as const;
 
 export type BadgeId = (typeof BADGES)[number];
@@ -28,6 +29,7 @@ export const NOMS_BADGES: Record<BadgeId, string> = {
   trouvaille: 'Trouvaille',
   fil: 'Fil',
   bestiaire: 'Bestiaire',
+  evenement: 'Événement',
 };
 
 /** Versions du format de badge que cette app sait lire. */

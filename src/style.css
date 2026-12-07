@@ -19,6 +19,7 @@
   --b-trouvaille: #c9a227;
   --b-fil: #8a5cc2;
   --b-bestiaire: #5f8f8a;
+  --b-evenement: #c75b8f;
   --b-compagnie: #b8863b;
   --b-note: #a39cb3;
 
@@ -251,6 +252,7 @@ h3 {
 .b-fil { --c: var(--b-fil); }
 .b-compagnie { --c: var(--b-compagnie); }
 .b-bestiaire { --c: var(--b-bestiaire); }
+.b-evenement { --c: var(--b-evenement); }
 
 .pastille[class*='b-'] {
   background: var(--c, var(--b-note));
@@ -3185,4 +3187,40 @@ main {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ------------------------------------------------ le badge Événement (2.1) */
+
+.etoile {
+  color: #e0b21b;
+}
+
+.journal-evenement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 0.75rem;
+}
+
+.evenement-idees .proposition-titre {
+  color: var(--b-evenement);
+}
+
+.evenement-oracle {
+  border-left: 3px solid var(--accent);
+}
+
+.evenement-fort {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.evenement-fort.actif {
+  border-color: #e0b21b;
+  color: #e0b21b;
 }

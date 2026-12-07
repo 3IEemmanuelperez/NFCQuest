@@ -58,6 +58,7 @@ export function TableauDeBord({
   onNotice,
   onCarte,
   onAventures,
+  onEvenement,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -69,6 +70,8 @@ export function TableauDeBord({
   onNotice: () => void;
   onCarte: () => void;
   onAventures: (mj?: string) => void;
+  /** Le badge Événement, sans le badge. */
+  onEvenement: () => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -160,6 +163,11 @@ export function TableauDeBord({
         <summary>
           <h2>Journal</h2>
         </summary>
+        {etat.quete && (
+          <button class="choix journal-evenement" onClick={onEvenement}>
+            <span class="pastille b-evenement" aria-hidden="true" /> Noter un événement
+          </button>
+        )}
         {choixJournal.length > 1 && (
           <div class="journal-quetes" role="tablist" aria-label="Journal de quelle quête ?">
             {choixJournal.map(([id, nom]) => (

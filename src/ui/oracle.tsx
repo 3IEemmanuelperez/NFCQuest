@@ -26,6 +26,15 @@ const humeur = (c: number) => (c <= 2 ? 'tout est calme' : c <= 4 ? 'sous contr�
 // Les dernières consultations, le temps de la session.
 let memoire: (Consultation | { inspiration: Inspiration; mots: string[] })[] = [];
 
+/** La dernière réponse de l'Oracle (ou inspiration), en une ligne pour le journal. */
+export function derniereReponseOracle(): string | undefined {
+  const x = memoire[0];
+  if (!x) return undefined;
+  if ('inspiration' in x) return `Oracle, inspiration (${INSPIRATIONS[x.inspiration].nom}) : ${x.mots.join(', ')}`;
+  const r = `${x.question ? `Oracle : «\u00a0${x.question}\u00a0» — ` : 'Oracle : '}${REPONSES[x.reponse].nom} (d100\u00a0${x.d100})`;
+  return x.evenement ? `${r}. Coup du destin : ${x.evenement.theme}${x.evenement.cible ? ` (${x.evenement.cible})` : ''}, ${x.evenement.mots.join(', ')}` : r;
+}
+
 export function Oracle() {
   const [question, setQuestion] = useState('');
   const [proba, setProba] = useState<Probabilite>('egal');

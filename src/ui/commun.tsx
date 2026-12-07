@@ -53,7 +53,14 @@ export function LigneEntree({ e, onClick }: { e: Entree; onClick?: () => void })
     <>
       <span class={`pastille b-${e.badge}`} aria-hidden="true" />
       <span class="ligne-texte">
-        <span class="ligne-resume">{e.resume}</span>
+        <span class="ligne-resume">
+          {e.fort && (
+            <span class="etoile" aria-label="Moment fort">
+              ★{' '}
+            </span>
+          )}
+          {e.resume}
+        </span>
         {e.texteJoueur && <span class="ligne-joueur">{e.texteJoueur}</span>}
       </span>
       <span class="ligne-heure">{heure(e.creeLe)}</span>

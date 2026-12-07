@@ -61,7 +61,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] V0 · étape 3 — encodage de trois badges, essais réels
 - [x] V0 · étape 4 — export et import de sauvegarde
 - [x] V0 · étape 5 — une semaine de jeu réel
-- [x] V1 — les dix badges : Aube, Route, Lieu, Rencontre, Combat, Trouvaille, Fil, Crépuscule, Mémoire, Bestiaire
+- [x] V1 — les dix badges : Aube, Route, Lieu, Rencontre, Combat, Trouvaille, Fil, Crépuscule, Mémoire, Bestiaire (onze avec Événement, en 2.1)
 - [x] 1.0.0 — Grimoire (Compagnie, Bestiaire, Sorts, Combat), plusieurs quêtes, notice dans l'app
 - [x] 1.1.0 — antagonistes (fiches de héros rangées au Bestiaire, avec FP), repartir de nuit au second Crépuscule
 - [x] 1.2.0 — cartes du monde (images choisies dans le téléphone, jamais dans le dépôt), lieux épinglés, « tu es ici »
@@ -80,6 +80,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 1.10.1 — chaque dé dessiné avec sa silhouette et sa couleur : d4 vert, d6 ivoire, d8 bleu, d10 violet, d12 rouge, d20 orange, d100 turquoise
 - [x] 2.0.0 — les Aventures : écrire des quêtes à l'avance (chapitres, embranchements, déclencheurs, carnets préparés, rencontres, trésors, cartes, prétirés), les jouer avec les badges, les lire en MJ, les partager en fichier .questaria ; aventure d'exemple « La dette du passeur »
 - [x] 2.0.1 — un journal par quête sur l'accueil (la quête suivie par défaut, les autres à un geste)
+- [x] 2.1.0 — le badge Événement (`?b=evenement&v=1`, aussi en bouton au-dessus du journal) : idées, moment fort ★, fil à faire avancer, dernière réponse de l'Oracle
 
 ## Crédits
 

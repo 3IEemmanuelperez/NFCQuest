@@ -51,6 +51,10 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
     b: "bestiaire",
     role: "Ouvre le générateur de rencontres du Grimoire, prêt à combattre.",
   },
+  {
+    b: "evenement",
+    role: "Ce qui arrive et n’entre dans aucun autre badge : un orage, une chute, un rêve, une décision. Idées si tu sèches, ★ moment fort, un fil à faire avancer, la dernière réponse de l’Oracle. Aussi en bouton, au-dessus du journal.",
+  },
 ];
 
 /** Une ligne de récit : ce qui se passe dans ta tête. */
@@ -139,7 +143,7 @@ const CHAPITRES: Chapitre[] = [
             Perdu ? <strong>Mémoire</strong> te résume tout.
           </li>
         </ol>
-        <h3>Les dix badges</h3>
+        <h3>Les onze badges</h3>
         <ul class="notice-badges">
           {ROLE_BADGES.map(({ b, role }) => (
             <li key={b}>
@@ -297,6 +301,11 @@ const CHAPITRES: Chapitre[] = [
             fraîches partent vers le village.
           </span>
         </p>
+        <Geste b="evenement">
+          Cette réponse change tout : tu la notes d’un geste (« Noter la
+          dernière réponse de l’Oracle »), et tu en fais un{" "}
+          <strong>★ moment fort</strong>. Il brillera dans le journal.
+        </Geste>
         <Geste b="fil">
           Une intrigue vient de naître. Tu ouvres un fil : « Le messager
           assassiné », nature <em>mystère</em>, et tu y rattaches le sceau.

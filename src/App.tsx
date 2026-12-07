@@ -52,6 +52,7 @@ import { TableauDeBord } from './ui/TableauDeBord';
 import { surveillerHautDePage } from './ui/hautDePage';
 import { AnnoncesAventure } from './ui/aventureJeu';
 import { EcranAventures } from './ui/aventures';
+import { EcranEvenement } from './ui/evenement';
 import type { EtatJeu } from './domaine/jeu';
 
 type Vue =
@@ -71,6 +72,7 @@ type Vue =
   | { type: 'trouvaille'; entreeId: Id }
   | { type: 'inventaire' }
   | { type: 'fil'; entreeId: Id }
+  | { type: 'evenement'; entreeId: Id }
   | { type: 'carnet-fils' }
   | { type: 'bestiaire' }
   | { type: 'modifier'; entreeId: Id }
@@ -104,6 +106,7 @@ function vueDepuisTap(r: ResultatTap): Vue {
       if (a.badge === 'combat') return { type: 'combat', entreeId: r.entreeId! };
       if (a.badge === 'trouvaille') return { type: 'trouvaille', entreeId: r.entreeId! };
       if (a.badge === 'fil') return { type: 'fil', entreeId: r.entreeId! };
+      if (a.badge === 'evenement') return { type: 'evenement', entreeId: r.entreeId! };
       return { type: 'jalon', entreeId: r.entreeId! };
     case 'afficher-etat':
       return { type: 'etat' };
@@ -124,6 +127,20 @@ function vueDepuisTap(r: ResultatTap): Vue {
 
 export function App({ lecture }: { lecture: LectureBadge }) {
   const [vue, setVue] = useState<Vue>({ type: 'chargement' });
+  /** Un badge touché (ou son bouton) : le jalon est enregistré ici, avant tout affichage. */
+  const toucher = async (badge: BadgeId) => {
+    const r = await traiterTap(base, badge);
+    setDoublon(r.doublon);
+    const v = vueDepuisTap(r);
+    if (v.type === 'bestiaire') {
+      // Le badge Bestiaire : le générateur de rencontres, dans le Grimoire.
+      allerA({ onglet: 'grimoire', haut: 'bestiaire', departBestiaire: 'rencontre' });
+      setVue({ type: 'tableau' });
+    } else {
+      allerA({ onglet: 'quete' });
+      setVue(v);
+    }
+  };
   const nav = useNavigation();
   useEffect(() => surveillerHautDePage(), []);
   const [grimoireVu, setGrimoireVu] = useState(false);
@@ -167,17 +184,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
             type: 'erreur',
             texte: `Ce badge ${NOMS_BADGES[lecture.badge]} est écrit pour une version plus récente de l'app. Mets-la à jour.`,
           });
-        case 'badge': {
-          // Le jalon est enregistré ici, avant tout affichage.
-          const r = await traiterTap(base, lecture.badge);
-          setDoublon(r.doublon);
-          const v = vueDepuisTap(r);
-          if (v.type === 'bestiaire') {
-            // Le badge Bestiaire : le générateur de rencontres, dans le Grimoire.
-            allerA({ onglet: 'grimoire', haut: 'bestiaire', departBestiaire: 'rencontre' });
-            setVue({ type: 'tableau' });
-          } else setVue(v);
-        }
+        case 'badge':
+          return toucher(lecture.badge);
       }
     })().catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }));
   }, [lecture]);
@@ -211,7 +219,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       <div hidden={nav.onglet !== 'quete'}>
         {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
         <Garde cle={vue}>
-          <Contenu vue={vue} setVue={setVue} accueil={accueil} />
+          <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
         </Garde>
       </div>
       <div hidden={nav.onglet !== 'des'}>
@@ -270,7 +278,18 @@ function BarreOnglets({ actif, onChoisir }: { actif: Onglet; onChoisir: (o: Ongl
   );
 }
 
-function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void; accueil: () => void }) {
+function Contenu({
+  vue,
+  setVue,
+  accueil,
+  toucher,
+}: {
+  vue: Vue;
+  setVue: (v: Vue) => void;
+  accueil: () => void;
+  /** Toucher un badge depuis un bouton (Événement). */
+  toucher: (b: BadgeId) => Promise<void>;
+}) {
   switch (vue.type) {
     case 'chargement':
       return <Attente />;
@@ -287,6 +306,7 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => ouvrirCarte()}
+          onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
           onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />
       );
@@ -316,6 +336,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
       // Si un badge de fait attendait, c'est lui que le joueur veut compléter.
       if (vue.rejoueeId && vue.badge === 'route') {
         return <EcranRoute key={vue.rejoueeId} entreeId={vue.rejoueeId} etape="depart" onTermine={accueil} />;
+      }
+      if (vue.rejoueeId && vue.badge === 'evenement') {
+        return <EcranEvenement key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
       }
       if (vue.rejoueeId && vue.badge === 'fil') {
         return <EcranFil key={vue.rejoueeId} entreeId={vue.rejoueeId} onTermine={accueil} />;
@@ -390,6 +413,9 @@ function Contenu({ vue, setVue, accueil }: { vue: Vue; setVue: (v: Vue) => void;
 
     case 'fil':
       return <EcranFil key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+
+    case 'evenement':
+      return <EcranEvenement key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
 
     case 'carnet-fils':
       return <EcranCarnetFils onTermine={accueil} />;

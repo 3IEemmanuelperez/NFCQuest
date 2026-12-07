@@ -80,6 +80,8 @@ export interface Entree {
   resume: string; // texte généré « Aube : jour 2 »
   texteJoueur?: string; // ajout libre ou dicté
   source: 'moi-meme' | 'proposition' | 'surprise';
+  /** Depuis la 2.1 : un moment fort (★), à retrouver dans le journal. */
+  fort?: boolean;
 }
 
 export const NOMS_MOMENTS: Record<Moment, string> = {
