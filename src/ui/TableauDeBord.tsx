@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { BADGES, NOMS_BADGES } from '../badges';
 import { lireEtat, toutesLesEntrees, type EtatJeu } from '../domaine/jeu';
-import type { Entree, Id } from '../domaine/types';
+import type { Entree, Id, Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { derniereSauvegarde } from '../donnees/sauvegarde';
 import { libelleMeteo } from '../domaine/meteo';
@@ -27,7 +27,6 @@ interface GroupeJour {
 
 function grouperParJour(
   entrees: Entree[],
-  titres: Map<Id, string>,
   meteos: Map<string, string>,
   journees: Map<string, Id>,
 ): GroupeJour[] {
@@ -37,9 +36,8 @@ function grouperParJour(
     let g = groupes.at(-1);
     if (!g || g.cle !== cle) {
       const meteo = meteos.get(cle);
-      const titre = e.queteId
-        ? `Jour ${e.contexte.jour} — ${titres.get(e.queteId) ?? 'quête'}${meteo ? ` · ${meteo}` : ''}`
-        : 'Hors quête';
+      // Un journal par quête : le titre du jour n'a plus à répéter celui de la quête.
+      const titre = e.queteId ? `Jour ${e.contexte.jour}${meteo ? ` · ${meteo}` : ''}` : 'Hors quête';
       const journeeId = e.journeeId ?? journees.get(cle);
       g = { cle, titre, entrees: [], ...(journeeId ? { journeeId } : {}) };
       groupes.push(g);
@@ -74,7 +72,9 @@ export function TableauDeBord({
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
-  const [titres, setTitres] = useState(new Map<Id, string>());
+  const [quetes, setQuetes] = useState<Quete[]>([]);
+  /** Le journal montré : celui de la quête suivie, sauf si l'on en choisit un autre. */
+  const [vue, setVue] = useState<Id | 'hors'>();
   const [sauvegarde, setSauvegarde] = useState<Date>();
   const [meteos, setMeteos] = useState(new Map<string, string>());
   const [journeesParCle, setJourneesParCle] = useState(new Map<string, Id>());
@@ -91,9 +91,18 @@ export function TableauDeBord({
   useEffect(() => {
     (async () => {
       setEtat(await lireEtat(base));
-      setEntrees(await toutesLesEntrees(base));
-      const quetes = await base.quetes.toArray();
-      setTitres(new Map(quetes.map((q) => [q.id, q.titre])));
+      // Les quêtes qui ont un journal : la suivie d'abord, puis la plus récemment jouée.
+      const toutes = await base.quetes.toArray();
+      const recente = (q: Quete) => dernieres.get(q.id) ?? '';
+      const tous = await toutesLesEntrees(base);
+      setEntrees(tous);
+      const dernieres = new Map<Id, string>();
+      for (const e of tous) if (e.queteId && (dernieres.get(e.queteId) ?? '') < e.creeLe) dernieres.set(e.queteId, e.creeLe);
+      setQuetes(
+        toutes
+          .filter((q) => dernieres.has(q.id))
+          .sort((a, b) => Number(b.statut === 'active') - Number(a.statut === 'active') || recente(b).localeCompare(recente(a))),
+      );
       setSauvegarde(await derniereSauvegarde(base));
       const journees = await base.journees.toArray();
       setJourneesParCle(new Map(journees.map((j) => [`${j.queteId}-${j.numero}`, j.id] as const)));
@@ -106,6 +115,14 @@ export function TableauDeBord({
   }, [rev]);
 
   if (!etat) return null;
+
+  // Un journal par quête. Par défaut : la quête suivie, sinon la dernière jouée.
+  const choixJournal: [Id | 'hors', string][] = [
+    ...quetes.map((q) => [q.id, q.statut === 'active' ? `${q.titre} ✦` : q.titre] as [Id, string]),
+    ...(entrees.some((e) => !e.queteId) ? [['hors', 'Hors quête'] as ['hors', string]] : []),
+  ];
+  const montre = vue && choixJournal.some(([id]) => id === vue) ? vue : (etat.quete?.id ?? choixJournal[0]?.[0]);
+  const duJournal = entrees.filter((e) => (montre === 'hors' ? !e.queteId : e.queteId === montre));
 
   return (
     <section class="ecran">
@@ -143,10 +160,19 @@ export function TableauDeBord({
         <summary>
           <h2>Journal</h2>
         </summary>
-        {entrees.length === 0 ? (
+        {choixJournal.length > 1 && (
+          <div class="journal-quetes" role="tablist" aria-label="Journal de quelle quête ?">
+            {choixJournal.map(([id, nom]) => (
+              <button key={id} role="tab" aria-selected={id === montre} class={id === montre ? 'choix actif' : 'choix'} onClick={() => setVue(id)}>
+                {nom}
+              </button>
+            ))}
+          </div>
+        )}
+        {duJournal.length === 0 ? (
           <p class="contexte">Le journal est vide. Chaque badge touché y ajoute une ligne.</p>
         ) : (
-          <Journal groupes={grouperParJour(entrees, titres, meteos, journeesParCle)} onModifier={onModifier} />
+          <Journal groupes={grouperParJour(duJournal, meteos, journeesParCle)} onModifier={onModifier} />
         )}
       </details>
 

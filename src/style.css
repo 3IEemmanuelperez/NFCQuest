@@ -3168,3 +3168,21 @@ main {
   border-radius: 6px;
   background: var(--carte-2);
 }
+
+/* Un journal par quête (2.0.1) */
+.journal-quetes {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.journal-quetes .choix {
+  flex: none;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

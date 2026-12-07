@@ -177,6 +177,11 @@ const CHAPITRES: Chapitre[] = [
             l’app se souvient de ton choix.
           </li>
           <li>
+            Chaque quête a son propre journal. L’accueil montre celui de la
+            quête en cours ; les boutons au-dessus du journal ouvrent celui
+            d’une autre quête (✦ marque la quête suivie).
+          </li>
+          <li>
             <strong>Repartir de nuit</strong> : touche Crépuscule une seconde
             fois (au moins 10 secondes après). La journée se rouvre en pleine
             nuit ; le repos long est perdu. Le Crépuscule suivant ramène au
