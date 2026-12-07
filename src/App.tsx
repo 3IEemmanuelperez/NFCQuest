@@ -424,8 +424,9 @@ function Contenu({
       return null; // le badge ouvre le Grimoire (voir App)
 
     case 'jalon':
-    case 'modifier':
       return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
+    case 'modifier':
+      return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} gerer onTermine={accueil} />;
 
     case 'etat':
       return <EcranEtat nuit={Boolean(vue.nuit)} onTermine={accueil} />;

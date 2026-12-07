@@ -82,7 +82,19 @@ export interface Entree {
   source: 'moi-meme' | 'proposition' | 'surprise';
   /** Depuis la 2.1 : un moment fort (★), à retrouver dans le journal. */
   fort?: boolean;
+  /** Depuis la 2.2 : ce que l'entrée a créé, pour pouvoir l'effacer proprement. */
+  traces?: Trace[];
 }
+
+/** Ce qu'une entrée a mis dans les carnets (2.2). */
+export type Trace =
+  | { sorte: 'lieu'; id: Id; cree: boolean; le?: string }
+  | { sorte: 'pnj'; id: Id; cree: boolean; le: string }
+  | { sorte: 'objet'; id: Id; cree: boolean; quantite: number }
+  | { sorte: 'indice'; id: Id }
+  | { sorte: 'pieces'; po: number; pa: number; pc: number }
+  | { sorte: 'fil'; id: Id }
+  | { sorte: 'evolution'; filId: Id; le: string };
 
 export const NOMS_MOMENTS: Record<Moment, string> = {
   matin: 'matin',

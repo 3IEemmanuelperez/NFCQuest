@@ -81,6 +81,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.0.0 — les Aventures : écrire des quêtes à l'avance (chapitres, embranchements, déclencheurs, carnets préparés, rencontres, trésors, cartes, prétirés), les jouer avec les badges, les lire en MJ, les partager en fichier .questaria ; aventure d'exemple « La dette du passeur »
 - [x] 2.0.1 — un journal par quête sur l'accueil (la quête suivie par défaut, les autres à un geste)
 - [x] 2.1.0 — le badge Événement (`?b=evenement&v=1`, aussi en bouton au-dessus du journal) : idées, moment fort ★, fil à faire avancer, dernière réponse de l'Oracle
+- [x] 2.2.0 — le journal se manipule : monter ou descendre une entrée dans sa journée, effacer une entrée et ce qu'elle a créé (traces par entrée ; Aube et Crépuscule protégés)
 
 ## Crédits
 

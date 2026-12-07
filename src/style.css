@@ -3224,3 +3224,16 @@ main {
   border-color: #e0b21b;
   color: #e0b21b;
 }
+
+/* Gérer une entrée du journal (2.2) */
+.gerer-entree {
+  margin-top: 1rem;
+}
+
+.gerer-entree .champ-titre {
+  margin-top: 0;
+}
+
+.gerer-entree .choix:disabled {
+  opacity: 0.4;
+}

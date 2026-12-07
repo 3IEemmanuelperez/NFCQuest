@@ -43,7 +43,7 @@ export async function noterEvenement(db: BaseQuete, entreeId: Id, e: Evenement, 
   const texte = e.texte.trim();
   let resume = 'Événement';
   if (e.filId) {
-    const { fil } = await evoluerFil(db, undefined, e.filId, 'note', texte, maintenant);
+    const { fil } = await evoluerFil(db, entreeId, e.filId, 'note', texte, maintenant);
     resume = `Événement · fil « ${fil.titre} »`;
   }
   await db.entrees

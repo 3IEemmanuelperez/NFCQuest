@@ -186,6 +186,16 @@ const CHAPITRES: Chapitre[] = [
             d’une autre quête (✦ marque la quête suivie).
           </li>
           <li>
+            Toucher une ligne du journal ouvre aussi{" "}
+            <strong>Dans le journal</strong> : <strong>↑ Monter</strong> la
+            place plus tard dans la journée, <strong>↓ Descendre</strong> plus
+            tôt (les plus récentes sont en haut).{" "}
+            <strong>Effacer cette entrée</strong> retire la ligne et ce qu’elle
+            a créé (un lieu, un PNJ, un objet, des pièces, un fil, un combat et
+            son XP) ; l’app montre d’abord ce qui va partir. L’Aube et le
+            Crépuscule ne s’effacent pas.
+          </li>
+          <li>
             <strong>Repartir de nuit</strong> : touche Crépuscule une seconde
             fois (au moins 10 secondes après). La journée se rouvre en pleine
             nuit ; le repos long est perdu. Le Crépuscule suivant ramène au

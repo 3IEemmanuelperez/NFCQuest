@@ -59,7 +59,7 @@ import {
   type Journee,
   type Mode,
   type Moment,
-  type Quete, estOuverte, type NatureLien } from './types';
+  type Quete, estOuverte, type NatureLien, type Trace } from './types';
 
 export const DELAI_DOUBLON_MS = 10_000;
 
@@ -501,6 +501,7 @@ export async function arriver(
     if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
 
     let lieu: Lieu | undefined;
+    let cree = false;
     if ('lieuId' in choix) {
       lieu = await db.lieux.get(choix.lieuId);
     } else {
@@ -508,6 +509,7 @@ export async function arriver(
       // Un nom déjà connu (aux accents près) désigne le même lieu : pas de doublon.
       lieu = cle ? (await db.lieux.toArray()).find((l) => cleNom(l.nom) === cle) : undefined;
       if (!lieu) {
+        cree = true;
         lieu = {
           id: crypto.randomUUID(),
           nom: choix.nouveau.nom.trim() || 'Lieu sans nom',
@@ -525,6 +527,7 @@ export async function arriver(
     const memeJour = lieu.visites.some((v) => v.queteId === quete.id && v.jour === journee.numero);
     if (!memeJour) lieu.visites.push({ queteId: quete.id, jour: journee.numero, le: maintenant.toISOString() });
     await db.lieux.put(lieu);
+    await tracer(db, entreeId, { sorte: 'lieu', id: lieu.id, cree, ...(memeJour ? {} : { le: maintenant.toISOString() }) });
 
     await db.journees.update(journee.id, { mode: 'sur-place', lieuId: lieu.id });
     const trajet = quete.trajet;
@@ -605,6 +608,7 @@ export async function rencontrer(
     if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
     let pnj: Pnj | undefined;
     let retour = false;
+    let cree = false;
     if ('pnjId' in choix) {
       pnj = await db.pnjs.get(choix.pnjId);
       retour = true;
@@ -613,6 +617,7 @@ export async function rencontrer(
       pnj = cle ? (await db.pnjs.toArray()).find((p) => cleNom(p.nom) === cle) : undefined;
       retour = !!pnj;
       if (!pnj) {
+        cree = true;
         const nom = choix.nouveau.nom.trim() || 'Inconnu';
         pnj = {
           ...Object.fromEntries(Object.entries(choix.nouveau).filter(([, v]) => v !== undefined && v !== '')),
@@ -633,6 +638,7 @@ export async function rencontrer(
     });
     await db.pnjs.put(pnj);
     await db.entrees.update(entreeId, { resume: resumeRencontre(pnj, retour) });
+    await tracer(db, entreeId, { sorte: 'pnj', id: pnj.id, cree, le: maintenant.toISOString() });
     return pnj;
   });
   if (rencontre.prepare) await (await import('./aventure')).surEvenement(db, { sorte: 'pnj', id: rencontre.prepare }, maintenant);
@@ -804,10 +810,14 @@ export async function ajouterTrouvaille(
       const nom = t.nom.trim() || 'objet sans nom';
       // Même nom, encore dans l'inventaire : on empile.
       const deja = (await db.objets.where('nom').equals(nom).toArray()).find((o) => !o.epuise);
-      if (deja) await db.objets.update(deja.id, { quantite: deja.quantite + Math.max(1, t.quantite) });
-      else {
+      if (deja) {
+        await db.objets.update(deja.id, { quantite: deja.quantite + Math.max(1, t.quantite) });
+        await tracer(db, entreeId, { sorte: 'objet', id: deja.id, cree: false, quantite: Math.max(1, t.quantite) });
+      } else {
+        const id = crypto.randomUUID();
+        await tracer(db, entreeId, { sorte: 'objet', id, cree: true, quantite: Math.max(1, t.quantite) });
         await db.objets.add({
-          id: crypto.randomUUID(),
+          id,
           nom,
           quantite: Math.max(1, t.quantite),
           sorte: t.sorte,
@@ -819,8 +829,11 @@ export async function ajouterTrouvaille(
     } else if (t.type === 'pieces') {
       const b = ajouterPieces(await lireBourse(db), t.pieces);
       await db.meta.put({ cle: 'bourse', valeur: b });
+      await tracer(db, entreeId, { sorte: 'pieces', ...t.pieces });
     } else {
-      await db.indices.add({ id: crypto.randomUUID(), texte: t.texte.trim(), origine, creeLe: maintenant.toISOString() });
+      const id = crypto.randomUUID();
+      await db.indices.add({ id, texte: t.texte.trim(), origine, creeLe: maintenant.toISOString() });
+      await tracer(db, entreeId, { sorte: 'indice', id });
     }
     const e = await db.entrees.get(entreeId);
     if (e) {
@@ -901,6 +914,7 @@ export async function ouvrirFil(db: BaseQuete, entreeId: Id, n: NouveauFil, main
     await db.fils.add(fil);
     for (const id of n.indiceIds) await db.indices.update(id, { filId: fil.id });
     await db.entrees.update(entreeId, { resume: `Fil ouvert : ${fil.titre} (${nomNature(fil.nature)})` });
+    await tracer(db, entreeId, { sorte: 'fil', id: fil.id });
     return fil;
   });
 }
@@ -936,6 +950,7 @@ export async function evoluerFil(
           ? `Fil abandonné : ${fil.titre}`
           : `Fil « ${fil.titre} » : ${nomSorteEvolution(sorte)}${texte.trim() ? ` — ${texte.trim()}` : ''}`;
     if (entreeId) await db.entrees.update(entreeId, { resume: quoi });
+    await tracer(db, entreeId, { sorte: 'evolution', filId, le: maintenant.toISOString() });
     return { fil, eclate };
   });
 }
@@ -1181,6 +1196,17 @@ async function rejouerAttente(db: BaseQuete, maintenant: Date): Promise<Id | und
   if (action.type !== 'jalon') return undefined; // Aube, Crépuscule, Mémoire : rien à rejouer
   // Une milliseconde plus tard, pour que l'ordre du journal reste celui des gestes.
   return jalonInterne(db, attente, new Date(maintenant.getTime() + 1), action.mode);
+}
+
+/** Retient ce que l'entrée a créé (2.2), pour pouvoir l'effacer proprement. */
+async function tracer(db: BaseQuete, entreeId: Id | undefined, t: Trace): Promise<void> {
+  if (!entreeId) return;
+  await db.entrees
+    .where('id')
+    .equals(entreeId)
+    .modify((e) => {
+      (e.traces ??= []).push(t);
+    });
 }
 
 export async function ajouterEntree(db: BaseQuete, e: Omit<Entree, 'id' | 'source'>): Promise<Id> {

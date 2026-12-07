@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { completerEntree } from '../domaine/jeu';
+import { bilanEffacementEntree, deplacerEntree, effacerEntree, placeEntree, type BilanEffacementEntree, type PlaceEntree } from '../domaine/journal';
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran, texteContexte } from './commun';
@@ -14,6 +15,7 @@ export function EcranEntree({
   apres,
   ajout,
   rafraichir,
+  gerer,
   onTermine,
 }: {
   entreeId: Id;
@@ -25,10 +27,18 @@ export function EcranEntree({
   ajout?: { texte: string; n: number };
   /** Change de valeur quand le résumé de l'entrée a été modifié ailleurs (départ, halte…). */
   rafraichir?: number;
+  /** Ouvert depuis le journal : monter, descendre, effacer. */
+  gerer?: boolean;
   onTermine: () => void;
 }) {
   const [entree, setEntree] = useState<Entree>();
   const [texte, setTexte] = useState('');
+  const [place, setPlace] = useState<PlaceEntree>();
+  const [effacer, setEffacer] = useState<BilanEffacementEntree>();
+  const relirePlace = () => void placeEntree(base, entreeId).then(setPlace);
+  useEffect(() => {
+    if (gerer) relirePlace();
+  }, [entreeId]);
 
   useEffect(() => {
     base.entrees.get(entreeId).then((e) => {
@@ -53,6 +63,7 @@ export function EcranEntree({
   }, [ajout?.n]);
 
   if (!entree) return null;
+  if (gerer && effacer) return <ConfirmerEffacement entree={entree} bilan={effacer} onFait={onTermine} onAnnuler={() => setEffacer(undefined)} />;
 
   const enregistrer = () => completerEntree(base, entreeId, texte);
   const terminer = async () => {
@@ -74,6 +85,105 @@ export function EcranEntree({
       />
       <Bouton onClick={terminer}>Terminé</Bouton>
       {apres}
+      {gerer && place && (
+        <div class="carte gerer-entree">
+          <p class="champ-titre">Dans le journal</p>
+          <p class="contexte">
+            {place.total - place.rang + 1}
+            {place.total - place.rang + 1 === 1 ? 're' : 'e'} ligne sur {place.total} de cette journée, en partant du haut. Monter, c’est plus tard dans l’histoire ; descendre, plus tôt. L’Aube reste en bas.
+          </p>
+          <div class="grille-choix">
+            {/* Le journal montre les plus récentes en haut : monter, c'est plus tard dans la journée. */}
+            <button
+              class="choix"
+              disabled={!place.peutReculer}
+              onClick={async () => {
+                await enregistrer();
+                await deplacerEntree(base, entreeId, 1);
+                relirePlace();
+              }}
+            >
+              ↑ Monter
+            </button>
+            <button
+              class="choix"
+              disabled={!place.peutAvancer}
+              onClick={async () => {
+                await enregistrer();
+                await deplacerEntree(base, entreeId, -1);
+                relirePlace();
+              }}
+            >
+              ↓ Descendre
+            </button>
+          </div>
+          <Bouton discret icone="effacer" onClick={async () => setEffacer(await bilanEffacementEntree(base, entreeId))}>
+            Effacer cette entrée…
+          </Bouton>
+        </div>
+      )}
+    </Ecran>
+  );
+}
+
+/** Avant d'effacer : ce qui part avec l'entrée, ce qui reste. */
+function ConfirmerEffacement({
+  entree,
+  bilan,
+  onFait,
+  onAnnuler,
+}: {
+  entree: Entree;
+  bilan: BilanEffacementEntree;
+  onFait: () => void;
+  onAnnuler: () => void;
+}) {
+  if (bilan.interdit) {
+    return (
+      <Ecran titre="Effacer cette entrée ?">
+        <p>{bilan.interdit}</p>
+        <Bouton onClick={onAnnuler}>Retour</Bouton>
+      </Ecran>
+    );
+  }
+  return (
+    <Ecran titre="Effacer cette entrée ?">
+      <div class="carte">
+        <p>
+          <strong>{entree.resume}</strong>
+        </p>
+        {entree.texteJoueur && <p class="contexte">{entree.texteJoueur}</p>}
+      </div>
+      {bilan.lignes.length > 0 ? (
+        <>
+          <p>Part avec elle :</p>
+          <ul>
+            {bilan.lignes.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p>Seule la ligne du journal disparaît.</p>
+      )}
+      {bilan.avis.map((a) => (
+        <p key={a} class="contexte">
+          {a}
+        </p>
+      ))}
+      <p class="contexte">C’est définitif.</p>
+      <Bouton
+        icone="effacer"
+        onClick={async () => {
+          await effacerEntree(base, entree.id);
+          onFait();
+        }}
+      >
+        Effacer
+      </Bouton>
+      <Bouton discret onClick={onAnnuler}>
+        Annuler
+      </Bouton>
     </Ecran>
   );
 }
