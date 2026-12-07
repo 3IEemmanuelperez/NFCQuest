@@ -628,13 +628,26 @@ const CHAPITRES: Chapitre[] = [
             Le dé ⚄ tire une créature au hasard pour un FP, dans les univers
             cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
             ou « Combat libre ».
+            <p>
+              <strong>À partir de…</strong> : à la création, sous l’univers,
+              « Partir d’une créature existante » remplit tout d’après une
+              créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).
+              Change le nom et ce que tu veux : l’original reste intact.
+            </p>
           </li>
           <li>
-            <strong>⚜︎ Antagonistes</strong> : le « + » du Bestiaire crée aussi
-            un antagoniste (Auril…), avec le même assistant qu’un héros, plus
-            son univers et son FP. Sa fiche est vivante ; « Combattre » le fait
-            entrer en lice face à la Compagnie. Vaincu à 0 PV, il rapporte les
-            PX de son FP.
+            <strong>⚜︎ Antagonistes</strong> : un ennemi unique qui revient
+            (Auril, Smaug…). Le « + » du Bestiaire, puis « Un antagoniste »,
+            offre deux voies : <em>comme un héros</em> (le même assistant, plus
+            son univers et son FP ; « Combattre » le fait entrer en lice) ou
+            <em>comme une créature</em> (un monstre, case « Antagoniste »
+            cochée). Sur la fiche d’une créature, « En faire un antagoniste » en
+            crée une copie à ton nom. Un monstre antagoniste entre seul en
+            combat, jamais en « Smaug 2 », et{" "}
+            <strong>garde ses blessures</strong>
+            d’un combat à l’autre (sauf en combat libre) ; sa fiche montre ses
+            PV, et « Il s’est remis » les rend au maximum. Le tirage au hasard
+            ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP.
           </li>
           <li>
             <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un

@@ -35,6 +35,8 @@ import {
   type FichierUnivers,
   type SaisieCreature,
   type Univers,
+  chargerBestiaireComplet,
+  saisieDepuisCreature,
 } from '../domaine/univers';
 import { nomTerrain, TERRAINS, type Terrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
@@ -104,7 +106,7 @@ export function EditionCreature({
       <p class="contexte">
         Étape {i + 1} sur {ETAPES.length}
       </p>
-      {etape === 'identite' && <EtapeIdentite s={s} setS={setS} univers={univers} onUnivers={setUnivers} />}
+      {etape === 'identite' && <EtapeIdentite s={s} setS={setS} univers={univers} onUnivers={setUnivers} creation={!id} />}
       {etape === 'defenses' && <EtapeDefenses s={s} setS={setS} />}
       {etape === 'caracs' && <EtapeCaracs s={s} setS={setS} />}
       {etape === 'details' && <EtapeDetails s={s} setS={setS} />}
@@ -163,7 +165,8 @@ function EtapeIdentite({
   setS,
   univers,
   onUnivers,
-}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void }) {
+  creation,
+}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void; creation: boolean }) {
   const [nouveau, setNouveau] = useState(univers.length <= 1);
   const [nom, setNom] = useState('');
   const [couleur, setCouleur] = useState(COULEURS[univers.length % COULEURS.length]!);
@@ -210,9 +213,17 @@ function EtapeIdentite({
         </div>
       )}
 
+      {creation && <APartirDe s={s} setS={setS} />}
+
       <label class="champ">
         Nom
         <input class="saisie" placeholder="Drake des marais" value={s.nom} onInput={(e) => setS({ ...s, nom: (e.target as HTMLInputElement).value })} />
+      </label>
+      <label class="case-option">
+        <input type="checkbox" checked={!!s.antagoniste} onChange={(e) => setS({ ...s, antagoniste: (e.target as HTMLInputElement).checked || undefined } as SaisieCreature)} />
+        <span>
+          <strong>Antagoniste</strong> : une créature unique (Smaug, et pas « Dragon 2 ») qui garde ses blessures d’un combat à l’autre.
+        </span>
       </label>
       <p class="champ-titre">Taille</p>
       <div class="grille-choix trois">
@@ -938,5 +949,44 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
         Retour au Bestiaire
       </Bouton>
     </Ecran>
+  );
+}
+
+/** « À partir de… » : une créature du Bestiaire (SRD ou maison) remplit tout le formulaire. */
+function APartirDe({ s, setS }: PropsEtape) {
+  const [creatures, setCreatures] = useState<Creature[]>();
+  const [cherche, setCherche] = useState('');
+  const [modele, setModele] = useState<string>();
+  const ouvrir = () => void chargerBestiaireComplet(base).then((b) => setCreatures(b.creatures));
+  const cle = cherche.trim().toLowerCase();
+  const trouvees = creatures && cle ? creatures.filter((c) => c.nom.toLowerCase().includes(cle)).slice(0, 8) : [];
+  return (
+    <div class="a-partir-de">
+      <p class="champ-titre">À partir de…</p>
+      {modele && <p class="contexte">Rempli d’après « {modele} ». Change le nom et ce que tu veux : l’original reste intact.</p>}
+      {creatures ? (
+        <>
+          <input class="saisie" type="search" placeholder="Dragon rouge vénérable, gobelin…" value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
+          {trouvees.map((c) => (
+            <button
+              key={c.id}
+              class="choix"
+              onClick={() => {
+                setS({ ...saisieDepuisCreature(c, s.universId), ...(s.antagoniste ? { antagoniste: true } : {}) });
+                setModele(c.nom);
+                setCherche('');
+                setCreatures(undefined);
+              }}
+            >
+              {c.nom} <span class="contexte">· FP {c.fp}</span>
+            </button>
+          ))}
+        </>
+      ) : (
+        <Bouton discret onClick={ouvrir}>
+          {modele ? 'Repartir d’une autre créature' : 'Partir d’une créature existante'}
+        </Bouton>
+      )}
+    </div>
   );
 }

@@ -87,6 +87,8 @@ export interface SaisieCreature {
   reactions: { nom: string; texte: string }[];
   legendaires: { nom: string; texte: string }[];
   ou: Ou;
+  /** Depuis la 2.4 : une créature unique, qui garde ses PV d'un combat à l'autre. */
+  antagoniste?: boolean;
 }
 
 /** Une créature du joueur : la fiche (même forme que le SRD) et ce qui a servi à la saisir. */
@@ -408,4 +410,123 @@ export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise
     );
   });
   return f.creatures.length + antagonistes.length;
+}
+
+// ---------------------------------------------------------------- « À partir de… » (2.4)
+
+const TAILLES_CONNUES = new Set(TAILLES_SAISIE);
+const sansInsecables = (t: string) => t.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const decouper = (t?: string) => (t ? t.split(/\s*[;,]\s*/).map((x) => x.trim()).filter(Boolean) : []);
+const ADJECTIF_VERS_TYPE = new Map(Object.entries(ADJECTIFS).map(([k, v]) => [v, k]));
+
+/**
+ * Une attaque du SRD, découpée en champs… seulement si le formulaire la réécrit à l'identique.
+ * Sinon elle reste en texte libre : rien n'est jamais déformé.
+ */
+function attaqueDepuisTexte(nom: string, texte: string, s: SaisieCreature): AttaqueSaisie {
+  const id = crypto.randomUUID();
+  const brut = sansInsecables(texte);
+  const libre: AttaqueSaisie = { id, nom, sorte: 'autre', carac: 'for', allonge: '', portee: '', degats: [], texte: texte.trim() };
+  const m = /^(Corps à corps ou à distance|Corps à corps|À distance) : ([+−-]\d+), (.+?)\. Touché : (.+)$/.exec(brut);
+  if (!m) return libre;
+  const sorte = m[1] === 'Corps à corps' ? 'cac' : m[1] === 'À distance' ? 'dist' : 'cac-dist';
+  const allonge = /allonge ([^ ]+ m)/.exec(m[3]!)?.[1] ?? '';
+  const portee = /portée ([^ ]+ m)/.exec(m[3]!)?.[1] ?? '';
+  const degats: LigneDegatsCreature[] = [];
+  let reste = m[4]!;
+  const re = /^(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) dégâts (.+?)(?=( plus \d)|\.)/;
+  for (;;) {
+    const d = re.exec(reste);
+    if (!d) break;
+    const type = ADJECTIF_VERS_TYPE.get(d[6]!) ?? d[6]!;
+    const bonus = d[4] ? (d[4] === '+' ? 1 : -1) * Number(d[5]) : 0;
+    degats.push({ nombre: Number(d[2]), faces: Number(d[3]), bonus, type, plusMod: false });
+    reste = reste.slice(d[0].length);
+    if (reste.startsWith(' plus ')) reste = reste.slice(6);
+    else break;
+  }
+  if (!degats.length || !reste.startsWith('.')) return libre;
+  const a: AttaqueSaisie = {
+    id,
+    nom,
+    sorte,
+    carac: sorte === 'dist' ? 'dex' : 'for',
+    allonge,
+    portee,
+    degats,
+    texte: reste.slice(1).trim(),
+    toucherForce: Number(m[2]!.replace('−', '-')),
+  };
+  return sansInsecables(texteAttaque(a, s)) === brut ? a : libre;
+}
+
+/** Le formulaire d'une créature existante (SRD ou maison), à reprendre : « Smaug, à partir du dragon rouge vénérable ». */
+export function saisieDepuisCreature(c: Creature, universId: string): SaisieCreature {
+  const perso = (c as Partial<CreaturePerso>).saisie;
+  if (perso) {
+    const { antagoniste: _, ...sans } = structuredClone(perso);
+    return { ...normaliserSaisie(universId, sans), universId, actions: sans.actions.map((a) => ({ ...a, id: crypto.randomUUID() })) };
+  }
+  const s = nouvelleSaisie(universId);
+  const taille = c.taille.split(' ')[0]!;
+  const type = TYPES_CREATURES.find((t) => c.type.startsWith(t)) ?? c.type;
+  const ca = /^(\d+)(?:\s*\((.*)\))?/.exec(sansInsecables(c.ca));
+  const pv = /^(\d+)d(\d+)(?:\s*([+−-])\s*(\d+))?/.exec(sansInsecables(c.pv.formule ?? ''));
+  const carac = Object.fromEntries(CARACS.map((k) => [k, c.carac[k].valeur])) as SaisieCreature['carac'];
+  const section = (titre: string) => c.sections.find((x) => x.titre === titre);
+  const entrees = (titre: string) => (section(titre)?.entrees ?? []).map((e) => ({ nom: e.nom, texte: e.texte }));
+  const base: SaisieCreature = {
+    ...s,
+    nom: c.nom,
+    taille: TAILLES_CONNUES.has(taille) ? taille : 'M',
+    type,
+    alignement: c.alignement,
+    ca: ca ? Number(ca[1]) : 10,
+    caDetail: ca?.[2] ?? '',
+    pv: pv
+      ? { nombre: Number(pv[1]), faces: Number(pv[2]), bonus: pv[3] ? (pv[3] === '+' ? 1 : -1) * Number(pv[4]) : 0 }
+      : { nombre: 1, faces: DE_PAR_TAILLE[taille] ?? 8, bonus: Math.max(0, c.pv.moyenne - Math.floor(((DE_PAR_TAILLE[taille] ?? 8) + 1) / 2)) },
+    vitesse: c.vitesse,
+    carac,
+    jsMaitrise: CARACS.filter((k) => c.carac[k].js !== c.carac[k].mod),
+    fp: c.fp as Fp,
+    competences: decouper(c.competences).map((t) => {
+      const m = /^(.*?)\s*([+−-]\s?\d+)$/.exec(t);
+      return m ? { nom: m[1]!, bonus: Number(m[2]!.replace(/[−\s]/g, (x) => (x === '−' ? '-' : ''))) } : { nom: t, bonus: 0 };
+    }),
+    resistances: decouper(c.resistances),
+    vulnerabilites: decouper(c.vulnerabilites),
+    immunites: decouper(c.immunites),
+    sens: decouper(c.sens)
+      .filter((t) => !t.startsWith('Perception passive'))
+      .map((t) => {
+        const m = /^(.*?)\s+(\d+(?:,\d+)?\s?m)$/.exec(sansInsecables(t));
+        return m ? { nom: m[1]!, distance: m[2]! } : { nom: t, distance: '' };
+      }),
+    langues: decouper(c.langues).filter((l) => l !== 'aucune'),
+    traits: entrees('Traits'),
+    actionsBonus: entrees('Actions Bonus'),
+    reactions: entrees('Réactions'),
+    legendaires: [
+      ...(section('Actions Légendaires')?.intro ? [{ nom: '', texte: section('Actions Légendaires')!.intro! }] : []),
+      ...entrees('Actions Légendaires'),
+    ],
+  };
+  return { ...base, actions: entrees('Actions').map((e) => attaqueDepuisTexte(e.nom, e.texte, base)) };
+}
+
+// ---------------------------------------------------------------- les antagonistes-créatures (2.4)
+
+export const estAntagonisteCreature = (c: Creature) => !!(c as Partial<CreaturePerso>).saisie?.antagoniste;
+
+/** Les PV d'un antagoniste-créature, gardés d'un combat à l'autre (absent : intact). */
+export async function lirePvAntagonistes(db: BaseQuete): Promise<Record<string, number>> {
+  return ((await db.meta.get('pvAntagonistes'))?.valeur as Record<string, number> | undefined) ?? {};
+}
+
+export async function ecrirePvAntagoniste(db: BaseQuete, id: string, pv: number | undefined): Promise<void> {
+  const tous = { ...(await lirePvAntagonistes(db)) };
+  if (pv === undefined) delete tous[id];
+  else tous[id] = pv;
+  await db.meta.put({ cle: 'pvAntagonistes', valeur: tous });
 }

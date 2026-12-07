@@ -43,8 +43,13 @@ import { EditionCreature, GestionUnivers, Pastille } from "./creatures";
 import { Edition, FicheHeros, surModifHeros, type Etape } from "./compagnie";
 import {
   chargerBestiaireComplet,
+  ecrirePvAntagoniste,
   effacerCreature,
+  estAntagonisteCreature,
   estPerso,
+  lirePvAntagonistes,
+  nouvelleSaisie,
+  saisieDepuisCreature,
   SRD,
   universDe,
   type SaisieCreature,
@@ -161,6 +166,22 @@ export function EcranBestiaire({
           onRetour={() => setFiche(undefined)}
           onCombattre={(n, libre) => engager(fiche, n, libre)}
         />
+        {estAntagonisteCreature(fiche) && <PvAntagoniste c={fiche} />}
+        {!estAntagonisteCreature(fiche) && (
+          <Bouton
+            discret
+            onClick={() =>
+              setEdition({
+                saisie: {
+                  ...saisieDepuisCreature(fiche, estPerso(fiche) ? fiche.universId : ""),
+                  antagoniste: true,
+                },
+              })
+            }
+          >
+            En faire un antagoniste
+          </Bouton>
+        )}
         {estPerso(fiche) && (
           <div class="rangee">
             <Bouton
@@ -219,6 +240,11 @@ export function EcranBestiaire({
               creation: true,
             })
           }
+          onAjouterAntagonisteCreature={(univers) =>
+            setEdition({
+              saisie: { ...nouvelleSaisie(univers ?? ""), antagoniste: true },
+            })
+          }
           onGerer={() => setGestion(true)}
         />
       )}
@@ -259,6 +285,7 @@ function Recherche({
   onOuvrirAntagoniste,
   onAjouter,
   onAjouterAntagoniste,
+  onAjouterAntagonisteCreature,
   onGerer,
 }: {
   b: BestiaireComplet;
@@ -266,10 +293,12 @@ function Recherche({
   onOuvrirAntagoniste: (id: string) => void;
   onAjouter: (universId?: string) => void;
   onAjouterAntagoniste: (universId: string) => void;
+  onAjouterAntagonisteCreature: (universId?: string) => void;
   onGerer: () => void;
 }) {
   const [antagonistes, setAntagonistes] = useState<Heros[]>([]);
   const [ajout, setAjout] = useState(false);
+  const [formeAntagoniste, setFormeAntagoniste] = useState(false);
   const [tirage, setTirage] = useState(false);
   useEffect(() => {
     const lire = () => listerAntagonistes(base).then(setAntagonistes);
@@ -300,6 +329,9 @@ function Recherche({
       ...(seulementDeja && deja ? { ids: deja } : {}),
     },
   );
+  // Les antagonistes-créatures (2.4) rejoignent les antagonistes, au-dessus des créatures.
+  const antaCreatures = liste.filter(estAntagonisteCreature);
+  const creaturesSeules = liste.filter((c) => !estAntagonisteCreature(c));
   // Les antagonistes suivent le texte, l'univers et le FP ; les filtres de créature (type, taille…) les écartent.
   const normal = (t: string) =>
     t
@@ -400,7 +432,7 @@ function Recherche({
       )}
       <div class="compte-creatures">
         <p class="contexte">
-          {liste.length} créature{liste.length > 1 ? "s" : ""}
+          {creaturesSeules.length} créature{creaturesSeules.length > 1 ? "s" : ""}
         </p>
         <button class="choix" onClick={onGerer}>
           Univers
@@ -437,10 +469,8 @@ function Recherche({
             Une créature
           </button>
           <button
-            class="choix"
-            onClick={() =>
-              onAjouterAntagoniste(univers || (b.univers.at(-1) ?? SRD).id)
-            }
+            class={formeAntagoniste ? "choix actif" : "choix"}
+            onClick={() => setFormeAntagoniste(!formeAntagoniste)}
           >
             <span class="ico" aria-hidden="true">
               ⚜︎
@@ -449,10 +479,57 @@ function Recherche({
           </button>
         </div>
       )}
-      {leurs.length > 0 && (
+      {ajout && formeAntagoniste && (
+        <div class="carte">
+          <p class="champ-titre">Un antagoniste, mais lequel ?</p>
+          <button
+            class="proposition"
+            onClick={() =>
+              onAjouterAntagoniste(univers || (b.univers.at(-1) ?? SRD).id)
+            }
+          >
+            <span class="proposition-titre">Comme un héros</span>
+            <span class="proposition-texte">
+              Une race, une classe, un niveau : la sorcière, le chevalier noir.
+            </span>
+          </button>
+          <button
+            class="proposition"
+            onClick={() =>
+              onAjouterAntagonisteCreature(
+                univers && univers !== SRD.id ? univers : undefined,
+              )
+            }
+          >
+            <span class="proposition-titre">Comme une créature</span>
+            <span class="proposition-texte">
+              Un profil de monstre, au besoin à partir d’un existant : Smaug,
+              d’après le dragon rouge vénérable.
+            </span>
+          </button>
+        </div>
+      )}
+      {leurs.length + antaCreatures.length > 0 && (
         <>
           <p class="champ-titre">Antagonistes</p>
           <div class="bloc">
+            {antaCreatures.map((c) => (
+              <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
+                <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
+                <span class="ligne-texte">
+                  <span class="ligne-resume">
+                    <span class="ico" aria-hidden="true">
+                      ⚜︎
+                    </span>
+                    {c.nom}
+                  </span>
+                  <span class="ligne-joueur">
+                    {c.type} · {c.taille}
+                  </span>
+                </span>
+                <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+              </button>
+            ))}
             {leurs.map((h) => (
               <button
                 key={h.id}
@@ -488,7 +565,7 @@ function Recherche({
         </>
       )}
       <div class="bloc">
-        {liste.map((c) => (
+        {creaturesSeules.map((c) => (
           <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
             <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
             <span class="ligne-texte">
@@ -1005,6 +1082,34 @@ function TirageHasard({
           </span>
           <span class="ligne-heure">FP {libelleFp(sortie.fp as Fp)}</span>
         </button>
+      )}
+    </div>
+  );
+}
+
+/** Un antagoniste-créature : ses PV d'aujourd'hui, gardés d'un combat à l'autre. */
+function PvAntagoniste({ c }: { c: Creature }) {
+  const [pv, setPv] = useState<number>();
+  const relire = () => void lirePvAntagonistes(base).then((t) => setPv(t[c.id] ?? c.pv.moyenne));
+  useEffect(relire, [c.id]);
+  if (pv === undefined) return null;
+  return (
+    <div class="carte pv-antagoniste">
+      <p>
+        <strong>Antagoniste</strong> · {pv} / {c.pv.moyenne} PV
+        {pv <= 0 ? " · vaincu" : pv < c.pv.moyenne ? " · blessé" : ""}
+      </p>
+      <p class="contexte">Il garde ses blessures d’un combat à l’autre, et n’est jamais tiré au hasard.</p>
+      {pv < c.pv.moyenne && (
+        <Bouton
+          discret
+          onClick={async () => {
+            await ecrirePvAntagoniste(base, c.id, undefined);
+            relire();
+          }}
+        >
+          Il s’est remis : PV au maximum
+        </Bouton>
       )}
     </div>
   );

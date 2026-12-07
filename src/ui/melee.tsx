@@ -2,7 +2,7 @@
 // L'état du combat survit à la fermeture de l'app (localStorage), comme avant.
 import { useEffect, useState } from "preact/hooks";
 import type { Bestiaire, Creature } from "../domaine/bestiaire";
-import { chargerBestiaireComplet } from "../domaine/univers";
+import { chargerBestiaireComplet, ecrirePvAntagoniste, estAntagonisteCreature, lirePvAntagonistes } from "../domaine/univers";
 import { xpDuFp, type Fp } from "../domaine/combat";
 import {
   changerPv,
@@ -44,6 +44,8 @@ export interface Combattant {
   initiative?: number;
   /** 1.5 : le camp choisi à la main (sinon : héros avec toi, le reste contre toi). */
   camp?: Camp;
+  /** 2.4 : un antagoniste-créature, dont les PV se gardent d'un combat à l'autre. */
+  persistant?: boolean;
 }
 
 /** Un héros de la Compagnie. */
@@ -419,6 +421,14 @@ function publier(c: Combattant[]) {
   if (reglage.libre && combat.length && !c.length) void finirCombatLibre();
   // Plus personne : le compteur de rounds repart de zéro.
   if (!c.length && tour) publierTour(undefined);
+  // Un antagoniste-créature garde ses blessures (sauf en combat libre, où tout revient).
+  if (!reglage.libre) {
+    for (const x of c) {
+      if (!x.persistant || !x.creatureId) continue;
+      const avant = combat.find((y) => y.cle === x.cle);
+      if (!avant || avant.pv !== x.pv) void ecrirePvAntagoniste(base, x.creatureId, x.pv >= x.pvMax ? undefined : x.pv);
+    }
+  }
   combat = c;
   try {
     localStorage.setItem(CLE_COMBAT, JSON.stringify(c));
@@ -441,6 +451,26 @@ export function useCombat(): Combattant[] {
 
 /** Depuis une fiche ou une rencontre : les créatures entrent en lice, et la Compagnie avec elles. */
 export async function engagerCreature(c: Creature, n: number) {
+  // Un antagoniste-créature est unique : il entre seul, avec les PV qu'il avait en partant.
+  if (estAntagonisteCreature(c)) {
+    if (!combat.some((x) => x.creatureId === c.id)) {
+      const pv = (await lirePvAntagonistes(base))[c.id];
+      const lui: Combattant = {
+        cle: `${c.id}-${Date.now()}`,
+        sorte: "creature",
+        creatureId: c.id,
+        nom: c.nom,
+        pvMax: c.pv.moyenne,
+        pv: reglage.libre ? c.pv.moyenne : Math.min(c.pv.moyenne, pv ?? c.pv.moyenne),
+        etats: [],
+        persistant: true,
+      };
+      const compagnie = await compagnieQuiEntre();
+      publier([...compagnie, ...combat, lui]);
+    }
+    allerA({ onglet: "grimoire", haut: "combat" });
+    return;
+  }
   const deja = combat.filter((x) => x.creatureId === c.id).length;
   const nouveaux: Combattant[] = Array.from({ length: n }, (_, i) => ({
     cle: `${c.id}-${Date.now()}-${i}`,

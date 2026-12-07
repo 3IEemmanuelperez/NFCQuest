@@ -3287,3 +3287,31 @@ main {
   overflow-wrap: anywhere;
   word-break: break-all;
 }
+
+/* Créatures : « À partir de… » et antagonistes-créatures (2.4) */
+.a-partir-de {
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+
+.a-partir-de .champ-titre {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.case-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+}
+
+.case-option input {
+  margin-top: 0.25rem;
+}
+
+.pv-antagoniste {
+  border-left: 4px solid var(--accent);
+}

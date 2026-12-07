@@ -1,4 +1,4 @@
-# Questaria — Quest everywhere, as you want
+# Questaria — Quest everywhere, your way
 
 Compagnon de quête NFC pour D&D 2024 en solo. Le dépôt garde son nom d'origine, NFCQuest.
 
@@ -85,6 +85,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.2.1 — les fils ouverts sont ceux de la quête suivie et des quêtes qui lui sont liées (Crépuscule, Mémoire, Événement, badge Fil, Oracle)
 - [x] 2.3.0 — la mêlée compte les rounds : combattant dont c'est le tour, Tour suivant (passer son tour), durée notée au journal
 - [x] 2.3.1 — notice complétée : programmer les badges (adresse et liste des onze), jouer sans badge, page de garde, bouton « Noter un événement », dés dessinés
+- [x] 2.4.0 — créer une créature « à partir de » une autre (Smaug d’après le Dragon rouge vénérable) ; un monstre peut être un antagoniste : unique, il garde ses blessures d’un combat à l’autre ; nouvelle devise « Quest everywhere, your way »
 
 ## Crédits
 

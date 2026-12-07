@@ -33,7 +33,7 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
         <h1 class="demarrage-nom">
           Quest<span class="demarrage-quest">aria</span>
         </h1>
-        <p class="demarrage-devise">“Quest everywhere, as you want”</p>
+        <p class="demarrage-devise">“Quest everywhere, your way”</p>
         <div class="demarrage-filet bas" aria-hidden="true">
           <span />❦<span />
         </div>
