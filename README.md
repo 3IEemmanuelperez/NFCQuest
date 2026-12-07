@@ -83,6 +83,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.1.0 — le badge Événement (`?b=evenement&v=1`, aussi en bouton au-dessus du journal) : idées, moment fort ★, fil à faire avancer, dernière réponse de l'Oracle
 - [x] 2.2.0 — le journal se manipule : monter ou descendre une entrée dans sa journée, effacer une entrée et ce qu'elle a créé (traces par entrée ; Aube et Crépuscule protégés)
 - [x] 2.2.1 — les fils ouverts sont ceux de la quête suivie et des quêtes qui lui sont liées (Crépuscule, Mémoire, Événement, badge Fil, Oracle)
+- [x] 2.3.0 — la mêlée compte les rounds : combattant dont c'est le tour, Tour suivant (passer son tour), durée notée au journal
 
 ## Crédits
 

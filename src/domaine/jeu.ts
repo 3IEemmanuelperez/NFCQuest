@@ -679,6 +679,8 @@ export interface SaisieCombat {
   pvPerdus?: number;
   ressources?: string;
   herosIds?: string[];
+  /** Le nombre de rounds, compté dans la mêlée (2.3). */
+  rounds?: number;
 }
 
 export async function xpTotal(db: BaseQuete): Promise<number> {
@@ -722,12 +724,14 @@ export async function noterCombat(
       ...(journee.lieuId ? { lieuId: journee.lieuId } : {}),
       ...(saisie.pvPerdus ? { pvPerdus: Math.max(0, Math.round(saisie.pvPerdus)) } : {}),
       ...(saisie.ressources?.trim() ? { ressources: saisie.ressources.trim() } : {}),
+      ...((saisie.rounds ?? existant?.rounds) ? { rounds: saisie.rounds ?? existant!.rounds! } : {}),
       // Une correction sans liste de héros garde ceux du combat d'origine.
       ...((saisie.herosIds ?? existant?.herosIds) ? { herosIds: saisie.herosIds ?? existant!.herosIds! } : {}),
     };
     await db.combats.put(combat);
     const qui = libelleAdversaires(adversaires) || 'adversaires inconnus';
     const morceaux = [`Combat : ${qui}`, nomIssue(combat.issue)];
+    if (combat.rounds) morceaux.push(`en ${combat.rounds} round${combat.rounds > 1 ? 's' : ''}`);
     if (combat.xp > 0) morceaux.push(`${formatXp(combat.xp)} XP`);
     if (combat.pvPerdus) morceaux.push(`${combat.pvPerdus} PV perdus`);
     await db.entrees.update(entreeId, { resume: morceaux.join(' ; ') });
@@ -1072,7 +1076,7 @@ export async function combatDepuisBestiaire(
   db: BaseQuete,
   adversaires: GroupeAdversaires[],
   maintenant = new Date(),
-  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources' | 'herosIds'> = {},
+  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources' | 'herosIds' | 'rounds'> = {},
 ): Promise<Id | undefined> {
   const { etat } = await lireEtat(db);
   if (etat === 'E0') return undefined;

@@ -3237,3 +3237,47 @@ main {
 .gerer-entree .choix:disabled {
   opacity: 0.4;
 }
+
+/* Le tour de combat (2.3) */
+.tour-combat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  border-left: 4px solid var(--accent);
+}
+
+.tour-combat .tour-round {
+  margin: 0;
+  color: var(--accent);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.tour-combat .tour-qui {
+  grid-column: 1;
+  margin: 0;
+}
+
+.tour-combat .bouton {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.tour-combat .lien-discret {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: 0.2rem 0 0;
+}
+
+.combattant.a-son-tour {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 4px rgba(232, 135, 58, 0.18);
+}
+
+.tour-combat .tour-qui strong {
+  white-space: nowrap;
+}

@@ -36,6 +36,8 @@ export interface Combat {
   xp: number; // XP retenus (calculés, ou ajustés par le joueur)
   pvPerdus?: number;
   ressources?: string; // sorts, potions, munitions…
+  /** Depuis la 2.3 : la durée du combat, comptée dans la mêlée. */
+  rounds?: number;
   /** Les héros de la Compagnie qui ont combattu : ils se partagent les XP. */
   herosIds?: string[];
   le: string;

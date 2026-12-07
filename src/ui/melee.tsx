@@ -289,6 +289,57 @@ const abonnes = new Set<(c: Combattant[]) => void>();
 
 // Le combat libre : rien ne compte. Les fiches entrées en lice sont photographiées, puis remises.
 const CLE_LIBRE = "nfcquest.combatLibre";
+
+// ---------------------------------------------------------------- le tour (2.3)
+// Le round en cours et le combattant dont c'est le tour. Remis à zéro quand le combat s'arrête.
+const CLE_TOUR = "nfcquest.tourCombat";
+export interface Tour {
+  round: number;
+  cle: string;
+}
+let tour: Tour | undefined = (() => {
+  try {
+    return (JSON.parse(localStorage.getItem(CLE_TOUR) ?? "null") as Tour | null) ?? undefined;
+  } catch {
+    return undefined;
+  }
+})();
+const abonnesTour = new Set<(t: Tour | undefined) => void>();
+function publierTour(t: Tour | undefined) {
+  tour = t;
+  try {
+    if (t) localStorage.setItem(CLE_TOUR, JSON.stringify(t));
+    else localStorage.removeItem(CLE_TOUR);
+  } catch {
+    /* rien */
+  }
+  for (const f of abonnesTour) f(t);
+}
+export function useTour(): Tour | undefined {
+  const [t, setT] = useState(tour);
+  useEffect(() => {
+    abonnesTour.add(setT);
+    return () => {
+      abonnesTour.delete(setT);
+    };
+  }, []);
+  return t;
+}
+
+/**
+ * Le suivant dans l'ordre de la liste (l'initiative la trie) : on saute qui est hors combat,
+ * sauf un héros à terre, qui joue encore ses jets contre la mort. Au bout de la liste, un nouveau round.
+ */
+export function tourSuivant(cs: Combattant[], t: Tour, horsCombat: (c: Combattant) => boolean): Tour {
+  if (!cs.length) return t;
+  const i = cs.findIndex((c) => c.cle === t.cle); // −1 : son tour a quitté le combat, on repart du haut
+  for (let pas = 1; pas <= cs.length; pas++) {
+    const j = i + pas;
+    const c = cs[j % cs.length]!;
+    if (!horsCombat(c)) return { round: t.round + Math.floor(j / cs.length), cle: c.cle };
+  }
+  return t;
+}
 interface Reglage {
   libre: boolean;
   instantanes: Record<string, Instantane>;
@@ -366,6 +417,8 @@ function lire(): Combattant[] {
 function publier(c: Combattant[]) {
   // Le dernier combattant retiré d'un combat libre : on remet les fiches, comme à la fin.
   if (reglage.libre && combat.length && !c.length) void finirCombatLibre();
+  // Plus personne : le compteur de rounds repart de zéro.
+  if (!c.length && tour) publierTour(undefined);
   combat = c;
   try {
     localStorage.setItem(CLE_COMBAT, JSON.stringify(c));
@@ -571,6 +624,7 @@ function Suivi({
   const [quantite, setQuantite] = useState(5);
   const [quete, setQuete] = useState(false);
   const libre = useCombatLibre();
+  const t = useTour();
   useEffect(() => {
     lireEtat(base).then((e) => setQuete(e.etat !== "E0"));
   }, []);
@@ -637,6 +691,17 @@ function Suivi({
       }));
     }
   };
+  /** Hors combat : une créature (ou un antagoniste) à 0 PV, un héros mort. Un héros à terre joue encore. */
+  const horsCombat = (c: Combattant) => {
+    const h = c.herosId ? heros.get(c.herosId) : undefined;
+    if (h) return h.antagoniste ? h.pv.actuels <= 0 : h.agonie?.etat === "mort";
+    return c.pv <= 0;
+  };
+  const commencer = () => {
+    const premier = cs.find((c) => !horsCombat(c));
+    if (premier) publierTour({ round: 1, cle: premier.cle });
+  };
+  const suivant = () => t && publierTour(tourSuivant(cs, t, horsCombat));
   const initiatives = () =>
     publier(
       cs
@@ -699,6 +764,7 @@ function Suivi({
     const herosIds = cs.flatMap((c) =>
       estHeros(c) && avecToi(c) && c.herosId ? [c.herosId] : [],
     );
+    const rounds = t?.round;
     publier([]); // en combat libre, c'est ici que les fiches sont remises
     if (libre || !noter || !groupes.length) return;
     const id = await combatDepuisBestiaire(base, groupes, new Date(), {
@@ -711,6 +777,7 @@ function Suivi({
             ressources: `PV perdus : ${pertes.map((p) => `${p.nom} ${p.perdu}`).join(", ")}`,
           }
         : {}),
+      ...(rounds ? { rounds } : {}),
     });
     if (id) onCombatNote(id);
   };
@@ -729,6 +796,20 @@ function Suivi({
           Initiative de tous
         </Bouton>
       </div>
+      {t ? (
+        <div class="carte tour-combat" aria-live="polite">
+          <p class="tour-round">Round {t.round}</p>
+          <p class="tour-qui">
+            Au tour de <strong>{cs.find((c) => c.cle === t.cle)?.nom ?? "…"}</strong>
+          </p>
+          <Bouton onClick={suivant}>Tour suivant</Bouton>
+          <button class="lien-discret" onClick={() => publierTour(undefined)}>
+            Remettre le compteur à zéro
+          </button>
+        </div>
+      ) : (
+        <Bouton onClick={commencer}>Commencer le round 1</Bouton>
+      )}
       {cs.map((c) => {
         const { pv, max, ca, tmp } = pvDe(c);
         const h = c.herosId ? heros.get(c.herosId) : undefined;
@@ -740,7 +821,7 @@ function Suivi({
         return (
           <div
             key={c.cle}
-            class={`carte combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""}`}
+            class={`carte combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""} ${t?.cle === c.cle ? "a-son-tour" : ""}`}
           >
             <div
               class="combattant-tete"

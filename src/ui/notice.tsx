@@ -621,6 +621,14 @@ const CHAPITRES: Chapitre[] = [
             dégâts roulés s’appliquent d’un toucher ; à la fin, le combat se
             note au journal.
             <p>
+              <strong>Les rounds</strong> : « Initiative de tous » trie
+              la liste, puis « Commencer le round 1 » encadre le premier
+              à jouer. <strong>Tour suivant</strong> passe au suivant (même
+              s’il ne peut rien faire), saute les créatures à terre, garde les
+              héros à terre (leurs jets contre la mort) et compte les rounds.
+              Le combat noté au journal dit « en N rounds ».
+            </p>
+            <p>
               <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
               d’un antagoniste un allié ; il ne rapporte pas d’XP et n’en prend
               pas. <strong>Combat libre</strong> (case à cocher avant le premier
