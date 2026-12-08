@@ -3315,3 +3315,10 @@ main {
 .pv-antagoniste {
   border-left: 4px solid var(--accent);
 }
+
+/* Titres en plusieurs morceaux : une barre orange plutôt qu'un point médian. */
+.separe {
+  color: var(--accent);
+  font-weight: 400;
+  margin: 0 0.4em;
+}

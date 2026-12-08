@@ -1,14 +1,41 @@
-import type { ComponentChildren } from 'preact';
-import { NOMS_BADGES } from '../badges';
-import { NOMS_MODES, NOMS_MOMENTS, type Entree } from '../domaine/types';
-import { ICONES_AUTO, Ico, type NomIcone } from './icones';
+import type { ComponentChildren } from "preact";
+import { NOMS_BADGES } from "../badges";
+import { NOMS_MODES, NOMS_MOMENTS, type Entree } from "../domaine/types";
+import { ICONES_AUTO, Ico, type NomIcone } from "./icones";
 
-export function Ecran({ titre, children }: { titre: string; children: ComponentChildren }) {
+export function Ecran({
+  titre,
+  children,
+}: {
+  titre: string;
+  children: ComponentChildren;
+}) {
   return (
     <section class="ecran">
-      <h1>{titre}</h1>
+      <h1>
+        <Separe texte={titre} />
+      </h1>
       {children}
     </section>
+  );
+}
+
+/** Un titre en plusieurs morceaux (« Smaug · Identité ») : les morceaux sont séparés par une barre orange. */
+export function Separe({ texte }: { texte: string }) {
+  const morceaux = texte.split(" · ");
+  return (
+    <>
+      {morceaux.map((m, i) => (
+        <>
+          {i > 0 && (
+            <span class="separe" aria-hidden="true">
+              |
+            </span>
+          )}
+          {m}
+        </>
+      ))}
+    </>
   );
 }
 
@@ -26,10 +53,15 @@ export function Bouton({
   /** L'icône posée devant le libellé ; les libellés courants la reçoivent seuls. */
   icone?: NomIcone;
 }) {
-  const auto = typeof children === 'string' ? ICONES_AUTO[children.trim()] : undefined;
+  const auto =
+    typeof children === "string" ? ICONES_AUTO[children.trim()] : undefined;
   const n = icone ?? auto;
   return (
-    <button class={discret ? 'bouton discret' : 'bouton'} onClick={onClick} disabled={desactive}>
+    <button
+      class={discret ? "bouton discret" : "bouton"}
+      onClick={onClick}
+      disabled={desactive}
+    >
       {n && <Ico n={n} />}
       {children}
     </button>
@@ -38,17 +70,29 @@ export function Bouton({
 
 /** « jour 2, matin, en route » */
 export function texteContexte(e: Entree): string {
-  const morceaux = [e.contexte.jour > 0 ? `jour ${e.contexte.jour}` : 'hors quête', NOMS_MOMENTS[e.contexte.moment]];
+  const morceaux = [
+    e.contexte.jour > 0 ? `jour ${e.contexte.jour}` : "hors quête",
+    NOMS_MOMENTS[e.contexte.moment],
+  ];
   const mode = NOMS_MODES[e.contexte.mode];
   if (mode) morceaux.push(mode);
-  return morceaux.join(', ');
+  return morceaux.join(", ");
 }
 
 export function heure(iso: string): string {
-  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
-export function LigneEntree({ e, onClick }: { e: Entree; onClick?: () => void }) {
+export function LigneEntree({
+  e,
+  onClick,
+}: {
+  e: Entree;
+  onClick?: () => void;
+}) {
   const contenu = (
     <>
       <span class={`pastille b-${e.badge}`} aria-hidden="true" />
@@ -56,7 +100,7 @@ export function LigneEntree({ e, onClick }: { e: Entree; onClick?: () => void })
         <span class="ligne-resume">
           {e.fort && (
             <span class="etoile" aria-label="Moment fort">
-              ★{' '}
+              ★{" "}
             </span>
           )}
           {e.resume}
@@ -67,7 +111,11 @@ export function LigneEntree({ e, onClick }: { e: Entree; onClick?: () => void })
     </>
   );
   return onClick ? (
-    <button class="ligne" onClick={onClick} aria-label={`Modifier : ${e.resume}`}>
+    <button
+      class="ligne"
+      onClick={onClick}
+      aria-label={`Modifier : ${e.resume}`}
+    >
       {contenu}
     </button>
   ) : (
