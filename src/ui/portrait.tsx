@@ -1,7 +1,7 @@
 // Le portrait d'une créature, en haut à droite de sa fiche : un cadre doré, comme un tableau
 // accroché au mur d'un château. Vide, il attend sa photo ; plein, un toucher l'agrandit.
 import { useEffect, useState } from 'preact/hooks';
-import { carreCentre, enregistrerPortrait, lirePortrait, retirerPortrait, type Portrait } from '../domaine/portraits';
+import { carreCentre, creaturesAvecPortrait, enregistrerPortrait, lirePortrait, retirerPortrait, type Portrait } from '../domaine/portraits';
 import { base } from '../donnees/base';
 import { Ico } from './icones';
 
@@ -25,6 +25,26 @@ async function preparerPortrait(f: File): Promise<{ type: string; donnees: Array
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+// Les listes du Bestiaire écrivent en orange le nom des créatures qui ont leur photo.
+const ecouteurs = new Set<() => void>();
+function signalerPortraits() {
+  for (const f of ecouteurs) f();
+}
+export function useAvecPortrait(): Set<string> {
+  const [ids, setIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let vivant = true;
+    const relire = () => void creaturesAvecPortrait(base).then((s) => vivant && setIds(s));
+    relire();
+    ecouteurs.add(relire);
+    return () => {
+      vivant = false;
+      ecouteurs.delete(relire);
+    };
+  }, []);
+  return ids;
 }
 
 function useLien(p: Portrait | undefined): string | undefined {
@@ -73,6 +93,7 @@ function ChoixPortrait({ creatureId, nom, children, classe, onFait }: { creature
           setAttente(true);
           try {
             await enregistrerPortrait(base, creatureId, await preparerPortrait(f));
+            signalerPortraits();
             onFait();
           } catch {
             // Une image illisible : rien ne change, le cadre reste tel quel.
@@ -145,6 +166,7 @@ export function PortraitCreature({ creatureId, nom }: { creatureId: string; nom:
                 class="choix"
                 onClick={async () => {
                   await retirerPortrait(base, creatureId);
+                  signalerPortraits();
                   setGrand(false);
                   relire();
                 }}

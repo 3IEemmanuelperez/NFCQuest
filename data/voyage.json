@@ -98,6 +98,38 @@
       {
         "signe": "Des traces fraîches croisent ta route.",
         "amorce": "Des traces de bottes et de sabots, vers le nord."
+      },
+      {
+        "signe": "Un chariot renversé barre le passage.",
+        "amorce": "Les marchandises sont éparpillées ; le conducteur a fui, ou pire."
+      },
+      {
+        "signe": "Un panneau cloué à un arbre, l'encre fraîche.",
+        "amorce": "Un avis de recherche, avec un portrait qui te ressemble vaguement."
+      },
+      {
+        "signe": "Un cheval sellé broute seul au bord du chemin.",
+        "amorce": "Son cavalier n'est pas loin, blessé dans un fossé."
+      },
+      {
+        "signe": "Des chants montent d'un vallon.",
+        "amorce": "Un mariage paysan célébré en plein champ ; on t'invite."
+      },
+      {
+        "signe": "Une odeur de fumée âcre porte sur le vent.",
+        "amorce": "Une grange brûle ; des gens tentent de sauver leurs bêtes."
+      },
+      {
+        "signe": "Un enfant court vers toi en agitant les bras.",
+        "amorce": "Son grand-père est tombé dans un ravin."
+      },
+      {
+        "signe": "Un péage improvisé, deux gaillards et une chaîne.",
+        "amorce": "Ils réclament une taxe que personne n'a jamais votée."
+      },
+      {
+        "signe": "Des cloches sonnent à toute volée au loin.",
+        "amorce": "Le village voisin appelle à l'aide."
       }
     ],
     "plaine": [
@@ -112,6 +144,30 @@
       {
         "signe": "Une pierre levée isolée, couverte d'offrandes.",
         "amorce": "Un sanctuaire oublié ; une offrande récente y fume encore."
+      },
+      {
+        "signe": "Les chevaux sauvages galopent à l'unisson.",
+        "amorce": "Un troupeau entier fuit quelque chose venu de l'ouest."
+      },
+      {
+        "signe": "Un épouvantail sur un tertre, sans aucun champ autour.",
+        "amorce": "Il marque l'entrée d'un tumulus oublié."
+      },
+      {
+        "signe": "La terre est brûlée sur un cercle parfait.",
+        "amorce": "Une créature de feu est passée par là."
+      },
+      {
+        "signe": "Un orage se forme à l'horizon, sans abri en vue.",
+        "amorce": "Il faudra courir, ou affronter la tempête à découvert."
+      },
+      {
+        "signe": "Une colonne de soldats au loin, bannières claquant.",
+        "amorce": "Une armée en marche réquisitionne tout ce qu'elle croise."
+      },
+      {
+        "signe": "Des pierres levées alignées vers le soleil couchant.",
+        "amorce": "Un rituel ancien s'y tient ce soir."
       }
     ],
     "foret": [
@@ -130,6 +186,30 @@
       {
         "signe": "Une lueur bleue entre les troncs.",
         "amorce": "Un cercle de champignons qui luit faiblement."
+      },
+      {
+        "signe": "Une mélodie de flûte entre les troncs.",
+        "amorce": "Un satyre invite à une fête qui ne finit jamais."
+      },
+      {
+        "signe": "Des toiles géantes entre les branches.",
+        "amorce": "Des araignées géantes ont fait de ce bois leur garde-manger."
+      },
+      {
+        "signe": "Un arbre porte des visages sculptés dans l'écorce.",
+        "amorce": "La forêt a des gardiens, et ils regardent."
+      },
+      {
+        "signe": "Une clairière de fleurs trop parfaite.",
+        "amorce": "Un cercle féerique ; qui y entre perd la notion du temps."
+      },
+      {
+        "signe": "Des haches qui frappent, nombreuses.",
+        "amorce": "Des bûcherons abattent un bois sacré malgré les avertissements."
+      },
+      {
+        "signe": "Une piste de sang frais sur les feuilles.",
+        "amorce": "Un cerf blessé, poursuivi par des braconniers."
       }
     ],
     "colline": [
@@ -144,6 +224,30 @@
       {
         "signe": "Une entrée de cave dans le flanc de la colline.",
         "amorce": "Une odeur animale s'en échappe."
+      },
+      {
+        "signe": "Un cairn récent au sommet d'une butte.",
+        "amorce": "Il marque une tombe, ou une cache."
+      },
+      {
+        "signe": "Des moutons éparpillés sur le versant, sans berger.",
+        "amorce": "Le berger a été enlevé par quelque chose."
+      },
+      {
+        "signe": "Une bouche de grotte exhale de la vapeur.",
+        "amorce": "Un ours, ou bien pire, dort là-dedans."
+      },
+      {
+        "signe": "Un éboulis frais sur la pente.",
+        "amorce": "Des géants ou des trolls lancent des rochers plus haut."
+      },
+      {
+        "signe": "Une tour de guet en ruine sur la crête.",
+        "amorce": "Des bandits s'y sont installés et surveillent la vallée."
+      },
+      {
+        "signe": "Une source jaillit entre deux rochers sculptés.",
+        "amorce": "Une nymphe y vit, et elle a soif de nouvelles."
       }
     ],
     "montagne": [
@@ -158,6 +262,30 @@
       {
         "signe": "Des marches taillées dans la paroi.",
         "amorce": "Un ancien passage nain, à moitié effondré."
+      },
+      {
+        "signe": "La neige craque sous les pas, en surplomb.",
+        "amorce": "Une avalanche menace."
+      },
+      {
+        "signe": "Des cris d'aigles résonnent très haut.",
+        "amorce": "Un nid de griffons, et ils n'aiment pas les visiteurs."
+      },
+      {
+        "signe": "Une corde fixée dans la roche, usée.",
+        "amorce": "Un passage de contrebandiers, dangereux mais rapide."
+      },
+      {
+        "signe": "Un écho de marteaux dans la paroi.",
+        "amorce": "Une porte naine, close depuis des siècles, s'ouvre peut-être."
+      },
+      {
+        "signe": "Le sentier se rétrécit à la largeur d'un pied.",
+        "amorce": "Il faudra s'encorder, ou trouver un autre chemin."
+      },
+      {
+        "signe": "Un refuge de pierre, fumée à la cheminée.",
+        "amorce": "Un ermite y vit, et il attendait quelqu'un."
       }
     ],
     "marais": [
@@ -172,6 +300,30 @@
       {
         "signe": "Une odeur de pourriture sucrée.",
         "amorce": "Une cabane sur pilotis, porte entrouverte."
+      },
+      {
+        "signe": "Des feux follets dansent au-dessus de l'eau.",
+        "amorce": "Ils mènent vers un trésor, ou une noyade."
+      },
+      {
+        "signe": "Des bulles remontent à la surface, régulières.",
+        "amorce": "Quelque chose respire sous la vase."
+      },
+      {
+        "signe": "Une hutte sur pilotis, lanterne allumée.",
+        "amorce": "Une sorcière des marais offre de l'aide, à son prix."
+      },
+      {
+        "signe": "Les roseaux sont couchés en un sillon large.",
+        "amorce": "Un énorme reptile est passé par ici."
+      },
+      {
+        "signe": "Une odeur de mort monte des eaux sombres.",
+        "amorce": "Des noyés ne restent pas tranquilles dans ce marais."
+      },
+      {
+        "signe": "Une passerelle de planches pourries.",
+        "amorce": "Elle s'enfonce sous le poids ; le détour prend une demi-journée."
       }
     ],
     "neige": [
@@ -186,6 +338,30 @@
       {
         "signe": "La croûte de neige craque sous tes pas.",
         "amorce": "Une crevasse cachée s'ouvre devant toi."
+      },
+      {
+        "signe": "Des empreintes énormes, à moitié recouvertes.",
+        "amorce": "Un yéti chasse dans les parages."
+      },
+      {
+        "signe": "Le vent forme des tourbillons de neige qui semblent danser.",
+        "amorce": "Des esprits du froid jouent avec les voyageurs égarés."
+      },
+      {
+        "signe": "Une forme sombre sous la glace d'un lac.",
+        "amorce": "Un voyageur gelé, et une sacoche intacte."
+      },
+      {
+        "signe": "Le ciel blanchit d'un coup.",
+        "amorce": "Un blizzard arrive : il faut s'abriter tout de suite."
+      },
+      {
+        "signe": "Des traîneaux abandonnés, chiens partis.",
+        "amorce": "Leurs occupants se sont réfugiés dans une grotte voisine."
+      },
+      {
+        "signe": "Une fumée au loin, dans le blanc.",
+        "amorce": "Un camp de chasseurs, méfiants mais hospitaliers."
       }
     ],
     "route": [
@@ -204,6 +380,26 @@
       {
         "signe": "Un pèlerin chante en marchant.",
         "amorce": "Il va dans la même direction que toi et connaît des rumeurs."
+      },
+      {
+        "signe": "Une auberge de relais, enseigne neuve.",
+        "amorce": "On y sert le meilleur ragoût de la région, et des rumeurs."
+      },
+      {
+        "signe": "Un gibet occupé au carrefour.",
+        "amorce": "Le pendu porte un message épinglé à sa chemise."
+      },
+      {
+        "signe": "Une diligence arrêtée, chevaux dételés.",
+        "amorce": "Un passager noble exige qu'on l'escorte jusqu'à la ville."
+      },
+      {
+        "signe": "Des marchands discutent âprement au bord de la route.",
+        "amorce": "Un différend qui pourrait tourner au sang ; ils cherchent un arbitre."
+      },
+      {
+        "signe": "Une borne renversée, gravée d'une main fraîche.",
+        "amorce": "Quelqu'un indique un raccourci, et c'est un piège."
       }
     ],
     "chemin": [
@@ -218,18 +414,70 @@
       {
         "signe": "Des rires d'enfants, sans enfants en vue.",
         "amorce": "Un hameau isolé, étrangement silencieux."
+      },
+      {
+        "signe": "Le chemin se perd dans les herbes hautes.",
+        "amorce": "Il faudra s'orienter, ou revenir sur tes pas."
+      },
+      {
+        "signe": "Une chèvre perdue bêle sur un rocher.",
+        "amorce": "Elle mène à une ferme isolée, où l'on n'a pas vu d'étranger depuis des années."
+      },
+      {
+        "signe": "Des rubans noués aux arbres, comme un balisage.",
+        "amorce": "Ils mènent à une clairière de rendez-vous secret."
+      },
+      {
+        "signe": "Un pont de lianes au-dessus d'un torrent.",
+        "amorce": "Il tiendra, peut-être, pour un seul à la fois."
+      },
+      {
+        "signe": "Un vieux puits au bord du sentier.",
+        "amorce": "Une voix monte du fond et demande de l'aide."
       }
     ],
     "brouillard": [
       {
         "signe": "Des silhouettes dans la brume, immobiles.",
         "amorce": "Une embuscade se prépare."
+      },
+      {
+        "signe": "Une cloche sonne, toute proche, sans clocher.",
+        "amorce": "Un monastère que personne n'a jamais trouvé deux fois."
+      },
+      {
+        "signe": "Des pas résonnent en écho aux tiens.",
+        "amorce": "Quelqu'un te suit, et s'arrête quand tu t'arrêtes."
+      },
+      {
+        "signe": "Une lanterne se balance dans la brume.",
+        "amorce": "Un passeur propose de te guider, contre une pièce, ou un nom."
+      },
+      {
+        "signe": "La brume se teinte de vert.",
+        "amorce": "Un gaz toxique monte d'un marécage voisin."
       }
     ],
     "nuit": [
       {
         "signe": "Des yeux reflètent ta lumière, au ras du sol.",
         "amorce": "Des créatures nocturnes t'observent."
+      },
+      {
+        "signe": "Un hululement, puis un autre, qui répond.",
+        "amorce": "Des éclaireurs se signalent ta position."
+      },
+      {
+        "signe": "Une lumière brille dans une ruine qu'on croyait vide.",
+        "amorce": "Des voleurs se partagent leur butin."
+      },
+      {
+        "signe": "La lune se voile, le froid tombe d'un coup.",
+        "amorce": "Un spectre erre sur le chemin des vivants."
+      },
+      {
+        "signe": "Des chants rauques autour d'un grand feu.",
+        "amorce": "Une bande de gobelins fête une victoire."
       }
     ],
     "eau": [
@@ -248,6 +496,26 @@
       {
         "signe": "Une barque vide dérive à ta rencontre.",
         "amorce": "Une lanterne y brûle encore, et une carte trempée."
+      },
+      {
+        "signe": "Le courant forcit brusquement.",
+        "amorce": "Des rapides, invisibles depuis l'amont, approchent."
+      },
+      {
+        "signe": "Un bateau pavoisé croise ta route.",
+        "amorce": "Des marchands fluviaux proposent un troc, ou une course."
+      },
+      {
+        "signe": "Des filets tendus en travers de la rivière.",
+        "amorce": "Des pêcheurs méfiants exigent que tu paies le passage."
+      },
+      {
+        "signe": "Le fond est soudain visible, et brillant.",
+        "amorce": "Une épave ancienne, à quelques brasses."
+      },
+      {
+        "signe": "Des cris viennent de la rive.",
+        "amorce": "Un enfant est tombé à l'eau, emporté par le courant."
       }
     ]
   },

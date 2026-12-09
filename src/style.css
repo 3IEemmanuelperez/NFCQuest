@@ -3583,3 +3583,10 @@ main {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* 2.9 : les créatures qui ont leur portrait se signalent en orange. */
+.avec-portrait,
+.fiche-tete h1.avec-portrait,
+.ecran h1.avec-portrait {
+  color: var(--accent);
+}

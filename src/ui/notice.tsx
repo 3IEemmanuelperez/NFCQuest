@@ -641,8 +641,9 @@ const CHAPITRES: Chapitre[] = [
               un cadre doré attend sa photo. Touche l’appareil pour
               photographier ta figurine, ton croquis ou la créature vaincue ; la
               photo est recadrée au carré. Touche le portrait pour le voir en
-              grand, le changer ou le retirer. Les portraits partent dans ta
-              sauvegarde.
+              grand, le changer ou le retirer. Une créature qui a son portrait
+              porte son nom en orange, dans la liste comme sur sa fiche. Les
+              portraits partent dans ta sauvegarde.
             </p>
             <p>
               <strong>À partir de…</strong> : à la création, sous l’univers,

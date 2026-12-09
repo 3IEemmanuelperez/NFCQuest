@@ -40,7 +40,7 @@ import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
 import { tirerCreature } from "../domaine/tirage";
 import { FPS } from "../domaine/combat";
 import { EditionCreature, GestionUnivers, Pastille } from "./creatures";
-import { PortraitCreature } from "./portrait";
+import { PortraitCreature, useAvecPortrait } from "./portrait";
 import { Edition, FicheHeros, surModifHeros, type Etape } from "./compagnie";
 import {
   chargerBestiaireComplet,
@@ -174,7 +174,10 @@ export function EcranBestiaire({
             onClick={() =>
               setEdition({
                 saisie: {
-                  ...saisieDepuisCreature(fiche, estPerso(fiche) ? fiche.universId : ""),
+                  ...saisieDepuisCreature(
+                    fiche,
+                    estPerso(fiche) ? fiche.universId : "",
+                  ),
                   antagoniste: true,
                 },
               })
@@ -297,6 +300,7 @@ function Recherche({
   onAjouterAntagonisteCreature: (universId?: string) => void;
   onGerer: () => void;
 }) {
+  const photos = useAvecPortrait();
   const [antagonistes, setAntagonistes] = useState<Heros[]>([]);
   const [ajout, setAjout] = useState(false);
   const [formeAntagoniste, setFormeAntagoniste] = useState(false);
@@ -433,7 +437,8 @@ function Recherche({
       )}
       <div class="compte-creatures">
         <p class="contexte">
-          {creaturesSeules.length} créature{creaturesSeules.length > 1 ? "s" : ""}
+          {creaturesSeules.length} créature
+          {creaturesSeules.length > 1 ? "s" : ""}
         </p>
         <button class="choix" onClick={onGerer}>
           Univers
@@ -518,7 +523,13 @@ function Recherche({
               <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
                 <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
                 <span class="ligne-texte">
-                  <span class="ligne-resume">
+                  <span
+                    class={
+                      photos.has(c.id)
+                        ? "ligne-resume avec-portrait"
+                        : "ligne-resume"
+                    }
+                  >
                     <span class="ico" aria-hidden="true">
                       ⚜︎
                     </span>
@@ -570,7 +581,15 @@ function Recherche({
           <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
             <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
             <span class="ligne-texte">
-              <span class="ligne-resume">{c.nom}</span>
+              <span
+                class={
+                  photos.has(c.id)
+                    ? "ligne-resume avec-portrait"
+                    : "ligne-resume"
+                }
+              >
+                {c.nom}
+              </span>
               <span class="ligne-joueur">
                 {c.type} · {c.taille}
               </span>
@@ -673,13 +692,16 @@ export function FicheCreature({
   univers?: Univers | undefined;
 }) {
   const enCours = useCombat().length > 0;
+  const photos = useAvecPortrait();
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
     <section class="ecran fiche">
       <div class="fiche-tete">
         <div class="fiche-tete-texte">
-          <h1>{c.nom}</h1>
+          <h1 class={photos.has(c.id) ? "avec-portrait" : undefined}>
+            {c.nom}
+          </h1>
           <p class="fiche-type">
             {c.type} de taille {c.taille}, {c.alignement}
           </p>
@@ -1096,7 +1118,8 @@ function TirageHasard({
 /** Un antagoniste-créature : ses PV d'aujourd'hui, gardés d'un combat à l'autre. */
 function PvAntagoniste({ c }: { c: Creature }) {
   const [pv, setPv] = useState<number>();
-  const relire = () => void lirePvAntagonistes(base).then((t) => setPv(t[c.id] ?? c.pv.moyenne));
+  const relire = () =>
+    void lirePvAntagonistes(base).then((t) => setPv(t[c.id] ?? c.pv.moyenne));
   useEffect(relire, [c.id]);
   if (pv === undefined) return null;
   return (
@@ -1105,7 +1128,10 @@ function PvAntagoniste({ c }: { c: Creature }) {
         <strong>Antagoniste</strong> · {pv} / {c.pv.moyenne} PV
         {pv <= 0 ? " · vaincu" : pv < c.pv.moyenne ? " · blessé" : ""}
       </p>
-      <p class="contexte">Il garde ses blessures d’un combat à l’autre, et n’est jamais tiré au hasard.</p>
+      <p class="contexte">
+        Il garde ses blessures d’un combat à l’autre, et n’est jamais tiré au
+        hasard.
+      </p>
       {pv < c.pv.moyenne && (
         <Bouton
           discret

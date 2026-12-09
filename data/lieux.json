@@ -4,82 +4,503 @@
   "types": {
     "village": {
       "nom": "village",
-      "odeurs": ["fumée de tourbe et pain chaud", "fumier frais et foin coupé"],
-      "sons": ["un forgeron qui bat le fer", "des enfants qui se poursuivent en criant"],
-      "etranges": ["toutes les portes portent la même marque à la craie", "le puits a été condamné avec des planches neuves"]
+      "odeurs": [
+        "fumée de tourbe et pain chaud",
+        "fumier frais et foin coupé",
+        "pain qui sort du four banal",
+        "feu de tourbe",
+        "linge qui sèche au soleil",
+        "pommes qui fermentent dans un cellier",
+        "graisse de mouton et suie",
+        "chèvrefeuille sur les murets",
+        "cuir qu'on tanne au bord du ruisseau"
+      ],
+      "sons": [
+        "un forgeron qui bat le fer",
+        "des enfants qui se poursuivent en criant",
+        "un coq qui chante bien après l'aube",
+        "le marteau du maréchal-ferrant",
+        "des enfants qui se chamaillent",
+        "la cloche de la chapelle, un peu fêlée",
+        "un chien qui aboie à chaque passant",
+        "des commères qui se taisent à ton approche",
+        "le grincement d'une roue de moulin",
+        "des oies qui cacardent en file"
+      ],
+      "etranges": [
+        "toutes les portes portent la même marque à la craie",
+        "le puits a été condamné avec des planches neuves",
+        "tous les volets sont peints du même bleu, sauf un, noir",
+        "un épouvantail porte une couronne de fleurs fraîches",
+        "le puits est couvert d'une grille cadenassée",
+        "aucun enfant ne joue après la sixième heure",
+        "une maison n'a ni porte ni fenêtre côté rue",
+        "les villageois saluent un arbre en passant",
+        "une tombe toute neuve au milieu de la place",
+        "les chiens se couchent tous en direction de la colline"
+      ]
     },
     "ville": {
       "nom": "ville",
-      "odeurs": ["épices, sueur et poisson du marché", "égouts à ciel ouvert et encens de temple"],
-      "sons": ["un crieur public annonce une pendaison", "les cloches de plusieurs temples se répondent"],
-      "etranges": ["des gardes en armure inconnue patrouillent", "une affiche montre un visage qui te ressemble"]
+      "odeurs": [
+        "épices, sueur et poisson du marché",
+        "égouts à ciel ouvert et encens de temple",
+        "épices venues de très loin",
+        "égouts à ciel ouvert, l'été",
+        "encre et parchemin d'une échoppe d'écrivain",
+        "beignets frits au coin des rues",
+        "parfum coûteux d'une litière qui passe",
+        "chevaux, fumier et paille mouillée",
+        "bière qui brasse dans une cour",
+        "poisson du marché qui tourne"
+      ],
+      "sons": [
+        "un crieur public annonce une pendaison",
+        "les cloches de plusieurs temples se répondent",
+        "un crieur qui annonce les nouvelles",
+        "le cliquetis d'une patrouille en armure",
+        "les cloches de plusieurs temples qui ne s'accordent pas",
+        "un marchand qui hurle ses prix",
+        "une rixe dans une ruelle",
+        "la musique d'un luth derrière une fenêtre",
+        "les roues cerclées de fer sur les pavés",
+        "un sermon enflammé sur une place"
+      ],
+      "etranges": [
+        "des gardes en armure inconnue patrouillent",
+        "une affiche montre un visage qui te ressemble",
+        "une statue a changé de main dans la nuit",
+        "un quartier entier porte le deuil sans raison connue",
+        "les mendiants du coin connaissent ton nom",
+        "une rue qui ne figure sur aucun plan",
+        "les corbeaux se perchent tous sur le même toit",
+        "un mur couvert d'affiches arrachées, sauf une",
+        "une porte de la ville reste fermée en plein jour",
+        "les gardes portent tous un ruban vert à l'épaule"
+      ]
     },
     "auberge": {
       "nom": "auberge",
-      "odeurs": ["ragoût qui mijote depuis l'aube", "bière renversée et bougies de suif"],
-      "sons": ["un ménestrel qui accorde son luth", "des dés qui roulent sur une table, puis un juron"],
-      "etranges": ["une chaise reste vide et personne ne s'y assoit", "l'aubergiste sert un verre de trop, toujours au même coin"]
+      "odeurs": [
+        "ragoût qui mijote depuis l'aube",
+        "bière renversée et bougies de suif",
+        "cidre chaud à la cannelle",
+        "pipe de tabac de contrebande",
+        "chien mouillé devant l'âtre",
+        "soupe aux poireaux et lard fumé",
+        "sueur de voyageurs et laine humide",
+        "cire d'abeille sur les tables",
+        "oignons qui dorent dans le beurre",
+        "écurie trop proche de la salle"
+      ],
+      "sons": [
+        "un ménestrel qui accorde son luth",
+        "des dés qui roulent sur une table, puis un juron",
+        "une partie de cartes qui s'échauffe",
+        "le craquement des marches à chaque client",
+        "une chanson à boire reprise en chœur",
+        "le tintement des chopes qu'on lave",
+        "un ronflement sonore dans un coin",
+        "le vent qui fait battre une enseigne",
+        "un bébé qui pleure à l'étage",
+        "le rire gras d'un marchand prospère"
+      ],
+      "etranges": [
+        "une chaise reste vide et personne ne s'y assoit",
+        "l'aubergiste sert un verre de trop, toujours au même coin",
+        "la chambre numéro sept n'est jamais louée",
+        "un portrait au-dessus de l'âtre suit les clients du regard",
+        "l'aubergiste refuse toute pièce d'argent",
+        "un client attend depuis trois jours quelqu'un qui ne vient pas",
+        "une trappe dans le plancher, clouée de frais",
+        "le chat de la maison ne quitte pas tes pieds",
+        "le livre des voyageurs contient ta signature, vieille d'un an",
+        "la soupe a exactement le goût de celle de ta grand-mère"
+      ]
     },
     "ferme": {
       "nom": "ferme",
-      "odeurs": ["lait caillé et paille humide", "pommes qui fermentent dans le cellier"],
-      "sons": ["un chien qui aboie sans s'arrêter", "le grincement d'une girouette rouillée"],
-      "etranges": ["les bêtes sont toutes tournées vers la forêt", "un épouvantail neuf, vêtu d'habits de noble"]
+      "odeurs": [
+        "lait caillé et paille humide",
+        "pommes qui fermentent dans le cellier",
+        "lait tiède et paille",
+        "terre retournée après la pluie",
+        "porcherie à l'heure du repas",
+        "confiture de prunes sur le feu",
+        "foin qui chauffe dans la grange",
+        "laine de mouton graissée",
+        "feu de sarments",
+        "pommes tombées dans l'herbe"
+      ],
+      "sons": [
+        "un chien qui aboie sans s'arrêter",
+        "le grincement d'une girouette rouillée",
+        "le meuglement d'une vache impatiente",
+        "le fléau qui bat le grain",
+        "une chèvre qui grimpe sur un toit",
+        "des poules affolées par un renard",
+        "un fermier qui siffle ses chiens",
+        "le grincement du puits à balancier",
+        "le crépitement d'un feu de broussailles",
+        "des abeilles autour des ruches"
+      ],
+      "etranges": [
+        "les bêtes sont toutes tournées vers la forêt",
+        "un épouvantail neuf, vêtu d'habits de noble",
+        "les bêtes refusent d'entrer dans l'étable du fond",
+        "un cercle d'herbe roussie au milieu du pré",
+        "le fermier parle à ses vaches comme à des personnes",
+        "une chaise est mise pour un absent à table",
+        "le lait caille dès qu'il est tiré",
+        "des épis tressés suspendus à chaque porte",
+        "un sillon est resté en friche, soigneusement contourné",
+        "l'épouvantail a été déplacé pendant la nuit"
+      ]
     },
     "ruines": {
       "nom": "ruines",
-      "odeurs": ["pierre mouillée et lierre écrasé", "cendre froide d'un très vieux feu"],
-      "sons": ["le vent qui siffle dans une arche brisée", "des pierres qui roulent au loin, seules"],
-      "etranges": ["des inscriptions fraîches sur un mur millénaire", "une statue intacte au milieu des décombres"]
+      "odeurs": [
+        "pierre mouillée et lierre écrasé",
+        "cendre froide d'un très vieux feu",
+        "pierre humide et mousse",
+        "cendres très anciennes",
+        "fiente de chauve-souris",
+        "lierre écrasé",
+        "métal rouillé",
+        "encens éventé depuis des siècles",
+        "terre remuée récemment",
+        "cuir pourri"
+      ],
+      "sons": [
+        "le vent qui siffle dans une arche brisée",
+        "des pierres qui roulent au loin, seules",
+        "une pierre qui se détache et roule",
+        "le vent qui siffle dans une meurtrière",
+        "des battements d'ailes dans un clocher éventré",
+        "un écho qui répète un mot de trop",
+        "le goutte-à-goutte d'une voûte",
+        "un grattement derrière un mur",
+        "des chaînes qui tintent, très loin",
+        "le silence complet, sans un insecte"
+      ],
+      "etranges": [
+        "des inscriptions fraîches sur un mur millénaire",
+        "une statue intacte au milieu des décombres",
+        "une fresque montre une scène qui ressemble à ton groupe",
+        "un autel intact au milieu des décombres",
+        "des pas récents dans la poussière, des pieds d'enfant",
+        "une porte neuve dans un mur millénaire",
+        "les inscriptions sont dans une langue que tu comprends sans l'avoir apprise",
+        "une statue a les yeux fermés, ce matin ouverts",
+        "le sol est chaud en un point précis",
+        "un feu de camp récent, éteint avec soin"
+      ]
     },
     "souterrain": {
       "nom": "souterrain",
-      "odeurs": ["terre humide et moisissure", "une odeur métallique, comme du sang"],
-      "sons": ["l'eau qui goutte dans le noir", "un grattement derrière la paroi"],
-      "etranges": ["l'air est tiède alors qu'il devrait être froid", "des marques de griffes au plafond"]
+      "odeurs": [
+        "terre humide et moisissure",
+        "une odeur métallique, comme du sang",
+        "moisi et salpêtre",
+        "huile de lampe rance",
+        "souffre faible",
+        "eau stagnante",
+        "champignons pâles écrasés",
+        "fumée de torche",
+        "carcasse en décomposition",
+        "terre froide et minérale"
+      ],
+      "sons": [
+        "l'eau qui goutte dans le noir",
+        "un grattement derrière la paroi",
+        "l'eau qui ruisselle le long des parois",
+        "un frottement d'écailles sur la pierre",
+        "des pas qui résonnent puis s'arrêtent",
+        "le craquement des étais",
+        "un vrombissement sourd sous le sol",
+        "des chuchotements portés par les galeries",
+        "un rat qui couine et s'enfuit",
+        "le claquement d'une herse lointaine"
+      ],
+      "etranges": [
+        "l'air est tiède alors qu'il devrait être froid",
+        "des marques de griffes au plafond",
+        "des marques de craie indiquent un chemin, puis le contredisent",
+        "l'air est soudain chaud et sec",
+        "une lanterne allumée, posée sur une marche",
+        "un mur de crânes rangés par taille",
+        "des racines percent le plafond à une profondeur impossible",
+        "un courant d'air sans issue visible",
+        "une grille rouillée, ouverte de l'intérieur",
+        "les toiles d'araignée sont toutes déchirées à hauteur d'homme"
+      ]
     },
     "sanctuaire": {
       "nom": "sanctuaire",
-      "odeurs": ["encens éteint et fleurs fanées", "huile sainte et cire d'abeille"],
-      "sons": ["une prière murmurée, sans prêtre en vue", "le carillon d'une clochette au vent"],
-      "etranges": ["les offrandes sont fraîches, mais le lieu est abandonné", "le visage de la divinité a été martelé"]
+      "odeurs": [
+        "encens éteint et fleurs fanées",
+        "huile sainte et cire d'abeille",
+        "encens de myrrhe",
+        "cire de cierge",
+        "fleurs coupées qui fanent",
+        "huile sainte",
+        "pierre froide et propre",
+        "eau bénite",
+        "sauge brûlée",
+        "parchemins anciens"
+      ],
+      "sons": [
+        "une prière murmurée, sans prêtre en vue",
+        "le carillon d'une clochette au vent",
+        "un chant psalmodié, à peine audible",
+        "le tintement d'une clochette",
+        "le pas feutré d'un moine",
+        "une prière murmurée dans une langue morte",
+        "le crépitement des cierges",
+        "une porte de bronze qui se referme",
+        "le roucoulement de pigeons dans le clocher",
+        "un silence qui pèse comme un manteau"
+      ],
+      "etranges": [
+        "les offrandes sont fraîches, mais le lieu est abandonné",
+        "le visage de la divinité a été martelé",
+        "la statue du dieu pleure une larme de cire",
+        "une offrande de pain frais chaque matin, sans que personne ne l'apporte",
+        "un banc est réservé, couvert d'un drap noir",
+        "les vitraux montrent une scène qui n'existe dans aucun texte",
+        "la flamme éternelle est éteinte",
+        "un nom a été gratté sur la liste des saints",
+        "le prêtre évite de prononcer le nom du dieu",
+        "une porte basse, derrière l'autel, que personne n'ouvre"
+      ]
     },
     "forteresse": {
       "nom": "forteresse",
-      "odeurs": ["poix chaude et cuir graissé", "chevaux, foin et fer"],
-      "sons": ["des ordres aboyés dans la cour", "le grincement d'une herse qu'on lève"],
-      "etranges": ["la bannière a été retournée", "aucune sentinelle sur les remparts"]
+      "odeurs": [
+        "poix chaude et cuir graissé",
+        "chevaux, foin et fer",
+        "poix chaude",
+        "chevaux de guerre",
+        "huile pour les armes",
+        "pain rassis de garnison",
+        "cuir des harnais",
+        "feu de forge",
+        "latrines des remparts",
+        "poudre de pierre fraîchement taillée"
+      ],
+      "sons": [
+        "des ordres aboyés dans la cour",
+        "le grincement d'une herse qu'on lève",
+        "un sergent qui aboie ses ordres",
+        "le grincement du pont-levis",
+        "des flèches qui sifflent à l'entraînement",
+        "le clairon de la relève",
+        "les sabots sur la cour pavée",
+        "une cotte de mailles qu'on secoue",
+        "un prisonnier qui chante dans le donjon",
+        "le vent dans les bannières"
+      ],
+      "etranges": [
+        "la bannière a été retournée",
+        "aucune sentinelle sur les remparts",
+        "une bannière inconnue flotte sous celle du seigneur",
+        "un créneau a été muré de frais",
+        "les gardes changent de mot de passe toutes les heures",
+        "une tour entière est condamnée",
+        "le capitaine ne quitte jamais son armure",
+        "une cage vide pend aux remparts",
+        "les chiens de guerre gardent une seule porte",
+        "les vivres sont comptés comme avant un siège"
+      ]
     },
     "campement": {
       "nom": "campement",
-      "odeurs": ["feu de bois et viande grillée", "toile mouillée et chevaux"],
-      "sons": ["une chanson à boire, reprise en chœur", "le cliquetis d'armes qu'on affûte"],
-      "etranges": ["les tentes sont dressées, mais personne ne dort", "un feu brûle sans dégager de fumée"]
+      "odeurs": [
+        "feu de bois et viande grillée",
+        "toile mouillée et chevaux",
+        "fumée de bois vert",
+        "viande grillée",
+        "toile mouillée",
+        "chevaux et cuir",
+        "tisane amère",
+        "pieds fatigués",
+        "résine de pin",
+        "herbe foulée"
+      ],
+      "sons": [
+        "une chanson à boire, reprise en chœur",
+        "le cliquetis d'armes qu'on affûte",
+        "un ragoût qui bout dans un chaudron",
+        "des rires autour d'un feu",
+        "un violon mal accordé",
+        "le marteau sur une sardine de tente",
+        "des chevaux qui s'ébrouent",
+        "des sentinelles qui se relaient",
+        "des dés sur une peau tendue",
+        "une dispute à voix basse"
+      ],
+      "etranges": [
+        "les tentes sont dressées, mais personne ne dort",
+        "un feu brûle sans dégager de fumée",
+        "un feu brûle sans que personne ne s'en occupe",
+        "une tente plus riche que les autres, gardée",
+        "les occupants parlent une langue qu'ils prétendent ne pas connaître",
+        "des armes sont cachées sous des sacs de grain",
+        "un prisonnier attaché à un piquet, bâillonné",
+        "le chef n'est jamais vu",
+        "des chariots vides, mais lourdement gardés",
+        "un enfant qui ne ressemble à personne"
+      ]
     },
     "port": {
       "nom": "port",
-      "odeurs": ["sel, goudron et poisson séché", "algues pourrissantes à marée basse"],
-      "sons": ["les mouettes et les cordages qui claquent", "un marin qui jure dans une langue lointaine"],
-      "etranges": ["un navire sans équipage à quai", "la marée est basse à une heure impossible"]
+      "odeurs": [
+        "sel, goudron et poisson séché",
+        "algues pourrissantes à marée basse",
+        "sel et goudron",
+        "poisson séché",
+        "algues qui pourrissent",
+        "rhum renversé",
+        "chanvre des cordages",
+        "épices déchargées",
+        "bois mouillé des quais",
+        "suie des fumoirs"
+      ],
+      "sons": [
+        "les mouettes et les cordages qui claquent",
+        "un marin qui jure dans une langue lointaine",
+        "les mouettes qui se disputent",
+        "les cordages qui grincent",
+        "un débardeur qui chante",
+        "la cloche d'un navire qui entre",
+        "les vagues contre la jetée",
+        "un marchandage dans une langue étrangère",
+        "des tonneaux qui roulent",
+        "un fouet de contremaître"
+      ],
+      "etranges": [
+        "un navire sans équipage à quai",
+        "la marée est basse à une heure impossible",
+        "un navire à quai sans équipage, voiles parfaitement ferlées",
+        "les pêcheurs refusent de sortir aujourd'hui",
+        "une figure de proue arrachée, posée sur le quai",
+        "un capitaine paie en pièces d'un royaume disparu",
+        "la marée est en retard",
+        "des caisses marquées d'un symbole interdit",
+        "les rats quittent un navire en file indienne",
+        "une sirène sculptée dans le bois du phare, encore fraîche"
+      ]
     },
     "site": {
       "nom": "site naturel",
-      "odeurs": ["mousse, résine et sous-bois", "eau vive et pierre fraîche"],
-      "sons": ["une cascade invisible", "un silence trop parfait"],
-      "etranges": ["un cercle de pierres où rien ne pousse", "un arbre immense dont l'écorce porte des visages"]
+      "odeurs": [
+        "mousse, résine et sous-bois",
+        "eau vive et pierre fraîche",
+        "herbe sauvage",
+        "pierre chauffée au soleil",
+        "ozone après l'orage",
+        "terre noire",
+        "fleurs sauvages",
+        "cendre ancienne",
+        "bois mort",
+        "eau vive"
+      ],
+      "sons": [
+        "une cascade invisible",
+        "un silence trop parfait",
+        "le vent dans les pierres levées",
+        "un bourdonnement sans insecte",
+        "un oiseau qui imite une cloche",
+        "un écho décalé",
+        "un ruisseau souterrain",
+        "le craquement de la glace",
+        "un chant lointain sans source",
+        "un battement sourd sous le sol"
+      ],
+      "etranges": [
+        "un cercle de pierres où rien ne pousse",
+        "un arbre immense dont l'écorce porte des visages",
+        "l'ombre du menhir ne suit pas le soleil",
+        "les traces de pas s'effacent derrière toi",
+        "le compas tourne lentement",
+        "aucune mouche, aucun oiseau",
+        "des offrandes récentes au pied de la pierre",
+        "le temps semble différent ici",
+        "un cercle parfait d'herbe plus verte",
+        "des gravures fraîches sur une roche ancienne"
+      ]
     }
   },
   "communs": {
-    "odeurs": ["pluie sur la poussière", "un parfum de lavande, sans fleurs alentour", "brûlé, très léger"],
-    "sons": ["un rire au loin", "des pas qui s'arrêtent quand tu t'arrêtes", "un oiseau qui imite une voix"],
-    "etranges": ["un objet t'appartenant, posé là", "ton ombre semble en retard", "une porte peinte sur un mur plein"]
+    "odeurs": [
+      "pluie sur la poussière",
+      "un parfum de lavande, sans fleurs alentour",
+      "brûlé, très léger",
+      "miel et cire",
+      "fer chaud",
+      "tabac froid",
+      "neige à venir",
+      "rose fanée",
+      "orage lointain",
+      "bois de cèdre",
+      "vieux papier",
+      "sang séché"
+    ],
+    "sons": [
+      "un rire au loin",
+      "des pas qui s'arrêtent quand tu t'arrêtes",
+      "un oiseau qui imite une voix",
+      "une porte qui grince, quelque part",
+      "un chant d'oiseau inconnu",
+      "un tintement de clochettes",
+      "une respiration derrière toi",
+      "un murmure qui pourrait être le vent",
+      "des sabots au loin",
+      "un sifflement mélodieux",
+      "un craquement de branche",
+      "une goutte qui tombe, régulière"
+    ],
+    "etranges": [
+      "un objet t'appartenant, posé là",
+      "ton ombre semble en retard",
+      "une porte peinte sur un mur plein",
+      "une pièce posée en équilibre sur la tranche",
+      "un ruban rouge noué à hauteur d'yeux",
+      "un pas dans la boue, plus grand que les tiens",
+      "un mot écrit dans la poussière, à l'envers",
+      "une plume noire qui flotte sans tomber",
+      "une odeur qui ne vient de nulle part",
+      "un regard que tu sens sans le voir",
+      "une fleur qui pousse dans la pierre",
+      "un objet que tu croyais avoir perdu"
+    ]
   },
   "quelqueChoseCloche": [
     "Quelque chose cloche : les gens se taisent tous quand tu passes.",
     "Quelque chose cloche : personne ne se souvient de la veille.",
     "Quelque chose cloche : les chiens refusent d'entrer ici.",
     "Quelque chose cloche : tu es certain d'être déjà venu, sans en avoir le souvenir.",
-    "Quelque chose cloche : l'horloge du lieu tourne à l'envers."
+    "Quelque chose cloche : l'horloge du lieu tourne à l'envers.",
+    "Quelque chose cloche : tout le monde porte le même ruban noir.",
+    "Quelque chose cloche : les miroirs ont tous été voilés.",
+    "Quelque chose cloche : on te sert avant même que tu commandes.",
+    "Quelque chose cloche : les enfants ont disparu des rues.",
+    "Quelque chose cloche : les visages se ressemblent un peu trop.",
+    "Quelque chose cloche : personne ne prononce le nom du seigneur.",
+    "Quelque chose cloche : chaque porte porte une marque à la craie.",
+    "Quelque chose cloche : les animaux fixent tous le même point.",
+    "Quelque chose cloche : il n'y a pas d'ombre sous le grand arbre.",
+    "Quelque chose cloche : on t'appelle par un titre que tu n'as jamais porté.",
+    "Quelque chose cloche : la cloche sonne treize coups.",
+    "Quelque chose cloche : le marché vend des choses qui t'appartiennent.",
+    "Quelque chose cloche : les tombes sont fraîches, et nombreuses.",
+    "Quelque chose cloche : la rivière coule en silence.",
+    "Quelque chose cloche : tout le monde sourit, tout le temps.",
+    "Quelque chose cloche : personne ne dort ici, la nuit.",
+    "Quelque chose cloche : la carte du lieu affichée à l'entrée est fausse.",
+    "Quelque chose cloche : un étranger connaît le but de ta quête.",
+    "Quelque chose cloche : le vent tombe à ton arrivée.",
+    "Quelque chose cloche : on a déjà préparé ta chambre."
   ],
   "reposCourt": "Repos court (1 h) : tu peux dépenser des dés de vie pour regagner des points de vie ; certaines capacités se rechargent."
 }

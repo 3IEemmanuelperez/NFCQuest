@@ -33,6 +33,11 @@ export async function enregistrerPortrait(
   return p;
 }
 
+/** Les créatures qui ont une photo (leurs identifiants seulement, sans lire les images). */
+export async function creaturesAvecPortrait(db: BaseQuete): Promise<Set<string>> {
+  return new Set((await db.portraits.toCollection().primaryKeys()) as string[]);
+}
+
 export async function retirerPortrait(db: BaseQuete, creatureId: string): Promise<void> {
   await db.portraits.delete(creatureId);
 }

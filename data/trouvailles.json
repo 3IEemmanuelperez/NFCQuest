@@ -9,92 +9,1258 @@
   },
   "chances": {
     "_note": "Probabilités par palier de niveau (1-4, 5-10, 11-16, 17-20) : pièces, trésor (gemme ou objet d'art), magie ; le reste est ordinaire.",
-    "pieces": [0.3, 0.3, 0.3, 0.3],
-    "tresor": [0.1, 0.15, 0.2, 0.25],
-    "magie": [0.04, 0.07, 0.1, 0.12]
+    "pieces": [
+      0.3,
+      0.3,
+      0.3,
+      0.3
+    ],
+    "tresor": [
+      0.1,
+      0.15,
+      0.2,
+      0.25
+    ],
+    "magie": [
+      0.04,
+      0.07,
+      0.1,
+      0.12
+    ]
   },
   "pieces": [
-    { "po": [0, 4], "pa": [2, 12], "pc": [5, 30] },
-    { "po": [5, 40], "pa": [5, 30], "pc": [0, 20] },
-    { "po": [40, 250], "pa": [0, 50], "pc": [0, 0] },
-    { "po": [200, 1500], "pa": [0, 0], "pc": [0, 0] }
+    {
+      "po": [
+        0,
+        4
+      ],
+      "pa": [
+        2,
+        12
+      ],
+      "pc": [
+        5,
+        30
+      ]
+    },
+    {
+      "po": [
+        5,
+        40
+      ],
+      "pa": [
+        5,
+        30
+      ],
+      "pc": [
+        0,
+        20
+      ]
+    },
+    {
+      "po": [
+        40,
+        250
+      ],
+      "pa": [
+        0,
+        50
+      ],
+      "pc": [
+        0,
+        0
+      ]
+    },
+    {
+      "po": [
+        200,
+        1500
+      ],
+      "pa": [
+        0,
+        0
+      ],
+      "pc": [
+        0,
+        0
+      ]
+    }
   ],
   "tresors": [
     [
-      { "nom": "agate rubanée", "valeurPo": 10 },
-      { "nom": "morceau d'obsidienne polie", "valeurPo": 10 },
-      { "nom": "chope en étain gravée", "valeurPo": 25 },
-      { "nom": "broche de cuivre émaillé", "valeurPo": 25 }
+      {
+        "nom": "agate rubanée",
+        "valeurPo": 10
+      },
+      {
+        "nom": "morceau d'obsidienne polie",
+        "valeurPo": 10
+      },
+      {
+        "nom": "chope en étain gravée",
+        "valeurPo": 25
+      },
+      {
+        "nom": "broche de cuivre émaillé",
+        "valeurPo": 25
+      },
+      {
+        "nom": "œil-de-tigre",
+        "valeurPo": 10
+      },
+      {
+        "nom": "lapis-lazuli",
+        "valeurPo": 10
+      },
+      {
+        "nom": "malachite",
+        "valeurPo": 10
+      },
+      {
+        "nom": "turquoise",
+        "valeurPo": 10
+      },
+      {
+        "nom": "hématite",
+        "valeurPo": 10
+      },
+      {
+        "nom": "azurite",
+        "valeurPo": 10
+      },
+      {
+        "nom": "dé en os sculpté",
+        "valeurPo": 25
+      },
+      {
+        "nom": "statuette de bois peint",
+        "valeurPo": 25
+      },
+      {
+        "nom": "peigne d'écaille",
+        "valeurPo": 25
+      },
+      {
+        "nom": "bracelet de cuivre torsadé",
+        "valeurPo": 25
+      },
+      {
+        "nom": "gobelet de terre vernissée, peint à la main",
+        "valeurPo": 25
+      },
+      {
+        "nom": "petite icône sur bois",
+        "valeurPo": 25
+      }
     ],
     [
-      { "nom": "pierre de lune", "valeurPo": 50 },
-      { "nom": "quartz étoilé", "valeurPo": 50 },
-      { "nom": "calice d'argent ciselé", "valeurPo": 250 },
-      { "nom": "petit miroir dans un cadre d'or", "valeurPo": 250 }
+      {
+        "nom": "pierre de lune",
+        "valeurPo": 50
+      },
+      {
+        "nom": "quartz étoilé",
+        "valeurPo": 50
+      },
+      {
+        "nom": "calice d'argent ciselé",
+        "valeurPo": 250
+      },
+      {
+        "nom": "petit miroir dans un cadre d'or",
+        "valeurPo": 250
+      },
+      {
+        "nom": "cornaline",
+        "valeurPo": 50
+      },
+      {
+        "nom": "onyx",
+        "valeurPo": 50
+      },
+      {
+        "nom": "jaspe sanguin",
+        "valeurPo": 50
+      },
+      {
+        "nom": "zircon",
+        "valeurPo": 50
+      },
+      {
+        "nom": "citrine",
+        "valeurPo": 50
+      },
+      {
+        "nom": "chrysoprase",
+        "valeurPo": 50
+      },
+      {
+        "nom": "broche d'argent ornée de grenats",
+        "valeurPo": 250
+      },
+      {
+        "nom": "coffret d'ébène marqueté",
+        "valeurPo": 250
+      },
+      {
+        "nom": "flûte en ivoire",
+        "valeurPo": 250
+      },
+      {
+        "nom": "anneau sigillaire en argent",
+        "valeurPo": 250
+      },
+      {
+        "nom": "encensoir de bronze ciselé",
+        "valeurPo": 250
+      },
+      {
+        "nom": "dague de cérémonie au fourreau gravé",
+        "valeurPo": 250
+      }
     ],
     [
-      { "nom": "perle noire", "valeurPo": 500 },
-      { "nom": "topaze", "valeurPo": 500 },
-      { "nom": "masque de cérémonie en or", "valeurPo": 750 },
-      { "nom": "tapisserie brodée de fil d'argent", "valeurPo": 750 }
+      {
+        "nom": "perle noire",
+        "valeurPo": 500
+      },
+      {
+        "nom": "topaze",
+        "valeurPo": 500
+      },
+      {
+        "nom": "masque de cérémonie en or",
+        "valeurPo": 750
+      },
+      {
+        "nom": "tapisserie brodée de fil d'argent",
+        "valeurPo": 750
+      },
+      {
+        "nom": "aigue-marine",
+        "valeurPo": 500
+      },
+      {
+        "nom": "péridot",
+        "valeurPo": 500
+      },
+      {
+        "nom": "tourmaline",
+        "valeurPo": 500
+      },
+      {
+        "nom": "spinelle rouge",
+        "valeurPo": 500
+      },
+      {
+        "nom": "grenat violet",
+        "valeurPo": 500
+      },
+      {
+        "nom": "améthyste taillée",
+        "valeurPo": 500
+      },
+      {
+        "nom": "collier de perles fines",
+        "valeurPo": 750
+      },
+      {
+        "nom": "calice d'or serti de pierres",
+        "valeurPo": 750
+      },
+      {
+        "nom": "épée d'apparat à garde d'argent",
+        "valeurPo": 750
+      },
+      {
+        "nom": "bourse en fils d'or brodés",
+        "valeurPo": 750
+      },
+      {
+        "nom": "reliquaire d'argent et d'émail",
+        "valeurPo": 750
+      },
+      {
+        "nom": "harpe de bois précieux incrustée de nacre",
+        "valeurPo": 750
+      }
     ],
     [
-      { "nom": "saphir étoilé", "valeurPo": 1000 },
-      { "nom": "émeraude", "valeurPo": 1000 },
-      { "nom": "couronne d'un roi oublié", "valeurPo": 2500 },
-      { "nom": "statuette d'ivoire et de platine", "valeurPo": 2500 }
+      {
+        "nom": "saphir étoilé",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "émeraude",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "couronne d'un roi oublié",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "statuette d'ivoire et de platine",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "rubis",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "saphir bleu",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "opale noire",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "diamant brut",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "jacinthe",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "opale de feu",
+        "valeurPo": 1000
+      },
+      {
+        "nom": "sceptre d'or d'un royaume disparu",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "tiare de platine sertie de saphirs",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "statue d'or d'un dieu oublié",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "orbe de cristal enchâssé dans l'or",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "armure d'apparat dorée à l'or fin",
+        "valeurPo": 2500
+      },
+      {
+        "nom": "livre d'heures enluminé, fermoir d'or",
+        "valeurPo": 2500
+      }
     ]
   ],
   "magiques": [
     [
-      { "nom": "potion de soins", "sorte": "consommable" },
-      { "nom": "potion d'escalade", "sorte": "consommable" },
-      { "nom": "parchemin de sort (niveau 1)", "sorte": "consommable" },
-      { "nom": "corde d'escalade", "sorte": "magique" }
+      {
+        "nom": "potion de soins",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion d'escalade",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "parchemin de sort (niveau 1)",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "corde d'escalade",
+        "sorte": "magique"
+      },
+      {
+        "nom": "perle nutritive",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion de résistance",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion de respiration aquatique",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion d'amitié avec les animaux",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "pierres messagères",
+        "sorte": "magique"
+      },
+      {
+        "nom": "gemme d'illumination",
+        "sorte": "magique"
+      },
+      {
+        "nom": "lanterne de révélation",
+        "sorte": "magique"
+      },
+      {
+        "nom": "chapeau de déguisement",
+        "sorte": "magique"
+      },
+      {
+        "nom": "lunettes du nyctalope",
+        "sorte": "magique"
+      },
+      {
+        "nom": "poudre à éternuer",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "sac à malices",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de chaleur constante",
+        "sorte": "magique"
+      },
+      {
+        "nom": "corde d'ascension",
+        "sorte": "magique"
+      },
+      {
+        "nom": "carafe intarissable",
+        "sorte": "magique"
+      }
     ],
     [
-      { "nom": "potion de soins supérieurs", "sorte": "consommable" },
-      { "nom": "sac sans fond", "sorte": "magique" },
-      { "nom": "cape elfique", "sorte": "magique" },
-      { "nom": "bottes elfiques", "sorte": "magique" },
-      { "nom": "arme +1", "sorte": "magique" },
-      { "nom": "baguette de projectiles magiques", "sorte": "magique" }
+      {
+        "nom": "potion de soins supérieurs",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "sac sans fond",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape elfique",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bottes elfiques",
+        "sorte": "magique"
+      },
+      {
+        "nom": "arme +1",
+        "sorte": "magique"
+      },
+      {
+        "nom": "baguette de projectiles magiques",
+        "sorte": "magique"
+      },
+      {
+        "nom": "amulette de cicatrisation",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de saut",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de nage",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bottes ailées",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bracelets d'archer",
+        "sorte": "magique"
+      },
+      {
+        "nom": "broche de défense",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape de la raie manta",
+        "sorte": "magique"
+      },
+      {
+        "nom": "chaussons de l'araignée",
+        "sorte": "magique"
+      },
+      {
+        "nom": "gants de nage et d'escalade",
+        "sorte": "magique"
+      },
+      {
+        "nom": "gantelets de puissance d'ogre",
+        "sorte": "magique"
+      },
+      {
+        "nom": "heaume de compréhension des langues",
+        "sorte": "magique"
+      },
+      {
+        "nom": "pierre porte-bonheur",
+        "sorte": "magique"
+      },
+      {
+        "nom": "potion d'agrandissement",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "baguette des secrets",
+        "sorte": "magique"
+      },
+      {
+        "nom": "sceptre inamovible",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bottes de sept lieues",
+        "sorte": "magique"
+      }
     ],
     [
-      { "nom": "potion de soins majeurs", "sorte": "consommable" },
-      { "nom": "anneau de protection", "sorte": "magique" },
-      { "nom": "armure +1", "sorte": "magique" },
-      { "nom": "arme +2", "sorte": "magique" },
-      { "nom": "cape de protection", "sorte": "magique" }
+      {
+        "nom": "potion de soins majeurs",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "anneau de protection",
+        "sorte": "magique"
+      },
+      {
+        "nom": "armure +1",
+        "sorte": "magique"
+      },
+      {
+        "nom": "arme +2",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape de protection",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau d'esquive totale",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de feuille morte",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de résistance",
+        "sorte": "magique"
+      },
+      {
+        "nom": "baguette de boules de feu",
+        "sorte": "magique"
+      },
+      {
+        "nom": "baguette de paralysie",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bottes de rapidité",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bracelets de défense",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape de déplacement",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape de vol",
+        "sorte": "magique"
+      },
+      {
+        "nom": "ceinturon des nains",
+        "sorte": "magique"
+      },
+      {
+        "nom": "figurine merveilleuse",
+        "sorte": "magique"
+      },
+      {
+        "nom": "havresac magique",
+        "sorte": "magique"
+      },
+      {
+        "nom": "potion d'invisibilité",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion d'héroïsme",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion de force de géant",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "sac de haricots magiques",
+        "sorte": "magique"
+      },
+      {
+        "nom": "corde d'enchevêtrement",
+        "sorte": "magique"
+      },
+      {
+        "nom": "plume magique",
+        "sorte": "magique"
+      }
     ],
     [
-      { "nom": "potion de soins suprêmes", "sorte": "consommable" },
-      { "nom": "armure +2", "sorte": "magique" },
-      { "nom": "arme +3", "sorte": "magique" },
-      { "nom": "anneau de régénération", "sorte": "magique" }
+      {
+        "nom": "potion de soins suprêmes",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "armure +2",
+        "sorte": "magique"
+      },
+      {
+        "nom": "arme +3",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de régénération",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau de télékinésie",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bâton de feu",
+        "sorte": "magique"
+      },
+      {
+        "nom": "bâton de givre",
+        "sorte": "magique"
+      },
+      {
+        "nom": "boule de cristal",
+        "sorte": "magique"
+      },
+      {
+        "nom": "chapeau mille-sorts",
+        "sorte": "magique"
+      },
+      {
+        "nom": "élixir de jouvence",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "manuel de vitalité",
+        "sorte": "magique"
+      },
+      {
+        "nom": "potion de vitesse",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "potion de vol",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "robe aux étoiles",
+        "sorte": "magique"
+      },
+      {
+        "nom": "tapis volant",
+        "sorte": "magique"
+      },
+      {
+        "nom": "miroir d'emprisonnement",
+        "sorte": "magique"
+      },
+      {
+        "nom": "anneau d'invisibilité",
+        "sorte": "magique"
+      },
+      {
+        "nom": "cape d'invisibilité",
+        "sorte": "magique"
+      },
+      {
+        "nom": "scarabée de protection",
+        "sorte": "magique"
+      },
+      {
+        "nom": "le carnet de Questaria",
+        "sorte": "magique"
+      }
     ]
   ],
   "ordinaires": {
     "commun": [
-      { "nom": "ration de voyage", "sorte": "consommable", "quantite": [1, 3] },
-      { "nom": "torche", "sorte": "consommable", "quantite": [1, 3] },
-      { "nom": "outre d'eau", "sorte": "equipement" },
-      { "nom": "corde de chanvre", "sorte": "equipement" },
-      { "nom": "silex et briquet", "sorte": "equipement" },
-      { "nom": "dague ébréchée", "sorte": "equipement" }
+      {
+        "nom": "ration de voyage",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "torche",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "outre d'eau",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "corde de chanvre",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "silex et briquet",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "dague ébréchée",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "bougie de suif",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          4
+        ]
+      },
+      {
+        "nom": "craie",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "aiguille et fil",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "pierre à aiguiser",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "couverture usée",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "gamelle cabossée",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "sifflet en os",
+        "sorte": "divers"
+      },
+      {
+        "nom": "biscuits secs",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "bandages propres",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "piton d'escalade",
+        "sorte": "equipement",
+        "quantite": [
+          1,
+          5
+        ]
+      },
+      {
+        "nom": "petit miroir de poche",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "savon grossier",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "sac de couchage",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "dé à coudre en argent terni",
+        "sorte": "divers"
+      }
     ],
-    "village": [{ "nom": "miche de pain et fromage", "sorte": "consommable" }, { "nom": "sac de toile", "sorte": "equipement" }],
-    "ville": [{ "nom": "lettre scellée, adressée à un inconnu", "sorte": "divers" }, { "nom": "carte de la ville, annotée", "sorte": "divers" }],
-    "auberge": [{ "nom": "jeu de dés pipés", "sorte": "divers" }, { "nom": "flasque d'eau-de-vie", "sorte": "consommable" }],
-    "ferme": [{ "nom": "fourche solide", "sorte": "equipement" }, { "nom": "pommes séchées", "sorte": "consommable", "quantite": [2, 5] }],
-    "ruines": [{ "nom": "clé de bronze rongée", "sorte": "divers" }, { "nom": "fragment de fresque peinte", "sorte": "divers" }],
-    "souterrain": [{ "nom": "lanterne à capote", "sorte": "equipement" }, { "nom": "fiole d'huile", "sorte": "consommable", "quantite": [1, 3] }],
-    "sanctuaire": [{ "nom": "fiole d'eau bénite", "sorte": "consommable" }, { "nom": "symbole sacré en bois", "sorte": "equipement" }],
-    "forteresse": [{ "nom": "carreaux d'arbalète", "sorte": "consommable", "quantite": [5, 20] }, { "nom": "bouclier cabossé", "sorte": "equipement" }],
-    "campement": [{ "nom": "couverture de laine", "sorte": "equipement" }, { "nom": "flèches", "sorte": "consommable", "quantite": [5, 20] }],
-    "port": [{ "nom": "longue-vue fêlée", "sorte": "equipement" }, { "nom": "filet de pêche", "sorte": "equipement" }],
-    "site": [{ "nom": "herbes médicinales", "sorte": "consommable", "quantite": [1, 4] }, { "nom": "plume d'un oiseau inconnu", "sorte": "divers" }],
-    "route": [{ "nom": "fer à cheval", "sorte": "divers" }, { "nom": "sacoche oubliée", "sorte": "divers" }]
+    "village": [
+      {
+        "nom": "miche de pain et fromage",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "sac de toile",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "jambon fumé",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "chapelet de saucisses",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "panier d'osier",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "sabots neufs",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "couteau à pain",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "pot de miel",
+        "sorte": "consommable"
+      }
+    ],
+    "ville": [
+      {
+        "nom": "lettre scellée, adressée à un inconnu",
+        "sorte": "divers"
+      },
+      {
+        "nom": "carte de la ville, annotée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "plume et encrier",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "billet de théâtre",
+        "sorte": "divers"
+      },
+      {
+        "nom": "clé de chambre numérotée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "bourse brodée, vide",
+        "sorte": "divers"
+      },
+      {
+        "nom": "almanach de l'année",
+        "sorte": "divers"
+      },
+      {
+        "nom": "savon parfumé",
+        "sorte": "consommable"
+      }
+    ],
+    "auberge": [
+      {
+        "nom": "jeu de dés pipés",
+        "sorte": "divers"
+      },
+      {
+        "nom": "flasque d'eau-de-vie",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "chope en étain",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "tranche de pâté en croûte",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "partition de chanson à boire",
+        "sorte": "divers"
+      },
+      {
+        "nom": "jeu de cartes graisseux",
+        "sorte": "divers"
+      },
+      {
+        "nom": "couverture de laine épaisse",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "bouteille de vin du pays",
+        "sorte": "consommable"
+      }
+    ],
+    "ferme": [
+      {
+        "nom": "fourche solide",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "pommes séchées",
+        "sorte": "consommable",
+        "quantite": [
+          2,
+          5
+        ]
+      },
+      {
+        "nom": "faucille",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "fromage de chèvre",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          2
+        ]
+      },
+      {
+        "nom": "œufs frais",
+        "sorte": "consommable",
+        "quantite": [
+          2,
+          6
+        ]
+      },
+      {
+        "nom": "seau de bois",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "cordelette de lin",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "lanterne de grange",
+        "sorte": "equipement"
+      }
+    ],
+    "ruines": [
+      {
+        "nom": "clé de bronze rongée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "fragment de fresque peinte",
+        "sorte": "divers"
+      },
+      {
+        "nom": "tesson de poterie peinte",
+        "sorte": "divers"
+      },
+      {
+        "nom": "pièce d'un royaume disparu",
+        "sorte": "divers"
+      },
+      {
+        "nom": "anneau de fer rouillé",
+        "sorte": "divers"
+      },
+      {
+        "nom": "statuette brisée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "parchemin illisible",
+        "sorte": "divers"
+      },
+      {
+        "nom": "pied-de-biche",
+        "sorte": "equipement"
+      }
+    ],
+    "souterrain": [
+      {
+        "nom": "lanterne à capote",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "fiole d'huile",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "pioche de mineur",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "champignons comestibles",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          4
+        ]
+      },
+      {
+        "nom": "craie phosphorescente",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "os rongé",
+        "sorte": "divers"
+      },
+      {
+        "nom": "casque de mineur cabossé",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "pierre de lune brute",
+        "sorte": "divers"
+      }
+    ],
+    "sanctuaire": [
+      {
+        "nom": "fiole d'eau bénite",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "symbole sacré en bois",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "encens",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "cierge béni",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "livre de prières",
+        "sorte": "divers"
+      },
+      {
+        "nom": "médaille de pèlerin",
+        "sorte": "divers"
+      },
+      {
+        "nom": "chapelet de buis",
+        "sorte": "divers"
+      },
+      {
+        "nom": "onguent du monastère",
+        "sorte": "consommable"
+      }
+    ],
+    "forteresse": [
+      {
+        "nom": "carreaux d'arbalète",
+        "sorte": "consommable",
+        "quantite": [
+          5,
+          20
+        ]
+      },
+      {
+        "nom": "bouclier cabossé",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "épée courte de garnison",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "casque de fer",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "ration de soldat",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "rapport de garde inachevé",
+        "sorte": "divers"
+      },
+      {
+        "nom": "trousseau de clés",
+        "sorte": "divers"
+      },
+      {
+        "nom": "cor de signal",
+        "sorte": "equipement"
+      }
+    ],
+    "campement": [
+      {
+        "nom": "couverture de laine",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "flèches",
+        "sorte": "consommable",
+        "quantite": [
+          5,
+          20
+        ]
+      },
+      {
+        "nom": "piquets de tente",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "marmite noircie",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "viande séchée",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          4
+        ]
+      },
+      {
+        "nom": "dés en os",
+        "sorte": "divers"
+      },
+      {
+        "nom": "carte grossière griffonnée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "outre de vin coupé d'eau",
+        "sorte": "consommable"
+      }
+    ],
+    "port": [
+      {
+        "nom": "longue-vue fêlée",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "filet de pêche",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "poisson salé",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          3
+        ]
+      },
+      {
+        "nom": "corde goudronnée",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "crochet de débardeur",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "coquillage nacré",
+        "sorte": "divers"
+      },
+      {
+        "nom": "journal de bord détrempé",
+        "sorte": "divers"
+      },
+      {
+        "nom": "bouteille de rhum",
+        "sorte": "consommable"
+      }
+    ],
+    "site": [
+      {
+        "nom": "herbes médicinales",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          4
+        ]
+      },
+      {
+        "nom": "plume d'un oiseau inconnu",
+        "sorte": "divers"
+      },
+      {
+        "nom": "cristal de quartz",
+        "sorte": "divers"
+      },
+      {
+        "nom": "baies sauvages",
+        "sorte": "consommable",
+        "quantite": [
+          1,
+          4
+        ]
+      },
+      {
+        "nom": "bâton de marche sculpté",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "os gravé de runes",
+        "sorte": "divers"
+      },
+      {
+        "nom": "fleur séchée inconnue",
+        "sorte": "divers"
+      },
+      {
+        "nom": "pierre trouée",
+        "sorte": "divers"
+      }
+    ],
+    "route": [
+      {
+        "nom": "fer à cheval",
+        "sorte": "divers"
+      },
+      {
+        "nom": "sacoche oubliée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "roue de charrette brisée",
+        "sorte": "divers"
+      },
+      {
+        "nom": "lettre perdue",
+        "sorte": "divers"
+      },
+      {
+        "nom": "botte unique, de bonne qualité",
+        "sorte": "divers"
+      },
+      {
+        "nom": "couteau de poche",
+        "sorte": "equipement"
+      },
+      {
+        "nom": "sac de grain renversé",
+        "sorte": "consommable"
+      },
+      {
+        "nom": "affiche de prime",
+        "sorte": "divers"
+      }
+    ]
   },
   "indices": [
     "des traces de pas qui ne mènent nulle part",
@@ -104,6 +1270,38 @@
     "un sceau de cire aux armes inconnues",
     "un symbole peint à l'envers sur une porte",
     "une plume noire, laissée en évidence",
-    "une rumeur entendue deux fois en deux lieux différents"
+    "une rumeur entendue deux fois en deux lieux différents",
+    "une odeur de parfum coûteux, là où il ne devrait pas y en avoir",
+    "une empreinte de botte ferrée d'un modèle militaire",
+    "un bouton d'uniforme arraché",
+    "une page de registre déchirée",
+    "des cendres d'une lettre brûlée, un mot encore lisible",
+    "un cheveu roux pris dans une écharde",
+    "une goutte de cire rouge à l'emblème d'une maison noble",
+    "une pièce étrangère tombée d'une poche",
+    "des traces de roues de chariot lourdement chargé",
+    "un symbole gravé à l'envers sur une porte",
+    "un verre encore à moitié plein, deux sièges tirés",
+    "une tache de sang essuyée à la hâte",
+    "une clef qui n'ouvre rien ici",
+    "un ruban de couleur noué à un poteau, comme un signal",
+    "une pipe encore tiède, d'un tabac rare",
+    "une marque de dents sur un os, trop large pour un loup",
+    "un dessin d'enfant montrant une silhouette sans visage",
+    "un registre où une ligne a été effacée à l'eau",
+    "un sceau officiel imité, mais mal",
+    "des grains de sable rouge, qu'on ne trouve que loin d'ici",
+    "un nœud de marin sur une corde de grange",
+    "une prière murmurée par un témoin, toujours la même",
+    "un faux fond dans un tiroir",
+    "une marque de doigts couverts de suie sur un mur blanc",
+    "une boucle d'oreille isolée, en forme de croissant de lune",
+    "un chien qui grogne contre une personne précise",
+    "une lettre d'amour signée d'une seule initiale",
+    "des herbes de sorcière accrochées sous un toit",
+    "un reçu d'usurier au nom d'un notable",
+    "un passage de livre souligné deux fois",
+    "une fenêtre dont la poussière a été essuyée de l'extérieur",
+    "un témoin qui se contredit sur la couleur d'un manteau"
   ]
 }

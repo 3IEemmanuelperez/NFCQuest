@@ -27,7 +27,23 @@
       "Le chemin vers {lieu} est désormais gardé.",
       "Une promesse faite à la hâte se retourne contre toi.",
       "Le temps presse : une date butoir vient d'être fixée.",
-      "{pnj} change de camp, ou fait semblant."
+      "{pnj} change de camp, ou fait semblant.",
+      "{pnj} a été arrêté, et c'est toi qu'on soupçonne.",
+      "La preuve que tu tenais a été volée pendant la nuit.",
+      "{lieu} a brûlé ; il ne reste que des cendres et des questions.",
+      "Un rival offre plus que toi pour la même information.",
+      "On a payé quelqu'un pour te ralentir, et il est doué.",
+      "Le témoin clé refuse désormais de parler, terrifié.",
+      "Une tempête coupe la route vers {lieu} pour plusieurs jours.",
+      "{pnj} exige un prix bien plus élevé que prévu.",
+      "Ton nom circule : on sait ce que tu cherches.",
+      "Une autorité locale interdit l'accès à {lieu}.",
+      "Le document est écrit dans une langue que personne ici ne lit.",
+      "Quelqu'un que tu aimes bien est mêlé à l'affaire, du mauvais côté.",
+      "Une maladie frappe {lieu} ; on y entre, mais on n'en sort plus.",
+      "Le passage secret a été muré récemment.",
+      "{pnj} meurt avant d'avoir tout dit ; ses derniers mots sont une énigme.",
+      "Un faux indice t'a mené dans une impasse : il faut tout reprendre."
     ],
     "aide": [
       "{pnj} propose son aide, contre un service.",
@@ -35,7 +51,21 @@
       "Un indice oublié prend soudain tout son sens.",
       "Un ennemi de ton ennemi se fait connaître.",
       "Une carte ou un plan tombe entre tes mains.",
-      "Une faveur ancienne peut enfin être réclamée à {lieu}."
+      "Une faveur ancienne peut enfin être réclamée à {lieu}.",
+      "{pnj} te glisse un nom à l'oreille, et s'éloigne sans attendre de merci.",
+      "Un enfant des rues a tout vu, et veut bien parler pour une pomme.",
+      "Un érudit de {lieu} reconnaît le symbole que tu décris.",
+      "Une lettre de recommandation ouvre les portes qui restaient closes.",
+      "Un animal semble te guider vers {lieu}.",
+      "L'aubergiste a gardé les affaires d'un ancien client : elles parlent.",
+      "Un garde corrompu ferme les yeux, pour une soirée.",
+      "{pnj} te prête un objet qui fera la différence.",
+      "Une vieille chanson contient, mot pour mot, la réponse cherchée.",
+      "Un rêve te montre un chemin que tu reconnais le lendemain.",
+      "Un ancien ennemi accepte une trêve, le temps de cette affaire.",
+      "Le temple de {lieu} offre asile et informations.",
+      "Une caravane va justement vers {lieu} et cherche des gardes.",
+      "Un registre officiel mentionne un détail que tout le monde a manqué."
     ],
     "revelation": [
       "{pnj} n'est pas qui il ou elle prétend être.",
@@ -43,7 +73,21 @@
       "La réponse se trouve à {lieu}, depuis le début.",
       "Ce que tu croyais une coïncidence était voulu.",
       "Une famille puissante tire les ficelles dans l'ombre.",
-      "La victime et le coupable sont une seule et même personne."
+      "La victime et le coupable sont une seule et même personne.",
+      "{pnj} et toi avez un ancêtre commun.",
+      "{lieu} n'a jamais été ce qu'on croit : c'était une prison.",
+      "Le commanditaire et la cible sont de la même famille.",
+      "La disparition était une fuite, et elle était voulue.",
+      "Le monstre qu'on chasse protège quelque chose, ou quelqu'un.",
+      "Un pacte ancien lie ce lieu à une puissance d'outre-monde.",
+      "La lettre qui a tout déclenché était un faux.",
+      "{pnj} agit sous la contrainte : quelqu'un tient l'un des siens.",
+      "Le trésor a déjà été trouvé, et dépensé, il y a longtemps.",
+      "La prophétie parlait de quelqu'un d'autre ; ou peut-être de toi.",
+      "Tout le village était au courant, et s'est tu.",
+      "La clef était dans ton sac depuis le premier jour.",
+      "Le héros de la légende locale était un traître.",
+      "{lieu} se trouve sous tes pieds depuis le début."
     ]
   },
   "surprises": {
@@ -51,13 +95,35 @@
       "Une rumeur court : {pnj} aurait été vu à {lieu}.",
       "On murmure à la taverne que l'affaire a pris un tour étrange.",
       "Un colporteur raconte une histoire qui ressemble trop à la tienne.",
-      "Les enfants chantent une comptine qui parle de ce secret."
+      "Les enfants chantent une comptine qui parle de ce secret.",
+      "On raconte que {pnj} prépare un départ précipité.",
+      "Des marchands parlent d'étranges allées et venues à {lieu}.",
+      "Une servante jure avoir entendu ton nom à l'étage du notable.",
+      "On dit que la garde a doublé ses rondes autour de {lieu}.",
+      "Un ivrogne prétend connaître toute la vérité, et parle trop.",
+      "Le prix d'une chose très précise a flambé au marché ; quelqu'un l'achète en masse.",
+      "On parle d'un mariage arrangé qui arrangerait beaucoup de monde.",
+      "Une rumeur affirme que la menace n'est qu'une invention.",
+      "Les pèlerins évitent désormais {lieu}, sans dire pourquoi.",
+      "On aurait vu une lumière dans la maison de {pnj}, cette nuit, alors qu'il était absent.",
+      "Un conteur ajoute un chapitre à ta propre histoire, avant qu'il n'arrive."
     ],
     "message": [
       "Un message t'attend, sans signature : « Ne fais confiance à personne. »",
       "Un corbeau dépose un parchemin scellé à tes pieds.",
       "{pnj} te fait porter un mot : il faut se voir, vite.",
-      "Une lettre arrive, abîmée par le voyage, écrite il y a des semaines."
+      "Une lettre arrive, abîmée par le voyage, écrite il y a des semaines.",
+      "Un billet plié dans ton pain : « Minuit, sous le pont. »",
+      "{pnj} t'envoie un objet sans un mot ; il te dit tout.",
+      "Une flèche se plante dans la porte, un parchemin attaché.",
+      "Un enfant récite un message appris par cœur, sans en comprendre un mot.",
+      "Une lettre cachetée aux armes d'une maison noble t'est remise en mains propres.",
+      "Une inscription à la craie sur ta porte : un symbole et une heure.",
+      "Un pigeon voyageur se pose sur ton épaule, une bague à la patte.",
+      "Une carte annotée glissée dans ton sac, {lieu} entouré deux fois.",
+      "Un message dans une bouteille, échoué au bord de la rivière.",
+      "Une voix dans un rêve te donne rendez-vous à {lieu}.",
+      "Une lettre de ta propre main, que tu n'as jamais écrite."
     ]
   }
 }

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { BaseQuete } from '../src/donnees/base';
 import { exporterSauvegarde, importerSauvegarde, lireSauvegarde } from '../src/donnees/sauvegarde';
-import { carreCentre, enregistrerPortrait, lirePortrait, retirerPortrait } from '../src/domaine/portraits';
+import { carreCentre, creaturesAvecPortrait, enregistrerPortrait, lirePortrait, retirerPortrait } from '../src/domaine/portraits';
 
 describe('les portraits des créatures', () => {
   it('garde le plus grand carré centré, réduit', () => {
@@ -24,5 +24,13 @@ describe('les portraits des créatures', () => {
 
     await retirerPortrait(autre, 'gobelin');
     expect(await lirePortrait(autre, 'gobelin')).toBeUndefined();
+  });
+  it('les créatures qui ont leur photo, pour écrire leur nom en orange', async () => {
+    const db = new BaseQuete('portraits-orange');
+    const octets = new Uint8Array([255, 216, 9]).buffer;
+    await enregistrerPortrait(db, 'gobelin', { type: 'image/jpeg', donnees: octets });
+    await enregistrerPortrait(db, 'ogre', { type: 'image/jpeg', donnees: octets });
+    await retirerPortrait(db, 'ogre');
+    expect([...(await creaturesAvecPortrait(db))]).toEqual(['gobelin']);
   });
 });

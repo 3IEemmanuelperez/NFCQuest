@@ -1,3 +1,4 @@
+import donneesPnj from '../data/pnj.json';
 import { describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { accorder, descriptionPnj, proposerPnjs, surprisePnj, type Pnj } from '../src/domaine/pnj';
@@ -21,7 +22,9 @@ describe('générateur de PNJ', () => {
   });
   it('une aubergiste reste dans une auberge', () => {
     const roles = new Set(Array.from({ length: 100 }, (_, i) => proposerPnjs({ typeLieu: 'auberge' }, hasardAGraine(i), 1)[0]!.role));
-    for (const r of roles) expect(['aubergiste', 'ménestrel', 'voyageuse fatiguée', 'voyageur fatigué', 'mercenaire', 'joueuse de dés', 'joueur de dés']).toContain(r);
+    const permis = donneesPnj.roles.auberge.flatMap((r: string) => r.split('|'));
+    expect(permis).toContain('aubergiste');
+    for (const r of roles) expect(permis).toContain(r);
   });
   it('description accordée : « aubergiste, halfeline »', () => {
     expect(descriptionPnj({ role: 'aubergiste', peuple: 'halfelin', genre: 'f' })).toBe('aubergiste, halfeline');
