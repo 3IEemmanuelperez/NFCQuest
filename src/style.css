@@ -3575,3 +3575,11 @@ main {
   justify-content: center;
   gap: 0.35rem;
 }
+
+/* 2.8 : les objets nés avec Questaria. */
+.marque-questaria {
+  color: var(--accent);
+  font-size: 0.85em;
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -728,7 +728,8 @@ const CHAPITRES: Chapitre[] = [
             incantation, glossaire, boîte à outils du MJ (voyage, poisons,
             pièges, rencontres) et les objets magiques de A à Z. Une recherche
             sans accents, des marque-pages (☆) et des dés qui se lancent d’un
-            toucher.
+            toucher. Parmi les objets légendaires dort un objet que le SRD ne
+            connaît pas, marqué ✦ Questaria : « Le carnet de Questaria ».
           </li>
           <li>
             Partout dans l’app (règles, sorts, aptitudes, monstres), les termes

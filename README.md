@@ -91,6 +91,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.5.1 — les profils de jeu des sorts (monture d’outre-monde, esprit draconique, insecte géant, objet animé) ne sont plus collés au texte : leur nom ouvre leur fiche
 - [x] 2.6.0 — le portrait des créatures : un cadre doré sur la fiche, une photo carrée, en grand d’un toucher
 - [x] 2.7.0 — les sorts se manipulent comme le Bestiaire : puces d’univers, bouton « Univers », « + » (un sort, un livre de sorts) ; un fichier n’apporte que ce qu’il contient (des sorts sans toucher aux créatures, et inversement)
+- [x] 2.8.0 — ✦ un objet magique légendaire né avec Questaria : « Le carnet de Questaria » (§ Règles, objets magiques)
 
 ## Crédits
 

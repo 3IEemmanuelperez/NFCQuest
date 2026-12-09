@@ -1,0 +1,26 @@
+{
+  "_note": "Les objets magiques propres à Questaria (création originale, pas le SRD). Ils rejoignent la liste des objets magiques du chapitre Règles.",
+  "objets": [
+    {
+      "id": "le-carnet-de-questaria",
+      "nom": "Le carnet de Questaria",
+      "sousTitre": "Objet merveilleux, légendaire (Harmonisation requise)",
+      "questaria": true,
+      "blocs": [
+        { "t": "p", "x": "Un carnet de voyage au format d’une main ouverte, relié d’un cuir sombre que l’usage a poli. Sur la première page, une écriture que personne ne reconnaît a tracé une seule ligne : _« Quest everywhere, your way. »_ Dans le rabat de la couverture dorment onze sceaux de cire, chacun d’une couleur, chacun frappé d’un signe : l’aube, la route, le lieu, la rencontre, l’épée, la trouvaille, le fil, la mémoire, la bête, l’étoile, le crépuscule. Dans le rabat du dos, une carte pliée en trois cents cases attend qu’on la parcoure." },
+        { "t": "p", "x": "Le carnet n’appartient à personne longtemps. On raconte qu’il choisit ceux qui voyagent seuls, ou ceux qui voyagent avec quelqu’un qu’ils voient trop peu, et qu’il se laisse trouver le jour où son précédent porteur a fini d’écrire son histoire." },
+        { "t": "h", "x": "Propriétés" },
+        { "t": "p", "x": "**L’Aube.** Chaque matin, à la fin d’un Repos long, le sceau de l’aube s’ouvre et le carnet écrit le temps qu’il fera, puis un _présage_ : lancez 1d20 et notez le résultat. Avant la prochaine aube, vous pouvez remplacer par ce présage un jet d’attaque, un jet de sauvegarde ou un test de caractéristique effectué par vous ou par une créature que vous voyez dans un rayon de 9 m, avant que le résultat ne soit annoncé. Que le présage soit haut ou bas, le sort est jeté : les dés offrent toujours un bonus ou un malus." },
+        { "t": "p", "x": "**Le journal.** Tant que vous êtes harmonisé avec le carnet, il consigne de lui-même chaque lieu traversé, chaque rencontre, chaque combat et chaque trouvaille de votre journée, de votre main. Vous avez l’Avantage aux tests d’Intelligence pour vous souvenir de ce que vous avez vu, entendu ou lu depuis que vous portez le carnet." },
+        { "t": "p", "x": "**La carte des trois cents cases.** La carte du dos se dessine à mesure que vous voyagez. Tant que vous la consultez, vous ne pouvez pas vous perdre par des moyens non magiques, et vous connaissez toujours le chemin pour revenir à l’endroit où vous avez ouvert le carnet pour la dernière fois." },
+        { "t": "p", "x": "**Le Bestiaire.** Quand une créature que vous voyez tombe à 0 point de vie, le carnet dessine son portrait en un instant, dans un cadre doré. Par la suite, face à une créature du même nom, vous pouvez entreprendre l’action Magie pour feuilleter son portrait : vous apprenez sa classe d’armure, ses points de vie actuels, ainsi que ses Résistances, ses Immunités et ses Vulnérabilités aux dégâts." },
+        { "t": "p", "x": "**Les sceaux.** Le carnet possède 11 charges, une par sceau. Tant que vous le tenez, vous pouvez dépenser une ou plusieurs de ses charges pour lancer l’un des sorts suivants (DD de sauvegarde des sorts 18) : _Augure_ (1 charge), _Compréhension des langues_ (1 charge), _Identification_ (1 charge), _Clairvoyance_ (3 charges) ou _Mythes et légendes_ (5 charges). Le carnet récupère 1d6 + 4 charges dépensées chaque jour à l’aube, quand le sceau de l’aube se rouvre." },
+        { "t": "p", "x": "**Le Fil.** Une fois par jour, au prix d’une action bonus, vous pouvez rouvrir un fil laissé en suspens : posez au MJ une question sur un indice, une personne ou un lieu que le carnet a consigné. Le MJ vous répond par oui, non ou peut-être, et cette réponse est vraie." },
+        { "t": "p", "x": "**L’Événement.** Une fois par jour, quand le MJ fait appel au hasard pour décider de ce qui arrive (une rencontre, la météo, un incident en route), vous pouvez briser le sceau de l’étoile : lancez à votre tour et choisissez lequel des deux résultats s’applique." },
+        { "t": "p", "x": "**Le Crépuscule.** Quand vous terminez un Repos long, vous pouvez relire la journée écoulée à voix haute. Vous et jusqu’à cinq créatures qui vous écoutent gagnez un nombre de points de vie temporaires égal à 1d10 + votre niveau, qui durent jusqu’au prochain crépuscule." },
+        { "t": "h", "x": "Détruire le carnet" },
+        { "t": "p", "x": "Le feu ne prend pas sur ses pages, et l’encre ne s’efface sous aucune pluie. Le carnet ne disparaît que d’une seule façon : le jour où son porteur écrit lui-même le mot « Fin » au bas d’une page et le pense vraiment. Il se referme alors, et l’on dit qu’il réapparaît ailleurs, entre les mains de quelqu’un qui avait besoin d’une quête, de partout, à sa façon." }
+      ]
+    }
+  ]
+}

@@ -610,7 +610,12 @@ function ListeObjets({
         {liste.map((o) => (
           <button key={o.id} class="ligne" onClick={() => onOuvrir(o.id)}>
             <span class="ligne-texte">
-              <span class="ligne-resume">{o.nom}</span>
+              <span class="ligne-resume">
+                {o.nom}
+                {o.questaria && (
+                  <span class="marque-questaria"> ✦ Questaria</span>
+                )}
+              </span>
               <span class="ligne-joueur">{o.sousTitre}</span>
             </span>
           </button>
@@ -643,6 +648,9 @@ function VueObjet({
       </div>
       <p class="sous-titre">
         <em>{o.sousTitre}</em>
+        {o.questaria && (
+          <span class="marque-questaria"> · ✦ Un objet né avec Questaria</span>
+        )}
       </p>
       <Blocs blocs={o.blocs} libelle={o.nom} />
       <Bouton discret icone="retour" onClick={onRetour}>

@@ -25,6 +25,8 @@ export interface ObjetMagique {
   nom: string;
   sousTitre: string;
   blocs: Bloc[];
+  /** Un objet né avec Questaria (le carnet…), pas du SRD. */
+  questaria?: boolean;
 }
 
 export interface Regles {
@@ -41,9 +43,18 @@ export interface TermeGlossaire {
 
 let cacheRegles: Promise<Regles> | undefined;
 export function chargerRegles(): Promise<Regles> {
-  cacheRegles ??= import("../../data/regles.json").then(
-    (m) => m.default as unknown as Regles,
-  );
+  // Les objets propres à Questaria rejoignent ceux du SRD, rangés par ordre alphabétique.
+  cacheRegles ??= Promise.all([
+    import("../../data/regles.json"),
+    import("../../data/objets-questaria.json"),
+  ]).then(([m, q]) => {
+    const r = m.default as unknown as Regles;
+    const propres = (q.default as unknown as { objets: ObjetMagique[] }).objets;
+    const objets = [...r.objets, ...propres].sort((a, b) =>
+      a.nom.localeCompare(b.nom, "fr"),
+    );
+    return { ...r, objets };
+  });
   return cacheRegles;
 }
 
