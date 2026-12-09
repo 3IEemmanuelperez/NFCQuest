@@ -629,6 +629,14 @@ const CHAPITRES: Chapitre[] = [
             cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
             ou « Combat libre ».
             <p>
+              <strong>Le portrait</strong> : en haut à droite de chaque fiche,
+              un cadre doré attend sa photo. Touche l’appareil pour
+              photographier ta figurine, ton croquis ou la créature vaincue ; la
+              photo est recadrée au carré. Touche le portrait pour le voir en
+              grand, le changer ou le retirer. Les portraits partent dans ta
+              sauvegarde.
+            </p>
+            <p>
               <strong>À partir de…</strong> : à la création, sous l’univers,
               « Partir d’une créature existante » remplit tout d’après une
               créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).

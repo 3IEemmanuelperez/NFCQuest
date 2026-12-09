@@ -3,6 +3,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
 import type { SortPerso } from '../domaine/sortsPerso';
+import type { Portrait } from '../domaine/portraits';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -40,6 +41,7 @@ export class BaseQuete extends Dexie {
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
   declare sorts: Table<SortPerso, string>;
+  declare portraits: Table<Portrait, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -83,6 +85,8 @@ export class BaseQuete extends Dexie {
     this.version(12).stores({ aventures: 'id' });
     // 2.5 (sorts perso) : les sorts du joueur, rangés dans ses univers.
     this.version(13).stores({ sorts: 'id, universId' });
+    // 2.6 (portraits) : la photo carrée d'une créature, clé = id de la créature.
+    this.version(14).stores({ portraits: 'creatureId' });
   }
 }
 

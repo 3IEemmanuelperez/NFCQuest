@@ -40,6 +40,7 @@ import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
 import { tirerCreature } from "../domaine/tirage";
 import { FPS } from "../domaine/combat";
 import { EditionCreature, GestionUnivers, Pastille } from "./creatures";
+import { PortraitCreature } from "./portrait";
 import { Edition, FicheHeros, surModifHeros, type Etape } from "./compagnie";
 import {
   chargerBestiaireComplet,
@@ -676,15 +677,20 @@ export function FicheCreature({
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
     <section class="ecran fiche">
-      <h1>{c.nom}</h1>
-      <p class="fiche-type">
-        {c.type} de taille {c.taille}, {c.alignement}
-      </p>
-      {univers && univers.id !== SRD.id && (
-        <p class="fiche-univers">
-          <Pastille couleur={univers.couleur} /> {univers.nom}
-        </p>
-      )}
+      <div class="fiche-tete">
+        <div class="fiche-tete-texte">
+          <h1>{c.nom}</h1>
+          <p class="fiche-type">
+            {c.type} de taille {c.taille}, {c.alignement}
+          </p>
+          {univers && univers.id !== SRD.id && (
+            <p class="fiche-univers">
+              <Pastille couleur={univers.couleur} /> {univers.nom}
+            </p>
+          )}
+        </div>
+        <PortraitCreature creatureId={c.id} nom={c.nom} />
+      </div>
       <div class="fiche-bloc">
         <p>
           <strong>CA</strong> {c.ca}
