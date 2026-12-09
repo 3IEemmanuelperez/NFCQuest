@@ -39,6 +39,7 @@ import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EditionSort } from './editionSort';
+import { GestionUnivers, Pastille } from './creatures';
 import { jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Termes } from './regles';
 
@@ -448,7 +449,12 @@ export function RecueilSorts() {
   const [univers, setUnivers] = useState('');
   const [ficheId, setFicheId] = useState<string>();
   const [edition, setEdition] = useState<{ s?: Sort; depuis?: Sort }>();
+  const [gerer, setGerer] = useState(false);
+  const [ajout, setAjout] = useState(false);
   if (!g) return <p class="contexte">Ouverture du recueil de sorts…</p>;
+  if (gerer)
+    // Le même écran que dans le Bestiaire : renommer, partager, importer, effacer un univers.
+    return <GestionUnivers onRetour={() => setGerer(false)} onChange={signalerSorts} retour="Retour aux sorts" />;
   if (edition)
     return (
       <EditionSort
@@ -507,13 +513,13 @@ export function RecueilSorts() {
         </select>
       </div>
       {universAvecSorts.length > 0 && (
-        <div class="niveaux-sorts univers-sorts">
+        <div class="univers-filtre">
           <button class={univers === '' ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
-            tous les univers
+            tous
           </button>
-          {[SRD, ...universAvecSorts].map((u) => (
+          {[g.univers.get(SRD.id) ?? SRD, ...universAvecSorts].map((u) => (
             <button key={u.id} class={univers === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
-              <span class="pastille" style={{ background: u.couleur }} aria-hidden="true" /> {u.id === SRD.id ? 'SRD' : u.nom}
+              <Pastille couleur={u.couleur} /> {u.nom}
             </button>
           ))}
         </div>
@@ -538,14 +544,33 @@ export function RecueilSorts() {
           Rituel
         </label>
       </div>
-      <div class="rangee compte-sorts">
+      <div class="compte-creatures">
         <p class="contexte">
           {liste.length} sort{liste.length > 1 ? 's' : ''}
         </p>
-        <Bouton discret icone="ajouter" onClick={() => setEdition({})}>
-          Un sort
-        </Bouton>
+        <button class="choix" onClick={() => setGerer(true)}>
+          Univers
+        </button>
+        <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label="Ajouter" aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
+          {ajout ? '×' : '+'}
+        </button>
       </div>
+      {ajout && (
+        <div class="grille-choix">
+          <button class="choix" onClick={() => setEdition({})}>
+            <span class="ico" aria-hidden="true">
+              ✧︎
+            </span>
+            Un sort
+          </button>
+          <button class="choix" onClick={() => setGerer(true)}>
+            <span class="ico" aria-hidden="true">
+              ❦︎
+            </span>
+            Un livre de sorts (fichier)
+          </button>
+        </div>
+      )}
       <div class="bloc">
         {liste.slice(0, 150).map((s) => (
           <LigneSort key={s.id} s={s} u={universPerso(g, s)} onClick={() => setFicheId(s.id)} />

@@ -405,21 +405,28 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
     throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   const f = d as Partial<FichierUnivers>;
-  if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || !Array.isArray(f.creatures)) {
+  // Un « livre » peut n'apporter que des sorts, ou que des créatures.
+  if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || (!Array.isArray(f.creatures) && !Array.isArray(f.sorts))) {
     throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   if (f.univers.id === SRD.id) throw new UniversInvalide('Le SRD est déjà dans l’app.');
-  return f as FichierUnivers;
+  return { ...f, creatures: Array.isArray(f.creatures) ? f.creatures : [] } as FichierUnivers;
 }
 
-/** Importer : l'univers, ses créatures et ses antagonistes sont ajoutés, ou remplacent la version déjà présente. */
+/**
+ * Importer : l'univers est créé s'il manque. Ce que le fichier apporte (créatures, sorts, antagonistes)
+ * remplace la même partie de l'univers déjà présent ; ce qu'il n'apporte pas reste tel quel.
+ * Un fichier de sorts ne touche donc pas aux créatures, et inversement : on ajoute des livres.
+ */
 export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise<number> {
   const antagonistes = (f.antagonistes ?? []).filter((h) => h?.id && h.antagoniste);
   const sorts = (f.sorts ?? []).filter((x) => x?.id && x.nom);
   await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts], async () => {
-    await db.creatures.where('universId').equals(f.univers.id).delete();
-    await db.sorts.where('universId').equals(f.univers.id).delete();
-    await db.heros.filter((h) => h.antagoniste?.universId === f.univers.id).delete();
+    if (f.creatures.length) await db.creatures.where('universId').equals(f.univers.id).delete();
+    if (sorts.length) await db.sorts.where('universId').equals(f.univers.id).delete();
+    if (antagonistes.length) await db.heros.filter((h) => h.antagoniste?.universId === f.univers.id).delete();
+    const avant = await db.univers.get(f.univers.id);
+    if (avant) f = { ...f, univers: { ...f.univers, creeLe: avant.creeLe } };
     await db.univers.put(f.univers);
     await db.sorts.bulkPut(
       sorts.map((x) => ({ id: x.id, universId: f.univers.id, creeLe: new Date().toISOString(), sort: { ...x, universId: f.univers.id } })),

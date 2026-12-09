@@ -831,7 +831,23 @@ function EtapeAutres({ s, setS }: PropsEtape) {
 
 // ---------------------------------------------------------------- les univers
 
-export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: Creature[]; onRetour: () => void; onChange: () => void }) {
+export function GestionUnivers({
+  creatures: donnees,
+  onRetour,
+  onChange,
+  retour = 'Retour au Bestiaire',
+}: {
+  creatures?: Creature[];
+  onRetour: () => void;
+  onChange: () => void;
+  retour?: string;
+}) {
+  // Depuis les sorts, on n'a pas le bestiaire sous la main : on le lit pour compter les créatures.
+  const [lues, setLues] = useState<Creature[]>([]);
+  useEffect(() => {
+    if (!donnees) void chargerBestiaireComplet(base).then((b) => setLues(b.creatures));
+  }, [donnees]);
+  const creatures = donnees ?? lues;
   const [univers, setUnivers] = useState<Univers[]>([]);
   const [edite, setEdite] = useState<Univers>();
   const [effacer, setEffacer] = useState<string>();
@@ -909,7 +925,7 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
               <Pastille couleur={u.couleur} /> <strong>{u.nom}</strong>{' '}
               <span class="contexte">
                 · {pluriel(compte(u.id), 'créature')}
-                {nbSorts(u.id) > 0 && ` · ${pluriel(nbSorts(u.id), 'sort')}`}
+                {(nbSorts(u.id) > 0 || u.id === SRD.id) && ` · ${u.id === SRD.id ? 'les sorts du SRD' : pluriel(nbSorts(u.id), 'sort')}`}
               </span>
             </p>
             {u.id !== SRD.id && (
@@ -953,9 +969,16 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
       {aImporter ? (
         <div class="carte">
           <p>
-            Importer <strong>{aImporter.univers.nom}</strong> ({pluriel(aImporter.creatures.length, 'créature')}
-            {aImporter.sorts?.length ? `, ${pluriel(aImporter.sorts.length, 'sort')}` : ''}) ?
-            {univers.some((u) => u.id === aImporter.univers.id) && ' Il remplacera la version déjà présente.'}
+            Importer <strong>{aImporter.univers.nom}</strong> (
+            {[
+              aImporter.creatures.length ? pluriel(aImporter.creatures.length, 'créature') : '',
+              aImporter.sorts?.length ? pluriel(aImporter.sorts.length, 'sort') : '',
+            ]
+              .filter(Boolean)
+              .join(', ') || 'vide'}
+            ) ?
+            {univers.some((u) => u.id === aImporter.univers.id) &&
+              ` Cet univers existe déjà : ${[aImporter.creatures.length ? 'ses créatures' : '', aImporter.sorts?.length ? 'ses sorts' : ''].filter(Boolean).join(' et ')} seront remplacés, le reste ne change pas.`}
           </p>
           <div class="rangee">
             <Bouton
@@ -964,7 +987,9 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
                 const ns = aImporter.sorts?.length ?? 0;
                 setAImporter(undefined);
                 signalerSorts();
-                setMessage(`${n} créature${n > 1 ? 's' : ''} importée${n > 1 ? 's' : ''}${ns ? `, ${pluriel(ns, 'sort')}` : ''}.`);
+                setMessage(
+                  `${[n ? `${n} créature${n > 1 ? 's' : ''}` : '', ns ? pluriel(ns, 'sort') : ''].filter(Boolean).join(' et ') || 'Rien'} importé${ns ? '' : 'e'}${n + ns > 1 ? 's' : ''}.`,
+                );
                 relire();
                 onChange();
               }}
@@ -984,7 +1009,7 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
       <input ref={choix} type="file" accept="application/json,.json" hidden onChange={lire} />
       {message && <p class="contexte">{message}</p>}
       <Bouton discret onClick={onRetour}>
-        Retour au Bestiaire
+        {retour}
       </Bouton>
     </Ecran>
   );

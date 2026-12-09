@@ -13,7 +13,7 @@ import {
   sortDepuis,
   universDuSort,
 } from '../src/domaine/sortsPerso';
-import { effacerUnivers, enregistrerUnivers, exporterUnivers, importerUnivers, SRD } from '../src/domaine/univers';
+import { effacerUnivers, enregistrerUnivers, exporterUnivers, importerUnivers, lireFichierUnivers, nouvelleSaisie, SRD } from '../src/domaine/univers';
 
 let n = 0;
 const nouvelle = () => new BaseQuete(`sorts-perso-${n++}`);
@@ -104,5 +104,21 @@ describe('les sorts à soi', () => {
     const autre = nouvelle();
     await importerSauvegarde(autre, relue);
     expect((await autre.sorts.toArray()).map((x) => x.sort.nom)).toEqual(['Rugissement']);
+  });
+
+  it('un livre de sorts s’ajoute à un univers sans toucher à ses créatures, et inversement', async () => {
+    const db = nouvelle();
+    const creatures = { format: 'nfcquest-univers', version: 1, univers: dragons, creatures: [{ id: 'dr-x', saisie: { ...nouvelleSaisie(dragons.id), nom: 'Vouivre pâle' } }] };
+    await importerUnivers(db, lireFichierUnivers(JSON.stringify(creatures)));
+    const livre = { format: 'nfcquest-univers', version: 1, univers: dragons, sorts: [{ ...nouveauSort(dragons.id), nom: 'Souffle des profondeurs' }] };
+    const f = lireFichierUnivers(JSON.stringify(livre));
+    expect(f.creatures).toEqual([]);
+    expect(await importerUnivers(db, f)).toBe(0);
+    expect(await db.creatures.count()).toBe(1);
+    expect(await db.sorts.count()).toBe(1);
+    // réimporter les créatures garde les sorts
+    await importerUnivers(db, lireFichierUnivers(JSON.stringify(creatures)));
+    expect(await db.sorts.count()).toBe(1);
+    expect(() => lireFichierUnivers(JSON.stringify({ format: 'nfcquest-univers', version: 1, univers: dragons }))).toThrow();
   });
 });

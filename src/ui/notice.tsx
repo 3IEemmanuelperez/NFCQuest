@@ -629,6 +629,14 @@ const CHAPITRES: Chapitre[] = [
             cochés (le SRD seul par défaut) ; sur sa fiche, « Combat de quête »
             ou « Combat libre ».
             <p>
+              <strong>Les univers</strong> : le bouton « Univers » liste les
+              tiens, avec leurs créatures et leurs sorts. Renomme-les,
+              partage-les en fichier, efface-les, ou importe un univers reçu :
+              QuestMonster, Héros &amp; Dragons, Dragons… Un fichier remplace ce
+              qu’il apporte (ses créatures, ses sorts) et laisse le reste de
+              l’univers en place.
+            </p>
+            <p>
               <strong>Le portrait</strong> : en haut à droite de chaque fiche,
               un cadre doré attend sa photo. Touche l’appareil pour
               photographier ta figurine, ton croquis ou la créature vaincue ; la
@@ -665,10 +673,10 @@ const CHAPITRES: Chapitre[] = [
             draconique…), son nom souligné dans le texte ouvre son profil de
             jeu : caractéristiques, actions, dés à lancer d’un toucher.
             <p>
-              <strong>Tes sorts</strong> : « + Un sort » en crée un, rangé dans
-              un univers (« Dragons », « Héros & Dragons »…), comme les
-              créatures. « Partir d’un sort existant » remplit tout d’après un
-              autre ; sur la fiche d’un sort, « Créer un sort à partir de
+              <strong>Tes sorts</strong> : « + » puis « Un sort » en crée un,
+              rangé dans un univers (« Dragons », « Héros & Dragons »…), comme
+              les créatures. « Partir d’un sort existant » remplit tout d’après
+              un autre ; sur la fiche d’un sort, « Créer un sort à partir de
               celui-ci » fait de même. Donne-lui ses dés (8d6 feu, +1d6 par
               niveau d’emplacement, des rayons, des soins…) : l’aperçu les
               montre à chaque niveau et les lance d’un toucher pendant que tu
@@ -681,8 +689,16 @@ const CHAPITRES: Chapitre[] = [
               défaut ; au choix des sorts, touche la puce d’un univers pour
               ouvrir ses sorts à tes héros. Un sort se modifie ou s’efface
               depuis sa fiche ; effacé, il quitte les grimoires. Partager un
-              univers (Bestiaire, puis Univers) emporte ses sorts avec ses
-              créatures.
+              univers emporte ses sorts avec ses créatures.
+            </p>
+            <p>
+              <strong>Comme le Bestiaire</strong> : les puces d’univers filtrent
+              le recueil, « Univers » ouvre le même écran que dans le Bestiaire
+              (renommer, partager, importer, effacer), et « + » propose « Un
+              sort » ou « Un livre de sorts (fichier) ». Un livre ajoute ses
+              sorts à l’univers qu’il nomme, sans toucher à ses créatures ; un
+              fichier de créatures, à l’inverse, laisse ses sorts en place.
+              C’est ainsi qu’on ajoute des livres de connaissance à Questaria.
             </p>
           </li>
           <li>
