@@ -45,6 +45,7 @@ import { Bouton, Ecran } from './commun';
 import { Nombre } from './compagnie';
 import { FicheCreature } from './bestiaire';
 import { Ico } from './icones';
+import { signalerSorts } from './sorts';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
@@ -160,13 +161,18 @@ interface PropsEtape {
   setS: (s: SaisieCreature) => void;
 }
 
-function EtapeIdentite({
-  s,
-  setS,
+/** Choisir l'univers d'une création (créature, sort…), ou en créer un sur place. */
+export function ChoixUnivers({
+  universId,
+  onChoix,
   univers,
   onUnivers,
-  creation,
-}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void; creation: boolean }) {
+}: {
+  universId: string;
+  onChoix: (id: string) => void;
+  univers: Univers[];
+  onUnivers: (u: Univers[]) => void;
+}) {
   const [nouveau, setNouveau] = useState(univers.length <= 1);
   const [nom, setNom] = useState('');
   const [couleur, setCouleur] = useState(COULEURS[univers.length % COULEURS.length]!);
@@ -175,7 +181,7 @@ function EtapeIdentite({
     const u: Univers = { id: `u-${crypto.randomUUID()}`, nom: nom.trim(), couleur, creeLe: new Date().toISOString() };
     await enregistrerUnivers(base, u);
     onUnivers(await listerUnivers(base));
-    setS({ ...s, universId: u.id });
+    onChoix(u.id);
     setNouveau(false);
     setNom('');
   };
@@ -186,7 +192,7 @@ function EtapeIdentite({
         {univers
           .filter((u) => u.id !== SRD.id)
           .map((u) => (
-            <button key={u.id} class={s.universId === u.id ? 'choix actif' : 'choix'} onClick={() => setS({ ...s, universId: u.id })}>
+            <button key={u.id} class={universId === u.id ? 'choix actif' : 'choix'} onClick={() => onChoix(u.id)}>
               <Pastille couleur={u.couleur} /> {u.nom}
             </button>
           ))}
@@ -212,6 +218,21 @@ function EtapeIdentite({
           </Bouton>
         </div>
       )}
+
+    </>
+  );
+}
+
+function EtapeIdentite({
+  s,
+  setS,
+  univers,
+  onUnivers,
+  creation,
+}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void; creation: boolean }) {
+  return (
+    <>
+      <ChoixUnivers universId={s.universId} onChoix={(universId) => setS({ ...s, universId })} univers={univers} onUnivers={onUnivers} />
 
       {creation && <APartirDe s={s} setS={setS} />}
 
@@ -817,11 +838,17 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
   const [message, setMessage] = useState('');
   const [aImporter, setAImporter] = useState<FichierUnivers>();
   const choix = useRef<HTMLInputElement>(null);
-  const relire = () => listerUnivers(base).then(setUnivers);
+  const [sortsPerso, setSortsPerso] = useState<string[]>([]);
+  const relire = () => {
+    void listerUnivers(base).then(setUnivers);
+    void base.sorts.toArray().then((l) => setSortsPerso(l.map((x) => x.universId)));
+  };
   useEffect(() => {
     relire();
   }, []);
   const compte = (id: string) => creatures.filter((c) => ((c as { universId?: string }).universId ?? SRD.id) === id).length;
+  const nbSorts = (id: string) => sortsPerso.filter((x) => x === id).length;
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   const partager = async (u: Univers) => {
     const f = new File([JSON.stringify(await exporterUnivers(base, u.id), null, 1)], `univers-${u.nom.replace(/[^\p{L}\p{N}]+/gu, '-')}.json`, {
@@ -881,7 +908,8 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
             <p>
               <Pastille couleur={u.couleur} /> <strong>{u.nom}</strong>{' '}
               <span class="contexte">
-                · {compte(u.id)} créature{compte(u.id) > 1 ? 's' : ''}
+                · {pluriel(compte(u.id), 'créature')}
+                {nbSorts(u.id) > 0 && ` · ${pluriel(nbSorts(u.id), 'sort')}`}
               </span>
             </p>
             {u.id !== SRD.id && (
@@ -896,6 +924,7 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
                   <Bouton
                     onClick={async () => {
                       await effacerUnivers(base, u.id);
+                      signalerSorts();
                       setEffacer(undefined);
                       relire();
                       onChange();
@@ -910,7 +939,13 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
                 )}
               </div>
             )}
-            {effacer === u.id && <p class="alerte">Ses {compte(u.id)} créatures seront effacées avec lui.</p>}
+            {effacer === u.id && (
+              <p class="alerte">
+                Ses {pluriel(compte(u.id), 'créature')}
+                {nbSorts(u.id) > 0 ? ` et ses ${pluriel(nbSorts(u.id), 'sort')}` : ''} seront effacés avec lui
+                {nbSorts(u.id) > 0 ? ' (les héros qui les connaissent les oublieront)' : ''}.
+              </p>
+            )}
           </div>
         ),
       )}
@@ -918,15 +953,18 @@ export function GestionUnivers({ creatures, onRetour, onChange }: { creatures: C
       {aImporter ? (
         <div class="carte">
           <p>
-            Importer <strong>{aImporter.univers.nom}</strong> ({aImporter.creatures.length} créatures) ?
+            Importer <strong>{aImporter.univers.nom}</strong> ({pluriel(aImporter.creatures.length, 'créature')}
+            {aImporter.sorts?.length ? `, ${pluriel(aImporter.sorts.length, 'sort')}` : ''}) ?
             {univers.some((u) => u.id === aImporter.univers.id) && ' Il remplacera la version déjà présente.'}
           </p>
           <div class="rangee">
             <Bouton
               onClick={async () => {
                 const n = await importerUnivers(base, aImporter);
+                const ns = aImporter.sorts?.length ?? 0;
                 setAImporter(undefined);
-                setMessage(`${n} créature${n > 1 ? 's' : ''} importée${n > 1 ? 's' : ''}.`);
+                signalerSorts();
+                setMessage(`${n} créature${n > 1 ? 's' : ''} importée${n > 1 ? 's' : ''}${ns ? `, ${pluriel(ns, 'sort')}` : ''}.`);
                 relire();
                 onChange();
               }}

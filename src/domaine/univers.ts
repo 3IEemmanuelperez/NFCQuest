@@ -5,6 +5,7 @@ import { CARACS, chargerBestiaire, type Bestiaire, type Carac, type Creature } f
 import { xpDuFp, type Fp } from './combat';
 import { calculer, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
+import type { Sort } from './sorts';
 import type { Terrain } from './voyage';
 
 // ---------------------------------------------------------------- univers
@@ -306,11 +307,32 @@ export async function enregistrerUnivers(db: BaseQuete, u: Univers): Promise<voi
   if (u.id !== SRD.id) await db.univers.put(u);
 }
 
-/** Effacer un univers efface ses créatures et ses antagonistes avec lui. */
+/** Effacer un univers efface ses créatures, ses sorts et ses antagonistes avec lui. */
 export async function effacerUnivers(db: BaseQuete, id: string): Promise<void> {
   if (id === SRD.id) return;
-  await db.transaction('rw', [db.univers, db.creatures, db.heros], async () => {
+  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts], async () => {
     await db.creatures.where('universId').equals(id).delete();
+    // Ses sorts partent aussi des grimoires des héros qui les connaissaient.
+    const sorts = new Set((await db.sorts.where('universId').equals(id).toArray()).map((x) => x.id));
+    await db.sorts.where('universId').equals(id).delete();
+    if (sorts.size) {
+      for (const h of await db.heros.toArray()) {
+        const g = h.grimoire;
+        const tous = [...g.mineurs, ...g.prepares, ...g.livre, g.concentration ?? ''];
+        if (!tous.some((x) => sorts.has(x))) continue;
+        const { concentration, ...reste } = g;
+        await db.heros.put({
+          ...h,
+          grimoire: {
+            ...reste,
+            mineurs: g.mineurs.filter((x) => !sorts.has(x)),
+            prepares: g.prepares.filter((x) => !sorts.has(x)),
+            livre: g.livre.filter((x) => !sorts.has(x)),
+            ...(concentration && !sorts.has(concentration) ? { concentration } : {}),
+          },
+        });
+      }
+    }
     await db.heros.filter((h) => h.antagoniste?.universId === id).delete();
     await db.univers.delete(id);
   });
@@ -353,6 +375,8 @@ export interface FichierUnivers {
   creatures: { id: string; saisie: SaisieCreature }[];
   /** Depuis la 1.1 : les antagonistes de l'univers, fiches complètes (PV remis au maximum à l'import). */
   antagonistes?: Heros[];
+  /** Depuis la 2.5 : les sorts de l'univers. */
+  sorts?: Sort[];
 }
 
 export async function exporterUnivers(db: BaseQuete, id: string): Promise<FichierUnivers> {
@@ -360,7 +384,15 @@ export async function exporterUnivers(db: BaseQuete, id: string): Promise<Fichie
   if (!univers) throw new Error('Univers introuvable');
   const creatures = (await db.creatures.where('universId').equals(id).toArray()).map((c) => ({ id: c.id, saisie: c.saisie }));
   const antagonistes = await db.heros.filter((h) => h.antagoniste?.universId === id).toArray();
-  return { format: FORMAT_UNIVERS, version: 1, univers, creatures, ...(antagonistes.length ? { antagonistes } : {}) };
+  const sorts = (await db.sorts.where('universId').equals(id).toArray()).map((p) => p.sort);
+  return {
+    format: FORMAT_UNIVERS,
+    version: 1,
+    univers,
+    creatures,
+    ...(antagonistes.length ? { antagonistes } : {}),
+    ...(sorts.length ? { sorts } : {}),
+  };
 }
 
 export class UniversInvalide extends Error {}
@@ -383,10 +415,15 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
 /** Importer : l'univers, ses créatures et ses antagonistes sont ajoutés, ou remplacent la version déjà présente. */
 export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise<number> {
   const antagonistes = (f.antagonistes ?? []).filter((h) => h?.id && h.antagoniste);
-  await db.transaction('rw', [db.univers, db.creatures, db.heros], async () => {
+  const sorts = (f.sorts ?? []).filter((x) => x?.id && x.nom);
+  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts], async () => {
     await db.creatures.where('universId').equals(f.univers.id).delete();
+    await db.sorts.where('universId').equals(f.univers.id).delete();
     await db.heros.filter((h) => h.antagoniste?.universId === f.univers.id).delete();
     await db.univers.put(f.univers);
+    await db.sorts.bulkPut(
+      sorts.map((x) => ({ id: x.id, universId: f.univers.id, creeLe: new Date().toISOString(), sort: { ...x, universId: f.univers.id } })),
+    );
     await db.creatures.bulkPut(
       f.creatures.map((c) => fabriquerCreature(c.id, { ...normaliserSaisie(f.univers.id, c.saisie), universId: f.univers.id })),
     );

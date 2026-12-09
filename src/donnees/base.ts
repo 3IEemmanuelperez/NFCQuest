@@ -2,6 +2,7 @@
 // une nouvelle version = un nouveau bloc this.version(n) avec sa migration testée.
 import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
+import type { SortPerso } from '../domaine/sortsPerso';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -38,6 +39,7 @@ export class BaseQuete extends Dexie {
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
+  declare sorts: Table<SortPerso, string>;
 
   constructor(nom = 'nfcquest') {
     super(nom);
@@ -79,6 +81,8 @@ export class BaseQuete extends Dexie {
     this.version(11).stores({ photos: 'journeeId' });
     // 2.0 (Aventures) : les aventures écrites ou reçues.
     this.version(12).stores({ aventures: 'id' });
+    // 2.5 (sorts perso) : les sorts du joueur, rangés dans ses univers.
+    this.version(13).stores({ sorts: 'id, universId' });
   }
 }
 

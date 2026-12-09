@@ -650,9 +650,29 @@ const CHAPITRES: Chapitre[] = [
             ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP.
           </li>
           <li>
-            <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un
-            lanceur de sorts, choisis tes sorts puis lance-les : l’app compte
+            <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un
+            lanceur de sorts, choisis tes sorts puis lance-les : l’app compte
             les emplacements et la concentration.
+            <p>
+              <strong>Tes sorts</strong> : « + Un sort » en crée un, rangé dans
+              un univers (« Dragons », « Héros & Dragons »…), comme les
+              créatures. « Partir d’un sort existant » remplit tout d’après un
+              autre ; sur la fiche d’un sort, « Créer un sort à partir de
+              celui-ci » fait de même. Donne-lui ses dés (8d6 feu, +1d6 par
+              niveau d’emplacement, des rayons, des soins…) : l’aperçu les
+              montre à chaque niveau et les lance d’un toucher pendant que tu
+              écris. Les tiens portent la pastille et le nom de leur univers ;
+              les puces d’univers du recueil n’affichent que ceux du SRD, ou que
+              ceux d’un livre : on voit d’un coup d’œil ce qu’il ajoute.
+            </p>
+            <p>
+              <strong>Les héros</strong> apprennent les sorts du SRD seul par
+              défaut ; au choix des sorts, touche la puce d’un univers pour
+              ouvrir ses sorts à tes héros. Un sort se modifie ou s’efface
+              depuis sa fiche ; effacé, il quitte les grimoires. Partager un
+              univers (Bestiaire, puis Univers) emporte ses sorts avec ses
+              créatures.
+            </p>
           </li>
           <li>
             <strong>⚔︎ Combat</strong> : initiative, tours, PV de chacun. Les
@@ -813,9 +833,9 @@ const CHAPITRES: Chapitre[] = [
         </p>
         <p>
           Dans les deux cas, tes héros restent tels quels : même fiche, même
-          niveau, même XP. Tes univers, créatures et cartes aussi. L’app montre
-          ce qui va partir avant d’effacer ; c’est définitif, alors sauvegarde
-          d’abord.
+          niveau, même XP. Tes univers, créatures, sorts et cartes aussi. L’app
+          montre ce qui va partir avant d’effacer ; c’est définitif, alors
+          sauvegarde d’abord.
         </p>
       </>
     ),

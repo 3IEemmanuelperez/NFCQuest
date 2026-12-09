@@ -17,6 +17,9 @@ export interface Sort {
   concentration: boolean;
   texte: string[];
   superieur?: string; // « Emplacement de niveau supérieur. … » ou « Amélioration de sort mineur. … »
+  /** Les sorts créés par le joueur : leur univers (« Dragons »…) et leurs dés, saisis à la main. */
+  universId?: string;
+  effet?: EffetSaisi;
 }
 
 export interface Grimoire {
@@ -163,8 +166,16 @@ export function nouveautesDuNiveau(h: Heros): string[] {
 /** Les formules de dés d'un texte : « 8d6 », « 2d8 + 4 ». */
 export const RE_FORMULE = /\b(\d+d\d+)(\s*\+\s*\d+)?\b/g;
 
-interface EffetBrut {
-  lignes: { des: string; bonus: number; type: string; parNiveau: string }[];
+/** Une ligne de dés d'un sort : « 8d6 feu, +1d6 par niveau d'emplacement au-delà ». */
+export interface LigneEffet {
+  des: string;
+  bonus: number;
+  type: string;
+  parNiveau: string;
+}
+
+export interface EffetSaisi {
+  lignes: LigneEffet[];
   fois?: number;
   foisParNiveau?: number;
   foisPaliers?: number[];
@@ -172,7 +183,10 @@ interface EffetBrut {
   soins?: boolean;
   mod?: boolean;
 }
-const EFFETS = effetsJson as Record<string, EffetBrut>;
+const EFFETS = effetsJson as Record<string, EffetSaisi>;
+
+/** Les dés d'un sort : ceux saisis par le joueur, sinon ceux de la table du SRD. */
+export const effetBrut = (s: Sort): EffetSaisi | undefined => s.effet ?? EFFETS[s.id];
 
 export interface EffetSort {
   /** Les lignes d'un lancer, répétées autant de fois qu'il y a de traits ou de rayons. */
@@ -192,8 +206,8 @@ const palier = (niveauPerso: number) => (niveauPerso >= 17 ? 3 : niveauPerso >= 
  * les dés de leur texte restent à lancer d'un toucher.
  */
 export function effetDuSort(s: Sort, emplacement: number, niveauPerso: number, modIncantation: number): EffetSort | undefined {
-  const e = EFFETS[s.id];
-  if (!e) return undefined;
+  const e = effetBrut(s);
+  if (!e || !e.lignes.length || e.lignes.some((l) => !/^\d+d\d+$/.test(l.des))) return undefined;
   const au = Math.max(0, emplacement - s.niveau);
   const p = palier(niveauPerso);
   const lignes = e.lignes.map((l, i) => {

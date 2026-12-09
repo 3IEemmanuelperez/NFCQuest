@@ -9,6 +9,7 @@ import type { Bourse, Indice, Objet } from '../domaine/trouvailles';
 import type { Fil } from '../domaine/fils';
 import type { Heros } from '../domaine/heros';
 import type { CreaturePerso, Univers } from '../domaine/univers';
+import type { SortPerso } from '../domaine/sortsPerso';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
 import { normaliserQuete } from './normaliser';
@@ -40,6 +41,8 @@ export interface Sauvegarde {
   heros?: Heros[];
   univers?: Univers[];
   creatures?: CreaturePerso[];
+  /** Depuis la 2.5 : les sorts du joueur. */
+  sorts?: SortPerso[];
   /** Depuis la 1.2 : les cartes du monde, sans leurs images. */
   cartes?: Carte[];
   /** Depuis la 1.3 : les photos du jour, réduites, en base64. */
@@ -62,7 +65,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta, db.aventures], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta, db.aventures, db.sorts], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -81,6 +84,7 @@ export async function exporterSauvegarde(
     heros: await db.heros.toArray(),
     univers: await db.univers.toArray(),
     creatures: await db.creatures.toArray(),
+    sorts: await db.sorts.toArray(),
     cartes: await db.cartes.toArray(),
     photos: (await db.photos.toArray()).map(photoVersSauvegarde),
     aventures: await db.aventures.toArray(),
@@ -129,7 +133,7 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
     }
   }
-  for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus', 'objets', 'indices', 'fils', 'heros', 'univers', 'creatures'] as const) {
+  for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus', 'objets', 'indices', 'fils', 'heros', 'univers', 'creatures', 'sorts'] as const) {
     const liste = brut[table];
     if (liste !== undefined && (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string'))) {
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
@@ -169,7 +173,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.aventures, db.imagesCartes], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.aventures, db.imagesCartes, db.sorts], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -185,6 +189,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       db.heros.clear(),
       db.univers.clear(),
       db.creatures.clear(),
+      db.sorts.clear(),
       db.cartes.clear(),
       db.photos.clear(),
     ]);
@@ -202,6 +207,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.heros.bulkAdd(s.heros ?? []);
     await db.univers.bulkAdd(s.univers ?? []);
     await db.creatures.bulkAdd(s.creatures ?? []);
+    await db.sorts.bulkAdd(s.sorts ?? []);
     // Les images des cartes restent dans le téléphone : celles qui manquent se rechargent depuis Fichiers.
     await db.cartes.bulkAdd(s.cartes ?? []);
     await db.photos.bulkAdd((s.photos ?? []).map(photoDepuisSauvegarde));

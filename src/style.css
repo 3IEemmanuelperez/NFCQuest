@@ -3322,3 +3322,89 @@ main {
   font-weight: 400;
   margin: 0 0.4em;
 }
+
+/* 2.5 : les sorts à soi. */
+.fiche-univers {
+  margin: 0 0 0.6rem;
+  color: var(--doux);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.univers-sorts .pastille {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.sort-droite .pastille {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+.compte-sorts {
+  justify-content: space-between;
+  align-items: center;
+}
+.actions-sort {
+  margin-top: 1rem;
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+.ligne-des {
+  border-bottom: 1px solid var(--bord, #3a3545);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.ligne-des .rangee {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+.ligne-des .saisie.nombre,
+.des-sort .saisie.nombre {
+  width: 4.2rem;
+  flex: none;
+}
+.champ.en-ligne {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.apercu-des {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.apercu-des .choix {
+  flex: 1 1 45%;
+}
+.des-ligne {
+  display: grid;
+  grid-template-columns: 3.8rem 5rem 0.7rem 3.8rem 2.6rem;
+  justify-content: start;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+.des-ligne .saisie {
+  width: 100%;
+  margin: 0;
+}
+.des-ligne .choix {
+  min-width: 0;
+  padding: 0;
+}
+.des-ligne > .contexte {
+  text-align: center;
+}
+.suggestions {
+  margin: 0.35rem 0 0;
+  flex-wrap: nowrap;
+}

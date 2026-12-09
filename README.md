@@ -87,6 +87,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.3.1 — notice complétée : programmer les badges (adresse et liste des onze), jouer sans badge, page de garde, bouton « Noter un événement », dés dessinés
 - [x] 2.4.0 — créer une créature « à partir de » une autre (Smaug d’après le Dragon rouge vénérable) ; un monstre peut être un antagoniste : unique, il garde ses blessures d’un combat à l’autre ; nouvelle devise « Quest everywhere, your way »
 - [x] 2.4.1 — dans les titres, les morceaux sont séparés par une barre orange au lieu d’un point médian
+- [x] 2.5.0 — créer ses sorts, rangés dans ses univers (« à partir de » un autre, dés et aperçu vivant) ; filtre et pastille d’univers dans le recueil ; les héros apprennent les sorts des univers ouverts
 
 ## Crédits
 
