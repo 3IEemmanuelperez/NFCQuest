@@ -63,6 +63,27 @@ export function chargerBestiaire(): Promise<Bestiaire> {
   return cache;
 }
 
+// ---------------------------------------------------------------- catégories (2.10)
+
+/** La catégorie d'un monstre, comme la rareté d'une carte : sa couleur sur la fiche. */
+export type Categorie = 'commun' | 'peu-commun' | 'rare' | 'tres-rare' | 'legendaire';
+export const CATEGORIES: Record<Categorie, string> = {
+  commun: 'commun',
+  'peu-commun': 'peu commun',
+  rare: 'rare',
+  'tres-rare': 'très rare',
+  legendaire: 'légendaire',
+};
+/** Gris FP 0 à 1, vert 2 à 4, bleu 5 à 10, violet 11 à 16, or FP 17+ ou actions légendaires. */
+export function categorieCreature(c: Pick<Creature, 'fp' | 'sections'>): Categorie {
+  const fp = valeurFp(c.fp);
+  if (fp >= 17 || c.sections.some((s) => /l[ée]gendaire/i.test(s.titre))) return 'legendaire';
+  if (fp >= 11) return 'tres-rare';
+  if (fp >= 5) return 'rare';
+  if (fp >= 2) return 'peu-commun';
+  return 'commun';
+}
+
 // ---------------------------------------------------------------- recherche
 
 export function cle(t: string): string {

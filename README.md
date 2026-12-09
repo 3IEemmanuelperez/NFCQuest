@@ -93,6 +93,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.7.0 — les sorts se manipulent comme le Bestiaire : puces d’univers, bouton « Univers », « + » (un sort, un livre de sorts) ; un fichier n’apporte que ce qu’il contient (des sorts sans toucher aux créatures, et inversement)
 - [x] 2.8.0 — ✦ un objet magique légendaire né avec Questaria : « Le carnet de Questaria » (§ Règles, objets magiques)
 - [x] 2.9.0 — les créatures qui ont leur portrait portent leur nom en orange ; le contenu aléatoire multiplié (12 thèmes d’événements, Oracle, PNJ, lieux, nuits, rêves, présages, trouvailles, voyage…)
+- [x] 2.10.0 — la catégorie des monstres colore leur nom sur la fiche (gris, vert, bleu, violet, or) ; l’orange du portrait reste dans la liste
 
 ## Crédits
 

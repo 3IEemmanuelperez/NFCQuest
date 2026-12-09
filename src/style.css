@@ -3585,8 +3585,13 @@ main {
 }
 
 /* 2.9 : les créatures qui ont leur portrait se signalent en orange. */
-.avec-portrait,
-.fiche-tete h1.avec-portrait,
-.ecran h1.avec-portrait {
+.avec-portrait {
   color: var(--accent);
 }
+
+/* 2.10 : la catégorie d'un monstre colore son nom sur la fiche, comme la rareté d'une carte. */
+.fiche-tete h1.rang-commun { color: #a3a3ad; }
+.fiche-tete h1.rang-peu-commun { color: #5cc27a; }
+.fiche-tete h1.rang-rare { color: #4f97ea; }
+.fiche-tete h1.rang-tres-rare { color: #ad72e6; }
+.fiche-tete h1.rang-legendaire { color: #e6b93c; }

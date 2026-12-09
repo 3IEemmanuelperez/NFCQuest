@@ -641,9 +641,16 @@ const CHAPITRES: Chapitre[] = [
               un cadre doré attend sa photo. Touche l’appareil pour
               photographier ta figurine, ton croquis ou la créature vaincue ; la
               photo est recadrée au carré. Touche le portrait pour le voir en
-              grand, le changer ou le retirer. Une créature qui a son portrait
-              porte son nom en orange, dans la liste comme sur sa fiche. Les
-              portraits partent dans ta sauvegarde.
+              grand, le changer ou le retirer. Dans la liste, une créature qui a son
+              portrait porte son nom en orange. Les portraits partent dans ta
+              sauvegarde.
+            </p>
+            <p>
+              <strong>Les catégories</strong> : sur la fiche, la couleur du nom
+              dit la stature du monstre, comme la rareté d’une carte. Gris pour
+              un commun (FP 0 à 1), vert peu commun (2 à 4), bleu rare (5 à
+              10), violet très rare (11 à 16), or légendaire (FP 17 et plus, ou
+              doté d’actions légendaires).
             </p>
             <p>
               <strong>À partir de…</strong> : à la création, sous l’univers,

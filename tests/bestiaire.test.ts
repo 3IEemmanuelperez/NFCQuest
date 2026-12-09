@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { categorieCreature as cat } from '../src/domaine/bestiaire';
 import habitats from '../data/habitats.json';
 import {
   budget,
@@ -113,5 +114,20 @@ describe('générateur de rencontres', () => {
   it('la surprise trouve toujours quelqu’un au niveau 1 en forêt', () => {
     const h = hasardAGraine(9);
     for (let i = 0; i < 50; i++) expect(surpriseRencontre(b, { terrain: 'foret', niveaux: [1] }, h)).toBeDefined();
+  });
+});
+
+describe('les catégories des monstres', () => {
+  const sans = { sections: [{ titre: 'Actions', entrees: [] }] };
+  it('du gris à l’or selon le FP', () => {
+    expect(cat({ fp: '1/2', ...sans })).toBe('commun');
+    expect(cat({ fp: '1', ...sans })).toBe('commun');
+    expect(cat({ fp: '2', ...sans })).toBe('peu-commun');
+    expect(cat({ fp: '5', ...sans })).toBe('rare');
+    expect(cat({ fp: '11', ...sans })).toBe('tres-rare');
+    expect(cat({ fp: '17', ...sans })).toBe('legendaire');
+  });
+  it('des actions légendaires font un légendaire, même à faible FP', () => {
+    expect(cat({ fp: '9', sections: [{ titre: 'Actions Légendaires', entrees: [] }] })).toBe('legendaire');
   });
 });

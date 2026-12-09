@@ -16,6 +16,8 @@ import {
   type ContexteBestiaire,
   type Creature,
   type Rencontre,
+  categorieCreature,
+  CATEGORIES,
 } from "../domaine/bestiaire";
 import { libelleFp, type Fp } from "../domaine/combat";
 import { segmenter } from "../domaine/des";
@@ -692,14 +694,16 @@ export function FicheCreature({
   univers?: Univers | undefined;
 }) {
   const enCours = useCombat().length > 0;
-  const photos = useAvecPortrait();
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
     <section class="ecran fiche">
       <div class="fiche-tete">
         <div class="fiche-tete-texte">
-          <h1 class={photos.has(c.id) ? "avec-portrait" : undefined}>
+          <h1
+            class={`rang-${categorieCreature(c)}`}
+            title={`Catégorie : ${CATEGORIES[categorieCreature(c)]}`}
+          >
             {c.nom}
           </h1>
           <p class="fiche-type">
