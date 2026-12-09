@@ -1,7 +1,7 @@
 // Les sorts : le recueil du SRD (onglet Sorts du Grimoire), la fiche de sort vivante,
 // le choix des sorts d'un héros et le bloc Magie de sa fiche.
 import { useEffect, useState } from 'preact/hooks';
-import { NOMS_CARACS } from '../domaine/bestiaire';
+import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
 import { calculer, CLASSES, type Heros } from '../domaine/heros';
 import {
   CHANGEMENT,
@@ -23,6 +23,7 @@ import {
   RE_FORMULE,
   sauvegardeDemandee,
   type Grimoire,
+  type ProfilSort,
   type Sort,
 } from '../domaine/sorts';
 import {
@@ -88,14 +89,13 @@ function Marques({ s }: { s: Sort }) {
   );
 }
 
-/** Un paragraphe de sort : chaque formule de dés se lance d'un toucher. */
-export function Paragraphe({ texte, libelle }: { texte: string; libelle: string }) {
-  const intitule = /^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/.exec(texte);
+/** Un bout de texte où chaque formule de dés se lance d'un toucher. */
+function AvecDes({ texte, libelle }: { texte: string; libelle: string }) {
   const morceaux: preact.ComponentChildren[] = [];
   let dernier = 0;
   for (const m of texte.matchAll(RE_FORMULE)) {
     const f = m[0];
-    morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(intitule && dernier === 0 ? intitule[0].length : dernier, m.index)} />);
+    morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(dernier, m.index)} />);
     morceaux.push(
       <Jet key={m.index} titre={`Lancer ${f}`} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
         {f}
@@ -103,7 +103,18 @@ export function Paragraphe({ texte, libelle }: { texte: string; libelle: string 
     );
     dernier = m.index! + f.length;
   }
-  morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(intitule && dernier === 0 ? intitule[0].length : dernier)} />);
+  morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(dernier)} />);
+  return <>{morceaux}</>;
+}
+
+/**
+ * Un paragraphe de sort : chaque formule de dés se lance d'un toucher,
+ * et le nom d'un profil de jeu (« monture d’outre-monde ») ouvre sa fiche.
+ */
+export function Paragraphe({ texte, libelle, lien }: { texte: string; libelle: string; lien?: { mots: string; onOuvrir: () => void } | undefined }) {
+  const intitule = /^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/.exec(texte);
+  const corps = intitule ? texte.slice(intitule[0].length) : texte;
+  const i = lien ? corps.toLowerCase().indexOf(lien.mots.toLowerCase()) : -1;
   return (
     <p class="fiche-entree">
       {intitule && (
@@ -111,8 +122,99 @@ export function Paragraphe({ texte, libelle }: { texte: string; libelle: string 
           <em>{intitule[1]}. </em>
         </strong>
       )}
-      {morceaux}
+      {i < 0 || !lien ? (
+        <AvecDes texte={corps} libelle={libelle} />
+      ) : (
+        <>
+          <AvecDes texte={corps.slice(0, i)} libelle={libelle} />
+          <button class="lien-profil" onClick={lien.onOuvrir}>
+            {corps.slice(i, i + lien.mots.length)}
+          </button>
+          <AvecDes texte={corps.slice(i + lien.mots.length)} libelle={libelle} />
+        </>
+      )}
     </p>
+  );
+}
+
+const signeProfil = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
+
+/** Le profil de jeu d'une créature de sort, comme une fiche du Bestiaire : tout se lance d'un toucher. */
+function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetour: () => void }) {
+  return (
+    <section class="ecran fiche">
+      <h1>{p.nom}</h1>
+      <p class="fiche-type">{p.type}</p>
+      <p class="fiche-univers">
+        Profil de jeu du sort <strong>{sort.nom}</strong>
+      </p>
+      <div class="fiche-bloc">
+        <p>
+          <strong>CA</strong> {p.ca}
+        </p>
+        <p>
+          <strong>Pv</strong> {p.pv}
+        </p>
+        <p>
+          <strong>Vitesse</strong> {p.vitesse}
+        </p>
+      </div>
+      <table class="caracs">
+        <thead>
+          <tr>
+            <th />
+            <th />
+            <th>mod</th>
+            <th>JS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CARACS.map((k) => {
+            const [valeur, mod, js] = p.caracs[k];
+            return (
+              <tr key={k}>
+                <th>{NOMS_CARACS[k]}</th>
+                <td>{valeur}</td>
+                <td>
+                  <Jet titre={`Test de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${p.nom} : ${NOMS_CARACS_LONGS[k]}`, mod)}>
+                    {signeProfil(mod)}
+                  </Jet>
+                </td>
+                <td>
+                  <Jet titre={`Jet de sauvegarde de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${p.nom} : JS ${NOMS_CARACS_LONGS[k]}`, js)}>
+                    {signeProfil(js)}
+                  </Jet>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div class="fiche-bloc">
+        {p.details.map(([t, v]) => (
+          <p key={t}>
+            <strong>{t}</strong> {v}
+          </p>
+        ))}
+      </div>
+      {p.sections.map(([titre, entrees]) => (
+        <details key={titre} class="fiche-section" open>
+          <summary>{titre}</summary>
+          {entrees.map(([nom, texte]) => (
+            <p key={nom} class="fiche-entree">
+              <strong>
+                <em>{nom}. </em>
+              </strong>
+              <AvecDes texte={texte} libelle={`${p.nom} · ${nom}`} />
+            </p>
+          ))}
+        </details>
+      ))}
+      <p class="contexte">Les valeurs suivent le niveau du sort lancé. Touche une formule pour la lancer.</p>
+      <Bouton discret onClick={onRetour}>
+        Retour au sort {sort.nom}
+      </Bouton>
+    </section>
   );
 }
 
@@ -143,6 +245,7 @@ export function FicheSort({
   const g = useSorts();
   const u = universPerso(g, s);
   const [effacer, setEffacer] = useState<string[]>();
+  const [profil, setProfil] = useState(false);
   const v = h && calculer(h);
   const modInc = h && v ? v.mod[h.caracSorts] : 0;
   const prepare = h ? h.grimoire.prepares.includes(s.id) || h.grimoire.mineurs.includes(s.id) : false;
@@ -159,6 +262,9 @@ export function FicheSort({
     onChange?.(apres);
     setLance(e);
   };
+
+  if (profil && s.profil) return <FicheProfil p={s.profil} sort={s} onRetour={() => setProfil(false)} />;
+  const lien = s.profil && { mots: s.profil.lien, onOuvrir: () => setProfil(true) };
 
   return (
     <section class="ecran fiche fiche-sort">
@@ -269,9 +375,18 @@ export function FicheSort({
       )}
 
       {s.texte.map((t, i) => (
-        <Paragraphe key={i} texte={t} libelle={s.nom} />
+        <Paragraphe key={i} texte={t} libelle={s.nom} lien={lien} />
       ))}
       {s.superieur && <Paragraphe texte={s.superieur} libelle={s.nom} />}
+      {s.profil && (
+        <button class="ligne ligne-profil" onClick={() => setProfil(true)}>
+          <span class="pastille b-bestiaire" aria-hidden="true" />
+          <span class="ligne-texte">
+            <span class="ligne-resume">{s.profil.nom}</span>
+            <span class="ligne-joueur">Profil de jeu · {s.profil.type}</span>
+          </span>
+        </button>
+      )}
       {!h && (onModifier || onDepuis) && (
         <div class="actions-sort">
           {onModifier && estSortPerso(s) && (

@@ -88,6 +88,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.4.0 — créer une créature « à partir de » une autre (Smaug d’après le Dragon rouge vénérable) ; un monstre peut être un antagoniste : unique, il garde ses blessures d’un combat à l’autre ; nouvelle devise « Quest everywhere, your way »
 - [x] 2.4.1 — dans les titres, les morceaux sont séparés par une barre orange au lieu d’un point médian
 - [x] 2.5.0 — créer ses sorts, rangés dans ses univers (« à partir de » un autre, dés et aperçu vivant) ; filtre et pastille d’univers dans le recueil ; les héros apprennent les sorts des univers ouverts
+- [x] 2.5.1 — les profils de jeu des sorts (monture d’outre-monde, esprit draconique, insecte géant, objet animé) ne sont plus collés au texte : leur nom ouvre leur fiche
 
 ## Crédits
 

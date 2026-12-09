@@ -652,7 +652,10 @@ const CHAPITRES: Chapitre[] = [
           <li>
             <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un
             lanceur de sorts, choisis tes sorts puis lance-les : l’app compte
-            les emplacements et la concentration.
+            les emplacements et la concentration. Quand un sort fait venir une
+            créature (la monture d’outre-monde de l’Appel de destrier, l’esprit
+            draconique…), son nom souligné dans le texte ouvre son profil de
+            jeu : caractéristiques, actions, dés à lancer d’un toucher.
             <p>
               <strong>Tes sorts</strong> : « + Un sort » en crée un, rangé dans
               un univers (« Dragons », « Héros & Dragons »…), comme les

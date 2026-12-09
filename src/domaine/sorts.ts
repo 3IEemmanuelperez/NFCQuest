@@ -1,6 +1,7 @@
 // Les sorts du SRD 5.2.1 et les règles d'incantation des classes (D&D 2024).
 import tables from '../../data/classes.json';
 import effetsJson from '../../data/sorts-effets.json';
+import profilsJson from '../../data/sorts-profils.json';
 import { calculer, CLASSES, type Heros } from './heros';
 
 export interface Sort {
@@ -20,6 +21,39 @@ export interface Sort {
   /** Les sorts créés par le joueur : leur univers (« Dragons »…) et leurs dés, saisis à la main. */
   universId?: string;
   effet?: EffetSaisi;
+  /** Le profil de jeu de la créature que le sort fait venir (monture, esprit, objet animé…). */
+  profil?: ProfilSort;
+}
+
+/** Un profil de jeu, tel que le SRD l'imprime à la fin de certains sorts : ses valeurs dépendent du niveau du sort. */
+export interface ProfilSort {
+  nom: string;
+  /** Les mots du texte du sort qui ouvrent le profil (« monture d’outre-monde »). */
+  lien: string;
+  type: string;
+  ca: string;
+  pv: string;
+  vitesse: string;
+  /** valeur, modificateur, jet de sauvegarde */
+  caracs: Record<'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha', [number, number, number]>;
+  details: [string, string][];
+  sections: [string, [string, string][]][];
+}
+
+type ProfilBrut = ProfilSort & { debut: string };
+const PROFILS = (profilsJson as unknown as { profils: Record<string, ProfilBrut> }).profils;
+
+/**
+ * L'extraction du SRD a collé quelques profils de jeu à la fin du paragraphe « Emplacement de niveau supérieur ».
+ * On les détache ici, d'après une table recopiée à la main (data/sorts-profils.json).
+ */
+export function avecProfil(s: Sort): Sort {
+  const p = PROFILS[s.id];
+  if (!p) return s;
+  const { debut, ...profil } = p;
+  const i = s.superieur?.indexOf(debut) ?? -1;
+  const superieur = i > 0 ? s.superieur!.slice(0, i).trim() : s.superieur;
+  return { ...s, ...(superieur ? { superieur } : {}), profil };
 }
 
 export interface Grimoire {
@@ -34,7 +68,8 @@ let cache: Promise<Grimoire> | undefined;
 export function chargerSorts(): Promise<Grimoire> {
   cache ??= import('../../data/sorts.json').then((m) => {
     const d = m.default as { sorts: Sort[]; _attribution: string };
-    return { sorts: d.sorts, parId: new Map(d.sorts.map((s) => [s.id, s])), attribution: d._attribution };
+    const sorts = d.sorts.map(avecProfil);
+    return { sorts, parId: new Map(sorts.map((s) => [s.id, s])), attribution: d._attribution };
   });
   return cache;
 }

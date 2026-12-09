@@ -1,0 +1,350 @@
+{
+ "_note": "Les profils de jeu des créatures de quelques sorts (SRD 5.2.1), recopiés à la main : l’extraction les collait au paragraphe « Emplacement de niveau supérieur ».",
+ "profils": {
+  "appel-de-destrier": {
+   "nom": "Monture d’outre-monde",
+   "debut": "Monture d’outre-monde Céleste",
+   "lien": "monture d’outre-monde",
+   "type": "Céleste, Fée ou Fiélon (à votre convenance) de taille G, Neutre",
+   "ca": "10 + 1 par niveau du sort",
+   "pv": "5 + 10 par niveau du sort (la monture dispose d’un nombre de DV [d10] égal au niveau du sort)",
+   "vitesse": "18 m, vol 18 m (sort du 4e niveau ou plus)",
+   "caracs": {
+    "for": [
+     18,
+     4,
+     4
+    ],
+    "dex": [
+     12,
+     1,
+     1
+    ],
+    "con": [
+     14,
+     2,
+     2
+    ],
+    "int": [
+     6,
+     -2,
+     -2
+    ],
+    "sag": [
+     12,
+     1,
+     1
+    ],
+    "cha": [
+     8,
+     -1,
+     -1
+    ]
+   },
+   "details": [
+    [
+     "Sens",
+     "Perception passive 11"
+    ],
+    [
+     "Langues",
+     "télépathie 1,5 km (fonctionne uniquement avec vous)"
+    ],
+    [
+     "FP",
+     "aucun (PX 0 ; BM égal à votre bonus de maîtrise)"
+    ]
+   ],
+   "sections": [
+    [
+     "Traits",
+     [
+      [
+       "Lien vital",
+       "Lorsque vous récupérez des points de vie par un sort du 1er niveau ou supérieur, la monture en récupère autant si vous vous trouvez à 1,50 m ou moins d’elle."
+      ]
+     ]
+    ],
+    [
+     "Actions",
+     [
+      [
+       "Coup d’outre-monde",
+       "Corps à corps : bonus égal à votre modificateur d’attaque des sorts, allonge 1,50 m. Touché : 1d8 plus le niveau du sort dégâts radiants (Céleste), psychiques (Fée) ou nécrotiques (Fiélon)."
+      ]
+     ]
+    ],
+    [
+     "Actions Bonus",
+     [
+      [
+       "Contact guérisseur (Céleste uniquement ; recharge après un Repos long)",
+       "Une créature dans un rayon de 1,50 m de la monture récupère un nombre de points de vie égal à 2d8 + le niveau du sort."
+      ],
+      [
+       "Foulée féerique (Fée uniquement ; recharge après un Repos long)",
+       "La monture se téléporte avec son cavalier en un espace inoccupé de votre choix dans un rayon de 18 m."
+      ],
+      [
+       "Regard fiélon (Fiélon uniquement ; recharge après un Repos long)",
+       "JS Sagesse : votre DD de sauvegarde des sorts, une créature dans un rayon de 18 m que la monture voit. Échec : la cible subit l’état Effrayé jusqu’à la fin de votre tour suivant."
+      ]
+     ]
+    ]
+   ]
+  },
+  "animation-des-objets": {
+   "nom": "Objet animé",
+   "debut": "Objet animé Artificiel",
+   "lien": "objet animé",
+   "type": "Artificiel de taille TG ou inférieure, non aligné",
+   "ca": "15",
+   "pv": "10 (taille M ou inférieure), 20 (G), 40 (TG)",
+   "vitesse": "9 m",
+   "caracs": {
+    "for": [
+     16,
+     3,
+     3
+    ],
+    "dex": [
+     10,
+     0,
+     0
+    ],
+    "con": [
+     10,
+     0,
+     0
+    ],
+    "int": [
+     3,
+     -4,
+     -4
+    ],
+    "sag": [
+     3,
+     -4,
+     -4
+    ],
+    "cha": [
+     1,
+     -5,
+     -5
+    ]
+   },
+   "details": [
+    [
+     "Immunités",
+     "poison, psychiques ; Charmé, Effrayé, Empoisonné, Épuisement, Paralysé"
+    ],
+    [
+     "Sens",
+     "Vision aveugle 9 m ; Perception passive 6"
+    ],
+    [
+     "Langues",
+     "comprend les langues que vous parlez"
+    ],
+    [
+     "FP",
+     "aucun (PX 0 ; BM égal à votre bonus de maîtrise)"
+    ]
+   ],
+   "sections": [
+    [
+     "Actions",
+     [
+      [
+       "Coup",
+       "Corps à corps : bonus égal à votre modificateur d’attaque des sorts, allonge 1,50 m. Touché : dégâts de force égaux à 1d4 + 3 (taille M ou inférieure), 2d6 + 3 + votre modificateur de caractéristique d’incantation (G), ou 2d12 + 3 + votre modificateur de caractéristique d’incantation (TG)."
+      ]
+     ]
+    ]
+   ]
+  },
+  "convocation-de-dragon": {
+   "nom": "Esprit draconique",
+   "debut": "Esprit draconique Dragon",
+   "lien": "esprit draconique",
+   "type": "Dragon de taille G, Neutre",
+   "ca": "14 + niveau du sort",
+   "pv": "50 + 10 par niveau du sort au-delà du 5e",
+   "vitesse": "9 m, nage 9 m, vol 18 m",
+   "caracs": {
+    "for": [
+     19,
+     4,
+     4
+    ],
+    "dex": [
+     14,
+     2,
+     2
+    ],
+    "con": [
+     17,
+     3,
+     3
+    ],
+    "int": [
+     10,
+     0,
+     0
+    ],
+    "sag": [
+     14,
+     2,
+     2
+    ],
+    "cha": [
+     14,
+     2,
+     2
+    ]
+   },
+   "details": [
+    [
+     "Résistances",
+     "acide, feu, froid, foudre, poison"
+    ],
+    [
+     "Immunités",
+     "Charmé, Effrayé, Empoisonné"
+    ],
+    [
+     "Sens",
+     "Vision aveugle 9 m, Vision dans le noir 18 m ; Perception passive 12"
+    ],
+    [
+     "Langues",
+     "draconique, comprend les langues que vous connaissez"
+    ],
+    [
+     "FP",
+     "aucun (PX 0 ; BM égal à votre bonus de maîtrise)"
+    ]
+   ],
+   "sections": [
+    [
+     "Traits",
+     [
+      [
+       "Résistances partagées",
+       "Lorsque vous convoquez l’esprit, choisissez l’une de ses Résistances aux dégâts. Vous bénéficiez de la Résistance au type de dégâts choisi jusqu’à la fin du sort."
+      ]
+     ]
+    ],
+    [
+     "Actions",
+     [
+      [
+       "Attaques multiples",
+       "L’esprit effectue autant d’attaques de Saignée que la moitié du niveau de ce sort (arrondir à l’inférieur) et il recourt à Souffle."
+      ],
+      [
+       "Saignée",
+       "Corps à corps : bonus égal à votre modificateur d’attaque des sorts, allonge 3 m. Touché : 1d6 + 4 + le niveau du sort dégâts perforants."
+      ],
+      [
+       "Souffle",
+       "JS Dextérité : DD égal à votre DD de sauvegarde des sorts, chaque créature dans un cône de 9 m. Échec : 2d6 dégâts d’un type auquel l’esprit a la Résistance (vous choisissez à l’incantation du sort). Réussite : 1/2 dégâts."
+      ]
+     ]
+    ]
+   ]
+  },
+  "insecte-geant": {
+   "nom": "Insecte géant",
+   "debut": "Insecte géant Bête",
+   "lien": "insecte géant",
+   "type": "Bête de taille G, non alignée",
+   "ca": "11 + niveau du sort",
+   "pv": "30 + 10 par niveau du sort au-delà du 4e",
+   "vitesse": "12 m, escalade 12 m, vol 12 m (guêpe uniquement)",
+   "caracs": {
+    "for": [
+     17,
+     3,
+     3
+    ],
+    "dex": [
+     13,
+     1,
+     1
+    ],
+    "con": [
+     15,
+     2,
+     2
+    ],
+    "int": [
+     4,
+     -3,
+     -3
+    ],
+    "sag": [
+     14,
+     2,
+     2
+    ],
+    "cha": [
+     3,
+     -4,
+     -4
+    ]
+   },
+   "details": [
+    [
+     "Sens",
+     "Vision dans le noir 18 m ; Perception passive 12"
+    ],
+    [
+     "Langues",
+     "comprend les langues que vous parlez"
+    ],
+    [
+     "FP",
+     "aucun (PX 0 ; BM égal à votre bonus de maîtrise)"
+    ]
+   ],
+   "sections": [
+    [
+     "Traits",
+     [
+      [
+       "Pattes d’araignée",
+       "L’insecte peut parcourir les parois les plus difficiles à escalader, y compris les plafonds, sans passer par un test de caractéristique."
+      ]
+     ]
+    ],
+    [
+     "Actions",
+     [
+      [
+       "Attaques multiples",
+       "L’insecte effectue autant d’attaques que la moitié du niveau de ce sort (arrondir à l’inférieur)."
+      ],
+      [
+       "Piqûre toxique",
+       "Corps à corps : bonus égal à votre modificateur d’attaque des sorts, allonge 3 m. Touché : 1d6 + 3 + niveau du sort dégâts perforants, plus 1d4 dégâts de poison."
+      ],
+      [
+       "Jet de toile (araignée uniquement)",
+       "À distance : bonus égal à votre modificateur d’attaque des sorts, portée 18 m. Touché : 1d10 + 3 + niveau du sort dégâts contondants, et la vitesse de la cible tombe à 0 jusqu’au début du tour suivant de l’insecte."
+      ]
+     ]
+    ],
+    [
+     "Actions Bonus",
+     [
+      [
+       "Crachat venimeux (mille-pattes uniquement)",
+       "JS Constitution : votre DD de sauvegarde des sorts, une créature que l’insecte voit dans un rayon de 3 m. Échec : la cible subit l’état Empoisonné jusqu’au début du tour suivant de l’insecte."
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}
