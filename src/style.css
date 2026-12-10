@@ -3766,3 +3766,145 @@ main {
   text-shadow: 0 0 3px rgba(70, 240, 106, 0.6);
   pointer-events: none;
 }
+.carte-donjon .echelle {
+  fill: #46f06a;
+}
+
+/* Le Donjon 3.2 : le bouton Action, la phrase, le récit, l'éditeur des déclencheurs */
+.croix-donjon.action-donjon {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: -0.3rem;
+}
+.croix-donjon.action-donjon button {
+  font-size: 1rem;
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.croix-donjon.action-donjon button.action {
+  grid-column: 2;
+  border-color: #46f06a;
+  text-shadow: 0 0 3px rgba(70, 240, 106, 0.6);
+}
+.croix-donjon.action-donjon button:first-child:not(.action) {
+  grid-column: 1;
+}
+.croix-donjon.verbes button {
+  font-size: 0.95rem;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.recit-donjon,
+.phrase-donjon {
+  max-width: 420px;
+  margin: 0 auto 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #1d5a2a;
+  border-radius: 6px;
+  background: #040a05;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.9rem;
+}
+.recit-donjon p {
+  margin: 0.2rem 0;
+}
+.recit-phrase {
+  margin: 0 0 0.4rem;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 3px rgba(70, 240, 106, 0.6);
+}
+.complements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.complements button {
+  min-height: 2.6rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #1d5a2a;
+  background: #08140b;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.complements button.objet {
+  border-style: dashed;
+}
+.jet-action .compteur-bonus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.jet-action .compteur-bonus .rangee {
+  flex: 0 0 auto;
+}
+.resultat-jet {
+  font-weight: 700;
+}
+.resultat-jet.reussi {
+  color: #5cc27a;
+}
+.resultat-jet.rate {
+  color: var(--alerte);
+}
+.editeur-donjon .ed-echelle {
+  fill: #0b3d1a;
+}
+.editeur-donjon .ed-secret {
+  fill: #2a4a1d;
+}
+.editeur-donjon .ed-pointee {
+  stroke: #46f06a;
+  stroke-width: 1.5;
+}
+.editeur-donjon .ed-fantome {
+  fill: #46f06a;
+  opacity: 0.35;
+}
+.editeur-donjon .ed-declencheur {
+  fill: #e6b93c;
+  font-weight: 700;
+}
+.hud-editeur {
+  margin: 0 auto 0.6rem;
+  text-align: center;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.issue-declencheur {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--doux);
+  border-radius: 8px;
+}
+.issue-declencheur legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+.issue-declencheur .saisie,
+.form-declencheur .saisie {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.dd-declencheur {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 6.5rem !important;
+}
+.form-declencheur .recit-phrase {
+  margin: 0.4rem 0 0.8rem;
+}
+/* Dans l'éditeur et les déclencheurs, les puces passent à la ligne : tout se voit d'un coup d'œil. */
+.donjon .univers-filtre {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.donjon .univers-filtre .puce {
+  flex: 0 0 auto;
+}

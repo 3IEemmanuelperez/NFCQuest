@@ -8,9 +8,13 @@ import { choisir } from './hasard';
 import { ajouterEntree, lireEtat } from './jeu';
 import type { BadgeId } from '../badges';
 import type { Id, Moment } from './types';
+import type { Declencheur } from './actions';
 
-/** Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' départ. */
-export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D';
+/**
+ * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' départ,
+ * 'E' échelle (relie deux niveaux, à la même place), 'P' passage secret (un mur tant qu'il n'est pas ouvert).
+ */
+export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P';
 export type Cap = 0 | 1 | 2 | 3; // 0 Nord, 1 Est, 2 Sud, 3 Ouest
 export type OrigineDonjon = 'hasard' | 'csv' | 'dessin';
 
@@ -20,8 +24,18 @@ export interface Donjon {
   origine: OrigineDonjon;
   largeur: number;
   hauteur: number;
-  /** Les cases, ligne par ligne (largeur × hauteur caractères). */
+  /** Les cases, ligne par ligne (largeur × hauteur caractères), niveau après niveau. */
   cases: string;
+  /** Le nombre de niveaux (1 si absent) : le niveau 1 en haut, les suivants dessous. */
+  niveaux?: number;
+  /** Le niveau où se tient le héros (0 = le premier). */
+  z?: number;
+  /** Les passages secrets déjà ouverts (indices de case). */
+  ouverts?: number[];
+  /** Les déclencheurs posés dans l'éditeur : « à cette place, cette action fait ceci ». */
+  declencheurs?: Declencheur[];
+  /** Les déclencheurs « une seule fois » déjà joués. */
+  joues?: string[];
   /** La partie en cours. */
   x: number;
   y: number;
@@ -43,32 +57,56 @@ export interface Donjon {
 
 export const NOMS_CAPS = ['Nord', 'Est', 'Sud', 'Ouest'] as const;
 
+/** Une grille : une ou plusieurs couches de largeur × hauteur cases. */
+export type Grille = Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> & { z?: number };
+
+export const nbNiveaux = (g: Grille) => Math.max(1, Math.round(g.cases.length / (g.largeur * g.hauteur)));
+
 /** « Pos 12/07 · Dir Nord » : la colonne (x) puis la ligne (y), comptées depuis 0 comme dans l'éditeur. */
-export function position(d: Pick<Donjon, 'x' | 'y' | 'cap'>): string {
+export function position(d: Pick<Donjon, 'x' | 'y' | 'cap'> & { z?: number; niveaux?: number }): string {
   const deux = (n: number) => String(n).padStart(2, '0');
-  return `Pos ${deux(d.x)}/${deux(d.y)} · Dir ${NOMS_CAPS[d.cap]}`;
+  const niv = (d.niveaux ?? 1) > 1 ? ` · Niv ${(d.z ?? 0) + 1}` : '';
+  return `Pos ${deux(d.x)}/${deux(d.y)}${niv} · Dir ${NOMS_CAPS[d.cap]}`;
 }
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
 // ---------------------------------------------------------------- la grille
 
-export const indice = (d: Pick<Donjon, 'largeur'>, x: number, y: number) => y * d.largeur + x;
+/** L'indice d'une case (au niveau z, par défaut celui du héros). */
+export const indice = (d: Pick<Donjon, 'largeur' | 'hauteur'> & { z?: number }, x: number, y: number, z = d.z ?? 0) =>
+  z * d.largeur * d.hauteur + y * d.largeur + x;
 
-export function caseEn(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, x: number, y: number): Case {
-  if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur) return '#';
-  return d.cases[y * d.largeur + x] as Case;
+/** La case telle qu'on la vit : un passage secret fermé est un mur, ouvert c'est un couloir. */
+export function caseEn(d: Grille & { ouverts?: number[] }, x: number, y: number, z = d.z ?? 0): Case {
+  if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur || z < 0 || z >= nbNiveaux(d)) return '#';
+  const i = indice(d, x, y, z);
+  const c = d.cases[i] as Case;
+  if (c === 'P') return d.ouverts?.includes(i) ? '.' : '#';
+  return c;
+}
+
+/** La case telle qu'elle est dessinée (un passage secret reste 'P'). */
+export function caseBrute(d: Grille, x: number, y: number, z = d.z ?? 0): Case {
+  if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur || z < 0 || z >= nbNiveaux(d)) return '#';
+  return d.cases[indice(d, x, y, z)] as Case;
 }
 
 export const estMur = (c: Case) => c === '#';
 
 /** La case à `avant` pas devant et `cote` pas sur le côté (négatif = gauche), vue depuis le héros. */
-export function relative(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases' | 'x' | 'y' | 'cap'>, avant: number, cote: number): Case {
+export function relative(d: Grille & Pick<Donjon, 'x' | 'y' | 'cap'> & { ouverts?: number[] }, avant: number, cote: number): Case {
   const c = d.cap;
   const droite = ((c + 1) % 4) as Cap;
   const x = d.x + DX[c] * avant + DX[droite] * cote;
   const y = d.y + DY[c] * avant + DY[droite] * cote;
   return caseEn(d, x, y);
+}
+
+/** Les coordonnées de la case à `avant` pas devant, `cote` sur le côté. */
+export function devant(d: Pick<Donjon, 'x' | 'y' | 'cap'>, avant = 1, cote = 0): { x: number; y: number } {
+  const droite = ((d.cap + 1) % 4) as Cap;
+  return { x: d.x + DX[d.cap] * avant + DX[droite] * cote, y: d.y + DY[d.cap] * avant + DY[droite] * cote };
 }
 
 function remplacer(s: string, i: number, c: string): string {
@@ -165,10 +203,12 @@ export function peupler(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, h: Has
   return { ...d, cases };
 }
 
-function premiereCaseLibre(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>): { x: number; y: number } | undefined {
+function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | undefined {
+  const plan = d.largeur * d.hauteur;
   const dej = d.cases.indexOf('D');
-  if (dej >= 0) return { x: dej % d.largeur, y: Math.floor(dej / d.largeur) };
-  for (let y = 1; y < d.hauteur - 1; y++) for (let x = 1; x < d.largeur - 1; x++) if (!estMur(caseEn(d, x, y))) return { x, y };
+  if (dej >= 0) return { x: (dej % plan) % d.largeur, y: Math.floor((dej % plan) / d.largeur), z: Math.floor(dej / plan) };
+  for (let z = 0; z < nbNiveaux(d); z++)
+    for (let y = 1; y < d.hauteur - 1; y++) for (let x = 1; x < d.largeur - 1; x++) if (!estMur(caseEn(d, x, y, z))) return { x, y, z };
   return undefined;
 }
 
@@ -176,37 +216,51 @@ function premiereCaseLibre(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>): { 
 
 /**
  * 0 = couloir, 1 = mur, comme le DC06c du PicoCalc ; en plus, 2 = coffre, 3 = piège, 4 = escalier,
- * 5 = départ. Les bords sont remis en mur. Séparateurs acceptés : virgule ou point-virgule.
+ * 5 = départ, 6 = échelle, 7 = passage secret. Plusieurs niveaux : une ligne « --- » entre deux.
+ * Les bords sont remis en mur. Séparateurs acceptés : virgule, point-virgule, tabulation, espace.
  */
-export function lireCsv(texte: string): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
-  const lignes = texte
-    .replace(/\r/g, '')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith('#') && !l.startsWith("'"));
-  if (!lignes.length) throw new Error('Ce fichier est vide.');
-  const rangs = lignes.map((l) => l.split(/[,;\t ]+/).filter(Boolean));
-  const largeur = Math.max(...rangs.map((r) => r.length));
-  const hauteur = rangs.length;
+export function lireCsv(texte: string): Grille {
+  const blocs: string[][] = [[]];
+  for (const brut of texte.replace(/\r/g, '').split('\n')) {
+    const l = brut.trim();
+    if (/^-{3,}/.test(l)) {
+      if (blocs[blocs.length - 1]!.length) blocs.push([]);
+      continue;
+    }
+    if (l && !l.startsWith('#') && !l.startsWith("'")) blocs[blocs.length - 1]!.push(l);
+  }
+  const couches = blocs.filter((b) => b.length).map((b) => b.map((l) => l.split(/[,;\t ]+/).filter(Boolean)));
+  if (!couches.length) throw new Error('Ce fichier est vide.');
+  if (couches.length > 9) throw new Error('9 niveaux au plus.');
+  const largeur = Math.max(...couches.flat().map((r) => r.length));
+  const hauteur = Math.max(...couches.map((c) => c.length));
   if (largeur < 3 || hauteur < 3) throw new Error('Il faut au moins 3 × 3 cases.');
   if (largeur > 100 || hauteur > 100) throw new Error('100 × 100 cases au plus.');
-  const code: Record<string, Case> = { '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D' };
+  const code: Record<string, Case> = { '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P' };
   let cases = '';
-  for (let y = 0; y < hauteur; y++)
-    for (let x = 0; x < largeur; x++) {
-      const bord = x === 0 || y === 0 || x === largeur - 1 || y === hauteur - 1;
-      const v = rangs[y]![x];
-      cases += bord ? '#' : (v !== undefined && code[v]) || '#';
-    }
+  for (const rangs of couches)
+    for (let y = 0; y < hauteur; y++)
+      for (let x = 0; x < largeur; x++) {
+        const bord = x === 0 || y === 0 || x === largeur - 1 || y === hauteur - 1;
+        const v = rangs[y]?.[x];
+        cases += bord ? '#' : (v !== undefined && code[v]) || '#';
+      }
   const d = { largeur, hauteur, cases };
   if (!premiereCaseLibre(d)) throw new Error('Aucun couloir : il n’y a nulle part où marcher.');
   return d;
 }
 
-export function versCsv(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>): string {
-  const code: Record<Case, string> = { '.': '0', '#': '1', C: '2', T: '3', S: '4', D: '5' };
+export function versCsv(d: Grille): string {
+  const code: Record<Case, string> = { '.': '0', '#': '1', C: '2', T: '3', S: '4', D: '5', E: '6', P: '7' };
   const out: string[] = [];
-  for (let y = 0; y < d.hauteur; y++) out.push([...d.cases.slice(y * d.largeur, (y + 1) * d.largeur)].map((c) => code[c as Case]).join(','));
+  const plan = d.largeur * d.hauteur;
+  for (let z = 0; z < nbNiveaux(d); z++) {
+    if (z) out.push('---');
+    for (let y = 0; y < d.hauteur; y++) {
+      const debut = z * plan + y * d.largeur;
+      out.push([...d.cases.slice(debut, debut + d.largeur)].map((c) => code[c as Case]).join(','));
+    }
+  }
   return out.join('\n') + '\n';
 }
 
@@ -217,12 +271,23 @@ export function grilleVide(largeur: number, hauteur: number): Pick<Donjon, 'larg
   return { largeur, hauteur, cases };
 }
 
-export function poserCase(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, x: number, y: number, c: Case): string {
+export function poserCase(d: Grille, x: number, y: number, c: Case, z = 0): string {
   if (x <= 0 || y <= 0 || x >= d.largeur - 1 || y >= d.hauteur - 1) return d.cases;
   let cases = d.cases;
-  // Un seul départ.
+  // Un seul départ, tous niveaux confondus.
   if (c === 'D') cases = cases.replace(/D/g, '.');
-  return remplacer(cases, indice(d, x, y), c);
+  return remplacer(cases, indice(d, x, y, z), c);
+}
+
+/** Un niveau de plus, dessous : tout en murs, sauf l'intérieur en couloir comme une grille neuve. */
+export function ajouterNiveau(d: Grille): string {
+  return d.cases + grilleVide(d.largeur, d.hauteur).cases;
+}
+
+/** Retirer le dernier niveau (il en reste toujours un). */
+export function retirerNiveau(d: Grille): string {
+  const n = nbNiveaux(d);
+  return n <= 1 ? d.cases : d.cases.slice(0, (n - 1) * d.largeur * d.hauteur);
 }
 
 // ---------------------------------------------------------------- la partie
@@ -231,12 +296,13 @@ export function nouveauDonjon(
   grille: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>,
   nom: string,
   origine: OrigineDonjon,
-  extra: { universId?: string; lieuId?: Id; etage?: number } = {},
+  extra: { universId?: string; lieuId?: Id; etage?: number; declencheurs?: Declencheur[] } = {},
   maintenant = new Date(),
 ): Donjon {
-  const depart = premiereCaseLibre(grille) ?? { x: 1, y: 1 };
+  const depart = premiereCaseLibre(grille) ?? { x: 1, y: 1, z: 0 };
   // Le héros regarde vers le premier couloir ouvert.
-  const cap = ([0, 1, 2, 3] as Cap[]).find((k) => !estMur(caseEn(grille, depart.x + DX[k], depart.y + DY[k]))) ?? 0;
+  const cap = ([0, 1, 2, 3] as Cap[]).find((k) => !estMur(caseEn(grille, depart.x + DX[k], depart.y + DY[k], depart.z))) ?? 0;
+  const niveaux = nbNiveaux(grille);
   const d: Donjon = {
     id: crypto.randomUUID(),
     nom,
@@ -246,13 +312,15 @@ export function nouveauDonjon(
     y: depart.y,
     cap,
     etage: extra.etage ?? 1,
-    vues: '0'.repeat(grille.largeur * grille.hauteur),
+    vues: '0'.repeat(grille.cases.length),
     faits: [],
     pas: 0,
     creeLe: maintenant.toISOString(),
     majLe: maintenant.toISOString(),
     ...(extra.universId ? { universId: extra.universId } : {}),
     ...(extra.lieuId ? { lieuId: extra.lieuId } : {}),
+    ...(niveaux > 1 ? { niveaux, z: depart.z } : {}),
+    ...(extra.declencheurs?.length ? { declencheurs: extra.declencheurs } : {}),
   };
   return voir(d);
 }
@@ -285,7 +353,7 @@ export function bouger(d: Donjon, g: Geste): { d: Donjon; deplace: boolean } {
     const cap = ((d.cap + (g === 'droite' ? 1 : 3)) % 4) as Cap;
     return { d: voir({ ...d, cap }), deplace: false };
   }
-  const sens = g === 'avancer' ? d.cap : g === 'reculer' ? ((d.cap + 2) % 4) as Cap : g === 'pas-droite' ? ((d.cap + 1) % 4) as Cap : ((d.cap + 3) % 4) as Cap;
+  const sens = g === 'avancer' ? d.cap : g === 'reculer' ? (((d.cap + 2) % 4) as Cap) : g === 'pas-droite' ? (((d.cap + 1) % 4) as Cap) : (((d.cap + 3) % 4) as Cap);
   const x = d.x + DX[sens];
   const y = d.y + DY[sens];
   if (estMur(caseEn(d, x, y))) return { d, deplace: false };
@@ -315,6 +383,127 @@ export function evenementSur(d: Donjon, h: Hasard, facteur = 1): Evenement | und
 
 export const marquerFait = (d: Donjon, i: number): Donjon => ({ ...d, faits: [...d.faits, i] });
 export const reposerRencontres = (d: Donjon): Donjon => ({ ...d, pas: 0 });
+
+// ---------------------------------------------------------------- les niveaux, échelles et passages secrets
+
+/**
+ * Où mène la case du héros. Monter : une échelle qui continue au-dessus, ou l'escalier d'en haut
+ * qui débouche ici. Descendre : une échelle qui continue dessous, ou un escalier (vers le niveau
+ * suivant ; dans un donjon au hasard, vers un étage tout neuf).
+ */
+export function passages(d: Donjon): { monter: boolean; descendre: 'niveau' | 'etage' | false } {
+  const z = d.z ?? 0;
+  const n = nbNiveaux(d);
+  const ici = caseBrute(d, d.x, d.y);
+  const dessus = z > 0 ? caseBrute(d, d.x, d.y, z - 1) : '#';
+  const dessous = z + 1 < n ? caseBrute(d, d.x, d.y, z + 1) : '#';
+  const monter = (ici === 'E' && dessus === 'E') || dessus === 'S';
+  let descendre: 'niveau' | 'etage' | false = false;
+  if (ici === 'E' && dessous === 'E') descendre = 'niveau';
+  else if (ici === 'S') descendre = d.origine === 'hasard' ? 'etage' : z + 1 < n ? 'niveau' : false;
+  return { monter, descendre };
+}
+
+/** Changer de niveau : on arrive à la même place, ou à la case libre la plus proche. */
+export function changerNiveau(d: Donjon, dz: 1 | -1): Donjon {
+  const z = (d.z ?? 0) + dz;
+  if (z < 0 || z >= nbNiveaux(d)) return d;
+  let { x, y } = d;
+  if (estMur(caseEn(d, x, y, z))) {
+    let meilleur: { x: number; y: number } | undefined;
+    for (let r = 1; r < Math.max(d.largeur, d.hauteur) && !meilleur; r++)
+      for (let b = y - r; b <= y + r && !meilleur; b++)
+        for (let a = x - r; a <= x + r; a++)
+          if (!estMur(caseEn(d, a, b, z))) {
+            meilleur = { x: a, y: b };
+            break;
+          }
+    if (meilleur) ({ x, y } = meilleur);
+  }
+  return voir({ ...d, x, y, z, niveaux: nbNiveaux(d) });
+}
+
+/** Les passages secrets du donjon (tous niveaux), ouverts ou non. */
+export function passagesSecrets(d: Grille): { i: number; x: number; y: number; z: number }[] {
+  const plan = d.largeur * d.hauteur;
+  return [...d.cases].flatMap((c, i) =>
+    c === 'P' ? [{ i, x: (i % plan) % d.largeur, y: Math.floor((i % plan) / d.largeur), z: Math.floor(i / plan) }] : [],
+  );
+}
+
+/** Ouvrir un passage secret (par son indice). */
+export function ouvrirPassage(d: Donjon, i: number): Donjon {
+  if (d.cases[i] !== 'P' || d.ouverts?.includes(i)) return d;
+  return voir({ ...d, ouverts: [...(d.ouverts ?? []), i] });
+}
+
+/** Le passage secret fermé le plus proche d'une case, au même niveau. */
+export function passageLePlusProche(d: Donjon, x: number, y: number, z = d.z ?? 0): number | undefined {
+  let best: number | undefined;
+  let dist = Infinity;
+  for (const p of passagesSecrets(d)) {
+    if (p.z !== z || d.ouverts?.includes(p.i)) continue;
+    const e = Math.abs(p.x - x) + Math.abs(p.y - y);
+    if (e < dist) {
+      dist = e;
+      best = p.i;
+    }
+  }
+  return best;
+}
+
+/** Le DD pour trouver un passage secret en fouillant : il monte avec les étages. */
+export const ddSecret = (etage: number) => Math.min(20, 12 + Math.floor((etage - 1) / 2));
+
+/**
+ * Le caveau secret d'un donjon au hasard : un mur discret au fond d'un cul-de-sac, une échelle
+ * derrière, et dessous un second niveau, une petite salle aux coffres.
+ */
+export function avecCaveau(g: Grille, h: Hasard): Grille {
+  if (nbNiveaux(g) > 1) return g;
+  const { largeur: L, hauteur: H } = g;
+  const lit = (x: number, y: number) => caseBrute(g, x, y, 0);
+  const ouverts = (x: number, y: number) =>
+    [0, 1, 2, 3].filter((k) => !estMur(caseEn(g, x + DX[k as Cap], y + DY[k as Cap], 0))).map((k) => k as Cap);
+  // Un cul-de-sac : on y pose l'échelle, et la case qui y mène devient un mur secret.
+  const choix: { px: number; py: number; ex: number; ey: number }[] = [];
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < L - 1; x++) {
+      // Un cul-de-sac vide, ou celui d'un coffre (le coffre descend alors au caveau).
+      if (lit(x, y) !== '.' && lit(x, y) !== 'C') continue;
+      const o = ouverts(x, y);
+      if (o.length !== 1) continue;
+      const k = o[0]!;
+      const px = x + DX[k];
+      const py = y + DY[k];
+      if (lit(px, py) !== '.') continue;
+      const op = ouverts(px, py);
+      // Le passage est un bout de couloir (droit ou coudé) : le mur secret s'y fond.
+      if (op.length !== 2) continue;
+      choix.push({ px, py, ex: x, ey: y });
+    }
+  if (!choix.length) return g;
+  const { px, py, ex, ey } = choix[Math.floor(h() * choix.length)]!;
+  let haut = remplacer(g.cases, indice(g, px, py, 0), 'P');
+  haut = remplacer(haut, indice(g, ex, ey, 0), 'E');
+  // Dessous : la salle secrète, autour du pied de l'échelle.
+  const bas = Array.from({ length: L * H }, () => '#');
+  const x0 = Math.max(1, ex - 1 - Math.floor(h() * 2));
+  const y0 = Math.max(1, ey - 1 - Math.floor(h() * 2));
+  const x1 = Math.min(L - 2, x0 + 2 + Math.floor(h() * 2));
+  const y1 = Math.min(H - 2, y0 + 2 + Math.floor(h() * 2));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) bas[y * L + x] = '.';
+  for (let y = Math.max(1, ey - 1); y <= Math.min(H - 2, ey + 1); y++) for (let x = Math.max(1, ex - 1); x <= Math.min(L - 2, ex + 1); x++) bas[y * L + x] = '.';
+  bas[ey * L + ex] = 'E';
+  const coins = [
+    [x0, y0],
+    [x1, y0],
+    [x0, y1],
+    [x1, y1],
+  ].filter(([a, b]) => bas[b! * L + a!] === '.');
+  for (const [a, b] of coins.slice(0, 1 + Math.floor(h() * 2))) bas[b! * L + a!] = 'C';
+  return { largeur: L, hauteur: H, cases: haut + bas.join('') };
+}
 
 // ---------------------------------------------------------------- les pièges
 

@@ -815,9 +815,9 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>La position</strong> s’affiche en haut de la vue : « Pos
-            12/07 · Dir Nord », la colonne puis la ligne, comptées depuis 0
-            comme dans l’éditeur et le CSV. Le réglage « Afficher la position »
-            la cache.
+            12/07 · Dir Nord » (avec « Niv 2 » s’il y a plusieurs niveaux), la
+            colonne puis la ligne, comptées depuis 0 comme dans l’éditeur et le
+            CSV. Le réglage « Afficher la position » la cache.
           </li>
           <li>
             <strong>La carte</strong> montre les cases déjà vues, les coffres
@@ -825,11 +825,13 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
-            moyen ou grand, avec salles, coffres, pièges et escalier) ; un
-            fichier CSV au format du PicoCalc (0 couloir, 1 mur, et en plus 2
-            coffre, 3 piège, 4 escalier, 5 départ, jusqu’à 100 × 100) ; ou
-            dessiné sur une grille, case par case. « CSV » l’exporte dans ce
-            même format.
+            moyen ou grand, avec salles, coffres, pièges, escalier et, souvent,
+            un passage secret vers un caveau) ; un fichier CSV au format du
+            PicoCalc (0 couloir, 1 mur, et en plus 2 coffre, 3 piège, 4
+            escalier, 5 départ, 6 échelle, 7 passage secret ; une ligne « --- »
+            entre deux niveaux ; jusqu’à 100 × 100) ; ou dessiné sur une grille,
+            case par case. « CSV » l’exporte dans ce même format (sans les
+            déclencheurs, qui restent dans la sauvegarde).
           </li>
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
@@ -845,7 +847,43 @@ const CHAPITRES: Chapitre[] = [
             rejoint l’inventaire. <strong>Pièges</strong> : un jet de sauvegarde
             et des dégâts à lancer, à la mesure du héros.
             <strong>Escalier</strong> : l’étage suivant, plus grand et plus
-            retors.
+            retors (dans un donjon dessiné, le niveau du dessous).
+          </li>
+          <li>
+            <strong>Le bouton Action</strong>, comme dans les jeux d’aventure
+            d’autrefois : choisis un verbe (Examiner, Fouiller, Écouter,
+            Pousser, Tirer, Ouvrir, Utiliser, Monter, Descendre), puis un
+            complément (le mur d’en face, le sol, le plafond, l’échelle, ou un
+            objet de ton sac). La phrase s’écrit en vert : « &gt; POUSSER LE MUR
+            D’EN FACE ». Au clavier : Entrée.
+          </li>
+          <li>
+            <strong>Les passages secrets</strong> ressemblent à des murs.
+            Examine ou fouille le mur d’en face (Sagesse, Perception), ou
+            pousse-le (Force, Athlétisme) : le d20 de l’app avec le modificateur
+            du héros, plus un bonus ou un malus ; ou tes propres dés, puis
+            « Réussi » ou « Raté ». Derrière, souvent, une échelle.
+          </li>
+          <li>
+            <strong>Les échelles et les niveaux</strong> : un donjon peut avoir
+            plusieurs niveaux, l’un sous l’autre. Une échelle relie deux niveaux
+            à la même place ; sur elle, les boutons Monter et Descendre
+            apparaissent à côté d’Action.
+          </li>
+          <li>
+            <strong>L’éditeur</strong> : des onglets Niveau 1, Niveau 2… (« +
+            Niveau » en ajoute un dessous), les pinceaux Échelle (⇅) et Passage
+            secret (?) ; un ⇅ pâle montre une échelle ou un escalier juste
+            au-dessus ou dessous, pour les aligner. Le pinceau{" "}
+            <strong>! Déclencheur</strong> : touche la case où le héros devra se
+            tenir, puis décris la règle. Face à quelle direction (ou n’importe),
+            quel verbe, quel complément ; le test : aucun, un jet de dé (une
+            caractéristique ou une compétence, et son DD), ou un objet à avoir
+            dans le sac ; puis ce qui arrive si c’est réussi, et si c’est raté :
+            ouvrir un passage secret, donner un objet, un trésor, une rencontre
+            (une créature précise, ou au hasard), un piège, ou rien, avec ton
+            texte. « Une seule fois » le retire après une réussite. Sur la
+            grille, un « ! » doré marque les cases qui en ont.
           </li>
           <li>
             Sous un lieu de la quête (badge Lieu, sur place) : « Explorer ses
