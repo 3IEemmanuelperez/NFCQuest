@@ -696,6 +696,14 @@ export function FicheCreature({
 }) {
   const enCours = useCombat().length > 0;
   const repliee = useReglages().ficheRepliee;
+  // L'univers de la créature, SRD compris (4.0.2) : toutes les fiches ont la même ligne, d'où
+  // qu'on les ouvre (Bestiaire, Questadex, Donjon, Combat).
+  const [universLu, setUniversLu] = useState<Univers>();
+  useEffect(() => {
+    if (univers || universDe(c) === SRD.id) return;
+    void base.univers.get(universDe(c)).then(setUniversLu);
+  }, [c.id, univers]);
+  const ficheUnivers = univers ?? (universDe(c) === SRD.id ? SRD : universLu);
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
@@ -711,9 +719,9 @@ export function FicheCreature({
           <p class="fiche-type">
             {c.type} de taille {c.taille}, {c.alignement}
           </p>
-          {univers && univers.id !== SRD.id && (
+          {ficheUnivers && (
             <p class="fiche-univers">
-              <Pastille couleur={univers.couleur} /> {univers.nom}
+              <Pastille couleur={ficheUnivers.couleur} /> {ficheUnivers.nom}
             </p>
           )}
         </div>
