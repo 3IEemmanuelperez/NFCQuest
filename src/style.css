@@ -3595,3 +3595,147 @@ main {
 .fiche-tete h1.rang-rare { color: #4f97ea; }
 .fiche-tete h1.rang-tres-rare { color: #ad72e6; }
 .fiche-tete h1.rang-legendaire { color: #e6b93c; }
+
+/* 3.0 : le Donjon, en fil de fer vert comme sur le PicoCalc. */
+.donjon .cadre-vue {
+  position: relative;
+  margin: 0.6rem auto;
+  max-width: 420px;
+  touch-action: none;
+}
+.fildefer,
+.carte-donjon {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #040a05;
+  border-radius: 6px;
+}
+.fildefer line {
+  stroke: #46f06a;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px rgba(70, 240, 106, 0.6));
+}
+.fildefer .cadre {
+  fill: none;
+  stroke: #1d5a2a;
+}
+.fildefer.alerte line {
+  stroke: #ff6a4a;
+  filter: drop-shadow(0 0 3px rgba(255, 106, 74, 0.7));
+}
+.carte-donjon .mur {
+  fill: #1d5a2a;
+}
+.carte-donjon .sol {
+  fill: #0b1d0f;
+}
+.carte-donjon .coffre {
+  fill: #d9a441;
+}
+.carte-donjon .escalier {
+  fill: #4f97ea;
+}
+.carte-donjon .heros {
+  fill: #46f06a;
+  text-anchor: middle;
+}
+.message-donjon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  margin: 0;
+  text-align: center;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.9rem;
+  text-shadow: 0 0 4px rgba(70, 240, 106, 0.8);
+}
+.croix-donjon {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  max-width: 300px;
+  margin: 0.4rem auto 0.8rem;
+}
+.croix-donjon button {
+  min-height: 3.2rem;
+  font-size: 1.5rem;
+  border-radius: 10px;
+  border: 1px solid #1d5a2a;
+  background: #08140b;
+  color: #46f06a;
+}
+.croix-donjon button:active {
+  background: #12301a;
+}
+.croix-donjon button.pas {
+  font-size: 1.2rem;
+  opacity: 0.8;
+}
+.ligne-donjon .rangee {
+  margin: 0 0 0.6rem 2rem;
+}
+.editeur-donjon {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0.6rem auto;
+  touch-action: none;
+  background: #040a05;
+}
+.editeur-donjon rect {
+  stroke: #0e2a14;
+  stroke-width: 0.5;
+}
+.editeur-donjon .ed-mur {
+  fill: #1d5a2a;
+}
+.editeur-donjon .ed-sol {
+  fill: #08140b;
+}
+.editeur-donjon .ed-coffre {
+  fill: #6b5020;
+}
+.editeur-donjon .ed-piege {
+  fill: #5a1d1d;
+}
+.editeur-donjon .ed-escalier {
+  fill: #1d3a5a;
+}
+.editeur-donjon .ed-depart {
+  fill: #2a5a1d;
+}
+.editeur-donjon text {
+  fill: #e6f0e8;
+  pointer-events: none;
+}
+.donjon .adversaire {
+  position: absolute;
+  inset: 28% 22% 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+.donjon .adversaire img {
+  width: 58%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid #ff6a4a;
+  box-shadow: 0 0 10px rgba(255, 106, 74, 0.6);
+  filter: sepia(0.3) saturate(1.2);
+}
+.donjon .adversaire span {
+  color: #ff6a4a;
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 6px rgba(255, 106, 74, 0.9);
+  background: rgba(4, 10, 5, 0.75);
+  padding: 0.1rem 0.4rem;
+}

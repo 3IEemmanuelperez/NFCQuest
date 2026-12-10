@@ -30,7 +30,10 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
     b: "route",
     role: "Départ en voyage (destination, terrain, allure), ou une halte en chemin.",
   },
-  { b: "lieu", role: "Arrivée quelque part, ou le temps qui passe sur place." },
+  {
+    b: "lieu",
+    role: "Arrivée quelque part, ou le temps qui passe sur place. Sous des ruines, un souterrain, une forteresse ou un sanctuaire : « Explorer ses profondeurs », en fil de fer.",
+  },
   {
     b: "rencontre",
     role: "Un PNJ : choisi, proposé, ou une surprise (parfois un visage connu).",
@@ -641,16 +644,16 @@ const CHAPITRES: Chapitre[] = [
               un cadre doré attend sa photo. Touche l’appareil pour
               photographier ta figurine, ton croquis ou la créature vaincue ; la
               photo est recadrée au carré. Touche le portrait pour le voir en
-              grand, le changer ou le retirer. Dans la liste, une créature qui a son
-              portrait porte son nom en orange. Les portraits partent dans ta
-              sauvegarde.
+              grand, le changer ou le retirer. Dans la liste, une créature qui a
+              son portrait porte son nom en orange. Les portraits partent dans
+              ta sauvegarde.
             </p>
             <p>
               <strong>Les catégories</strong> : sur la fiche, la couleur du nom
               dit la stature du monstre, comme la rareté d’une carte. Gris pour
-              un commun (FP 0 à 1), vert peu commun (2 à 4), bleu rare (5 à
-              10), violet très rare (11 à 16), or légendaire (FP 17 et plus, ou
-              doté d’actions légendaires).
+              un commun (FP 0 à 1), vert peu commun (2 à 4), bleu rare (5 à 10),
+              violet très rare (11 à 16), or légendaire (FP 17 et plus, ou doté
+              d’actions légendaires).
             </p>
             <p>
               <strong>À partir de…</strong> : à la création, sous l’univers,
@@ -781,6 +784,60 @@ const CHAPITRES: Chapitre[] = [
             La sauvegarde garde tes cartes et tes épingles, pas les images (trop
             lourdes). Après une restauration sur un autre téléphone, l’app te
             demande de choisir l’image de nouveau.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "donjon",
+    icone: "donjon",
+    titre: "Le Donjon",
+    contenu: (
+      <>
+        <p>
+          La tuile <strong>Donjons</strong> de l’accueil ouvre un dungeon
+          crawler à l’ancienne, en fil de fer vert : le pendant numérique du
+          plateau de Questaria. On avance case par case dans un labyrinthe, vu
+          de face, comme dans les jeux des années 80.
+        </p>
+        <ul>
+          <li>
+            <strong>Se déplacer</strong> : ▲ avance, ▼ recule, ↶ et ↷ pivotent,
+            ⇤ et ⇥ font un pas de côté. Ou glisse le doigt sur la vue (haut,
+            bas, gauche, droite). Au clavier : les flèches, ou ZQSD.
+          </li>
+          <li>
+            <strong>La carte</strong> montre les cases déjà vues, les coffres
+            (or) et l’escalier (bleu).
+          </li>
+          <li>
+            <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
+            moyen ou grand, avec salles, coffres, pièges et escalier) ; un
+            fichier CSV au format du PicoCalc (0 couloir, 1 mur, et en plus 2
+            coffre, 3 piège, 4 escalier, 5 départ, jusqu’à 100 × 100) ; ou
+            dessiné sur une grille, case par case. « CSV » l’exporte dans ce
+            même format.
+          </li>
+          <li>
+            <strong>Les monstres</strong> surgissent en marchant, de plus en
+            plus probables à chaque pas. Ils viennent des souterrains du SRD ou
+            de l’univers choisi, à la mesure de ta Compagnie. « Combattre » les
+            engage dans l’onglet Combat du Grimoire ; reviens à l’onglet Quête
+            pour reprendre la marche. Une créature qui a son portrait l’affiche
+            au fond du couloir.
+          </li>
+          <li>
+            <strong>Coffres</strong> : trois trouvailles, tu en gardes une, qui
+            rejoint l’inventaire. <strong>Pièges</strong> : un jet de sauvegarde
+            et des dégâts à lancer, à la mesure du héros.
+            <strong>Escalier</strong> : l’étage suivant, plus grand et plus
+            retors.
+          </li>
+          <li>
+            Sous un lieu de la quête (badge Lieu, sur place) : « Explorer ses
+            profondeurs » ouvre le donjon de ce lieu, le même à chaque visite.
+            La partie se garde toute seule, et part dans la sauvegarde.
           </li>
         </ul>
       </>

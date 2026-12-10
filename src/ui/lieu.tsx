@@ -18,6 +18,7 @@ import { NOMS_MOMENTS, type Id } from '../domaine/types';
 import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
+import { aUnDessous } from './donjon';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
@@ -26,10 +27,13 @@ export function EcranLieu({
   entreeId,
   etapeLieu,
   onTermine,
+  onDonjon,
 }: {
   entreeId: Id;
   etapeLieu: 'arrivee' | 'present';
   onTermine: () => void;
+  /** 3.0 : descendre dans le dessous du lieu, en fil de fer. */
+  onDonjon?: (lieu: { id: Id; nom: string }) => void;
 }) {
   const [arrive, setArrive] = useState(etapeLieu === 'present');
   const [version, setVersion] = useState(0);
@@ -43,7 +47,7 @@ export function EcranLieu({
       invite="Ce que tu fais ici (facultatif)"
       avant={
         arrive ? (
-          <SurPlace onTexte={verser} />
+          <SurPlace onTexte={verser} {...(onDonjon ? { onDonjon } : {})} />
         ) : (
           <Arrivee
             entreeId={entreeId}
@@ -186,7 +190,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
 
 type Ambiance = { type: 'aucune' } | { type: 'propositions'; liste: DetailAmbiance[] } | { type: 'surprise'; detail: DetailAmbiance };
 
-function SurPlace({ onTexte }: { onTexte: (t: string) => void }) {
+function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjon?: (lieu: { id: Id; nom: string }) => void }) {
   const [lieu, setLieu] = useState<Lieu>();
   const [etat, setEtat] = useState<EtatJeu>();
   const [ambiance, setAmbiance] = useState<Ambiance>({ type: 'aucune' });
@@ -229,9 +233,16 @@ function SurPlace({ onTexte }: { onTexte: (t: string) => void }) {
         {visites > 1 ? ` · ${visites}e visite` : ''}
       </p>
       {lieu.notes && <p class="presage">{lieu.notes}</p>}
-      <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>
-        Sur la carte
-      </Bouton>
+      <div class="rangee">
+        <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>
+          Sur la carte
+        </Bouton>
+        {onDonjon && aUnDessous(lieu.type) && (
+          <Bouton icone="donjon" onClick={() => onDonjon({ id: lieu.id, nom: lieu.nom })}>
+            Explorer ses profondeurs
+          </Bouton>
+        )}
+      </div>
 
       {ambiance.type === 'aucune' && (
         <div class="rangee">

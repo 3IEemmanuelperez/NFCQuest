@@ -4,6 +4,7 @@ import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
 import type { SortPerso } from '../domaine/sortsPerso';
 import type { Portrait } from '../domaine/portraits';
+import type { Donjon } from '../domaine/donjon';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -37,6 +38,7 @@ export class BaseQuete extends Dexie {
   declare univers: Table<Univers, string>;
   declare creatures: Table<CreaturePerso, string>;
   declare cartes: Table<Carte, string>;
+  declare donjons: Table<Donjon, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
@@ -87,6 +89,8 @@ export class BaseQuete extends Dexie {
     this.version(13).stores({ sorts: 'id, universId' });
     // 2.6 (portraits) : la photo carrée d'une créature, clé = id de la créature.
     this.version(14).stores({ portraits: 'creatureId' });
+    // 3.0 (le Donjon) : les donjons en fil de fer et la partie en cours dans chacun.
+    this.version(15).stores({ donjons: 'id, lieuId' });
   }
 }
 

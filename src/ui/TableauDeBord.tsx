@@ -59,6 +59,7 @@ export function TableauDeBord({
   onFils,
   onNotice,
   onCarte,
+  onDonjons,
   onAventures,
   onEvenement,
 }: {
@@ -71,6 +72,8 @@ export function TableauDeBord({
   onFils: () => void;
   onNotice: () => void;
   onCarte: () => void;
+  /** 3.0 : le Donjon en fil de fer. */
+  onDonjons: () => void;
   onAventures: (mj?: string) => void;
   /** Le badge Événement, sans le badge. */
   onEvenement: () => void;
@@ -243,6 +246,7 @@ export function TableauDeBord({
           onClick={() => onAventures()}
         />
         <Tuile icone="carte" nom="Carte du monde" large onClick={onCarte} />
+        <Tuile icone="donjon" nom="Donjons" large onClick={onDonjons} />
         <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
         <Tuile icone="fil" nom="Fils" onClick={onFils} />
         <Tuile icone="lieu" nom="Lieux" onClick={onCarnet} />

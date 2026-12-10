@@ -49,6 +49,7 @@ import { AppliquerJet } from './ui/melee';
 import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
+import { EcranDonjons } from './ui/donjon';
 import { surveillerHautDePage } from './ui/hautDePage';
 import { AnnoncesAventure } from './ui/aventureJeu';
 import { EcranAventures } from './ui/aventures';
@@ -82,6 +83,7 @@ type Vue =
   | { type: 'matin' }
   | { type: 'sauvegarde' }
   | { type: 'notice' }
+  | { type: 'donjons'; lieu?: { id: Id; nom: string } }
   | { type: 'aventures'; mj?: string }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
@@ -306,6 +308,7 @@ function Contenu({
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => ouvrirCarte()}
+          onDonjons={() => setVue({ type: 'donjons' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
           onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />
@@ -391,7 +394,18 @@ function Contenu({
       return <EcranRoute key={vue.entreeId} entreeId={vue.entreeId} etape={vue.etape} onTermine={accueil} />;
 
     case 'lieu':
-      return <EcranLieu key={vue.entreeId} entreeId={vue.entreeId} etapeLieu={vue.etapeLieu} onTermine={accueil} />;
+      return (
+        <EcranLieu
+          key={vue.entreeId}
+          entreeId={vue.entreeId}
+          etapeLieu={vue.etapeLieu}
+          onTermine={accueil}
+          onDonjon={(lieu) => setVue({ type: 'donjons', lieu })}
+        />
+      );
+
+    case 'donjons':
+      return <EcranDonjons key={vue.lieu?.id ?? 'liste'} onTermine={accueil} {...(vue.lieu ? { lieu: vue.lieu } : {})} />;
 
     case 'carnet':
       return <EcranCarnet onTermine={accueil} />;
