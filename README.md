@@ -102,6 +102,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 4.0.0 — ❖ le Questadex, notre Pokédex : les créatures numérotées univers par univers (vues ou en silhouette, compteurs par catégorie) et un album par famille ; des photos pour les héros, PNJ, lieux, objets magiques, haltes et événements, donjons, aventures et quêtes ; le Songe puise dans les familles choisies (25 photos en tout)
 - [x] 4.0.1 — correctif : le cadre doré d’une fiche sans univers (le Couatl du SRD) ne touche plus le trait du dessous
 - [x] 4.0.2 — correctif : toutes les fiches de créature montrent leur univers, SRD compris, d’où qu’on les ouvre (Bestiaire, Questadex, Donjon, Combat)
+- [x] 4.1.0 — ✦ le Songe : cinq tableaux de plus (Persiennes, Mosaïque, Spirale, Orage avec sa pluie, Parchemin) ; le médaillon de Constellation montre le haut du portrait, là où est le visage
 
 ## Crédits
 

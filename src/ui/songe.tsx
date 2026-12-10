@@ -396,6 +396,8 @@ interface Couche {
     y1: number;
     s1: number;
   };
+  /** L'ordre d'apparition des tesselles de la mosaïque. */
+  ordre: number[];
 }
 
 const PARTICULES: Record<Tableau, Mode> = {
@@ -405,7 +407,57 @@ const PARTICULES: Record<Tableau, Mode> = {
   vitrail: "poussiere",
   phosphore: "aucune",
   astres: "etoiles",
+  persiennes: "poussiere",
+  mosaique: "poussiere",
+  spirale: "etoiles",
+  orage: "pluie",
+  parchemin: "aucune",
 };
+
+/** Les tesselles (6 × 6) : leur ordre d'apparition, au hasard ou en spirale depuis le centre. */
+const COTE = 6;
+function ordreSpirale(): number[] {
+  // Les cases triées par distance au centre, puis par angle : une spirale qui s'enroule.
+  const c = (COTE - 1) / 2;
+  const l = Array.from({ length: COTE * COTE }, (_, i) => {
+    const x = (i % COTE) - c;
+    const y = Math.floor(i / COTE) - c;
+    const r = Math.max(Math.abs(x), Math.abs(y));
+    const a = (Math.atan2(y, x) + Math.PI * 2.5) % (Math.PI * 2);
+    return { i, k: r * 10 + a };
+  });
+  const rang = new Array<number>(COTE * COTE);
+  l.sort((a, b) => a.k - b.k).forEach((e, n) => (rang[e.i] = n));
+  return rang;
+}
+const SPIRALE = ordreSpirale();
+function ordreHasard(): number[] {
+  const l = Array.from({ length: COTE * COTE }, (_, i) => i);
+  for (let i = l.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [l[i], l[j]] = [l[j]!, l[i]!];
+  }
+  const rang = new Array<number>(l.length);
+  l.forEach((v, n) => (rang[v] = n));
+  return rang;
+}
+
+function Tesselles({ ordre }: { ordre: number[] }) {
+  return (
+    <div class="sg-tesselles">
+      {ordre.map((n, i) => (
+        <span
+          key={i}
+          style={{
+            "--x": String(i % COTE),
+            "--y": String(Math.floor(i / COTE)),
+            "--n": String(n),
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 function Reverie({
   songe,
@@ -458,6 +510,7 @@ function Reverie({
       cle: ++compteur.current,
       plan: plan as Couche["plan"],
       url,
+      ordre: ordreHasard(),
       derive: {
         x0: (r() - 0.5) * 8,
         y0: (r() - 0.5) * 8,
@@ -669,7 +722,30 @@ function CoucheSonge({
       {t === "astres" && (
         <div class="sg-medaillon">
           <div class="sg-anneau" />
+          {/* Le haut du portrait au centre du médaillon : on y voit le visage, pas le ventre. */}
+          <div class="sg-portrait sg-visage" role="img" aria-label={f.nom} />
+        </div>
+      )}
+      {t === "persiennes" && (
+        <div class="sg-stores">
+          {Array.from({ length: 7 }, (_, i) => (
+            <span key={i} style={{ "--i": String(i) }} />
+          ))}
+        </div>
+      )}
+      {t === "mosaique" && <Tesselles ordre={c.ordre} />}
+      {t === "spirale" && <Tesselles ordre={SPIRALE} />}
+      {t === "orage" && (
+        <>
           <img class="sg-portrait" src={c.url} alt="" />
+          <div class="sg-eclair" />
+        </>
+      )}
+      {t === "parchemin" && (
+        <div class="sg-velin">
+          <img class="sg-portrait" src={c.url} alt="" />
+          <span class="sg-rouleau haut" />
+          <span class="sg-rouleau bas" />
         </div>
       )}
       <div class="sg-vignette" />
@@ -703,7 +779,7 @@ function CoucheSonge({
 
 // ---------------------------------------------------------------- les particules
 
-type Mode = "poussiere" | "braises" | "etoiles" | "aucune";
+type Mode = "poussiere" | "braises" | "etoiles" | "pluie" | "aucune";
 
 interface Grain {
   x: number;
@@ -758,6 +834,16 @@ function Particules({
           vie: r(),
           phase: r() * 6.28,
         };
+      if (m === "pluie")
+        return {
+          x: r() * W * 1.3 - W * 0.15,
+          y: partout ? r() * H : -20 - r() * H * 0.3,
+          vx: -2.2,
+          vy: 11 + r() * 7,
+          r: 10 + r() * 16,
+          vie: r(),
+          phase: r() * 6.28,
+        };
       if (m === "etoiles")
         return {
           x: r() * W,
@@ -805,6 +891,16 @@ function Particules({
               ? Math.sin(t * 2 + g.phase) * 0.35
               : Math.sin(t * 0.5 + g.phase) * 0.12);
           g.y += g.vy;
+        }
+        if (m === "pluie") {
+          if (g.y > H + 20) Object.assign(g, neuf(m, false));
+          ctx.strokeStyle = `rgba(185, 205, 230, ${0.18 + g.vie * 0.25})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y);
+          ctx.lineTo(g.x + (g.vx * g.r) / g.vy, g.y + g.r);
+          ctx.stroke();
+          continue;
         }
         if (m === "braises") {
           g.vie += 0.004;

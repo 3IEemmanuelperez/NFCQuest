@@ -12,7 +12,7 @@ import { cleNom } from './lieux';
 /** Il faut au moins ce nombre de photos (familles choisies confondues) pour s'endormir. */
 export const MIN_PORTRAITS = 25;
 
-export type Tableau = 'derive' | 'braises' | 'brume' | 'vitrail' | 'phosphore' | 'astres';
+export type Tableau = 'derive' | 'braises' | 'brume' | 'vitrail' | 'phosphore' | 'astres' | 'persiennes' | 'mosaique' | 'spirale' | 'orage' | 'parchemin';
 
 export const TABLEAUX: { t: Tableau; nom: string; texte: string }[] = [
   { t: 'derive', nom: 'Lente dérive', texte: 'Le portrait glisse et s’approche, dans une poussière d’or.' },
@@ -21,6 +21,11 @@ export const TABLEAUX: { t: Tableau; nom: string; texte: string }[] = [
   { t: 'vitrail', nom: 'Vitrail', texte: 'Le portrait se compose en lames de lumière, comme un vitrail.' },
   { t: 'phosphore', nom: 'Phosphore', texte: 'Vert sur noir, lignes de balayage : l’écran du Donjon.' },
   { t: 'astres', nom: 'Constellation', texte: 'Un médaillon d’or tourne lentement sous un ciel étoilé.' },
+  { t: 'persiennes', nom: 'Persiennes', texte: 'Des lames horizontales glissent tour à tour, comme des volets qu’on ouvre.' },
+  { t: 'mosaique', nom: 'Mosaïque', texte: 'Trente-six tesselles se posent une à une, au hasard.' },
+  { t: 'spirale', nom: 'Spirale', texte: 'Les tesselles naissent au centre et s’enroulent jusqu’aux bords.' },
+  { t: 'orage', nom: 'Orage', texte: 'La pluie tombe ; chaque éclair révèle le monstre un instant.' },
+  { t: 'parchemin', nom: 'Parchemin', texte: 'Le portrait se déroule à l’encre sépia, sur un vieux vélin.' },
 ];
 export const NOMS_TABLEAUX = Object.fromEntries(TABLEAUX.map((x) => [x.t, x.nom])) as Record<Tableau, string>;
 

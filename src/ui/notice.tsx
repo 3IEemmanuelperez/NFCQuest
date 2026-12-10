@@ -1055,11 +1055,17 @@ const CHAPITRES: Chapitre[] = [
             Questadex, quand et comme tu le veux, le rapproche de son réveil.
           </li>
           <li>
-            <strong>Six tableaux</strong> : Lente dérive (le portrait glisse
+            <strong>Onze tableaux</strong> : Lente dérive (le portrait glisse
             dans une poussière d’or), Braises (au coin du feu), Brume (le
-            monstre sort du brouillard), Vitrail (sept lames serties d’or),
-            Phosphore (vert sur noir, l’écran du Donjon) et Constellation (un
-            médaillon d’or sous les étoiles, et parfois une étoile filante).
+            monstre sort du brouillard), Vitrail (sept lames verticales serties
+            d’or), Phosphore (vert sur noir, l’écran du Donjon), Constellation
+            (un médaillon d’or sous les étoiles, tourné vers le haut du
+            portrait, là où est le visage, et parfois une étoile filante),
+            Persiennes (sept lames horizontales qui glissent tour à tour),
+            Mosaïque (36 tesselles posées au hasard), Spirale (les tesselles
+            naissent au centre et s’enroulent), Orage (sous la pluie, chaque
+            éclair révèle le monstre) et Parchemin (un vélin qui se déroule, le
+            portrait à l’encre sépia).
           </li>
           <li>
             <strong>La légende</strong> : le nom (pour une créature, dans la
