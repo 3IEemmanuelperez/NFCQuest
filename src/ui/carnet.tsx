@@ -6,6 +6,7 @@ import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
+import { PortraitDe } from './portrait';
 
 export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
   const [lieux, setLieux] = useState<Lieu[]>();
@@ -92,7 +93,7 @@ function FicheLieu({
   };
 
   return (
-    <Ecran titre={lieu.nom}>
+    <Ecran titre={lieu.nom} photo={<PortraitDe famille="lieu" cibleId={lieu.id} nom={lieu.nom} />}>
       <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
       <div class="grille-choix">
         {TYPES_LIEU.map((t) => (

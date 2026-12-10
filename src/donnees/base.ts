@@ -6,6 +6,7 @@ import type { SortPerso } from '../domaine/sortsPerso';
 import type { Portrait } from '../domaine/portraits';
 import type { Donjon } from '../domaine/donjon';
 import type { Songe } from '../domaine/songe';
+import type { ImageFiche } from '../domaine/images';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -41,6 +42,7 @@ export class BaseQuete extends Dexie {
   declare cartes: Table<Carte, string>;
   declare donjons: Table<Donjon, string>;
   declare songes: Table<Songe, string>;
+  declare images: Table<ImageFiche, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
@@ -95,6 +97,8 @@ export class BaseQuete extends Dexie {
     this.version(15).stores({ donjons: 'id, lieuId' });
     // V3.4 (Songe) : les réglages de l'économiseur d'écran.
     this.version(16).stores({ songes: 'id' });
+    // V4.0 (Questadex) : les photos des héros, PNJ, lieux, objets, haltes, donjons, aventures et quêtes.
+    this.version(17).stores({ images: 'id, famille' });
   }
 }
 

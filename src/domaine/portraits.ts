@@ -1,5 +1,5 @@
-// Le portrait d'une créature : une photo carrée prise après l'avoir vaincue (la figurine sur la table,
-// le croquis du carnet…). Un par créature, du SRD comme des univers du joueur. Il reste dans le
+// Le portrait d'une créature : une photo carrée, prise quand et comme on le veut (la figurine sur la
+// table, le croquis du carnet…). Un par créature, du SRD comme des univers du joueur. Il reste dans le
 // téléphone ; la sauvegarde l'emporte en base64.
 import type { BaseQuete } from '../donnees/base';
 import { depuisBase64, versBase64 } from './photos';

@@ -1,7 +1,10 @@
-// Le portrait d'une créature, en haut à droite de sa fiche : un cadre doré, comme un tableau
-// accroché au mur d'un château. Vide, il attend sa photo ; plein, un toucher l'agrandit.
+// Le portrait d'une fiche, en haut à droite : un cadre doré, comme un tableau accroché au mur d'un
+// château. Vide, il attend sa photo ; plein, un toucher l'agrandit. Depuis la 4.0, toutes les
+// familles en ont un : créatures, héros, PNJ, lieux, objets magiques, haltes et événements,
+// donjons, aventures, quêtes. Le petit cadre se glisse dans une ligne de liste.
 import { useEffect, useState } from 'preact/hooks';
-import { carreCentre, creaturesAvecPortrait, enregistrerPortrait, lirePortrait, retirerPortrait, type Portrait } from '../domaine/portraits';
+import { avecImage, enregistrerImage, lireImage, retirerImage, type Famille, type ImageLue } from '../domaine/images';
+import { carreCentre } from '../domaine/portraits';
 import { base } from '../donnees/base';
 import { Ico } from './icones';
 
@@ -27,16 +30,22 @@ async function preparerPortrait(f: File): Promise<{ type: string; donnees: Array
   }
 }
 
-// Les listes du Bestiaire écrivent en orange le nom des créatures qui ont leur photo.
+// Les listes du Bestiaire écrivent en orange le nom des créatures qui ont leur photo ; le
+// Questadex et le Songe suivent aussi chaque photo prise ou retirée.
 const ecouteurs = new Set<() => void>();
-function signalerPortraits() {
+export function signalerImages() {
   for (const f of ecouteurs) f();
 }
-export function useAvecPortrait(): Set<string> {
+/** Être prévenu quand une photo change, n'importe où. */
+export function surImages(f: () => void): () => void {
+  ecouteurs.add(f);
+  return () => ecouteurs.delete(f);
+}
+export function useAvecPortrait(famille: Famille = 'creature'): Set<string> {
   const [ids, setIds] = useState<Set<string>>(new Set());
   useEffect(() => {
     let vivant = true;
-    const relire = () => void creaturesAvecPortrait(base).then((s) => vivant && setIds(s));
+    const relire = () => void avecImage(base, famille).then((s) => vivant && setIds(s));
     relire();
     ecouteurs.add(relire);
     return () => {
@@ -47,7 +56,7 @@ export function useAvecPortrait(): Set<string> {
   return ids;
 }
 
-function useLien(p: Portrait | undefined): string | undefined {
+export function useLien(p: ImageLue | undefined): string | undefined {
   const [lien, setLien] = useState<string>();
   useEffect(() => {
     if (!p) return setLien(undefined);
@@ -75,7 +84,21 @@ function AppareilPhoto() {
 }
 
 /** Le choix d'une photo : l'appareil ou la photothèque, au choix du téléphone. */
-function ChoixPortrait({ creatureId, nom, children, classe, onFait }: { creatureId: string; nom: string; children: preact.ComponentChildren; classe: string; onFait: () => void }) {
+function ChoixPortrait({
+  famille,
+  cibleId,
+  nom,
+  children,
+  classe,
+  onFait,
+}: {
+  famille: Famille;
+  cibleId: string;
+  nom: string;
+  children: preact.ComponentChildren;
+  classe: string;
+  onFait: () => void;
+}) {
   const [attente, setAttente] = useState(false);
   return (
     <label class={`${classe}${attente ? ' attente' : ''}`} aria-label={`Photographier ${nom}`} title={`Photographier ${nom}`}>
@@ -92,8 +115,8 @@ function ChoixPortrait({ creatureId, nom, children, classe, onFait }: { creature
           if (!f) return;
           setAttente(true);
           try {
-            await enregistrerPortrait(base, creatureId, await preparerPortrait(f));
-            signalerPortraits();
+            await enregistrerImage(base, famille, cibleId, await preparerPortrait(f));
+            signalerImages();
             onFait();
           } catch {
             // Une image illisible : rien ne change, le cadre reste tel quel.
@@ -107,9 +130,9 @@ function ChoixPortrait({ creatureId, nom, children, classe, onFait }: { creature
 }
 
 /** Le cadre doré et ses quatre coins. */
-function Cadre({ children, vide = false }: { children: preact.ComponentChildren; vide?: boolean }) {
+function Cadre({ children, vide = false, petit = false }: { children: preact.ComponentChildren; vide?: boolean; petit?: boolean }) {
   return (
-    <span class={vide ? 'portrait vide' : 'portrait'}>
+    <span class={`portrait${vide ? ' vide' : ''}${petit ? ' petit' : ''}`}>
       <span class="portrait-coin hg" aria-hidden="true" />
       <span class="portrait-coin hd" aria-hidden="true" />
       <span class="portrait-coin bg" aria-hidden="true" />
@@ -120,39 +143,52 @@ function Cadre({ children, vide = false }: { children: preact.ComponentChildren;
 }
 
 export function PortraitCreature({ creatureId, nom }: { creatureId: string; nom: string }) {
-  const [p, setP] = useState<Portrait | null>();
+  return <PortraitDe famille="creature" cibleId={creatureId} nom={nom} />;
+}
+
+/** Le cadre d'une fiche, de n'importe quelle famille ; `petit` pour une ligne de liste. */
+export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: Famille; cibleId: string; nom: string; petit?: boolean }) {
+  const [p, setP] = useState<ImageLue | null>();
   const [grand, setGrand] = useState(false);
-  const relire = () => void lirePortrait(base, creatureId).then((x) => setP(x ?? null));
+  const relire = () => void lireImage(base, famille, cibleId).then((x) => setP(x ?? null));
   useEffect(() => {
     relire();
     setGrand(false);
-  }, [creatureId]);
+  }, [famille, cibleId]);
   const lien = useLien(p ?? undefined);
-  if (p === undefined) return <span class="portrait-place" />;
+  if (p === undefined) return <span class={petit ? 'portrait-place petit' : 'portrait-place'} />;
   if (!p)
     return (
-      <ChoixPortrait creatureId={creatureId} nom={nom} classe="portrait-bouton" onFait={relire}>
-        <Cadre vide>
+      <ChoixPortrait famille={famille} cibleId={cibleId} nom={nom} classe={petit ? 'portrait-bouton petit' : 'portrait-bouton'} onFait={relire}>
+        <Cadre vide petit={petit}>
           <AppareilPhoto />
         </Cadre>
       </ChoixPortrait>
     );
   return (
     <>
-      <button class="portrait-bouton" aria-label={`Voir le portrait de ${nom}`} onClick={() => setGrand(true)}>
-        <Cadre>{lien && <img src={lien} alt={`Portrait de ${nom}`} />}</Cadre>
+      <button
+        class={petit ? 'portrait-bouton petit' : 'portrait-bouton'}
+        aria-label={`Voir la photo de ${nom}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setGrand(true);
+        }}
+      >
+        <Cadre petit={petit}>{lien && <img src={lien} alt={`Photo de ${nom}`} />}</Cadre>
       </button>
       {grand && (
         <div class="portrait-grand" role="dialog" aria-label={`Portrait de ${nom}`} onClick={() => setGrand(false)}>
           <div class="portrait-grand-boite" onClick={(e) => e.stopPropagation()}>
-            <Cadre>{lien && <img src={lien} alt={`Portrait de ${nom}`} />}</Cadre>
+            <Cadre>{lien && <img src={lien} alt={`Photo de ${nom}`} />}</Cadre>
             <p class="portrait-legende">
               {nom}
               <span class="contexte"> · {new Date(p.priseLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </p>
             <div class="rangee">
               <ChoixPortrait
-                creatureId={creatureId}
+                famille={famille}
+                cibleId={cibleId}
                 nom={nom}
                 classe="choix"
                 onFait={() => {
@@ -165,8 +201,8 @@ export function PortraitCreature({ creatureId, nom }: { creatureId: string; nom:
               <button
                 class="choix"
                 onClick={async () => {
-                  await retirerPortrait(base, creatureId);
-                  signalerPortraits();
+                  await retirerImage(base, famille, cibleId);
+                  signalerImages();
                   setGrand(false);
                   relire();
                 }}

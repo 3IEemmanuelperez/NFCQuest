@@ -618,7 +618,7 @@ const CHAPITRES: Chapitre[] = [
     titre: "Le Grimoire",
     contenu: (
       <>
-        <p>Cinq onglets en haut, en icônes :</p>
+        <p>Six onglets en haut, en icônes :</p>
         <ul>
           <li>
             <strong>⚜︎ Compagnie</strong> : tes héros. Création en 8 étapes, puis
@@ -642,12 +642,12 @@ const CHAPITRES: Chapitre[] = [
             </p>
             <p>
               <strong>Le portrait</strong> : en haut à droite de chaque fiche,
-              un cadre doré attend sa photo. Touche l’appareil pour
-              photographier ta figurine, ton croquis ou la créature vaincue ; la
-              photo est recadrée au carré. Touche le portrait pour le voir en
-              grand, le changer ou le retirer. Dans la liste, une créature qui a
-              son portrait porte son nom en orange. Les portraits partent dans
-              ta sauvegarde.
+              un cadre doré attend sa photo. Touche l’appareil pour y mettre une
+              photo : ta figurine, un croquis, la table de jeu, ce que tu veux,
+              quand tu veux ; la photo est recadrée au carré. Touche le portrait
+              pour le voir en grand, le changer ou le retirer. Dans la liste,
+              une créature qui a son portrait porte son nom en orange. Les
+              portraits partent dans ta sauvegarde.
             </p>
             <p>
               <strong>Les catégories</strong> : sur la fiche, la couleur du nom
@@ -667,6 +667,10 @@ const CHAPITRES: Chapitre[] = [
               créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).
               Change le nom et ce que tu veux : l’original reste intact.
             </p>
+          </li>
+          <li>
+            <strong>❖ Questadex</strong> : la collection de tes photos,
+            créatures numérotées et albums (voir « Le Questadex »).
           </li>
           <li>
             <strong>⚜︎ Antagonistes</strong> : un ennemi unique qui revient
@@ -992,6 +996,47 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "questadex",
+    icone: "questadex",
+    titre: "Le Questadex",
+    contenu: (
+      <>
+        <p>
+          La collection de Questaria : Grimoire, onglet{" "}
+          <strong>❖ Questadex</strong>. Tu la remplis à ta façon, quand tu
+          veux : rien n’impose de photo, à aucun moment.
+        </p>
+        <ul>
+          <li>
+            <strong>Les créatures</strong>, numérotées univers par univers (N°
+            001, N° 002…, par ordre alphabétique). Celles qui ont leur photo
+            s’affichent, leur nom dans la couleur de leur catégorie ; les autres
+            restent en silhouette « ??? ». Un compteur par univers et par
+            catégorie (« 7 / 64 rares »), et Toutes, Vues ou À voir. Touche une
+            case pour ouvrir la fiche, où le cadre doré attend sa photo.
+          </li>
+          <li>
+            <strong>Les albums</strong> : Héros, PNJ, Lieux, Objets magiques,
+            Haltes et événements, Donjons, Aventures, Quêtes. Chaque album dit
+            où se trouve son cadre doré.
+          </li>
+          <li>
+            <strong>Où sont les cadres</strong> : sur la fiche d’un héros
+            (Compagnie), d’un PNJ (carnet de PNJ), d’un lieu (carnet de lieux,
+            et sur place avec le badge Lieu), d’un objet magique (Inventaire et
+            Règles : un même objet garde la même photo), sur une halte de la
+            Route ou un événement (dans le journal), et dans les listes des
+            Donjons, des Aventures et des quêtes.
+          </li>
+          <li>
+            Toutes ces photos nourrissent <strong>le Songe</strong> et partent
+            dans ta sauvegarde.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "songe",
     icone: "songe",
     titre: "Le Songe",
@@ -999,15 +1044,15 @@ const CHAPITRES: Chapitre[] = [
       <>
         <p>
           L’économiseur d’écran de Questaria, à l’ancienne : onglet Dés, puis{" "}
-          <strong>✦ Songe</strong>. Les portraits de tes monstres défilent en
+          <strong>✦ Songe</strong>. Les photos de ton Questadex défilent en
           tableaux animés, plein écran, et l’écran reste allumé. Mets ta
           musique, lance-le, et laisse-toi emporter.
         </p>
         <ul>
           <li>
-            <strong>Il s’éveille à 25 portraits</strong> : une jauge compte ceux
-            que tu as. Un portrait se prend sur la fiche d’un monstre du
-            Bestiaire, après l’avoir vaincu.
+            <strong>Il s’éveille à 25 photos</strong>, toutes familles choisies
+            confondues : une jauge les compte. Chaque image ajoutée à ton
+            Questadex, quand et comme tu le veux, le rapproche de son réveil.
           </li>
           <li>
             <strong>Six tableaux</strong> : Lente dérive (le portrait glisse
@@ -1017,9 +1062,10 @@ const CHAPITRES: Chapitre[] = [
             médaillon d’or sous les étoiles, et parfois une étoile filante).
           </li>
           <li>
-            <strong>La légende</strong> : le nom, dans la couleur de sa
-            catégorie (gris, vert, bleu, violet, or), puis le FP, le type et
-            l’univers.
+            <strong>La légende</strong> : le nom (pour une créature, dans la
+            couleur de sa catégorie : gris, vert, bleu, violet, or), puis son
+            détail : le FP, le type et l’univers d’une créature, l’espèce et la
+            classe d’un héros, le type d’un lieu…
           </li>
           <li>
             <strong>Se réveiller</strong> : touche l’écran, puis Pause, Suivant
@@ -1031,9 +1077,11 @@ const CHAPITRES: Chapitre[] = [
             Choisis ses tableaux, combien de secondes par portrait (5 à 20),
             l’ordre (au hasard, de A à Z, du commun au légendaire), la légende,
             la poussière, braises et étoiles (aucune à beaucoup), l’heure dans
-            un coin, et seulement certains univers ou certaines catégories. Il
-            faut aussi 25 portraits après ces filtres. « Le Songe de Questaria »
-            reste toujours là, avec tout.
+            un coin, les familles de photos où il puise (créatures, héros, PNJ,
+            lieux, objets magiques, haltes et événements, donjons, aventures,
+            quêtes) et, pour les créatures, seulement certains univers ou
+            certaines catégories. Il faut aussi 25 photos avec ces choix. « Le
+            Songe de Questaria » reste toujours là, avec tout.
           </li>
         </ul>
       </>

@@ -25,6 +25,8 @@ import { base } from "../donnees/base";
 import { Bouton } from "./commun";
 import { jeterFormule, Jet } from "./des";
 import { allerA, useNavigation } from "./navigation";
+import { PortraitDe } from './portrait';
+import { cleObjet } from '../domaine/images';
 
 // ---------------------------------------------------------------- le glossaire, partout
 
@@ -645,6 +647,7 @@ function VueObjet({
       <div class="regle-entete">
         <h1>{o.nom}</h1>
         <Etoile marque={marque} onMarquer={onMarquer} />
+        <PortraitDe famille="objet" cibleId={cleObjet(o.nom)} nom={o.nom} petit />
       </div>
       <p class="sous-titre">
         <em>{o.sousTitre}</em>

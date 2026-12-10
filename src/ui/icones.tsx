@@ -45,6 +45,7 @@ export const ICONES = {
   donjon: '⌗',
   reglages: '⚙' + T,
   songe: '✦' + T,
+  questadex: '❖' + T,
 } as const;
 
 export type NomIcone = keyof typeof ICONES;

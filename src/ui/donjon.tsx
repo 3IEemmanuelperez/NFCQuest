@@ -96,6 +96,7 @@ import { Pastille } from './creatures';
 import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
+import { PortraitDe } from './portrait';
 
 // ---------------------------------------------------------------- la vue en fil de fer
 
@@ -1691,6 +1692,9 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
       <div class="bloc">
         {liste?.map((d) => (
           <div key={d.id} class="ligne-donjon">
+            <span class="ligne-photo">
+              <PortraitDe famille="donjon" cibleId={d.id} nom={d.nom} petit />
+            </span>
             <button class="ligne" onClick={() => setVue({ type: 'jeu', d })}>
               <Pastille couleur={nomUnivers(d.universId)?.couleur ?? SRD.couleur} />
               <span class="ligne-texte">

@@ -10,6 +10,7 @@ import { Bouton } from './commun';
 import { allerA, useNavigation } from './navigation';
 import { signalerHeros } from './compagnie';
 import { Ico } from './icones';
+import { PortraitDe } from './portrait';
 
 export const libelleLien = (q: Quete, toutes: Quete[]) => {
   if (!q.lien) return undefined;
@@ -37,7 +38,8 @@ export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNou
       <h2>Mes quêtes</h2>
       {ouvertes.map((q) => (
         <div key={q.id} class="quete-ligne">
-          <div>
+          <PortraitDe famille="quete" cibleId={q.id} nom={q.titre} petit />
+          <div class="quete-ligne-texte">
             <p>
               <span class={q.statut === 'active' ? 'pastille-quete suivie' : 'pastille-quete'} aria-hidden="true" />
               <strong>{q.titre}</strong> <span class="contexte">· jour {q.jourCourant} · {statutLisible(q)}</span>
@@ -277,7 +279,8 @@ export function Chronique() {
   const enfants = (id: string) => toutes.filter((q) => q.lien?.queteId === id);
   const branche = (q: Quete, profondeur: number): preact.ComponentChildren => (
     <div key={q.id} style={{ marginLeft: `${profondeur}rem` }} class="chronique-ligne">
-      <p>
+      <p class="chronique-titre">
+        <PortraitDe famille="quete" cibleId={q.id} nom={q.titre} petit />
         {profondeur > 0 && <span class="contexte">↳ </span>}
         <strong>{q.titre}</strong> <span class="contexte">· {statutLisible(q)}</span>
       </p>

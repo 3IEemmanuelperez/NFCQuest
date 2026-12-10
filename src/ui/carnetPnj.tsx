@@ -7,6 +7,7 @@ import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { ChoixAttitude } from './rencontre';
+import { PortraitDe } from './portrait';
 
 export function EcranCarnetPnj({ onTermine }: { onTermine: () => void }) {
   const [pnjs, setPnjs] = useState<Pnj[]>();
@@ -103,7 +104,7 @@ function FichePnjCarnet({
   );
 
   return (
-    <Ecran titre={pnj.nom}>
+    <Ecran titre={pnj.nom} photo={<PortraitDe famille="pnj" cibleId={pnj.id} nom={pnj.nom} />}>
       {champ('Nom', nom, setNom)}
       {champ('Rôle (aubergiste, garde…)', role, setRole)}
       {champ('Trait', trait, setTrait)}

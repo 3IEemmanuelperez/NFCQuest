@@ -5,16 +5,28 @@ import { ICONES_AUTO, Ico, type NomIcone } from "./icones";
 
 export function Ecran({
   titre,
+  photo,
   children,
 }: {
   titre: string;
+  /** Le cadre doré d'une fiche (4.0), en haut à droite du titre. */
+  photo?: ComponentChildren;
   children: ComponentChildren;
 }) {
   return (
     <section class="ecran">
-      <h1>
-        <Separe texte={titre} />
-      </h1>
+      {photo ? (
+        <div class="fiche-tete">
+          <h1 class="fiche-tete-texte">
+            <Separe texte={titre} />
+          </h1>
+          {photo}
+        </div>
+      ) : (
+        <h1>
+          <Separe texte={titre} />
+        </h1>
+      )}
       {children}
     </section>
   );

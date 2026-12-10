@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 export type Onglet = 'grimoire' | 'quete' | 'des';
-export type OngletHaut = 'compagnie' | 'bestiaire' | 'sorts' | 'combat' | 'regles';
+export type OngletHaut = 'compagnie' | 'bestiaire' | 'questadex' | 'sorts' | 'combat' | 'regles';
 
 export interface EtatNavigation {
   onglet: Onglet;

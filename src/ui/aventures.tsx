@@ -24,6 +24,7 @@ import { Atelier } from './atelier';
 import { Bouton, Ecran } from './commun';
 import { Ico } from './icones';
 import { allerA, useNavigation } from './navigation';
+import { PortraitDe } from './portrait';
 
 const ID_EXEMPLE = 'exemple-dette-du-passeur';
 
@@ -208,9 +209,12 @@ export function EcranAventures({
       )}
       {liste?.map((a) => (
         <div key={a.id} class="carte aventure-fiche">
-          <p class="aventure-titre">
-            <Ico n="aventure" /> {a.titre || 'Aventure sans titre'}
-          </p>
+          <div class="fiche-tete">
+            <p class="aventure-titre fiche-tete-texte">
+              <Ico n="aventure" /> {a.titre || 'Aventure sans titre'}
+            </p>
+            <PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || 'Aventure'} petit />
+          </div>
           <p class="contexte">
             {a.auteur ? `de ${a.auteur}` : 'auteur inconnu'}
             {a.niveau ? ` · niveau ${a.niveau}` : ''}
@@ -359,7 +363,7 @@ function LectureMj({ id, onTermine }: { id: string; onTermine: () => void }) {
     </>
   );
   return (
-    <Ecran titre={`MJ · ${a.titre || 'Aventure'}`}>
+    <Ecran titre={`MJ · ${a.titre || 'Aventure'}`} photo={<PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || 'Aventure'} />}>
       <div class="carte">
         {a.auteur && <p class="contexte">de {a.auteur}</p>}
         {a.accroche && <p>{a.accroche}</p>}

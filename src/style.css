@@ -2737,7 +2737,7 @@ main {
 
 /* 1.6 : cinq onglets en haut du Grimoire (§ Règles), sur une seule ligne. */
 .grimoire .onglets-haut {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 
 /* ------------------------------------------------ tirage au hasard du Bestiaire (1.7) */
@@ -4395,4 +4395,194 @@ main {
     animation-duration: 0.01s !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* 4.0 : le petit cadre doré, dans une ligne de liste */
+.portrait-place.petit,
+.portrait.petit {
+  width: 52px;
+  height: 52px;
+}
+.portrait.petit {
+  padding: 4px;
+}
+.portrait.petit .portrait-coin {
+  width: 6px;
+  height: 6px;
+}
+.portrait.petit .appareil {
+  width: 18px;
+  height: 18px;
+}
+.portrait-bouton.petit {
+  margin-top: 0;
+}
+.quete-ligne-texte {
+  flex: 1;
+  min-width: 0;
+}
+.chronique-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ligne-photo {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.aventure-fiche .fiche-tete {
+  align-items: center;
+}
+.regle-entete .portrait-bouton,
+.regle-entete .portrait-place {
+  margin-left: auto;
+}
+.ligne-donjon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+}
+.ligne-donjon > .rangee {
+  grid-column: 1 / -1;
+}
+.sg-nom.rang-questaria { color: #f3ead8; }
+
+/* ================================================================ Le Questadex (4.0) */
+.questadex-tete h1 {
+  margin-bottom: 0.1rem;
+}
+.questadex-total {
+  margin: 0 0 0.6rem;
+  color: var(--texte-doux, #b9b0a2);
+}
+.questadex-total strong {
+  color: #e6b93c;
+}
+.questadex-vues {
+  position: static;
+}
+.questadex .univers-filtre {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.jauge-questadex {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--doux);
+  overflow: hidden;
+  margin: 0.2rem 0 0.6rem;
+}
+.jauge-questadex span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8a6a1f, #e6b93c);
+}
+.categories-questadex {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+.cat-questadex {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--doux);
+  background: transparent;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+.cat-questadex .cat-compte {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.cat-questadex.rang-commun { color: #a3a3ad; }
+.cat-questadex.rang-peu-commun { color: #5cc27a; }
+.cat-questadex.rang-rare { color: #4f97ea; }
+.cat-questadex.rang-tres-rare { color: #ad72e6; }
+.cat-questadex.rang-legendaire { color: #e6b93c; }
+.cat-questadex.actif {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, 0.05);
+}
+.grille-questadex {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.case-questadex {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--doux);
+  background: #17141b;
+  color: inherit;
+  text-align: center;
+  min-width: 0;
+}
+.case-questadex.vue {
+  border-color: #6f5223;
+  background: linear-gradient(180deg, #221c14, #17141b);
+}
+.case-image {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0f0d12;
+}
+.case-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.silhouette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  color: #3a3440;
+  background: radial-gradient(circle at 50% 40%, #241f2a, #0f0d12 70%);
+}
+.silhouette.attente {
+  font-size: 0;
+}
+.case-numero {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.7rem;
+  color: #8f8697;
+}
+.case-nom {
+  font-size: 0.78rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: #6f6877;
+}
+.case-questadex.vue .case-nom { color: #f3ead8; }
+.case-nom.rang-commun { color: #c9c9d2 !important; }
+.case-nom.rang-peu-commun { color: #7fd99a !important; }
+.case-nom.rang-rare { color: #7ab4f2 !important; }
+.case-nom.rang-tres-rare { color: #c49af0 !important; }
+.case-nom.rang-legendaire { color: #f0cd5e !important; }
+.voir-plus {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+.album h2 {
+  margin-top: 1.2rem;
 }

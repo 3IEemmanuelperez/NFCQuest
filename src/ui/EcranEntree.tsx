@@ -6,6 +6,8 @@ import { bilanEffacementEntree, deplacerEntree, effacerEntree, placeEntree, type
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran, texteContexte } from './commun';
+import { PortraitDe } from './portrait';
+import { estMoment } from '../domaine/images';
 
 export function EcranEntree({
   entreeId,
@@ -72,7 +74,10 @@ export function EcranEntree({
   };
 
   return (
-    <Ecran titre={titre ?? entree.resume}>
+    <Ecran
+      titre={titre ?? entree.resume}
+      photo={estMoment(entree) ? <PortraitDe famille="moment" cibleId={entree.id} nom={entree.resume} /> : undefined}
+    >
       <p class="contexte">Noté · {texteContexte(entree)}</p>
       {avant}
       <textarea

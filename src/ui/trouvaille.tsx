@@ -28,6 +28,8 @@ import { niveauxCompagnie } from '../domaine/compagnie';
 import { Bouton, Ecran } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { TrouvaillesDeLAventure } from './aventureJeu';
+import { PortraitDe } from './portrait';
+import { cleObjet } from '../domaine/images';
 
 export function EcranTrouvaille({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [version, setVersion] = useState(0);
@@ -280,7 +282,11 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
           <div class="bloc">
             {objets.map((o) => (
               <div class="ligne" key={o.id}>
-                <span class="pastille b-trouvaille" aria-hidden="true" />
+                {o.sorte === 'magique' ? (
+                  <PortraitDe famille="objet" cibleId={cleObjet(o.nom)} nom={o.nom} petit />
+                ) : (
+                  <span class="pastille b-trouvaille" aria-hidden="true" />
+                )}
                 <span class="ligne-texte">
                   <span class="ligne-resume">{o.nom}</span>
                   <span class="ligne-joueur">

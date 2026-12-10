@@ -48,6 +48,7 @@ import armuresJson from '../../data/armures.json';
 import { Bouton, Ecran } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Ico } from './icones';
+import { PortraitDe } from './portrait';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -381,12 +382,17 @@ export function FicheHeros({
 
   return (
     <section class="ecran fiche fiche-heros">
-      <h1>{nom}</h1>
-      <p class="fiche-type">
-        {[h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(', ')}
-        {h.antagoniste && ` · antagoniste, FP ${libelleFp(h.antagoniste.fp)} (${xpDuFp(h.antagoniste.fp).toLocaleString('fr-FR')} PX)`}{' '}
-        {lien('identite')}
-      </p>
+      <div class="fiche-tete">
+        <div class="fiche-tete-texte">
+          <h1>{nom}</h1>
+          <p class="fiche-type">
+            {[h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(', ')}
+            {h.antagoniste && ` · antagoniste, FP ${libelleFp(h.antagoniste.fp)} (${xpDuFp(h.antagoniste.fp).toLocaleString('fr-FR')} PX)`}{' '}
+            {lien('identite')}
+          </p>
+        </div>
+        <PortraitDe famille="heros" cibleId={h.id} nom={nom} />
+      </div>
 
       <PointsDeVie h={h} pvMax={v.pvMax} onChange={setH} />
 

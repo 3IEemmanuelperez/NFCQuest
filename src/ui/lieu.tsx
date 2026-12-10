@@ -22,6 +22,7 @@ import { aUnDessous } from './donjon';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
+import { PortraitDe } from './portrait';
 
 export function EcranLieu({
   entreeId,
@@ -225,13 +226,18 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
   const visites = lieu.visites.length;
   return (
     <div class="carte lieu">
-      <p class="meteo-titre">{lieu.nom}</p>
-      <p class="contexte">
-        {nomTypeLieu(lieu.type)}
-        {lieu.eau ? ' · près de l’eau' : ''}
-        {lieu.climat ? ` · climat ${nomClimat(lieu.climat)}` : ''}
-        {visites > 1 ? ` · ${visites}e visite` : ''}
-      </p>
+      <div class="fiche-tete">
+        <div class="fiche-tete-texte">
+          <p class="meteo-titre">{lieu.nom}</p>
+          <p class="contexte">
+            {nomTypeLieu(lieu.type)}
+            {lieu.eau ? ' · près de l’eau' : ''}
+            {lieu.climat ? ` · climat ${nomClimat(lieu.climat)}` : ''}
+            {visites > 1 ? ` · ${visites}e visite` : ''}
+          </p>
+        </div>
+        <PortraitDe famille="lieu" cibleId={lieu.id} nom={lieu.nom} />
+      </div>
       {lieu.notes && <p class="presage">{lieu.notes}</p>}
       <div class="rangee">
         <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>

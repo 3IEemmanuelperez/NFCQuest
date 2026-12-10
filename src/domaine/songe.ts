@@ -1,13 +1,15 @@
 // Le Songe (3.4) : l'économiseur d'écran de Questaria, à l'ancienne, qu'on lance soi-même depuis
-// l'onglet Dés. Il fait défiler les portraits des monstres (les photos prises après les avoir
-// vaincus), en tableaux animés : lente dérive, braises, brume, vitrail, phosphore, constellation.
-// Un « songe », c'est un réglage de ce défilé ; on peut en garder plusieurs.
+// l'onglet Dés. Il fait défiler les photos du Questadex (4.0 : créatures, héros, PNJ, lieux,
+// objets magiques, haltes et événements, donjons, aventures, quêtes) en tableaux animés : lente
+// dérive, braises, brume, vitrail, phosphore, constellation. Un « songe », c'est un réglage de ce
+// défilé ; on peut en garder plusieurs.
 import type { BaseQuete } from '../donnees/base';
 import type { Categorie } from './bestiaire';
+import { FAMILLES, type Famille } from './images';
 import type { Hasard } from './hasard';
 import { cleNom } from './lieux';
 
-/** Il faut au moins ce nombre de portraits pour s'endormir. */
+/** Il faut au moins ce nombre de photos (familles choisies confondues) pour s'endormir. */
 export const MIN_PORTRAITS = 25;
 
 export type Tableau = 'derive' | 'braises' | 'brume' | 'vitrail' | 'phosphore' | 'astres';
@@ -26,7 +28,7 @@ export type Ordre = 'hasard' | 'alpha' | 'categorie';
 export const NOMS_ORDRES: Record<Ordre, string> = { hasard: 'Au hasard', alpha: 'De A à Z', categorie: 'Du commun au légendaire' };
 
 export type Legende = 'aucune' | 'nom' | 'complete';
-export const NOMS_LEGENDES: Record<Legende, string> = { aucune: 'Aucune', nom: 'Le nom', complete: 'Le nom, le FP et le type' };
+export const NOMS_LEGENDES: Record<Legende, string> = { aucune: 'Aucune', nom: 'Le nom', complete: 'Le nom et le détail (FP, type…)' };
 
 export interface Songe {
   id: string;
@@ -41,7 +43,9 @@ export interface Songe {
   horloge: boolean;
   /** Les particules (poussière, braises, étoiles) : 0 aucune, 1 peu, 2 normal, 3 beaucoup. */
   particules: 0 | 1 | 2 | 3;
-  /** Filtres : seulement ces univers (identifiants), seulement ces catégories. Vides : tout. */
+  /** Les familles de photos où il puise (4.0). Absent (songe d'avant) : les créatures seules. */
+  familles?: Famille[];
+  /** Filtres des créatures : seulement ces univers (identifiants), seulement ces catégories. Vides : tout. */
   univers: string[];
   categories: Categorie[];
   creeLe: string;
@@ -57,6 +61,7 @@ export const SONGE_QUESTARIA: Songe = {
   legende: 'complete',
   horloge: true,
   particules: 2,
+  familles: FAMILLES.map((x) => x.f),
   univers: [],
   categories: [],
   creeLe: '2026-12-10T00:00:00.000Z',
@@ -78,19 +83,32 @@ function melanger<T>(l: T[], h: Hasard): T[] {
   return r;
 }
 
-/** Ce qu'il faut savoir d'un portrait pour le programme : sa créature. */
+/** Ce qu'il faut savoir d'une photo pour le programme. */
 export interface Figure {
-  creatureId: string;
+  famille: Famille;
+  /** L'identifiant de la fiche (la créature, le héros, le lieu…). */
+  cibleId: string;
   nom: string;
-  universId: string;
-  categorie: Categorie;
+  /** Pour les créatures : leur univers et leur catégorie. */
+  universId?: string;
+  categorie?: Categorie;
 }
+
+export const cleFigure = (f: Pick<Figure, 'famille' | 'cibleId'>) => `${f.famille}:${f.cibleId}`;
+export const famillesDe = (s: Pick<Songe, 'familles'>): Famille[] => s.familles ?? ['creature'];
 
 const RANG: Record<Categorie, number> = { commun: 0, 'peu-commun': 1, rare: 2, 'tres-rare': 3, legendaire: 4 };
 
-/** Les portraits que garde un songe (ses filtres d'univers et de catégories). */
-export function retenues(s: Pick<Songe, 'univers' | 'categories'>, figures: Figure[]): Figure[] {
-  return figures.filter((f) => (!s.univers.length || s.univers.includes(f.universId)) && (!s.categories.length || s.categories.includes(f.categorie)));
+/** Les photos que garde un songe : ses familles, puis ses filtres d'univers et de catégories (créatures). */
+export function retenues(s: Pick<Songe, 'univers' | 'categories' | 'familles'>, figures: Figure[]): Figure[] {
+  const fam = famillesDe(s);
+  return figures.filter(
+    (f) =>
+      fam.includes(f.famille) &&
+      (f.famille !== 'creature' ||
+        ((!s.univers.length || (f.universId !== undefined && s.univers.includes(f.universId))) &&
+          (!s.categories.length || (f.categorie !== undefined && s.categories.includes(f.categorie))))),
+  );
 }
 
 export interface Plan {
@@ -106,7 +124,7 @@ export function programme(s: Songe, figures: Figure[], h: Hasard): Plan[] {
   let l = retenues(s, figures);
   if (s.ordre === 'hasard') l = melanger(l, h);
   else if (s.ordre === 'alpha') l = [...l].sort((a, b) => cleNom(a.nom).localeCompare(cleNom(b.nom)));
-  else l = [...l].sort((a, b) => RANG[a.categorie] - RANG[b.categorie] || cleNom(a.nom).localeCompare(cleNom(b.nom)));
+  else l = [...l].sort((a, b) => (a.categorie ? RANG[a.categorie] : -1) - (b.categorie ? RANG[b.categorie] : -1) || cleNom(a.nom).localeCompare(cleNom(b.nom)));
   const t = s.tableaux.length ? s.tableaux : SONGE_QUESTARIA.tableaux;
   let avant: Tableau | undefined;
   return l.map((figure) => {
@@ -124,7 +142,7 @@ export function pret(s: Songe, figures: Figure[]): { ok: true; n: number } | { o
   return {
     ok: false,
     n,
-    raison: `Il faut au moins ${MIN_PORTRAITS} portraits${s.univers.length || s.categories.length ? ' (avec ses filtres)' : ''} : ${n} pour l’instant.`,
+    raison: `Il faut au moins ${MIN_PORTRAITS} photos${s.univers.length || s.categories.length || famillesDe(s).length < FAMILLES.length ? ' (avec ses choix)' : ''} : ${n} pour l’instant.`,
   };
 }
 
