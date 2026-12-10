@@ -136,9 +136,9 @@ const CHAPITRES: Chapitre[] = [
           majuscule.
         </li>
         <li>
-          <strong>Jouer sans badge</strong> : en bas de l’accueil, « Simuler un
-          badge » fait comme si tu touchais celui que tu choisis. Sans quête en
-          cours, « Quête sans badge » en déclare une.
+          <strong>Jouer sans badge</strong> : dans Réglages (en bas de Quête),
+          « Simuler un badge » fait comme si tu touchais celui que tu choisis.
+          Sans quête en cours, « Quête sans badge » en déclare une.
         </li>
         <li>
           La <strong>page de garde</strong> (Questaria, Quest everywhere, as you
@@ -205,8 +205,9 @@ const CHAPITRES: Chapitre[] = [
             « Précédemment… ». La sauvegarde l’emporte.
           </li>
           <li>
-            Le titre <strong>Journal</strong> de l’accueil replie le journal ;
-            l’app se souvient de ton choix.
+            Le titre <strong>Journal</strong> de l’accueil replie le journal ;
+            l’app se souvient de ton choix (réglage « Journal ouvert à
+            l’arrivée »).
           </li>
           <li>
             Chaque quête a son propre journal. L’accueil montre celui de la
@@ -656,6 +657,11 @@ const CHAPITRES: Chapitre[] = [
               d’actions légendaires).
             </p>
             <p>
+              <strong>Fiche repliée</strong> : Traits, Actions et les sections
+              suivantes sont fermées au départ ; touche un titre pour l’ouvrir.
+              Le réglage « Fiches repliées » les garde ouvertes si tu préfères.
+            </p>
+            <p>
               <strong>À partir de…</strong> : à la création, sous l’univers,
               « Partir d’une créature existante » remplit tout d’après une
               créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).
@@ -808,6 +814,12 @@ const CHAPITRES: Chapitre[] = [
             bas, gauche, droite). Au clavier : les flèches, ou ZQSD.
           </li>
           <li>
+            <strong>La position</strong> s’affiche en haut de la vue : « Pos
+            12/07 · Dir Nord », la colonne puis la ligne, comptées depuis 0
+            comme dans l’éditeur et le CSV. Le réglage « Afficher la position »
+            la cache.
+          </li>
+          <li>
             <strong>La carte</strong> montre les cases déjà vues, les coffres
             (or) et l’escalier (bleu).
           </li>
@@ -821,11 +833,12 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
-            plus probables à chaque pas. Ils viennent des souterrains du SRD ou
-            de l’univers choisi, à la mesure de ta Compagnie. « Combattre » les
-            engage dans l’onglet Combat du Grimoire ; reviens à l’onglet Quête
-            pour reprendre la marche. Une créature qui a son portrait l’affiche
-            au fond du couloir.
+            plus probables à chaque pas (réglage : jamais, rares, normales,
+            fréquentes). Ils viennent des souterrains du SRD ou de l’univers
+            choisi, à la mesure de ta Compagnie. « Combattre » les engage dans
+            l’onglet Combat du Grimoire ; reviens à l’onglet Quête pour
+            reprendre la marche. Une créature qui a son portrait l’affiche au
+            fond du couloir.
           </li>
           <li>
             <strong>Coffres</strong> : trois trouvailles, tu en gardes une, qui
@@ -898,6 +911,39 @@ const CHAPITRES: Chapitre[] = [
           lieu et son ambiance. Les tables sont originales, écrites pour
           Questaria.
         </p>
+      </>
+    ),
+  },
+  {
+    id: "reglages",
+    icone: "reglages",
+    titre: "Les réglages",
+    contenu: (
+      <>
+        <p>
+          Le bouton <strong>Réglages</strong>, tout en bas de l’onglet Quête,
+          rassemble les petits réglages de l’app. Ils restent dans ce téléphone.
+        </p>
+        <ul>
+          <li>
+            <strong>Bruit des dés</strong> (aussi sous les dés).
+          </li>
+          <li>
+            <strong>Journal ouvert à l’arrivée</strong> : le journal de
+            l’accueil déplié ou replié.
+          </li>
+          <li>
+            <strong>Fiches repliées</strong> : sur la fiche d’une créature,
+            Traits, Actions et la suite fermés au départ (par défaut).
+          </li>
+          <li>
+            <strong>Donjon</strong> : la position et la direction affichées, et
+            la fréquence des monstres en marchant.
+          </li>
+          <li>
+            <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.
+          </li>
+        </ul>
       </>
     ),
   },

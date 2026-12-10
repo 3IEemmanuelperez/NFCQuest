@@ -1,6 +1,6 @@
 // Écran d'accueil (sans badge) : la quête, le jour, le journal brut.
 import { useEffect, useState } from "preact/hooks";
-import { BADGES, NOMS_BADGES } from "../badges";
+import { changerReglage, reglages } from "../domaine/reglages";
 import { lireEtat, toutesLesEntrees, type EtatJeu } from "../domaine/jeu";
 import type { Entree, Id, Quete } from "../domaine/types";
 import { base } from "../donnees/base";
@@ -15,8 +15,6 @@ import { MesQuetes } from "./quetes";
 import { ICONES, type NomIcone } from "./icones";
 import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
-
-const CLE_JOURNAL = "nfcquest.journal";
 
 interface GroupeJour {
   cle: string;
@@ -60,6 +58,7 @@ export function TableauDeBord({
   onNotice,
   onCarte,
   onDonjons,
+  onReglages,
   onAventures,
   onEvenement,
 }: {
@@ -74,6 +73,7 @@ export function TableauDeBord({
   onCarte: () => void;
   /** 3.0 : le Donjon en fil de fer. */
   onDonjons: () => void;
+  onReglages: () => void;
   onAventures: (mj?: string) => void;
   /** Le badge Événement, sans le badge. */
   onEvenement: () => void;
@@ -86,14 +86,10 @@ export function TableauDeBord({
   const [sauvegarde, setSauvegarde] = useState<Date>();
   const [meteos, setMeteos] = useState(new Map<string, string>());
   const [journeesParCle, setJourneesParCle] = useState(new Map<string, Id>());
-  // Le journal se replie ; l'app se souvient du choix (ouvert par défaut).
-  const [journalOuvert, setJournalOuvert] = useState(() => {
-    try {
-      return localStorage.getItem(CLE_JOURNAL) !== "ferme";
-    } catch {
-      return true;
-    }
-  });
+  // Le journal se replie ; l'app se souvient du choix (réglage « Journal ouvert à l'arrivée »).
+  const [journalOuvert, setJournalOuvert] = useState(
+    () => reglages().journalOuvert,
+  );
   const [rev, setRev] = useState(0);
 
   useEffect(() => {
@@ -191,11 +187,7 @@ export function TableauDeBord({
         onToggle={(e) => {
           const ouvert = (e.currentTarget as HTMLDetailsElement).open;
           setJournalOuvert(ouvert);
-          try {
-            localStorage.setItem(CLE_JOURNAL, ouvert ? "ouvert" : "ferme");
-          } catch {
-            /* rien */
-          }
+          changerReglage("journalOuvert", ouvert);
         }}
       >
         <summary>
@@ -260,16 +252,11 @@ export function TableauDeBord({
         <Tuile icone="notice" nom="Notice" onClick={onNotice} />
       </div>
 
-      <details class="test">
-        <summary>Simuler un badge (essais sans NFC)</summary>
-        <div class="liens-test">
-          {BADGES.map((b) => (
-            <a key={b} class={`lien-test b-${b}`} href={`?b=${b}&v=1`}>
-              {NOMS_BADGES[b]}
-            </a>
-          ))}
-        </div>
-      </details>
+      <div class="pied-quete">
+        <Bouton discret icone="reglages" onClick={onReglages}>
+          Réglages
+        </Bouton>
+      </div>
 
       <StatutApp onNotice={onNotice} />
     </section>

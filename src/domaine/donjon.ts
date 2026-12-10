@@ -42,6 +42,12 @@ export interface Donjon {
 }
 
 export const NOMS_CAPS = ['Nord', 'Est', 'Sud', 'Ouest'] as const;
+
+/** « Pos 12/07 · Dir Nord » : la colonne (x) puis la ligne (y), comptées depuis 0 comme dans l'éditeur. */
+export function position(d: Pick<Donjon, 'x' | 'y' | 'cap'>): string {
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `Pos ${deux(d.x)}/${deux(d.y)} · Dir ${NOMS_CAPS[d.cap]}`;
+}
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
 
@@ -295,14 +301,15 @@ export type Evenement =
 /**
  * Ce qui arrive en entrant dans une case : son contenu d'abord, sinon peut-être une rencontre.
  * La chance de rencontre monte avec les pas (3 % par pas, au plus 35 %), et retombe après.
+ * `facteur` suit le réglage (0 : jamais, 0,5 : rares, 1 : normales, 2 : fréquentes).
  */
-export function evenementSur(d: Donjon, h: Hasard): Evenement | undefined {
+export function evenementSur(d: Donjon, h: Hasard, facteur = 1): Evenement | undefined {
   const i = indice(d, d.x, d.y);
   const c = d.cases[i] as Case;
   if (c === 'C' && !d.faits.includes(i)) return { type: 'coffre', i };
   if (c === 'T' && !d.faits.includes(i)) return { type: 'piege', i };
   if (c === 'S') return { type: 'escalier' };
-  if (d.pas >= 4 && h() < Math.min(0.35, 0.03 * d.pas)) return { type: 'rencontre' };
+  if (facteur > 0 && d.pas >= 4 && h() < Math.min(0.35 * facteur, 0.03 * d.pas * facteur)) return { type: 'rencontre' };
   return undefined;
 }
 

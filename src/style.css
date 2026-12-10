@@ -3739,3 +3739,30 @@ main {
   background: rgba(4, 10, 5, 0.75);
   padding: 0.1rem 0.4rem;
 }
+
+/* La page Réglages */
+.reglages h2 {
+  margin: 1.25rem 0 0.5rem;
+}
+.reglages .rangee {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0.75rem;
+}
+.pied-quete {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 0.5rem;
+}
+.hud-donjon {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.6rem;
+  margin: 0;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 3px rgba(70, 240, 106, 0.6);
+  pointer-events: none;
+}

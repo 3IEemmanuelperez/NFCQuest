@@ -95,6 +95,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 2.9.0 — les créatures qui ont leur portrait portent leur nom en orange ; le contenu aléatoire multiplié (12 thèmes d’événements, Oracle, PNJ, lieux, nuits, rêves, présages, trouvailles, voyage…)
 - [x] 2.10.0 — la catégorie des monstres colore leur nom sur la fiche (gris, vert, bleu, violet, or) ; l’orange du portrait reste dans la liste
 - [x] 3.0.0 — ⌗ le Donjon : un dungeon crawler en fil de fer vert, à l’ancienne (au hasard, en CSV du PicoCalc, ou dessiné) ; rencontres, coffres, pièges et escaliers passent par le Bestiaire, le Combat, l’inventaire et les dés ; « Explorer ses profondeurs » depuis le badge Lieu
+- [x] 3.1.0 — ⚙ la page Réglages en bas de Quête (dés, journal, fiches repliées, Donjon, badges simulés) ; « Pos 12/07 · Dir Nord » dans le Donjon ; les sections de la fiche d’une créature repliées au départ
 
 ## Crédits
 

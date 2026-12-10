@@ -1,0 +1,112 @@
+// Les réglages de l'app, rangés en un seul endroit (page Réglages, en bas de Quête).
+// Gardés dans le navigateur (localStorage), un réglage par clé : les anciennes clés
+// (bruit des dés, journal replié) sont reprises telles quelles, rien ne se perd.
+
+export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes';
+
+export interface Reglages {
+  /** Le bruit des dés. */
+  son: boolean;
+  /** Le journal ouvert par défaut sur le tableau de bord. */
+  journalOuvert: boolean;
+  /** Sur la fiche d'une créature : Traits, Actions… repliés au départ. */
+  ficheRepliee: boolean;
+  /** Dans le Donjon : la position (Pos 12/07) et la direction. */
+  donjonPosition: boolean;
+  /** Dans le Donjon : les monstres qui surgissent en marchant. */
+  donjonRencontres: FrequenceRencontres;
+}
+
+export const REGLAGES_DEFAUT: Reglages = {
+  son: true,
+  journalOuvert: true,
+  ficheRepliee: true,
+  donjonPosition: true,
+  donjonRencontres: 'normales',
+};
+
+/** Multiplicateur de la chance de rencontre, selon le réglage. */
+export const FACTEUR_RENCONTRES: Record<FrequenceRencontres, number> = {
+  jamais: 0,
+  rares: 0.5,
+  normales: 1,
+  frequentes: 2,
+};
+
+export const NOMS_FREQUENCES: Record<FrequenceRencontres, string> = {
+  jamais: 'Jamais',
+  rares: 'Rares',
+  normales: 'Normales',
+  frequentes: 'Fréquentes',
+};
+
+const CLES: Record<keyof Reglages, string> = {
+  son: 'nfcquest.son',
+  journalOuvert: 'nfcquest.journal',
+  ficheRepliee: 'nfcquest.ficheRepliee',
+  donjonPosition: 'nfcquest.donjonPosition',
+  donjonRencontres: 'nfcquest.donjonRencontres',
+};
+
+// Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
+const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
+  son: ['oui', 'non'],
+  journalOuvert: ['ouvert', 'ferme'],
+  ficheRepliee: ['oui', 'non'],
+  donjonPosition: ['oui', 'non'],
+};
+
+function stockage(): Storage | undefined {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export function lireReglages(): Reglages {
+  const s = stockage();
+  const r: Reglages = { ...REGLAGES_DEFAUT };
+  if (!s) return r;
+  try {
+    for (const k of Object.keys(CLES) as (keyof Reglages)[]) {
+      const v = s.getItem(CLES[k]);
+      if (v === null) continue;
+      const vf = VRAI[k];
+      if (vf) (r as unknown as Record<string, unknown>)[k] = v !== vf[1];
+      else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
+    }
+  } catch {
+    /* rien : les réglages par défaut */
+  }
+  return r;
+}
+
+let courant: Reglages | undefined;
+const abonnes = new Set<(r: Reglages) => void>();
+
+export function reglages(): Reglages {
+  return (courant ??= lireReglages());
+}
+
+export function changerReglage<K extends keyof Reglages>(k: K, v: Reglages[K]) {
+  courant = { ...reglages(), [k]: v };
+  const s = stockage();
+  try {
+    const vf = VRAI[k];
+    s?.setItem(CLES[k], vf ? (v ? vf[0] : vf[1]) : String(v));
+  } catch {
+    /* rien */
+  }
+  for (const f of abonnes) f(courant);
+}
+
+export function abonnerReglages(f: (r: Reglages) => void): () => void {
+  abonnes.add(f);
+  return () => abonnes.delete(f);
+}
+
+/** Pour les tests : oublier la copie en mémoire. */
+export function relireReglages() {
+  courant = undefined;
+}

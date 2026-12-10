@@ -16,6 +16,7 @@ import {
   LIEUX_DONJON,
   marquerFait,
   NOMS_CAPS,
+  position,
   noterDonjon,
   nouveauDonjon,
   poserCase,
@@ -46,6 +47,8 @@ import { allerA } from './navigation';
 import { FicheCreature } from './bestiaire';
 import { Pastille } from './creatures';
 import { Ico } from './icones';
+import { useReglages } from './reglages';
+import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 
 // ---------------------------------------------------------------- la vue en fil de fer
 
@@ -204,6 +207,7 @@ type Etat =
 
 function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
   const [d, setD] = useState(initial);
+  const reg = useReglages();
   const [etat, setEtat] = useState<Etat>({ type: 'rien' });
   const [carte, setCarte] = useState(false);
   const [fiche, setFiche] = useState<Creature>();
@@ -245,7 +249,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     setMessage(undefined);
     const r = bouger(d, g);
     setD(r.d);
-    if (r.deplace) declencher(r.d, evenementSur(r.d, Math.random));
+    if (r.deplace) declencher(r.d, evenementSur(r.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
     else if (g === 'avancer' || g === 'reculer') setMessage('Un mur.');
   };
 
@@ -299,11 +303,13 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     <section class="ecran donjon">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        Étage {d.etage} · face au {NOMS_CAPS[d.cap]}
+        Étage {d.etage}
+        {reg.donjonPosition ? '' : ` · face au ${NOMS_CAPS[d.cap]}`}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
       </p>
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
         {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} />}
+        {reg.donjonPosition && <p class="hud-donjon">{position(d)}</p>}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>

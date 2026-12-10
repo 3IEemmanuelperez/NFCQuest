@@ -59,6 +59,7 @@ import {
   type Univers,
 } from "../domaine/univers";
 import { Termes } from "./regles";
+import { useReglages } from "./reglages";
 
 type Onglet = "chercher" | "rencontre";
 
@@ -694,6 +695,7 @@ export function FicheCreature({
   univers?: Univers | undefined;
 }) {
   const enCours = useCombat().length > 0;
+  const repliee = useReglages().ficheRepliee;
   const [n, setN] = useState(1);
   const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
   return (
@@ -840,7 +842,10 @@ export function FicheCreature({
         <details
           key={s.titre}
           class="fiche-section"
-          open={s.titre !== "Actions Légendaires" || c.sections.length < 4}
+          open={
+            !repliee &&
+            (s.titre !== "Actions Légendaires" || c.sections.length < 4)
+          }
         >
           <summary>{s.titre}</summary>
           {s.intro && <p class="fiche-intro">{s.intro}</p>}

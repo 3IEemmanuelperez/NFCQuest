@@ -15,6 +15,7 @@ import type { Id } from './domaine/types';
 import { base } from './donnees/base';
 import { Bouton } from './ui/commun';
 import { Ico, type NomIcone } from './ui/icones';
+import { EcranReglages } from './ui/reglages';
 import { EcranNotice } from './ui/notice';
 import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
@@ -83,6 +84,7 @@ type Vue =
   | { type: 'matin' }
   | { type: 'sauvegarde' }
   | { type: 'notice' }
+  | { type: 'reglages' }
   | { type: 'donjons'; lieu?: { id: Id; nom: string } }
   | { type: 'aventures'; mj?: string }
   | { type: 'aucune-quete' }
@@ -309,6 +311,7 @@ function Contenu({
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => ouvrirCarte()}
           onDonjons={() => setVue({ type: 'donjons' })}
+          onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
           onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />
@@ -453,6 +456,9 @@ function Contenu({
 
     case 'notice':
       return <EcranNotice onTermine={accueil} />;
+
+    case 'reglages':
+      return <EcranReglages onTermine={accueil} />;
 
     case 'aventures':
       return (

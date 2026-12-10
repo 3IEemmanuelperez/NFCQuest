@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { tirer4d6 } from '../domaine/heros';
 import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
+import { abonnerReglages, changerReglage, reglages } from '../domaine/reglages';
 import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
 
@@ -24,12 +25,13 @@ let etat: EtatDes = { historique: [], mode: 'normal', ouvert: false, son: lireSo
 const abonnes = new Set<(e: EtatDes) => void>();
 
 function lireSon(): boolean {
-  try {
-    return localStorage.getItem('nfcquest.son') !== 'non';
-  } catch {
-    return true;
-  }
+  return reglages().son;
 }
+
+// Le bruit se règle ici ou dans la page Réglages : les deux restent d'accord.
+abonnerReglages((r) => {
+  if (r.son !== etat.son) publier({ son: r.son });
+});
 
 function publier(modif: Partial<EtatDes>) {
   etat = { ...etat, ...modif };
@@ -255,13 +257,7 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
           type="checkbox"
           checked={e.son}
           onChange={(ev) => {
-            const son = (ev.target as HTMLInputElement).checked;
-            try {
-              localStorage.setItem('nfcquest.son', son ? 'oui' : 'non');
-            } catch {
-              /* rien */
-            }
-            publier({ son });
+            changerReglage('son', (ev.target as HTMLInputElement).checked);
           }}
         />
         Bruit des dés
