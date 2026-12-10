@@ -4586,3 +4586,9 @@ main {
 .album h2 {
   margin-top: 1.2rem;
 }
+
+/* 4.0.1 : le cadre doré garde toujours un peu d'air au-dessus du trait qui suit (fiche sans univers). */
+.fiche-tete > .portrait-bouton,
+.fiche-tete > .portrait-place {
+  margin-bottom: 0.75rem;
+}

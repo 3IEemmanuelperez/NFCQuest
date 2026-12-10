@@ -100,6 +100,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 3.3.0 — ⌗ le Donjon selon les règles 5E : la Compagnie explore (héros de tête, PV), chaque verbe sa compétence (au choix du MJ), le meilleur bonus proposé, avantage par l’équipement (pied-de-biche, corde, outils de voleur), la lumière et la vision dans le noir, la Perception passive, les pièges repérés (désamorcer, enjamber) ou déclenchés (JS du héros, dégâts sur ses PV), le repos court et long dans le donjon
 - [x] 3.4.0 — ✦ le Songe : l’économiseur d’écran de Questaria (onglet Dés), à partir de 25 portraits de monstres ; six tableaux animés (lente dérive, braises, brume, vitrail, phosphore, constellation), poussière d’or, braises et étoiles, la légende aux couleurs des catégories, l’écran qui reste allumé ; un éditeur de songes (tableaux, durée, ordre, légende, filtres)
 - [x] 4.0.0 — ❖ le Questadex, notre Pokédex : les créatures numérotées univers par univers (vues ou en silhouette, compteurs par catégorie) et un album par famille ; des photos pour les héros, PNJ, lieux, objets magiques, haltes et événements, donjons, aventures et quêtes ; le Songe puise dans les familles choisies (25 photos en tout)
+- [x] 4.0.1 — correctif : le cadre doré d’une fiche sans univers (le Couatl du SRD) ne touche plus le trait du dessous
 
 ## Crédits
 
