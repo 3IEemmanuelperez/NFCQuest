@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { tirer4d6 } from '../domaine/heros';
 import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
+import { OngletSonge } from './songe';
 import { abonnerReglages, changerReglage, reglages } from '../domaine/reglages';
 import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
@@ -222,7 +223,7 @@ function Modes({ mode }: { mode: ModeD20 }) {
 export function OngletDes({ children }: { children?: preact.ComponentChildren }) {
   const e = useDes();
   const dernier = e.historique[0];
-  const [vue, setVue] = useState<'des' | 'oracle'>('des');
+  const [vue, setVue] = useState<'des' | 'oracle' | 'songe'>('des');
   const choixVue = (
     <div class="onglets-haut des-oracle" role="tablist">
       <button role="tab" aria-selected={vue === 'des'} class={vue === 'des' ? 'choix actif' : 'choix'} onClick={() => setVue('des')}>
@@ -231,8 +232,19 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
       <button role="tab" aria-selected={vue === 'oracle'} class={vue === 'oracle' ? 'choix actif' : 'choix'} onClick={() => setVue('oracle')}>
         ☉ Oracle
       </button>
+      <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
+        ✦ Songe
+      </button>
     </div>
   );
+  if (vue === 'songe') {
+    return (
+      <section class="ecran">
+        {choixVue}
+        <OngletSonge />
+      </section>
+    );
+  }
   if (vue === 'oracle') {
     return (
       <section class="ecran">

@@ -11,6 +11,7 @@ import type { Heros } from '../domaine/heros';
 import type { CreaturePerso, Univers } from '../domaine/univers';
 import type { SortPerso } from '../domaine/sortsPerso';
 import type { Donjon } from '../domaine/donjon';
+import type { Songe } from '../domaine/songe';
 import { portraitDepuisSauvegarde, portraitVersSauvegarde, type PortraitSauvegarde } from '../domaine/portraits';
 import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
@@ -49,6 +50,8 @@ export interface Sauvegarde {
   portraits?: PortraitSauvegarde[];
   /** Depuis la 3.0 : les donjons et la partie en cours dans chacun. */
   donjons?: Donjon[];
+  /** Depuis la 3.4 : les songes (réglages de l'économiseur d'écran). */
+  songes?: Songe[];
   /** Depuis la 1.2 : les cartes du monde, sans leurs images. */
   cartes?: Carte[];
   /** Depuis la 1.3 : les photos du jour, réduites, en base64. */
@@ -71,7 +74,7 @@ export async function exporterSauvegarde(
   versionApp: string,
   maintenant = new Date(),
 ): Promise<Sauvegarde> {
-  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta, db.aventures, db.sorts, db.portraits, db.donjons], async () => ({
+  return db.transaction('r', [db.quetes, db.journees, db.entrees, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.meta, db.aventures, db.sorts, db.portraits, db.donjons, db.songes], async () => ({
     format: FORMAT,
     version: VERSION_FORMAT,
     schema: db.verno,
@@ -95,6 +98,7 @@ export async function exporterSauvegarde(
     photos: (await db.photos.toArray()).map(photoVersSauvegarde),
     portraits: (await db.portraits.toArray()).map(portraitVersSauvegarde),
     donjons: await db.donjons.toArray(),
+    songes: await db.songes.toArray(),
     aventures: await db.aventures.toArray(),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
   }));
@@ -141,7 +145,7 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
     }
   }
-  for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus', 'objets', 'indices', 'fils', 'heros', 'univers', 'creatures', 'sorts', 'donjons'] as const) {
+  for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus', 'objets', 'indices', 'fils', 'heros', 'univers', 'creatures', 'sorts', 'donjons', 'songes'] as const) {
     const liste = brut[table];
     if (liste !== undefined && (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string'))) {
       throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
@@ -188,7 +192,7 @@ export function resumer(s: Sauvegarde): ResumeSauvegarde {
 
 /** Remplace toutes les données de l'app par celles de la sauvegarde. */
 export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.aventures, db.imagesCartes, db.sorts, db.portraits, db.donjons], async () => {
+  await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.lieux, db.pnjs, db.combats, db.xpBonus, db.objets, db.indices, db.fils, db.heros, db.univers, db.creatures, db.cartes, db.photos, db.aventures, db.imagesCartes, db.sorts, db.portraits, db.donjons, db.songes], async () => {
     await Promise.all([
       db.quetes.clear(),
       db.journees.clear(),
@@ -209,6 +213,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       db.photos.clear(),
       db.portraits.clear(),
       db.donjons.clear(),
+      db.songes.clear(),
     ]);
     // Une sauvegarde d'une version précédente est mise à niveau au passage.
     await db.quetes.bulkAdd(s.quetes.map((q) => normaliserQuete({ ...q })));
@@ -230,6 +235,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.photos.bulkAdd((s.photos ?? []).map(photoDepuisSauvegarde));
     await db.portraits.bulkAdd((s.portraits ?? []).map(portraitDepuisSauvegarde));
     await db.donjons.bulkAdd(s.donjons ?? []);
+    await db.songes.bulkAdd(s.songes ?? []);
     // Une sauvegarde d'avant la 2.0 ne touche pas aux aventures.
     if (s.aventures) {
       await db.aventures.clear();

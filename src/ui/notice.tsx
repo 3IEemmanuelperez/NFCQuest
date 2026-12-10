@@ -992,6 +992,54 @@ const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "songe",
+    icone: "songe",
+    titre: "Le Songe",
+    contenu: (
+      <>
+        <p>
+          L’économiseur d’écran de Questaria, à l’ancienne : onglet Dés, puis{" "}
+          <strong>✦ Songe</strong>. Les portraits de tes monstres défilent en
+          tableaux animés, plein écran, et l’écran reste allumé. Mets ta
+          musique, lance-le, et laisse-toi emporter.
+        </p>
+        <ul>
+          <li>
+            <strong>Il s’éveille à 25 portraits</strong> : une jauge compte ceux
+            que tu as. Un portrait se prend sur la fiche d’un monstre du
+            Bestiaire, après l’avoir vaincu.
+          </li>
+          <li>
+            <strong>Six tableaux</strong> : Lente dérive (le portrait glisse
+            dans une poussière d’or), Braises (au coin du feu), Brume (le
+            monstre sort du brouillard), Vitrail (sept lames serties d’or),
+            Phosphore (vert sur noir, l’écran du Donjon) et Constellation (un
+            médaillon d’or sous les étoiles, et parfois une étoile filante).
+          </li>
+          <li>
+            <strong>La légende</strong> : le nom, dans la couleur de sa
+            catégorie (gris, vert, bleu, violet, or), puis le FP, le type et
+            l’univers.
+          </li>
+          <li>
+            <strong>Se réveiller</strong> : touche l’écran, puis Pause, Suivant
+            ou Se réveiller. Au clavier : Espace pour la pause, flèche droite
+            pour le suivant, Échap pour sortir.
+          </li>
+          <li>
+            <strong>L’éditeur</strong> : « Nouveau » crée ton propre songe.
+            Choisis ses tableaux, combien de secondes par portrait (5 à 20),
+            l’ordre (au hasard, de A à Z, du commun au légendaire), la légende,
+            la poussière, braises et étoiles (aucune à beaucoup), l’heure dans
+            un coin, et seulement certains univers ou certaines catégories. Il
+            faut aussi 25 portraits après ces filtres. « Le Songe de Questaria »
+            reste toujours là, avec tout.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "reglages",
     icone: "reglages",
     titre: "Les réglages",

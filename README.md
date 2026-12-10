@@ -98,6 +98,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 3.1.0 — ⚙ la page Réglages en bas de Quête (dés, journal, fiches repliées, Donjon, badges simulés) ; « Pos 12/07 · Dir Nord » dans le Donjon ; les sections de la fiche d’une créature repliées au départ
 - [x] 3.2.0 — ⌗ le bouton Action (verbe + complément, façon jeux d’aventure), les passages secrets, les échelles et les donjons sur plusieurs niveaux ; dans l’éditeur, des déclencheurs : à cette place, cette phrase, ce test (jet de dé ou objet), et ce qui arrive ; un caveau secret dans les donjons au hasard ; CSV 6 échelle, 7 passage secret, « --- » entre deux niveaux
 - [x] 3.3.0 — ⌗ le Donjon selon les règles 5E : la Compagnie explore (héros de tête, PV), chaque verbe sa compétence (au choix du MJ), le meilleur bonus proposé, avantage par l’équipement (pied-de-biche, corde, outils de voleur), la lumière et la vision dans le noir, la Perception passive, les pièges repérés (désamorcer, enjamber) ou déclenchés (JS du héros, dégâts sur ses PV), le repos court et long dans le donjon
+- [x] 3.4.0 — ✦ le Songe : l’économiseur d’écran de Questaria (onglet Dés), à partir de 25 portraits de monstres ; six tableaux animés (lente dérive, braises, brume, vitrail, phosphore, constellation), poussière d’or, braises et étoiles, la légende aux couleurs des catégories, l’écran qui reste allumé ; un éditeur de songes (tableaux, durée, ordre, légende, filtres)
 
 ## Crédits
 

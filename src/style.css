@@ -2772,7 +2772,7 @@ main {
 /* ------------------------------------------------ l'Oracle (1.8) */
 
 .onglets-haut.des-oracle {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   margin-bottom: 0.5rem;
 }
 
@@ -3937,4 +3937,462 @@ main {
 }
 .carte-donjon .piege-vu {
   fill: #ff6a4a;
+}
+
+/* ================================================================ Le Songe (3.4) */
+.jauge-songe {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--doux);
+  overflow: hidden;
+  margin: 0.4rem 0 0.6rem;
+}
+.jauge-songe span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8a6a1f, #e6b93c);
+}
+.ligne-songe {
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ligne-songe > .rangee {
+  flex: 1 1 100%;
+}
+.alerte-texte {
+  color: var(--alerte);
+}
+.puce.rang-commun.actif { border-color: #a3a3ad; color: #a3a3ad; }
+.puce.rang-peu-commun.actif { border-color: #5cc27a; color: #5cc27a; }
+.puce.rang-rare.actif { border-color: #4f97ea; color: #4f97ea; }
+.puce.rang-tres-rare.actif { border-color: #ad72e6; color: #ad72e6; }
+.puce.rang-legendaire.actif { border-color: #e6b93c; color: #e6b93c; }
+.editeur-songe .univers-filtre {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.editeur-songe .saisie {
+  width: 100%;
+}
+.tableaux-songe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.tableau-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid var(--doux);
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+}
+.tableau-choix.actif {
+  opacity: 1;
+  border-color: #e6b93c;
+}
+.tableau-choix span:last-child {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.apercu-tableau {
+  display: block;
+  height: 3.2rem;
+  border-radius: 6px;
+  background: #0b0b10;
+}
+.apercu-derive { background: radial-gradient(circle at 40% 40%, #6b5426, #120e08 70%); }
+.apercu-braises { background: radial-gradient(circle at 50% 100%, #ff7a2a 0, #5a1c06 35%, #120806 75%); }
+.apercu-brume { background: linear-gradient(180deg, #3a4048, #8b939c 50%, #2a2f35); }
+.apercu-vitrail { background: repeating-linear-gradient(90deg, #2a4f7a 0 12%, #c8a24a 12% 13%, #7a2a4f 13% 26%, #c8a24a 26% 27%); }
+.apercu-phosphore { background: repeating-linear-gradient(0deg, #061a0b 0 2px, #0d3518 2px 4px); box-shadow: inset 0 0 12px #46f06a; }
+.apercu-astres { background: radial-gradient(circle, #e6b93c 0 18%, transparent 19% 22%, #e6b93c 23% 25%, transparent 26%), radial-gradient(#fff 1px, transparent 1px) 0 0 / 12px 12px, #050814; }
+
+/* Le lecteur, plein écran */
+.songe {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  background: #000;
+  color: #f3ead8;
+  cursor: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.songe.en-pause *,
+.songe.en-pause *::before,
+.songe.en-pause *::after {
+  animation-play-state: paused !important;
+}
+.songe-couche {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: sg-entree 1.6s ease-out both;
+}
+.songe-couche.sortie {
+  animation: sg-sortie 1.6s ease-in both;
+}
+@keyframes sg-entree { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sg-sortie { from { opacity: 1; } to { opacity: 0; } }
+
+/* Le fond : le portrait lui-même, très flou et sombre, qui respire. */
+.sg-fond {
+  position: absolute;
+  inset: -12%;
+  background: var(--img) center / cover;
+  filter: blur(38px) saturate(1.3) brightness(0.32);
+  animation: sg-respire calc(var(--duree) * 1.6) ease-in-out both;
+}
+@keyframes sg-respire { from { transform: scale(1.05); } to { transform: scale(1.18) rotate(1.5deg); } }
+
+.sg-portrait {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(92vw, 70vh);
+  height: min(92vw, 70vh);
+  object-fit: cover;
+  translate: -50% -50%;
+  border-radius: 4px;
+}
+.sg-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* 1. Lente dérive (Ken Burns) */
+.sg-derive .sg-portrait {
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+  animation: sg-derive calc(var(--duree) + 1.6s) linear both;
+}
+@keyframes sg-derive {
+  from { transform: translate(var(--x0), var(--y0)) scale(var(--s0)); }
+  to { transform: translate(var(--x1), var(--y1)) scale(var(--s1)); }
+}
+
+/* 2. Braises */
+.sg-braises .sg-fond {
+  filter: blur(38px) sepia(0.6) saturate(2) hue-rotate(-15deg) brightness(0.3);
+}
+.sg-braises .sg-portrait {
+  filter: sepia(0.35) saturate(1.25) contrast(1.05);
+  box-shadow: 0 0 80px rgba(255, 110, 30, 0.35), 0 0 24px rgba(255, 150, 60, 0.25);
+  animation: sg-braises calc(var(--duree) + 1.6s) ease-in-out both, sg-flamme 2.3s ease-in-out infinite alternate;
+}
+@keyframes sg-braises { from { transform: scale(1); } to { transform: scale(1.09); } }
+@keyframes sg-flamme {
+  0% { filter: sepia(0.35) saturate(1.25) brightness(0.95); }
+  50% { filter: sepia(0.4) saturate(1.3) brightness(1.05); }
+  100% { filter: sepia(0.3) saturate(1.2) brightness(0.9); }
+}
+.sg-braises .sg-vignette {
+  background: radial-gradient(ellipse at 50% 110%, rgba(255, 90, 20, 0.28), transparent 55%), radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+/* 3. Brume */
+.sg-brume .sg-portrait {
+  animation: sg-dissipe calc(var(--duree) * 0.7) ease-out both, sg-flotte calc(var(--duree) + 1.6s) ease-in-out both;
+}
+@keyframes sg-dissipe {
+  from { filter: blur(22px) grayscale(1) brightness(0.6); opacity: 0.3; }
+  to { filter: blur(0) grayscale(0.15) brightness(1); opacity: 1; }
+}
+@keyframes sg-flotte { from { transform: translateY(2%) scale(1.04); } to { transform: translateY(-1.5%) scale(1.08); } }
+.sg-nappe {
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 30% 60%, rgba(200, 210, 220, 0.16), transparent 40%), radial-gradient(ellipse at 70% 40%, rgba(180, 190, 205, 0.12), transparent 45%);
+  mix-blend-mode: screen;
+  animation: sg-nappe 26s linear infinite alternate;
+}
+.sg-nappe.b2 { animation-duration: 34s; animation-direction: alternate-reverse; top: 20%; opacity: 0.8; }
+.sg-nappe.b3 { animation-duration: 19s; top: -30%; opacity: 0.6; }
+@keyframes sg-nappe { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+/* 4. Vitrail : sept lames qui se mettent en place, sertis d'or */
+.sg-lames {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(92vw, 70vh);
+  height: min(92vw, 70vh);
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: linear-gradient(180deg, #7a5a14, #e6b93c 50%, #7a5a14);
+  box-shadow: 0 0 50px rgba(230, 185, 60, 0.25);
+  animation: sg-vitrail-lueur calc(var(--duree) + 1.6s) ease-in-out both;
+}
+.sg-lames span {
+  background-image: var(--img);
+  background-size: calc(700% + 18px) 100%;
+  background-position: calc(var(--i) * 100% / 6) 0;
+  animation: sg-lame 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.14s);
+}
+.sg-lames span:nth-child(odd) { --dy: -60%; }
+.sg-lames span:nth-child(even) { --dy: 60%; }
+@keyframes sg-lame {
+  from { transform: translateY(var(--dy)) scaleY(0.6); opacity: 0; filter: brightness(2.2) saturate(0.2); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+@keyframes sg-vitrail-lueur { from { transform: scale(0.98); } to { transform: scale(1.05); } }
+
+/* 5. Phosphore : l'écran du Donjon */
+.sg-phosphore .sg-fond {
+  filter: blur(40px) grayscale(1) brightness(0.12);
+}
+.sg-ecran {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(92vw, 70vh);
+  height: min(92vw, 70vh);
+  translate: -50% -50%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid #1d5a2a;
+  box-shadow: 0 0 40px rgba(70, 240, 106, 0.25), inset 0 0 60px rgba(0, 0, 0, 0.9);
+  background: #020a04;
+  animation: sg-allumage 0.9s ease-out both, sg-scintille 0.12s steps(2) infinite;
+}
+.sg-ecran .sg-portrait {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  translate: none;
+  filter: grayscale(1) contrast(1.5) brightness(0.85) sepia(1) hue-rotate(65deg) saturate(5);
+  animation: sg-derive calc(var(--duree) + 1.6s) linear both;
+}
+.sg-balayage {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+.sg-balayage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(70, 240, 106, 0.12), transparent);
+  animation: sg-trait 4s linear infinite;
+}
+@keyframes sg-trait { from { top: -20%; } to { top: 110%; } }
+@keyframes sg-allumage {
+  0% { transform: scaleY(0.01) scaleX(0.6); filter: brightness(3); }
+  60% { transform: scaleY(1.02) scaleX(1); filter: brightness(1.4); }
+  100% { transform: none; filter: none; }
+}
+@keyframes sg-scintille { from { opacity: 1; } to { opacity: 0.96; } }
+
+/* 6. Constellation : le médaillon d'or */
+.sg-astres .sg-fond {
+  background: radial-gradient(ellipse at 50% 40%, #121a3a, #04050d 70%);
+  filter: none;
+}
+.sg-medaillon {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(78vw, 60vh);
+  height: min(78vw, 60vh);
+  translate: -50% -50%;
+  animation: sg-braises calc(var(--duree) + 1.6s) ease-in-out both;
+}
+.sg-medaillon .sg-portrait {
+  inset: 7%;
+  left: 7%;
+  top: 7%;
+  width: 86%;
+  height: 86%;
+  translate: none;
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(230, 185, 60, 0.35);
+}
+.sg-anneau {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #7a5a14, #f5d77a, #7a5a14, #e6b93c, #7a5a14, #f5d77a, #7a5a14);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%, #000 69%, transparent 70%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%, #000 69%, transparent 70%);
+  animation: sg-tourne 40s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(230, 185, 60, 0.6));
+}
+@keyframes sg-tourne { to { transform: rotate(360deg); } }
+
+/* La légende */
+.sg-legende {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  animation: sg-legende calc(var(--duree) + 1.6s) ease both;
+}
+@keyframes sg-legende {
+  0%, 12% { opacity: 0; transform: translateY(8px); }
+  22%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.sg-nom {
+  margin: 0;
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: clamp(1.5rem, 6.5vw, 2.6rem);
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 24px currentColor;
+}
+.sg-nom.rang-commun { color: #c9c9d2; }
+.sg-nom.rang-peu-commun { color: #7fd99a; }
+.sg-nom.rang-rare { color: #7ab4f2; }
+.sg-nom.rang-tres-rare { color: #c49af0; }
+.sg-nom.rang-legendaire { color: #f0cd5e; }
+.sg-nom span {
+  display: inline-block;
+  white-space: pre;
+  animation: sg-lettre 0.9s ease both;
+  animation-delay: calc(var(--duree) * 0.16 + var(--l) * 0.05s);
+}
+@keyframes sg-lettre {
+  from { opacity: 0; filter: blur(6px); transform: translateY(6px); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+.sg-detail {
+  margin: 0.4rem 0 0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.85rem, 3.4vw, 1.1rem);
+  color: rgba(243, 234, 216, 0.75);
+  text-shadow: 0 1px 6px #000;
+}
+.sg-legende.terminal .sg-nom,
+.sg-legende.terminal .sg-detail {
+  font-family: ui-monospace, Menlo, monospace;
+  font-variant: normal;
+  font-style: normal;
+  color: #46f06a;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px rgba(70, 240, 106, 0.7);
+}
+.sg-legende.terminal .sg-nom {
+  font-size: clamp(1.1rem, 5vw, 1.8rem);
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  border-right: 0.6em solid #46f06a;
+  animation: sg-tape 2.2s steps(24) both, sg-curseur 0.8s step-end infinite;
+  animation-delay: calc(var(--duree) * 0.16), 0s;
+}
+@keyframes sg-tape { from { max-width: 0; } to { max-width: 100%; } }
+@keyframes sg-curseur { 50% { border-color: transparent; } }
+
+.songe-particules {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* L'ouverture */
+.songe-ouverture {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  animation: sg-ouverture 3.2s ease both;
+}
+@keyframes sg-ouverture {
+  0% { opacity: 0; letter-spacing: 0.4em; }
+  30%, 75% { opacity: 1; letter-spacing: 0.14em; }
+  100% { opacity: 0; letter-spacing: 0.1em; }
+}
+.songe-orne {
+  margin: 0;
+  font-size: 2rem;
+  color: #e6b93c;
+  text-shadow: 0 0 18px #e6b93c;
+}
+.songe-titre {
+  margin: 0.4rem 0;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-variant: small-caps;
+  font-size: clamp(1.6rem, 7vw, 2.8rem);
+  letter-spacing: inherit;
+  color: #f0cd5e;
+}
+.songe-sous-titre {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: rgba(243, 234, 216, 0.6);
+  letter-spacing: 0.02em;
+}
+.songe-heure {
+  position: absolute;
+  right: 1.1rem;
+  top: max(0.9rem, env(safe-area-inset-top));
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  color: rgba(243, 234, 216, 0.45);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.songe-commandes {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 999px;
+  background: rgba(10, 8, 6, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(230, 185, 60, 0.35);
+  cursor: default;
+  animation: sg-entree 0.3s ease both;
+}
+.songe-commandes button {
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #f3ead8;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .songe-couche *,
+  .songe-couche *::after {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
 }

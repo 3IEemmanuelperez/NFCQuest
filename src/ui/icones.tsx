@@ -44,6 +44,7 @@ export const ICONES = {
   temp: '◇',
   donjon: '⌗',
   reglages: '⚙' + T,
+  songe: '✦' + T,
 } as const;
 
 export type NomIcone = keyof typeof ICONES;
