@@ -36,6 +36,13 @@ export interface Donjon {
   declencheurs?: Declencheur[];
   /** Les déclencheurs « une seule fois » déjà joués. */
   joues?: string[];
+  /** Les pièges repérés (on peut les désamorcer ou les enjamber) ; et les cases déjà jaugées par la Perception passive. */
+  reperes?: number[];
+  sentis?: number[];
+  /** Le héros de tête : celui que visent les pièges. */
+  tete?: Id;
+  /** Jusqu'où l'on voit, en cases (5 avec une lumière ou la vision dans le noir ; 1 dans le noir). */
+  portee?: number;
   /** La partie en cours. */
   x: number;
   y: number;
@@ -333,7 +340,7 @@ export function voir(d: Donjon): Donjon {
     vues = remplacer(vues, indice(d, x, y), '1');
   };
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) marque(d.x + dx, d.y + dy);
-  for (let k = 1; k <= 5; k++) {
+  for (let k = 1; k <= (d.portee ?? 5); k++) {
     const x = d.x + DX[d.cap] * k;
     const y = d.y + DY[d.cap] * k;
     marque(x, y);
@@ -363,6 +370,8 @@ export function bouger(d: Donjon, g: Geste): { d: Donjon; deplace: boolean } {
 export type Evenement =
   | { type: 'coffre'; i: number }
   | { type: 'piege'; i: number }
+  /** Un piège qu'on a repéré avant de marcher dessus. */
+  | { type: 'piege-repere'; i: number }
   | { type: 'escalier' }
   | { type: 'rencontre' };
 
@@ -375,7 +384,7 @@ export function evenementSur(d: Donjon, h: Hasard, facteur = 1): Evenement | und
   const i = indice(d, d.x, d.y);
   const c = d.cases[i] as Case;
   if (c === 'C' && !d.faits.includes(i)) return { type: 'coffre', i };
-  if (c === 'T' && !d.faits.includes(i)) return { type: 'piege', i };
+  if (c === 'T' && !d.faits.includes(i)) return d.reperes?.includes(i) ? { type: 'piege-repere', i } : { type: 'piege', i };
   if (c === 'S') return { type: 'escalier' };
   if (facteur > 0 && d.pas >= 4 && h() < Math.min(0.35 * facteur, 0.03 * d.pas * facteur)) return { type: 'rencontre' };
   return undefined;
@@ -503,6 +512,75 @@ export function avecCaveau(g: Grille, h: Hasard): Grille {
   ].filter(([a, b]) => bas[b! * L + a!] === '.');
   for (const [a, b] of coins.slice(0, 1 + Math.floor(h() * 2))) bas[b! * L + a!] = 'C';
   return { largeur: L, hauteur: H, cases: haut + bas.join('') };
+}
+
+// ---------------------------------------------------------------- la Perception (SRD 5.2.1)
+
+/** Les pièges cachés devant le héros (jusqu'à `loin` cases) et sur les côtés, pas encore repérés ni déclenchés. */
+export function piegesProches(d: Donjon, loin = 2): number[] {
+  const l: number[] = [];
+  for (let k = 0; k <= loin; k++)
+    for (const cote of [-1, 0, 1]) {
+      if (k === 0 && cote === 0) continue;
+      const { x, y } = devant(d, k, cote);
+      if (caseBrute(d, x, y) !== 'T') continue;
+      const i = indice(d, x, y);
+      if (!d.faits.includes(i) && !d.reperes?.includes(i) && !l.includes(i)) l.push(i);
+      if (estMur(caseEn(d, x, y))) break;
+    }
+  return l;
+}
+
+/** Les passages secrets fermés juste à côté : devant, à gauche, à droite. */
+export function secretsProches(d: Donjon): number[] {
+  return (
+    [
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ] as const
+  ).flatMap(([a, c]) => {
+    const { x, y } = devant(d, a, c);
+    const i = indice(d, x, y);
+    return caseBrute(d, x, y) === 'P' && !d.ouverts?.includes(i) ? [i] : [];
+  });
+}
+
+/**
+ * La Perception passive de la Compagnie (la meilleure), jaugée une fois par élément :
+ * elle repère les pièges devant (DD des secrets) et sent un passage secret tout proche (DD + 2).
+ */
+export function perceptionPassive(d: Donjon, pp: number): { d: Donjon; pieges: number[]; secrets: number[] } {
+  const dd = ddSecret(d.etage);
+  const sentis = new Set(d.sentis ?? []);
+  const pieges = piegesProches(d).filter((i) => !sentis.has(i));
+  const secrets = secretsProches(d).filter((i) => !sentis.has(i));
+  if (!pieges.length && !secrets.length) return { d, pieges: [], secrets: [] };
+  const vusP = pp >= dd ? pieges : [];
+  const vusS = pp >= dd + 2 ? secrets : [];
+  return {
+    d: { ...d, sentis: [...sentis, ...pieges, ...secrets], reperes: [...(d.reperes ?? []), ...vusP] },
+    pieges: vusP,
+    secrets: vusS,
+  };
+}
+
+/** Repérer les pièges proches (une fouille réussie). */
+export function repererPieges(d: Donjon, loin = 3): { d: Donjon; n: number } {
+  const l = piegesProches(d, loin);
+  return { d: { ...d, reperes: [...(d.reperes ?? []), ...l] }, n: l.length };
+}
+
+/** Où est l'escalier, vu du héros : « devant », « derrière », « à gauche », « à droite ». */
+export function directionDe(d: Pick<Donjon, 'x' | 'y' | 'cap'>, x: number, y: number): string {
+  const dx = x - d.x;
+  const dy = y - d.y;
+  // Dans le repère du héros : avant = cap, droite = cap + 1.
+  const av = dx * DX[d.cap] + dy * DY[d.cap];
+  const dr = ((d.cap + 1) % 4) as Cap;
+  const cote = dx * DX[dr] + dy * DY[dr];
+  if (Math.abs(av) >= Math.abs(cote)) return av >= 0 ? 'devant toi' : 'derrière toi';
+  return cote > 0 ? 'sur ta droite' : 'sur ta gauche';
 }
 
 // ---------------------------------------------------------------- les pièges

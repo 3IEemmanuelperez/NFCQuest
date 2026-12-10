@@ -4,7 +4,7 @@
 // puis ce qui arrive en cas de réussite ou d'échec. Sinon, le donjon répond de lui-même : on
 // peut toujours chercher un passage secret, monter une échelle, ouvrir un coffre, écouter.
 import { CARACS, NOMS_CARACS_LONGS, type Carac } from './bestiaire';
-import { caseBrute, ddSecret, devant, indice, passages, relative, type Cap, type Donjon } from './donjon';
+import { caseBrute, ddSecret, devant, directionDe, indice, passages, relative, type Cap, type Donjon } from './donjon';
 import { choisir, type Hasard } from './hasard';
 import { COMPETENCES } from './heros';
 import { cleNom } from './lieux';
@@ -50,10 +50,13 @@ export type Effet =
   | { type: 'tresor' }
   /** Une rencontre : une créature précise (par son nom), sinon au hasard. */
   | { type: 'rencontre'; creature?: string }
-  | { type: 'piege' };
+  | { type: 'piege' }
+  /** Repérer les pièges cachés tout proches. */
+  | { type: 'reperer' };
 
 export const NOMS_EFFETS: Record<Effet['type'], string> = {
   rien: 'Rien (le texte seul)',
+  reperer: 'Repérer les pièges proches',
   ouvrir: 'Ouvrir un passage secret',
   objet: 'Donner un objet',
   tresor: 'Un trésor (3 trouvailles)',
@@ -100,6 +103,66 @@ export function nouveauDeclencheur(x: number, y: number, z: number): Declencheur
 }
 
 // ---------------------------------------------------------------- les jets
+
+/**
+ * La compétence de chaque verbe, comme un MJ la demanderait (on peut toujours en proposer une autre) :
+ * examiner, c'est raisonner sur ce qu'on voit (Investigation) ; fouiller et écouter, c'est remarquer
+ * (Perception) ; pousser, tirer, grimper, c'est l'Athlétisme ; ouvrir une serrure, la Dextérité
+ * (avec des outils de voleur) ; utiliser un objet étrange, l'Arcane.
+ */
+export const COMPETENCE_VERBE: Record<Verbe, string> = {
+  examiner: 'Investigation',
+  fouiller: 'Perception',
+  ecouter: 'Perception',
+  pousser: 'Athlétisme',
+  tirer: 'Athlétisme',
+  ouvrir: 'dex',
+  utiliser: 'Arcanes',
+  monter: 'Athlétisme',
+  descendre: 'Athlétisme',
+};
+
+// ---------------------------------------------------------------- l'équipement
+
+export interface Equipement {
+  /** La lumière qu'on porte (une torche, une lanterne…), s'il y en a une. */
+  lumiere?: string;
+  /** Les héros qui voient dans le noir. */
+  visionNoir: string[];
+  outils: boolean;
+  corde: boolean;
+  levier: boolean;
+}
+
+/** Les espèces du SRD 5.2.1 qui voient dans le noir. */
+const VISION_NOIR = /drak|elfe|gnome|nain|orc|tieffelin|tiefling/;
+
+/** Ce que la Compagnie a sur elle : le sac de la quête, et les possessions des héros. */
+export function equipement(sac: string[], heros: { nom: string; espece: string; possessions: { nom: string }[]; pv: { actuels: number } }[]): Equipement {
+  const tout = [...sac, ...heros.flatMap((h) => h.possessions.map((p) => p.nom))];
+  const a = (re: RegExp) => tout.find((o) => re.test(cleNom(o)));
+  const lumiere = a(/torche|lanterne|lampe|bougie|chandelle|pierre eternelle|lumiere/);
+  return {
+    ...(lumiere ? { lumiere } : {}),
+    visionNoir: heros.filter((h) => h.pv.actuels > 0 && VISION_NOIR.test(cleNom(h.espece))).map((h) => h.nom),
+    outils: !!a(/outils de voleur|outil de voleur|crochets?/),
+    corde: !!a(/corde|grappin/),
+    levier: !!a(/pied de biche|levier/),
+  };
+}
+
+/** Jusqu'où l'on voit : 5 cases avec une lumière ou la vision dans le noir, sinon une seule. */
+export const porteeVue = (e: Equipement) => (e.lumiere || e.visionNoir.length ? 5 : 1);
+
+export type Mode = 'normal' | 'avantage' | 'desavantage';
+
+/** L'avantage (ou le désavantage) que donne l'équipement, avec sa raison. */
+export function modeDuJet(quoi: string, verbe: Verbe | 'desamorcer' | 'enjamber', e: Equipement): { mode: Mode; raison?: string } {
+  if ((verbe === 'pousser' || verbe === 'tirer') && quoi === 'Athlétisme' && e.levier) return { mode: 'avantage', raison: 'le pied-de-biche' };
+  if ((verbe === 'monter' || verbe === 'descendre' || verbe === 'enjamber') && e.corde) return { mode: 'avantage', raison: 'la corde' };
+  if ((verbe === 'desamorcer' || verbe === 'ouvrir') && quoi === 'dex' && !e.outils) return { mode: 'desavantage', raison: 'sans outils de voleur' };
+  return { mode: 'normal' };
+}
 
 /** Ce qu'on peut tester : les six caractéristiques, puis les compétences. */
 export const QUOI_JETS: { quoi: string; nom: string }[] = [
@@ -198,8 +261,8 @@ export function resoudre(d: Donjon, v: Verbe, c: ChoixComplement, h: Hasard): Re
   // Un passage secret, juste devant : on peut le trouver en cherchant bien.
   const f = devant(d);
   const secret = c.cle === 'mur' && caseBrute(d, f.x, f.y) === 'P' && !d.ouverts?.includes(indice(d, f.x, f.y));
-  if (secret && (v === 'examiner' || v === 'fouiller' || v === 'pousser')) {
-    const quoi = v === 'pousser' ? 'Athlétisme' : 'Perception';
+  if (secret && (v === 'examiner' || v === 'fouiller' || v === 'pousser' || v === 'tirer')) {
+    const quoi = COMPETENCE_VERBE[v];
     return {
       type: 'test',
       test: { type: 'jet', quoi, dd: ddSecret(d.etage) },
@@ -210,8 +273,42 @@ export function resoudre(d: Donjon, v: Verbe, c: ChoixComplement, h: Hasard): Re
       echec: { texte: v === 'pousser' ? 'Le mur ne bouge pas d’un pouce.' : 'Rien qu’une paroi froide et humide… à moins que ?', effet: { type: 'rien' } },
     };
   }
+  // Fouiller le sol (ou l'examiner) : les pièges cachés devant.
+  if ((v === 'fouiller' || v === 'examiner') && c.cle === 'sol')
+    return {
+      type: 'test',
+      test: { type: 'jet', quoi: COMPETENCE_VERBE[v], dd: ddSecret(d.etage) },
+      reussite: { texte: '', effet: { type: 'reperer' } },
+      echec: { texte: reponse(d, v, c, h), effet: { type: 'rien' } },
+    };
+  // Écouter : ce qui rôde, et d'où vient l'air (l'escalier).
+  if (v === 'ecouter')
+    return {
+      type: 'test',
+      test: { type: 'jet', quoi: 'Perception', dd: Math.max(10, ddSecret(d.etage) - 2) },
+      reussite: { texte: ecouterBien(d), effet: { type: 'rien' } },
+      echec: { texte: reponseCalme(h), effet: { type: 'rien' } },
+    };
   return dire(reponse(d, v, c, h));
 }
+
+/** Une écoute réussie : quelque chose rôde-t-il ? D'où vient le courant d'air ? */
+function ecouterBien(d: Donjon): string {
+  const rode =
+    d.pas >= 8
+      ? 'Des griffes raclent la pierre, tout près : quelque chose approche.'
+      : d.pas >= 4
+        ? 'Un souffle rauque, loin dans les galeries. Rien de pressé… pour l’instant.'
+        : 'Rien ne rôde près d’ici.';
+  const plan = d.largeur * d.hauteur;
+  const z = d.z ?? 0;
+  const s = d.cases.slice(z * plan, (z + 1) * plan).indexOf('S');
+  const air = s >= 0 ? ` Un courant d’air froid monte d’un escalier, ${directionDe(d, s % d.largeur, Math.floor(s / d.largeur))}.` : '';
+  return rode + air;
+}
+
+const reponseCalme = (h: Hasard) =>
+  choisir(['Une goutte tombe, quelque part. Puis plus rien.', 'Le vent siffle dans les galeries, loin au-dessus.', 'Le silence, épais comme de la laine.', 'Ton propre souffle, et ton cœur qui bat.'], h);
 
 const dire = (texte: string): Resolution => ({ type: 'issue', issue: { texte, effet: { type: 'rien' } } });
 

@@ -3908,3 +3908,33 @@ main {
 .donjon .univers-filtre .puce {
   flex: 0 0 auto;
 }
+.compagnie-donjon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 420px;
+  margin: 0.4rem auto 0;
+}
+.compagnie-donjon button {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #1d5a2a;
+  background: #08140b;
+  color: #46f06a;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+}
+.compagnie-donjon button span {
+  opacity: 0.75;
+}
+.compagnie-donjon button.en-tete {
+  border-color: #46f06a;
+}
+.compagnie-donjon button.a-terre {
+  color: #ff6a4a;
+  border-color: #5a1d1d;
+}
+.carte-donjon .piege-vu {
+  fill: #ff6a4a;
+}

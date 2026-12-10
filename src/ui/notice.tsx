@@ -850,12 +850,45 @@ const CHAPITRES: Chapitre[] = [
             retors (dans un donjon dessiné, le niveau du dessous).
           </li>
           <li>
+            <strong>La Compagnie explore</strong> : les héros de la quête, avec
+            leurs fiches, leur équipement et leurs PV, affichés sous le titre.
+            Touche un héros pour le mettre en tête (★) : c’est lui que visent
+            les pièges. Le donjon se joue selon les règles 5E (SRD 5.2.1).
+          </li>
+          <li>
+            <strong>La lumière</strong> : sans torche ni lanterne (dans le sac
+            ou sur un héros), et sans personne qui voit dans le noir (nain,
+            elfe, gnome, orc, tieffelin, drakéide), on ne voit qu’à une case.
+          </li>
+          <li>
+            <strong>La Perception passive</strong> de la Compagnie (la
+            meilleure) veille à chaque pas : elle repère un piège devant, ou
+            sent un courant d’air dans un mur, contre le DD des secrets (12 au
+            premier étage, puis plus).
+          </li>
+          <li>
+            <strong>Un piège repéré</strong> se désamorce (Dextérité ; le
+            Roublard avec des outils de voleur ajoute sa maîtrise ; sans outils,
+            désavantage ; raté de 5 ou plus, il se déclenche) ou s’enjambe
+            (Dextérité (Acrobaties) DD 10). <strong>Un piège déclenché</strong>{" "}
+            vise le héros de tête : son jet de sauvegarde, puis les dégâts, la
+            moitié en cas de réussite, retirés de ses PV.
+          </li>
+          <li>
             <strong>Le bouton Action</strong>, comme dans les jeux d’aventure
             d’autrefois : choisis un verbe (Examiner, Fouiller, Écouter,
             Pousser, Tirer, Ouvrir, Utiliser, Monter, Descendre), puis un
             complément (le mur d’en face, le sol, le plafond, l’échelle, ou un
             objet de ton sac). La phrase s’écrit en vert : « &gt; POUSSER LE MUR
-            D’EN FACE ». Au clavier : Entrée.
+            D’EN FACE ». Au clavier : Entrée. Chaque verbe a sa compétence,
+            comme un MJ la demanderait : Examiner, Investigation ; Fouiller et
+            Écouter, Perception ; Pousser, Tirer, Monter, Descendre,
+            Athlétisme ; Ouvrir, Dextérité ; Utiliser, Arcanes. Le héros au
+            meilleur bonus est proposé (★), mais tu peux en désigner un autre,
+            ou tenter une autre compétence. Le pied-de-biche donne l’avantage
+            pour pousser ou tirer, la corde pour grimper ou enjamber. Fouiller
+            le sol repère les pièges devant ; écouter dit si quelque chose rôde,
+            et d’où vient l’air de l’escalier.
           </li>
           <li>
             <strong>Les passages secrets</strong> ressemblent à des murs.
@@ -863,6 +896,12 @@ const CHAPITRES: Chapitre[] = [
             pousse-le (Force, Athlétisme) : le d20 de l’app avec le modificateur
             du héros, plus un bonus ou un malus ; ou tes propres dés, puis
             « Réussi » ou « Raté ». Derrière, souvent, une échelle.
+          </li>
+          <li>
+            <strong>Repos</strong> : court (1 heure, avec les dés de vie) ou
+            long (8 heures). Le d6 dit si l’on est dérangé : 1 pour un repos
+            court, 1 ou 2 pour un repos long, qui ne vaut alors qu’un repos
+            court. Dérangé, une rencontre surgit.
           </li>
           <li>
             <strong>Les échelles et les niveaux</strong> : un donjon peut avoir

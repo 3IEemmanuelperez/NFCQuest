@@ -16,7 +16,10 @@ import {
   passageLePlusProche,
   passages,
   passagesSecrets,
+  perceptionPassive,
+  repererPieges,
   retirerNiveau,
+  voir,
   enregistrerDonjon,
   evenementSur,
   genererDonjon,
@@ -44,6 +47,12 @@ import {
 } from '../domaine/donjon';
 import { signeDe, surpriseRencontre, type Bestiaire, type Creature, type Rencontre, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
+  COMPETENCE_VERBE,
+  equipement,
+  modeDuJet,
+  porteeVue,
+  type Equipement,
+  type Mode,
   complementsIci,
   modJet,
   nomJet,
@@ -66,6 +75,9 @@ import {
 } from '../domaine/actions';
 import { herosPresents } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
+import { changerPv, reposDeLaCompagnie } from '../domaine/compagnie';
+import type { Carac } from '../domaine/bestiaire';
+import { ReposCourt, signalerHeros } from './compagnie';
 import { cleNom } from '../domaine/lieux';
 import { chargerBestiaireComplet, SRD, universDe, type Univers } from '../domaine/univers';
 import { niveauxCompagnie } from '../domaine/compagnie';
@@ -76,7 +88,7 @@ import { choisir } from '../domaine/hasard';
 import { base } from '../donnees/base';
 import { lirePortrait } from '../domaine/portraits';
 import { Bouton } from './commun';
-import { jeterD20, jeterFormule } from './des';
+import { choisirMode, jeterD20, jeterFormule } from './des';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
 import { FicheCreature } from './bestiaire';
@@ -109,7 +121,8 @@ export function lignesVue(d: Donjon): Ligne[] {
   const L: Ligne[] = [];
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
-  for (let k = 0; k < PROFONDEUR; k++) {
+  const loin = Math.min(PROFONDEUR, d.portee ?? PROFONDEUR);
+  for (let k = 0; k < loin; k++) {
     const a = rect(k);
     const b = rect(k + 1);
     const o = fade(k);
@@ -196,14 +209,14 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
       const y = m.b - ((m.b - m.t) * j) / n;
       seg(cx - e, y, cx + e, y);
     }
-  } else if (c === 'T' && d.faits.includes(i)) {
+  } else if (c === 'T' && (d.faits.includes(i) || d.reperes?.includes(i))) {
     seg(cx - w, sol - w * 0.2, cx + w, sol + w * 0.05);
     seg(cx + w, sol - w * 0.2, cx - w, sol + w * 0.05);
   }
 }
 
 function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
-  const lignes = useMemo(() => lignesVue(d), [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length]);
+  const lignes = useMemo(() => lignesVue(d), [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee]);
   return (
     <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={`Vue du donjon, face au ${NOMS_CAPS[d.cap]}`}>
       <rect x="0.5" y="0.5" width={W - 1} height={W - 1} class="cadre" />
@@ -225,7 +238,8 @@ function Carte({ d }: { d: Donjon }) {
       const i = indice(d, x, y);
       if (d.vues[i] !== '1') continue;
       const k = caseEn(d, x, y);
-      const cls = k === '#' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : 'sol';
+      const cls =
+        k === '#' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : k === 'T' && d.reperes?.includes(i) && !d.faits.includes(i) ? 'piege-vu' : 'sol';
       cases.push(<rect key={i} x={x * c} y={y * c} width={c} height={c} class={cls} />);
     }
   return (
@@ -249,11 +263,14 @@ type Etat =
   /** Un coffre (i : sa case), ou un trésor donné par une action (i = −1). */
   | { type: 'coffre'; i: number; choix?: Trouvaille[] }
   | { type: 'piege'; i: number; p: Piege }
+  /** Un piège repéré avant de marcher dessus : le désamorcer, l'enjamber, ou reculer. */
+  | { type: 'piege-repere'; i: number; p: Piege; jet?: 'desamorcer' | 'enjamber'; note?: string }
   | { type: 'escalier' }
+  | { type: 'repos'; court?: boolean }
   /** Le bouton Action : on choisit le verbe, puis le complément. */
   | { type: 'action'; verbe?: Verbe }
   /** Une action qui demande un jet de dé. */
-  | { type: 'test'; phrase: string; jet: { quoi: string; dd: number }; reussite: Issue; echec: Issue; decl?: Declencheur };
+  | { type: 'test'; phrase: string; verbe: Verbe; jet: { quoi: string; dd: number }; reussite: Issue; echec: Issue; decl?: Declencheur };
 
 function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
   const [d, setD] = useState(initial);
@@ -271,12 +288,24 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   const touche = useRef<{ x: number; y: number } | undefined>(undefined);
 
   const relireSac = () => void listerObjets(base).then((o) => setSac(o.filter((x) => !x.epuise).map((x) => x.nom)));
+  const relireHeros = () => void herosPresents(base).then((h) => setHeros(h.filter((x) => x.agonie?.etat !== 'mort')));
   useEffect(() => {
     void chargerBestiaireComplet(base).then(setB);
     void niveauxCompagnie(base).then((n) => setNiveaux(n.length ? n : [1]));
-    void herosPresents(base).then(setHeros);
+    relireHeros();
     relireSac();
   }, []);
+
+  // L'équipement de la Compagnie : la lumière (ou la vision dans le noir) règle jusqu'où l'on voit.
+  const eq = useMemo(() => equipement(sac, heros), [sac, heros]);
+  const portee = porteeVue(eq);
+  useEffect(() => {
+    if (d.portee !== portee) setD((v) => voir({ ...v, portee }));
+  }, [portee]);
+  const debout = heros.filter((h) => h.pv.actuels > 0);
+  const tete = debout.find((h) => h.id === d.tete) ?? debout[0] ?? heros[0];
+  const pp = debout.length ? Math.max(...debout.map((h) => calculer(h).perceptionPassive)) : 10;
+  const vigie = debout.find((h) => calculer(h).perceptionPassive === pp);
   useEffect(() => {
     void enregistrerDonjon(base, d);
   }, [d]);
@@ -299,6 +328,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     if (!e) return annoncer(x);
     if (e.type === 'coffre') setEtat({ type: 'coffre', i: e.i });
     else if (e.type === 'escalier') setEtat({ type: 'escalier' });
+    else if (e.type === 'piege-repere') setEtat({ type: 'piege-repere', i: e.i, p: tirerPiege(niveau, x.etage, Math.random) });
     else if (e.type === 'piege') {
       setEtat({ type: 'piege', i: e.i, p: tirerPiege(niveau, x.etage, Math.random) });
       setD(marquerFait(x, e.i));
@@ -318,9 +348,18 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     setMessage(undefined);
     setRecit(undefined);
     const r = bouger(d, g);
-    setD(r.d);
-    if (r.deplace) declencher(r.d, evenementSur(r.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
+    // La Perception passive veille à chaque pas : un piège devant, un courant d'air dans un mur.
+    const pa = perceptionPassive(r.d, pp);
+    setD(pa.d);
+    const qui = vigie?.nom ?? 'Tu';
+    const vu = pa.pieges.length
+      ? `${qui} ${vigie ? 'repère' : 'repères'} un piège devant !`
+      : pa.secrets.length
+        ? `${qui} ${vigie ? 'sent' : 'sens'} un courant d’air dans le mur…`
+        : undefined;
+    if (r.deplace) declencher(pa.d, evenementSur(pa.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
     else if (g === 'avancer' || g === 'reculer') setMessage('Un mur.');
+    if (vu) setMessage(vu);
   };
 
   // ------------------------------------------------ changer de niveau ou d'étage
@@ -369,7 +408,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       const a = possede(sac, r.test.nom);
       return void appliquer(ph, a ? r.reussite : r.echec, a, r.decl);
     }
-    setEtat({ type: 'test', phrase: ph, jet: r.test, reussite: r.reussite, echec: r.echec, ...(r.decl ? { decl: r.decl } : {}) });
+    setEtat({ type: 'test', phrase: ph, verbe: v, jet: r.test, reussite: r.reussite, echec: r.echec, ...(r.decl ? { decl: r.decl } : {}) });
   };
 
   /** Ce qui arrive : le texte, puis l'effet (passage, objet, trésor, rencontre, piège). */
@@ -391,6 +430,10 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       await ajouterTrouvaille(base, entree, t);
       relireSac();
       texte = `${texte}${texte ? ' ' : ''}Tu prends : ${t.nom}.`;
+    } else if (e.type === 'reperer') {
+      const r = repererPieges(x);
+      x = r.d;
+      texte = `${texte}${texte ? ' ' : ''}${r.n ? `Une dalle trop propre, un fil tendu : ${r.n > 1 ? `${r.n} pièges repérés` : 'un piège repéré'} devant.` : 'Rien de suspect : la voie semble sûre.'}`;
     } else if (e.type === 'tresor') {
       suite = { type: 'coffre', i: -1 };
     } else if (e.type === 'piege') {
@@ -404,10 +447,37 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         return lancerRencontre(x, r);
       }
     }
-    if (e.type !== 'rien') void noterDonjon(base, `Donjon « ${x.nom} » : ${ph}${texte ? ` — ${texte}` : ''}`);
+    if (e.type !== 'rien' && e.type !== 'reperer') void noterDonjon(base, `Donjon « ${x.nom} » : ${ph}${texte ? ` — ${texte}` : ''}`);
     setD(x);
     setRecit({ phrase: ph, texte: texte || (reussi ? 'C’est fait.' : 'Rien ne se passe.') });
     setEtat(suite);
+  };
+
+  /** Se reposer : le d6 dit si l'on est dérangé ; dérangé, une rencontre surgit. */
+  const reposer = async (long: boolean) => {
+    const de = jeterFormule(long ? 'Repos long : dérangé ?' : 'Repos court : dérangé ?', '1d6').total;
+    const derange = de <= (long ? 2 : 1);
+    if (derange && b) {
+      const r = rencontre(b, d, niveaux);
+      if (long) await reposDeLaCompagnie(base, 'court');
+      relireHeros();
+      signalerHeros();
+      setRecit({
+        phrase: long ? 'Repos long' : 'Repos court',
+        texte: long ? 'Au cœur de la nuit, un bruit vous réveille en sursaut. Le repos ne vaut qu’un repos court.' : 'À peine assis, des pas approchent…',
+      });
+      void noterDonjon(base, `Donjon « ${d.nom} » : repos ${long ? 'long' : 'court'} dérangé.`);
+      if (r) return lancerRencontre(d, r);
+      return setEtat({ type: 'rien' });
+    }
+    if (!long) return setEtat({ type: 'repos', court: true });
+    await reposDeLaCompagnie(base, 'long');
+    relireHeros();
+    signalerHeros();
+    setD(reposerRencontres(d));
+    setEtat({ type: 'rien' });
+    setRecit({ phrase: 'Repos long', texte: 'Huit heures à veiller tour à tour. Au réveil, la Compagnie a retrouvé ses forces.' });
+    void noterDonjon(base, `Donjon « ${d.nom} » : repos long.`);
   };
 
   // Le clavier : flèches ou ZQSD / WASD, A et E pour pivoter, Entrée pour agir, M pour la carte.
@@ -460,7 +530,22 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         {multi ? (d.origine === 'hasard' ? ' · le caveau secret' : ` · niveau ${z + 1} sur ${nbNiveaux(d)}`) : ''}
         {reg.donjonPosition ? '' : ` · face au ${NOMS_CAPS[d.cap]}`}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
+        {' · '}
+        {eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? `vision dans le noir (${eq.visionNoir.join(', ')})` : 'dans le noir'}
       </p>
+      {heros.length > 0 && (
+        <div class="compagnie-donjon" aria-label="La Compagnie (touche un héros pour le mettre en tête)">
+          {heros.map((h) => {
+            const v = calculer(h);
+            return (
+              <button key={h.id} class={`${h.id === tete?.id ? 'en-tete' : ''}${h.pv.actuels < 1 ? ' a-terre' : ''}`} onClick={() => setD({ ...d, tete: h.id })}>
+                {h.id === tete?.id ? '★ ' : ''}
+                {h.nom} <span>{h.pv.actuels}/{v.pvMax}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
         {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} />}
         {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
@@ -548,8 +633,10 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       {etat.type === 'test' && (
         <JetAction
           phrase={etat.phrase}
+          verbe={etat.verbe}
           jet={etat.jet}
-          heros={heros}
+          heros={debout}
+          eq={eq}
           onResultat={(ok) => {
             const t = etat;
             void appliquer(t.phrase, ok ? t.reussite : t.echec, ok, t.decl);
@@ -638,30 +725,70 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       )}
 
       {etat.type === 'piege' && (
+        <PiegeDeclenche
+          p={etat.p}
+          heros={debout}
+          tete={tete}
+          onFini={(bilan) => {
+            void noterDonjon(base, `Donjon « ${d.nom} » : ${etat.p.nom} (JS ${etat.p.carac} DD ${etat.p.dd})${bilan ? ` — ${bilan}` : ''}.`);
+            relireHeros();
+            signalerHeros();
+            setEtat({ type: 'rien' });
+            if (bilan) setMessage(bilan);
+          }}
+        />
+      )}
+
+      {etat.type === 'piege-repere' && !etat.jet && (
         <div class="carte">
-          <p class="meteo-titre">Piège : {etat.p.nom}</p>
-          <p class="presage">{etat.p.texte}</p>
-          <p>
-            Jet de sauvegarde de {etat.p.carac} DD {etat.p.dd} ; sinon {etat.p.degats} dégâts {etat.p.type}, la moitié en cas de réussite.
-          </p>
+          <p class="meteo-titre">Piège repéré : {etat.p.nom}</p>
+          <p class="presage">Tu t’arrêtes juste à temps : le mécanisme est là, sous tes yeux.</p>
+          {etat.note && <p class="contexte">{etat.note}</p>}
+          <Bouton onClick={() => setEtat({ ...etat, jet: 'desamorcer' })}>Désamorcer</Bouton>
           <div class="rangee">
-            <Bouton icone="des" onClick={() => jeterD20(`JS ${etat.p.carac} DD ${etat.p.dd}`, 0)}>
-              Le jet
-            </Bouton>
-            <Bouton icone="des" onClick={() => jeterFormule(`${etat.p.nom} : dégâts ${etat.p.type}`, etat.p.degats)}>
-              Les dégâts
+            <Bouton discret onClick={() => setEtat({ ...etat, jet: 'enjamber' })}>
+              L’enjamber
             </Bouton>
             <Bouton
               discret
               onClick={() => {
-                void noterDonjon(base, `Donjon « ${d.nom} » : ${etat.p.nom} (JS ${etat.p.carac} DD ${etat.p.dd}).`);
+                setD(bouger(d, 'reculer').d);
                 setEtat({ type: 'rien' });
+                setMessage('Tu recules prudemment.');
               }}
             >
-              Continuer
+              Reculer
             </Bouton>
           </div>
         </div>
+      )}
+      {etat.type === 'piege-repere' && etat.jet && (
+        <JetAction
+          phrase={etat.jet === 'desamorcer' ? `Désamorcer : ${etat.p.nom}` : `Enjamber : ${etat.p.nom}`}
+          verbe={etat.jet}
+          jet={etat.jet === 'desamorcer' ? { quoi: 'dex', dd: etat.p.dd } : { quoi: 'Acrobaties', dd: 10 }}
+          heros={debout}
+          eq={eq}
+          onAnnuler={() => setEtat({ ...etat, jet: undefined } as Etat)}
+          onResultat={(ok, total) => {
+            const t = etat;
+            if (ok && t.jet === 'desamorcer') {
+              setD(marquerFait(d, t.i));
+              setEtat({ type: 'rien' });
+              setRecit({ phrase: `Désamorcer : ${t.p.nom}`, texte: 'Un déclic, puis plus rien : le piège est désamorcé.' });
+              void noterDonjon(base, `Donjon « ${d.nom} » : ${t.p.nom} désamorcé.`);
+            } else if (ok) {
+              setEtat({ type: 'rien' });
+              setRecit({ phrase: `Enjamber : ${t.p.nom}`, texte: 'Tu passes par-dessus sans rien effleurer. Le piège reste armé derrière toi.' });
+            } else if (t.jet === 'desamorcer' && total !== undefined && total > t.p.dd - 5) {
+              // Raté de peu : rien ne se déclenche, on peut réessayer.
+              setEtat({ type: 'piege-repere', i: t.i, p: t.p, note: 'Raté, mais de peu : le mécanisme n’a pas bronché. Tu peux réessayer.' });
+            } else {
+              setD(marquerFait(d, t.i));
+              setEtat({ type: 'piege', i: t.i, p: t.p });
+            }
+          }}
+        />
       )}
 
       {etat.type === 'escalier' && (
@@ -681,7 +808,44 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         </div>
       )}
 
+      {etat.type === 'repos' && !etat.court && (
+        <div class="carte repos">
+          <p class="meteo-titre">Se reposer ici</p>
+          <p>
+            Dans un donjon, rien n’est sûr : un repos court (1 heure) est dérangé sur un 1 au d6 ; un repos long (8 heures) sur un 1 ou un 2. Un repos long interrompu ne
+            vaut qu’un repos court.
+          </p>
+          <div class="rangee">
+            <Bouton icone="reposCourt" onClick={() => void reposer(false)}>
+              Repos court
+            </Bouton>
+            <Bouton icone="repos" onClick={() => void reposer(true)}>
+              Repos long
+            </Bouton>
+            <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
+              Annuler
+            </Bouton>
+          </div>
+        </div>
+      )}
+      {etat.type === 'repos' && etat.court && (
+        <ReposCourt
+          heros={heros.filter((h) => h.pv.actuels > 0)}
+          onFini={() => {
+            relireHeros();
+            setEtat({ type: 'rien' });
+            setRecit({ phrase: 'Repos court', texte: 'Une heure de halte, adossés à la pierre froide. On repart.' });
+            void noterDonjon(base, `Donjon « ${d.nom} » : repos court.`);
+          }}
+        />
+      )}
+
       <div class="rangee">
+        {etat.type === 'rien' && (
+          <Bouton discret icone="repos" onClick={() => setEtat({ type: 'repos' })}>
+            Repos
+          </Bouton>
+        )}
         <Bouton discret icone="carte" onClick={() => setCarte((c) => !c)}>
           {carte ? 'La vue' : 'La carte'}
         </Bouton>
@@ -693,48 +857,101 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   );
 }
 
+const NOMS_MODES: Record<Mode, string> = { normal: 'Normal', avantage: 'Avantage', desavantage: 'Désavantage' };
+
 /**
- * Le jet d'une action : le d20 de l'app (avec le modificateur du héros, plus un bonus ou un malus),
- * ou tes propres dés : tu dis alors si c'est réussi ou raté.
+ * Le jet d'une action, à la façon d'un MJ : la compétence du verbe (on peut en tenter une autre),
+ * le héros de la Compagnie qui a le meilleur bonus (on peut en désigner un autre), l'avantage ou le
+ * désavantage que donne l'équipement, plus un bonus ou un malus. Le d20 de l'app, ou tes propres dés.
  */
 function JetAction({
   phrase: ph,
+  verbe,
   jet,
   heros,
+  eq,
   onResultat,
   onAnnuler,
 }: {
   phrase: string;
+  verbe: Verbe | 'desamorcer' | 'enjamber';
   jet: { quoi: string; dd: number };
   heros: Heros[];
-  onResultat: (reussi: boolean) => void;
+  eq: Equipement;
+  onResultat: (reussi: boolean, total?: number) => void;
   onAnnuler: () => void;
 }) {
-  const [qui, setQui] = useState(0);
+  const [quoi, setQuoi] = useState(jet.quoi);
+  const vals = heros.map((h) => calculer(h));
+  /** Le bonus d'un héros pour ce jet ; les outils de voleur ajoutent la maîtrise du Roublard. */
+  const bonusDe = (k: number) => {
+    const h = heros[k]!;
+    const v = vals[k]!;
+    const outils = quoi === 'dex' && (verbe === 'desamorcer' || verbe === 'ouvrir') && eq.outils && h.classe === 'roublard' ? v.maitrise : 0;
+    return modJet(quoi, v) + outils;
+  };
+  const meilleur = heros.length ? heros.map((_, k) => k).reduce((a, k) => (bonusDe(k) > bonusDe(a) ? k : a), 0) : -1;
+  const [choisi, setChoisi] = useState<number>();
+  const qui = choisi ?? meilleur;
+  const conseil = modeDuJet(quoi, verbe, eq);
+  const [mode, setMode] = useState<Mode>();
+  const m = mode ?? conseil.mode;
   const [bonus, setBonus] = useState(0);
   const [lance, setLance] = useState<{ total: number; ok: boolean }>();
   const h = heros[qui];
-  const base_ = h ? modJet(jet.quoi, calculer(h)) : 0;
+  const base_ = h ? bonusDe(qui) : 0;
   const mod = base_ + bonus;
   const signe = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
+  const outilsRoublard = h && quoi === 'dex' && (verbe === 'desamorcer' || verbe === 'ouvrir') && eq.outils && h.classe === 'roublard';
   return (
     <div class="carte jet-action">
       <p class="recit-phrase">&gt; {ph.toUpperCase()}</p>
       <p class="meteo-titre">
-        {nomJet(jet.quoi)} DD {jet.dd}
+        {nomJet(quoi)} DD {jet.dd}
       </p>
+      <select
+        class="saisie"
+        aria-label="Tenter une autre compétence"
+        value={quoi}
+        onChange={(e) => {
+          setQuoi((e.target as HTMLSelectElement).value);
+          setChoisi(undefined);
+          setMode(undefined);
+          setLance(undefined);
+        }}
+      >
+        {QUOI_JETS.map((q) => (
+          <option key={q.quoi} value={q.quoi}>
+            {q.quoi === jet.quoi ? `${q.nom} (proposé)` : q.nom}
+          </option>
+        ))}
+      </select>
       {heros.length > 1 && (
         <div class="univers-filtre">
-          {heros.map((x, i) => (
-            <button key={x.id} class={i === qui ? 'puce actif' : 'puce'} onClick={() => setQui(i)}>
-              {x.nom}
+          {heros.map((x, k) => (
+            <button key={x.id} class={k === qui ? 'puce actif' : 'puce'} onClick={() => setChoisi(k)}>
+              {x.nom} {signe(bonusDe(k))}
+              {k === meilleur ? ' ★' : ''}
             </button>
           ))}
         </div>
       )}
+      <div class="univers-filtre">
+        {(Object.keys(NOMS_MODES) as Mode[]).map((k) => (
+          <button key={k} class={m === k ? 'puce actif' : 'puce'} onClick={() => setMode(k)}>
+            {NOMS_MODES[k]}
+          </button>
+        ))}
+      </div>
+      {conseil.raison && (
+        <p class="contexte">
+          {NOMS_MODES[conseil.mode]} : {conseil.raison}.
+        </p>
+      )}
       <div class="compteur-bonus">
         <span>
           {h ? `${h.nom} ${signe(base_)}` : 'Modificateur'}
+          {outilsRoublard ? ' (outils de voleur)' : ''}
           {bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''} = <strong>{signe(mod)}</strong>
         </span>
         <span class="rangee">
@@ -756,7 +973,8 @@ function JetAction({
           <Bouton
             icone="des"
             onClick={() => {
-              const l = jeterD20(`${ph} : ${nomJet(jet.quoi)} DD ${jet.dd}`, mod);
+              choisirMode(m);
+              const l = jeterD20(`${h ? `${h.nom} · ` : ''}${ph} : ${nomJet(quoi)} DD ${jet.dd}`, mod);
               setLance({ total: l.total, ok: l.total >= jet.dd });
             }}
           >
@@ -776,8 +994,115 @@ function JetAction({
           </div>
         </>
       ) : (
-        <Bouton onClick={() => onResultat(lance.ok)}>La suite</Bouton>
+        <Bouton onClick={() => onResultat(lance.ok, lance.total)}>La suite</Bouton>
       )}
+    </div>
+  );
+}
+
+const CARAC_PIEGE: Record<Piege['carac'], Carac> = { Dextérité: 'dex', Constitution: 'con', Force: 'for', Sagesse: 'sag' };
+
+/**
+ * Un piège qui se déclenche : il vise le héros de tête (ou un autre). Son jet de sauvegarde (son JS,
+ * plus bonus ou malus), puis les dégâts : entiers, ou la moitié en cas de réussite, retirés de ses PV.
+ */
+function PiegeDeclenche({ p, heros, tete, onFini }: { p: Piege; heros: Heros[]; tete: Heros | undefined; onFini: (bilan?: string) => void }) {
+  const [id, setId] = useState(tete?.id);
+  const [bonus, setBonus] = useState(0);
+  const [sauve, setSauve] = useState<boolean>();
+  const [degats, setDegats] = useState<number>();
+  const [saisie, setSaisie] = useState('');
+  const h = heros.find((x) => x.id === id) ?? heros[0];
+  const js = h ? calculer(h).js[CARAC_PIEGE[p.carac]] : 0;
+  const mod = js + bonus;
+  const signe = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
+  const subis = degats === undefined ? undefined : sauve ? Math.floor(degats / 2) : degats;
+  const appliquer = async () => {
+    if (!h || subis === undefined) return onFini();
+    const apres = await changerPv(base, h.id, -subis);
+    onFini(`${h.nom} perd ${subis} PV${apres && apres.pv.actuels < 1 ? ' et s’effondre' : ''}`);
+  };
+  return (
+    <div class="carte jet-action">
+      <p class="meteo-titre">Piège : {p.nom}</p>
+      <p class="presage">{p.texte}</p>
+      <p>
+        Jet de sauvegarde de {p.carac} DD {p.dd} ; sinon {p.degats} dégâts {p.type}, la moitié en cas de réussite.
+      </p>
+      {heros.length > 1 && (
+        <div class="univers-filtre">
+          {heros.map((x) => (
+            <button key={x.id} class={x.id === h?.id ? 'puce actif' : 'puce'} onClick={() => setId(x.id)}>
+              {x.id === tete?.id ? '★ ' : ''}
+              {x.nom}
+            </button>
+          ))}
+        </div>
+      )}
+      {sauve === undefined ? (
+        <>
+          <div class="compteur-bonus">
+            <span>
+              {h ? `${h.nom}, JS ${p.carac} ${signe(js)}` : 'Modificateur'}
+              {bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''} = <strong>{signe(mod)}</strong>
+            </span>
+            <span class="rangee">
+              <button class="choix" aria-label="Malus" onClick={() => setBonus((x) => x - 1)}>
+                −
+              </button>
+              <button class="choix" aria-label="Bonus" onClick={() => setBonus((x) => x + 1)}>
+                +
+              </button>
+            </span>
+          </div>
+          <Bouton
+            icone="des"
+            onClick={() => {
+              const l = jeterD20(`${h ? `${h.nom} · ` : ''}JS ${p.carac} DD ${p.dd}`, mod);
+              setSauve(l.total >= p.dd);
+            }}
+          >
+            Le jet de sauvegarde
+          </Bouton>
+          <div class="rangee">
+            <Bouton discret onClick={() => setSauve(true)}>
+              Réussi
+            </Bouton>
+            <Bouton discret onClick={() => setSauve(false)}>
+              Raté
+            </Bouton>
+          </div>
+        </>
+      ) : (
+        <>
+          <p class={sauve ? 'resultat-jet reussi' : 'resultat-jet rate'}>{sauve ? 'Sauvegarde réussie : la moitié des dégâts.' : 'Sauvegarde ratée : tous les dégâts.'}</p>
+          {degats === undefined ? (
+            <>
+              <Bouton icone="des" onClick={() => setDegats(jeterFormule(`${p.nom} : dégâts ${p.type}`, p.degats).total)}>
+                Les dégâts ({p.degats})
+              </Bouton>
+              <div class="rangee">
+                <input
+                  class="saisie"
+                  type="number"
+                  min={0}
+                  placeholder="Tes dés : le total"
+                  value={saisie}
+                  onInput={(e) => setSaisie((e.target as HTMLInputElement).value)}
+                />
+                <Bouton discret onClick={() => saisie !== '' && setDegats(Math.max(0, Number(saisie) || 0))}>
+                  Valider
+                </Bouton>
+              </div>
+            </>
+          ) : (
+            <Bouton onClick={() => void appliquer()}>{h ? `${h.nom} perd ${subis} PV` : `${subis} dégâts : continuer`}</Bouton>
+          )}
+        </>
+      )}
+      <Bouton discret onClick={() => onFini()}>
+        Ignorer
+      </Bouton>
     </div>
   );
 }
@@ -1127,7 +1452,12 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
       <p class="champ-titre">Le verbe</p>
       <div class="univers-filtre">
         {VERBES.map((v) => (
-          <button key={v.v} class={t.verbe === v.v ? 'puce actif' : 'puce'} onClick={() => set({ verbe: v.v })}>
+          <button
+            key={v.v}
+            class={t.verbe === v.v ? 'puce actif' : 'puce'}
+            // Un jet suit la compétence du verbe (on peut la changer ensuite).
+            onClick={() => set({ verbe: v.v, ...(t.test.type === 'jet' ? { test: { ...t.test, quoi: COMPETENCE_VERBE[v.v] } } : {}) })}
+          >
             {v.nom}
           </button>
         ))}
@@ -1165,7 +1495,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
           <button
             key={k}
             class={t.test.type === k ? 'puce actif' : 'puce'}
-            onClick={() => set({ test: k === 'aucun' ? { type: 'aucun' } : k === 'jet' ? { type: 'jet', quoi: 'Perception', dd: 13 } : { type: 'objet', nom: '' } })}
+            onClick={() => set({ test: k === 'aucun' ? { type: 'aucun' } : k === 'jet' ? { type: 'jet', quoi: COMPETENCE_VERBE[t.verbe], dd: 13 } : { type: 'objet', nom: '' } })}
           >
             {nom}
           </button>

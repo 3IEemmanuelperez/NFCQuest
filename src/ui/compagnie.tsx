@@ -259,7 +259,7 @@ function Repos({ heros, onFait }: { heros: Heros[]; onFait: () => void }) {
 }
 
 /** Repos court : chacun dépense ses dés de vie, puis les capacités « repos court » reviennent. */
-function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => void }) {
+export function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => void }) {
   const [hs, setHs] = useState(heros);
   const [soins, setSoins] = useState<Record<string, number[]>>({});
   return (

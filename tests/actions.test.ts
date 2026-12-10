@@ -164,3 +164,70 @@ describe('le bouton Action', () => {
     expect(r.type === 'issue' && r.issue.texte).toMatch(/nulle part/);
   });
 });
+
+import { perceptionPassive, repererPieges, directionDe } from '../src/domaine/donjon';
+import { COMPETENCE_VERBE, equipement, modeDuJet, porteeVue } from '../src/domaine/actions';
+
+// Un couloir droit : départ, deux cases, un piège, puis un passage secret au bout ; l'escalier derrière.
+const COULOIR = `1,1,1,1,1,1,1,1
+1,4,5,0,0,3,0,1
+1,1,1,1,1,1,7,1
+1,1,1,1,1,1,1,1`;
+
+describe('le Donjon selon les règles 5E', () => {
+  const partir = () => nouveauDonjon(lireCsv(COULOIR), 'Couloir', 'csv');
+
+  it('chaque verbe a sa compétence : examiner le mur, c’est de l’Investigation', () => {
+    expect(COMPETENCE_VERBE.examiner).toBe('Investigation');
+    expect(COMPETENCE_VERBE.pousser).toBe('Athlétisme');
+    const d = { ...lireCsvDonjon(), x: 2 };
+    const r = resoudre(d, 'examiner', { cle: 'mur', nom: '' }, zero);
+    expect(r.type === 'test' && r.test).toEqual({ type: 'jet', quoi: 'Investigation', dd: 12 });
+  });
+
+  it('la Perception passive repère un piège devant, une seule fois, contre le DD', () => {
+    const d = partir();
+    expect([d.x, d.cap]).toEqual([2, 1]);
+    const d3 = bouger(d, 'avancer').d; // en 3 : le piège est à deux cases
+    const faible = perceptionPassive(d3, 10);
+    expect(faible.pieges).toEqual([]);
+    expect(faible.d.sentis).toContain(13);
+    // Jaugé une fois : même une meilleure Perception ne le revoit pas au pas suivant.
+    expect(perceptionPassive(faible.d, 20).pieges).toEqual([]);
+    const fort = perceptionPassive(d3, 14);
+    expect(fort.pieges).toEqual([13]);
+    expect(evenementSur({ ...fort.d, x: 5 }, zero, 0)).toEqual({ type: 'piege-repere', i: 13 });
+  });
+
+  it('fouiller le sol repère les pièges proches', () => {
+    const d = bouger(partir(), 'avancer').d;
+    const r = resoudre(d, 'fouiller', { cle: 'sol', nom: '' }, zero);
+    expect(r.type === 'test' && r.reussite.effet).toEqual({ type: 'reperer' });
+    expect(repererPieges(d).n).toBe(1);
+  });
+
+  it('écouter est un jet de Perception ; réussi, il dit d’où vient l’air de l’escalier', () => {
+    const d = { ...partir(), x: 4 };
+    const r = resoudre(d, 'ecouter', { cle: 'sol', nom: '' }, zero);
+    expect(r.type === 'test' && r.test.type === 'jet' && r.test.quoi).toBe('Perception');
+    expect(r.type === 'test' && r.reussite.texte).toMatch(/derrière toi/);
+    expect(directionDe({ x: 4, y: 1, cap: 1 }, 6, 2)).toBe('devant toi');
+  });
+
+  it('l’équipement : lumière, vision dans le noir, outils, corde, pied-de-biche', () => {
+    const h = (nom: string, espece: string, possessions: string[] = [], pv = 10) => ({ nom, espece, possessions: possessions.map((n) => ({ nom: n })), pv: { actuels: pv } });
+    const noir = equipement([], [h('Aldric', 'Humain')]);
+    expect(porteeVue(noir)).toBe(1);
+    expect(porteeVue(equipement(['Torche'], [h('Aldric', 'Humain')]))).toBe(5);
+    const e = equipement(['Corde de chanvre (15 m)', 'Pied-de-biche'], [h('Aldric', 'Humain'), h('Thorin', 'Nain', ['Outils de voleur'])]);
+    expect(e.visionNoir).toEqual(['Thorin']);
+    expect([e.outils, e.corde, e.levier]).toEqual([true, true, true]);
+    expect(modeDuJet('Athlétisme', 'pousser', e)).toEqual({ mode: 'avantage', raison: 'le pied-de-biche' });
+    expect(modeDuJet('dex', 'desamorcer', noir).mode).toBe('desavantage');
+    expect(equipement([], [h('Lia', 'Elfe', [], 0)]).visionNoir).toEqual([]);
+  });
+});
+
+function lireCsvDonjon() {
+  return nouveauDonjon(lireCsv(DEUX), 'Essai', 'dessin');
+}
