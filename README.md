@@ -104,6 +104,7 @@ La notice complète est dans l'app : accueil, tout en bas, « Lire la notice ».
 - [x] 4.0.2 — correctif : toutes les fiches de créature montrent leur univers, SRD compris, d’où qu’on les ouvre (Bestiaire, Questadex, Donjon, Combat)
 - [x] 4.1.0 — ✦ le Songe : cinq tableaux de plus (Persiennes, Mosaïque, Spirale, Orage avec sa pluie, Parchemin) ; le médaillon de Constellation montre le haut du portrait, là où est le visage
 - [x] 4.2.0 — le logo « QUESTARIA™ » sur la page de garde (le Q de Cinzel devenu lune dans un soleil) ; le Bestiaire en sections par lettre qu’on ouvre et ferme, qui retient son univers et retrouve sa position au retour d’une fiche
+- [x] 4.3.0 — l’icône Q-soleil pour l’écran d’accueil (iPhone et Android) ; la notice explique pas à pas l’ajout à l’écran d’accueil et le passage des données de Safari à l’app installée
 
 ## Crédits
 

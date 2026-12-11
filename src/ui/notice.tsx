@@ -110,7 +110,15 @@ const CHAPITRES: Chapitre[] = [
         <li>Ouvre le site dans Safari, une fois, avec du réseau.</li>
         <li>
           Touche <strong>Partager</strong>, puis{" "}
-          <strong>Sur l’écran d’accueil</strong>.
+          <strong>Sur l’écran d’accueil</strong> (fais défiler le menu si tu ne
+          le vois pas), puis <strong>Ajouter</strong>. L’icône Q-soleil apparaît
+          sur l’écran d’accueil.
+        </li>
+        <li>
+          <strong>Tes données</strong> : sur iPhone, l’app installée garde ses
+          propres données, à part de Safari. Si tu as déjà joué dans Safari,
+          fais-y d’abord « Sauvegarder maintenant » (écran Sauvegarde), puis,
+          dans l’app installée, « Choisir un fichier de sauvegarde… ».
         </li>
         <li>
           Ouvre l’app depuis son icône : en bas de l’accueil, « Sans réseau »
