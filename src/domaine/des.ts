@@ -130,6 +130,32 @@ function nombre(t: string): number {
   return Number(t.replace(/[\s ]/g, '').replace(/[−–]/, '-'));
 }
 
+/**
+ * Les dégâts d'une attaque de créature, lus dans son texte (4.3.1) : chaque « 5 (1d6 + 2) dégâts
+ * perforants », avec son type, et ceux qu'on y ajoute (« plus 7 (2d6) dégâts de poison »).
+ */
+export function degatsDuTexte(segs: Segment[]): { formule: string; type: string }[] {
+  const l: { formule: string; type: string }[] = [];
+  segs.forEach((s, i) => {
+    if (s.type !== 'degats') return;
+    const avant = segs[i - 1];
+    // Après les premiers dégâts, seuls s'ajoutent ceux qu'on annonce par « plus » ou « et » ; une
+    // variante (« ou … à deux mains »), des dégâts soumis à un jet de sauvegarde ou une malédiction
+    // plus loin dans le texte se lancent à part, d'un toucher sur leur nombre.
+    if (l.length && !(avant?.type === 'texte' && /\b(?:plus|et)\s*$/i.test(avant.t))) return;
+    const apres = segs[i + 1];
+    const m = apres?.type === 'texte' ? /^\s*(?:points de\s+)?dégâts\s+(?:de\s+|d[’'])?([a-zàâçéèêëîïôûù]+)/i.exec(apres.t) : null;
+    l.push({ formule: s.formule, type: m?.[1] ?? '' });
+  });
+  // « Touché : 1 dégât perforant » : des dégâts fixes, sans dé.
+  if (!l.length) {
+    const t = segs.map((x) => x.t).join('');
+    const m = /Touché\s*:\s*(\d+)\s+dégâts?\s+(?:de\s+|d[’'])?([a-zàâçéèêëîïôûù]+)/i.exec(t);
+    if (m) l.push({ formule: m[1]!, type: m[2]! });
+  }
+  return l;
+}
+
 /** Découpe un texte de profil en morceaux, dont certains se lancent d'un toucher. */
 export function segmenter(texte: string): Segment[] {
   const out: Segment[] = [];

@@ -533,7 +533,8 @@ function combattantHeros(h: Heros): Combattant {
 
 type Vue =
   | { type: "suivi" }
-  | { type: "creature"; c: Creature }
+  /** La fiche d'une créature, et le combattant précis (« Kobold 2 ») qu'on regarde. */
+  | { type: "creature"; c: Creature; cle: string }
   | { type: "heros"; id: string };
 
 export function OngletCombat({
@@ -571,11 +572,11 @@ export function OngletCombat({
       {cs.map((c) => {
         const actif =
           (vue.type === "heros" && vue.id === c.herosId) ||
-          (vue.type === "creature" && c.creatureId === vue.c.id);
+          (vue.type === "creature" && c.cle === vue.cle);
         const ouvrir = () =>
           surFiche(c)
             ? setVue({ type: "heros", id: c.herosId! })
-            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)! });
+            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle });
         return (
           <button
             key={c.cle}
@@ -593,6 +594,7 @@ export function OngletCombat({
     return (
       <>
         {barre}
+        <BandeauCombattant cle={vue.cle} ca={vue.c.ca.split(" ")[0] ?? "?"} />
         <FicheCreature
           c={vue.c}
           onRetour={() => setVue({ type: "suivi" })}
@@ -625,11 +627,46 @@ export function OngletCombat({
         onOuvrir={(c) =>
           surFiche(c)
             ? setVue({ type: "heros", id: c.herosId! })
-            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)! })
+            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle })
         }
         onCombatNote={onCombatNote}
       />
     </>
+  );
+}
+
+/**
+ * En haut de la fiche d'une créature, pendant un combat (4.3.1) : CE combattant-là (« Kobold 2 »),
+ * ses PV de l'instant, qui suivent chaque coup, et « hors de combat » quand il tombe.
+ */
+function BandeauCombattant({ cle, ca }: { cle: string; ca: string }) {
+  const cs = useCombat();
+  const c = cs.find((x) => x.cle === cle);
+  if (!c) return null;
+  const ko = c.pv <= 0;
+  const changer = (delta: number) =>
+    publier(combat.map((x) => (x.cle === cle ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) } : x)));
+  return (
+    <div class={`carte combattant bandeau-combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""}`} aria-live="polite">
+      <div class="combattant-tete">
+        <span class="ligne-resume">{c.nom}</span>
+        <span class="pv">
+          {c.pv} / {c.pvMax} pv · CA {ca}
+        </span>
+      </div>
+      <div class="barre">
+        <div class="barre-pleine pv-barre" style={{ width: `${c.pvMax ? Math.max(0, (c.pv / c.pvMax) * 100) : 0}%` }} />
+      </div>
+      {ko && <p class="hors-combat">☠ Hors de combat</p>}
+      {c.etats.length > 0 && <p class="contexte">{c.etats.join(", ")}</p>}
+      <div class="rangee pv-boutons">
+        {[-5, -1, 1, 5].map((d) => (
+          <button key={d} class="choix" onClick={() => changer(d)}>
+            {d > 0 ? `+ ${d}` : `− ${-d}`}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -889,6 +926,7 @@ function Suivi({
                 style={{ width: `${max ? Math.max(0, (pv / max) * 100) : 0}%` }}
               />
             </div>
+            {ko && !c.herosId && <p class="hors-combat">☠ Hors de combat</p>}
             {c.etats.length > 0 && <p class="contexte">{c.etats.join(", ")}</p>}
             {c.herosId && heros.get(c.herosId) && (
               <AgonieHeros h={heros.get(c.herosId)!} onChange={onRafraichir} />

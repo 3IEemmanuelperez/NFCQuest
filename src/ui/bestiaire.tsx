@@ -20,7 +20,7 @@ import {
   CATEGORIES,
 } from "../domaine/bestiaire";
 import { libelleFp, type Fp } from "../domaine/combat";
-import { segmenter } from "../domaine/des";
+import { degatsDuTexte, segmenter } from "../domaine/des";
 import {
   contexteRencontre,
   creaturesAffrontees,
@@ -37,7 +37,7 @@ import { NOMS_MOMENTS } from "../domaine/types";
 import { nomTerrain } from "../domaine/voyage";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
-import { jeterD20, jeterFormule, jeterRecharge, Jet } from "./des";
+import { jeterAttaque, jeterD20, jeterFormule, jeterRecharge, Jet } from "./des";
 import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
 import { tirerCreature } from "../domaine/tirage";
 import { FPS } from "../domaine/combat";
@@ -729,7 +729,9 @@ export function sectionsParLettre<T extends { nom: string }>(
 
 function Texte({ texte, libelle }: { texte: string; libelle: string }) {
   const segs = segmenter(texte);
-  const degats = segs.flatMap((s) => (s.type === "degats" ? [s.formule] : []));
+  // L'attaque d'une créature propose ses dégâts, comme celle d'un héros (4.3.1) : toujours,
+  // et doublés en cas de coup critique.
+  const degats = degatsDuTexte(segs);
   return (
     <>
       {segs.map((s, i) => {
@@ -745,7 +747,7 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
               <Jet
                 key={i}
                 titre={`Lancer l'attaque ${libelle}`}
-                onJet={() => jeterD20(`${libelle} : toucher`, s.mod, degats)}
+                onJet={() => jeterAttaque(libelle, s.mod, degats)}
               >
                 {s.t}
               </Jet>

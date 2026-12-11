@@ -800,7 +800,7 @@ input[type='checkbox']:disabled {
 }
 
 .combattant.ko {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .init {
@@ -4812,4 +4812,18 @@ main {
 }
 .lettre-entete.ouverte .lettre-chevron {
   transform: rotate(90deg);
+}
+
+/* 4.3.1 : un combattant tombé le dit en toutes lettres ; sa fiche montre ses PV de l'instant */
+.hors-combat {
+  margin: 0.35rem 0 0;
+  color: var(--alerte);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.bandeau-combattant {
+  margin-bottom: 0.8rem;
+}
+.bandeau-combattant.ko {
+  opacity: 0.75;
 }

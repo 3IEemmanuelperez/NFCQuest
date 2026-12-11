@@ -40,7 +40,7 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EditionSort } from './editionSort';
 import { GestionUnivers, Pastille } from './creatures';
-import { jeterD20, jeterDegats, jeterFormule, Jet } from './des';
+import { jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Termes } from './regles';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
@@ -341,7 +341,16 @@ export function FicheSort({
               </p>
               <div class="rangee">
                 {demandeAttaque(s) && (
-                  <Bouton onClick={() => jeterD20(`${h.nom} · ${s.nom} : attaque`, v.attaqueSorts)}>Attaque {signe(v.attaqueSorts)}</Bouton>
+                  <Bouton
+                    onClick={() =>
+                      // Une seule attaque (4.3.1) : ses dégâts sont proposés juste après, doublés sur un critique.
+                      effet && effet.fois === 1
+                        ? jeterAttaque(`${h.nom} · ${s.nom}`, v.attaqueSorts, effet.lignes)
+                        : jeterD20(`${h.nom} · ${s.nom} : attaque`, v.attaqueSorts)
+                    }
+                  >
+                    Attaque {signe(v.attaqueSorts)}
+                  </Bouton>
                 )}
                 {effet && (
                   <Bouton

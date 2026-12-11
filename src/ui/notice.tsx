@@ -750,7 +750,23 @@ const CHAPITRES: Chapitre[] = [
               <strong>Tour suivant</strong> passe au suivant (même s’il ne peut
               rien faire), saute les créatures à terre, garde les héros à terre
               (leurs jets contre la mort) et compte les rounds. Le combat noté
-              au journal dit « en N rounds ».
+              au journal dit « en N rounds ».
+            </p>
+            <p>
+              <strong>Les attaques</strong> : qu’il soit héros, monstre ou sort,
+              chaque jet d’attaque propose ses <strong>Dégâts</strong> juste en
+              dessous, doublés sur un coup critique. Ceux d’un monstre sont lus
+              dans son texte, avec leur type (« 1d4 + 2 perforants »), et ceux
+              qu’il annonce par « plus » s’y ajoutent. C’est à toi de comparer
+              le jet à la CA : touché, tu lances les dégâts, puis tu les
+              appliques d’un toucher à la cible.
+            </p>
+            <p>
+              <strong>La fiche d’un combattant</strong> : la barre du haut ouvre
+              CE combattant-là (« Kobold 2 », pas les deux). Un bandeau en tête
+              de sa fiche montre ses PV de l’instant, qui suivent chaque coup,
+              avec − 5, − 1, + 1, + 5. Tombé à 0 PV, il est « ☠ Hors de
+              combat », sur sa fiche comme dans la liste.
             </p>
             <p>
               <strong>Camps</strong> : « ⇄ Avec toi » fait d’une créature ou
