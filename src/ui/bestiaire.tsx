@@ -1,5 +1,5 @@
 // Bestiaire : le Monster Manual de poche (SRD 5.2.1), ses fiches vivantes, le générateur et le mode combat.
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   CARACS,
   chercher,
@@ -89,6 +89,29 @@ export function EcranBestiaire({
     | { type: "edition"; h: Heros; etape: Etape; creation: boolean }
   >();
 
+  // Ouvrir une fiche garde la liste derrière elle, et l'endroit où l'on était (4.2) : au retour,
+  // on retrouve sa recherche, son univers, ses sections ouvertes et sa position.
+  const defile = useRef(0);
+  const ouvrir = (c: Creature) => {
+    defile.current = window.scrollY;
+    setEffacer(false);
+    setFiche(c);
+    window.scrollTo(0, 0);
+  };
+  const aRestaurer = useRef<number | undefined>(undefined);
+  const fermer = () => {
+    aRestaurer.current = defile.current;
+    setFiche(undefined);
+  };
+  // Une fois la liste revenue à l'écran, on retourne là où l'on était.
+  useEffect(() => {
+    if (fiche || aRestaurer.current === undefined) return;
+    const y = aRestaurer.current;
+    aRestaurer.current = undefined;
+    window.scrollTo(0, y);
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  }, [fiche]);
+
   const relire = () => chargerBestiaireComplet(base).then(setB);
   useEffect(() => {
     relire();
@@ -160,14 +183,15 @@ export function EcranBestiaire({
     );
   }
 
+  let vueFiche: preact.JSX.Element | null = null;
   if (fiche) {
     const u = b.univers.find((x) => x.id === universDe(fiche));
-    return (
+    vueFiche = (
       <>
         <FicheCreature
           c={fiche}
           univers={u}
-          onRetour={() => setFiche(undefined)}
+          onRetour={fermer}
           onCombattre={(n, libre) => engager(fiche, n, libre)}
         />
         {estAntagonisteCreature(fiche) && <PvAntagoniste c={fiche} />}
@@ -222,42 +246,45 @@ export function EcranBestiaire({
 
   return (
     <>
-      <div class="grille-choix">
-        {(["chercher", "rencontre"] as const).map((o) => (
-          <button
-            key={o}
-            class={o === onglet ? "choix actif" : "choix"}
-            onClick={() => setOnglet(o)}
-          >
-            {{ chercher: "chercher", rencontre: "rencontre" }[o]}
-          </button>
-        ))}
+      {vueFiche}
+      <div hidden={!!fiche}>
+        <div class="grille-choix">
+          {(["chercher", "rencontre"] as const).map((o) => (
+            <button
+              key={o}
+              class={o === onglet ? "choix actif" : "choix"}
+              onClick={() => setOnglet(o)}
+            >
+              {{ chercher: "chercher", rencontre: "rencontre" }[o]}
+            </button>
+          ))}
+        </div>
+        {onglet === "chercher" && (
+          <Recherche
+            b={b}
+            onOuvrir={ouvrir}
+            onOuvrirAntagoniste={(id) => setAntagoniste({ type: "fiche", id })}
+            onAjouter={(univers) => setEdition(univers ? { univers } : {})}
+            onAjouterAntagoniste={(univers) =>
+              setAntagoniste({
+                type: "edition",
+                h: creerAntagoniste(univers),
+                etape: "identite",
+                creation: true,
+              })
+            }
+            onAjouterAntagonisteCreature={(univers) =>
+              setEdition({
+                saisie: { ...nouvelleSaisie(univers ?? ""), antagoniste: true },
+              })
+            }
+            onGerer={() => setGestion(true)}
+          />
+        )}
+        {onglet === "rencontre" && (
+          <Generateur b={b} onOuvrir={ouvrir} onCombattre={engager} />
+        )}
       </div>
-      {onglet === "chercher" && (
-        <Recherche
-          b={b}
-          onOuvrir={(c) => (setEffacer(false), setFiche(c))}
-          onOuvrirAntagoniste={(id) => setAntagoniste({ type: "fiche", id })}
-          onAjouter={(univers) => setEdition(univers ? { univers } : {})}
-          onAjouterAntagoniste={(univers) =>
-            setAntagoniste({
-              type: "edition",
-              h: creerAntagoniste(univers),
-              etape: "identite",
-              creation: true,
-            })
-          }
-          onAjouterAntagonisteCreature={(univers) =>
-            setEdition({
-              saisie: { ...nouvelleSaisie(univers ?? ""), antagoniste: true },
-            })
-          }
-          onGerer={() => setGestion(true)}
-        />
-      )}
-      {onglet === "rencontre" && (
-        <Generateur b={b} onOuvrir={setFiche} onCombattre={engager} />
-      )}
       <p class="attribution">{b.attribution}</p>
     </>
   );
@@ -314,7 +341,27 @@ function Recherche({
     return surModifHeros(lire);
   }, []);
   const [texte, setTexte] = useState("");
-  const [univers, setUnivers] = useState("");
+  // L'univers choisi est retenu : le Bestiaire se rouvre dessus (4.2).
+  const [univers, choisirUnivers] = useState(() => {
+    const u = lireMemoire(CLE_UNIVERS) ?? "";
+    return b.univers.some((x) => x.id === u) ? u : "";
+  });
+  const setUnivers = (u: string) => {
+    choisirUnivers(u);
+    ecrireMemoire(CLE_UNIVERS, u);
+  };
+  // Les sections par lettre : toutes fermées au départ, et celles qu'on ouvre le restent.
+  const [ouvertes, setOuvertes] = useState<Set<string>>(
+    () => new Set(JSON.parse(lireMemoire(CLE_SECTIONS) ?? "[]") as string[]),
+  );
+  const basculer = (l: string) =>
+    setOuvertes((o) => {
+      const n = new Set(o);
+      if (n.has(l)) n.delete(l);
+      else n.add(l);
+      ecrireMemoire(CLE_SECTIONS, JSON.stringify([...n]));
+      return n;
+    });
   const [fp, setFp] = useState(0);
   const [type, setType] = useState("");
   const [taille, setTaille] = useState("");
@@ -340,6 +387,9 @@ function Recherche({
   // Les antagonistes-créatures (2.4) rejoignent les antagonistes, au-dessus des créatures.
   const antaCreatures = liste.filter(estAntagonisteCreature);
   const creaturesSeules = liste.filter((c) => !estAntagonisteCreature(c));
+  const sections = sectionsParLettre(creaturesSeules);
+  // Une recherche par le nom, ou une liste courte : tout s'affiche, sans rien à ouvrir.
+  const toutOuvert = texte.trim() !== "" || creaturesSeules.length <= 15;
   // Les antagonistes suivent le texte, l'univers et le FP ; les filtres de créature (type, taille…) les écartent.
   const normal = (t: string) =>
     t
@@ -579,29 +629,99 @@ function Recherche({
           <p class="champ-titre">Créatures</p>
         </>
       )}
-      <div class="bloc">
-        {creaturesSeules.map((c) => (
-          <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
-            <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
-            <span class="ligne-texte">
-              <span
-                class={
-                  photos.has(c.id)
-                    ? "ligne-resume avec-portrait"
-                    : "ligne-resume"
-                }
-              >
-                {c.nom}
-              </span>
-              <span class="ligne-joueur">
-                {c.type} · {c.taille}
-              </span>
-            </span>
-            <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
-          </button>
-        ))}
-      </div>
+      {sections.map(([lettre, l]) => {
+        const ouverte = toutOuvert || ouvertes.has(lettre);
+        return (
+          <div key={lettre} class="section-lettre">
+            <button
+              class={ouverte ? "lettre-entete ouverte" : "lettre-entete"}
+              aria-expanded={ouverte}
+              disabled={toutOuvert}
+              onClick={() => basculer(lettre)}
+            >
+              <span class="lettre">{lettre}</span>
+              <span class="lettre-filet" aria-hidden="true" />
+              <span class="lettre-compte">{l.length}</span>
+              {!toutOuvert && (
+                <span class="lettre-chevron" aria-hidden="true">
+                  ▸
+                </span>
+              )}
+            </button>
+            {ouverte && (
+              <div class="bloc">
+                {l.map((c) => (
+                  <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
+                    <Pastille
+                      couleur={couleurs.get(universDe(c)) ?? SRD.couleur}
+                    />
+                    <span class="ligne-texte">
+                      <span
+                        class={
+                          photos.has(c.id)
+                            ? "ligne-resume avec-portrait"
+                            : "ligne-resume"
+                        }
+                      >
+                        {c.nom}
+                      </span>
+                      <span class="ligne-joueur">
+                        {c.type} · {c.taille}
+                      </span>
+                    </span>
+                    <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </>
+  );
+}
+
+const CLE_UNIVERS = "nfcquest.bestiaire.univers";
+const CLE_SECTIONS = "nfcquest.bestiaire.sections";
+function lireMemoire(cle: string): string | undefined {
+  try {
+    return localStorage.getItem(cle) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+function ecrireMemoire(cle: string, v: string) {
+  try {
+    localStorage.setItem(cle, v);
+  } catch {
+    /* rien */
+  }
+}
+
+/** La lettre d'une créature : sa première lettre sans accent ; « # » pour un chiffre ou un signe. */
+export function lettreDe(nom: string): string {
+  const l = nom
+    .trim()
+    .replace(/[œŒ]/g, "O")
+    .replace(/[æÆ]/g, "A")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .charAt(0)
+    .toUpperCase();
+  return /[A-Z]/.test(l) ? l : "#";
+}
+
+/** Les créatures rangées par lettre, de A à Z, puis « # » (chiffres et signes). */
+export function sectionsParLettre<T extends { nom: string }>(
+  l: T[],
+): [string, T[]][] {
+  const m = new Map<string, T[]>();
+  for (const c of l) {
+    const k = lettreDe(c.nom);
+    m.set(k, [...(m.get(k) ?? []), c]);
+  }
+  return [...m].sort(([a], [b]) =>
+    a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b),
   );
 }
 

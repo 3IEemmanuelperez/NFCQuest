@@ -657,6 +657,16 @@ const CHAPITRES: Chapitre[] = [
               d’actions légendaires).
             </p>
             <p>
+              <strong>La liste, par lettres</strong> : les créatures sont
+              rangées sous de grandes lettres (A, B, C… puis « # » pour les
+              chiffres et les signes). Toutes sont fermées au départ ; touche
+              une lettre pour l’ouvrir, et elle reste ouverte, même après avoir
+              relancé l’app. Une recherche par le nom, ou une liste courte,
+              s’affiche d’un coup. Le Bestiaire retient l’univers choisi et s’y
+              rouvre ; au retour d’une fiche, on retrouve la liste là où on
+              l’avait laissée.
+            </p>
+            <p>
               <strong>Fiche repliée</strong> : Traits, Actions et les sections
               suivantes sont fermées au départ ; touche un titre pour l’ouvrir.
               Le réglage « Fiches repliées » les garde ouvertes si tu préfères.

@@ -2,6 +2,8 @@
 // et l'on entre. Jamais quand un badge ouvre l'app : le badge doit répondre tout de suite.
 import "@fontsource/cinzel/latin-600.css";
 import { useEffect, useState } from "preact/hooks";
+// Le logo (4.2) : « QUESTARIA™ » en Cinzel, dont le Q est une lune dans un soleil.
+import logo from "../assets/questaria-logo.svg";
 
 /** Le temps laissé à l'écran avant d'entrer tout seul. */
 export const DUREE_DEMARRAGE = 3500;
@@ -31,7 +33,7 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
           <span />✦<span />
         </div>
         <h1 class="demarrage-nom">
-          Quest<span class="demarrage-quest">aria</span>
+          <img class="demarrage-logo" src={logo} alt="Questaria" />
         </h1>
         <p class="demarrage-devise">“Quest everywhere, your way”</p>
         <div class="demarrage-filet bas" aria-hidden="true">

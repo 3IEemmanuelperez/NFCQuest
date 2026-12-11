@@ -4758,3 +4758,58 @@ main {
 .apercu-spirale { background: repeating-radial-gradient(circle, #e6b93c 0 4%, #1a1208 4% 9%); }
 .apercu-orage { background: radial-gradient(ellipse at 60% 0%, #cfdcff, #3a4466 40%, #080a12 75%); }
 .apercu-parchemin { background: linear-gradient(180deg, #6b4a1f 0 8%, #e8d6a8 8% 92%, #6b4a1f 92%); }
+
+/* 4.2 : le logo sur la page de garde, avec la même lueur que l'ancien titre */
+.demarrage-logo {
+  display: block;
+  width: min(86vw, 30rem);
+  height: auto;
+  margin: 0.4rem auto;
+  filter: drop-shadow(0 0 22px rgba(232, 135, 58, 0.35));
+}
+
+/* 4.2 : le Bestiaire en sections par lettre, qu'on ouvre et qu'on ferme */
+.section-lettre {
+  margin-bottom: 0.15rem;
+}
+.lettre-entete {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.2rem;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lettre-entete:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.lettre-entete .lettre {
+  font-size: 1.25rem;
+  min-width: 1.3rem;
+  text-align: center;
+}
+.lettre-filet {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 135, 58, 0.6), rgba(232, 135, 58, 0.08));
+}
+.lettre-compte {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--texte-doux, #b9b0a2);
+}
+.lettre-chevron {
+  display: inline-block;
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+}
+.lettre-entete.ouverte .lettre-chevron {
+  transform: rotate(90deg);
+}
