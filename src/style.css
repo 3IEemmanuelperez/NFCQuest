@@ -5130,3 +5130,167 @@ main {
 .carte-haut .carte-atlas {
   font-size: 1.2rem;
 }
+
+/* ================================================================ L'habillage des cartes (4.7) */
+.epingle.jamais .epingle-point {
+  background: #8a8496;
+}
+.epingle.jamais .epingle-nom {
+  color: #c9c3d3;
+  font-style: italic;
+}
+.epingle.repere .epingle-point {
+  background: transparent;
+  border: 3px solid #f3d27a;
+  box-shadow: 0 0 0 2px rgba(20, 18, 26, 0.85);
+}
+.epingle.repere .epingle-nom {
+  font-style: italic;
+  color: #f3d27a;
+}
+.epingle.repere.decouvert .epingle-point {
+  background: #f3d27a;
+}
+.epingle.repere.decouvert .epingle-nom {
+  font-style: normal;
+}
+.epingle.repere.choisie .epingle-point {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.repere-signe {
+  color: #f3d27a;
+}
+.repere-ajout {
+  margin-bottom: 0.5rem;
+}
+.rose-vents {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+.rose-cercle {
+  fill: rgba(20, 18, 26, 0.35);
+  stroke: #e8dcc0;
+  stroke-width: 1.2;
+}
+.rose-grande {
+  fill: #e8dcc0;
+  stroke: #3a2f20;
+  stroke-width: 0.8;
+}
+.rose-petite {
+  fill: #9c8f74;
+  stroke: #3a2f20;
+  stroke-width: 0.6;
+}
+.rose-nord {
+  fill: #e8873a;
+  stroke: #3a2f20;
+  stroke-width: 0.8;
+}
+.rose-n {
+  fill: #f3e7cc;
+  font: 700 11px 'Cinzel', serif;
+  text-anchor: middle;
+}
+.cartouche {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 62%;
+  padding: 0.35rem 0.7rem 0.4rem;
+  border: 1px solid #c9b48a;
+  border-left: 4px solid var(--porte);
+  border-radius: 6px;
+  background: rgba(30, 24, 18, 0.82);
+  box-shadow: inset 0 0 0 2px rgba(201, 180, 138, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #f3e7cc;
+  text-align: left;
+}
+.cartouche-nom {
+  font: 600 1rem/1.2 'Cinzel', serif;
+}
+.cartouche-univers {
+  font-size: 0.72rem;
+  color: #c9b48a;
+}
+.cartouche-compte {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: #f3d27a;
+}
+.legende {
+  position: absolute;
+  left: 10px;
+  bottom: 96px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #c9b48a;
+  border-radius: 6px;
+  background: rgba(30, 24, 18, 0.9);
+  color: #f3e7cc;
+  font-size: 0.82rem;
+}
+.legende p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.2rem 0;
+}
+.legende-point {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--fond);
+  border-radius: 50%;
+  background: var(--b-lieu);
+  box-shadow: 0 0 0 1.5px var(--texte);
+}
+.legende-point.ici {
+  background: var(--accent);
+}
+.legende-point.jamais {
+  background: #8a8496;
+}
+.legende-point.repere {
+  background: transparent;
+  border: 3px solid #f3d27a;
+  box-shadow: none;
+}
+.legende-point.repere.decouvert {
+  background: #f3d27a;
+}
+.echelle {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  pointer-events: none;
+  color: #f3e7cc;
+  text-shadow: 0 1px 2px #000;
+}
+.echelle-barre {
+  display: flex;
+  height: 7px;
+  border: 1.5px solid #f3e7cc;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.echelle-barre span {
+  flex: 1;
+  background: #f3e7cc;
+}
+.echelle-barre span + span {
+  background: rgba(20, 18, 26, 0.85);
+}
+.echelle-texte {
+  font: 600 0.75rem 'Cinzel', serif;
+}
+.atlas-explore { color: #f3d27a; }

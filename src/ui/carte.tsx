@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   ajouterCarte,
+  ajouterRepere,
+  barreEchelle,
+  exploration,
+  modifierRepere,
   carteAOuvrir,
   choisirCarte,
   dimensionsReduites,
@@ -20,6 +24,7 @@ import {
   type FamilleCarte,
   type ImagePrete,
   type Position,
+  type Repere,
 } from '../domaine/cartes';
 import { listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
@@ -28,6 +33,7 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { Ico } from './icones';
 import { allerA } from './navigation';
+import { useReglages } from './reglages';
 
 // ---------------------------------------------------------------- ouvrir et fermer, de partout
 
@@ -170,6 +176,8 @@ type Mode =
   | { type: 'voir' }
   | { type: 'choisir-lieu' }
   | { type: 'placer'; lieu: Lieu }
+  | { type: 'nommer-repere' }
+  | { type: 'placer-repere'; nom: string; id?: string }
   | { type: 'reglages' }
   | { type: 'nouvelle' };
 
@@ -184,6 +192,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const [ici, setIci] = useState<string>();
   const [mode, setMode] = useState<Mode>({ type: 'voir' });
   const [choisi, setChoisi] = useState<string>();
+  const [choisiR, setChoisiR] = useState<string>();
+  const [lieuxTous, setLieuxTous] = useState<Lieu[]>([]);
+  const reg = useReglages();
   const [viser, setViser] = useState<{ position: Position; n: number }>();
   const [message, setMessage] = useState('');
 
@@ -225,6 +236,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
       await choisirCarte(base, id);
       const img = await lireImage(base, id);
       setEpingles(await lieuxDeLaCarte(base, id));
+      setLieuxTous(await listerLieux(base));
       if (annule) return;
       if (img) {
         lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }));
@@ -241,13 +253,28 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const placer = async (lieu: Lieu, p: Position) => {
     await placerLieu(base, lieu.id, id!, p);
     setEpingles(await lieuxDeLaCarte(base, id!));
+    setLieuxTous(await listerLieux(base));
     setChoisi(lieu.id);
     setMode({ type: 'voir' });
     setMessage(`${lieu.nom} est épinglé sur la carte.`);
+    signalerCartes();
+  };
+  const poserRepere = async (nom: string, p: Position, rid?: string) => {
+    if (rid) await modifierRepere(base, id!, rid, { x: p.x, y: p.y });
+    else rid = (await ajouterRepere(base, id!, nom, p)).id;
+    await relireCartes(id);
+    setChoisi(undefined);
+    setChoisiR(rid);
+    setMode({ type: 'voir' });
+    setMessage(`${nom} attend d’être découvert.`);
+    signalerCartes();
   };
 
   const couleur = (c: Carte) => univers.find((u) => u.id === c.universId)?.couleur ?? SRD.couleur;
   const selection = epingles.find((e) => e.id === choisi);
+  const reperes = carte?.reperes ?? [];
+  const selR = reperes.find((r) => r.id === choisiR);
+  const expl = carte ? exploration(carte, lieuxTous) : { decouverts: 0, total: 0 };
   // Les puces : les cartes de l'univers regardé, la porte de l'Atlas où l'on se trouve.
   const universCourant = mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
   const voisines = (cartes ?? []).filter((c) => !universCourant || c.universId === universCourant);
@@ -277,7 +304,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
             <button
               key={c.id}
               class={c.id === id && mode.type !== 'nouvelle' ? 'puce actif' : 'puce'}
-              onClick={() => (setChoisi(undefined), setMode({ type: 'voir' }), setId(c.id))}
+              onClick={() => (setChoisi(undefined), setChoisiR(undefined), setMode({ type: 'voir' }), setId(c.id))}
             >
               <span class="pastille" style={{ background: couleur(c) }} aria-hidden="true" /> {c.nom}
             </button>
@@ -325,14 +352,22 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           url={url}
           carte={carte}
           epingles={epingles}
+          reperes={reperes}
           ici={ici}
-          choisi={choisi}
+          choisi={choisi ?? choisiR}
           viser={viser}
-          placement={mode.type === 'placer'}
-          onTouche={(p, lieuId) => {
+          placement={mode.type === 'placer' || mode.type === 'placer-repere'}
+          {...(reg.carteHabillage
+            ? { habillage: { univers: nomUnivers, couleur: couleur(carte), ...expl, ...(carte.echelleKm ? { echelleKm: carte.echelleKm } : {}) } }
+            : {})}
+          onTouche={(p, cible) => {
             setMessage('');
             if (mode.type === 'placer') void placer(mode.lieu, p);
-            else setChoisi(lieuId);
+            else if (mode.type === 'placer-repere') void poserRepere(mode.nom, p, mode.id);
+            else {
+              setChoisi(cible?.startsWith('l:') ? cible.slice(2) : undefined);
+              setChoisiR(cible?.startsWith('r:') ? cible.slice(2) : undefined);
+            }
           }}
         />
       ) : (
@@ -341,7 +376,18 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
 
       {carte && url && mode.type !== 'nouvelle' && (
         <div class="carte-bas">
-          {mode.type === 'placer' ? (
+          {mode.type === 'nommer-repere' ? (
+            <NommerRepere onNom={(nom) => setMode({ type: 'placer-repere', nom })} onAnnuler={() => setMode({ type: 'voir' })} />
+          ) : mode.type === 'placer-repere' ? (
+            <div class="carte-feuille">
+              <p>
+                <span class="repere-signe">◯</span> Touche la carte là où se trouve <strong>{mode.nom}</strong>.
+              </p>
+              <Bouton discret onClick={() => setMode({ type: 'voir' })}>
+                Annuler
+              </Bouton>
+            </div>
+          ) : mode.type === 'placer' ? (
             <div class="carte-feuille">
               <p>
                 <Ico n="lieu" />
@@ -355,6 +401,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
             <ChoixLieu
               carteId={carte.id}
               onChoisi={(l) => setMode({ type: 'placer', lieu: l })}
+              onRepere={() => setMode({ type: 'nommer-repere' })}
               onAnnuler={() => setMode({ type: 'voir' })}
             />
           ) : mode.type === 'reglages' ? (
@@ -366,6 +413,18 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                 await relireCartes(efface ? undefined : carte.id);
               }}
             />
+          ) : selR ? (
+            <FeuilleRepere
+              r={selR}
+              onChange={async (champs) => {
+                await modifierRepere(base, carte.id, selR.id, champs);
+                if (!champs) setChoisiR(undefined);
+                await relireCartes(carte.id);
+                signalerCartes();
+              }}
+              onDeplacer={() => setMode({ type: 'placer-repere', nom: selR.nom, id: selR.id })}
+              onFermer={() => setChoisiR(undefined)}
+            />
           ) : selection ? (
             <div class="carte-feuille">
               <p class="meteo-titre">
@@ -374,7 +433,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
               </p>
               <p class="contexte">
                 {nomTypeLieu(selection.type)}
-                {selection.visites.length ? ` · ${selection.visites.length} visite${selection.visites.length > 1 ? 's' : ''}` : ''}
+                {selection.visites.length ? ` · ${selection.visites.length} visite${selection.visites.length > 1 ? 's' : ''}` : ' · jamais visité'}
               </p>
               <div class="rangee">
                 <Bouton discret icone="lieu" onClick={() => setMode({ type: 'placer', lieu: selection })}>
@@ -386,7 +445,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                   onClick={async () => {
                     await placerLieu(base, selection.id, carte.id);
                     setEpingles(await lieuxDeLaCarte(base, carte.id));
+                    setLieuxTous(await listerLieux(base));
                     setChoisi(undefined);
+                    signalerCartes();
                   }}
                 >
                   Retirer
@@ -434,25 +495,38 @@ interface Vue {
   y: number;
 }
 
+interface Habillage {
+  univers: string;
+  couleur: string;
+  decouverts: number;
+  total: number;
+  echelleKm?: number;
+}
+
 function Visionneuse({
   url,
   carte,
   epingles,
+  reperes,
   ici,
   choisi,
   viser,
   placement,
+  habillage,
   onTouche,
 }: {
   url: string;
   carte: Carte;
   epingles: Epingle[];
+  reperes: Repere[];
   ici: string | undefined;
   choisi: string | undefined;
   viser: { position: Position; n: number } | undefined;
   placement: boolean;
-  onTouche: (p: Position, lieuId: string | undefined) => void;
+  habillage?: Habillage;
+  onTouche: (p: Position, cible: string | undefined) => void;
 }) {
+  const [legende, setLegende] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
   const [vue, setVue] = useState<Vue>();
   const vueRef = useRef<Vue | undefined>(undefined);
@@ -528,7 +602,8 @@ function Visionneuse({
     const p = local(e);
     doigts.current.set(e.pointerId, p);
     if (doigts.current.size === 1) {
-      const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-lieu]')?.dataset.lieu;
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-lieu],[data-repere]');
+      const cible = el?.dataset.lieu ? `l:${el.dataset.lieu}` : el?.dataset.repere ? `r:${el.dataset.repere}` : undefined;
       geste.current = { debut: Date.now(), x: p.x, y: p.y, bouge: false, cible };
     } else if (geste.current) geste.current.bouge = true;
   };
@@ -594,11 +669,22 @@ function Visionneuse({
           }}
         >
           <img src={url} alt={carte.nom} draggable={false} width={carte.largeur} height={carte.hauteur} />
+          {reperes.map((r) => (
+            <div
+              key={r.id}
+              data-repere={r.id}
+              class={`epingle repere ${r.decouvert ? 'decouvert' : ''} ${r.id === choisi ? 'choisie' : ''}`}
+              style={{ left: `${r.x * carte.largeur}px`, top: `${r.y * carte.hauteur}px`, transform: `scale(${1 / vue.s})` }}
+            >
+              <span class="epingle-point" />
+              <span class="epingle-nom">{r.nom}</span>
+            </div>
+          ))}
           {epingles.map((e) => (
             <div
               key={e.id}
               data-lieu={e.id}
-              class={`epingle ${e.id === ici ? 'ici' : ''} ${e.id === choisi ? 'choisie' : ''}`}
+              class={`epingle ${e.id === ici ? 'ici' : ''} ${e.id === choisi ? 'choisie' : ''} ${e.visites.length ? '' : 'jamais'}`}
               style={{
                 left: `${e.position.x * carte.largeur}px`,
                 top: `${e.position.y * carte.hauteur}px`,
@@ -611,13 +697,153 @@ function Visionneuse({
           ))}
         </div>
       )}
+      {habillage && vue && (
+        <>
+          <RoseDesVents />
+          <button
+            class="cartouche"
+            style={{ '--porte': habillage.couleur }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setLegende(!legende)}
+            aria-label="Le cartouche : la légende"
+          >
+            <span class="cartouche-nom">{carte.nom}</span>
+            <span class="cartouche-univers">{habillage.univers}</span>
+            {habillage.total > 0 && (
+              <span class="cartouche-compte">
+                {habillage.decouverts} / {habillage.total} découvert{habillage.decouverts > 1 ? 's' : ''}
+              </span>
+            )}
+          </button>
+          {legende && (
+            <div class="legende" onPointerDown={(e) => e.stopPropagation()}>
+              <p>
+                <span class="legende-point ici" /> Tu es ici
+              </p>
+              <p>
+                <span class="legende-point" /> Lieu visité
+              </p>
+              <p>
+                <span class="legende-point jamais" /> Lieu jamais visité
+              </p>
+              <p>
+                <span class="legende-point repere" /> Repère à découvrir
+              </p>
+              <p>
+                <span class="legende-point repere decouvert" /> Repère découvert
+              </p>
+            </div>
+          )}
+          {habillage.echelleKm && <Echelle kmParPixel={habillage.echelleKm / (carte.largeur * vue.s)} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** La rose des vents : huit pointes, le nord en or. */
+function RoseDesVents() {
+  const branche = (a: number, long: number, cls: string) => {
+    const r = (d: number) => (d * Math.PI) / 180;
+    const p = (d: number, l: number) => `${50 + l * Math.sin(r(d))},${50 - l * Math.cos(r(d))}`;
+    return <polygon class={cls} points={`${p(a, long)} ${p(a + 90, 7)} 50,50 ${p(a - 90, 7)}`} />;
+  };
+  return (
+    <svg class="rose-vents" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="30" class="rose-cercle" />
+      {[45, 135, 225, 315].map((a) => branche(a, 30, 'rose-petite'))}
+      {[90, 180, 270].map((a) => branche(a, 44, 'rose-grande'))}
+      {branche(0, 44, 'rose-nord')}
+      <text x="50" y="9" class="rose-n">
+        N
+      </text>
+    </svg>
+  );
+}
+
+function Echelle({ kmParPixel }: { kmParPixel: number }) {
+  const b = barreEchelle(kmParPixel);
+  return (
+    <div class="echelle" aria-label={`Échelle : ${b.texte}`}>
+      <span class="echelle-barre" style={{ width: `${b.pixels}px` }}>
+        <span />
+        <span />
+      </span>
+      <span class="echelle-texte">{b.texte}</span>
     </div>
   );
 }
 
 // ---------------------------------------------------------------- feuilles du bas
 
-function ChoixLieu({ carteId, onChoisi, onAnnuler }: { carteId: string; onChoisi: (l: Lieu) => void; onAnnuler: () => void }) {
+function NommerRepere({ onNom, onAnnuler }: { onNom: (nom: string) => void; onAnnuler: () => void }) {
+  const [nom, setNom] = useState('');
+  return (
+    <div class="carte-feuille">
+      <p class="meteo-titre">Un repère à découvrir</p>
+      <p class="contexte">Un endroit dont tu as entendu parler, que la Compagnie n’a pas encore vu.</p>
+      <label class="champ">
+        Nom
+        <input class="saisie" placeholder="La tour de Krowen, l’épave…" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+      </label>
+      <div class="rangee">
+        <Bouton icone="lieu" onClick={() => nom.trim() && onNom(nom.trim())}>
+          Le poser sur la carte
+        </Bouton>
+        <Bouton discret onClick={onAnnuler}>
+          Annuler
+        </Bouton>
+      </div>
+    </div>
+  );
+}
+
+function FeuilleRepere({
+  r,
+  onChange,
+  onDeplacer,
+  onFermer,
+}: {
+  r: Repere;
+  onChange: (champs?: Partial<Omit<Repere, 'id'>>) => void;
+  onDeplacer: () => void;
+  onFermer: () => void;
+}) {
+  return (
+    <div class="carte-feuille">
+      <p class="meteo-titre">
+        <span class={r.decouvert ? 'repere-signe decouvert' : 'repere-signe'}>{r.decouvert ? '●' : '◯'}</span> {r.nom}
+      </p>
+      <p class="contexte">{r.decouvert ? 'Repère découvert' : 'Repère à découvrir'}</p>
+      <div class="rangee">
+        <Bouton discret icone={r.decouvert ? 'annuler' : 'valider'} onClick={() => onChange({ decouvert: !r.decouvert })}>
+          {r.decouvert ? 'Pas encore' : 'Découvert !'}
+        </Bouton>
+        <Bouton discret icone="lieu" onClick={onDeplacer}>
+          Déplacer
+        </Bouton>
+        <Bouton discret icone="annuler" onClick={() => onChange()}>
+          Retirer
+        </Bouton>
+        <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={onFermer}>
+          ✕
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ChoixLieu({
+  carteId,
+  onChoisi,
+  onRepere,
+  onAnnuler,
+}: {
+  carteId: string;
+  onChoisi: (l: Lieu) => void;
+  onRepere: () => void;
+  onAnnuler: () => void;
+}) {
   const [lieux, setLieux] = useState<Lieu[]>();
   useEffect(() => {
     listerLieux(base).then(setLieux);
@@ -626,6 +852,12 @@ function ChoixLieu({ carteId, onChoisi, onAnnuler }: { carteId: string; onChoisi
   return (
     <div class="carte-feuille carte-liste">
       <p class="meteo-titre">Quel lieu épingler ?</p>
+      <button class="ligne repere-ajout" onClick={onRepere}>
+        <span class="ligne-texte">
+          <span class="ligne-resume">◯ Un repère à découvrir</span>
+          <span class="ligne-joueur">un endroit qui n’est pas encore dans ton carnet</span>
+        </span>
+      </button>
       {lieux.length === 0 ? (
         <p class="contexte">Ton carnet de lieux est vide : touche le badge Lieu en arrivant quelque part.</p>
       ) : (
@@ -727,6 +959,7 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
   const [universId, setUniversId] = useState(carte.universId);
   const [famille, setFamille] = useState<FamilleCarte>(familleDe(carte));
   const [notes, setNotes] = useState(carte.notes ?? '');
+  const [echelle, setEchelle] = useState(carte.echelleKm ? String(carte.echelleKm) : '');
   const [effacer, setEffacer] = useState(false);
   return (
     <div class="carte-feuille carte-liste">
@@ -742,10 +975,28 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
         Notes
         <textarea class="saisie" rows={3} placeholder="Ce que raconte la carte, d'où elle vient…" value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
       </label>
+      <label class="champ">
+        Largeur réelle de la carte (km), pour l’échelle
+        <input
+          class="saisie"
+          inputMode="decimal"
+          placeholder="Faerûn : 4 000 ; une cité : 3"
+          value={echelle}
+          onInput={(e) => setEchelle((e.target as HTMLInputElement).value)}
+        />
+      </label>
       <Bouton
         icone="valider"
         onClick={async () => {
-          await modifierCarte(base, carte.id, { nom: nom.trim() || carte.nom, universId, famille, notes: notes.trim() });
+          const km = Number(echelle.replace(/\s/g, '').replace(',', '.'));
+          await modifierCarte(base, carte.id, {
+            nom: nom.trim() || carte.nom,
+            universId,
+            famille,
+            notes: notes.trim(),
+            ...(km > 0 ? { echelleKm: km } : {}),
+          });
+          if (!(km > 0) && carte.echelleKm) await base.cartes.where('id').equals(carte.id).modify((c) => void delete c.echelleKm);
           signalerCartes();
           onFini(false);
         }}

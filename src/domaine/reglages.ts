@@ -20,6 +20,8 @@ export interface Reglages {
   donjonRencontres: FrequenceRencontres;
   /** Dans le Donjon : le fil de fer en vert ou en orange. */
   donjonCouleur: CouleurDonjon;
+  /** Sur les cartes : la rose des vents, le cartouche et l'échelle. */
+  carteHabillage: boolean;
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -29,6 +31,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonPosition: true,
   donjonRencontres: 'normales',
   donjonCouleur: 'vert',
+  carteHabillage: true,
 };
 
 export const NOMS_COULEURS: Record<CouleurDonjon, string> = {
@@ -58,6 +61,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonPosition: 'nfcquest.donjonPosition',
   donjonRencontres: 'nfcquest.donjonRencontres',
   donjonCouleur: 'nfcquest.donjonCouleur',
+  carteHabillage: 'nfcquest.carteHabillage',
 };
 
 // Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
@@ -66,6 +70,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   journalOuvert: ['ouvert', 'ferme'],
   ficheRepliee: ['oui', 'non'],
   donjonPosition: ['oui', 'non'],
+  carteHabillage: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

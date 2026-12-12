@@ -2,7 +2,7 @@
 // derrière, ses cartes par famille (Monde, Régions, Cités, Donjons, Plans, Autres).
 // Toucher une carte l'ouvre en plein écran.
 import { useEffect, useState } from 'preact/hooks';
-import { carteAOuvrir, cartesParUnivers, lireImage, listerCartes, modifierCarte, parFamille, type Carte } from '../domaine/cartes';
+import { carteAOuvrir, cartesParUnivers, exploration, lireImage, listerCartes, modifierCarte, parFamille, type Carte } from '../domaine/cartes';
 import { listerLieux } from '../domaine/jeu';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
@@ -10,18 +10,19 @@ import { faireVignette, ouvrirCarte, surCartes } from './carte';
 import { Bouton } from './commun';
 import { useNavigation } from './navigation';
 
-/** Le nombre d'épingles par carte. */
-async function compterEpingles(): Promise<Map<string, number>> {
-  const m = new Map<string, number>();
-  for (const l of await listerLieux(base)) for (const id of Object.keys(l.positions ?? {})) m.set(id, (m.get(id) ?? 0) + 1);
-  return m;
+type Lieux = Awaited<ReturnType<typeof listerLieux>>;
+
+/** « 3 / 5 découverts », pour une carte ou toutes celles d'un univers. */
+function compte(cs: Carte[], lieux: Lieux): string {
+  const t = cs.map((c) => exploration(c, lieux)).reduce((a, b) => ({ decouverts: a.decouverts + b.decouverts, total: a.total + b.total }), { decouverts: 0, total: 0 });
+  return t.total ? `${t.decouverts} / ${t.total} découvert${t.decouverts > 1 ? 's' : ''}` : '';
 }
 
 export function EcranAtlas() {
   const nav = useNavigation();
   const [cartes, setCartes] = useState<Carte[]>();
   const [univers, setUnivers] = useState<Univers[]>([]);
-  const [epingles, setEpingles] = useState(new Map<string, number>());
+  const [lieux, setLieux] = useState<Lieux>([]);
   const [courante, setCourante] = useState<Carte>();
   const [porte, setPorte] = useState<string>();
 
@@ -30,12 +31,12 @@ export function EcranAtlas() {
     const relire = async () => {
       const cs = await listerCartes(base);
       const us = await listerUnivers(base);
-      const ep = await compterEpingles();
+      const ls = await listerLieux(base);
       const id = await carteAOuvrir(base);
       if (!vivant) return;
       setCartes(cs);
       setUnivers(us);
-      setEpingles(ep);
+      setLieux(ls);
       setCourante(cs.find((c) => c.id === id));
       // Les cartes d'avant l'Atlas n'ont pas de vignette : on la fabrique une fois, carte après carte.
       for (const c of cs.filter((x) => !x.vignette)) {
@@ -76,6 +77,7 @@ export function EcranAtlas() {
         </h1>
         <p class="contexte">
           {siennes.length ? `${siennes.length} carte${siennes.length > 1 ? 's' : ''}` : 'Pas encore de carte dans cet univers.'}
+          {compte(siennes, lieux) && ` · ${compte(siennes, lieux)}`}
         </p>
         {parFamille(siennes).map((g) => (
           <div key={g.famille.id} class="atlas-famille">
@@ -87,9 +89,7 @@ export function EcranAtlas() {
                 <button key={c.id} class="atlas-carte" onClick={() => ouvrirCarte({ carteId: c.id })}>
                   {c.vignette ? <img src={c.vignette} alt="" /> : <span class="atlas-vide" aria-hidden="true">✥</span>}
                   <span class="atlas-nom">{c.nom}</span>
-                  <span class="atlas-detail">
-                    {epingles.get(c.id) ? `${epingles.get(c.id)} épingle${epingles.get(c.id)! > 1 ? 's' : ''}` : 'aucune épingle'}
-                  </span>
+                  <span class="atlas-detail">{compte([c], lieux) || 'rien d’épinglé'}</span>
                 </button>
               ))}
             </div>
@@ -112,6 +112,7 @@ export function EcranAtlas() {
       <button class={cs.length ? 'atlas-porte' : 'atlas-porte vide'} style={{ '--porte': couleurDe(id) }} onClick={() => setPorte(id)}>
         <span class="atlas-porte-nom">{nomDe(id)}</span>
         <span class="atlas-detail">{cs.length ? `${cs.length} carte${cs.length > 1 ? 's' : ''}` : 'aucune carte'}</span>
+        {compte(cs, lieux) && <span class="atlas-detail atlas-explore">{compte(cs, lieux)}</span>}
         {cs.length > 0 && (
           <span class="atlas-mosaique" aria-hidden="true">
             {cs

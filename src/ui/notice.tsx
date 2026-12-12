@@ -835,6 +835,25 @@ const CHAPITRES: Chapitre[] = [
             zooment sur un point.
           </li>
           <li>
+            <strong>L’habillage</strong> : la rose des vents en haut à droite,
+            le cartouche en bas à gauche (nom, univers, et le compte « 3 / 5
+            découverts »), l’échelle en bas à droite si la fiche donne la
+            largeur réelle de la carte en kilomètres. Toucher le cartouche ouvre
+            la légende. Le réglage « Habillage » des Réglages le retire pour
+            voir la carte nue.
+          </li>
+          <li>
+            <strong>Un repère à découvrir</strong> (Épingler, en tête de liste)
+             : un endroit dont tu as entendu parler, pas encore dans ton carnet.
+            Il apparaît en cercle doré ; touche-le puis « Découvert ! » quand la
+            Compagnie y arrive. Un lieu jamais visité est grisé.
+          </li>
+          <li>
+            <strong>L’exploration</strong> : chaque carte compte ses lieux
+            visités et ses repères découverts ; l’Atlas fait le total par carte
+            et par univers.
+          </li>
+          <li>
             <strong>Épingler</strong> : choisis un lieu de ton carnet, puis
             touche la carte où il se trouve. Le bouton{" "}
             <strong>Sur la carte</strong> du badge Lieu fait la même chose pour

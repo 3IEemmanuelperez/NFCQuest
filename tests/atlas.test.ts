@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BaseQuete } from '../src/donnees/base';
-import { ajouterCarte, cartesParUnivers, familleDe, listerCartes, modifierCarte, parFamille, type Carte } from '../src/domaine/cartes';
+import type { Lieu } from '../src/domaine/lieux';
+import { ajouterCarte, ajouterRepere, barreEchelle, cartesParUnivers, exploration, familleDe, listerCartes, modifierCarte, modifierRepere, parFamille, type Carte } from '../src/domaine/cartes';
 
 let db: BaseQuete;
 let n = 0;
@@ -40,5 +41,36 @@ describe('l’Atlas', () => {
     await modifierCarte(db, c.id, { famille: 'cite', notes: 'Les Dix-Cités' });
     const [lu] = await listerCartes(db);
     expect([lu!.famille, lu!.notes, lu!.vignette]).toEqual(['cite', 'Les Dix-Cités', 'data:image/jpeg;base64,AA']);
+  });
+});
+
+describe('l’habillage et l’exploration', () => {
+  it('compte les lieux visités et les repères découverts', () => {
+    const c = { id: 'c', reperes: [{ id: 'r1', nom: 'Tour', x: 0, y: 0, decouvert: true }, { id: 'r2', nom: 'Épave', x: 0, y: 0, decouvert: false }] };
+    const lieux: Pick<Lieu, 'positions' | 'visites'>[] = [
+      { positions: { c: { x: 0, y: 0 } }, visites: [{ queteId: 'q', jour: 1, le: '' }] },
+      { positions: { c: { x: 0, y: 0 } }, visites: [] },
+      { positions: { autre: { x: 0, y: 0 } }, visites: [{ queteId: 'q', jour: 1, le: '' }] },
+    ];
+    expect(exploration(c, lieux)).toEqual({ decouverts: 2, total: 4 });
+  });
+
+  it('l’échelle tombe sur une longueur ronde', () => {
+    expect(barreEchelle(1).texte).toBe('50 km'); // 90 km bruts → 50
+    expect(barreEchelle(0.02).texte).toBe('2 km');
+    expect(barreEchelle(0.0005).texte).toBe('50 m');
+    const b = barreEchelle(3);
+    expect(b.km).toBe(200);
+    expect(Math.round(b.pixels)).toBe(67);
+  });
+
+  it('pose, découvre, déplace et retire un repère', async () => {
+    const c = await ajouterCarte(db, 'Faerûn', 'srd', image());
+    const r = await ajouterRepere(db, c.id, 'Krowen', { x: 0.2, y: 1.3 });
+    expect(r).toMatchObject({ nom: 'Krowen', x: 0.2, y: 1, decouvert: false });
+    await modifierRepere(db, c.id, r.id, { decouvert: true, x: -1 });
+    expect((await listerCartes(db))[0]!.reperes).toEqual([{ ...r, decouvert: true, x: 0, y: 1 }]);
+    await modifierRepere(db, c.id, r.id);
+    expect((await listerCartes(db))[0]!.reperes).toEqual([]);
   });
 });

@@ -20,7 +20,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-function Case({ k, children }: { k: 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition'; children: string }) {
+function Case({ k, children }: { k: 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage'; children: string }) {
   const r = useReglages();
   return (
     <label class="case">
@@ -43,6 +43,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>Bestiaire</h2>
         <Case k="ficheRepliee">Fiches repliées : Traits, Actions et la suite fermés au départ</Case>
+
+        <h2>Cartes</h2>
+        <Case k="carteHabillage">Habillage : rose des vents, cartouche et échelle</Case>
 
         <h2>Donjon</h2>
         <Case k="donjonPosition">Afficher la position et la direction (Pos 12/07 · Dir Nord)</Case>

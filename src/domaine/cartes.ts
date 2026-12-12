@@ -31,6 +31,38 @@ export interface Carte {
   notes?: string;
   /** Une petite image (data URL JPEG) pour l'Atlas : légère, elle entre dans la sauvegarde. */
   vignette?: string;
+  /** Depuis la 4.7 : la largeur réelle de la carte, en kilomètres (pour l'échelle). */
+  echelleKm?: number;
+  /** Depuis la 4.7 : les repères, des lieux pas encore dans le carnet, à découvrir. */
+  reperes?: Repere[];
+}
+
+/** Un repère posé sur une carte : un endroit dont on a entendu parler, à découvrir. */
+export interface Repere {
+  id: Id;
+  nom: string;
+  x: number;
+  y: number;
+  decouvert: boolean;
+}
+
+/** L'exploration d'une carte : les lieux visités et les repères découverts, sur tout ce qui y est posé. */
+export function exploration(c: Pick<Carte, 'id' | 'reperes'>, lieux: Pick<Lieu, 'positions' | 'visites'>[]): { decouverts: number; total: number } {
+  const poses = lieux.filter((l) => l.positions?.[c.id]);
+  const reperes = c.reperes ?? [];
+  return {
+    decouverts: poses.filter((l) => l.visites.length > 0).length + reperes.filter((r) => r.decouvert).length,
+    total: poses.length + reperes.length,
+  };
+}
+
+/** Une longueur ronde pour la barre d'échelle (1, 2 ou 5 × 10ⁿ km) et sa taille à l'écran. */
+export function barreEchelle(kmParPixel: number, cible = 90): { km: number; pixels: number; texte: string } {
+  const brut = kmParPixel * cible;
+  const p = 10 ** Math.floor(Math.log10(brut));
+  const km = [5, 2, 1].map((k) => k * p).find((v) => v <= brut * 1.25) ?? p;
+  const texte = km >= 1 ? `${km.toLocaleString('fr-FR')} km` : `${Math.round(km * 1000).toLocaleString('fr-FR')} m`;
+  return { km, pixels: km / kmParPixel, texte };
 }
 
 /** La famille d'une carte (les cartes d'avant l'Atlas sont des cartes du monde). */
@@ -121,7 +153,26 @@ export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete, v
   });
 }
 
-export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette'>>;
+export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm'>>;
+
+/** Poser un repère à découvrir. */
+export async function ajouterRepere(db: BaseQuete, carteId: Id, nom: string, p: Position): Promise<Repere> {
+  const r: Repere = { id: crypto.randomUUID(), nom: nom.trim() || 'Repère', x: borner(p.x), y: borner(p.y), decouvert: false };
+  await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
+    c.reperes = [...(c.reperes ?? []), r];
+  });
+  return r;
+}
+
+/** Changer un repère (le marquer découvert, le déplacer), ou le retirer (champs absents). */
+export async function modifierRepere(db: BaseQuete, carteId: Id, id: Id, champs?: Partial<Omit<Repere, 'id'>>): Promise<void> {
+  await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
+    const rs = c.reperes ?? [];
+    c.reperes = champs
+      ? rs.map((r) => (r.id === id ? { ...r, ...champs, ...(champs.x !== undefined ? { x: borner(champs.x) } : {}), ...(champs.y !== undefined ? { y: borner(champs.y) } : {}) } : r))
+      : rs.filter((r) => r.id !== id);
+  });
+}
 
 export async function modifierCarte(db: BaseQuete, id: Id, champs: ChampsCarte): Promise<void> {
   await db.cartes.update(id, champs);
