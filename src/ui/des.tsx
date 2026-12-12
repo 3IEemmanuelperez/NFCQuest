@@ -1,7 +1,18 @@
 // Le plateau de dés : chaque jet roule à l'écran, les critiques brillent, l'historique reste à portée.
 import { useEffect, useState } from 'preact/hooks';
 import { tirer4d6 } from '../domaine/heros';
-import { lancerD20, lancerDegats, lancerFormule, lancerPoignee, type Lancer, type ModeD20 } from '../domaine/des';
+import {
+  ajouterDe,
+  changerNombre,
+  formuleComposition,
+  lancerComposition,
+  lancerD20,
+  lancerDegats,
+  lancerFormule,
+  type Lancer,
+  type LigneDes,
+  type ModeD20,
+} from '../domaine/des';
 import { OngletSonge } from './songe';
 import { abonnerReglages, changerReglage, reglages } from '../domaine/reglages';
 import { Oracle } from './oracle';
@@ -18,11 +29,39 @@ interface EtatDes {
   critiquePossible?: { libelle: string; formules: string[] };
   /** Après l'attaque d'un héros : ses dégâts, à un toucher (doublés si le toucher est critique). */
   suite?: { libelle: string; lignes: { formule: string; type: string }[]; critique: boolean };
-  /** Nombre de dés de la poignée libre. */
-  poignee: number;
+  /** Les dés libres, ligne par ligne ; la composition reste après le jet. */
+  compo: LigneDes[];
+  /** Le bonus (ou malus) ajouté au total des dés libres : la règle d'or. */
+  bonus: number;
 }
 
-let etat: EtatDes = { historique: [], mode: 'normal', ouvert: false, son: lireSon(), poignee: 1 };
+const CLE_COMPO = 'nfcquest.des.compo';
+
+function lireCompo(): { compo: LigneDes[]; bonus: number } {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLE_COMPO) ?? 'null') as { compo?: unknown; bonus?: unknown } | null;
+    const compo = Array.isArray(d?.compo)
+      ? (d.compo as LigneDes[]).filter((l) => FACES_LIBRES.includes(l?.faces) && Number.isInteger(l?.nombre) && l.nombre > 0 && l.nombre < 100)
+      : [];
+    const bonus = typeof d?.bonus === 'number' && Number.isInteger(d.bonus) ? Math.max(-99, Math.min(99, d.bonus)) : 0;
+    return { compo, bonus };
+  } catch {
+    return { compo: [], bonus: 0 };
+  }
+}
+
+function changerCompo(compo: LigneDes[], bonus: number) {
+  publier({ compo, bonus });
+  try {
+    localStorage.setItem(CLE_COMPO, JSON.stringify({ compo, bonus }));
+  } catch {
+    /* stockage indisponible : la composition vit le temps de la page */
+  }
+}
+
+const FACES_LIBRES = [4, 6, 8, 10, 12, 20, 100];
+
+let etat: EtatDes = { historique: [], mode: 'normal', ouvert: false, son: lireSon(), ...lireCompo() };
 const abonnes = new Set<(e: EtatDes) => void>();
 
 function lireSon(): boolean {
@@ -110,19 +149,14 @@ export function ouvrirPlateau() {
   publier({ ouvert: true });
 }
 
-function jeterLibre(faces: number, enLigne: boolean) {
+function jeterCompo(enLigne: boolean) {
   const ouvert = etat.ouvert;
-  if (faces === 20 && etat.poignee === 1) {
-    jouer(lancerD20('d20', 0, etat.mode, Math.random));
-    if (etat.mode !== 'normal') publier({ mode: 'normal' });
-  } else {
-    jouer(lancerPoignee(etat.poignee, faces, Math.random));
-  }
-  // La poignée se vide après chaque lancer ; depuis l'onglet Dés, le plateau flottant reste comme il était.
-  publier({ poignee: 1, ...(enLigne ? { ouvert } : {}) });
+  if (!etat.compo.length) return;
+  jouer(lancerComposition(etat.compo, etat.bonus, etat.mode, Math.random));
+  if (etat.mode !== 'normal') publier({ mode: 'normal' }); // l'Avantage ne vaut que pour un jet
+  // Depuis l'onglet Dés, le plateau flottant reste comme il était.
+  if (enLigne) publier({ ouvert });
 }
-
-const FACES_LIBRES = [4, 6, 8, 10, 12, 20, 100];
 
 export function jeterRecharge(libelle: string, min: number) {
   const l = lancerFormule(`${libelle} : recharge ${min}–6`, '1d6', Math.random);
@@ -188,22 +222,129 @@ function Face({ l }: { l: Lancer }) {
   );
 }
 
-function DesLibres({ poignee, enLigne = false }: { poignee: number; enLigne?: boolean }) {
+/** Les dés libres : une ligne par sorte de dé (nombre et dé), un bonus, et on lance le tout. */
+function DesLibres({ e, enLigne = false }: { e: EtatDes; enLigne?: boolean }) {
+  const { compo, bonus } = e;
+  const formule = formuleComposition(compo, bonus);
   return (
     <div class="des-libres">
-      <button
-        class="choix poignee"
-        onClick={() => publier({ poignee: poignee >= 8 ? 1 : poignee + 1 })}
-        aria-label={`Nombre de dés : ${poignee}. Toucher pour en ajouter.`}
-      >
-        ×{poignee}
-      </button>
-      {FACES_LIBRES.map((f) => (
-        <button key={f} class="choix de-libre" onClick={() => jeterLibre(f, enLigne)} aria-label={`Lancer ${poignee}d${f}`}>
-          d{f}
-        </button>
-      ))}
+      {compo.length ? (
+        <ul class="compo-lignes">
+          {compo.map((l, i) => (
+            <li key={l.faces} class="compo-ligne">
+              <span class={`compo-de de-face ${classeCouleur(l.faces)}`} aria-hidden="true">
+                <DessinDe faces={l.faces} valeur={l.faces} />
+              </span>
+              <span class="compo-nom">d{l.faces}</span>
+              <span class="compteur">
+                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, -1), bonus)} aria-label={`Un d${l.faces} de moins`}>
+                  −
+                </button>
+                <strong aria-label={`${l.nombre} d${l.faces}`}>{l.nombre}</strong>
+                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, 1), bonus)} aria-label={`Un d${l.faces} de plus`}>
+                  +
+                </button>
+              </span>
+              <button class="compo-x" onClick={() => changerCompo(compo.filter((_, j) => j !== i), bonus)} aria-label={`Retirer les d${l.faces}`}>
+                ×
+              </button>
+            </li>
+          ))}
+          <li class="compo-ligne compo-bonus">
+            <span class="compo-nom">Bonus</span>
+            <span class="compteur">
+              <button class="choix" onClick={() => changerCompo(compo, Math.max(-99, bonus - 1))} aria-label="Bonus moins un">
+                −
+              </button>
+              <strong>{bonus > 0 ? `+${bonus}` : bonus < 0 ? `−${-bonus}` : '0'}</strong>
+              <button class="choix" onClick={() => changerCompo(compo, Math.min(99, bonus + 1))} aria-label="Bonus plus un">
+                +
+              </button>
+            </span>
+            <span class="compo-x-place" />
+          </li>
+        </ul>
+      ) : (
+        <p class="compo-vide">Touche un dé pour l’ajouter. Touche-le encore pour en ajouter un autre.</p>
+      )}
+      <div class="des-ajout">
+        {FACES_LIBRES.map((f) => (
+          <button key={f} class="choix de-libre" onClick={() => changerCompo(ajouterDe(compo, f), bonus)} aria-label={`Ajouter un d${f}`}>
+            d{f}
+          </button>
+        ))}
+      </div>
+      {compo.length > 0 && (
+        <div class="compo-actions">
+          <button class="choix actif compo-lancer" onClick={() => jeterCompo(enLigne)}>
+            Lancer {formule}
+          </button>
+          <button class="choix compo-vider" onClick={() => changerCompo([], 0)} aria-label="Vider les dés">
+            ×
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** L'historique : un sablier discret, et la liste par-dessus quand on le touche. */
+function Historique({ e }: { e: EtatDes }) {
+  const [ouvert, setOuvert] = useState(false);
+  if (e.historique.length < 2) return null;
+  return (
+    <>
+      <button class="sablier" onClick={() => setOuvert(true)} aria-label="Historique des jets" title="Historique des jets">
+        ⧗
+      </button>
+      {ouvert && (
+        <div class="historique-voile" onClick={() => setOuvert(false)}>
+          <div class="historique-panneau" role="dialog" aria-label="Historique des jets" onClick={(ev) => ev.stopPropagation()}>
+            <div class="plateau-tete">
+              <span class="plateau-libelle">⧗</span>
+              <button class="plateau-x" onClick={() => setOuvert(false)} aria-label="Fermer l’historique">
+                ×
+              </button>
+            </div>
+            <ul class="plateau-historique">
+              {e.historique.map((l) => (
+                <li key={l.le}>
+                  <span>{l.libelle === 'Dés libres' ? `${l.libelle} · ${l.formule}` : l.libelle}</span>
+                  <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Les dés d'un lancer : ligne par ligne pour les dés libres, sinon en rang. */
+function DetailDes({ l }: { l: Lancer }) {
+  if (l.parLigne && l.parLigne.length > 1) {
+    return (
+      <ul class="plateau-lignes">
+        {l.parLigne.map((p, i) => (
+          <li key={i}>
+            <span class="plateau-formule">{p.formule}</span> {p.valeurs.join(' + ')}
+            {p.valeurs.length > 1 && <strong> = {p.somme}</strong>}
+          </li>
+        ))}
+        {l.mod ? <li class="plateau-mod">{l.mod > 0 ? `+${l.mod}` : `−${-l.mod}`}</li> : null}
+      </ul>
+    );
+  }
+  return (
+    <p class="plateau-des">
+      {l.des.map((d, i) => (
+        <span key={i} class={d.garde ? 'de-mini' : 'de-mini ecarte'}>
+          {d.valeur}
+        </span>
+      ))}
+      {l.mod ? <span class="plateau-mod">{l.mod > 0 ? `+${l.mod}` : `−${-l.mod}`}</span> : null}
+    </p>
   );
 }
 
@@ -258,11 +399,11 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
     <section class="ecran">
       {choixVue}
       <h1>Dés</h1>
-      <p class="contexte">Choisis combien de dés (×1, ×2…), puis le dé. Le d20 seul suit le mode Avantage ou Désavantage.</p>
+      <p class="contexte">Ajoute tes dés ligne par ligne, un bonus si besoin, puis lance. Le d20 seul suit le mode Avantage ou Désavantage.</p>
       <div class="plateau en-ligne">
-        <DesLibres poignee={e.poignee} enLigne />
-        <Modes mode={e.mode} />
         {dernier && <Resultat e={e} dernier={dernier} />}
+        <DesLibres e={e} enLigne />
+        <Modes mode={e.mode} />
         {children}
         <label class="case petite">
         <input
@@ -282,34 +423,20 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
 function Resultat({ e, dernier }: { e: EtatDes; dernier: Lancer }) {
   return (
     <>
-      <p class="plateau-libelle">{dernier.libelle}</p>
+      <div class="plateau-tete">
+        <p class="plateau-libelle">{dernier.libelle}</p>
+        <Historique e={e} />
+      </div>
       <div class="plateau-centre">
         <Face l={dernier} />
         <div class="plateau-detail">
           <p class="plateau-formule">{dernier.formule}</p>
-          <p class="plateau-des">
-            {dernier.des.map((d, i) => (
-              <span key={i} class={d.garde ? 'de-mini' : 'de-mini ecarte'}>
-                {d.valeur}
-              </span>
-            ))}
-            {dernier.mod ? <span class="plateau-mod">{dernier.mod > 0 ? `+${dernier.mod}` : `−${-dernier.mod}`}</span> : null}
-          </p>
+          <DetailDes l={dernier} />
           {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
           {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
           {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
         </div>
       </div>
-      {e.historique.length > 1 && (
-        <ul class="plateau-historique">
-          {e.historique.slice(1, 8).map((l) => (
-            <li key={l.le}>
-              <span>{l.libelle}</span>
-              <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }
@@ -321,12 +448,12 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
     return (
       <div class="plateau" role="dialog" aria-label="Plateau de dés">
         <div class="plateau-tete">
-          <span class="plateau-libelle">Dés libres · choisis le nombre, puis le dé</span>
+          <span class="plateau-libelle">Dés libres</span>
           <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
             ×
           </button>
         </div>
-        <DesLibres poignee={e.poignee} />
+        <DesLibres e={e} />
         <Modes mode={e.mode} />
       </div>
     );
@@ -337,22 +464,18 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
     <div class="plateau" role="dialog" aria-label="Plateau de dés">
       <div class="plateau-tete">
         <span class="plateau-libelle">{dernier.libelle}</span>
-        <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
-          ×
-        </button>
+        <span class="plateau-tete-droite">
+          <Historique e={e} />
+          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
+            ×
+          </button>
+        </span>
       </div>
       <div class="plateau-centre">
         <Face l={dernier} />
         <div class="plateau-detail">
           <p class="plateau-formule">{dernier.formule}</p>
-          <p class="plateau-des">
-            {dernier.des.map((d, i) => (
-              <span key={i} class={d.garde ? 'de-mini' : 'de-mini ecarte'}>
-                {d.valeur}
-              </span>
-            ))}
-            {dernier.mod ? <span class="plateau-mod">{dernier.mod > 0 ? `+${dernier.mod}` : `−${-dernier.mod}`}</span> : null}
-          </p>
+          <DetailDes l={dernier} />
           {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
           {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
           {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
@@ -380,16 +503,6 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
         </div>
       )}
       <Modes mode={e.mode} />
-      {e.historique.length > 1 && (
-        <ul class="plateau-historique">
-          {e.historique.slice(1, 3).map((l) => (
-            <li key={l.le}>
-              <span>{l.libelle}</span>
-              <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

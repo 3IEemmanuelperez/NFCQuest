@@ -11,6 +11,8 @@ export interface Lancer {
   total: number;
   critique?: 'reussite' | 'echec'; // 20 ou 1 naturel sur un d20 gardé
   detail?: string; // « 7 contondant + 4 foudre » quand les dégâts sont de plusieurs types
+  /** Les dés libres lancés ligne par ligne : le détail de chaque ligne. */
+  parLigne?: { formule: string; valeurs: number[]; somme: number }[];
   le: number;
 }
 
@@ -95,8 +97,58 @@ export function lancerDegats(
 }
 
 /** Une poignée de dés libres : « 3d8 », « 1d100 ». */
-export function lancerPoignee(nombre: number, faces: number, h: Hasard, maintenant = Date.now()): Lancer {
-  return lancerFormule(`${nombre}d${faces}`, `${nombre}d${faces}`, h, false, maintenant);
+/** Une ligne des dés libres : combien de dés, et lesquels. */
+export interface LigneDes {
+  nombre: number;
+  faces: number;
+}
+
+/** La composition en clair : « 2d6 + 1d4 + 3 ». */
+export function formuleComposition(lignes: LigneDes[], bonus: number): string {
+  const des = lignes.map((l) => `${l.nombre}d${l.faces}`).join(' + ');
+  if (!des) return bonus ? String(bonus) : '';
+  return bonus ? `${des} ${signe(bonus)}` : des;
+}
+
+/**
+ * Les dés libres : plusieurs lignes lancées d'un coup, plus un bonus (la règle d'or).
+ * Un d20 seul suit le mode Avantage/Désavantage et garde ses critiques.
+ */
+export function lancerComposition(lignes: LigneDes[], bonus: number, mode: ModeD20, h: Hasard, maintenant = Date.now()): Lancer {
+  const utiles = lignes.filter((l) => l.nombre > 0);
+  if (utiles.length === 1 && utiles[0]!.nombre === 1 && utiles[0]!.faces === 20) {
+    return lancerD20('Dés libres : d20', bonus, mode, h, maintenant);
+  }
+  const parLigne = utiles.map((l) => {
+    const valeurs = Array.from({ length: l.nombre }, () => de(l.faces, h));
+    return { formule: `${l.nombre}d${l.faces}`, valeurs, somme: valeurs.reduce((a, b) => a + b, 0) };
+  });
+  const des = utiles.flatMap((l, i) => parLigne[i]!.valeurs.map((valeur) => ({ faces: l.faces, valeur, garde: true })));
+  const formule = formuleComposition(utiles, bonus);
+  return {
+    libelle: 'Dés libres',
+    formule,
+    des,
+    mod: bonus,
+    total: Math.max(0, parLigne.reduce((s, l) => s + l.somme, 0) + bonus),
+    parLigne,
+    le: maintenant,
+  };
+}
+
+/** Ajouter un dé à la composition : la ligne du même dé grossit, sinon une ligne naît. */
+export function ajouterDe(lignes: LigneDes[], faces: number): LigneDes[] {
+  if (lignes.some((l) => l.faces === faces)) {
+    return lignes.map((l) => (l.faces === faces ? { ...l, nombre: Math.min(99, l.nombre + 1) } : l));
+  }
+  return [...lignes, { nombre: 1, faces }];
+}
+
+/** Changer le nombre de dés d'une ligne ; à zéro, la ligne disparaît. */
+export function changerNombre(lignes: LigneDes[], index: number, delta: number): LigneDes[] {
+  return lignes
+    .map((l, i) => (i === index ? { ...l, nombre: Math.min(99, l.nombre + delta) } : l))
+    .filter((l) => l.nombre > 0);
 }
 
 export const estFormule = (t: string) => FORMULE.test(t.replace(/ /g, ' '));

@@ -978,13 +978,18 @@ const CHAPITRES: Chapitre[] = [
     contenu: (
       <>
         <p>
-          L’onglet <strong>Dés</strong> : choisis combien de dés, puis lequel.
-          Un bonus ou un malus s’ajoute toujours : c’est la règle d’or de l’app,
-          partout où l’on choisit des dés.
+          L’onglet <strong>Dés</strong> : touche un dé pour l’ajouter, il prend
+          sa ligne ; touche-le encore pour en ajouter un. Chaque ligne a son −,
+          son + et sa croix, et la ligne <strong>Bonus</strong> ajoute un bonus
+          ou un malus au total : c’est la règle d’or de l’app, partout où l’on
+          choisit des dés. Puis <strong>Lancer</strong> : « 2d6 + 1d4 + 3 » d’un
+          seul geste, le total et le détail de chaque ligne.
         </p>
         <p>
-          Un d20 se lance aussi avec avantage ou désavantage. Le dernier total
-          reste affiché sur l’onglet du bas.
+          La composition reste après le jet : on relance d’un geste, et la
+          grande croix la vide. Un d20 seul se lance aussi avec avantage ou
+          désavantage. Le sablier <strong>⧗</strong>, discret à côté du
+          résultat, ouvre l’historique des derniers jets.
         </p>
         <p>
           Chaque dé a sa forme et sa couleur : d4 vert, d6 ivoire, d8 bleu, d10
