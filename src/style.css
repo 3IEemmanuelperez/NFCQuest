@@ -2876,7 +2876,7 @@ main {
 
 /* 1.6 : cinq onglets en haut du Grimoire (§ Règles), sur une seule ligne. */
 .grimoire .onglets-haut {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
 }
 
 /* ------------------------------------------------ tirage au hasard du Bestiaire (1.7) */
@@ -5007,4 +5007,126 @@ main {
 }
 .bandeau-combattant.ko {
   opacity: 0.75;
+}
+
+/* ================================================================ L'Atlas (4.6) */
+.atlas-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.2rem;
+  font-family: 'Cinzel', serif;
+}
+.atlas-sous-titre {
+  margin: 1.2rem 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--doux);
+}
+.atlas-reprendre {
+  margin: 0.4rem 0 0.8rem;
+}
+.atlas-portes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+.atlas-porte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-height: 112px;
+  padding: 0.7rem 0.7rem 0.6rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid #4b4855;
+  border-left: 6px solid var(--porte);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.15));
+  color: var(--texte);
+  text-align: left;
+}
+.atlas-porte.vide {
+  opacity: 0.55;
+  min-height: 64px;
+}
+.atlas-porte-nom {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.atlas-detail {
+  color: var(--doux);
+  font-size: 0.8rem;
+}
+.atlas-mosaique {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+}
+.atlas-mosaique img {
+  width: 40px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 4px;
+  opacity: 0.85;
+}
+.atlas-famille h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+  font-family: 'Cinzel', serif;
+}
+.atlas-compte {
+  color: var(--doux);
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+.atlas-grille {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+.atlas-carte {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0 0 0.5rem;
+  overflow: hidden;
+  border: 1px solid #4b4855;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--texte);
+  text-align: left;
+}
+.atlas-carte img,
+.atlas-vide {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--carte);
+}
+.atlas-vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--doux);
+}
+.atlas-nom {
+  padding: 0 0.6rem;
+  font-weight: 600;
+}
+.atlas-carte .atlas-detail {
+  padding: 0 0.6rem;
+}
+.atlas-ajout {
+  margin-top: 1.2rem;
+}
+.carte-haut .carte-atlas {
+  font-size: 1.2rem;
 }

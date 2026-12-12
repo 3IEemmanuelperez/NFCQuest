@@ -14,7 +14,10 @@ import {
   modifierCarte,
   placerLieu,
   remplacerImage,
+  FAMILLES_CARTES,
+  familleDe,
   type Carte,
+  type FamilleCarte,
   type ImagePrete,
   type Position,
 } from '../domaine/cartes';
@@ -24,26 +27,66 @@ import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { Ico } from './icones';
+import { allerA } from './navigation';
 
 // ---------------------------------------------------------------- ouvrir et fermer, de partout
 
 export interface DemandeCarte {
   /** Ouvrir sur ce lieu : centré s'il est épinglé, sinon prêt à l'épingler. */
   lieuId?: string;
+  /** Ouvrir cette carte (depuis l'Atlas). */
+  carteId?: string;
+  /** Ouvrir sur une nouvelle carte, rangée dans cet univers (depuis une porte de l'Atlas). */
+  nouvelle?: string;
   jeton: number;
 }
 
 let demande: DemandeCarte | undefined;
 const abonnes = new Set<(d: DemandeCarte | undefined) => void>();
 
-export function ouvrirCarte(o: { lieuId?: string } = {}) {
-  demande = { ...(o.lieuId ? { lieuId: o.lieuId } : {}), jeton: Date.now() };
+export function ouvrirCarte(o: { lieuId?: string; carteId?: string; nouvelle?: string } = {}) {
+  demande = {
+    ...(o.lieuId ? { lieuId: o.lieuId } : {}),
+    ...(o.carteId ? { carteId: o.carteId } : {}),
+    ...(o.nouvelle ? { nouvelle: o.nouvelle } : {}),
+    jeton: Date.now(),
+  };
   for (const f of abonnes) f(demande);
 }
 
 export function fermerCarte() {
   demande = undefined;
   for (const f of abonnes) f(undefined);
+  signalerCartes();
+}
+
+// Les cartes ont changé (ajout, fiche, épingles) : l'Atlas se relit.
+const surveillants = new Set<() => void>();
+export function signalerCartes() {
+  for (const f of surveillants) f();
+}
+export function surCartes(f: () => void): () => void {
+  surveillants.add(f);
+  return () => surveillants.delete(f);
+}
+
+/** Une vignette (360 px au plus) de l'image d'une carte, en data URL JPEG : pour les tuiles de l'Atlas. */
+export async function faireVignette(image: { type: string; donnees: ArrayBuffer }): Promise<string | undefined> {
+  try {
+    const bmp = await createImageBitmap(new Blob([image.donnees], { type: image.type }));
+    const k = Math.min(1, 360 / Math.max(bmp.width, bmp.height));
+    const toile = document.createElement('canvas');
+    toile.width = Math.max(1, Math.round(bmp.width * k));
+    toile.height = Math.max(1, Math.round(bmp.height * k));
+    const ctx = toile.getContext('2d');
+    if (!ctx) return undefined;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, toile.width, toile.height);
+    bmp.close?.();
+    return toile.toDataURL('image/jpeg', 0.72);
+  } catch {
+    return undefined;
+  }
 }
 
 export function useDemandeCarte(): DemandeCarte | undefined {
@@ -160,7 +203,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   // Ouverture (ou nouvelle demande) : la bonne carte, et le lieu demandé.
   useEffect(() => {
     (async () => {
-      const cible = await relireCartes();
+      const cible = await relireCartes(d.carteId);
+      if (d.nouvelle) setMode({ type: 'nouvelle' });
       if (!cible || !d.lieuId) return;
       const l = (await listerLieux(base)).find((x) => x.id === d.lieuId);
       if (!l) return;
@@ -204,6 +248,10 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
 
   const couleur = (c: Carte) => univers.find((u) => u.id === c.universId)?.couleur ?? SRD.couleur;
   const selection = epingles.find((e) => e.id === choisi);
+  // Les puces : les cartes de l'univers regardé, la porte de l'Atlas où l'on se trouve.
+  const universCourant = mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
+  const voisines = (cartes ?? []).filter((c) => !universCourant || c.universId === universCourant);
+  const nomUnivers = univers.find((u) => u.id === universCourant)?.nom ?? (universCourant === SRD.id ? SRD.nom : '');
 
   return (
     <div class="fenetre-carte" role="dialog" aria-label="Carte du monde">
@@ -211,8 +259,21 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         <button class="choix carte-fermer" aria-label="Fermer la carte" onClick={fermerCarte}>
           ✕
         </button>
+        {universCourant && (
+          <button
+            class="choix carte-atlas"
+            aria-label={`Retour à l'Atlas : ${nomUnivers}`}
+            title="L'Atlas"
+            onClick={() => {
+              fermerCarte();
+              allerA({ onglet: 'grimoire', haut: 'atlas', atlasUnivers: universCourant });
+            }}
+          >
+            ✥
+          </button>
+        )}
         <div class="carte-puces">
-          {(cartes ?? []).map((c) => (
+          {voisines.map((c) => (
             <button
               key={c.id}
               class={c.id === id && mode.type !== 'nouvelle' ? 'puce actif' : 'puce'}
@@ -235,6 +296,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         cartes && (
           <NouvelleCarte
             univers={univers}
+            {...(d.nouvelle ? { universDepart: d.nouvelle } : {})}
             premiere={!cartes.length}
             onCree={async (c) => {
               await relireCartes(c.id);
@@ -252,7 +314,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           <ChoixImage
             libelle="Choisir l'image"
             onImage={async (i) => {
-              await remplacerImage(base, carte.id, i);
+              await remplacerImage(base, carte.id, i, await faireVignette(i));
               await relireCartes(carte.id);
             }}
           />
@@ -598,19 +660,34 @@ function ChoixUnivers({ univers, valeur, onChange }: { univers: Univers[]; valeu
   );
 }
 
+function ChoixFamille({ valeur, onChange }: { valeur: FamilleCarte; onChange: (f: FamilleCarte) => void }) {
+  return (
+    <div class="univers-filtre">
+      {FAMILLES_CARTES.map((f) => (
+        <button key={f.id} class={valeur === f.id ? 'puce actif' : 'puce'} onClick={() => onChange(f.id)}>
+          <span aria-hidden="true">{f.signe}</span> {f.nom}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function NouvelleCarte({
   univers,
+  universDepart,
   premiere,
   onCree,
   onAnnuler,
 }: {
   univers: Univers[];
+  universDepart?: string;
   premiere: boolean;
   onCree: (c: Carte) => void;
   onAnnuler?: () => void;
 }) {
   const [nom, setNom] = useState('');
-  const [universId, setUniversId] = useState((univers.at(-1) ?? SRD).id);
+  const [universId, setUniversId] = useState(universDepart ?? (univers.at(-1) ?? SRD).id);
+  const [famille, setFamille] = useState<FamilleCarte>('monde');
   return (
     <div class="carte-nouvelle">
       <h1>{premiere ? 'Ta première carte' : 'Une nouvelle carte'}</h1>
@@ -626,7 +703,16 @@ function NouvelleCarte({
       </label>
       <p class="champ-titre">Univers</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
-      <ChoixImage libelle="Choisir l'image" onImage={async (i) => onCree(await ajouterCarte(base, nom, universId, i))} />
+      <p class="champ-titre">Famille</p>
+      <ChoixFamille valeur={famille} onChange={setFamille} />
+      <ChoixImage
+        libelle="Choisir l'image"
+        onImage={async (i) => {
+          const vignette = await faireVignette(i);
+          onCree(await ajouterCarte(base, nom, universId, i, new Date(), { famille, ...(vignette ? { vignette } : {}) }));
+          signalerCartes();
+        }}
+      />
       {onAnnuler && (
         <Bouton discret onClick={onAnnuler}>
           Annuler
@@ -639,6 +725,8 @@ function NouvelleCarte({
 function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]; onFini: (efface: boolean) => void }) {
   const [nom, setNom] = useState(carte.nom);
   const [universId, setUniversId] = useState(carte.universId);
+  const [famille, setFamille] = useState<FamilleCarte>(familleDe(carte));
+  const [notes, setNotes] = useState(carte.notes ?? '');
   const [effacer, setEffacer] = useState(false);
   return (
     <div class="carte-feuille carte-liste">
@@ -648,10 +736,17 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
       </label>
       <p class="champ-titre">Univers</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
+      <p class="champ-titre">Famille</p>
+      <ChoixFamille valeur={famille} onChange={setFamille} />
+      <label class="champ">
+        Notes
+        <textarea class="saisie" rows={3} placeholder="Ce que raconte la carte, d'où elle vient…" value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
+      </label>
       <Bouton
         icone="valider"
         onClick={async () => {
-          await modifierCarte(base, carte.id, { nom: nom.trim() || carte.nom, universId });
+          await modifierCarte(base, carte.id, { nom: nom.trim() || carte.nom, universId, famille, notes: notes.trim() });
+          signalerCartes();
           onFini(false);
         }}
       >
@@ -661,7 +756,8 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
         discret
         libelle="Remplacer l'image"
         onImage={async (i) => {
-          await remplacerImage(base, carte.id, i);
+          await remplacerImage(base, carte.id, i, await faireVignette(i));
+          signalerCartes();
           onFini(false);
         }}
       />
@@ -670,6 +766,7 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
           icone="effacer"
           onClick={async () => {
             await effacerCarte(base, carte.id);
+            signalerCartes();
             onFini(true);
           }}
         >

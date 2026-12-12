@@ -237,7 +237,7 @@ export function TableauDeBord({
           large
           onClick={() => onAventures()}
         />
-        <Tuile icone="carte" nom="Carte du monde" large onClick={onCarte} />
+        <Tuile icone="carte" nom="Atlas" large onClick={onCarte} />
         <Tuile icone="donjon" nom="Donjons" large onClick={onDonjons} />
         <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
         <Tuile icone="fil" nom="Fils" onClick={onFils} />

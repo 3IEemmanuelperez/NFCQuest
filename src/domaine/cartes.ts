@@ -6,6 +6,18 @@ import type { Lieu } from './lieux';
 import type { Id } from './types';
 import { lireEtat } from './jeu';
 
+/** Les familles de l'Atlas (4.6) : chaque carte d'un univers se range dans l'une d'elles. */
+export type FamilleCarte = 'monde' | 'region' | 'cite' | 'donjon' | 'plan' | 'autre';
+
+export const FAMILLES_CARTES: { id: FamilleCarte; nom: string; signe: string }[] = [
+  { id: 'monde', nom: 'Monde', signe: '◍' },
+  { id: 'region', nom: 'Régions', signe: '▲' },
+  { id: 'cite', nom: 'Cités', signe: '♜' },
+  { id: 'donjon', nom: 'Donjons', signe: '▣' },
+  { id: 'plan', nom: 'Plans', signe: '✶' },
+  { id: 'autre', nom: 'Autres', signe: '◇' },
+];
+
 export interface Carte {
   id: Id;
   nom: string;
@@ -13,6 +25,32 @@ export interface Carte {
   largeur: number;
   hauteur: number;
   creeLe: string;
+  /** Depuis la 4.6 (Atlas) : la famille ; absente, c'est une carte du monde (les cartes d'avant l'Atlas). */
+  famille?: FamilleCarte;
+  /** Les notes de la fiche. */
+  notes?: string;
+  /** Une petite image (data URL JPEG) pour l'Atlas : légère, elle entre dans la sauvegarde. */
+  vignette?: string;
+}
+
+/** La famille d'une carte (les cartes d'avant l'Atlas sont des cartes du monde). */
+export function familleDe(c: Carte): FamilleCarte {
+  return c.famille && FAMILLES_CARTES.some((f) => f.id === c.famille) ? c.famille : 'monde';
+}
+
+/** Les cartes d'un univers, rangées par famille dans l'ordre de l'Atlas (familles vides omises). */
+export function parFamille(cartes: Carte[]): { famille: (typeof FAMILLES_CARTES)[number]; cartes: Carte[] }[] {
+  return FAMILLES_CARTES.map((f) => ({
+    famille: f,
+    cartes: cartes.filter((c) => familleDe(c) === f.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')),
+  })).filter((g) => g.cartes.length > 0);
+}
+
+/** Combien de cartes par univers (les portes de l'Atlas). */
+export function cartesParUnivers(cartes: Carte[]): Map<string, Carte[]> {
+  const m = new Map<string, Carte[]>();
+  for (const c of cartes) m.set(c.universId, [...(m.get(c.universId) ?? []), c]);
+  return m;
 }
 
 /** L'image d'une carte, rangée à part : lourde, elle n'entre pas dans la sauvegarde. */
@@ -56,6 +94,7 @@ export async function ajouterCarte(
   universId: string,
   image: ImagePrete,
   maintenant = new Date(),
+  options: { famille?: FamilleCarte; vignette?: string } = {},
 ): Promise<Carte> {
   const carte: Carte = {
     id: crypto.randomUUID(),
@@ -64,6 +103,8 @@ export async function ajouterCarte(
     largeur: image.largeur,
     hauteur: image.hauteur,
     creeLe: maintenant.toISOString(),
+    ...(options.famille ? { famille: options.famille } : {}),
+    ...(options.vignette ? { vignette: options.vignette } : {}),
   };
   await db.transaction('rw', db.cartes, db.imagesCartes, async () => {
     await db.cartes.add(carte);
@@ -73,14 +114,16 @@ export async function ajouterCarte(
 }
 
 /** Une nouvelle image (après une restauration, ou une meilleure version) : les épingles restent. */
-export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete): Promise<void> {
+export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete, vignette?: string): Promise<void> {
   await db.transaction('rw', db.cartes, db.imagesCartes, async () => {
-    await db.cartes.update(id, { largeur: image.largeur, hauteur: image.hauteur });
+    await db.cartes.update(id, { largeur: image.largeur, hauteur: image.hauteur, ...(vignette ? { vignette } : {}) });
     await db.imagesCartes.put({ id, type: image.type, donnees: image.donnees });
   });
 }
 
-export async function modifierCarte(db: BaseQuete, id: Id, champs: Partial<Pick<Carte, 'nom' | 'universId'>>): Promise<void> {
+export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette'>>;
+
+export async function modifierCarte(db: BaseQuete, id: Id, champs: ChampsCarte): Promise<void> {
   await db.cartes.update(id, champs);
 }
 

@@ -620,7 +620,7 @@ function Extras({ a, maj }: { a: Aventure; maj: Maj }) {
             </button>
           ))}
       </div>
-      {cartes.length === 0 && a.cartes.length === 0 && <p class="contexte">Aucune carte : ajoute-en d’abord une depuis la tuile Carte du monde.</p>}
+      {cartes.length === 0 && a.cartes.length === 0 && <p class="contexte">Aucune carte : ajoute-en d’abord une depuis l’Atlas.</p>}
 
       <h3>Créatures</h3>
       <p class="contexte">

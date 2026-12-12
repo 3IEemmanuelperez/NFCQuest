@@ -17,7 +17,7 @@ import { Bouton } from './ui/commun';
 import { Ico, type NomIcone } from './ui/icones';
 import { EcranReglages } from './ui/reglages';
 import { EcranNotice } from './ui/notice';
-import { FenetreCarte, ouvrirCarte, useDemandeCarte } from './ui/carte';
+import { FenetreCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
 import { Demarrage } from './ui/Demarrage';
 import { FicheTerme, useTermeOuvert } from './ui/regles';
@@ -309,7 +309,7 @@ function Contenu({
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
-          onCarte={() => ouvrirCarte()}
+          onCarte={() => allerA({ onglet: 'grimoire', haut: 'atlas' })}
           onDonjons={() => setVue({ type: 'donjons' })}
           onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}

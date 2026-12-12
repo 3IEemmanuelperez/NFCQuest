@@ -687,8 +687,12 @@ const CHAPITRES: Chapitre[] = [
             </p>
           </li>
           <li>
-            <strong>❖ Questadex</strong> : la collection de tes photos,
-            créatures numérotées et albums (voir « Le Questadex »).
+            <strong>❖ Questadex</strong> : la collection de tes photos,
+            créatures numérotées et albums (voir « Le Questadex »).
+          </li>
+          <li>
+            <strong>✥ Atlas</strong> : toutes tes cartes, une porte par univers
+            (voir « L’Atlas et les cartes »).
           </li>
           <li>
             <strong>⚜︎ Antagonistes</strong> : un ennemi unique qui revient
@@ -798,17 +802,34 @@ const CHAPITRES: Chapitre[] = [
   {
     id: "carte",
     icone: "carte",
-    titre: "La carte du monde",
+    titre: "L’Atlas et les cartes",
     contenu: (
       <>
         <p>
-          La tuile <strong>Carte du monde</strong> de l’accueil ouvre tes cartes
-          : Toril, Faerûn, une région, ou ta propre carte dessinée. Tu choisis
-          l’image dans Fichiers ou Photos ; elle reste dans le téléphone et
-          s’ouvre hors ligne. Chaque carte va avec un univers ; une quête
-          retient la carte que tu y regardes.
+          L’<strong>Atlas</strong> (Grimoire, onglet ✥, ou la tuile Atlas de
+          l’accueil) range toutes tes cartes. Chaque univers est une porte :
+          derrière, ses cartes, rangées par famille — Monde, Régions, Cités,
+          Donjons, Plans, Autres. Comme pour les monstres et les sorts,
+          l’univers est l’entrée de tout ce qui lui appartient.
         </p>
         <ul>
+          <li>
+            <strong>Ajouter une carte</strong> : ouvre la porte d’un univers,
+            puis « Ajouter une carte ». Choisis son nom, sa famille et l’image
+            dans Fichiers ou Photos ; elle reste dans le téléphone et s’ouvre
+            hors ligne.
+          </li>
+          <li>
+            <strong>Reprendre</strong> rouvre la carte de la quête suivie (ou la
+            dernière regardée). Toucher une carte de l’Atlas l’ouvre en plein
+            écran ; le bouton <strong>✥</strong> en haut à gauche ramène à la
+            porte de son univers, et les puces passent d’une carte à l’autre du
+            même univers.
+          </li>
+          <li>
+            La <strong>fiche</strong> d’une carte (⚙︎) : nom, univers, famille,
+            notes, et l’image à remplacer.
+          </li>
           <li>
             Un doigt fait glisser, deux doigts zooment, deux touchers rapides
             zooment sur un point.
@@ -825,9 +846,10 @@ const CHAPITRES: Chapitre[] = [
             <strong> Voir la carte</strong> pour choisir ta destination.
           </li>
           <li>
-            La sauvegarde garde tes cartes et tes épingles, pas les images (trop
-            lourdes). Après une restauration sur un autre téléphone, l’app te
-            demande de choisir l’image de nouveau.
+            La sauvegarde garde tes cartes, leurs fiches, leurs vignettes et tes
+            épingles, pas les grandes images (trop lourdes). Après une
+            restauration sur un autre téléphone, l’app te demande de choisir
+            l’image de nouveau.
           </li>
         </ul>
       </>

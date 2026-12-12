@@ -1,4 +1,4 @@
-// Le Grimoire (onglet de gauche) : la Compagnie, le Bestiaire et le Combat, réunis pour les dés.
+// Le Grimoire (onglet de gauche) : la Compagnie, le Bestiaire, le Questadex, l'Atlas, les Sorts, le Combat et les Règles.
 import { useEffect, useState } from 'preact/hooks';
 import type { Id } from '../domaine/types';
 import { EcranBestiaire } from './bestiaire';
@@ -6,6 +6,7 @@ import { EcranCompagnie } from './compagnie';
 import { OngletCombat, useCombat } from './melee';
 import { RecueilSorts } from './sorts';
 import { EcranQuestadex } from './questadex';
+import { EcranAtlas } from './atlas';
 import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
 
@@ -13,6 +14,7 @@ const NOMS: Record<OngletHaut, string> = {
   compagnie: 'Compagnie',
   bestiaire: 'Bestiaire',
   questadex: 'Questadex',
+  atlas: 'Atlas',
   sorts: 'Sorts',
   combat: 'Combat',
   regles: 'Règles',
@@ -23,6 +25,7 @@ const SIGNES: Record<OngletHaut, string> = {
   compagnie: '⚜\uFE0E',
   bestiaire: '♞\uFE0E',
   questadex: '❖\uFE0E',
+  atlas: '✥\uFE0E',
   sorts: '✧',
   combat: '⚔\uFE0E',
   regles: '§',
@@ -40,7 +43,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   return (
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
-        {(['compagnie', 'bestiaire', 'questadex', 'sorts', 'combat', 'regles'] as const).map((o) => (
+        {(['compagnie', 'bestiaire', 'questadex', 'atlas', 'sorts', 'combat', 'regles'] as const).map((o) => (
           <button
             key={o}
             role="tab"
@@ -64,6 +67,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
         {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} />}
       </div>
       <div hidden={nav.haut !== 'questadex'}>{visites.has('questadex') && <EcranQuestadex />}</div>
+      <div hidden={nav.haut !== 'atlas'}>{visites.has('atlas') && <EcranAtlas />}</div>
       <div hidden={nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
       <div hidden={nav.haut !== 'combat'}>{visites.has('combat') && <OngletCombat onCombatNote={onCombatNote} />}</div>
       <div hidden={nav.haut !== 'regles'}>{visites.has('regles') && <OngletRegles />}</div>
