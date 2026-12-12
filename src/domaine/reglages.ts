@@ -4,6 +4,9 @@
 
 export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes';
 
+/** La couleur du phosphore du Donjon : vert comme un vieux moniteur, ou orange comme le Bull Micral. */
+export type CouleurDonjon = 'vert' | 'orange';
+
 export interface Reglages {
   /** Le bruit des dés. */
   son: boolean;
@@ -15,6 +18,8 @@ export interface Reglages {
   donjonPosition: boolean;
   /** Dans le Donjon : les monstres qui surgissent en marchant. */
   donjonRencontres: FrequenceRencontres;
+  /** Dans le Donjon : le fil de fer en vert ou en orange. */
+  donjonCouleur: CouleurDonjon;
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -23,6 +28,12 @@ export const REGLAGES_DEFAUT: Reglages = {
   ficheRepliee: true,
   donjonPosition: true,
   donjonRencontres: 'normales',
+  donjonCouleur: 'vert',
+};
+
+export const NOMS_COULEURS: Record<CouleurDonjon, string> = {
+  vert: 'Vert',
+  orange: 'Orange',
 };
 
 /** Multiplicateur de la chance de rencontre, selon le réglage. */
@@ -46,6 +57,7 @@ const CLES: Record<keyof Reglages, string> = {
   ficheRepliee: 'nfcquest.ficheRepliee',
   donjonPosition: 'nfcquest.donjonPosition',
   donjonRencontres: 'nfcquest.donjonRencontres',
+  donjonCouleur: 'nfcquest.donjonCouleur',
 };
 
 // Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
@@ -75,6 +87,7 @@ export function lireReglages(): Reglages {
       const vf = VRAI[k];
       if (vf) (r as unknown as Record<string, unknown>)[k] = v !== vf[1];
       else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
+      else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
     }
   } catch {
     /* rien : les réglages par défaut */

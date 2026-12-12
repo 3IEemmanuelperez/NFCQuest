@@ -841,9 +841,10 @@ const CHAPITRES: Chapitre[] = [
       <>
         <p>
           La tuile <strong>Donjons</strong> de l’accueil ouvre un dungeon
-          crawler à l’ancienne, en fil de fer vert : le pendant numérique du
-          plateau de Questaria. On avance case par case dans un labyrinthe, vu
-          de face, comme dans les jeux des années 80.
+          crawler à l’ancienne, en fil de fer vert (ou orange, au choix dans les
+          Réglages) : le pendant numérique du plateau de Questaria. On avance
+          case par case dans un labyrinthe, vu de face, comme dans les jeux des
+          années 80.
         </p>
         <ul>
           <li>
@@ -852,10 +853,10 @@ const CHAPITRES: Chapitre[] = [
             bas, gauche, droite). Au clavier : les flèches, ou ZQSD.
           </li>
           <li>
-            <strong>La position</strong> s’affiche en haut de la vue : « Pos
-            12/07 · Dir Nord » (avec « Niv 2 » s’il y a plusieurs niveaux), la
-            colonne puis la ligne, comptées depuis 0 comme dans l’éditeur et le
-            CSV. Le réglage « Afficher la position » la cache.
+            <strong>La position</strong> s’affiche juste au-dessus de la vue :
+            « Pos 12/07 · Dir Nord » (avec « Niv 2 » s’il y a plusieurs
+            niveaux), la colonne puis la ligne, comptées depuis 0 comme dans
+            l’éditeur et le CSV. Le réglage « Afficher la position » la cache.
           </li>
           <li>
             <strong>La carte</strong> montre les cases déjà vues, les coffres
@@ -1155,8 +1156,9 @@ const CHAPITRES: Chapitre[] = [
             Traits, Actions et la suite fermés au départ (par défaut).
           </li>
           <li>
-            <strong>Donjon</strong> : la position et la direction affichées, et
-            la fréquence des monstres en marchant.
+            <strong>Donjon</strong> : la position et la direction affichées, la
+            couleur du fil de fer (vert, ou orange comme le Bull Micral), et la
+            fréquence des monstres en marchant.
           </li>
           <li>
             <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.

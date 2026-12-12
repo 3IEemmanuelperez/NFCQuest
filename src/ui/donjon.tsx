@@ -547,9 +547,9 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           })}
         </div>
       )}
+      {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
         {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} />}
-        {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
       </div>

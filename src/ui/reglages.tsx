@@ -4,8 +4,10 @@ import { BADGES, NOMS_BADGES } from '../badges';
 import {
   abonnerReglages,
   changerReglage,
+  NOMS_COULEURS,
   NOMS_FREQUENCES,
   reglages,
+  type CouleurDonjon,
   type FrequenceRencontres,
   type Reglages,
 } from '../domaine/reglages';
@@ -44,6 +46,18 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>Donjon</h2>
         <Case k="donjonPosition">Afficher la position et la direction (Pos 12/07 · Dir Nord)</Case>
+        <p class="contexte">Couleur du fil de fer</p>
+        <div class="rangee">
+          {(Object.keys(NOMS_COULEURS) as CouleurDonjon[]).map((c) => (
+            <button
+              key={c}
+              class={r.donjonCouleur === c ? `choix actif apercu-${c}` : `choix apercu-${c}`}
+              onClick={() => changerReglage('donjonCouleur', c)}
+            >
+              {NOMS_COULEURS[c]}
+            </button>
+          ))}
+        </div>
         <p class="contexte">Monstres qui surgissent en marchant</p>
         <div class="rangee">
           {(Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[]).map((f) => (
@@ -73,3 +87,14 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
     </Ecran>
   );
 }
+
+/** La couleur du Donjon suit le réglage : `data-phosphore` sur la page, les couleurs en variables CSS. */
+function appliquerPhosphore(r: Reglages) {
+  try {
+    document.documentElement.dataset.phosphore = r.donjonCouleur;
+  } catch {
+    /* hors navigateur (tests) : rien à peindre */
+  }
+}
+appliquerPhosphore(reglages());
+abonnerReglages(appliquerPhosphore);

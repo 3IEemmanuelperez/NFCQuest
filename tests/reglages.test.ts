@@ -32,6 +32,16 @@ describe('les réglages', () => {
     expect(REGLAGES_DEFAUT.ficheRepliee).toBe(true);
   });
 
+  it('gardent la couleur du Donjon, vert par défaut, et ignorent une valeur inconnue', () => {
+    expect(lireReglages().donjonCouleur).toBe('vert');
+    changerReglage('donjonCouleur', 'orange');
+    expect(s.getItem('nfcquest.donjonCouleur')).toBe('orange');
+    relireReglages();
+    expect(reglages().donjonCouleur).toBe('orange');
+    s.setItem('nfcquest.donjonCouleur', 'violet');
+    expect(lireReglages().donjonCouleur).toBe('vert');
+  });
+
   it('reprennent les anciennes clés (bruit des dés, journal replié)', () => {
     s.setItem('nfcquest.son', 'non');
     s.setItem('nfcquest.journal', 'ferme');
