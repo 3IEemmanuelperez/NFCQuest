@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BaseQuete } from '../src/donnees/base';
 import type { Lieu } from '../src/domaine/lieux';
-import { ajouterCarte, ajouterRepere, barreEchelle, cartesParUnivers, exploration, familleDe, listerCartes, modifierCarte, modifierRepere, parFamille, type Carte } from '../src/domaine/cartes';
+import { ajouterCarte, ajouterRepere, barreEchelle, devoiles, trajet, cartesParUnivers, exploration, familleDe, listerCartes, modifierCarte, modifierRepere, parFamille, type Carte } from '../src/domaine/cartes';
 
 let db: BaseQuete;
 let n = 0;
@@ -72,5 +72,25 @@ describe('l’habillage et l’exploration', () => {
     expect((await listerCartes(db))[0]!.reperes).toEqual([{ ...r, decouvert: true, x: 0, y: 1 }]);
     await modifierRepere(db, c.id, r.id);
     expect((await listerCartes(db))[0]!.reperes).toEqual([]);
+  });
+});
+
+describe('le voyage', () => {
+  const v = (queteId: string, jour: number, le: string) => ({ queteId, jour, le });
+  const lieux: Pick<Lieu, 'id' | 'positions' | 'visites'>[] = [
+    { id: 'a', positions: { c: { x: 0.1, y: 0.1 } }, visites: [v('q1', 1, '2026-12-01'), v('q1', 2, '2026-12-02'), v('q1', 5, '2026-12-05')] },
+    { id: 'b', positions: { c: { x: 0.5, y: 0.5 } }, visites: [v('q1', 3, '2026-12-03'), v('q2', 1, '2026-12-04')] },
+    { id: 'z', positions: { autre: { x: 0, y: 0 } }, visites: [v('q1', 4, '2026-12-04')] },
+    { id: 'n', positions: { c: { x: 0.9, y: 0.9 } }, visites: [] },
+  ];
+  it('trace les étapes dans l’ordre, sans répéter un séjour, d’une quête ou de toutes', () => {
+    expect(trajet('c', lieux, 'q1').map((p) => p.lieuId)).toEqual(['a', 'b', 'a']);
+    expect(trajet('c', lieux).map((p) => p.lieuId)).toEqual(['a', 'b', 'a']); // b deux fois de suite (q1 puis q2) : une seule étape
+    expect(trajet('c', lieux, 'q2').map((p) => p.lieuId)).toEqual(['b']);
+  });
+  it('lève le brouillard sur les lieux visités, les repères découverts et le lieu du jour', () => {
+    const c = { id: 'c', reperes: [{ id: 'r', nom: 'R', x: 0.3, y: 0.3, decouvert: true }, { id: 's', nom: 'S', x: 0.7, y: 0.7, decouvert: false }] };
+    expect(devoiles(c, lieux)).toEqual([{ x: 0.1, y: 0.1 }, { x: 0.5, y: 0.5 }, { x: 0.3, y: 0.3 }]);
+    expect(devoiles(c, lieux, 'n')).toHaveLength(4);
   });
 });

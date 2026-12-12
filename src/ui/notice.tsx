@@ -854,6 +854,17 @@ const CHAPITRES: Chapitre[] = [
             et par univers.
           </li>
           <li>
+            <strong>⟿ Le tracé des voyages</strong> : un trait orange relie les
+            lieux de la carte dans l’ordre où la quête suivie les a visités. Le
+            bouton ⟿, en bas à gauche, le cache ou le montre.
+          </li>
+          <li>
+            <strong>Les terres inconnues</strong> (fiche ⚙︎, coupées par défaut)
+             : un vieux parchemin recouvre la carte et se lève autour des lieux
+            visités, des repères découverts, du lieu du jour et le long du
+            tracé. Décoche-les pour profiter de la carte entière.
+          </li>
+          <li>
             <strong>Épingler</strong> : choisis un lieu de ton carnet, puis
             touche la carte où il se trouve. Le bouton{" "}
             <strong>Sur la carte</strong> du badge Lieu fait la même chose pour

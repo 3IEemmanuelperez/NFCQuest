@@ -35,6 +35,34 @@ export interface Carte {
   echelleKm?: number;
   /** Depuis la 4.7 : les repères, des lieux pas encore dans le carnet, à découvrir. */
   reperes?: Repere[];
+  /** Depuis la 5.0 : les terres inconnues (un brouillard levé là où la Compagnie est passée). Coupé par défaut. */
+  brouillard?: boolean;
+}
+
+/**
+ * Le tracé des voyages sur une carte : les lieux épinglés, dans l'ordre des visites (d'une quête,
+ * ou de toutes), sans répéter un lieu où l'on reste plusieurs jours.
+ */
+export function trajet(carteId: Id, lieux: Pick<Lieu, 'id' | 'positions' | 'visites'>[], queteId?: Id): (Position & { lieuId: Id })[] {
+  const etapes = lieux
+    .filter((l) => l.positions?.[carteId])
+    .flatMap((l) => l.visites.filter((v) => !queteId || v.queteId === queteId).map((v) => ({ l, v })))
+    .sort((a, b) => a.v.le.localeCompare(b.v.le) || a.v.jour - b.v.jour);
+  const out: (Position & { lieuId: Id })[] = [];
+  for (const { l } of etapes) {
+    if (out.at(-1)?.lieuId === l.id) continue;
+    const p = l.positions![carteId]!;
+    out.push({ x: p.x, y: p.y, lieuId: l.id });
+  }
+  return out;
+}
+
+/** Les endroits où le brouillard se lève : lieux visités, repères découverts, et le lieu où l'on est. */
+export function devoiles(c: Pick<Carte, 'id' | 'reperes'>, lieux: Pick<Lieu, 'id' | 'positions' | 'visites'>[], ici?: Id): Position[] {
+  return [
+    ...lieux.filter((l) => l.positions?.[c.id] && (l.visites.length > 0 || l.id === ici)).map((l) => l.positions![c.id]!),
+    ...(c.reperes ?? []).filter((r) => r.decouvert).map((r) => ({ x: r.x, y: r.y })),
+  ];
 }
 
 /** Un repère posé sur une carte : un endroit dont on a entendu parler, à découvrir. */
@@ -153,7 +181,7 @@ export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete, v
   });
 }
 
-export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm'>>;
+export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm' | 'brouillard'>>;
 
 /** Poser un repère à découvrir. */
 export async function ajouterRepere(db: BaseQuete, carteId: Id, nom: string, p: Position): Promise<Repere> {

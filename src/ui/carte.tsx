@@ -5,7 +5,9 @@ import {
   ajouterCarte,
   ajouterRepere,
   barreEchelle,
+  devoiles,
   exploration,
+  trajet,
   modifierRepere,
   carteAOuvrir,
   choisirCarte,
@@ -26,7 +28,7 @@ import {
   type Position,
   type Repere,
 } from '../domaine/cartes';
-import { listerLieux } from '../domaine/jeu';
+import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
@@ -195,6 +197,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const [choisiR, setChoisiR] = useState<string>();
   const [lieuxTous, setLieuxTous] = useState<Lieu[]>([]);
   const reg = useReglages();
+  const [voyages, setVoyages] = useState(true);
+  const [queteId, setQueteId] = useState<string>();
   const [viser, setViser] = useState<{ position: Position; n: number }>();
   const [message, setMessage] = useState('');
 
@@ -205,6 +209,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     setCartes(cs);
     setUnivers(await listerUnivers(base));
     setIci(await lieuDuJour(base));
+    setQueteId((await lireEtat(base)).quete?.id);
     const cible = prefere && cs.some((c) => c.id === prefere) ? prefere : await carteAOuvrir(base);
     setId(cible);
     if (!cible) setMode({ type: 'nouvelle' });
@@ -275,6 +280,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const reperes = carte?.reperes ?? [];
   const selR = reperes.find((r) => r.id === choisiR);
   const expl = carte ? exploration(carte, lieuxTous) : { decouverts: 0, total: 0 };
+  const chemin = carte ? trajet(carte.id, lieuxTous, queteId) : [];
+  const brume = carte?.brouillard ? devoiles(carte, lieuxTous, ici) : undefined;
   // Les puces : les cartes de l'univers regardé, la porte de l'Atlas où l'on se trouve.
   const universCourant = mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
   const voisines = (cartes ?? []).filter((c) => !universCourant || c.universId === universCourant);
@@ -353,6 +360,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           carte={carte}
           epingles={epingles}
           reperes={reperes}
+          chemin={voyages ? chemin : []}
+          {...(brume ? { brume } : {})}
           ici={ici}
           choisi={choisi ?? choisiR}
           viser={viser}
@@ -461,6 +470,16 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
             <>
               {message && <p class="contexte carte-message">{message}</p>}
               <div class="carte-actions">
+                <button
+                  class={voyages && chemin.length > 1 ? 'choix actif' : 'choix'}
+                  aria-pressed={voyages}
+                  disabled={chemin.length < 2}
+                  aria-label="Le tracé des voyages"
+                  title="Le tracé des voyages"
+                  onClick={() => setVoyages(!voyages)}
+                >
+                  ⟿
+                </button>
                 <button class="choix" onClick={() => setMode({ type: 'choisir-lieu' })}>
                   <Ico n="lieu" />
                   Épingler
@@ -508,6 +527,8 @@ function Visionneuse({
   carte,
   epingles,
   reperes,
+  chemin,
+  brume,
   ici,
   choisi,
   viser,
@@ -519,6 +540,8 @@ function Visionneuse({
   carte: Carte;
   epingles: Epingle[];
   reperes: Repere[];
+  chemin: Position[];
+  brume?: Position[];
   ici: string | undefined;
   choisi: string | undefined;
   viser: { position: Position; n: number } | undefined;
@@ -669,6 +692,21 @@ function Visionneuse({
           }}
         >
           <img src={url} alt={carte.nom} draggable={false} width={carte.largeur} height={carte.hauteur} />
+          {brume && <Brume carte={carte} points={brume} chemin={chemin} />}
+          {chemin.length > 1 && (
+            <svg class="trace" width={carte.largeur} height={carte.hauteur} viewBox={`0 0 ${carte.largeur} ${carte.hauteur}`} aria-hidden="true">
+              <polyline
+                class="trace-ombre"
+                points={chemin.map((p) => `${p.x * carte.largeur},${p.y * carte.hauteur}`).join(' ')}
+                vector-effect="non-scaling-stroke"
+              />
+              <polyline
+                class="trace-ligne"
+                points={chemin.map((p) => `${p.x * carte.largeur},${p.y * carte.hauteur}`).join(' ')}
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          )}
           {reperes.map((r) => (
             <div
               key={r.id}
@@ -739,6 +777,69 @@ function Visionneuse({
       )}
     </div>
   );
+}
+
+/**
+ * Les terres inconnues : un voile de vieux parchemin, percé là où la Compagnie est passée.
+ * Peint une fois dans une petite toile (1 200 px au plus), puis étiré sous les épingles : léger à faire glisser.
+ */
+function Brume({ carte, points, chemin }: { carte: Carte; points: Position[]; chemin: Position[] }) {
+  const [image, setImage] = useState<string>();
+  const cle = JSON.stringify([carte.largeur, carte.hauteur, points, chemin]);
+  useEffect(() => {
+    const k = Math.min(1, 1200 / Math.max(carte.largeur, carte.hauteur));
+    const W = Math.round(carte.largeur * k);
+    const H = Math.round(carte.hauteur * k);
+    const toile = document.createElement('canvas');
+    toile.width = W;
+    toile.height = H;
+    const ctx = toile.getContext('2d');
+    if (!ctx) return;
+    const fond = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.75);
+    fond.addColorStop(0, 'rgba(58, 48, 36, 0.94)');
+    fond.addColorStop(1, 'rgba(28, 23, 18, 0.96)');
+    ctx.fillStyle = fond;
+    ctx.fillRect(0, 0, W, H);
+    // un grain de parchemin, toujours le même pour une carte
+    let graine = carte.largeur * 31 + carte.hauteur;
+    const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = `rgba(${hasard() < 0.5 ? '90, 74, 52' : '20, 16, 12'}, ${0.08 + hasard() * 0.1})`;
+      const r = 2 + hasard() * 10;
+      ctx.beginPath();
+      ctx.arc(hasard() * W, hasard() * H, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (points.length === 0) {
+      ctx.fillStyle = 'rgba(232, 220, 192, 0.55)';
+      ctx.font = `600 ${Math.round(Math.max(W, H) * 0.045)}px Cinzel, serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Terra incognita', W / 2, H / 2);
+    }
+    // les trous, aux bords adoucis
+    const R = Math.max(W, H) * 0.1;
+    ctx.globalCompositeOperation = 'destination-out';
+    const trou = (x: number, y: number, r: number) => {
+      const g = ctx.createRadialGradient(x, y, r * 0.35, x, y, r);
+      g.addColorStop(0, 'rgba(0, 0, 0, 1)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    for (const p of points) trou(p.x * W, p.y * H, R);
+    for (let i = 1; i < chemin.length; i++) {
+      const a = chemin[i - 1]!;
+      const b = chemin[i]!;
+      const d = Math.hypot((b.x - a.x) * W, (b.y - a.y) * H);
+      const n = Math.max(1, Math.ceil(d / (R * 0.25)));
+      for (let j = 0; j <= n; j++) trou((a.x + ((b.x - a.x) * j) / n) * W, (a.y + ((b.y - a.y) * j) / n) * H, R * 0.6);
+    }
+    setImage(toile.toDataURL('image/png'));
+  }, [cle]);
+  if (!image) return null;
+  return <img class="brume" src={image} alt="" draggable={false} width={carte.largeur} height={carte.hauteur} />;
 }
 
 /** La rose des vents : huit pointes, le nord en or. */
@@ -960,6 +1061,7 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
   const [famille, setFamille] = useState<FamilleCarte>(familleDe(carte));
   const [notes, setNotes] = useState(carte.notes ?? '');
   const [echelle, setEchelle] = useState(carte.echelleKm ? String(carte.echelleKm) : '');
+  const [brouillard, setBrouillard] = useState(Boolean(carte.brouillard));
   const [effacer, setEffacer] = useState(false);
   return (
     <div class="carte-feuille carte-liste">
@@ -985,6 +1087,10 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
           onInput={(e) => setEchelle((e.target as HTMLInputElement).value)}
         />
       </label>
+      <label class="case">
+        <input type="checkbox" checked={brouillard} onChange={(e) => setBrouillard((e.target as HTMLInputElement).checked)} />
+        Terres inconnues : la carte se dévoile là où la Compagnie passe
+      </label>
       <Bouton
         icone="valider"
         onClick={async () => {
@@ -994,6 +1100,7 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
             universId,
             famille,
             notes: notes.trim(),
+            brouillard,
             ...(km > 0 ? { echelleKm: km } : {}),
           });
           if (!(km > 0) && carte.echelleKm) await base.cartes.where('id').equals(carte.id).modify((c) => void delete c.echelleKm);
