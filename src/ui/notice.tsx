@@ -737,6 +737,19 @@ const CHAPITRES: Chapitre[] = [
               ceux d’un livre : on voit d’un coup d’œil ce qu’il ajoute.
             </p>
             <p>
+              <strong>Les dés d’un sort lancé</strong> : quand un héros lance un
+              sort, son bouton montre les dés déjà calculés pour lui, selon
+              l’emplacement choisi et son niveau. Deux modificateurs peuvent s’y
+              ajouter, si le sort le dit : celui d’incantation (« 1d8 + 3
+              soins » pour Soins), ou, pour un sort qui se manie comme une arme
+              (Arme psychique), le meilleur de sa Force ou de sa Dextérité. Ce
+              dernier a aussi son bouton d’Attaque : maîtrise + ce même
+              modificateur. Les dés qui montent « tous les deux niveaux » (Lame
+              de feu) sont respectés. Un sort sans dés connus se lance depuis
+              son texte ; ajoute ton bonus au plateau, la règle d’or le permet
+              toujours.
+            </p>
+            <p>
               <strong>Les héros</strong> apprennent les sorts du SRD seul par
               défaut ; au choix des sorts, touche la puce d’un univers pour
               ouvrir ses sorts à tes héros. Un sort se modifie ou s’efface

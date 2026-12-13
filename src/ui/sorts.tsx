@@ -12,6 +12,8 @@ import {
   emplacementsPossibles,
   finirConcentration,
   effetDuSort,
+  modArmeDe,
+  sortArme,
   peutCopier,
   plafondsDuLivre,
   regleDuLivre,
@@ -250,11 +252,12 @@ export function FicheSort({
   const [profil, setProfil] = useState(false);
   const v = h && calculer(h);
   const modInc = h && v ? v.mod[h.caracSorts] : 0;
+  const modArme = v ? modArmeDe(v.mod) : 0;
   const prepare = h ? h.grimoire.prepares.includes(s.id) || h.grimoire.mineurs.includes(s.id) : false;
   const ritualPossible = h && s.rituel && (prepare || (h.classe === 'magicien' && h.grimoire.livre.includes(s.id)));
   const possibles = h ? emplacementsPossibles(h, s) : [];
   const niveauLance = typeof lance === 'number' ? lance : s.niveau;
-  const effet = h ? effetDuSort(s, niveauLance, h.niveau, modInc) : undefined;
+  const effet = h ? effetDuSort(s, niveauLance, h.niveau, modInc, modArme) : undefined;
   const sauvegarde = sauvegardeDemandee(s);
 
   const lancer = async (e: number | 'rituel' | 'mineur') => {
@@ -308,7 +311,7 @@ export function FicheSort({
                   <p class="champ-titre">Lancer avec un emplacement</p>
                   <div class="bloc">
                     {possibles.map((e) => {
-                      const ef = effetDuSort(s, e.niveau, h.niveau, modInc);
+                      const ef = effetDuSort(s, e.niveau, h.niveau, modInc, modArme);
                       return (
                         <button key={e.niveau} class="ligne" onClick={() => lancer(e.niveau)}>
                           <span class="ligne-texte">
@@ -341,7 +344,19 @@ export function FicheSort({
                 {lance === 'rituel' ? ' en rituel' : ''}.{s.concentration ? ' Concentration.' : ''}
               </p>
               <div class="rangee">
-                {demandeAttaque(s) && (
+                {sortArme(s) && (
+                  <Bouton
+                    onClick={() =>
+                      // 5.3.0 : une arme de magie, maniée avec la maîtrise et le meilleur de Force ou de Dextérité.
+                      effet && effet.fois === 1
+                        ? jeterAttaque(`${h.nom} · ${s.nom}`, v.maitrise + modArme, effet.lignes)
+                        : jeterD20(`${h.nom} · ${s.nom} : attaque`, v.maitrise + modArme)
+                    }
+                  >
+                    Attaque {signe(v.maitrise + modArme)}
+                  </Bouton>
+                )}
+                {!sortArme(s) && demandeAttaque(s) && (
                   <Bouton
                     onClick={() =>
                       // Une seule attaque (4.3.1) : ses dégâts sont proposés juste après, doublés sur un critique.

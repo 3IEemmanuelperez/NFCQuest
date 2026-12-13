@@ -313,8 +313,20 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
             Ce sont des soins
           </label>
           <label class="case">
-            <input type="checkbox" checked={!!e.mod} onChange={() => onChange({ ...e, mod: !e.mod || undefined } as EffetSaisi)} />
+            <input
+              type="checkbox"
+              checked={e.mod === true}
+              onChange={() => onChange({ ...e, mod: e.mod === true ? undefined : true } as EffetSaisi)}
+            />
             + le modificateur d'incantation du héros
+          </label>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={e.mod === 'arme'}
+              onChange={() => onChange({ ...e, mod: e.mod === 'arme' ? undefined : 'arme' } as EffetSaisi)}
+            />
+            + le meilleur de Force ou de Dextérité (un sort qui se manie comme une arme)
           </label>
           {s.niveau === 0 && (
             <label class="case">
@@ -391,7 +403,8 @@ function Apercu({ s }: { s: Sort }) {
           ))}
         </div>
       )}
-      {utiles.length > 0 && s.effet?.mod && <p class="contexte">+ le modificateur d'incantation du héros qui le lance.</p>}
+      {utiles.length > 0 && s.effet?.mod === true && <p class="contexte">+ le modificateur d'incantation du héros qui le lance.</p>}
+      {utiles.length > 0 && s.effet?.mod === 'arme' && <p class="contexte">+ le meilleur de Force ou de Dextérité du héros qui le lance.</p>}
       {s.texte.filter((t) => t.trim()).map((t, i) => (
         <Paragraphe key={i} texte={t.trim()} libelle={nom} />
       ))}

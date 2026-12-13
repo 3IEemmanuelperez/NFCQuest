@@ -216,7 +216,13 @@ export interface EffetSaisi {
   foisPaliers?: number[];
   paliers?: boolean;
   soins?: boolean;
-  mod?: boolean;
+  /**
+   * Le modificateur ajouté à la première ligne : `true`, celui d'incantation ; `'arme'` (5.3.0),
+   * le meilleur de Force ou de Dextérité, pour les sorts qui se manient comme une arme.
+   */
+  mod?: boolean | 'arme';
+  /** 5.3.0 : les dés « par niveau » ne s'ajoutent que tous les `pas` niveaux d'emplacement (« tous les deux niveaux »). */
+  pas?: number;
 }
 const EFFETS = effetsJson as Record<string, EffetSaisi>;
 
@@ -240,10 +246,16 @@ const palier = (niveauPerso: number) => (niveauPerso >= 17 ? 3 : niveauPerso >= 
  * modificateur d'incantation quand le texte le dit. Les sorts absents de la table n'ont pas de bouton :
  * les dés de leur texte restent à lancer d'un toucher.
  */
-export function effetDuSort(s: Sort, emplacement: number, niveauPerso: number, modIncantation: number): EffetSort | undefined {
+export function effetDuSort(
+  s: Sort,
+  emplacement: number,
+  niveauPerso: number,
+  modIncantation: number,
+  modArme = 0,
+): EffetSort | undefined {
   const e = effetBrut(s);
   if (!e || !e.lignes.length || e.lignes.some((l) => !/^\d+d\d+$/.test(l.des))) return undefined;
-  const au = Math.max(0, emplacement - s.niveau);
+  const au = Math.floor(Math.max(0, emplacement - s.niveau) / Math.max(1, e.pas ?? 1));
   const p = palier(niveauPerso);
   const lignes = e.lignes.map((l, i) => {
     const [, n, f] = /(\d+)d(\d+)/.exec(l.des)!;
@@ -251,7 +263,7 @@ export function effetDuSort(s: Sort, emplacement: number, niveauPerso: number, m
     if (e.paliers) nombre += p;
     const plus = /(\d+)d(\d+)/.exec(l.parNiveau);
     if (plus && au) nombre += Number(plus[1]) * au;
-    const bonus = l.bonus + (e.mod && i === 0 ? modIncantation : 0);
+    const bonus = l.bonus + (i === 0 ? (e.mod === 'arme' ? modArme : e.mod ? modIncantation : 0) : 0);
     return {
       formule: `${nombre}d${f}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`,
       type: e.soins ? 'soins' : l.type,
@@ -266,6 +278,12 @@ export function effetDuSort(s: Sort, emplacement: number, niveauPerso: number, m
     libelle: fois > 1 ? `${fois} × (${un})` : un,
   };
 }
+
+/** Le modificateur d'un sort qui se manie comme une arme : le meilleur de Force ou de Dextérité. */
+export const modArmeDe = (mod: Record<'for' | 'dex', number>) => Math.max(mod.for, mod.dex);
+
+/** Un sort qui se manie comme une arme (Arme psychique) : on attaque avec la maîtrise et ce modificateur. */
+export const sortArme = (s: Sort) => effetBrut(s)?.mod === 'arme';
 
 export const demandeAttaque = (s: Sort) => /attaque de sort/i.test(s.texte.join(' '));
 export function sauvegardeDemandee(s: Sort): string | undefined {
