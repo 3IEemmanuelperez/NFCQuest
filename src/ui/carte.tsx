@@ -27,6 +27,7 @@ import {
   type ImagePrete,
   type Position,
   type Repere,
+  nomDepuisFichier,
 } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
@@ -1005,6 +1006,59 @@ function ChoixFamille({ valeur, onChange }: { valeur: FamilleCarte; onChange: (f
   );
 }
 
+/**
+ * Plusieurs cartes d'un coup (5.2.0) : chaque image devient une carte, nommée d'après son fichier,
+ * dans l'univers et la famille choisis. Les images se préparent une à une, pour ménager le téléphone.
+ */
+function ImportLot({ universId, famille, onCree }: { universId: string; famille: FamilleCarte; onCree: (c: Carte) => void }) {
+  const [avance, setAvance] = useState<{ fait: number; total: number } | null>(null);
+  const [bilan, setBilan] = useState('');
+  return (
+    <>
+      <label class="bouton discret choix-image">
+        <Ico n="importer" />
+        {avance ? `Carte ${Math.min(avance.fait + 1, avance.total)} / ${avance.total}…` : 'Importer plusieurs cartes'}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          disabled={Boolean(avance)}
+          onChange={async (e) => {
+            const input = e.target as HTMLInputElement;
+            const fichiers = [...(input.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+            input.value = '';
+            if (!fichiers.length) return;
+            setBilan('');
+            const rates: string[] = [];
+            let derniere: Carte | undefined;
+            for (const [n, f] of fichiers.entries()) {
+              setAvance({ fait: n, total: fichiers.length });
+              try {
+                const i = await preparerImage(f);
+                const vignette = await faireVignette(i);
+                derniere = await ajouterCarte(base, nomDepuisFichier(f.name), universId, i, new Date(), {
+                  famille,
+                  ...(vignette ? { vignette } : {}),
+                });
+              } catch {
+                rates.push(f.name);
+              }
+            }
+            setAvance(null);
+            signalerCartes();
+            const faites = fichiers.length - rates.length;
+            if (rates.length) setBilan(`${faites} carte${faites > 1 ? 's' : ''} ajoutée${faites > 1 ? 's' : ''}. Illisible : ${rates.join(', ')}.`);
+            if (derniere && !rates.length) onCree(derniere);
+          }}
+        />
+      </label>
+      <p class="contexte">Chaque image devient une carte, nommée d'après son fichier, dans l'univers et la famille choisis.</p>
+      {bilan && <p class="alerte">{bilan}</p>}
+    </>
+  );
+}
+
 function NouvelleCarte({
   univers,
   universDepart,
@@ -1046,6 +1100,7 @@ function NouvelleCarte({
           signalerCartes();
         }}
       />
+      <ImportLot universId={universId} famille={famille} onCree={onCree} />
       {onAnnuler && (
         <Bouton discret onClick={onAnnuler}>
           Annuler

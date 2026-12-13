@@ -94,3 +94,13 @@ describe('le voyage', () => {
     expect(devoiles(c, lieux, 'n')).toHaveLength(4);
   });
 });
+
+describe('import de cartes en lot (5.2.0)', () => {
+  it('nomme chaque carte d’après son fichier', async () => {
+    const { nomDepuisFichier } = await import('../src/domaine/cartes');
+    expect(nomDepuisFichier('03_la-tour_du-mage.jpg')).toBe('03 la tour du mage');
+    expect(nomDepuisFichier('Phandalin.PNG')).toBe('Phandalin');
+    expect(nomDepuisFichier('carte.v2 niveau 1.webp')).toBe('carte.v2 niveau 1');
+    expect(nomDepuisFichier('.png')).toBe('Carte');
+  });
+});

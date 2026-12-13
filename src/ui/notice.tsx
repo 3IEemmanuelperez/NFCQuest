@@ -829,8 +829,17 @@ const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Ajouter une carte</strong> : ouvre la porte d’un univers,
             puis « Ajouter une carte ». Choisis son nom, sa famille et l’image
-            dans Fichiers ou Photos ; elle reste dans le téléphone et s’ouvre
+            dans Fichiers ou Photos ; elle reste dans le téléphone et s’ouvre
             hors ligne.
+          </li>
+          <li>
+            <strong>Importer plusieurs cartes</strong> : sur le même écran,
+            choisis l’univers et la famille, puis sélectionne toutes les images
+            d’un coup. Chacune devient une carte nommée d’après son fichier
+            (« 03_la-tour_du-mage.jpg » donne « 03 la tour du mage »), dans
+            l’ordre des noms. Un compteur suit l’import ; une image illisible
+            est signalée sans arrêter les autres. Tu renommes ensuite au besoin
+            dans la fiche ⚙︎.
           </li>
           <li>
             <strong>Reprendre</strong> rouvre la carte de la quête suivie (ou la

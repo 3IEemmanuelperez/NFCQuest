@@ -94,6 +94,16 @@ export function barreEchelle(kmParPixel: number, cible = 90): { km: number; pixe
 }
 
 /** La famille d'une carte (les cartes d'avant l'Atlas sont des cartes du monde). */
+/**
+ * Le nom d'une carte importée en lot (5.2.0), tiré de son fichier :
+ * « 03_la-tour_du-mage.jpg » → « 03 la tour du mage ».
+ */
+export function nomDepuisFichier(fichier: string): string {
+  const sans = fichier.replace(/\.[a-z0-9]{2,5}$/i, '');
+  const nom = sans.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return nom || 'Carte';
+}
+
 export function familleDe(c: Carte): FamilleCarte {
   return c.famille && FAMILLES_CARTES.some((f) => f.id === c.famille) ? c.famille : 'monde';
 }
