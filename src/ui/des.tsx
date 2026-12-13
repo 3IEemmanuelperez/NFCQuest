@@ -29,6 +29,8 @@ interface EtatDes {
   critiquePossible?: { libelle: string; formules: string[] };
   /** Après l'attaque d'un héros : ses dégâts, à un toucher (doublés si le toucher est critique). */
   suite?: { libelle: string; lignes: { formule: string; type: string }[]; critique: boolean };
+  /** L'attaque d'un monstre contre la Compagnie (5.1.1) : qui est touché, ou personne. */
+  verdict?: { touche: boolean; texte: string };
   /** Les dés libres, ligne par ligne ; la composition reste après le jet. */
   compo: LigneDes[];
   /** Le bonus (ou malus) ajouté au total des dés libres : la règle d'or. */
@@ -93,12 +95,13 @@ export function choisirMode(mode: ModeD20) {
   publier({ mode });
 }
 
-function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible'], suite?: EtatDes['suite']) {
+function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible'], suite?: EtatDes['suite'], verdict?: EtatDes['verdict']) {
   publier({
     historique: [l, ...etat.historique].slice(0, 20),
     ouvert: true,
     critiquePossible,
     suite,
+    verdict,
   });
   if (etat.son) bruitDeDes(l.des.length);
   if (l.critique) navigator.vibrate?.(l.critique === 'reussite' ? [40, 60, 40] : 120);
@@ -118,10 +121,40 @@ export function jeterFormule(libelle: string, formule: string, critique = false)
   return l;
 }
 
-/** L'attaque d'un héros : le d20, puis ses dégâts proposés juste dessous. */
-export function jeterAttaque(libelle: string, mod: number, lignes: { formule: string; type: string }[]) {
+/** Une cible possible d'une attaque : un héros et sa CA. */
+export interface Cible {
+  nom: string;
+  ca: number;
+}
+
+/**
+ * Qui une attaque touche (5.1.1) : chaque cible dont la CA est atteinte. Un 20 naturel touche
+ * tout le monde, un 1 naturel personne.
+ */
+export function touches(l: Lancer, cibles: Cible[]): Cible[] {
+  if (l.critique === 'reussite') return cibles;
+  if (l.critique === 'echec') return [];
+  return cibles.filter((c) => l.total >= c.ca);
+}
+
+/**
+ * L'attaque d'un héros ou d'un monstre : le d20, puis ses dégâts proposés juste dessous.
+ * Avec des cibles (les héros d'un combat), les dégâts ne viennent que si l'une d'elles est touchée,
+ * et le plateau dit lesquelles : au joueur de savoir qui est engagé avec le monstre.
+ */
+export function jeterAttaque(libelle: string, mod: number, lignes: { formule: string; type: string }[], cibles?: Cible[]) {
   const l = lancerD20(`${libelle} : attaque`, mod, etat.mode, Math.random);
-  jouer(l, undefined, lignes.length ? { libelle, lignes, critique: l.critique === 'reussite' } : undefined);
+  let verdict: EtatDes['verdict'];
+  let proposer = lignes.length > 0;
+  if (cibles?.length) {
+    const t = touches(l, cibles);
+    const liste = (cs: Cible[]) => cs.map((c) => `${c.nom} (CA ${c.ca})`).join(', ');
+    verdict = t.length
+      ? { touche: true, texte: `Touche ${liste(t)}${t.length < cibles.length ? ` — pas ${liste(cibles.filter((c) => !t.includes(c)))}` : ''}` }
+      : { touche: false, texte: `Manqué : ${l.critique === 'echec' ? 'un 1 naturel' : `${l.total} n’atteint pas ${liste(cibles)}`}` };
+    proposer = proposer && t.length > 0;
+  }
+  jouer(l, undefined, proposer ? { libelle, lignes, critique: l.critique === 'reussite' } : undefined, verdict);
   if (etat.mode !== 'normal') publier({ mode: 'normal' });
 }
 
@@ -492,6 +525,7 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
         </div>
       )}
       {children}
+      {e.verdict && <p class={e.verdict.touche ? 'plateau-verdict touche' : 'plateau-verdict manque'}>{e.verdict.texte}</p>}
       {e.suite && (
         <div class="plateau-actions">
           <button

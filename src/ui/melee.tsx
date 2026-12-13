@@ -438,6 +438,21 @@ function publier(c: Combattant[]) {
   for (const f of abonnes) f(c);
 }
 
+/**
+ * Les cibles d'un monstre (5.1.1) : les héros de la Compagnie engagés dans le combat, avec leur CA.
+ * Hors combat (ou sans héros en lice), aucune : les dégâts sont toujours proposés.
+ */
+export async function ciblesDuCombat(): Promise<{ nom: string; ca: number }[] | undefined> {
+  const heros = combat.filter((c) => estHeros(c) && avecToi(c) && c.herosId);
+  if (!heros.length) return undefined;
+  const fiches = await fichesDuCombat();
+  const out = heros.flatMap((c) => {
+    const h = fiches.find((f) => f.id === c.herosId);
+    return h ? [{ nom: h.nom, ca: calculer(h).ca }] : [];
+  });
+  return out.length ? out : undefined;
+}
+
 export function useCombat(): Combattant[] {
   const [c, setC] = useState(combat);
   useEffect(() => {

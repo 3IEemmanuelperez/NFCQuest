@@ -729,8 +729,9 @@ export function sectionsParLettre<T extends { nom: string }>(
 
 function Texte({ texte, libelle }: { texte: string; libelle: string }) {
   const segs = segmenter(texte);
-  // L'attaque d'une créature propose ses dégâts, comme celle d'un héros (4.3.1) : toujours,
-  // et doublés en cas de coup critique.
+  // L'attaque d'une créature propose ses dégâts, comme celle d'un héros (4.3.1), doublés en cas
+  // de coup critique. En combat (5.1.1), seulement si elle atteint la CA d'un héros engagé : le
+  // plateau dit qui est touché.
   const degats = degatsDuTexte(segs);
   return (
     <>
@@ -747,7 +748,14 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
               <Jet
                 key={i}
                 titre={`Lancer l'attaque ${libelle}`}
-                onJet={() => jeterAttaque(libelle, s.mod, degats)}
+                onJet={async () =>
+                  jeterAttaque(
+                    libelle,
+                    s.mod,
+                    degats,
+                    await (await import("./melee")).ciblesDuCombat(),
+                  )
+                }
               >
                 {s.t}
               </Jet>

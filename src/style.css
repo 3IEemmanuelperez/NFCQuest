@@ -5327,3 +5327,16 @@ main {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* L'attaque d'un monstre : qui est touché (5.1.1) */
+.plateau-verdict {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+  text-align: center;
+}
+.plateau-verdict.touche {
+  color: var(--accent);
+}
+.plateau-verdict.manque {
+  color: var(--doux);
+}

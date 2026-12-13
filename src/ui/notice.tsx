@@ -770,9 +770,13 @@ const CHAPITRES: Chapitre[] = [
               chaque jet d’attaque propose ses <strong>Dégâts</strong> juste en
               dessous, doublés sur un coup critique. Ceux d’un monstre sont lus
               dans son texte, avec leur type (« 1d4 + 2 perforants »), et ceux
-              qu’il annonce par « plus » s’y ajoutent. C’est à toi de comparer
-              le jet à la CA : touché, tu lances les dégâts, puis tu les
-              appliques d’un toucher à la cible.
+              qu’il annonce par « plus » s’y ajoutent. En combat, l’attaque d’un
+              monstre est comparée à la CA des héros engagés : le plateau dit
+              qui est touché (« Touche Lyra (CA 12) — pas Aldric (CA 17) ») et
+              les Dégâts ne viennent que si au moins un héros l’est. Un 20
+              naturel touche tout le monde, un 1 naturel personne. C’est à toi
+              de savoir quel héros le monstre attaque : tu lances les dégâts,
+              puis tu les appliques d’un toucher à la cible.
             </p>
             <p>
               <strong>La fiche d’un combattant</strong> : la barre du haut ouvre
