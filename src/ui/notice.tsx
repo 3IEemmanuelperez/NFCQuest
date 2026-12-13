@@ -863,7 +863,9 @@ const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             La <strong>fiche</strong> d’une carte (⚙︎) : nom, univers, famille,
-            notes, et l’image à remplacer.
+            notes, et l’image à remplacer. Effacer une carte te laisse dans son
+            univers : la carte suivante s’ouvre, ou, s’il n’en reste aucune, la
+            porte de l’univers dans l’Atlas.
           </li>
           <li>
             Un doigt fait glisser, deux doigts zooment, deux touchers rapides

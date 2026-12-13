@@ -226,6 +226,23 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
 
   const carte = cartes?.find((c) => c.id === id);
 
+  /**
+   * Après qu'une carte est effacée (5.4.1) : on reste dans son univers. La voisine qui la suivait
+   * dans les puces s'ouvre ; s'il n'en reste aucune, on revient à la porte de l'univers dans l'Atlas.
+   */
+  const apresEffacement = async (efface: Carte) => {
+    const memes = voisines.filter((c) => c.id !== efface.id);
+    const rang = Math.max(0, voisines.findIndex((c) => c.id === efface.id));
+    const suivante = memes[Math.min(rang, memes.length - 1)];
+    if (suivante) {
+      setMessage(`« ${efface.nom} » est effacée.`);
+      await relireCartes(suivante.id);
+      return;
+    }
+    fermerCarte();
+    allerA({ onglet: 'grimoire', haut: 'atlas', atlasUnivers: efface.universId });
+  };
+
   const relireCartes = async (prefere?: string) => {
     const cs = await listerCartes(base);
     setCartes(cs);
@@ -465,7 +482,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
               univers={univers}
               onFini={async (efface) => {
                 setMode({ type: 'voir' });
-                await relireCartes(efface ? undefined : carte.id);
+                if (efface) await apresEffacement(carte);
+                else await relireCartes(carte.id);
               }}
             />
           ) : selP ? (
@@ -551,7 +569,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
               univers={univers}
               onFini={async (efface) => {
                 setMode({ type: 'voir' });
-                await relireCartes(efface ? undefined : carte.id);
+                if (efface) await apresEffacement(carte);
+                else await relireCartes(carte.id);
               }}
             />
           ) : selR ? (
