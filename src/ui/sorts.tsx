@@ -1,6 +1,6 @@
 // Les sorts : le recueil du SRD (onglet Sorts du Grimoire), la fiche de sort vivante,
 // le choix des sorts d'un héros et le bloc Magie de sa fiche.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
 import { calculer, CLASSES, type Heros } from '../domaine/heros';
 import {
@@ -37,6 +37,7 @@ import {
 } from '../domaine/sortsPerso';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
+import { sectionsParLettre } from './bestiaire';
 import { Bouton } from './commun';
 import { EditionSort } from './editionSort';
 import { GestionUnivers, Pastille } from './creatures';
@@ -455,8 +456,41 @@ export function RecueilSorts() {
   const [ecole, setEcole] = useState('');
   const [concentration, setConcentration] = useState(false);
   const [rituel, setRituel] = useState(false);
-  const [univers, setUnivers] = useState('');
+  // L'univers choisi et les sections ouvertes sont gardés d'une visite à l'autre (5.1), comme au Bestiaire.
+  const [univers, choisirUnivers] = useState(() => lireMemoire(CLE_UNIVERS) ?? '');
+  const setUnivers = (u: string) => {
+    choisirUnivers(u);
+    ecrireMemoire(CLE_UNIVERS, u);
+  };
+  const [ouvertes, setOuvertes] = useState<Set<string>>(() => new Set(JSON.parse(lireMemoire(CLE_SECTIONS) ?? '[]') as string[]));
+  const basculer = (l: string) =>
+    setOuvertes((o) => {
+      const n = new Set(o);
+      if (n.has(l)) n.delete(l);
+      else n.add(l);
+      ecrireMemoire(CLE_SECTIONS, JSON.stringify([...n]));
+      return n;
+    });
   const [ficheId, setFicheId] = useState<string>();
+  // Ouvrir une fiche garde la liste derrière elle, et l'endroit où l'on était.
+  const defile = useRef(0);
+  const aRestaurer = useRef<number | undefined>(undefined);
+  const ouvrir = (id: string) => {
+    defile.current = window.scrollY;
+    setFicheId(id);
+    window.scrollTo(0, 0);
+  };
+  const fermer = () => {
+    aRestaurer.current = defile.current;
+    setFicheId(undefined);
+  };
+  useEffect(() => {
+    if (ficheId || aRestaurer.current === undefined) return;
+    const y = aRestaurer.current;
+    aRestaurer.current = undefined;
+    window.scrollTo(0, y);
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  }, [ficheId]);
   const [edition, setEdition] = useState<{ s?: Sort; depuis?: Sort }>();
   const [gerer, setGerer] = useState(false);
   const [ajout, setAjout] = useState(false);
@@ -477,18 +511,10 @@ export function RecueilSorts() {
       />
     );
   const fiche = ficheId ? g.parId.get(ficheId) : undefined;
-  if (fiche)
-    return (
-      <FicheSort
-        s={fiche}
-        onRetour={() => setFicheId(undefined)}
-        onModifier={() => setEdition({ s: fiche })}
-        onDepuis={() => setEdition({ depuis: fiche })}
-        onEfface={() => setFicheId(undefined)}
-      />
-    );
   const universAvecSorts = [...g.univers.values()].filter((u) => u.id !== SRD.id && g.sorts.some((x) => universDuSort(x) === u.id));
-  const liste = chercherSorts(univers ? g.sorts.filter((x) => universDuSort(x) === univers) : g.sorts, {
+  // Un univers gardé en mémoire qui n'a plus de sorts : on revient à « tous ».
+  const universVu = univers && (univers === SRD.id || universAvecSorts.some((u) => u.id === univers)) ? univers : '';
+  const liste = chercherSorts(universVu ? g.sorts.filter((x) => universDuSort(x) === universVu) : g.sorts, {
     texte,
     ...(classe ? { classe } : {}),
     ...(niveau !== undefined ? { niveau } : {}),
@@ -496,97 +522,134 @@ export function RecueilSorts() {
     concentration,
     rituel,
   });
+  const sections = sectionsParLettre(liste);
+  // Une recherche par le nom, ou une liste courte : tout s'affiche, sans rien à ouvrir.
+  const toutOuvert = texte.trim() !== '' || liste.length <= 15;
   return (
     <>
-      <input
-        class="saisie"
-        type="search"
-        placeholder="Chercher un sort : boule de feu, soins…"
-        value={texte}
-        onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
-      />
-      <div class="rangee filtres">
-        <select class="saisie" value={classe} onChange={(e) => setClasse((e.target as HTMLSelectElement).value)} aria-label="Classe">
-          <option value="">toutes les classes</option>
-          {CLASSES_LANCEURS.map((c) => (
-            <option key={c} value={c}>
-              {CLASSES[c]!.nom}
-            </option>
-          ))}
-        </select>
-        <select class="saisie" value={ecole} onChange={(e) => setEcole((e.target as HTMLSelectElement).value)} aria-label="École">
-          <option value="">toutes les écoles</option>
-          {ECOLES.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-      </div>
-      {universAvecSorts.length > 0 && (
-        <div class="univers-filtre">
-          <button class={univers === '' ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
+      {fiche && (
+        <FicheSort
+          s={fiche}
+          onRetour={fermer}
+          onModifier={() => setEdition({ s: fiche })}
+          onDepuis={() => setEdition({ depuis: fiche })}
+          onEfface={() => setFicheId(undefined)}
+        />
+      )}
+      <div hidden={!!fiche}>
+        <input
+          class="saisie"
+          type="search"
+          placeholder="Chercher un sort : boule de feu, soins…"
+          value={texte}
+          onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
+        />
+        <div class="rangee filtres">
+          <select class="saisie" value={classe} onChange={(e) => setClasse((e.target as HTMLSelectElement).value)} aria-label="Classe">
+            <option value="">toutes les classes</option>
+            {CLASSES_LANCEURS.map((c) => (
+              <option key={c} value={c}>
+                {CLASSES[c]!.nom}
+              </option>
+            ))}
+          </select>
+          <select class="saisie" value={ecole} onChange={(e) => setEcole((e.target as HTMLSelectElement).value)} aria-label="École">
+            <option value="">toutes les écoles</option>
+            {ECOLES.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </div>
+        {universAvecSorts.length > 0 && (
+          <div class="univers-filtre">
+            <button class={universVu === '' ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
+              tous
+            </button>
+            {[g.univers.get(SRD.id) ?? SRD, ...universAvecSorts].map((u) => (
+              <button key={u.id} class={universVu === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
+                <Pastille couleur={u.couleur} /> {u.nom}
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="niveaux-sorts">
+          <button class={niveau === undefined ? 'puce actif' : 'puce'} onClick={() => setNiveau(undefined)}>
             tous
           </button>
-          {[g.univers.get(SRD.id) ?? SRD, ...universAvecSorts].map((u) => (
-            <button key={u.id} class={univers === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
-              <Pastille couleur={u.couleur} /> {u.nom}
+          {Array.from({ length: 10 }, (_, n) => (
+            <button key={n} class={niveau === n ? 'puce actif' : 'puce'} onClick={() => setNiveau(n)}>
+              {n === 0 ? 'mineurs' : n}
             </button>
           ))}
         </div>
-      )}
-      <div class="niveaux-sorts">
-        <button class={niveau === undefined ? 'puce actif' : 'puce'} onClick={() => setNiveau(undefined)}>
-          tous
-        </button>
-        {Array.from({ length: 10 }, (_, n) => (
-          <button key={n} class={niveau === n ? 'puce actif' : 'puce'} onClick={() => setNiveau(n)}>
-            {n === 0 ? 'mineurs' : n}
-          </button>
-        ))}
-      </div>
-      <div class="rangee">
-        <label class="case">
-          <input type="checkbox" checked={concentration} onChange={() => setConcentration(!concentration)} />
-          Concentration
-        </label>
-        <label class="case">
-          <input type="checkbox" checked={rituel} onChange={() => setRituel(!rituel)} />
-          Rituel
-        </label>
-      </div>
-      <div class="compte-creatures">
-        <p class="contexte">
-          {liste.length} sort{liste.length > 1 ? 's' : ''}
-        </p>
-        <button class="choix" onClick={() => setGerer(true)}>
-          Univers
-        </button>
-        <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label="Ajouter" aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
-          {ajout ? '×' : '+'}
-        </button>
-      </div>
-      {ajout && (
-        <div class="grille-choix">
-          <button class="choix" onClick={() => setEdition({})}>
-            <span class="ico" aria-hidden="true">
-              ✧︎
-            </span>
-            Un sort
-          </button>
+        <div class="rangee">
+          <label class="case">
+            <input type="checkbox" checked={concentration} onChange={() => setConcentration(!concentration)} />
+            Concentration
+          </label>
+          <label class="case">
+            <input type="checkbox" checked={rituel} onChange={() => setRituel(!rituel)} />
+            Rituel
+          </label>
+        </div>
+        <div class="compte-creatures">
+          <p class="contexte">
+            {liste.length} sort{liste.length > 1 ? 's' : ''}
+          </p>
           <button class="choix" onClick={() => setGerer(true)}>
-            <span class="ico" aria-hidden="true">
-              ❦︎
-            </span>
-            Un livre de sorts (fichier)
+            Univers
+          </button>
+          <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label="Ajouter" aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
+            {ajout ? '×' : '+'}
           </button>
         </div>
-      )}
-      <div class="bloc">
-        {liste.slice(0, 150).map((s) => (
-          <LigneSort key={s.id} s={s} u={universPerso(g, s)} onClick={() => setFicheId(s.id)} />
-        ))}
+        {ajout && (
+          <div class="grille-choix">
+            <button class="choix" onClick={() => setEdition({})}>
+              <span class="ico" aria-hidden="true">
+                ✧︎
+              </span>
+              Un sort
+            </button>
+            <button class="choix" onClick={() => setGerer(true)}>
+              <span class="ico" aria-hidden="true">
+                ❦︎
+              </span>
+              Un livre de sorts (fichier)
+            </button>
+          </div>
+        )}
+        {sections.map(([lettre, l]) => {
+          const ouverte = toutOuvert || ouvertes.has(lettre);
+          return (
+            <div key={lettre} class="section-lettre">
+              <button
+                class={ouverte ? 'lettre-entete ouverte' : 'lettre-entete'}
+                aria-expanded={ouverte}
+                disabled={toutOuvert}
+                onClick={() => basculer(lettre)}
+              >
+                <span class="lettre">{lettre}</span>
+                <span class="lettre-filet" aria-hidden="true" />
+                <span class="lettre-compte">{l.length}</span>
+                {!toutOuvert && (
+                  <span class="lettre-chevron" aria-hidden="true">
+                    ▸
+                  </span>
+                )}
+              </button>
+              {ouverte && (
+                <div class="bloc">
+                  {l.map((s) => (
+                    <LigneSort key={s.id} s={s} u={universPerso(g, s)} onClick={() => ouvrir(s.id)} />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <p class="attribution">{g.attribution}</p>
       </div>
-      {liste.length > 150 && <p class="contexte">Affine la recherche pour voir les autres.</p>}
-      <p class="attribution">{g.attribution}</p>
     </>
   );
 }
@@ -852,4 +915,21 @@ export function BlocMagie({
       <p class="fiche-lien">Touche un sort pour le lire et le lancer. {lien}</p>
     </>
   );
+}
+
+const CLE_UNIVERS = 'nfcquest.sorts.univers';
+const CLE_SECTIONS = 'nfcquest.sorts.sections';
+function lireMemoire(cle: string): string | undefined {
+  try {
+    return localStorage.getItem(cle) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+function ecrireMemoire(cle: string, v: string) {
+  try {
+    localStorage.setItem(cle, v);
+  } catch {
+    /* stockage indisponible : la mémoire vit le temps de la page */
+  }
 }

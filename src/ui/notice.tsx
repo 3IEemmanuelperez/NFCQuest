@@ -716,6 +716,15 @@ const CHAPITRES: Chapitre[] = [
             draconique…), son nom souligné dans le texte ouvre son profil de
             jeu : caractéristiques, actions, dés à lancer d’un toucher.
             <p>
+              <strong>La liste, par lettres</strong> : comme au Bestiaire, les
+              sorts sont rangés sous de grandes lettres, toutes fermées au
+              départ ; une lettre ouverte le reste. Tous les sorts sont là, même
+              un grimoire de mille. Une recherche par le nom, ou une liste
+              courte, s’affiche d’un coup. Le recueil retient l’univers choisi,
+              et au retour d’une fiche on retrouve la liste là où on l’avait
+              laissée.
+            </p>
+            <p>
               <strong>Tes sorts</strong> : « + » puis « Un sort » en crée un,
               rangé dans un univers (« Dragons », « Héros & Dragons »…), comme
               les créatures. « Partir d’un sort existant » remplit tout d’après
