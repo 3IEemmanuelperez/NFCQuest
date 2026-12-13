@@ -1,8 +1,20 @@
 // L'Atlas (Grimoire, 4.6) : toutes les cartes, rangées par univers. Chaque univers est une porte ;
 // derrière, ses cartes par famille (Monde, Régions, Cités, Donjons, Plans, Autres).
+// À part, la porte des Battlemaps (5.4) : les cartes tactiques, par terrain, où l'on pose des pions.
 // Toucher une carte l'ouvre en plein écran.
 import { useEffect, useState } from 'preact/hooks';
-import { carteAOuvrir, cartesParUnivers, exploration, lireImage, listerCartes, modifierCarte, parFamille, type Carte } from '../domaine/cartes';
+import {
+  BATAILLE,
+  carteAOuvrir,
+  cartesParUnivers,
+  exploration,
+  lireImage,
+  listerCartes,
+  modifierCarte,
+  parFamille,
+  parTerrain,
+  type Carte,
+} from '../domaine/cartes';
 import { listerLieux } from '../domaine/jeu';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
@@ -62,8 +74,13 @@ export function EcranAtlas() {
 
   if (!cartes) return <p class="contexte">L’Atlas s’ouvre…</p>;
   const groupes = cartesParUnivers(cartes);
-  const nomDe = (id: string) => univers.find((u) => u.id === id)?.nom ?? (id === SRD.id ? SRD.nom : 'Univers inconnu');
-  const couleurDe = (id: string) => univers.find((u) => u.id === id)?.couleur ?? SRD.couleur;
+  const nomDe = (id: string) =>
+    id === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === id)?.nom ?? (id === SRD.id ? SRD.nom : 'Univers inconnu'));
+  const couleurDe = (id: string) => (id === BATAILLE.id ? BATAILLE.couleur : (univers.find((u) => u.id === id)?.couleur ?? SRD.couleur));
+  const pions = (cs: Carte[]) => {
+    const n = cs.reduce((t, c) => t + (c.pions?.length ?? 0), 0);
+    return n ? `${n} pion${n > 1 ? 's' : ''} posé${n > 1 ? 's' : ''}` : 'aucun pion';
+  };
 
   if (porte) {
     const siennes = groupes.get(porte) ?? [];
@@ -76,10 +93,31 @@ export function EcranAtlas() {
           <span class="pastille" style={{ background: couleurDe(porte) }} aria-hidden="true" /> {nomDe(porte)}
         </h1>
         <p class="contexte">
-          {siennes.length ? `${siennes.length} carte${siennes.length > 1 ? 's' : ''}` : 'Pas encore de carte dans cet univers.'}
+          {siennes.length
+            ? `${siennes.length} carte${siennes.length > 1 ? 's' : ''}`
+            : porte === BATAILLE.id
+              ? 'Pas encore de battlemap : ajoute tes cartes tactiques, rangées par terrain.'
+              : 'Pas encore de carte dans cet univers.'}
           {compte(siennes, lieux) && ` · ${compte(siennes, lieux)}`}
         </p>
-        {parFamille(siennes).map((g) => (
+        {porte === BATAILLE.id &&
+          parTerrain(siennes).map((g) => (
+            <div key={g.terrain.id} class="atlas-famille">
+              <h2>
+                <span aria-hidden="true">{g.terrain.signe}</span> {g.terrain.nom} <span class="atlas-compte">{g.cartes.length}</span>
+              </h2>
+              <div class="atlas-grille">
+                {g.cartes.map((c) => (
+                  <button key={c.id} class="atlas-carte" onClick={() => ouvrirCarte({ carteId: c.id })}>
+                    {c.vignette ? <img src={c.vignette} alt="" /> : <span class="atlas-vide" aria-hidden="true">⚔</span>}
+                    <span class="atlas-nom">{c.nom}</span>
+                    <span class="atlas-detail">{pions([c])}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        {porte !== BATAILLE.id && parFamille(siennes).map((g) => (
           <div key={g.famille.id} class="atlas-famille">
             <h2>
               <span aria-hidden="true">{g.famille.signe}</span> {g.famille.nom} <span class="atlas-compte">{g.cartes.length}</span>
@@ -104,14 +142,22 @@ export function EcranAtlas() {
 
   // Les portes : les univers qui ont des cartes d'abord, puis les autres, prêts à en recevoir.
   const avec = univers.filter((u) => groupes.has(u.id));
-  const inconnus = [...groupes.keys()].filter((id) => !univers.some((u) => u.id === id));
+  const inconnus = [...groupes.keys()].filter((id) => id !== BATAILLE.id && !univers.some((u) => u.id === id));
   const sans = univers.filter((u) => !groupes.has(u.id));
   const Porte = ({ id }: { id: string }) => {
     const cs = groupes.get(id) ?? [];
     return (
-      <button class={cs.length ? 'atlas-porte' : 'atlas-porte vide'} style={{ '--porte': couleurDe(id) }} onClick={() => setPorte(id)}>
-        <span class="atlas-porte-nom">{nomDe(id)}</span>
+      <button
+        class={`atlas-porte ${cs.length ? '' : 'vide'} ${id === BATAILLE.id ? 'bataille' : ''}`}
+        style={{ '--porte': couleurDe(id) }}
+        onClick={() => setPorte(id)}
+      >
+        <span class="atlas-porte-nom">
+          {id === BATAILLE.id ? '⚔ ' : ''}
+          {nomDe(id)}
+        </span>
         <span class="atlas-detail">{cs.length ? `${cs.length} carte${cs.length > 1 ? 's' : ''}` : 'aucune carte'}</span>
+        {id === BATAILLE.id && cs.length > 0 && <span class="atlas-detail">{pions(cs)}</span>}
         {compte(cs, lieux) && <span class="atlas-detail atlas-explore">{compte(cs, lieux)}</span>}
         {cs.length > 0 && (
           <span class="atlas-mosaique" aria-hidden="true">
@@ -151,6 +197,11 @@ export function EcranAtlas() {
           </div>
         </>
       )}
+      <h2 class="atlas-sous-titre">Les battlemaps</h2>
+      <p class="contexte">Les cartes tactiques, à part des univers : on y pose des pions qu’on déplace au fil du combat.</p>
+      <div class="atlas-portes">
+        <Porte id={BATAILLE.id} />
+      </div>
     </section>
   );
 }

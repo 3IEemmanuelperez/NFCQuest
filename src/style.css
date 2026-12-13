@@ -5340,3 +5340,125 @@ main {
 .plateau-verdict.manque {
   color: var(--doux);
 }
+
+/* ================================================================ Les battlemaps (5.4) */
+.carte-plan .pion {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  transform-origin: 50% 50%;
+  touch-action: none;
+  cursor: grab;
+}
+.pion-initiale {
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  letter-spacing: -0.02em;
+}
+.carte-plan .pion.choisi {
+  border-color: #f3d27a;
+  box-shadow: 0 0 0 3px rgba(243, 210, 122, 0.55), 0 1px 4px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+.carte-plan .pion.traine {
+  cursor: grabbing;
+  z-index: 3;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+.pion.a-terre,
+.pion-signe.a-terre {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.carte-plan .pion.a-terre::after {
+  content: '';
+  position: absolute;
+  inset: 45% -6%;
+  background: rgba(20, 18, 26, 0.85);
+  transform: rotate(-40deg);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.pion-nom {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 4px;
+  transform-origin: 50% 0;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(20, 18, 26, 0.85);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.camp-heros {
+  background: #2f6db5;
+}
+.camp-allie {
+  background: #2e8b57;
+}
+.camp-ennemi {
+  background: #b3261e;
+}
+.camp-neutre {
+  background: #7d735f;
+}
+.pion-signe {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.2em;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.pion-signe.petit {
+  min-width: 0.9em;
+  width: 0.9em;
+  height: 0.9em;
+  padding: 0;
+}
+.carte-actions.bataille {
+  grid-template-columns: auto 1fr auto auto;
+  align-items: stretch;
+}
+.carte-actions.bataille .choix:first-child {
+  min-width: 0;
+  font-size: inherit;
+}
+.carte-actions.bataille .round {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.carte-actions.bataille .round .choix {
+  min-width: 40px;
+  font-size: 1.2rem;
+}
+.round-n {
+  display: grid;
+  justify-items: center;
+  min-width: 3.2rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.round-n .contexte {
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.atlas-porte.bataille {
+  border-style: double;
+}

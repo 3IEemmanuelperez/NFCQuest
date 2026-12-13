@@ -28,6 +28,23 @@ import {
   type Position,
   type Repere,
   nomDepuisFichier,
+  ajouterPion,
+  BATAILLE,
+  CAMPS,
+  cotePion,
+  estBataille,
+  initialeDe,
+  modifierPion,
+  nomSuivant,
+  remettreEnPlace,
+  roundDe,
+  TAILLES_PION,
+  TERRAINS,
+  terrainDe,
+  type Camp,
+  type Pion,
+  type TaillePion,
+  type Terrain,
 } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
@@ -182,7 +199,10 @@ type Mode =
   | { type: 'nommer-repere' }
   | { type: 'placer-repere'; nom: string; id?: string }
   | { type: 'reglages' }
-  | { type: 'nouvelle' };
+  | { type: 'nouvelle' }
+  | { type: 'nommer-pion' }
+  | { type: 'placer-pion'; pion: Omit<Pion, 'id' | 'x' | 'y'> }
+  | { type: 'remettre' };
 
 type Epingle = Lieu & { position: Position };
 
@@ -196,6 +216,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const [mode, setMode] = useState<Mode>({ type: 'voir' });
   const [choisi, setChoisi] = useState<string>();
   const [choisiR, setChoisiR] = useState<string>();
+  const [choisiP, setChoisiP] = useState<string>();
   const [lieuxTous, setLieuxTous] = useState<Lieu[]>([]);
   const reg = useReglages();
   const [voyages, setVoyages] = useState(true);
@@ -276,7 +297,23 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     signalerCartes();
   };
 
-  const couleur = (c: Carte) => univers.find((u) => u.id === c.universId)?.couleur ?? SRD.couleur;
+  const couleur = (c: Carte) => (estBataille(c) ? BATAILLE.couleur : (univers.find((u) => u.id === c.universId)?.couleur ?? SRD.couleur));
+  // Une battlemap (5.4) : ni lieux, ni repères, ni voyages, ni brouillard, ni habillage ; des pions.
+  const bataille = Boolean(carte && estBataille(carte));
+  const pions = carte?.pions ?? [];
+  const selP = bataille ? pions.find((x) => x.id === choisiP) : undefined;
+  const bougerPion = async (pid: string, champs?: Partial<Omit<Pion, 'id'>>) => {
+    await modifierPion(base, carte!.id, pid, champs);
+    if (!champs) setChoisiP(undefined);
+    await relireCartes(carte!.id);
+  };
+  const poserPion = async (champs: Omit<Pion, 'id' | 'x' | 'y'>, p: Position) => {
+    const n = await ajouterPion(base, id!, { ...champs, x: p.x, y: p.y });
+    await relireCartes(id);
+    setChoisiP(undefined);
+    setMode({ type: 'voir' });
+    setMessage(`${n.nom} est sur la carte : fais-le glisser du doigt.`);
+  };
   const selection = epingles.find((e) => e.id === choisi);
   const reperes = carte?.reperes ?? [];
   const selR = reperes.find((r) => r.id === choisiR);
@@ -286,7 +323,8 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   // Les puces : les cartes de l'univers regardé, la porte de l'Atlas où l'on se trouve.
   const universCourant = mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
   const voisines = (cartes ?? []).filter((c) => !universCourant || c.universId === universCourant);
-  const nomUnivers = univers.find((u) => u.id === universCourant)?.nom ?? (universCourant === SRD.id ? SRD.nom : '');
+  const nomUnivers =
+    universCourant === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === universCourant)?.nom ?? (universCourant === SRD.id ? SRD.nom : ''));
 
   return (
     <div class="fenetre-carte" role="dialog" aria-label="Carte du monde">
@@ -312,7 +350,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
             <button
               key={c.id}
               class={c.id === id && mode.type !== 'nouvelle' ? 'puce actif' : 'puce'}
-              onClick={() => (setChoisi(undefined), setChoisiR(undefined), setMode({ type: 'voir' }), setId(c.id))}
+              onClick={() => (setChoisi(undefined), setChoisiR(undefined), setChoisiP(undefined), setMode({ type: 'voir' }), setId(c.id))}
             >
               <span class="pastille" style={{ background: couleur(c) }} aria-hidden="true" /> {c.nom}
             </button>
@@ -359,24 +397,28 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           key={carte.id}
           url={url}
           carte={carte}
-          epingles={epingles}
-          reperes={reperes}
-          chemin={voyages ? chemin : []}
-          {...(brume ? { brume } : {})}
+          epingles={bataille ? [] : epingles}
+          reperes={bataille ? [] : reperes}
+          chemin={voyages && !bataille ? chemin : []}
+          {...(brume && !bataille ? { brume } : {})}
+          pions={bataille ? pions : []}
           ici={ici}
-          choisi={choisi ?? choisiR}
+          choisi={choisi ?? choisiR ?? choisiP}
           viser={viser}
-          placement={mode.type === 'placer' || mode.type === 'placer-repere'}
-          {...(reg.carteHabillage
+          placement={mode.type === 'placer' || mode.type === 'placer-repere' || mode.type === 'placer-pion'}
+          {...(reg.carteHabillage && !bataille
             ? { habillage: { univers: nomUnivers, couleur: couleur(carte), ...expl, ...(carte.echelleKm ? { echelleKm: carte.echelleKm } : {}) } }
             : {})}
+          onPion={(pid, p) => void bougerPion(pid, { x: p.x, y: p.y })}
           onTouche={(p, cible) => {
             setMessage('');
             if (mode.type === 'placer') void placer(mode.lieu, p);
             else if (mode.type === 'placer-repere') void poserRepere(mode.nom, p, mode.id);
+            else if (mode.type === 'placer-pion') void poserPion(mode.pion, p);
             else {
               setChoisi(cible?.startsWith('l:') ? cible.slice(2) : undefined);
               setChoisiR(cible?.startsWith('r:') ? cible.slice(2) : undefined);
+              setChoisiP(cible?.startsWith('p:') ? cible.slice(2) : undefined);
             }
           }}
         />
@@ -384,7 +426,96 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         <p class="contexte carte-attente">Ouverture de la carte…</p>
       )}
 
-      {carte && url && mode.type !== 'nouvelle' && (
+      {carte && url && mode.type !== 'nouvelle' && bataille && (
+        <div class="carte-bas">
+          {mode.type === 'nommer-pion' ? (
+            <NouveauPion pions={pions} onPret={(pion) => setMode({ type: 'placer-pion', pion })} onAnnuler={() => setMode({ type: 'voir' })} />
+          ) : mode.type === 'placer-pion' ? (
+            <div class="carte-feuille">
+              <p>
+                <span class={`pion-signe camp-${mode.pion.camp}`}>{mode.pion.initiale}</span> Touche la carte là où se tient{' '}
+                <strong>{mode.pion.nom}</strong>.
+              </p>
+              <Bouton discret onClick={() => setMode({ type: 'voir' })}>
+                Annuler
+              </Bouton>
+            </div>
+          ) : mode.type === 'remettre' ? (
+            <div class="carte-feuille">
+              <p>Retirer les {pions.length} pions et revenir au round 1, pour un nouveau combat sur cette carte ?</p>
+              <Bouton
+                icone="effacer"
+                onClick={async () => {
+                  await remettreEnPlace(base, carte.id);
+                  setChoisiP(undefined);
+                  setMode({ type: 'voir' });
+                  await relireCartes(carte.id);
+                  setMessage('La carte est prête pour un nouveau combat.');
+                }}
+              >
+                Oui, remettre en place
+              </Bouton>
+              <Bouton discret onClick={() => setMode({ type: 'voir' })}>
+                Annuler
+              </Bouton>
+            </div>
+          ) : mode.type === 'reglages' ? (
+            <Reglages
+              carte={carte}
+              univers={univers}
+              onFini={async (efface) => {
+                setMode({ type: 'voir' });
+                await relireCartes(efface ? undefined : carte.id);
+              }}
+            />
+          ) : selP ? (
+            <FeuillePion p={selP} onChange={(champs) => void bougerPion(selP.id, champs)} onFermer={() => setChoisiP(undefined)} />
+          ) : (
+            <>
+              {message && <p class="contexte carte-message">{message}</p>}
+              <div class="carte-actions bataille">
+                <div class="round" aria-label={`Round ${roundDe(carte)}`}>
+                  <button
+                    class="choix"
+                    aria-label="Round précédent"
+                    disabled={roundDe(carte) <= 1}
+                    onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) - 1 }), await relireCartes(carte.id))}
+                  >
+                    −
+                  </button>
+                  <span class="round-n">
+                    <span class="contexte">Round</span> {roundDe(carte)}
+                  </span>
+                  <button
+                    class="choix"
+                    aria-label="Round suivant"
+                    onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) + 1 }), await relireCartes(carte.id))}
+                  >
+                    +
+                  </button>
+                </div>
+                <button class="choix" onClick={() => setMode({ type: 'nommer-pion' })}>
+                  ⬤ Pion
+                </button>
+                <button
+                  class="choix"
+                  aria-label="Remettre en place"
+                  title="Remettre en place"
+                  disabled={!pions.length}
+                  onClick={() => setMode({ type: 'remettre' })}
+                >
+                  ↺
+                </button>
+                <button class="choix" aria-label="Réglages de la carte" onClick={() => setMode({ type: 'reglages' })}>
+                  ⚙︎
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {carte && url && mode.type !== 'nouvelle' && !bataille && (
         <div class="carte-bas">
           {mode.type === 'nommer-repere' ? (
             <NommerRepere onNom={(nom) => setMode({ type: 'placer-repere', nom })} onAnnuler={() => setMode({ type: 'voir' })} />
@@ -535,6 +666,8 @@ function Visionneuse({
   viser,
   placement,
   habillage,
+  pions = [],
+  onPion,
   onTouche,
 }: {
   url: string;
@@ -548,6 +681,8 @@ function Visionneuse({
   viser: { position: Position; n: number } | undefined;
   placement: boolean;
   habillage?: Habillage;
+  pions?: Pion[];
+  onPion?: (id: string, p: Position) => void;
   onTouche: (p: Position, cible: string | undefined) => void;
 }) {
   const [legende, setLegende] = useState(false);
@@ -556,7 +691,9 @@ function Visionneuse({
   const vueRef = useRef<Vue | undefined>(undefined);
   vueRef.current = vue;
   const doigts = useRef(new Map<number, { x: number; y: number }>());
-  const geste = useRef<{ debut: number; x: number; y: number; bouge: boolean; cible: string | undefined } | undefined>(undefined);
+  const geste = useRef<{ debut: number; x: number; y: number; bouge: boolean; cible: string | undefined; pion?: string } | undefined>(undefined);
+  // Un pion qu'on fait glisser (5.4) : sa position suit le doigt, la carte ne bouge pas.
+  const [traine, setTraine] = useState<{ id: string } & Position>();
   const dernierTap = useRef<{ t: number; x: number; y: number } | undefined>(undefined);
 
   const taille = () => {
@@ -626,10 +763,21 @@ function Visionneuse({
     const p = local(e);
     doigts.current.set(e.pointerId, p);
     if (doigts.current.size === 1) {
-      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-lieu],[data-repere]');
-      const cible = el?.dataset.lieu ? `l:${el.dataset.lieu}` : el?.dataset.repere ? `r:${el.dataset.repere}` : undefined;
-      geste.current = { debut: Date.now(), x: p.x, y: p.y, bouge: false, cible };
-    } else if (geste.current) geste.current.bouge = true;
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-lieu],[data-repere],[data-pion]');
+      const cible = el?.dataset.lieu
+        ? `l:${el.dataset.lieu}`
+        : el?.dataset.repere
+          ? `r:${el.dataset.repere}`
+          : el?.dataset.pion
+            ? `p:${el.dataset.pion}`
+            : undefined;
+      geste.current = { debut: Date.now(), x: p.x, y: p.y, bouge: false, cible, ...(el?.dataset.pion && !placement ? { pion: el.dataset.pion } : {}) };
+    } else if (geste.current) {
+      geste.current.bouge = true;
+      // Un second doigt pendant qu'on traîne un pion : on lâche le pion, on pince la carte.
+      delete geste.current.pion;
+      setTraine(undefined);
+    }
   };
 
   const glisse = (e: PointerEvent) => {
@@ -639,6 +787,11 @@ function Visionneuse({
     const v = vueRef.current;
     if (doigts.current.size === 1) {
       if (geste.current && Math.hypot(p.x - geste.current.x, p.y - geste.current.y) > 6) geste.current.bouge = true;
+      if (geste.current?.pion) {
+        if (geste.current.bouge) setTraine({ id: geste.current.pion, x: (p.x - v.x) / v.s / carte.largeur, y: (p.y - v.y) / v.s / carte.hauteur });
+        doigts.current.set(e.pointerId, p);
+        return;
+      }
       if (geste.current?.bouge) setVue(borner({ s: v.s, x: v.x + p.x - avant.x, y: v.y + p.y - avant.y }));
       doigts.current.set(e.pointerId, p);
       return;
@@ -661,6 +814,12 @@ function Visionneuse({
     const g = geste.current;
     if (doigts.current.size > 0 || !g) return;
     geste.current = undefined;
+    if (g.pion && g.bouge && traine?.id === g.pion) {
+      onPion?.(g.pion, { x: Math.min(1, Math.max(0, traine.x)), y: Math.min(1, Math.max(0, traine.y)) });
+      setTraine(undefined);
+      return;
+    }
+    setTraine(undefined);
     if (g.bouge || Date.now() - g.debut > 500 || !vueRef.current) return;
     // Un toucher : deux de suite zooment, un seul choisit une épingle ou place un lieu.
     const t = dernierTap.current;
@@ -719,6 +878,35 @@ function Visionneuse({
               <span class="epingle-nom">{r.nom}</span>
             </div>
           ))}
+          {pions.map((pn) => {
+            const ici = traine?.id === pn.id ? traine : pn;
+            const cote = cotePion(pn.taille, carte.cases);
+            // Avec les cases de la carte, le pion a la taille de la créature ; sans, une pastille lisible à tout zoom.
+            const px = cote ? cote * carte.largeur : 34;
+            return (
+              <div
+                key={pn.id}
+                data-pion={pn.id}
+                class={`pion camp-${pn.camp} ${pn.aTerre ? 'a-terre' : ''} ${pn.id === choisi ? 'choisi' : ''} ${traine?.id === pn.id ? 'traine' : ''}`}
+                style={{
+                  left: `${ici.x * carte.largeur}px`,
+                  top: `${ici.y * carte.hauteur}px`,
+                  width: `${px}px`,
+                  height: `${px}px`,
+                  fontSize: `${px * 0.42}px`,
+                  transform: `translate(-50%, -50%)${cote ? '' : ` scale(${1 / vue.s})`}`,
+                }}
+                aria-label={pn.nom}
+              >
+                <span class="pion-initiale">{pn.initiale}</span>
+                {(pn.id === choisi || traine?.id === pn.id) && (
+                  <span class="pion-nom" style={{ transform: `translateX(-50%) scale(${cote ? 1 / vue.s : 1})` }}>
+                    {pn.nom}
+                  </span>
+                )}
+              </div>
+            );
+          })}
           {epingles.map((e) => (
             <div
               key={e.id}
@@ -985,11 +1173,162 @@ function ChoixLieu({
 function ChoixUnivers({ univers, valeur, onChange }: { univers: Univers[]; valeur: string; onChange: (id: string) => void }) {
   return (
     <div class="univers-filtre">
-      {univers.map((u) => (
+      {[...univers, BATAILLE].map((u) => (
         <button key={u.id} class={valeur === u.id ? 'puce actif' : 'puce'} onClick={() => onChange(u.id)}>
-          <span class="pastille" style={{ background: u.couleur }} aria-hidden="true" /> {u.nom}
+          <span class="pastille" style={{ background: u.couleur }} aria-hidden="true" /> {u.id === BATAILLE.id ? '⚔ ' : ''}
+          {u.nom}
         </button>
       ))}
+    </div>
+  );
+}
+
+function ChoixTerrain({ valeur, onChange }: { valeur: Terrain; onChange: (t: Terrain) => void }) {
+  return (
+    <div class="univers-filtre">
+      {TERRAINS.map((t) => (
+        <button key={t.id} class={valeur === t.id ? 'puce actif' : 'puce'} onClick={() => onChange(t.id)}>
+          <span aria-hidden="true">{t.signe}</span> {t.nom}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ChoixCamp({ valeur, onChange }: { valeur: Camp; onChange: (c: Camp) => void }) {
+  return (
+    <div class="univers-filtre">
+      {CAMPS.map((c) => (
+        <button key={c.id} class={valeur === c.id ? 'puce actif' : 'puce'} onClick={() => onChange(c.id)}>
+          <span class={`pion-signe petit camp-${c.id}`} aria-hidden="true" /> {c.nom}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ChoixTaille({ valeur, onChange }: { valeur: TaillePion; onChange: (t: TaillePion) => void }) {
+  return (
+    <div class="univers-filtre">
+      {TAILLES_PION.map((t) => (
+        <button key={t.id} class={valeur === t.id ? 'puce actif' : 'puce'} onClick={() => onChange(t.id)}>
+          {t.nom}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Un nouveau pion (5.4) : son nom (l'initiale suit), son camp, sa taille ; puis on le pose d'un toucher. */
+function NouveauPion({
+  pions,
+  onPret,
+  onAnnuler,
+}: {
+  pions: Pion[];
+  onPret: (p: Omit<Pion, 'id' | 'x' | 'y'>) => void;
+  onAnnuler: () => void;
+}) {
+  const [nom, setNom] = useState('');
+  const [initiale, setInitiale] = useState('');
+  const [camp, setCamp] = useState<Camp>('ennemi');
+  const [taille, setTaille] = useState<TaillePion>('M');
+  const nomFinal = nom.trim() ? nomSuivant(nom, pions) : '';
+  const valider = () => void (nomFinal && onPret({ nom: nomFinal, initiale: initiale.trim() || initialeDe(nomFinal), camp, taille }));
+  return (
+    <div class="carte-feuille carte-liste">
+      <label class="champ">
+        Nom du pion
+        <input
+          class="saisie"
+          placeholder="Aldric, Gobelin, Loup géant…"
+          value={nom}
+          autoFocus
+          onInput={(e) => setNom((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.key === 'Enter' && valider()}
+        />
+      </label>
+      {nomFinal && nomFinal !== nom.trim() && <p class="contexte">Il y en a déjà un : celui-ci sera « {nomFinal} ».</p>}
+      <label class="champ en-ligne">
+        Dans la pastille
+        <input
+          class="saisie nombre"
+          maxLength={3}
+          placeholder={nomFinal ? initialeDe(nomFinal) : 'G2'}
+          value={initiale}
+          onInput={(e) => setInitiale((e.target as HTMLInputElement).value)}
+        />
+      </label>
+      <p class="champ-titre">Camp</p>
+      <ChoixCamp valeur={camp} onChange={setCamp} />
+      <p class="champ-titre">Taille</p>
+      <ChoixTaille valeur={taille} onChange={setTaille} />
+      <Bouton icone="valider" desactive={!nomFinal} onClick={valider}>
+        Le poser sur la carte
+      </Bouton>
+      <Bouton discret onClick={onAnnuler}>
+        Annuler
+      </Bouton>
+    </div>
+  );
+}
+
+/** La fiche d'un pion touché : le renommer, changer son camp ou sa taille, le mettre à terre, le retirer. */
+function FeuillePion({ p, onChange, onFermer }: { p: Pion; onChange: (champs?: Partial<Omit<Pion, 'id'>>) => void; onFermer: () => void }) {
+  const [modifier, setModifier] = useState(false);
+  const [nom, setNom] = useState(p.nom);
+  const [initiale, setInitiale] = useState(p.initiale);
+  useEffect(() => (setNom(p.nom), setInitiale(p.initiale), setModifier(false)), [p.id]);
+  return (
+    <div class="carte-feuille">
+      <p class="meteo-titre">
+        <span class={`pion-signe camp-${p.camp} ${p.aTerre ? 'a-terre' : ''}`}>{p.initiale}</span> {p.nom}
+      </p>
+      <p class="contexte">
+        {CAMPS.find((c) => c.id === p.camp)?.nom} · {TAILLES_PION.find((t) => t.id === p.taille)?.nom}
+        {p.aTerre ? ' · à terre' : ''}
+      </p>
+      {modifier ? (
+        <div class="carte-liste">
+          <label class="champ">
+            Nom
+            <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+          </label>
+          <label class="champ en-ligne">
+            Dans la pastille
+            <input class="saisie nombre" maxLength={3} value={initiale} onInput={(e) => setInitiale((e.target as HTMLInputElement).value)} />
+          </label>
+          <p class="champ-titre">Camp</p>
+          <ChoixCamp valeur={p.camp} onChange={(camp) => onChange({ camp })} />
+          <p class="champ-titre">Taille</p>
+          <ChoixTaille valeur={p.taille} onChange={(taille) => onChange({ taille })} />
+          <Bouton
+            icone="valider"
+            onClick={() => {
+              const n = nom.trim() || p.nom;
+              onChange({ nom: n, initiale: initiale.trim() || initialeDe(n) });
+              setModifier(false);
+            }}
+          >
+            Enregistrer
+          </Bouton>
+        </div>
+      ) : (
+        <div class="rangee">
+          <Bouton discret icone={p.aTerre ? 'valider' : 'annuler'} onClick={() => onChange({ aTerre: !p.aTerre })}>
+            {p.aTerre ? 'Debout' : 'À terre'}
+          </Bouton>
+          <Bouton discret onClick={() => setModifier(true)}>
+            Modifier
+          </Bouton>
+          <Bouton discret icone="effacer" onClick={() => onChange()}>
+            Retirer
+          </Bouton>
+          <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={onFermer}>
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1010,7 +1349,15 @@ function ChoixFamille({ valeur, onChange }: { valeur: FamilleCarte; onChange: (f
  * Plusieurs cartes d'un coup (5.2.0) : chaque image devient une carte, nommée d'après son fichier,
  * dans l'univers et la famille choisis. Les images se préparent une à une, pour ménager le téléphone.
  */
-function ImportLot({ universId, famille, onCree }: { universId: string; famille: FamilleCarte; onCree: (c: Carte) => void }) {
+function ImportLot({
+  universId,
+  options,
+  onCree,
+}: {
+  universId: string;
+  options: { famille: FamilleCarte } | { terrain: Terrain };
+  onCree: (c: Carte) => void;
+}) {
   const [avance, setAvance] = useState<{ fait: number; total: number } | null>(null);
   const [bilan, setBilan] = useState('');
   return (
@@ -1038,7 +1385,7 @@ function ImportLot({ universId, famille, onCree }: { universId: string; famille:
                 const i = await preparerImage(f);
                 const vignette = await faireVignette(i);
                 derniere = await ajouterCarte(base, nomDepuisFichier(f.name), universId, i, new Date(), {
-                  famille,
+                  ...options,
                   ...(vignette ? { vignette } : {}),
                 });
               } catch {
@@ -1053,7 +1400,9 @@ function ImportLot({ universId, famille, onCree }: { universId: string; famille:
           }}
         />
       </label>
-      <p class="contexte">Chaque image devient une carte, nommée d'après son fichier, dans l'univers et la famille choisis.</p>
+      <p class="contexte">
+        Chaque image devient une carte, nommée d'après son fichier, dans l'univers et la {'famille' in options ? 'famille' : 'terrain'} choisis.
+      </p>
       {bilan && <p class="alerte">{bilan}</p>}
     </>
   );
@@ -1075,6 +1424,9 @@ function NouvelleCarte({
   const [nom, setNom] = useState('');
   const [universId, setUniversId] = useState(universDepart ?? (univers.at(-1) ?? SRD).id);
   const [famille, setFamille] = useState<FamilleCarte>('monde');
+  const [terrain, setTerrain] = useState<Terrain>('autre');
+  const bataille = universId === BATAILLE.id;
+  const options = bataille ? { terrain } : { famille };
   return (
     <div class="carte-nouvelle">
       <h1>{premiere ? 'Ta première carte' : 'Une nouvelle carte'}</h1>
@@ -1090,17 +1442,26 @@ function NouvelleCarte({
       </label>
       <p class="champ-titre">Univers</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
-      <p class="champ-titre">Famille</p>
-      <ChoixFamille valeur={famille} onChange={setFamille} />
+      {bataille ? (
+        <>
+          <p class="champ-titre">Terrain</p>
+          <ChoixTerrain valeur={terrain} onChange={setTerrain} />
+        </>
+      ) : (
+        <>
+          <p class="champ-titre">Famille</p>
+          <ChoixFamille valeur={famille} onChange={setFamille} />
+        </>
+      )}
       <ChoixImage
         libelle="Choisir l'image"
         onImage={async (i) => {
           const vignette = await faireVignette(i);
-          onCree(await ajouterCarte(base, nom, universId, i, new Date(), { famille, ...(vignette ? { vignette } : {}) }));
+          onCree(await ajouterCarte(base, nom, universId, i, new Date(), { ...options, ...(vignette ? { vignette } : {}) }));
           signalerCartes();
         }}
       />
-      <ImportLot universId={universId} famille={famille} onCree={onCree} />
+      <ImportLot universId={universId} options={options} onCree={onCree} />
       {onAnnuler && (
         <Bouton discret onClick={onAnnuler}>
           Annuler
@@ -1117,7 +1478,10 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
   const [notes, setNotes] = useState(carte.notes ?? '');
   const [echelle, setEchelle] = useState(carte.echelleKm ? String(carte.echelleKm) : '');
   const [brouillard, setBrouillard] = useState(Boolean(carte.brouillard));
+  const [terrain, setTerrain] = useState<Terrain>(terrainDe(carte));
+  const [cases, setCases] = useState(carte.cases ? String(carte.cases) : '');
   const [effacer, setEffacer] = useState(false);
+  const bataille = universId === BATAILLE.id;
   return (
     <div class="carte-feuille carte-liste">
       <label class="champ">
@@ -1126,30 +1490,67 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
       </label>
       <p class="champ-titre">Univers</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
-      <p class="champ-titre">Famille</p>
-      <ChoixFamille valeur={famille} onChange={setFamille} />
+      {bataille ? (
+        <>
+          <p class="champ-titre">Terrain</p>
+          <ChoixTerrain valeur={terrain} onChange={setTerrain} />
+          <label class="champ">
+            Nombre de cases en largeur, pour la taille des pions
+            <input
+              class="saisie"
+              inputMode="numeric"
+              placeholder="20 ; vide : des pastilles de taille fixe"
+              value={cases}
+              onInput={(e) => setCases((e.target as HTMLInputElement).value)}
+            />
+          </label>
+        </>
+      ) : (
+        <>
+          <p class="champ-titre">Famille</p>
+          <ChoixFamille valeur={famille} onChange={setFamille} />
+        </>
+      )}
       <label class="champ">
         Notes
         <textarea class="saisie" rows={3} placeholder="Ce que raconte la carte, d'où elle vient…" value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
       </label>
-      <label class="champ">
-        Largeur réelle de la carte (km), pour l’échelle
-        <input
-          class="saisie"
-          inputMode="decimal"
-          placeholder="Faerûn : 4 000 ; une cité : 3"
-          value={echelle}
-          onInput={(e) => setEchelle((e.target as HTMLInputElement).value)}
-        />
-      </label>
-      <label class="case">
-        <input type="checkbox" checked={brouillard} onChange={(e) => setBrouillard((e.target as HTMLInputElement).checked)} />
-        Terres inconnues : la carte se dévoile là où la Compagnie passe
-      </label>
+      {!bataille && (
+        <>
+          <label class="champ">
+            Largeur réelle de la carte (km), pour l’échelle
+            <input
+              class="saisie"
+              inputMode="decimal"
+              placeholder="Faerûn : 4 000 ; une cité : 3"
+              value={echelle}
+              onInput={(e) => setEchelle((e.target as HTMLInputElement).value)}
+            />
+          </label>
+          <label class="case">
+            <input type="checkbox" checked={brouillard} onChange={(e) => setBrouillard((e.target as HTMLInputElement).checked)} />
+            Terres inconnues : la carte se dévoile là où la Compagnie passe
+          </label>
+        </>
+      )}
       <Bouton
         icone="valider"
         onClick={async () => {
           const km = Number(echelle.replace(/\s/g, '').replace(',', '.'));
+          const nCases = Math.round(Number(cases.replace(/\s/g, '').replace(',', '.')));
+          if (bataille) {
+            await modifierCarte(base, carte.id, {
+              nom: nom.trim() || carte.nom,
+              universId,
+              terrain,
+              notes: notes.trim(),
+              ...(nCases > 0 ? { cases: nCases } : {}),
+            });
+            if (!(nCases > 0) && carte.cases) await base.cartes.where('id').equals(carte.id).modify((c) => void delete c.cases);
+            signalerCartes();
+            onFini(false);
+            return;
+          }
           await modifierCarte(base, carte.id, {
             nom: nom.trim() || carte.nom,
             universId,

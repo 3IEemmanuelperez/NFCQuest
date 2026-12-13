@@ -906,6 +906,27 @@ const CHAPITRES: Chapitre[] = [
             le lieu où tu arrives.
           </li>
           <li>
+            <strong>⚔ Les battlemaps</strong> : leur porte se tient à part, sous
+            les univers. Ce sont tes cartes tactiques de combat, rangées par
+            terrain (Neige, Forêt, Donjon…) ; l’import de plusieurs cartes y
+            marche aussi. Ici, ni lieux ni voyages : des <strong>pions</strong>.
+            « ⬤ Pion » en crée un : son nom (« Gobelin » déjà posé, le suivant
+            devient « Gobelin 2 »), ce qui s’écrit dans la pastille (« G2 »,
+            proposé tout seul), son camp (Héros bleu, Allié vert, Ennemi rouge,
+            Neutre gris) et sa taille ; puis touche la carte pour le poser.
+            Fais-le glisser du doigt pour le déplacer, la carte ne bouge pas.
+            Toucher un pion montre son nom et sa fiche : À terre (grisé et
+            barré), Debout, Modifier, Retirer. Dans la fiche ⚙︎, le nombre de
+            cases en largeur donne aux pions leur vraie taille : Petit et Moyen
+            une case, Grand 2 × 2, Très grand 3 × 3, Gigantesque 4 × 4 ; sans ce
+            nombre, ce sont des pastilles lisibles à tout zoom. En bas, le
+            compteur de <strong>rounds</strong> (− et +), et <strong>↺</strong>{" "}
+            remet la carte en place : tous les pions retirés, retour au round 1,
+            pour un nouveau combat. Tout reste enregistré : la battlemap
+            retrouve ton combat là où tu l’as laissé. Elle n’est reliée à rien :
+            c’est un tableau à toi, pas le combat de l’app.
+          </li>
+          <li>
             Le lieu du jour pulse en orange : <strong>◎ Ici</strong> te ramène
             dessus. Le badge Route a un bouton
             <strong> Voir la carte</strong> pour choisir ta destination.

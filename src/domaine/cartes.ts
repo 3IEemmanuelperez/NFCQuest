@@ -18,6 +18,101 @@ export const FAMILLES_CARTES: { id: FamilleCarte; nom: string; signe: string }[]
   { id: 'autre', nom: 'Autres', signe: '◇' },
 ];
 
+/**
+ * Les battlemaps (5.4.0) : des cartes tactiques, rangées à part des univers derrière leur propre porte
+ * de l'Atlas. On y pose des pions qu'on déplace au fil du combat ; rien n'y est relié au combat de l'app.
+ */
+export const BATAILLE = { id: 'battlemaps', nom: 'Battlemaps', couleur: '#8a5a44' } as const;
+
+export const estBataille = (c: Pick<Carte, 'universId'>) => c.universId === BATAILLE.id;
+
+/** Les terrains des battlemaps, comme les familles des cartes d'un univers. */
+export type Terrain = 'neige' | 'foret' | 'plaine' | 'desert' | 'montagne' | 'marais' | 'mer' | 'ville' | 'donjon' | 'souterrain' | 'autre';
+
+export const TERRAINS: { id: Terrain; nom: string; signe: string }[] = [
+  { id: 'neige', nom: 'Neige', signe: '❄' },
+  { id: 'foret', nom: 'Forêt', signe: '♣' },
+  { id: 'plaine', nom: 'Plaine', signe: '≋' },
+  { id: 'desert', nom: 'Désert', signe: '☀' },
+  { id: 'montagne', nom: 'Montagne', signe: '▲' },
+  { id: 'marais', nom: 'Marais', signe: '≈' },
+  { id: 'mer', nom: 'Mer & côte', signe: '⚓' },
+  { id: 'ville', nom: 'Ville', signe: '♜' },
+  { id: 'donjon', nom: 'Donjon', signe: '▣' },
+  { id: 'souterrain', nom: 'Souterrain', signe: '◒' },
+  { id: 'autre', nom: 'Autres', signe: '◇' },
+];
+
+export const terrainDe = (c: Pick<Carte, 'terrain'>): Terrain => (c.terrain && TERRAINS.some((t) => t.id === c.terrain) ? c.terrain : 'autre');
+
+/** Les battlemaps rangées par terrain, dans l'ordre de l'Atlas (terrains vides omis). */
+export function parTerrain(cartes: Carte[]): { terrain: (typeof TERRAINS)[number]; cartes: Carte[] }[] {
+  return TERRAINS.map((t) => ({
+    terrain: t,
+    cartes: cartes.filter((c) => terrainDe(c) === t.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true })),
+  })).filter((g) => g.cartes.length > 0);
+}
+
+export type Camp = 'heros' | 'allie' | 'ennemi' | 'neutre';
+
+export const CAMPS: { id: Camp; nom: string }[] = [
+  { id: 'heros', nom: 'Héros' },
+  { id: 'allie', nom: 'Allié' },
+  { id: 'ennemi', nom: 'Ennemi' },
+  { id: 'neutre', nom: 'Neutre' },
+];
+
+/** Les tailles de créature, et les cases qu'elles occupent de côté. */
+export type TaillePion = 'P' | 'M' | 'G' | 'TG' | 'Gig';
+
+export const TAILLES_PION: { id: TaillePion; nom: string; cases: number }[] = [
+  { id: 'P', nom: 'Petit', cases: 1 },
+  { id: 'M', nom: 'Moyen', cases: 1 },
+  { id: 'G', nom: 'Grand', cases: 2 },
+  { id: 'TG', nom: 'Très grand', cases: 3 },
+  { id: 'Gig', nom: 'Gigantesque', cases: 4 },
+];
+
+/** Un pion sur une battlemap : son centre, en fraction de la carte. */
+export interface Pion {
+  id: Id;
+  nom: string;
+  /** Ce qui s'écrit dans la pastille : « G2 » pour Gobelin 2. */
+  initiale: string;
+  camp: Camp;
+  taille: TaillePion;
+  x: number;
+  y: number;
+  /** Tombé : un ennemi vaincu, un héros à 0 PV. */
+  aTerre?: boolean;
+}
+
+/** L'initiale d'un pion d'après son nom : « Gobelin 2 » → « G2 », « Loup géant » → « LG ». */
+export function initialeDe(nom: string): string {
+  const mots = nom.trim().split(/\s+/).filter(Boolean);
+  const nombre = mots.find((m) => /^\d+$/.test(m)) ?? '';
+  const lettres = mots
+    .filter((m) => !/^\d+$/.test(m) && !/^(de|du|des|la|le|les|l’|l'|d’|d')$/i.test(m))
+    .map((m) => m.replace(/^[ldLD][’']/, '').charAt(0).toUpperCase())
+    .join('');
+  return ((nombre ? lettres.slice(0, 1) : lettres.slice(0, 2)) + nombre).slice(0, 3) || '?';
+}
+
+/** Le côté d'un pion, en fraction de la largeur de la carte (si l'on connaît le nombre de cases). */
+export function cotePion(taille: TaillePion, casesEnLargeur: number | undefined): number | undefined {
+  if (!casesEnLargeur || casesEnLargeur <= 0) return undefined;
+  return (TAILLES_PION.find((t) => t.id === taille)?.cases ?? 1) / casesEnLargeur;
+}
+
+/** Le nom du prochain pion d'une même créature : « Gobelin » déjà posé → « Gobelin 2 ». */
+export function nomSuivant(nom: string, pions: Pick<Pion, 'nom'>[]): string {
+  const base = nom.trim().replace(/\s+\d+$/, '');
+  const pris = pions.filter((p) => p.nom === base || p.nom.startsWith(`${base} `));
+  if (!pris.length) return base;
+  const n = Math.max(1, ...pris.map((p) => Number(/\s(\d+)$/.exec(p.nom)?.[1] ?? 1))) + 1;
+  return `${base} ${n}`;
+}
+
 export interface Carte {
   id: Id;
   nom: string;
@@ -37,6 +132,11 @@ export interface Carte {
   reperes?: Repere[];
   /** Depuis la 5.0 : les terres inconnues (un brouillard levé là où la Compagnie est passée). Coupé par défaut. */
   brouillard?: boolean;
+  /** Depuis la 5.4 (battlemaps) : le terrain, les pions, le nombre de cases en largeur, le round. */
+  terrain?: Terrain;
+  pions?: Pion[];
+  cases?: number;
+  round?: number;
 }
 
 /**
@@ -164,7 +264,7 @@ export async function ajouterCarte(
   universId: string,
   image: ImagePrete,
   maintenant = new Date(),
-  options: { famille?: FamilleCarte; vignette?: string } = {},
+  options: { famille?: FamilleCarte; vignette?: string; terrain?: Terrain } = {},
 ): Promise<Carte> {
   const carte: Carte = {
     id: crypto.randomUUID(),
@@ -174,6 +274,7 @@ export async function ajouterCarte(
     hauteur: image.hauteur,
     creeLe: maintenant.toISOString(),
     ...(options.famille ? { famille: options.famille } : {}),
+    ...(options.terrain ? { terrain: options.terrain } : {}),
     ...(options.vignette ? { vignette: options.vignette } : {}),
   };
   await db.transaction('rw', db.cartes, db.imagesCartes, async () => {
@@ -191,7 +292,46 @@ export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete, v
   });
 }
 
-export type ChampsCarte = Partial<Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm' | 'brouillard'>>;
+export type ChampsCarte = Partial<
+  Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm' | 'brouillard' | 'terrain' | 'cases' | 'round'>
+>;
+
+/** Poser un pion sur une battlemap. */
+export async function ajouterPion(db: BaseQuete, carteId: Id, champs: Omit<Pion, 'id'>): Promise<Pion> {
+  const p: Pion = { ...champs, id: crypto.randomUUID(), nom: champs.nom.trim() || 'Pion', x: borner(champs.x), y: borner(champs.y) };
+  await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
+    c.pions = [...(c.pions ?? []), p];
+  });
+  return p;
+}
+
+/** Changer un pion (le déplacer, le renommer, le mettre à terre), ou le retirer (champs absents). */
+export async function modifierPion(db: BaseQuete, carteId: Id, id: Id, champs?: Partial<Omit<Pion, 'id'>>): Promise<void> {
+  await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
+    const ps = c.pions ?? [];
+    c.pions = champs
+      ? ps.map((p) => {
+          if (p.id !== id) return p;
+          const n: Pion = { ...p, ...champs };
+          if (champs.x !== undefined) n.x = borner(champs.x);
+          if (champs.y !== undefined) n.y = borner(champs.y);
+          if (champs.aTerre === false) delete n.aTerre;
+          return n;
+        })
+      : ps.filter((p) => p.id !== id);
+  });
+}
+
+/** Remettre en place : la carte vidée de ses pions, prête pour un nouveau combat, au round 1. */
+export async function remettreEnPlace(db: BaseQuete, carteId: Id): Promise<void> {
+  await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
+    delete c.pions;
+    delete c.round;
+  });
+}
+
+/** Le round affiché sur une battlemap : 1 au départ, jamais en dessous. */
+export const roundDe = (c: Pick<Carte, 'round'>) => Math.max(1, c.round ?? 1);
 
 /** Poser un repère à découvrir. */
 export async function ajouterRepere(db: BaseQuete, carteId: Id, nom: string, p: Position): Promise<Repere> {
@@ -271,10 +411,15 @@ export async function carteAOuvrir(db: BaseQuete): Promise<Id | undefined> {
   return cartes[0]!.id;
 }
 
-/** Regarder une carte : elle devient celle de la quête suivie (et la dernière regardée). */
+/**
+ * Regarder une carte : elle devient celle de la quête suivie (et la dernière regardée).
+ * Une battlemap (5.4) reste la dernière regardée, sans devenir la carte de la quête.
+ */
 export async function choisirCarte(db: BaseQuete, id: Id): Promise<void> {
-  await db.transaction('rw', db.quetes, db.journees, db.meta, async () => {
+  await db.transaction('rw', [db.cartes, db.quetes, db.journees, db.meta], async () => {
     await db.meta.put({ cle: 'carteCourante', valeur: id });
+    const c = await db.cartes.get(id);
+    if (c && estBataille(c)) return;
     const { quete } = await lireEtat(db);
     if (quete && quete.carteId !== id) await db.quetes.update(quete.id, { carteId: id });
   });
