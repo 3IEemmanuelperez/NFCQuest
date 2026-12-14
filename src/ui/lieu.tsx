@@ -19,6 +19,7 @@ import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
+import { donjonDuLieu, donjonsLiables, lierDonjon, type Donjon } from '../domaine/donjon';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
@@ -75,12 +76,16 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [type, setType] = useState<TypeLieu>('village');
   const [eau, setEau] = useState(false);
   const [climat, setClimat] = useState<Climat | ''>('');
+  /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
+  const [donjons, setDonjons] = useState<Donjon[]>([]);
+  const [donjonId, setDonjonId] = useState('');
 
   useEffect(() => {
     (async () => {
       const e = await lireEtat(base);
       setEtat(e);
       setCarnet(await listerLieux(base));
+      setDonjons(await donjonsLiables(base));
       if (!e.quete?.trajet) setFin(false); // pas de voyage en cours : simple lieu
     })();
   }, []);
@@ -109,12 +114,15 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   }
 
   const valider = async (choix: { lieuId: Id } | 'nouveau') => {
-    await arriver(
+    // 5.6 : un lieu a toujours un nom.
+    if (choix === 'nouveau' && !nom.trim()) return;
+    const lieu = await arriver(
       base,
       entreeId,
       choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}) } } : choix,
       !!fin,
     );
+    if (choix === 'nouveau' && donjonId) await lierDonjon(base, donjonId, lieu.id);
     onArrive();
   };
 
@@ -180,7 +188,23 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
               ))}
             </select>
           </label>
-          <Bouton onClick={() => valider('nouveau')}>J'y suis</Bouton>
+          {donjons.length > 0 && (
+            <label class="champ">
+              Son donjon
+              <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
+                <option value="">aucun pour l'instant</option>
+                {donjons.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.nom}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {!nom.trim() && <p class="contexte">Donne-lui un nom pour pouvoir y arriver.</p>}
+          <Bouton desactive={!nom.trim()} onClick={() => valider('nouveau')}>
+            J'y suis
+          </Bouton>
         </>
       )}
     </div>
@@ -196,9 +220,13 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
   const [etat, setEtat] = useState<EtatJeu>();
   const [ambiance, setAmbiance] = useState<Ambiance>({ type: 'aucune' });
   const [repos, setRepos] = useState(false);
+  /** 5.6 : le donjon lié au lieu, quel que soit son type. */
+  const [sonDonjon, setSonDonjon] = useState<Donjon>();
 
   const recharger = async () => {
-    setLieu(await lieuActuel(base));
+    const l = await lieuActuel(base);
+    setLieu(l);
+    setSonDonjon(l ? await donjonDuLieu(base, l.id) : undefined);
     setEtat(await lireEtat(base));
   };
   useEffect(() => {
@@ -243,9 +271,9 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
         <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>
           Sur la carte
         </Bouton>
-        {onDonjon && aUnDessous(lieu.type) && (
+        {onDonjon && (sonDonjon || aUnDessous(lieu.type)) && (
           <Bouton icone="donjon" onClick={() => onDonjon({ id: lieu.id, nom: lieu.nom })}>
-            Explorer ses profondeurs
+            {sonDonjon ? `Descendre : ${sonDonjon.nom}` : 'Explorer ses profondeurs'}
           </Bouton>
         )}
       </div>

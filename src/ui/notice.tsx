@@ -32,7 +32,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "lieu",
-    role: "Arrivée quelque part, ou le temps qui passe sur place. Sous des ruines, un souterrain, une forteresse ou un sanctuaire : « Explorer ses profondeurs », en fil de fer.",
+    role: "Arrivée quelque part (un lieu a toujours un nom), ou le temps qui passe sur place. Sous des ruines, un souterrain, une forteresse ou un sanctuaire, ou sous tout lieu lié à un de tes donjons : on descend, en fil de fer.",
   },
   {
     b: "rencontre",
@@ -231,6 +231,12 @@ const CHAPITRES: Chapitre[] = [
             a créé (un lieu, un PNJ, un objet, des pièces, un fil, un combat et
             son XP) ; l’app montre d’abord ce qui va partir. L’Aube et le
             Crépuscule ne s’effacent pas.
+          </li>
+          <li>
+            Un badge touché par erreur : <strong>Annuler ce badge</strong>, en
+            bas de son écran, retire la ligne qu’il vient d’écrire et ce qu’elle
+            a créé, et la journée retrouve où elle en était (en route, sur
+            place, au même lieu). Partout sauf l’Aube et le Crépuscule.
           </li>
           <li>
             <strong>Repartir de nuit</strong> : touche Crépuscule une seconde
@@ -1098,6 +1104,16 @@ const CHAPITRES: Chapitre[] = [
             Sous un lieu de la quête (badge Lieu, sur place) : « Explorer ses
             profondeurs » ouvre le donjon de ce lieu, le même à chaque visite.
             La partie se garde toute seule, et part dans la sauvegarde.
+          </li>
+          <li>
+            <strong>Un lieu et son donjon</strong> : n’importe quel lieu (la
+            cave d’une auberge, la crypte d’un village…) peut avoir un de tes
+            donjons dessinés ou importés. Lie-les dans la fiche du lieu (carnet
+            de lieux, « Son donjon »), dans l’éditeur (« Sous quel lieu ? ») ou
+            en créant le lieu à l’arrivée. Sur place, le bouton devient
+            « Descendre : » suivi du nom du donjon. Un souterrain, des ruines,
+            une forteresse ou un sanctuaire sans donjon lié proposent tes
+            donjons libres, ou un donjon au hasard. Un lieu n’a qu’un donjon.
           </li>
         </ul>
       </>

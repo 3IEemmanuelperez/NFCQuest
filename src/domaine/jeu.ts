@@ -1216,6 +1216,7 @@ async function jalonInterne(db: BaseQuete, badge: BadgeId, maintenant: Date, mod
     contexte: { jour: journee.numero, moment: journee.moment, mode: modeFinal },
     resume: mode ? `${NOMS_BADGES[badge]} : ${NOMS_MODES[mode]}` : NOMS_BADGES[badge],
     creeLe: maintenant.toISOString(),
+    avant: { mode: journee.mode, ...(journee.lieuId ? { lieuId: journee.lieuId } : {}) },
   });
 }
 

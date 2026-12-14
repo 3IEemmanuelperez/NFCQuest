@@ -630,12 +630,49 @@ export async function effacerDonjon(db: BaseQuete, id: Id): Promise<void> {
   await db.donjons.delete(id);
 }
 
-/** Le donjon sous un lieu de la quête (le badge Lieu y mène), s'il existe déjà. */
+/** Le donjon sous un lieu de la quête (le badge Lieu y mène), s'il existe déjà ; le plus récent s'il y en a plusieurs. */
 export async function donjonDuLieu(db: BaseQuete, lieuId: Id): Promise<Donjon | undefined> {
-  return (await db.donjons.toArray()).find((d) => d.lieuId === lieuId);
+  return (await db.donjons.toArray()).filter((d) => d.lieuId === lieuId).sort((a, b) => b.majLe.localeCompare(a.majLe))[0];
 }
 
-/** Les lieux qui ont un dessous à explorer. */
+/**
+ * 5.6 : lie un donjon à un lieu, ou le délie (sans lieu). Un lieu n'a qu'un donjon :
+ * celui qu'il avait jusque-là redevient libre.
+ */
+export async function lierDonjon(db: BaseQuete, donjonId: Id, lieuId?: Id): Promise<void> {
+  await db.transaction('rw', db.donjons, async () => {
+    if (lieuId) {
+      await db.donjons
+        .filter((d) => d.lieuId === lieuId && d.id !== donjonId)
+        .modify((d) => {
+          delete d.lieuId;
+        });
+    }
+    await db.donjons
+      .where('id')
+      .equals(donjonId)
+      .modify((d) => {
+        if (lieuId) d.lieuId = lieuId;
+        else delete d.lieuId;
+      });
+  });
+}
+
+/** 5.6 : le lieu n'a plus de donjon (le donjon, lui, reste dans la liste). */
+export async function delierLieu(db: BaseQuete, lieuId: Id): Promise<void> {
+  await db.donjons
+    .filter((d) => d.lieuId === lieuId)
+    .modify((d) => {
+      delete d.lieuId;
+    });
+}
+
+/** Les donjons qu'on peut mettre sous un lieu : ceux qui n'en ont pas, et celui du lieu lui-même. */
+export async function donjonsLiables(db: BaseQuete, lieuId?: Id): Promise<Donjon[]> {
+  return (await db.donjons.toArray()).filter((d) => !d.lieuId || d.lieuId === lieuId).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+
+/** Les lieux qui ont un dessous à explorer, même sans donjon lié (le hasard en fabrique un). */
 export const LIEUX_DONJON = ['souterrain', 'ruines', 'forteresse', 'sanctuaire'] as const;
 
 // ---------------------------------------------------------------- le journal

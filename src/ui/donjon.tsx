@@ -39,6 +39,8 @@ import {
   tirerPiege,
   versCsv,
   donjonDuLieu,
+  donjonsLiables,
+  lierDonjon,
   type Case,
   type Donjon,
   type Evenement,
@@ -82,7 +84,8 @@ import { cleNom } from '../domaine/lieux';
 import { chargerBestiaireComplet, SRD, universDe, type Univers } from '../domaine/univers';
 import { niveauxCompagnie } from '../domaine/compagnie';
 import { proposerTrouvailles, libelleTrouvaille, type Trouvaille } from '../domaine/trouvailles';
-import { ajouterTrouvaille, listerObjets } from '../domaine/jeu';
+import { ajouterTrouvaille, listerLieux, listerObjets } from '../domaine/jeu';
+import type { Lieu } from '../domaine/lieux';
 import { libelleFp, type Fp } from '../domaine/combat';
 import { choisir } from '../domaine/hasard';
 import { base } from '../donnees/base';
@@ -1170,6 +1173,11 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
   const [z, setZ] = useState(0);
   const [pointee, setPointee] = useState<{ x: number; y: number }>();
   const [edite, setEdite] = useState<Declencheur>();
+  /** 5.6 : les lieux du carnet, pour « sous quel lieu ? ». */
+  const [lieux, setLieux] = useState<Lieu[]>([]);
+  useEffect(() => {
+    void listerLieux(base).then((l) => setLieux([...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))));
+  }, []);
   const peint = useRef(false);
   const n = nbNiveaux(d);
   const plan = d.largeur * d.hauteur;
@@ -1207,6 +1215,27 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     <section class="ecran donjon">
       <h1>Dessiner un donjon</h1>
       <input class="saisie" value={d.nom} aria-label="Nom du donjon" onInput={(e) => setD({ ...d, nom: (e.target as HTMLInputElement).value })} />
+      {lieux.length > 0 && (
+        <label class="champ">
+          Sous quel lieu ?
+          <select
+            class="saisie"
+            value={d.lieuId ?? ''}
+            onChange={(e) => {
+              const v = (e.target as HTMLSelectElement).value;
+              const { lieuId: _, ...reste } = d;
+              setD(v ? { ...reste, lieuId: v } : reste);
+            }}
+          >
+            <option value="">aucun (dans la liste des donjons)</option>
+            {lieux.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.nom}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div class="univers-filtre niveaux-editeur">
         {Array.from({ length: n }, (_, k) => (
           <button key={k} class={z === k ? 'puce actif' : 'puce'} onClick={() => setZ(k)}>
@@ -1555,7 +1584,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon } | { type: 'editeur'; d: Donjon };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: Donjon[] };
 
 export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?: { id: string; nom: string } }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -1567,22 +1596,36 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   const [erreur, setErreur] = useState<string>();
   const fichier = useRef<HTMLInputElement>(null);
 
-  const recharger = () => listerDonjons(base).then(setListe);
+  const [lieux, setLieux] = useState<Lieu[]>([]);
+  const recharger = async () => {
+    setListe(await listerDonjons(base));
+    setLieux(await listerLieux(base));
+  };
   useEffect(() => {
     void recharger();
     void chargerBestiaireComplet(base).then((b) => setUnivers([SRD, ...b.univers.filter((u) => u.id !== SRD.id)]));
   }, []);
-  // Arrivé par le badge Lieu : le dessous de ce lieu, existant ou neuf.
+  // Arrivé par le badge Lieu : le donjon lié à ce lieu ; sinon (5.6) un des donjons libres, ou un neuf au hasard.
+  const sousLeLieu = async (l: { id: string; nom: string }, choisi?: Donjon) => {
+    if (choisi) {
+      await lierDonjon(base, choisi.id, l.id);
+      await noterDonjon(base, `Donjon « ${choisi.nom} » : on descend.`, 'lieu');
+      setVue({ type: 'jeu', d: { ...choisi, lieuId: l.id } });
+      return;
+    }
+    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random), Math.random), `Sous ${l.nom}`, 'hasard', { lieuId: l.id });
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, `Donjon « ${d.nom} » : on descend.`, 'lieu');
+    setVue({ type: 'jeu', d });
+  };
   useEffect(() => {
     if (!lieu) return;
     void (async () => {
       const deja = await donjonDuLieu(base, lieu.id);
-      const d = deja ?? nouveauDonjon(avecCaveau(genererDonjon(1, Math.random), Math.random), `Sous ${lieu.nom}`, 'hasard', { lieuId: lieu.id });
-      if (!deja) {
-        await enregistrerDonjon(base, d);
-        await noterDonjon(base, `Donjon « ${d.nom} » : on descend.`, 'lieu');
-      }
-      setVue({ type: 'jeu', d });
+      if (deja) return setVue({ type: 'jeu', d: deja });
+      const libres = await donjonsLiables(base);
+      if (libres.length) setVue({ type: 'sous-lieu', libres });
+      else await sousLeLieu(lieu);
     })();
   }, [lieu?.id]);
 
@@ -1597,12 +1640,44 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
         }}
       />
     );
+  if (vue.type === 'sous-lieu' && lieu)
+    return (
+      <section class="ecran donjon">
+        <h1>
+          <Ico n="donjon" /> Sous {lieu.nom}
+        </h1>
+        <p class="contexte">Ce lieu n’a pas encore de donjon. Choisis un de tes donjons : il restera lié à {lieu.nom} et tu le retrouveras à chaque visite.</p>
+        <div class="bloc">
+          {vue.libres.map((d) => (
+            <button key={d.id} class="ligne" onClick={() => void sousLeLieu(lieu, d)}>
+              <span class="ligne-texte">
+                <span class="ligne-resume">{d.nom}</span>
+                <span class="ligne-joueur">
+                  {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur} · étage {d.etage}
+                </span>
+              </span>
+              <span class="ligne-heure">▶</span>
+            </button>
+          ))}
+        </div>
+        <Bouton icone="donjon" onClick={() => void sousLeLieu(lieu)}>
+          Un donjon au hasard
+        </Bouton>
+        <Bouton discret icone="retour" onClick={onTermine}>
+          Retour
+        </Bouton>
+      </section>
+    );
   if (vue.type === 'editeur')
     return (
       <Editeur
         initial={vue.d}
         onFini={async (d) => {
-          if (d) await enregistrerDonjon(base, d);
+          if (d) {
+            await enregistrerDonjon(base, d);
+            // 5.6 : « sous quel lieu », choisi dans l'éditeur.
+            await lierDonjon(base, d.id, d.lieuId);
+          }
           await recharger();
           setVue({ type: 'liste' });
         }}
@@ -1703,7 +1778,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? ` × ${nbNiveaux(d)} niveaux` : ''} · étage {d.etage}
                   {d.declencheurs?.length ? ` · ${d.declencheurs.length} déclencheur${d.declencheurs.length > 1 ? 's' : ''}` : ''}
-                  {d.lieuId ? ' · sous un lieu' : ''}
+                  {d.lieuId ? ` · sous ${lieux.find((l) => l.id === d.lieuId)?.nom ?? 'un lieu'}` : ''}
                 </span>
               </span>
               <span class="ligne-heure">▶</span>

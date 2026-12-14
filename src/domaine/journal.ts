@@ -99,6 +99,12 @@ async function defaire(db: BaseQuete, t: Trace): Promise<void> {
         await db.pnjs.where('lieuId').equals(l.id).modify((p) => {
           delete p.lieuId;
         });
+        // 5.6 : son donjon redevient libre.
+        await db.donjons
+          .filter((d) => d.lieuId === l.id)
+          .modify((d) => {
+            delete d.lieuId;
+          });
         await db.fils.toCollection().modify((f) => {
           f.lieuIds = f.lieuIds.filter((x) => x !== l.id);
         });
@@ -160,13 +166,34 @@ async function defaire(db: BaseQuete, t: Trace): Promise<void> {
 
 /** Efface l'entrée et défait ce qu'elle a créé. Aube et Crépuscule ne s'effacent pas. */
 export async function effacerEntree(db: BaseQuete, id: Id): Promise<void> {
-  await db.transaction('rw', [db.entrees, db.combats, db.lieux, db.pnjs, db.objets, db.indices, db.fils, db.meta, db.journees], async () => {
+  await db.transaction('rw', [db.entrees, db.combats, db.lieux, db.pnjs, db.objets, db.indices, db.fils, db.meta, db.journees, db.donjons], async () => {
     const e = await db.entrees.get(id);
     if (!e) return;
     if (estBorne(e)) throw new Error('L’Aube et le Crépuscule ne s’effacent pas.');
     await db.combats.where('entreeId').equals(id).delete();
     for (const t of [...(e.traces ?? [])].reverse()) await defaire(db, t);
     await db.entrees.delete(id);
+    // Un second tap du même badge ne doit pas rouvrir une entrée effacée (5.6).
+    const dernier = (await db.meta.get('dernierTap'))?.valeur as { resultat?: { entreeId?: Id } } | undefined;
+    if (dernier?.resultat?.entreeId === id) await db.meta.delete('dernierTap');
+  });
+}
+
+/**
+ * « Annuler ce badge » (5.6) : juste après le tap, on efface l'entrée et ce qu'elle a créé,
+ * et la journée retrouve le mode et le lieu qu'elle avait avant.
+ */
+export async function annulerBadge(db: BaseQuete, id: Id): Promise<void> {
+  const e = await db.entrees.get(id);
+  if (!e) return;
+  await effacerEntree(db, id);
+  if (!e.avant || !e.journeeId) return;
+  const avant = e.avant;
+  await db.journees.where('id').equals(e.journeeId).modify((j) => {
+    if (!j.ouverte) return;
+    j.mode = avant.mode;
+    if (avant.lieuId) j.lieuId = avant.lieuId;
+    else delete j.lieuId;
   });
 }
 

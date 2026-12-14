@@ -5,6 +5,7 @@ import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/li
 import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
+import { delierLieu, donjonDuLieu, donjonsLiables, lierDonjon, type Donjon } from '../domaine/donjon';
 import { Bouton, Ecran } from './commun';
 import { PortraitDe } from './portrait';
 
@@ -77,18 +78,27 @@ function FicheLieu({
   const [eau, setEau] = useState(lieu.eau);
   const [notes, setNotes] = useState(lieu.notes ?? '');
   const [habitants, setHabitants] = useState<string[]>([]);
+  /** 5.6 : son donjon (un de ceux de la liste des donjons). */
+  const [donjons, setDonjons] = useState<Donjon[]>([]);
+  const [donjonId, setDonjonId] = useState('');
   useEffect(() => {
     base.pnjs.where('lieuId').equals(lieu.id).toArray().then((p) => setHabitants(p.map((x) => x.nom)));
+    void (async () => {
+      setDonjons(await donjonsLiables(base, lieu.id));
+      setDonjonId((await donjonDuLieu(base, lieu.id))?.id ?? '');
+    })();
   }, [lieu.id]);
 
   const enregistrer = async () => {
     await modifierLieu(base, lieu.id, {
-      nom: nom.trim() || lieu.nom,
+      nom: nom.trim() || lieu.nom, // 5.6 : un lieu garde toujours un nom
       type,
       eau,
       climat: climat || undefined,
       notes,
     });
+    if (donjonId) await lierDonjon(base, donjonId, lieu.id);
+    else await delierLieu(base, lieu.id);
     onFermer();
   };
 
@@ -121,6 +131,19 @@ function FicheLieu({
           ))}
         </select>
       </label>
+      {donjons.length > 0 && (
+        <label class="champ">
+          Son donjon
+          <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
+            <option value="">aucun</option>
+            {donjons.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.nom}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <textarea
         class="saisie"
         rows={4}

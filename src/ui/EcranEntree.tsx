@@ -2,7 +2,16 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { completerEntree } from '../domaine/jeu';
-import { bilanEffacementEntree, deplacerEntree, effacerEntree, placeEntree, type BilanEffacementEntree, type PlaceEntree } from '../domaine/journal';
+import {
+  annulerBadge,
+  bilanEffacementEntree,
+  deplacerEntree,
+  effacerEntree,
+  estBorne,
+  placeEntree,
+  type BilanEffacementEntree,
+  type PlaceEntree,
+} from '../domaine/journal';
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran, texteContexte } from './commun';
@@ -37,6 +46,8 @@ export function EcranEntree({
   const [texte, setTexte] = useState('');
   const [place, setPlace] = useState<PlaceEntree>();
   const [effacer, setEffacer] = useState<BilanEffacementEntree>();
+  /** 5.6 : « Annuler ce badge », juste après le tap. */
+  const [annuler, setAnnuler] = useState<BilanEffacementEntree>();
   const relirePlace = () => void placeEntree(base, entreeId).then(setPlace);
   useEffect(() => {
     if (gerer) relirePlace();
@@ -66,6 +77,17 @@ export function EcranEntree({
 
   if (!entree) return null;
   if (gerer && effacer) return <ConfirmerEffacement entree={entree} bilan={effacer} onFait={onTermine} onAnnuler={() => setEffacer(undefined)} />;
+  if (annuler) return <ConfirmerEffacement entree={entree} bilan={annuler} annulation onFait={onTermine} onAnnuler={() => setAnnuler(undefined)} />;
+  // Le badge qu'on vient de toucher peut être annulé ; ni l'Aube ni le Crépuscule, ni une note.
+  const annulable = !gerer && !estBorne(entree) && entree.badge !== 'note';
+  const annulerCeBadge = async () => {
+    const bilan = await bilanEffacementEntree(base, entreeId);
+    if (bilan.interdit) return;
+    if (bilan.lignes.length === 0 && bilan.avis.length === 0) {
+      await annulerBadge(base, entreeId);
+      onTermine();
+    } else setAnnuler(bilan);
+  };
 
   const enregistrer = () => completerEntree(base, entreeId, texte);
   const terminer = async () => {
@@ -90,6 +112,11 @@ export function EcranEntree({
       />
       <Bouton onClick={terminer}>Terminé</Bouton>
       {apres}
+      {annulable && (
+        <Bouton discret icone="effacer" onClick={() => void annulerCeBadge()}>
+          Annuler ce badge
+        </Bouton>
+      )}
       {gerer && place && (
         <div class="carte gerer-entree">
           <p class="champ-titre">Dans le journal</p>
@@ -135,24 +162,28 @@ export function EcranEntree({
 function ConfirmerEffacement({
   entree,
   bilan,
+  annulation,
   onFait,
   onAnnuler,
 }: {
   entree: Entree;
   bilan: BilanEffacementEntree;
+  /** 5.6 : « Annuler ce badge » plutôt qu'effacer une entrée du journal. */
+  annulation?: boolean;
   onFait: () => void;
   onAnnuler: () => void;
 }) {
+  const titre = annulation ? 'Annuler ce badge ?' : 'Effacer cette entrée ?';
   if (bilan.interdit) {
     return (
-      <Ecran titre="Effacer cette entrée ?">
+      <Ecran titre={titre}>
         <p>{bilan.interdit}</p>
         <Bouton onClick={onAnnuler}>Retour</Bouton>
       </Ecran>
     );
   }
   return (
-    <Ecran titre="Effacer cette entrée ?">
+    <Ecran titre={titre}>
       <div class="carte">
         <p>
           <strong>{entree.resume}</strong>
@@ -180,14 +211,14 @@ function ConfirmerEffacement({
       <Bouton
         icone="effacer"
         onClick={async () => {
-          await effacerEntree(base, entree.id);
+          await (annulation ? annulerBadge(base, entree.id) : effacerEntree(base, entree.id));
           onFait();
         }}
       >
-        Effacer
+        {annulation ? 'Annuler le badge' : 'Effacer'}
       </Bouton>
       <Bouton discret onClick={onAnnuler}>
-        Annuler
+        {annulation ? 'Continuer' : 'Annuler'}
       </Bouton>
     </Ecran>
   );

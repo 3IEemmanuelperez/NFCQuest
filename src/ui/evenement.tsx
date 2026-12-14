@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { noterEvenement, surprise, troisIdees, type IdeeEvenement } from '../domaine/evenement';
 import type { Fil } from '../domaine/fils';
 import { filsOuverts } from '../domaine/jeu';
+import { annulerBadge } from '../domaine/journal';
 import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
@@ -99,6 +100,16 @@ export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermin
 
       <Bouton icone="valider" onClick={noter}>
         Noter
+      </Bouton>
+      <Bouton
+        discret
+        icone="effacer"
+        onClick={async () => {
+          await annulerBadge(base, entreeId);
+          onTermine();
+        }}
+      >
+        Annuler ce badge
       </Bouton>
     </Ecran>
   );

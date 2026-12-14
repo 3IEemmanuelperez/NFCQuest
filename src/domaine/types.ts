@@ -84,6 +84,8 @@ export interface Entree {
   fort?: boolean;
   /** Depuis la 2.2 : ce que l'entrée a créé, pour pouvoir l'effacer proprement. */
   traces?: Trace[];
+  /** Depuis la 5.6 : la journée avant le tap (mode, lieu), pour « Annuler ce badge ». */
+  avant?: { mode: Mode; lieuId?: Id };
 }
 
 /** Ce qu'une entrée a mis dans les carnets (2.2). */
