@@ -1346,6 +1346,13 @@ const CHAPITRES: Chapitre[] = [
           envoie-la, puis touche Réessayer.
         </li>
         <li>
+          <strong>« La base s’était endormie »</strong> : Safari coupe parfois
+          le lien avec tes données quand l’app reste longtemps en veille. Rien
+          n’est perdu : Questaria rouvre la base tout seul (et dès le retour
+          dans l’app après 30 secondes d’absence) ; touche Reprendre pour
+          recharger l’écran.
+        </li>
+        <li>
           <strong>« L’enregistrement du badge ne se termine pas »</strong> :
           ferme l’app et Safari, rouvre, retape.
         </li>

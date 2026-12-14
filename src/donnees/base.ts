@@ -108,3 +108,22 @@ export class BaseQuete extends Dexie {
 
 /** La base de l'app (les tests créent leurs propres bases). */
 export const base = new BaseQuete();
+
+/**
+ * 5.5.2 : Safari (iPhone, iPad) perd parfois sa connexion à la base quand l'app dort en arrière-plan.
+ * La lecture suivante échoue alors (« Attempt to get records from database without an in-progress transaction »,
+ * « Connection to Indexed Database server lost »…). Les données ne sont pas touchées : il suffit de rouvrir.
+ */
+export function connexionPerdue(e: unknown, profondeur = 0): boolean {
+  if (!e || typeof e !== 'object' || profondeur > 3) return false;
+  const x = e as { name?: string; message?: string; inner?: unknown };
+  const m = `${x.name ?? ''} ${x.message ?? ''}`;
+  if (/in-progress transaction|Indexed Database server lost|connection is closing|DatabaseClosedError/i.test(m)) return true;
+  return connexionPerdue(x.inner, profondeur + 1);
+}
+
+/** Ferme puis rouvre la base : la connexion repart neuve, les lectures suivantes passent. */
+export async function reouvrirBase(db: BaseQuete = base): Promise<void> {
+  db.close({ disableAutoOpen: false });
+  await db.open();
+}

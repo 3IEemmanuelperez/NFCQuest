@@ -12,7 +12,7 @@ import {
   type ResultatTap,
 } from './domaine/jeu';
 import type { Id } from './domaine/types';
-import { base } from './donnees/base';
+import { base, reouvrirBase } from './donnees/base';
 import { Bouton } from './ui/commun';
 import { Ico, type NomIcone } from './ui/icones';
 import { EcranReglages } from './ui/reglages';
@@ -164,6 +164,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
     const changement = () => {
       if (document.visibilityState === 'hidden') cacheeLe = Date.now();
       else if (cacheeLe !== undefined) {
+        // 5.5.2 : après 30 s de veille, la base est rouverte avant toute lecture (Safari peut l'avoir coupée).
+        if (Date.now() - cacheeLe > 30_000) void reouvrirBase().catch(() => undefined);
         if (doitAccueillir(Date.now(), dernierBadge(), cacheeLe)) setDemarrage(true);
         cacheeLe = undefined;
       }
