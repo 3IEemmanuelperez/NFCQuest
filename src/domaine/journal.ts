@@ -100,11 +100,10 @@ async function defaire(db: BaseQuete, t: Trace): Promise<void> {
           delete p.lieuId;
         });
         // 5.6 : son donjon redevient libre.
-        await db.donjons
-          .filter((d) => d.lieuId === l.id)
-          .modify((d) => {
-            delete d.lieuId;
-          });
+        await db.donjons.toCollection().modify((d) => {
+          if (d.lieuId === l.id) delete d.lieuId;
+          if (d.portes) d.portes = Object.fromEntries(Object.entries(d.portes).filter(([, v]) => v !== l.id));
+        });
         await db.fils.toCollection().modify((f) => {
           f.lieuIds = f.lieuIds.filter((x) => x !== l.id);
         });

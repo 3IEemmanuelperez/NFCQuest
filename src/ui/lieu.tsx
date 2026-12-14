@@ -19,7 +19,7 @@ import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
-import { donjonDuLieu, donjonsLiables, lierDonjon, type Donjon } from '../domaine/donjon';
+import { donjonDuLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree, type Donjon } from '../domaine/donjon';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
@@ -77,7 +77,8 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [eau, setEau] = useState(false);
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
-  const [donjons, setDonjons] = useState<Donjon[]>([]);
+  const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
+  /** « id|indice de l'entrée ». */
   const [donjonId, setDonjonId] = useState('');
 
   useEffect(() => {
@@ -122,7 +123,10 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
       choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}) } } : choix,
       !!fin,
     );
-    if (choix === 'nouveau' && donjonId) await lierDonjon(base, donjonId, lieu.id);
+    if (choix === 'nouveau' && donjonId) {
+      const [id, i] = donjonId.split('|');
+      await lierDonjon(base, id!, lieu.id, Number(i));
+    }
     onArrive();
   };
 
@@ -193,9 +197,9 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
               Son donjon
               <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
                 <option value="">aucun pour l'instant</option>
-                {donjons.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.nom}
+                {donjons.map((c) => (
+                  <option key={`${c.d.id}|${c.porte.i}`} value={`${c.d.id}|${c.porte.i}`}>
+                    {nomChoixEntree(c)}
                   </option>
                 ))}
               </select>

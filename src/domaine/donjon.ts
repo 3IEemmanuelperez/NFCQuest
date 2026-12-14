@@ -5,13 +5,13 @@
 import type { BaseQuete } from '../donnees/base';
 import type { Hasard } from './hasard';
 import { choisir } from './hasard';
-import { ajouterEntree, lireEtat } from './jeu';
+import { ajouterEntree, arriver, lireEtat } from './jeu';
 import type { BadgeId } from '../badges';
 import type { Id, Moment } from './types';
 import type { Declencheur } from './actions';
 
 /**
- * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' départ,
+ * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' entrée (5.7 : il peut y en avoir plusieurs),
  * 'E' échelle (relie deux niveaux, à la même place), 'P' passage secret (un mur tant qu'il n'est pas ouvert).
  */
 export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P';
@@ -54,8 +54,12 @@ export interface Donjon {
   faits: number[];
   /** D'où viennent les monstres : 'srd' (les habitants des souterrains) ou un univers. */
   universId?: string;
-  /** Le lieu de la quête dont ce donjon est le dessous (badge Lieu). */
+  /** Le lieu de la quête dont ce donjon est le dessous (badge Lieu) ; remplacé par `portes` dès la 5.7. */
   lieuId?: Id;
+  /** 5.7 : chaque entrée (case 'D') peut mener à un lieu de la quête : indice de case → lieu. */
+  portes?: Record<number, Id>;
+  /** 5.7 : le lieu par lequel la Compagnie est entrée (ou ressortie) en dernier. */
+  porteActuelle?: Id;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
@@ -223,7 +227,7 @@ function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | und
 
 /**
  * 0 = couloir, 1 = mur, comme le DC06c du PicoCalc ; en plus, 2 = coffre, 3 = piège, 4 = escalier,
- * 5 = départ, 6 = échelle, 7 = passage secret. Plusieurs niveaux : une ligne « --- » entre deux.
+ * 5 = entrée (une ou plusieurs), 6 = échelle, 7 = passage secret. Plusieurs niveaux : une ligne « --- » entre deux.
  * Les bords sont remis en mur. Séparateurs acceptés : virgule, point-virgule, tabulation, espace.
  */
 export function lireCsv(texte: string): Grille {
@@ -281,8 +285,6 @@ export function grilleVide(largeur: number, hauteur: number): Pick<Donjon, 'larg
 export function poserCase(d: Grille, x: number, y: number, c: Case, z = 0): string {
   if (x <= 0 || y <= 0 || x >= d.largeur - 1 || y >= d.hauteur - 1) return d.cases;
   let cases = d.cases;
-  // Un seul départ, tous niveaux confondus.
-  if (c === 'D') cases = cases.replace(/D/g, '.');
   return remplacer(cases, indice(d, x, y, z), c);
 }
 
@@ -303,7 +305,7 @@ export function nouveauDonjon(
   grille: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>,
   nom: string,
   origine: OrigineDonjon,
-  extra: { universId?: string; lieuId?: Id; etage?: number; declencheurs?: Declencheur[] } = {},
+  extra: { universId?: string; lieuId?: Id; portes?: Record<number, Id>; etage?: number; declencheurs?: Declencheur[] } = {},
   maintenant = new Date(),
 ): Donjon {
   const depart = premiereCaseLibre(grille) ?? { x: 1, y: 1, z: 0 };
@@ -326,6 +328,7 @@ export function nouveauDonjon(
     majLe: maintenant.toISOString(),
     ...(extra.universId ? { universId: extra.universId } : {}),
     ...(extra.lieuId ? { lieuId: extra.lieuId } : {}),
+    ...(extra.portes && Object.keys(extra.portes).length ? { portes: extra.portes } : {}),
     ...(niveaux > 1 ? { niveaux, z: depart.z } : {}),
     ...(extra.declencheurs?.length ? { declencheurs: extra.declencheurs } : {}),
   };
@@ -630,46 +633,150 @@ export async function effacerDonjon(db: BaseQuete, id: Id): Promise<void> {
   await db.donjons.delete(id);
 }
 
-/** Le donjon sous un lieu de la quête (le badge Lieu y mène), s'il existe déjà ; le plus récent s'il y en a plusieurs. */
-export async function donjonDuLieu(db: BaseQuete, lieuId: Id): Promise<Donjon | undefined> {
-  return (await db.donjons.toArray()).filter((d) => d.lieuId === lieuId).sort((a, b) => b.majLe.localeCompare(a.majLe))[0];
+// ---------------------------------------------------------------- les entrées et les lieux (5.6, 5.7)
+
+/** Les entrées du donjon (cases 'D', dans l'ordre de lecture) ; sans aucune, la première case libre en tient lieu. */
+export function entreesDe(d: Grille): number[] {
+  const out: number[] = [];
+  for (let i = d.cases.indexOf('D'); i >= 0; i = d.cases.indexOf('D', i + 1)) out.push(i);
+  if (!out.length) {
+    const p = premiereCaseLibre(d);
+    if (p) out.push(indice(d, p.x, p.y, p.z));
+  }
+  return out;
 }
 
-/**
- * 5.6 : lie un donjon à un lieu, ou le délie (sans lieu). Un lieu n'a qu'un donjon :
- * celui qu'il avait jusque-là redevient libre.
- */
-export async function lierDonjon(db: BaseQuete, donjonId: Id, lieuId?: Id): Promise<void> {
-  await db.transaction('rw', db.donjons, async () => {
-    if (lieuId) {
-      await db.donjons
-        .filter((d) => d.lieuId === lieuId && d.id !== donjonId)
-        .modify((d) => {
-          delete d.lieuId;
-        });
-    }
-    await db.donjons
-      .where('id')
-      .equals(donjonId)
-      .modify((d) => {
-        if (lieuId) d.lieuId = lieuId;
-        else delete d.lieuId;
-      });
+export interface Porte {
+  /** L'indice de la case. */
+  i: number;
+  /** Son numéro, à partir de 1 (« entrée 2 »). */
+  n: number;
+  lieuId?: Id;
+}
+
+/** Chaque entrée et le lieu où elle mène. Avant la 5.7, un seul lieu (lieuId), sur la première entrée. */
+export function portesDe(d: Grille & Pick<Donjon, 'portes' | 'lieuId'>): Porte[] {
+  return entreesDe(d).map((i, k) => {
+    const lieuId = d.portes ? d.portes[i] : k === 0 ? d.lieuId : undefined;
+    return { i, n: k + 1, ...(lieuId ? { lieuId } : {}) };
   });
 }
 
-/** 5.6 : le lieu n'a plus de donjon (le donjon, lui, reste dans la liste). */
-export async function delierLieu(db: BaseQuete, lieuId: Id): Promise<void> {
-  await db.donjons
-    .filter((d) => d.lieuId === lieuId)
-    .modify((d) => {
-      delete d.lieuId;
-    });
+export const lieuxDuDonjon = (d: Donjon): Id[] => portesDe(d).flatMap((p) => (p.lieuId ? [p.lieuId] : []));
+
+/** Le donjon avec ces portes (l'ancien lieuId s'efface). */
+function avecPortes(d: Donjon, portes: Record<number, Id>): Donjon {
+  const { lieuId: _l, portes: _p, ...reste } = d;
+  return Object.keys(portes).length ? { ...reste, portes } : reste;
 }
 
-/** Les donjons qu'on peut mettre sous un lieu : ceux qui n'en ont pas, et celui du lieu lui-même. */
-export async function donjonsLiables(db: BaseQuete, lieuId?: Id): Promise<Donjon[]> {
-  return (await db.donjons.toArray()).filter((d) => !d.lieuId || d.lieuId === lieuId).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+function portesSans(d: Donjon, lieuId?: Id): Record<number, Id> {
+  return Object.fromEntries(portesDe(d).flatMap((p) => (p.lieuId && p.lieuId !== lieuId ? [[p.i, p.lieuId]] : [])));
+}
+
+/** Le donjon sous un lieu de la quête (le badge Lieu y mène), s'il existe déjà ; le plus récent s'il y en a plusieurs. */
+export async function donjonDuLieu(db: BaseQuete, lieuId: Id): Promise<Donjon | undefined> {
+  return (await db.donjons.toArray()).filter((d) => lieuxDuDonjon(d).includes(lieuId)).sort((a, b) => b.majLe.localeCompare(a.majLe))[0];
+}
+
+/**
+ * Lie un lieu à une entrée d'un donjon (la première libre si on n'en désigne pas), ou délie tout le donjon
+ * (sans lieu). Un lieu ne mène qu'à une entrée : il quitte celle qu'il avait ailleurs.
+ */
+export async function lierDonjon(db: BaseQuete, donjonId: Id, lieuId?: Id, i?: number): Promise<void> {
+  await db.transaction('rw', db.donjons, async () => {
+    const tous = await db.donjons.toArray();
+    if (lieuId) for (const x of tous) if (x.id !== donjonId && lieuxDuDonjon(x).includes(lieuId)) await db.donjons.put(avecPortes(x, portesSans(x, lieuId)));
+    const d = tous.find((x) => x.id === donjonId);
+    if (!d) return;
+    if (!lieuId) return void (await db.donjons.put(avecPortes(d, {})));
+    const ps = portesDe(d);
+    const cible = i ?? (ps.find((p) => p.lieuId === lieuId) ?? ps.find((p) => !p.lieuId) ?? ps[0])?.i;
+    if (cible === undefined) return;
+    await db.donjons.put(avecPortes(d, { ...portesSans(d, lieuId), [cible]: lieuId }));
+  });
+}
+
+/** Après l'éditeur : les lieux de ce donjon quittent les autres donjons. */
+export async function reserverLieux(db: BaseQuete, d: Donjon): Promise<void> {
+  const siens = lieuxDuDonjon(d);
+  if (!siens.length) return;
+  await db.transaction('rw', db.donjons, async () => {
+    for (const x of await db.donjons.toArray()) {
+      if (x.id === d.id || !lieuxDuDonjon(x).some((l) => siens.includes(l))) continue;
+      let p = portesSans(x);
+      for (const l of siens) p = Object.fromEntries(Object.entries(p).filter(([, v]) => v !== l));
+      await db.donjons.put(avecPortes(x, p));
+    }
+  });
+}
+
+/** Le lieu n'a plus de donjon (le donjon, lui, reste dans la liste). */
+export async function delierLieu(db: BaseQuete, lieuId: Id): Promise<void> {
+  await db.transaction('rw', db.donjons, async () => {
+    for (const x of await db.donjons.toArray()) if (lieuxDuDonjon(x).includes(lieuId)) await db.donjons.put(avecPortes(x, portesSans(x, lieuId)));
+  });
+}
+
+export interface ChoixEntree {
+  d: Donjon;
+  porte: Porte;
+  /** Le nombre d'entrées du donjon. */
+  total: number;
+}
+
+/** « La Moria » ou « La Moria · entrée 2 ». */
+export const nomChoixEntree = (c: ChoixEntree) => (c.total > 1 ? `${c.d.nom} · entrée ${c.porte.n}` : c.d.nom);
+
+/** Les entrées qu'on peut donner à un lieu : les libres, et celle qu'il a déjà. */
+export async function donjonsLiables(db: BaseQuete, lieuId?: Id): Promise<ChoixEntree[]> {
+  const out: ChoixEntree[] = [];
+  for (const d of await db.donjons.toArray()) {
+    const ps = portesDe(d);
+    for (const porte of ps) if (!porte.lieuId || porte.lieuId === lieuId) out.push({ d, porte, total: ps.length });
+  }
+  return out.sort((a, b) => a.d.nom.localeCompare(b.d.nom, 'fr') || a.porte.n - b.porte.n);
+}
+
+/**
+ * Entrer par la porte d'un lieu. Par la même porte qu'à la dernière fois, on reprend où l'on était ;
+ * par une autre, on se retrouve à cette entrée, avec tout ce qui a déjà été vu, ouvert ou déclenché.
+ */
+export function entrerPar(d: Donjon, lieuId: Id): Donjon {
+  const ps = portesDe(d);
+  const p = ps.find((x) => x.lieuId === lieuId);
+  if (!p) return d;
+  if (d.porteActuelle === lieuId || (!d.porteActuelle && ps.length === 1)) return { ...d, porteActuelle: lieuId };
+  const plan = d.largeur * d.hauteur;
+  const z = Math.floor(p.i / plan);
+  const x = (p.i % plan) % d.largeur;
+  const y = Math.floor((p.i % plan) / d.largeur);
+  const g = { ...d, z };
+  const cap = ([0, 1, 2, 3] as Cap[]).find((k) => !estMur(caseEn(g, x + DX[k], y + DY[k], z))) ?? 0;
+  return voir({ ...d, x, y, cap, porteActuelle: lieuId, ...(nbNiveaux(d) > 1 ? { z } : {}) });
+}
+
+/** L'issue sous les pieds du héros : une entrée qui mène à un lieu. */
+export function issueIci(d: Donjon): Porte | undefined {
+  const i = indice(d, d.x, d.y);
+  return portesDe(d).find((p) => p.i === i && p.lieuId);
+}
+
+/**
+ * Ressortir par une entrée : la Compagnie arrive dans ce lieu (une ligne Lieu au journal, la visite au carnet),
+ * et la prochaine descente depuis ce lieu reprendra ici.
+ */
+export async function ressortir(db: BaseQuete, d: Donjon, lieuId: Id, maintenant = new Date()): Promise<Donjon> {
+  const lieu = await db.lieux.get(lieuId);
+  const x = await enregistrerDonjon(db, { ...d, porteActuelle: lieuId }, maintenant);
+  const texte = `Donjon « ${d.nom} » : on ressort à ${lieu?.nom ?? 'un lieu'}.`;
+  const entreeId = await noterDonjon(db, texte, 'lieu', maintenant);
+  const { journee } = await lireEtat(db);
+  if (lieu && journee?.ouverte) {
+    await arriver(db, entreeId, { lieuId }, false, maintenant);
+    await db.entrees.update(entreeId, { resume: texte });
+  }
+  return x;
 }
 
 /** Les lieux qui ont un dessous à explorer, même sans donjon lié (le hasard en fabrique un). */

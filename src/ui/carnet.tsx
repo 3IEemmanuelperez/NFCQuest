@@ -5,7 +5,7 @@ import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/li
 import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
-import { delierLieu, donjonDuLieu, donjonsLiables, lierDonjon, type Donjon } from '../domaine/donjon';
+import { delierLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree } from '../domaine/donjon';
 import { Bouton, Ecran } from './commun';
 import { PortraitDe } from './portrait';
 
@@ -79,13 +79,15 @@ function FicheLieu({
   const [notes, setNotes] = useState(lieu.notes ?? '');
   const [habitants, setHabitants] = useState<string[]>([]);
   /** 5.6 : son donjon (un de ceux de la liste des donjons). */
-  const [donjons, setDonjons] = useState<Donjon[]>([]);
+  const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
   const [donjonId, setDonjonId] = useState('');
   useEffect(() => {
     base.pnjs.where('lieuId').equals(lieu.id).toArray().then((p) => setHabitants(p.map((x) => x.nom)));
     void (async () => {
-      setDonjons(await donjonsLiables(base, lieu.id));
-      setDonjonId((await donjonDuLieu(base, lieu.id))?.id ?? '');
+      const choix = await donjonsLiables(base, lieu.id);
+      setDonjons(choix);
+      const sienne = choix.find((c) => c.porte.lieuId === lieu.id);
+      setDonjonId(sienne ? `${sienne.d.id}|${sienne.porte.i}` : '');
     })();
   }, [lieu.id]);
 
@@ -97,7 +99,10 @@ function FicheLieu({
       climat: climat || undefined,
       notes,
     });
-    if (donjonId) await lierDonjon(base, donjonId, lieu.id);
+    if (donjonId) {
+      const [id, i] = donjonId.split('|');
+      await lierDonjon(base, id!, lieu.id, Number(i));
+    }
     else await delierLieu(base, lieu.id);
     onFermer();
   };
@@ -136,9 +141,9 @@ function FicheLieu({
           Son donjon
           <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
             <option value="">aucun</option>
-            {donjons.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.nom}
+            {donjons.map((c) => (
+              <option key={`${c.d.id}|${c.porte.i}`} value={`${c.d.id}|${c.porte.i}`}>
+                {nomChoixEntree(c)}
               </option>
             ))}
           </select>

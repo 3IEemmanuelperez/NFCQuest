@@ -1004,10 +1004,10 @@ const CHAPITRES: Chapitre[] = [
             moyen ou grand, avec salles, coffres, pièges, escalier et, souvent,
             un passage secret vers un caveau) ; un fichier CSV au format du
             PicoCalc (0 couloir, 1 mur, et en plus 2 coffre, 3 piège, 4
-            escalier, 5 départ, 6 échelle, 7 passage secret ; une ligne « --- »
-            entre deux niveaux ; jusqu’à 100 × 100) ; ou dessiné sur une grille,
-            case par case. « CSV » l’exporte dans ce même format (sans les
-            déclencheurs, qui restent dans la sauvegarde).
+            escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret ;
+            une ligne « --- » entre deux niveaux ; jusqu’à 100 × 100) ; ou
+            dessiné sur une grille, case par case. « CSV » l’exporte dans ce
+            même format (sans les déclencheurs, qui restent dans la sauvegarde).
           </li>
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
@@ -1109,11 +1109,23 @@ const CHAPITRES: Chapitre[] = [
             <strong>Un lieu et son donjon</strong> : n’importe quel lieu (la
             cave d’une auberge, la crypte d’un village…) peut avoir un de tes
             donjons dessinés ou importés. Lie-les dans la fiche du lieu (carnet
-            de lieux, « Son donjon »), dans l’éditeur (« Sous quel lieu ? ») ou
-            en créant le lieu à l’arrivée. Sur place, le bouton devient
-            « Descendre : » suivi du nom du donjon. Un souterrain, des ruines,
-            une forteresse ou un sanctuaire sans donjon lié proposent tes
-            donjons libres, ou un donjon au hasard. Un lieu n’a qu’un donjon.
+            de lieux, « Son donjon »), dans l’éditeur ou en créant le lieu à
+            l’arrivée. Sur place, le bouton devient « Descendre : » suivi du nom
+            du donjon. Un souterrain, des ruines, une forteresse ou un
+            sanctuaire sans donjon lié proposent tes donjons libres, ou un
+            donjon au hasard. Un lieu mène à une seule entrée.
+          </li>
+          <li>
+            <strong>Plusieurs entrées</strong> : un donjon dessiné ou importé
+            peut avoir plusieurs cases Entrée, chacune liée à son lieu dans
+            l’éditeur (« Entrée 2 mène à… »), comme la porte de Durin et la
+            sortie après le pont de Khazad-dûm. On descend par l’entrée du lieu
+            où l’on est ; par la même porte qu’à la dernière fois, on reprend où
+            l’on était. C’est toujours la même partie : ce qui est vu, ouvert ou
+            déclenché le reste. Sur une entrée liée à un lieu,{" "}
+            <strong>Ressortir à</strong> suivi du nom du lieu y fait arriver la
+            Compagnie : une ligne au journal, une visite au carnet, et la
+            journée se poursuit sur place.
           </li>
         </ul>
       </>
