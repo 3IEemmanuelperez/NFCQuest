@@ -153,6 +153,8 @@ export const bonusPvAuto = (s: SaisieCreature) => s.pv.nombre * mod(s.carac.con)
 export function pvDeSaisie(s: SaisieCreature): { moyenne: number; formule: string } {
   const bonus = s.pv.bonus ?? bonusPvAuto(s);
   const moyenne = Math.max(1, Math.floor(s.pv.nombre * ((s.pv.faces + 1) / 2) + bonus));
+  // 5.5.1 : sans dé de vie, des PV fixes (les esprits convoqués de Tasha : « 40 »).
+  if (!s.pv.nombre) return { moyenne, formule: String(moyenne) };
   return { moyenne, formule: `${s.pv.nombre}d${s.pv.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}` };
 }
 
@@ -173,6 +175,8 @@ export function texteAttaque(a: AttaqueSaisie, s: SaisieCreature): string {
     const bonus = (l.plusMod ? m : 0) + (l.bonus ?? 0);
     const moyenne = Math.max(1, Math.floor((l.nombre * (l.faces + 1)) / 2 + bonus));
     const formule = `${l.nombre}d${l.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`;
+    // 5.5.1 : des dégâts fixes, sans dé (« 1 dégâts perforants »).
+    if (!l.nombre) return `${moyenne} dégâts ${ADJECTIFS[l.type] ?? l.type}`;
     return `${moyenne} (${formule}) dégâts ${ADJECTIFS[l.type] ?? l.type}`;
   });
   const touche = lignes.length ? ` Touché : ${lignes.join(' plus ')}.` : '';

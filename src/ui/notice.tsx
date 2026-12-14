@@ -642,11 +642,18 @@ const CHAPITRES: Chapitre[] = [
             ou « Combat libre ».
             <p>
               <strong>Les univers</strong> : le bouton « Univers » liste les
-              tiens, avec leurs créatures et leurs sorts. Renomme-les,
-              partage-les en fichier, efface-les, ou importe un univers reçu :
-              QuestMonster, Héros &amp; Dragons, Dragons… Un fichier remplace ce
-              qu’il apporte (ses créatures, ses sorts) et laisse le reste de
-              l’univers en place.
+              tiens, avec leurs créatures, leurs sorts et leurs objets magiques.
+              Renomme-les, partage-les en fichier, efface-les, ou importe un
+              univers reçu : QuestMonster, Héros &amp; Dragons, Dragons… Un
+              fichier remplace ce qu’il apporte (ses créatures, ses sorts, ses
+              objets magiques) et laisse le reste de l’univers en place.
+            </p>
+            <p>
+              <strong>Les PV et dégâts fixes</strong> : à la saisie d’une
+              créature, « — » comme nombre de dés donne des PV fixes (le bonus
+              seul : « 40 PV ») ou une ligne de dégâts fixes (« 1 dégâts
+              perforants »). C’est le cas des esprits que l’on convoque, dont
+              les valeurs viennent du niveau du sort.
             </p>
             <p>
               <strong>Le portrait</strong> : en haut à droite de chaque fiche,

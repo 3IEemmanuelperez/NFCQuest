@@ -318,9 +318,9 @@ function EtapeDefenses({ s, setS }: PropsEtape) {
       <p class="champ-titre">Points de vie</p>
       <div class="rangee pv-des">
         <select class="saisie" aria-label="Nombre de dés de vie" value={s.pv.nombre} onChange={(e) => setS({ ...s, pv: { ...s.pv, nombre: Number((e.target as HTMLSelectElement).value) } })}>
-          {Array.from({ length: 40 }, (_, k) => k + 1).map((n) => (
+          {Array.from({ length: 41 }, (_, k) => k).map((n) => (
             <option key={n} value={n}>
-              {n}
+              {n || '—'}
             </option>
           ))}
         </select>
@@ -736,9 +736,9 @@ function EditeurAttaque({
           {a.degats.map((l, k) => (
             <div key={k} class="ligne-degats">
               <select class="saisie" aria-label="Nombre de dés" value={l.nombre} onChange={(e) => ligne(k, { nombre: Number((e.target as HTMLSelectElement).value) })}>
-                {Array.from({ length: 20 }, (_, n) => n + 1).map((n) => (
+                {Array.from({ length: 21 }, (_, n) => n).map((n) => (
                   <option key={n} value={n}>
-                    {n}
+                    {n || '—'}
                   </option>
                 ))}
               </select>
@@ -844,9 +844,10 @@ export function GestionUnivers({
 }) {
   // Depuis les sorts, on n'a pas le bestiaire sous la main : on le lit pour compter les créatures.
   const [lues, setLues] = useState<Creature[]>([]);
-  useEffect(() => {
+  const relireCreatures = () => {
     if (!donnees) void chargerBestiaireComplet(base).then((b) => setLues(b.creatures));
-  }, [donnees]);
+  };
+  useEffect(relireCreatures, [donnees]);
   const creatures = donnees ?? lues;
   const [univers, setUnivers] = useState<Univers[]>([]);
   const [edite, setEdite] = useState<Univers>();
@@ -855,15 +856,20 @@ export function GestionUnivers({
   const [aImporter, setAImporter] = useState<FichierUnivers>();
   const choix = useRef<HTMLInputElement>(null);
   const [sortsPerso, setSortsPerso] = useState<string[]>([]);
+  const [objetsPerso, setObjetsPerso] = useState<string[]>([]);
+  // 5.5.1 : relu après chaque import, aussi quand on vient des sorts (le compte des créatures restait à 0).
   const relire = () => {
     void listerUnivers(base).then(setUnivers);
     void base.sorts.toArray().then((l) => setSortsPerso(l.map((x) => x.universId)));
+    void base.objetsMagiques.toArray().then((l) => setObjetsPerso(l.map((x) => x.universId)));
+    relireCreatures();
   };
   useEffect(() => {
     relire();
   }, []);
   const compte = (id: string) => creatures.filter((c) => ((c as { universId?: string }).universId ?? SRD.id) === id).length;
   const nbSorts = (id: string) => sortsPerso.filter((x) => x === id).length;
+  const nbObjets = (id: string) => objetsPerso.filter((x) => x === id).length;
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   const partager = async (u: Univers) => {
@@ -926,6 +932,7 @@ export function GestionUnivers({
               <span class="contexte">
                 · {pluriel(compte(u.id), 'créature')}
                 {(nbSorts(u.id) > 0 || u.id === SRD.id) && ` · ${u.id === SRD.id ? 'les sorts du SRD' : pluriel(nbSorts(u.id), 'sort')}`}
+                {nbObjets(u.id) > 0 && ` · ${nbObjets(u.id)} objet${nbObjets(u.id) > 1 ? 's' : ''} magique${nbObjets(u.id) > 1 ? 's' : ''}`}
               </span>
             </p>
             {u.id !== SRD.id && (
