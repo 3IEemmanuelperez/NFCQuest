@@ -973,22 +973,24 @@ export function GestionUnivers({
             {[
               aImporter.creatures.length ? pluriel(aImporter.creatures.length, 'créature') : '',
               aImporter.sorts?.length ? pluriel(aImporter.sorts.length, 'sort') : '',
+              aImporter.objets?.length ? `${aImporter.objets.length} objet${aImporter.objets.length > 1 ? 's' : ''} magique${aImporter.objets.length > 1 ? 's' : ''}` : '',
             ]
               .filter(Boolean)
               .join(', ') || 'vide'}
             ) ?
             {univers.some((u) => u.id === aImporter.univers.id) &&
-              ` Cet univers existe déjà : ${[aImporter.creatures.length ? 'ses créatures' : '', aImporter.sorts?.length ? 'ses sorts' : ''].filter(Boolean).join(' et ')} seront remplacés, le reste ne change pas.`}
+              ` Cet univers existe déjà : ${[aImporter.creatures.length ? 'ses créatures' : '', aImporter.sorts?.length ? 'ses sorts' : '', aImporter.objets?.length ? 'ses objets magiques' : ''].filter(Boolean).join(' et ')} seront remplacés, le reste ne change pas.`}
           </p>
           <div class="rangee">
             <Bouton
               onClick={async () => {
                 const n = await importerUnivers(base, aImporter);
                 const ns = aImporter.sorts?.length ?? 0;
+                const no = aImporter.objets?.length ?? 0;
                 setAImporter(undefined);
                 signalerSorts();
                 setMessage(
-                  `${[n ? `${n} créature${n > 1 ? 's' : ''}` : '', ns ? pluriel(ns, 'sort') : ''].filter(Boolean).join(' et ') || 'Rien'} importé${ns ? '' : 'e'}${n + ns > 1 ? 's' : ''}.`,
+                  `${[n ? `${n} créature${n > 1 ? 's' : ''}` : '', ns ? pluriel(ns, 'sort') : '', no ? `${no} objet${no > 1 ? 's' : ''} magique${no > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'Rien'} importé${ns || no ? '' : 'e'}${n + ns + no > 1 ? 's' : ''}.`,
                 );
                 relire();
                 onChange();

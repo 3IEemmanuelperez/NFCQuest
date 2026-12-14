@@ -3,6 +3,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
 import type { SortPerso } from '../domaine/sortsPerso';
+import type { ObjetPerso } from '../domaine/objetsPerso';
 import type { Portrait } from '../domaine/portraits';
 import type { Donjon } from '../domaine/donjon';
 import type { Songe } from '../domaine/songe';
@@ -47,6 +48,7 @@ export class BaseQuete extends Dexie {
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
   declare sorts: Table<SortPerso, string>;
+  declare objetsMagiques: Table<ObjetPerso, string>;
   declare portraits: Table<Portrait, string>;
 
   constructor(nom = 'nfcquest') {
@@ -99,6 +101,8 @@ export class BaseQuete extends Dexie {
     this.version(16).stores({ songes: 'id' });
     // V4.0 (Questadex) : les photos des héros, PNJ, lieux, objets, haltes, donjons, aventures et quêtes.
     this.version(17).stores({ images: 'id, famille' });
+    // 5.5 (objets magiques par univers) : les objets magiques des livres ajoutés.
+    this.version(18).stores({ objetsMagiques: 'id, universId' });
   }
 }
 

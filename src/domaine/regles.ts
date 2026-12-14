@@ -27,6 +27,8 @@ export interface ObjetMagique {
   blocs: Bloc[];
   /** Un objet né avec Questaria (le carnet…), pas du SRD. */
   questaria?: boolean;
+  /** 5.5 : l'univers d'un objet venu d'un livre ajouté (absent : le SRD). */
+  universId?: string;
 }
 
 export interface Regles {

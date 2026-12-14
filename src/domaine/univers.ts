@@ -1,5 +1,7 @@
 // Les univers et les créatures que le joueur ajoute lui-même au Bestiaire.
 // Elles restent sur son téléphone (et dans ses sauvegardes) : jamais dans le dépôt public.
+import type { ObjetMagique } from './regles';
+import { objetValide } from './objetsPerso';
 import type { BaseQuete } from '../donnees/base';
 import { CARACS, chargerBestiaire, type Bestiaire, type Carac, type Creature } from './bestiaire';
 import { xpDuFp, type Fp } from './combat';
@@ -310,8 +312,9 @@ export async function enregistrerUnivers(db: BaseQuete, u: Univers): Promise<voi
 /** Effacer un univers efface ses créatures, ses sorts et ses antagonistes avec lui. */
 export async function effacerUnivers(db: BaseQuete, id: string): Promise<void> {
   if (id === SRD.id) return;
-  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts], async () => {
+  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts, db.objetsMagiques], async () => {
     await db.creatures.where('universId').equals(id).delete();
+    await db.objetsMagiques.where('universId').equals(id).delete();
     // Ses sorts partent aussi des grimoires des héros qui les connaissaient.
     const sorts = new Set((await db.sorts.where('universId').equals(id).toArray()).map((x) => x.id));
     await db.sorts.where('universId').equals(id).delete();
@@ -377,6 +380,8 @@ export interface FichierUnivers {
   antagonistes?: Heros[];
   /** Depuis la 2.5 : les sorts de l'univers. */
   sorts?: Sort[];
+  /** Depuis la 5.5 : les objets magiques de l'univers. */
+  objets?: ObjetMagique[];
 }
 
 export async function exporterUnivers(db: BaseQuete, id: string): Promise<FichierUnivers> {
@@ -385,6 +390,7 @@ export async function exporterUnivers(db: BaseQuete, id: string): Promise<Fichie
   const creatures = (await db.creatures.where('universId').equals(id).toArray()).map((c) => ({ id: c.id, saisie: c.saisie }));
   const antagonistes = await db.heros.filter((h) => h.antagoniste?.universId === id).toArray();
   const sorts = (await db.sorts.where('universId').equals(id).toArray()).map((p) => p.sort);
+  const objets = (await db.objetsMagiques.where('universId').equals(id).toArray()).map((p) => p.objet);
   return {
     format: FORMAT_UNIVERS,
     version: 1,
@@ -392,6 +398,7 @@ export async function exporterUnivers(db: BaseQuete, id: string): Promise<Fichie
     creatures,
     ...(antagonistes.length ? { antagonistes } : {}),
     ...(sorts.length ? { sorts } : {}),
+    ...(objets.length ? { objets } : {}),
   };
 }
 
@@ -405,8 +412,8 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
     throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   const f = d as Partial<FichierUnivers>;
-  // Un « livre » peut n'apporter que des sorts, ou que des créatures.
-  if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || (!Array.isArray(f.creatures) && !Array.isArray(f.sorts))) {
+  // Un « livre » peut n'apporter que des sorts, que des créatures, ou que des objets magiques (5.5).
+  if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || (!Array.isArray(f.creatures) && !Array.isArray(f.sorts) && !Array.isArray(f.objets))) {
     throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
   }
   if (f.univers.id === SRD.id) throw new UniversInvalide('Le SRD est déjà dans l’app.');
@@ -421,13 +428,22 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
 export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise<number> {
   const antagonistes = (f.antagonistes ?? []).filter((h) => h?.id && h.antagoniste);
   const sorts = (f.sorts ?? []).filter((x) => x?.id && x.nom);
-  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts], async () => {
+  const objets = (f.objets ?? []).filter(objetValide);
+  await db.transaction('rw', [db.univers, db.creatures, db.heros, db.sorts, db.objetsMagiques], async () => {
     if (f.creatures.length) await db.creatures.where('universId').equals(f.univers.id).delete();
     if (sorts.length) await db.sorts.where('universId').equals(f.univers.id).delete();
+    if (objets.length) await db.objetsMagiques.where('universId').equals(f.univers.id).delete();
     if (antagonistes.length) await db.heros.filter((h) => h.antagoniste?.universId === f.univers.id).delete();
     const avant = await db.univers.get(f.univers.id);
     if (avant) f = { ...f, univers: { ...f.univers, creeLe: avant.creeLe } };
     await db.univers.put(f.univers);
+    // Un id d'objet est unique dans tout le téléphone : on le préfixe par l'univers s'il ne l'est pas déjà.
+    await db.objetsMagiques.bulkPut(
+      objets.map((x) => {
+        const id = x.id.startsWith(`${f.univers.id}:`) ? x.id : `${f.univers.id}:${x.id}`;
+        return { id, universId: f.univers.id, creeLe: new Date().toISOString(), objet: { ...x, id, universId: f.univers.id } };
+      }),
+    );
     await db.sorts.bulkPut(
       sorts.map((x) => ({ id: x.id, universId: f.univers.id, creeLe: new Date().toISOString(), sort: { ...x, universId: f.univers.id } })),
     );

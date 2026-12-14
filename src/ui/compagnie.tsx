@@ -49,6 +49,9 @@ import { Bouton, Ecran } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Ico } from './icones';
 import { PortraitDe } from './portrait';
+import { chargerRegles, type ObjetMagique } from '../domaine/regles';
+import { listerObjetsPerso, possessionDepuisObjet, universDeLObjet } from '../domaine/objetsPerso';
+import { SRD } from '../domaine/univers';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -1461,8 +1464,20 @@ function resumePossession(p: Possession): string {
   return morceaux.length ? `· ${morceaux.join(', ')}` : '';
 }
 
+/** Les objets magiques à proposer (5.5) : ceux du SRD et des univers du joueur, rangés par univers. */
+function useCatalogueObjets(): { objets: ObjetMagique[]; univers: Univers[] } | undefined {
+  const [c, setC] = useState<{ objets: ObjetMagique[]; univers: Univers[] }>();
+  useEffect(() => {
+    void Promise.all([chargerRegles(), listerObjetsPerso(base), listerUnivers(base)]).then(([r, perso, univers]) =>
+      setC({ objets: [...r.objets, ...perso].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), univers }),
+    );
+  }, []);
+  return c;
+}
+
 function EtapeEquipement({ h, setH }: PropsEtape) {
   const [ouverte, setOuverte] = useState<string>();
+  const catalogue = useCatalogueObjets();
   const v = calculer(h);
   const ajouter = (p: Possession) => {
     // Une nouvelle armure (ou un bouclier) portée remplace l'ancienne sur soi.
@@ -1531,6 +1546,36 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
           ))}
         </select>
       </label>
+      {catalogue && (
+        <label class="champ">
+          Ajouter un objet magique
+          <select
+            class="saisie"
+            value=""
+            onChange={(e) => {
+              const o = catalogue.objets.find((x) => x.id === (e.target as HTMLSelectElement).value);
+              if (!o) return;
+              const m = possessionDepuisObjet(o);
+              ajouter({ ...possessionObjet(crypto.randomUUID()), ...m, equipe: m.bonusCa > 0 });
+            }}
+          >
+            <option value="">— un objet du SRD ou de tes univers —</option>
+            {catalogue.univers
+              .filter((u) => catalogue.objets.some((o) => universDeLObjet(o) === u.id))
+              .map((u) => (
+                <optgroup key={u.id} label={u.id === SRD.id ? 'SRD' : u.nom}>
+                  {catalogue.objets
+                    .filter((o) => universDeLObjet(o) === u.id)
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.nom}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+          </select>
+        </label>
+      )}
       <div class="grille-choix trois">
         <button class="choix" onClick={() => ajouter(possessionBouclier(crypto.randomUUID()))}>
           + Bouclier

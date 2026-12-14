@@ -25,8 +25,22 @@ import { base } from "../donnees/base";
 import { Bouton } from "./commun";
 import { jeterFormule, Jet } from "./des";
 import { allerA, useNavigation } from "./navigation";
-import { PortraitDe } from './portrait';
-import { cleObjet } from '../domaine/images';
+import { PortraitDe } from "./portrait";
+import { sectionsParLettre } from "./bestiaire";
+import {
+  avecObjetsPerso,
+  listerObjetsPerso,
+  universDeLObjet,
+} from "../domaine/objetsPerso";
+import {
+  importerUnivers,
+  listerUnivers,
+  lireFichierUnivers,
+  SRD,
+  UniversInvalide,
+  type Univers,
+} from "../domaine/univers";
+import { cleObjet } from "../domaine/images";
 
 // ---------------------------------------------------------------- le glossaire, partout
 
@@ -283,15 +297,26 @@ const ICONES_CHAPITRES: Record<string, string> = {
 export function OngletRegles() {
   const nav = useNavigation();
   const [r, setR] = useState<Regles>();
+  const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [pile, setPile] = useState<Vue[]>([{ type: "accueil" }]);
   const [requete, setRequete] = useState("");
   const [marques, setMarques] = useState<string[]>([]);
   const vue = pile[pile.length - 1]!;
 
   useEffect(() => {
-    chargerRegles().then(setR);
+    void recharger();
     lireMarquePages(base).then(setMarques);
   }, []);
+  // Les objets des univers du joueur (5.5) rejoignent ceux du SRD.
+  const recharger = async () => {
+    const [regles, perso, u] = await Promise.all([
+      chargerRegles(),
+      listerObjetsPerso(base),
+      listerUnivers(base),
+    ]);
+    setR(avecObjetsPerso(regles, perso));
+    setUnivers(u);
+  };
   // Arrivée depuis une définition (« Dans les Règles ») : la section du terme.
   useEffect(() => {
     if (nav.regle && nav.haut === "regles")
@@ -343,13 +368,20 @@ export function OngletRegles() {
   }
   if (vue.type === "objets")
     return (
-      <ListeObjets objets={r.objets} onOuvrir={ouvrir} onRetour={retour} />
+      <ListeObjets
+        objets={r.objets}
+        univers={univers}
+        onOuvrir={ouvrir}
+        onRetour={retour}
+        onImporte={recharger}
+      />
     );
   if (vue.type === "objet") {
     const o = r.objets.find((x) => x.id === vue.id)!;
     return (
       <VueObjet
         o={o}
+        u={univers.find((x) => x.id === universDeLObjet(o) && x.id !== SRD.id)}
         marque={marques.includes(o.id)}
         onMarquer={() => marquer(o.id)}
         onRetour={retour}
@@ -558,17 +590,47 @@ function VueSection({
   );
 }
 
+const CLE_OBJ_UNIVERS = "nfcquest.objets.univers";
+const CLE_OBJ_SECTIONS = "nfcquest.objets.sections";
+function memoire(cle: string): string | undefined {
+  try {
+    return localStorage.getItem(cle) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+function retenir(cle: string, v: string) {
+  try {
+    localStorage.setItem(cle, v);
+  } catch {
+    /* rien */
+  }
+}
+
+/**
+ * Les objets magiques de A à Z (5.5), comme le recueil de sorts : les univers en puces (le SRD, puis les
+ * livres ajoutés), les lettres repliables, la recherche et la rareté ; en bas, l'ajout d'un fichier d'objets.
+ */
 function ListeObjets({
   objets,
+  univers,
   onOuvrir,
   onRetour,
+  onImporte,
 }: {
   objets: ObjetMagique[];
+  univers: Univers[];
   onOuvrir: (id: string) => void;
   onRetour: () => void;
+  onImporte: () => Promise<void>;
 }) {
   const [filtre, setFiltre] = useState("");
   const [rarete, setRarete] = useState("");
+  const [choix, choisir] = useState(() => memoire(CLE_OBJ_UNIVERS) ?? "");
+  const [ouvertes, setOuvertes] = useState<Set<string>>(
+    () => new Set(JSON.parse(memoire(CLE_OBJ_SECTIONS) ?? "[]") as string[]),
+  );
+  const [message, setMessage] = useState("");
   const RARETES = [
     "courant",
     "peu courant",
@@ -577,15 +639,56 @@ function ListeObjets({
     "légendaire",
     "artefact",
   ];
+  const avecObjets = univers.filter(
+    (u) => u.id !== SRD.id && objets.some((o) => universDeLObjet(o) === u.id),
+  );
+  const vu =
+    choix && (choix === SRD.id || avecObjets.some((u) => u.id === choix))
+      ? choix
+      : "";
+  const couleur = new Map(univers.map((u) => [u.id, u.couleur]));
   const liste = useMemo(() => {
     const f = normaliser(filtre.trim());
     return objets.filter(
       (o) =>
+        (!vu || universDeLObjet(o) === vu) &&
         (!f || normaliser(`${o.nom} ${o.sousTitre}`).includes(f)) &&
         (!rarete ||
           new RegExp(`(^|, )${rarete}`, "i").test(o.sousTitre.split("(")[0]!)),
     );
-  }, [filtre, rarete, objets]);
+  }, [filtre, rarete, objets, vu]);
+  const sections = sectionsParLettre(liste);
+  const toutOuvert = filtre.trim() !== "" || liste.length <= 15;
+  const basculer = (l: string) =>
+    setOuvertes((o) => {
+      const n = new Set(o);
+      if (n.has(l)) n.delete(l);
+      else n.add(l);
+      retenir(CLE_OBJ_SECTIONS, JSON.stringify([...n]));
+      return n;
+    });
+  const importer = async (fichier: File) => {
+    try {
+      const f = lireFichierUnivers(await fichier.text());
+      if (!f.objets?.length) {
+        setMessage("Ce fichier d'univers n'apporte pas d'objets magiques.");
+        return;
+      }
+      await importerUnivers(base, f);
+      await onImporte();
+      retenir(CLE_OBJ_UNIVERS, f.univers.id);
+      choisir(f.univers.id);
+      setMessage(
+        `${f.objets.length} objet${f.objets.length > 1 ? "s" : ""} magique${f.objets.length > 1 ? "s" : ""} dans « ${f.univers.nom} ».`,
+      );
+    } catch (e) {
+      setMessage(
+        e instanceof UniversInvalide
+          ? e.message
+          : "Ce fichier n'a pas pu être lu.",
+      );
+    }
+  };
   return (
     <>
       <h1>Objets magiques</h1>
@@ -596,6 +699,32 @@ function ListeObjets({
         value={filtre}
         onInput={(e) => setFiltre((e.target as HTMLInputElement).value)}
       />
+      {avecObjets.length > 0 && (
+        <div class="univers-filtre">
+          <button
+            class={vu === "" ? "puce actif" : "puce"}
+            onClick={() => (choisir(""), retenir(CLE_OBJ_UNIVERS, ""))}
+          >
+            tous
+          </button>
+          {[univers.find((u) => u.id === SRD.id) ?? SRD, ...avecObjets].map(
+            (u) => (
+              <button
+                key={u.id}
+                class={vu === u.id ? "puce actif" : "puce"}
+                onClick={() => (choisir(u.id), retenir(CLE_OBJ_UNIVERS, u.id))}
+              >
+                <span
+                  class="pastille"
+                  style={{ background: u.couleur }}
+                  aria-hidden="true"
+                />{" "}
+                {u.nom}
+              </button>
+            ),
+          )}
+        </div>
+      )}
       <div class="univers-filtre">
         {RARETES.map((x) => (
           <button
@@ -608,21 +737,76 @@ function ListeObjets({
         ))}
       </div>
       <p class="contexte">{liste.length} objets</p>
-      <div class="bloc">
-        {liste.map((o) => (
-          <button key={o.id} class="ligne" onClick={() => onOuvrir(o.id)}>
-            <span class="ligne-texte">
-              <span class="ligne-resume">
-                {o.nom}
-                {o.questaria && (
-                  <span class="marque-questaria"> ✦ Questaria</span>
-                )}
-              </span>
-              <span class="ligne-joueur">{o.sousTitre}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      {sections.map(([lettre, l]) => {
+        const ouverte = toutOuvert || ouvertes.has(lettre);
+        return (
+          <div key={lettre} class="section-lettre">
+            <button
+              class={ouverte ? "lettre-entete ouverte" : "lettre-entete"}
+              aria-expanded={ouverte}
+              disabled={toutOuvert}
+              onClick={() => basculer(lettre)}
+            >
+              <span class="lettre">{lettre}</span>
+              <span class="lettre-filet" aria-hidden="true" />
+              <span class="lettre-compte">{l.length}</span>
+              {!toutOuvert && (
+                <span class="lettre-chevron" aria-hidden="true">
+                  ▸
+                </span>
+              )}
+            </button>
+            {ouverte && (
+              <div class="bloc">
+                {l.map((o) => {
+                  const u = universDeLObjet(o);
+                  return (
+                    <button
+                      key={o.id}
+                      class="ligne"
+                      onClick={() => onOuvrir(o.id)}
+                    >
+                      {u !== SRD.id ? (
+                        <span
+                          class="pastille"
+                          style={{ background: couleur.get(u) ?? "#888" }}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span class="pastille b-fil" aria-hidden="true" />
+                      )}
+                      <span class="ligne-texte">
+                        <span class="ligne-resume">
+                          {o.nom}
+                          {o.questaria && (
+                            <span class="marque-questaria"> ✦ Questaria</span>
+                          )}
+                        </span>
+                        <span class="ligne-joueur">{o.sousTitre}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <label class="bouton discret choix-image">
+        ❦︎ Ajouter des objets magiques (fichier)
+        <input
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const input = e.target as HTMLInputElement;
+            const f = input.files?.[0];
+            input.value = "";
+            if (f) void importer(f);
+          }}
+        />
+      </label>
+      {message && <p class="contexte">{message}</p>}
       <Bouton discret icone="retour" onClick={onRetour}>
         Retour
       </Bouton>
@@ -632,11 +816,13 @@ function ListeObjets({
 
 function VueObjet({
   o,
+  u,
   marque,
   onMarquer,
   onRetour,
 }: {
   o: ObjetMagique;
+  u?: Univers | undefined;
   marque: boolean;
   onMarquer: () => void;
   onRetour: () => void;
@@ -647,12 +833,29 @@ function VueObjet({
       <div class="regle-entete">
         <h1>{o.nom}</h1>
         <Etoile marque={marque} onMarquer={onMarquer} />
-        <PortraitDe famille="objet" cibleId={cleObjet(o.nom)} nom={o.nom} petit />
+        <PortraitDe
+          famille="objet"
+          cibleId={cleObjet(o.nom)}
+          nom={o.nom}
+          petit
+        />
       </div>
       <p class="sous-titre">
         <em>{o.sousTitre}</em>
         {o.questaria && (
           <span class="marque-questaria"> · ✦ Un objet né avec Questaria</span>
+        )}
+        {u && (
+          <span class="contexte">
+            {" "}
+            ·{" "}
+            <span
+              class="pastille"
+              style={{ background: u.couleur }}
+              aria-hidden="true"
+            />{" "}
+            {u.nom}
+          </span>
         )}
       </p>
       <Blocs blocs={o.blocs} libelle={o.nom} />

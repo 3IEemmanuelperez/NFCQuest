@@ -814,7 +814,21 @@ const CHAPITRES: Chapitre[] = [
             pièges, rencontres) et les objets magiques de A à Z. Une recherche
             sans accents, des marque-pages (☆) et des dés qui se lancent d’un
             toucher. Parmi les objets légendaires dort un objet que le SRD ne
-            connaît pas, marqué ✦ Questaria : « Le carnet de Questaria ».
+            connaît pas, marqué ✦ Questaria : « Le carnet de Questaria ».
+          </li>
+          <li>
+            <strong>Les objets magiques par univers</strong> : la liste se range
+            comme le recueil de sorts, par lettres repliables, avec la recherche
+            et la rareté. Le SRD (et ses objets ✦ Questaria) est la base ; en
+            bas, « Ajouter des objets magiques (fichier) » importe ceux d’un
+            livre dans son univers (le même que ses créatures et ses sorts), et
+            une puce par univers apparaît en haut. Ces objets se cherchent avec
+            la recherche des Règles, prennent un marque-page ☆, voyagent dans la
+            sauvegarde et le partage de l’univers, et partent avec lui s’il est
+            effacé. Dans la Compagnie, à l’étape Équipement, « Ajouter un objet
+            magique » les propose, rangés par univers : l’objet arrive magique,
+            harmonisé s’il le demande, avec ses bonus de CA et de JS pour
+            l’Anneau et la Cape de protection.
           </li>
           <li>
             Partout dans l’app (règles, sorts, aptitudes, monstres), les termes
