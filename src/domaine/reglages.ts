@@ -22,6 +22,10 @@ export interface Reglages {
   donjonCouleur: CouleurDonjon;
   /** Sur les cartes : la rose des vents, le cartouche et l'échelle. */
   carteHabillage: boolean;
+  /** 5.8 : une ration mangée à chaque nuit au camp. */
+  rations: boolean;
+  /** 5.8 : la marche forcée, au-delà de 8 heures de route. */
+  marcheForcee: boolean;
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -32,6 +36,8 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonRencontres: 'normales',
   donjonCouleur: 'vert',
   carteHabillage: true,
+  rations: true,
+  marcheForcee: true,
 };
 
 export const NOMS_COULEURS: Record<CouleurDonjon, string> = {
@@ -62,6 +68,8 @@ const CLES: Record<keyof Reglages, string> = {
   donjonRencontres: 'nfcquest.donjonRencontres',
   donjonCouleur: 'nfcquest.donjonCouleur',
   carteHabillage: 'nfcquest.carteHabillage',
+  rations: 'nfcquest.rations',
+  marcheForcee: 'nfcquest.marcheForcee',
 };
 
 // Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
@@ -71,6 +79,8 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   ficheRepliee: ['oui', 'non'],
   donjonPosition: ['oui', 'non'],
   carteHabillage: ['oui', 'non'],
+  rations: ['oui', 'non'],
+  marcheForcee: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

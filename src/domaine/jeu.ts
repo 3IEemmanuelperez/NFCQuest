@@ -1,5 +1,6 @@
 // Service de jeu : applique les décisions de la machine à états à la base locale.
 // Règle d'or : un tap enregistre son jalon AVANT que l'écran ne s'affiche.
+import { reglages } from './reglages';
 import { NOMS_BADGES, type BadgeId } from '../badges';
 import type { BaseQuete } from '../donnees/base';
 import type { Hasard } from './hasard';
@@ -435,7 +436,7 @@ export interface ResultatHalte {
 }
 
 /** Halte : le temps et la distance avancent, le moment de la journée suit. */
-export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): Promise<ResultatHalte> {
+export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number, avecMarcheForcee = reglages().marcheForcee): Promise<ResultatHalte> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
     const { quete, journee } = await lireEtat(db);
     if (!quete?.trajet || !journee?.ouverte) throw new Error('Aucun voyage en cours.');
@@ -458,7 +459,8 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number): P
       reste: m.reste,
       arrive: m.arrive,
       heure,
-      marcheForcee: marcheForcee(avant, heures, quete.trajet.moyen),
+      // 5.8 : la marche forcée se règle (Réglages, Voyage).
+      marcheForcee: avecMarcheForcee ? marcheForcee(avant, heures, quete.trajet.moyen) : [],
       trajet: m.trajet,
     };
   });
@@ -1006,13 +1008,13 @@ export interface ResultatCouchage {
  * Où dort le héros. Au camp, une ration est retirée de l'inventaire.
  * Choisir à nouveau (camp ↔ abri) rend la ration prise par erreur.
  */
-export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'abri'): Promise<ResultatCouchage> {
+export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'abri', avecRations = reglages().rations): Promise<ResultatCouchage> {
   return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.objets, db.lieux], async () => {
     const { journee } = await derniereJournee(db);
     if (!journee) throw new Error('Aucune journée.');
     const rations = (await db.objets.toArray()).filter((o) => cleNom(o.nom).includes('ration'));
     // Annule l'effet d'un choix précédent sur la même nuit.
-    if (journee.couchage === 'camp' && couchage !== 'camp') {
+    if (journee.couchage === 'camp' && couchage !== 'camp' && (journee.rationId || avecRations)) {
       const r = rations.find((o) => o.id === journee.rationId) ?? rations[0];
       if (r) {
         await db.objets.where('id').equals(r.id).modify((o) => {
@@ -1023,7 +1025,8 @@ export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'ab
     }
     const resultat: ResultatCouchage = {};
     let rationId: string | undefined;
-    if (couchage === 'camp' && journee.couchage !== 'camp') {
+    // 5.8 : les rations se règlent (Réglages, Voyage) ; sans elles, le camp ne coûte rien.
+    if (avecRations && couchage === 'camp' && journee.couchage !== 'camp') {
       const r = rations.find((o) => !o.epuise && o.quantite > 0);
       if (r) {
         const reste = r.quantite - 1;

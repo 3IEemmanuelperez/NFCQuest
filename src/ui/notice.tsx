@@ -20,7 +20,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "crepuscule",
-    role: "Ferme la journée : le camp, la ration, la garde de nuit, et « Et la quête ? ».",
+    role: "Ferme la journée : le camp, la ration (si les rations sont activées dans les Réglages), la garde de nuit, et « Et la quête ? ».",
   },
   {
     b: "memoire",
@@ -28,7 +28,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "route",
-    role: "Départ en voyage (destination, terrain, allure), ou une halte en chemin.",
+    role: "Départ en voyage (destination, terrain, allure), ou une halte en chemin. Au-delà de 8 h de route dans la journée, la marche forcée demande un jet de Constitution par heure (réglable).",
   },
   {
     b: "lieu",
@@ -1313,6 +1313,13 @@ const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Fiches repliées</strong> : sur la fiche d’une créature,
             Traits, Actions et la suite fermés au départ (par défaut).
+          </li>
+          <li>
+            <strong>Voyage</strong> : les <strong>rations</strong> (une ration
+            mangée à chaque nuit au camp) et la <strong>marche forcée</strong>{" "}
+            (au-delà de 8 h de route, un jet de sauvegarde de Constitution par
+            heure, sinon un niveau d’Épuisement). Les deux sont actives par
+            défaut ; décoche-les si ta table ne les joue pas.
           </li>
           <li>
             <strong>Donjon</strong> : la position et la direction affichées, la

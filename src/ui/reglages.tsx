@@ -20,7 +20,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-function Case({ k, children }: { k: 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage'; children: string }) {
+function Case({ k, children }: { k: 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee'; children: string }) {
   const r = useReglages();
   return (
     <label class="case">
@@ -40,6 +40,10 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>Quête</h2>
         <Case k="journalOuvert">Journal ouvert à l'arrivée</Case>
+
+        <h2>Voyage</h2>
+        <Case k="rations">Rations : une ration mangée à chaque nuit au camp</Case>
+        <Case k="marcheForcee">Marche forcée : un jet de Constitution par heure au-delà de 8 h de route</Case>
 
         <h2>Bestiaire</h2>
         <Case k="ficheRepliee">Fiches repliées : Traits, Actions et la suite fermés au départ</Case>
