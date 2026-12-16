@@ -1,16 +1,11 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { useEffect, useState } from 'preact/hooks';
 import { BADGES, NOMS_BADGES } from '../badges';
-import {
-  abonnerReglages,
-  changerReglage,
-  NOMS_COULEURS,
-  NOMS_FREQUENCES,
-  reglages,
-  type CouleurDonjon,
-  type FrequenceRencontres,
-  type Reglages,
-} from '../domaine/reglages';
+import { abonnerReglages, changerReglage, NOMS_COULEURS, NOMS_FREQUENCES, reglages, type CouleurDonjon, type FrequenceRencontres, type Reglages } from '../domaine/reglages';
+import { LANGUES, t } from '../i18n';
+
+const COULEURS = Object.keys(NOMS_COULEURS) as CouleurDonjon[];
+const FREQUENCES = Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[];
 import { Bouton, Ecran } from './commun';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
@@ -20,67 +15,90 @@ export function useReglages(): Reglages {
   return r;
 }
 
-function Case({ k, children }: { k: 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee'; children: string }) {
+type CaseReglage = 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
+
+function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
   return (
     <label class="case">
       <input type="checkbox" checked={r[k]} onChange={(e) => changerReglage(k, (e.target as HTMLInputElement).checked)} />
-      {children}
+      {t(`reglages.${k}`)}
     </label>
   );
 }
 
 export function EcranReglages({ onTermine }: { onTermine: () => void }) {
   const r = useReglages();
+  const langues = LANGUES.filter((l) => l.prete);
   return (
-    <Ecran titre="Réglages">
+    <Ecran titre={t('reglages.titre')}>
       <div class="reglages">
-        <h2>Les dés</h2>
-        <Case k="son">Bruit des dés</Case>
+        {/* 5.10 : la langue, dès qu'une deuxième est prête. */}
+        {langues.length > 1 && (
+          <>
+            <h2>{t('reglages.langue')}</h2>
+            <div class="rangee">
+              {langues.map((l) => (
+                <button
+                  key={l.code}
+                  class={r.langue === l.code ? 'choix actif' : 'choix'}
+                  lang={l.code}
+                  onClick={() => {
+                    if (l.code === r.langue) return;
+                    changerReglage('langue', l.code);
+                    location.reload();
+                  }}
+                >
+                  {l.nom}
+                </button>
+              ))}
+            </div>
+            <p class="contexte">{t('reglages.langue.aide')}</p>
+          </>
+        )}
 
-        <h2>Quête</h2>
-        <Case k="journalOuvert">Journal ouvert à l'arrivée</Case>
+        <h2>{t('reglages.des')}</h2>
+        <Case k="son" />
 
-        <h2>Voyage</h2>
-        <Case k="rations">Rations : une ration mangée à chaque nuit au camp</Case>
-        <Case k="marcheForcee">Marche forcée : un jet de Constitution par heure au-delà de 8 h de route</Case>
+        <h2>{t('reglages.quete')}</h2>
+        <Case k="journalOuvert" />
 
-        <h2>Bestiaire</h2>
-        <Case k="ficheRepliee">Fiches repliées : Traits, Actions et la suite fermés au départ</Case>
+        <h2>{t('reglages.voyage')}</h2>
+        <Case k="rations" />
+        <Case k="marcheForcee" />
 
-        <h2>Cartes</h2>
-        <Case k="carteHabillage">Habillage : rose des vents, cartouche et échelle</Case>
+        <h2>{t('reglages.bestiaire')}</h2>
+        <Case k="ficheRepliee" />
 
-        <h2>Donjon</h2>
-        <Case k="donjonPosition">Afficher la position et la direction (Pos 12/07 · Dir Nord)</Case>
-        <p class="contexte">Couleur du fil de fer</p>
+        <h2>{t('reglages.cartes')}</h2>
+        <Case k="carteHabillage" />
+
+        <h2>{t('reglages.donjon')}</h2>
+        <Case k="donjonPosition" />
+        <p class="contexte">{t('reglages.couleur')}</p>
         <div class="rangee">
-          {(Object.keys(NOMS_COULEURS) as CouleurDonjon[]).map((c) => (
+          {COULEURS.map((c) => (
             <button
               key={c}
               class={r.donjonCouleur === c ? `choix actif apercu-${c}` : `choix apercu-${c}`}
               onClick={() => changerReglage('donjonCouleur', c)}
             >
-              {NOMS_COULEURS[c]}
+              {t(`reglages.couleur.${c}`)}
             </button>
           ))}
         </div>
-        <p class="contexte">Monstres qui surgissent en marchant</p>
+        <p class="contexte">{t('reglages.rencontres')}</p>
         <div class="rangee">
-          {(Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[]).map((f) => (
-            <button
-              key={f}
-              class={r.donjonRencontres === f ? 'choix actif' : 'choix'}
-              onClick={() => changerReglage('donjonRencontres', f)}
-            >
-              {NOMS_FREQUENCES[f]}
+          {FREQUENCES.map((f) => (
+            <button key={f} class={r.donjonRencontres === f ? 'choix actif' : 'choix'} onClick={() => changerReglage('donjonRencontres', f)}>
+              {t(`reglages.rencontres.${f}`)}
             </button>
           ))}
         </div>
 
-        <h2>Essais sans NFC</h2>
+        <h2>{t('reglages.essais')}</h2>
         <details class="test">
-          <summary>Simuler un badge</summary>
+          <summary>{t('reglages.simuler')}</summary>
           <div class="liens-test">
             {BADGES.map((b) => (
               <a key={b} class={`lien-test b-${b}`} href={`?b=${b}&v=1`}>
@@ -90,7 +108,7 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
           </div>
         </details>
       </div>
-      <Bouton onClick={onTermine}>Terminé</Bouton>
+      <Bouton onClick={onTermine}>{t('commun.termine')}</Bouton>
     </Ecran>
   );
 }

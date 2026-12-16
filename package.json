@@ -1,7 +1,7 @@
 {
   "name": "nfcquest",
   "private": true,
-  "version": "5.9.0",
+  "version": "5.10.0",
   "description": "Gestionnaire de quête NFC pour D&D 2024 en solo",
   "type": "module",
   "scripts": {
@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "icons": "python3 scripts/icones.py"
+    "icons": "python3 scripts/icones.py",
+    "textes": "node scripts/textes.mjs"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

@@ -2,7 +2,13 @@ import { render } from 'preact';
 import { App } from './App';
 import { adresseSansBadge, lireBadge } from './badges';
 import { noterBadge } from './accueil';
+import { reglages } from './domaine/reglages';
+import { langue } from './i18n';
 import './style.css';
+
+// 5.10 : la langue choisie (ou celle du téléphone) avant le premier dessin.
+reglages();
+document.documentElement.lang = langue();
 
 // Le tap est lu une seule fois, puis effacé de l'adresse (pas de doublon au rechargement).
 const lecture = lireBadge(window.location.search);

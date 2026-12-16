@@ -44,6 +44,7 @@ import { EcranCarnetFils, EcranFil } from './ui/fil';
 import { EcranCrepuscule } from './ui/crepuscule';
 import { OngletDes, PlateauDes, useDes } from './ui/des';
 import { Grimoire } from './ui/grimoire';
+import { t } from './i18n';
 import { ReposNuit } from './ui/compagnie';
 import { EcranMatin, QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet } from './ui/melee';
@@ -262,24 +263,27 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   );
 }
 
-const ONGLETS: { o: Onglet; nom: string; signe: string }[] = [
-  { o: 'grimoire', nom: 'Grimoire', signe: '❦' },
-  { o: 'quete', nom: 'Quête', signe: '✦' },
-  { o: 'des', nom: 'Dés', signe: '⬢' },
+const ONGLETS: { o: Onglet; signe: string }[] = [
+  { o: 'grimoire', signe: '❦' },
+  { o: 'quete', signe: '✦' },
+  { o: 'des', signe: '⬢' },
 ];
 
 function BarreOnglets({ actif, onChoisir }: { actif: Onglet; onChoisir: (o: Onglet) => void }) {
   const dernier = useDes().historique[0];
   return (
     <nav class="barre-onglets" role="tablist">
-      {ONGLETS.map(({ o, nom, signe }) => (
+      {ONGLETS.map(({ o, signe }) => {
+        const nom = t(`onglet.${o}`);
+        return (
         <button key={o} role="tab" aria-selected={actif === o} class={actif === o ? 'onglet actif' : 'onglet'} onClick={() => onChoisir(o)}>
           <span class="onglet-signe" aria-hidden="true">
             {signe}
           </span>
           {o === 'des' && dernier ? `${nom} · ${dernier.total}` : nom}
         </button>
-      ))}
+        );
+      })}
     </nav>
   );
 }

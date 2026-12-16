@@ -1,6 +1,7 @@
 // Les réglages de l'app, rangés en un seul endroit (page Réglages, en bas de Quête).
 // Gardés dans le navigateur (localStorage), un réglage par clé : les anciennes clés
 // (bruit des dés, journal replié) sont reprises telles quelles, rien ne se perd.
+import { choisirLangue, LANGUES, langueDuTelephone, type Langue } from '../i18n';
 
 export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes';
 
@@ -26,6 +27,8 @@ export interface Reglages {
   rations: boolean;
   /** 5.8 : la marche forcée, au-delà de 8 heures de route. */
   marcheForcee: boolean;
+  /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
+  langue: Langue;
 }
 
 export const REGLAGES_DEFAUT: Reglages = {
@@ -38,6 +41,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   carteHabillage: true,
   rations: true,
   marcheForcee: true,
+  langue: 'fr',
 };
 
 export const NOMS_COULEURS: Record<CouleurDonjon, string> = {
@@ -70,6 +74,7 @@ const CLES: Record<keyof Reglages, string> = {
   carteHabillage: 'nfcquest.carteHabillage',
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
+  langue: 'nfcquest.langue',
 };
 
 // Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
@@ -93,7 +98,7 @@ function stockage(): Storage | undefined {
 
 export function lireReglages(): Reglages {
   const s = stockage();
-  const r: Reglages = { ...REGLAGES_DEFAUT };
+  const r: Reglages = { ...REGLAGES_DEFAUT, langue: langueDuTelephone() };
   if (!s) return r;
   try {
     for (const k of Object.keys(CLES) as (keyof Reglages)[]) {
@@ -103,6 +108,7 @@ export function lireReglages(): Reglages {
       if (vf) (r as unknown as Record<string, unknown>)[k] = v !== vf[1];
       else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
+      else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
     }
   } catch {
     /* rien : les réglages par défaut */
@@ -114,11 +120,16 @@ let courant: Reglages | undefined;
 const abonnes = new Set<(r: Reglages) => void>();
 
 export function reglages(): Reglages {
-  return (courant ??= lireReglages());
+  if (!courant) {
+    courant = lireReglages();
+    choisirLangue(courant.langue);
+  }
+  return courant;
 }
 
 export function changerReglage<K extends keyof Reglages>(k: K, v: Reglages[K]) {
   courant = { ...reglages(), [k]: v };
+  if (k === 'langue') choisirLangue(v as Langue);
   const s = stockage();
   try {
     const vf = VRAI[k];
