@@ -1,0 +1,274 @@
+{
+ "_attribution": "Este trabajo incluye material del Documento de referencia del sistema 5.2.1 (\"SRD 5.2.1\") de Wizards of the Coast LLC, disponible en https://www.dndbeyond.com/srd. El SRD 5.2.1 se distribuye bajo la licencia Creative Commons Atribución 4.0 Internacional, disponible en https://creativecommons.org/licenses/by/4.0/legalcode.",
+ "armes": {
+  "Bâton de combat": {
+   "nom": "Bastón",
+   "type": "contundente",
+   "proprietes": "Versátil (1d8)",
+   "botte": "Derribar"
+  },
+  "Dague": {
+   "nom": "Daga",
+   "type": "perforante",
+   "proprietes": "Arrojadiza (alcance 6/18), ligera, sutil",
+   "botte": "Mellar"
+  },
+  "Gourdin": {
+   "nom": "Garrote",
+   "type": "contundente",
+   "proprietes": "Ligero",
+   "botte": "Ralentizar"
+  },
+  "Hachette": {
+   "nom": "Hacha de mano",
+   "type": "cortante",
+   "proprietes": "Arrojadiza (alcance 6/18), ligera",
+   "botte": "Molestar"
+  },
+  "Javeline": {
+   "nom": "Jabalina",
+   "type": "perforante",
+   "proprietes": "Arrojadiza (alcance 9/36)",
+   "botte": "Ralentizar"
+  },
+  "Lance": {
+   "nom": "Lanza",
+   "type": "perforante",
+   "proprietes": "Arrojadiza (alcance 6/18), versátil (1d8)",
+   "botte": "Debilitar"
+  },
+  "Marteau léger": {
+   "nom": "Martillo ligero",
+   "type": "contundente",
+   "proprietes": "Arrojadizo (alcance 6/18), ligero",
+   "botte": "Mellar"
+  },
+  "Masse d’armes": {
+   "nom": "Maza",
+   "type": "contundente",
+   "proprietes": "—",
+   "botte": "Debilitar"
+  },
+  "Massue": {
+   "nom": "Garrote grande",
+   "type": "contundente",
+   "proprietes": "A dos manos",
+   "botte": "Empujar"
+  },
+  "Serpe": {
+   "nom": "Hoz",
+   "type": "cortante",
+   "proprietes": "Ligera",
+   "botte": "Mellar"
+  },
+  "Arbalète légère": {
+   "nom": "Ballesta ligera",
+   "type": "perforante",
+   "proprietes": "A dos manos, munición (alcance 24/96; virote), recarga",
+   "botte": "Ralentizar"
+  },
+  "Arc court": {
+   "nom": "Arco corto",
+   "type": "perforante",
+   "proprietes": "A dos manos, munición (alcance 24/96; flecha)",
+   "botte": "Molestar"
+  },
+  "Fléchette": {
+   "nom": "Dardo",
+   "type": "perforante",
+   "proprietes": "Arrojadizo (alcance 6/18), sutil",
+   "botte": "Molestar"
+  },
+  "Fronde": {
+   "nom": "Honda",
+   "type": "contundente",
+   "proprietes": "Munición (alcance 9/36; proyectil)",
+   "botte": "Ralentizar"
+  },
+  "Cimeterre": {
+   "nom": "Cimitarra",
+   "type": "cortante",
+   "proprietes": "Ligera, sutil",
+   "botte": "Mellar"
+  },
+  "Coutille": {
+   "nom": "Guja",
+   "type": "cortante",
+   "proprietes": "A dos manos, gran alcance, pesada",
+   "botte": "Rozar"
+  },
+  "Épée à deux mains": {
+   "nom": "Espadón",
+   "type": "cortante",
+   "proprietes": "A dos manos, pesado",
+   "botte": "Rozar"
+  },
+  "Épée courte": {
+   "nom": "Espada corta",
+   "type": "perforante",
+   "proprietes": "Ligera, sutil",
+   "botte": "Molestar"
+  },
+  "Épée longue": {
+   "nom": "Espada larga",
+   "type": "cortante",
+   "proprietes": "Versátil (1d10)",
+   "botte": "Debilitar"
+  },
+  "Fléau d’armes": {
+   "nom": "Mangual",
+   "type": "contundente",
+   "proprietes": "—",
+   "botte": "Debilitar"
+  },
+  "Fouet": {
+   "nom": "Látigo",
+   "type": "cortante",
+   "proprietes": "Gran alcance, sutil",
+   "botte": "Ralentizar"
+  },
+  "Hache à deux mains": {
+   "nom": "Hacha a dos manos",
+   "type": "cortante",
+   "proprietes": "A dos manos, pesada",
+   "botte": "Hender"
+  },
+  "Hache d’armes": {
+   "nom": "Hacha de guerra",
+   "type": "cortante",
+   "proprietes": "Versátil (1d10)",
+   "botte": "Derribar"
+  },
+  "Hallebarde": {
+   "nom": "Alabarda",
+   "type": "cortante",
+   "proprietes": "A dos manos, gran alcance, pesada",
+   "botte": "Hender"
+  },
+  "Lance d’arçon": {
+   "nom": "Lanza de caballería",
+   "type": "perforante",
+   "proprietes": "A dos manos (salvo montado), gran alcance, pesada",
+   "botte": "Derribar"
+  },
+  "Maillet d’armes": {
+   "nom": "Maza a dos manos",
+   "type": "contundente",
+   "proprietes": "A dos manos, pesada",
+   "botte": "Derribar"
+  },
+  "Marteau de guerre": {
+   "nom": "Martillo de guerra",
+   "type": "contundente",
+   "proprietes": "Versátil (1d10)",
+   "botte": "Empujar"
+  },
+  "Morgenstern": {
+   "nom": "Lucero del alba",
+   "type": "perforante",
+   "proprietes": "—",
+   "botte": "Debilitar"
+  },
+  "Pic de guerre": {
+   "nom": "Pico de guerra",
+   "type": "perforante",
+   "proprietes": "Versátil (1d10)",
+   "botte": "Debilitar"
+  },
+  "Pique": {
+   "nom": "Pica",
+   "type": "perforante",
+   "proprietes": "A dos manos, gran alcance, pesada",
+   "botte": "Empujar"
+  },
+  "Rapière": {
+   "nom": "Estoque",
+   "type": "perforante",
+   "proprietes": "Sutil",
+   "botte": "Molestar"
+  },
+  "Trident": {
+   "nom": "Tridente",
+   "type": "perforante",
+   "proprietes": "Arrojadizo (alcance 6/18), versátil (1d10)",
+   "botte": "Derribar"
+  },
+  "Arbalète de poing": {
+   "nom": "Ballesta de mano",
+   "type": "perforante",
+   "proprietes": "Ligera, munición (alcance 9/36; virote), recarga",
+   "botte": "Molestar"
+  },
+  "Arbalète lourde": {
+   "nom": "Ballesta pesada",
+   "type": "perforante",
+   "proprietes": "A dos manos, munición (alcance 30/120; virote), pesada, recarga",
+   "botte": "Empujar"
+  },
+  "Arc long": {
+   "nom": "Arco largo",
+   "type": "perforante",
+   "proprietes": "A dos manos, munición (alcance 45/180; flecha), pesado",
+   "botte": "Ralentizar"
+  },
+  "Mousquet": {
+   "nom": "Mosquete",
+   "type": "perforante",
+   "proprietes": "A dos manos, munición (alcance 12/36; bala), recarga",
+   "botte": "Ralentizar"
+  },
+  "Pistolet": {
+   "nom": "Pistola",
+   "type": "perforante",
+   "proprietes": "Munición (alcance 9/27; bala), recarga",
+   "botte": "Molestar"
+  },
+  "Sarbacane": {
+   "nom": "Cerbatana",
+   "type": "perforante",
+   "proprietes": "Munición (alcance 7,5/30; dardo), recarga",
+   "botte": "Molestar"
+  }
+ },
+ "armures": {
+  "Armure matelassée": {
+   "nom": "Armadura acolchada"
+  },
+  "Armure de cuir": {
+   "nom": "Armadura de cuero"
+  },
+  "Armure de cuir clouté": {
+   "nom": "Armadura de cuero tachonado"
+  },
+  "Armure de peaux": {
+   "nom": "Armadura de pieles"
+  },
+  "Chemise de mailles": {
+   "nom": "Camisa de malla"
+  },
+  "Armure d’écailles": {
+   "nom": "Cota de escamas"
+  },
+  "Cuirasse": {
+   "nom": "Coraza"
+  },
+  "Demi-plate": {
+   "nom": "Media armadura"
+  },
+  "Broigne": {
+   "nom": "Cota guarnecida"
+  },
+  "Cotte de mailles": {
+   "nom": "Cota de malla"
+  },
+  "Clibanion": {
+   "nom": "Armadura de bandas"
+  },
+  "Harnois": {
+   "nom": "Armadura de placas"
+  }
+ },
+ "bouclier": {
+  "nom": "Escudo"
+ }
+}

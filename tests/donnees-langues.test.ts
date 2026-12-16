@@ -14,6 +14,10 @@ import glossaireEs from '../data/es/glossaire.json';
 import aptitudesFr from '../data/aptitudes.json';
 import aptitudesEn from '../data/en/aptitudes.json';
 import aptitudesEs from '../data/es/aptitudes.json';
+import armesFr from '../data/armes.json';
+import armuresFr from '../data/armures.json';
+import equipementEn from '../data/en/equipement.json';
+import equipementEs from '../data/es/equipement.json';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FICHIERS: Record<string, any> = {
@@ -32,6 +36,10 @@ const FICHIERS: Record<string, any> = {
   'aptitudes.json': aptitudesFr,
   'en/aptitudes.json': aptitudesEn,
   'es/aptitudes.json': aptitudesEs,
+  'armes.json': armesFr,
+  'armures.json': armuresFr,
+  'en/equipement.json': equipementEn,
+  'es/equipement.json': equipementEs,
 };
 const lire = (f: string) => FICHIERS[f];
 const TITRES = ['Traits', 'Actions', 'Actions Bonus', 'Réactions', 'Actions Légendaires'];
@@ -141,6 +149,25 @@ describe('les données du SRD en anglais et en espagnol (5.10)', () => {
           expect(options(b), id).toEqual(options(a));
         }
       }
+    });
+
+    it(`armes et armures ${langue} : chaque nom traduit ; en espagnol, les mêmes portées en mètres`, () => {
+      const d = lire(`${langue}/equipement.json`);
+      expect(d._attribution).toContain('SRD 5.2.1');
+      const armesFr = lire('armes.json').armes as { nom: string; proprietes: string }[];
+      expect(Object.keys(d.armes).sort()).toEqual(armesFr.map((a) => a.nom).sort());
+      const portees = (t: string) => [...t.matchAll(/(\d+(?:,\d+)?)\/(\d+)/g)].map((m) => [parseFloat(m[1]!.replace(',', '.')), Number(m[2])]);
+      for (const a of armesFr) {
+        const x = d.armes[a.nom];
+        for (const k of ['nom', 'type', 'proprietes', 'botte']) expect(x[k]?.trim(), `${a.nom} ${k}`).toBeTruthy();
+        if (langue === 'es') expect(portees(x.proprietes), a.nom).toEqual(portees(a.proprietes));
+        // En anglais, en pieds : 6 m ↔ 20 ft.
+        else expect(portees(x.proprietes).map(([c, l]) => [c * 0.3, l * 0.3]), a.nom).toEqual(portees(a.proprietes).map(([c, l]) => [expect.closeTo(c, 0), expect.closeTo(l, 0)]));
+      }
+      const armuresFr = lire('armures.json').armures as { nom: string }[];
+      expect(Object.keys(d.armures).sort()).toEqual(armuresFr.map((a) => a.nom).sort());
+      for (const a of armuresFr) expect(d.armures[a.nom].nom.trim(), a.nom).not.toBe('');
+      expect(d.bouclier.nom).toBeTruthy();
     });
   }
 });

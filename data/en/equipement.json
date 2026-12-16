@@ -1,0 +1,274 @@
+{
+ "_attribution": "This work includes material from the System Reference Document 5.2.1 (\"SRD 5.2.1\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+ "armes": {
+  "Bâton de combat": {
+   "nom": "Quarterstaff",
+   "type": "Bludgeoning",
+   "proprietes": "Versatile (1d8)",
+   "botte": "Topple"
+  },
+  "Dague": {
+   "nom": "Dagger",
+   "type": "Piercing",
+   "proprietes": "Finesse, Light, Thrown (Range 20/60)",
+   "botte": "Nick"
+  },
+  "Gourdin": {
+   "nom": "Club",
+   "type": "Bludgeoning",
+   "proprietes": "Light",
+   "botte": "Slow"
+  },
+  "Hachette": {
+   "nom": "Handaxe",
+   "type": "Slashing",
+   "proprietes": "Light, Thrown (Range 20/60)",
+   "botte": "Vex"
+  },
+  "Javeline": {
+   "nom": "Javelin",
+   "type": "Piercing",
+   "proprietes": "Thrown (Range 30/120)",
+   "botte": "Slow"
+  },
+  "Lance": {
+   "nom": "Spear",
+   "type": "Piercing",
+   "proprietes": "Thrown (Range 20/60), Versatile (1d8)",
+   "botte": "Sap"
+  },
+  "Marteau léger": {
+   "nom": "Light Hammer",
+   "type": "Bludgeoning",
+   "proprietes": "Light, Thrown (Range 20/60)",
+   "botte": "Nick"
+  },
+  "Masse d’armes": {
+   "nom": "Mace",
+   "type": "Bludgeoning",
+   "proprietes": "—",
+   "botte": "Sap"
+  },
+  "Massue": {
+   "nom": "Greatclub",
+   "type": "Bludgeoning",
+   "proprietes": "Two-Handed",
+   "botte": "Push"
+  },
+  "Serpe": {
+   "nom": "Sickle",
+   "type": "Slashing",
+   "proprietes": "Light",
+   "botte": "Nick"
+  },
+  "Arbalète légère": {
+   "nom": "Light Crossbow",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 80/320; Bolt), Loading, Two-Handed",
+   "botte": "Slow"
+  },
+  "Arc court": {
+   "nom": "Shortbow",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 80/320; Arrow), Two-Handed",
+   "botte": "Vex"
+  },
+  "Fléchette": {
+   "nom": "Dart",
+   "type": "Piercing",
+   "proprietes": "Finesse, Thrown (Range 20/60)",
+   "botte": "Vex"
+  },
+  "Fronde": {
+   "nom": "Sling",
+   "type": "Bludgeoning",
+   "proprietes": "Ammunition (Range 30/120; Bullet)",
+   "botte": "Slow"
+  },
+  "Cimeterre": {
+   "nom": "Scimitar",
+   "type": "Slashing",
+   "proprietes": "Finesse, Light",
+   "botte": "Nick"
+  },
+  "Coutille": {
+   "nom": "Glaive",
+   "type": "Slashing",
+   "proprietes": "Heavy, Reach, Two-Handed",
+   "botte": "Graze"
+  },
+  "Épée à deux mains": {
+   "nom": "Greatsword",
+   "type": "Slashing",
+   "proprietes": "Heavy, Two-Handed",
+   "botte": "Graze"
+  },
+  "Épée courte": {
+   "nom": "Shortsword",
+   "type": "Piercing",
+   "proprietes": "Finesse, Light",
+   "botte": "Vex"
+  },
+  "Épée longue": {
+   "nom": "Longsword",
+   "type": "Slashing",
+   "proprietes": "Versatile (1d10)",
+   "botte": "Sap"
+  },
+  "Fléau d’armes": {
+   "nom": "Flail",
+   "type": "Bludgeoning",
+   "proprietes": "—",
+   "botte": "Sap"
+  },
+  "Fouet": {
+   "nom": "Whip",
+   "type": "Slashing",
+   "proprietes": "Finesse, Reach",
+   "botte": "Slow"
+  },
+  "Hache à deux mains": {
+   "nom": "Greataxe",
+   "type": "Slashing",
+   "proprietes": "Heavy, Two-Handed",
+   "botte": "Cleave"
+  },
+  "Hache d’armes": {
+   "nom": "Battleaxe",
+   "type": "Slashing",
+   "proprietes": "Versatile (1d10)",
+   "botte": "Topple"
+  },
+  "Hallebarde": {
+   "nom": "Halberd",
+   "type": "Slashing",
+   "proprietes": "Heavy, Reach, Two-Handed",
+   "botte": "Cleave"
+  },
+  "Lance d’arçon": {
+   "nom": "Lance",
+   "type": "Piercing",
+   "proprietes": "Heavy, Reach, Two-Handed (unless mounted)",
+   "botte": "Topple"
+  },
+  "Maillet d’armes": {
+   "nom": "Maul",
+   "type": "Bludgeoning",
+   "proprietes": "Heavy, Two-Handed",
+   "botte": "Topple"
+  },
+  "Marteau de guerre": {
+   "nom": "Warhammer",
+   "type": "Bludgeoning",
+   "proprietes": "Versatile (1d10)",
+   "botte": "Push"
+  },
+  "Morgenstern": {
+   "nom": "Morningstar",
+   "type": "Piercing",
+   "proprietes": "—",
+   "botte": "Sap"
+  },
+  "Pic de guerre": {
+   "nom": "War Pick",
+   "type": "Piercing",
+   "proprietes": "Versatile (1d10)",
+   "botte": "Sap"
+  },
+  "Pique": {
+   "nom": "Pike",
+   "type": "Piercing",
+   "proprietes": "Heavy, Reach, Two-Handed",
+   "botte": "Push"
+  },
+  "Rapière": {
+   "nom": "Rapier",
+   "type": "Piercing",
+   "proprietes": "Finesse",
+   "botte": "Vex"
+  },
+  "Trident": {
+   "nom": "Trident",
+   "type": "Piercing",
+   "proprietes": "Thrown (Range 20/60), Versatile (1d10)",
+   "botte": "Topple"
+  },
+  "Arbalète de poing": {
+   "nom": "Hand Crossbow",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 30/120; Bolt), Light, Loading",
+   "botte": "Vex"
+  },
+  "Arbalète lourde": {
+   "nom": "Heavy Crossbow",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed",
+   "botte": "Push"
+  },
+  "Arc long": {
+   "nom": "Longbow",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 150/600; Arrow), Heavy, Two-Handed",
+   "botte": "Slow"
+  },
+  "Mousquet": {
+   "nom": "Musket",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 40/120; Bullet), Loading, Two-Handed",
+   "botte": "Slow"
+  },
+  "Pistolet": {
+   "nom": "Pistol",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 30/90; Bullet), Loading",
+   "botte": "Vex"
+  },
+  "Sarbacane": {
+   "nom": "Blowgun",
+   "type": "Piercing",
+   "proprietes": "Ammunition (Range 25/100; Needle), Loading",
+   "botte": "Vex"
+  }
+ },
+ "armures": {
+  "Armure matelassée": {
+   "nom": "Padded Armor"
+  },
+  "Armure de cuir": {
+   "nom": "Leather Armor"
+  },
+  "Armure de cuir clouté": {
+   "nom": "Studded Leather Armor"
+  },
+  "Armure de peaux": {
+   "nom": "Hide Armor"
+  },
+  "Chemise de mailles": {
+   "nom": "Chain Shirt"
+  },
+  "Armure d’écailles": {
+   "nom": "Scale Mail"
+  },
+  "Cuirasse": {
+   "nom": "Breastplate"
+  },
+  "Demi-plate": {
+   "nom": "Half Plate Armor"
+  },
+  "Broigne": {
+   "nom": "Ring Mail"
+  },
+  "Cotte de mailles": {
+   "nom": "Chain Mail"
+  },
+  "Clibanion": {
+   "nom": "Splint Armor"
+  },
+  "Harnois": {
+   "nom": "Plate Armor"
+  }
+ },
+ "bouclier": {
+  "nom": "Shield"
+ }
+}
