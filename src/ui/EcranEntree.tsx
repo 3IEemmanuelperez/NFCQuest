@@ -101,7 +101,7 @@ export function EcranEntree({
       titre={titre ?? entree.resume}
       photo={estMoment(entree) ? <PortraitDe famille="moment" cibleId={entree.id} nom={entree.resume} /> : undefined}
     >
-      <p class="contexte">Noté · {texteContexte(entree)}</p>
+      <p class="contexte">{t('entree.note', { contexte: texteContexte(entree) })}</p>
       {avant}
       <textarea
         class="saisie"

@@ -28,6 +28,7 @@ import { EcranEntree } from './EcranEntree';
 import { RappelSauvegarde } from './EcranSauvegarde';
 import { Ico } from './icones';
 import { ChaosDuJour } from './oracle';
+import { t } from '../i18n';
 
 export function EcranCrepuscule({
   entreeId,
@@ -49,7 +50,7 @@ export function EcranCrepuscule({
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="Une ligne pour demain, un cliffhanger (facultatif)"
+      invite={t('crepuscule.invite')}
       avant={
         <Soir
           entreeId={entreeId}
@@ -77,20 +78,17 @@ function EtLaQuete({ onCloture }: { onCloture: () => void }) {
   return (
     <div class="carte et-la-quete">
       <p>
-        <strong>Et la quête ?</strong>
+        <strong>{t('crepuscule.etLaQuete')}</strong>
       </p>
       {pause ? (
         <>
-          <p class="contexte">
-            Elle est en pause. Demain, l'Aube te proposera de la reprendre, d'en reprendre une autre ou d'en commencer une
-            nouvelle.
-          </p>
+          <p class="contexte">{t('crepuscule.enPause')}</p>
         </>
       ) : (
         <div class="grille-choix trois">
           <button class="choix actif" aria-pressed="true">
             <Ico n="suivant" />
-            Continuer demain
+            {t('crepuscule.continuer')}
           </button>
           <button
             class="choix"
@@ -100,11 +98,11 @@ function EtLaQuete({ onCloture }: { onCloture: () => void }) {
             }}
           >
             <Ico n="pause" />
-            Pause
+            {t('crepuscule.pause')}
           </button>
           <button class="choix" onClick={onCloture}>
             <Ico n="clore" />
-            Clore…
+            {t('crepuscule.clore')}
           </button>
         </div>
       )}
@@ -156,7 +154,7 @@ function Soir({
 
   const vivre = (nuit: Nuit, approche: boolean) => {
     if (nuit.sorte === 'calme') onTexte(nuit.texte);
-    else onTexte(approche ? `${nuit.signe} → ${nuit.texte}` : `${nuit.signe} → tu restes caché, sur tes gardes.`);
+    else onTexte(approche ? `${nuit.signe} → ${nuit.texte}` : t('crepuscule.cache', { signe: nuit.signe ?? '' }));
     setGarde({ type: 'faite', nuit, combat: approche && nuit.sorte === 'incident' });
   };
   const combat = async () => {
@@ -166,35 +164,35 @@ function Soir({
   };
   const trancher = async (f: Fil, sorte: 'resolution' | 'abandon') => {
     await evoluerFil(base, undefined, f.id, sorte, '');
-    onTexte(`${sorte === 'resolution' ? 'Fil résolu' : 'Fil abandonné'} : ${f.titre}.`);
-    setTraites((m) => new Map(m).set(f.id, sorte === 'resolution' ? 'résolu' : 'abandonné'));
+    onTexte(t(sorte === 'resolution' ? 'crepuscule.filResolu' : 'crepuscule.filAbandonne', { titre: f.titre }));
+    setTraites((m) => new Map(m).set(f.id, t(sorte === 'resolution' ? 'crepuscule.resolu' : 'crepuscule.abandonne')));
   };
 
   return (
     <div class="carte crepuscule">
-      <h2>Où dors-tu ?</h2>
+      <h2>{t('crepuscule.ouDors')}</h2>
       <div class="grille-choix">
         <button class={couchage === 'camp' ? 'choix actif' : 'choix'} onClick={() => choisirCouchage('camp')}>
-          au camp
+          {t('crepuscule.auCamp')}
         </button>
         <button class={couchage === 'abri' ? 'choix actif' : 'choix'} onClick={() => choisirCouchage('abri')}>
-          à l'abri{resultat?.lieu ? `, à ${resultat.lieu}` : ''}
+          {resultat?.lieu ? t('crepuscule.aLAbriA', { lieu: resultat.lieu }) : t('crepuscule.aLAbri')}
         </button>
       </div>
       {couchage === 'camp' && resultat?.ration && (
         <p class="contexte">
           {resultat.ration === 'aucune'
             ? SANS_RATION
-            : `Une ration mangée (il en reste ${resultat.ration.reste}).`}
+            : t('crepuscule.ration', { n: resultat.ration.reste })}
         </p>
       )}
-      {couchage === 'abri' && <p class="contexte">Repas et lit : la bourse se règle dans l'inventaire si tu paies.</p>}
+      {couchage === 'abri' && <p class="contexte">{t('crepuscule.abriRepas')}</p>}
 
-      <h2>La garde</h2>
+      <h2>{t('crepuscule.garde')}</h2>
       {garde.type === 'attente' && (
         <>
           <Bouton discret onClick={() => vivre(proposerNuits(couchage, Math.random)[0]!, false)}>
-            Nuit calme
+            {t('crepuscule.nuitCalme')}
           </Bouton>
           <div class="rangee">
             <Bouton
@@ -206,10 +204,10 @@ function Soir({
               }}
             >
               <Ico n="repos" />
-              Que se passe-t-il cette nuit ?
+              {t('crepuscule.queSePasse')}
             </Bouton>
             <Bouton discret onClick={() => setGarde({ type: 'propositions', liste: proposerNuits(couchage, Math.random) })}>
-              3 propositions
+              {t('crepuscule.trois')}
             </Bouton>
           </div>
         </>
@@ -219,10 +217,10 @@ function Soir({
           <p class="presage">{garde.nuit.signe}</p>
           <div class="rangee">
             <Bouton discret onClick={() => vivre(garde.nuit, true)}>
-              S'approcher
+              {t('crepuscule.approcher')}
             </Bouton>
             <Bouton discret onClick={() => vivre(garde.nuit, false)}>
-              Rester caché
+              {t('crepuscule.rester')}
             </Bouton>
           </div>
         </>
@@ -237,11 +235,15 @@ function Soir({
       {garde.type === 'faite' && (
         <>
           <p class="presage">{garde.nuit.signe ? `${garde.nuit.signe} ${garde.nuit.texte}` : garde.nuit.texte}</p>
-          {garde.combat && <Bouton icone="combat" onClick={combat}>Ça tourne au combat</Bouton>}
+          {garde.combat && (
+            <Bouton icone="combat" onClick={combat}>
+              {t('crepuscule.combat')}
+            </Bouton>
+          )}
         </>
       )}
 
-      <h2>Repos long</h2>
+      <h2>{t('crepuscule.reposLong')}</h2>
       <ul class="regles">
         <li>{REGLE_REPOS_LONG}</li>
         {interrompu && <li>{REGLE_REPOS_INTERROMPU}</li>}
@@ -254,15 +256,15 @@ function Soir({
             const v = (e.target as HTMLInputElement).checked;
             setInterrompu(v);
             await marquerReposInterrompu(base, v);
-            if (v) onTexte('Repos interrompu.');
+            if (v) onTexte(t('crepuscule.interrompuNote'));
           }}
         />
-        Repos interrompu
+        {t('crepuscule.interrompu')}
       </label>
 
       {fils.length > 0 && (
         <>
-          <h2>Les fils en suspens</h2>
+          <h2>{t('crepuscule.filsSuspens')}</h2>
           {fils.map((f) => (
             <div key={f.id} class="fil-revue">
               <span class="ligne-resume">{f.titre}</span>
@@ -271,16 +273,16 @@ function Soir({
               ) : (
                 <div class="rangee">
                   <Bouton discret onClick={() => trancher(f, 'resolution')}>
-                    résolu
+                    {t('crepuscule.resolu')}
                   </Bouton>
                   <Bouton discret onClick={() => trancher(f, 'abandon')}>
-                    abandonné
+                    {t('crepuscule.abandonne')}
                   </Bouton>
                 </div>
               )}
             </div>
           ))}
-          <p class="contexte">Les autres restent en suspens.</p>
+          <p class="contexte">{t('crepuscule.autres')}</p>
         </>
       )}
     </div>

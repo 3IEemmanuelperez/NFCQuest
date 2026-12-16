@@ -19,9 +19,11 @@ import {
 import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { Ico } from './icones';
+import { t } from '../i18n';
 
 /** Ce que dit un niveau de chaos, en mots. */
-const humeur = (c: number) => (c <= 2 ? 'tout est calme' : c <= 4 ? 'sous contrôle' : c === 5 ? 'incertain' : c <= 7 ? 'agité' : 'le chaos règne');
+const humeur = (c: number) =>
+  t(c <= 2 ? 'oracle.humeur.calme' : c <= 4 ? 'oracle.humeur.controle' : c === 5 ? 'oracle.humeur.incertain' : c <= 7 ? 'oracle.humeur.agite' : 'oracle.humeur.chaos');
 
 // Les dernières consultations, le temps de la session.
 let memoire: (Consultation | { inspiration: Inspiration; mots: string[] })[] = [];
@@ -30,9 +32,11 @@ let memoire: (Consultation | { inspiration: Inspiration; mots: string[] })[] = [
 export function derniereReponseOracle(): string | undefined {
   const x = memoire[0];
   if (!x) return undefined;
-  if ('inspiration' in x) return `Oracle, inspiration (${INSPIRATIONS[x.inspiration].nom}) : ${x.mots.join(', ')}`;
-  const r = `${x.question ? `Oracle : «\u00a0${x.question}\u00a0» — ` : 'Oracle : '}${REPONSES[x.reponse].nom} (d100\u00a0${x.d100})`;
-  return x.evenement ? `${r}. Coup du destin : ${x.evenement.theme}${x.evenement.cible ? ` (${x.evenement.cible})` : ''}, ${x.evenement.mots.join(', ')}` : r;
+  if ('inspiration' in x) return t('oracle.journalInspiration', { nom: INSPIRATIONS[x.inspiration].nom, mots: x.mots.join(', ') });
+  const r = `${x.question ? t('oracle.journalQuestion', { question: x.question }) : t('oracle.journal')}${REPONSES[x.reponse].nom} ${t('oracle.deCourt', { d: x.d100 })}`;
+  return x.evenement
+    ? `${t('oracle.coupDuDestin', { r, theme: x.evenement.theme })}${x.evenement.cible ? ` (${x.evenement.cible})` : ''}, ${x.evenement.mots.join(', ')}`
+    : r;
 }
 
 export function Oracle() {
@@ -54,11 +58,11 @@ export function Oracle() {
     <>
       <input
         class="saisie"
-        placeholder="Ta question (facultatif) : le passeur ment-il ?"
+        placeholder={t('oracle.question')}
         value={question}
         onInput={(e) => setQuestion((e.target as HTMLInputElement).value)}
       />
-      <p class="champ-titre">Probabilité</p>
+      <p class="champ-titre">{t('oracle.probabilite')}</p>
       <div class="oracle-probas">
         {PROBABILITES.map((p) => (
           <button key={p.id} class={proba === p.id ? 'choix actif' : 'choix'} onClick={() => setProba(p.id)}>
@@ -69,13 +73,13 @@ export function Oracle() {
       {chaos !== undefined && (
         <div class="oracle-chaos">
           <span>
-            Chaos <strong>{chaos}</strong> · <span class="contexte">{humeur(chaos)}</span>
+            {t('oracle.chaos')} <strong>{chaos}</strong> · <span class="contexte">{humeur(chaos)}</span>
           </span>
           <div class="compteur">
-            <button class="choix" aria-label="Moins de chaos" disabled={chaos <= CHAOS_MIN} onClick={() => changerChaos(-1)}>
+            <button class="choix" aria-label={t('oracle.moins')} disabled={chaos <= CHAOS_MIN} onClick={() => changerChaos(-1)}>
               −
             </button>
-            <button class="choix" aria-label="Plus de chaos" disabled={chaos >= CHAOS_MAX} onClick={() => changerChaos(1)}>
+            <button class="choix" aria-label={t('oracle.plus')} disabled={chaos >= CHAOS_MAX} onClick={() => changerChaos(1)}>
               +
             </button>
           </div>
@@ -87,13 +91,13 @@ export function Oracle() {
           garder(consulter(question.trim(), proba, chaos ?? 5, await lireCarnets(base), Math.random));
         }}
       >
-        Consulter l’Oracle
+        {t('oracle.consulter')}
       </Bouton>
 
       {derniere && 'reponse' in derniere && <Reponse c={derniere} />}
       {derniere && 'inspiration' in derniere && <Mots i={derniere.inspiration} mots={derniere.mots} />}
 
-      <p class="champ-titre">Inspiration</p>
+      <p class="champ-titre">{t('oracle.inspiration')}</p>
       <div class="oracle-inspirations">
         {(Object.keys(INSPIRATIONS) as Inspiration[]).map((i) => (
           <button key={i} class="choix" onClick={() => garder({ inspiration: i, mots: inspirer(i, Math.random) })}>
@@ -104,12 +108,12 @@ export function Oracle() {
 
       {historique.length > 1 && (
         <details class="oracle-historique">
-          <summary>Les dernières réponses</summary>
+          <summary>{t('oracle.dernieres')}</summary>
           {historique.slice(1).map((x, k) => (
             <p key={k} class="contexte">
               {'reponse' in x
-                ? `${x.question ? `« ${x.question} » ` : ''}${REPONSES[x.reponse].nom} (d100 : ${x.d100})${x.evenement ? ` · ⚡ ${x.evenement.theme}` : ''}`
-                : `${INSPIRATIONS[x.inspiration].nom} : ${x.mots.join(' · ')}`}
+                ? `${x.question ? `${t('oracle.guillemets', { texte: x.question })} ` : ''}${REPONSES[x.reponse].nom} ${t('oracle.deCourt', { d: x.d100 })}${x.evenement ? ` · ⚡ ${x.evenement.theme}` : ''}`
+                : `${INSPIRATIONS[x.inspiration].nom}${t('commun.suite', { texte: x.mots.join(' · ') })}`}
             </p>
           ))}
         </details>
@@ -122,15 +126,15 @@ function Reponse({ c }: { c: Consultation }) {
   const r = REPONSES[c.reponse];
   return (
     <div class={`carte oracle-reponse ${c.reponse.startsWith('oui') ? 'oui' : 'non'}`}>
-      {c.question && <p class="oracle-question">« {c.question} »</p>}
+      {c.question && <p class="oracle-question">{t('oracle.guillemets', { texte: c.question })}</p>}
       <p class="oracle-mot">{r.nom}</p>
       <p class="contexte">{r.aide}</p>
       <p class="oracle-de">
-        d100 : {c.d100} · chance {c.chance} % · chaos {c.chaos}
+        {t('oracle.de', { d: c.d100, chance: c.chance, chaos: c.chaos })}
       </p>
       {c.evenement && (
         <div class="oracle-destin">
-          <p class="oracle-destin-titre">⚡ Coup du destin : {c.evenement.theme}</p>
+          <p class="oracle-destin-titre">{t('oracle.destin', { theme: c.evenement.theme })}</p>
           {c.evenement.cible && <p class="oracle-cible">{c.evenement.cible}</p>}
           <p class="oracle-mots">{c.evenement.mots.join(' · ')}</p>
         </div>
@@ -167,18 +171,18 @@ export function ChaosDuJour() {
     <div class="carte chaos-du-jour">
       <p class="meteo-titre">
         <Ico n="oracle" />
-        Le chaos de l’Oracle : {apres}
+        {t('oracle.chaosDeLOracle', { n: apres })}
       </p>
-      <p class="contexte">La journée a-t-elle été sous ton contrôle ?</p>
+      <p class="contexte">{t('oracle.journee')}</p>
       <div class="grille-choix trois">
         <button class={choix === -1 ? 'choix actif' : 'choix'} onClick={() => choisir(-1)}>
-          Sous contrôle · −1
+          {t('oracle.sousControle')}
         </button>
         <button class={choix === 0 ? 'choix actif' : 'choix'} onClick={() => choisir(0)}>
-          Entre les deux
+          {t('oracle.entreDeux')}
         </button>
         <button class={choix === 1 ? 'choix actif' : 'choix'} onClick={() => choisir(1)}>
-          Hors de contrôle · +1
+          {t('oracle.horsControle')}
         </button>
       </div>
     </div>

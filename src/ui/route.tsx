@@ -13,7 +13,7 @@ import {
   nomMoyen,
   nomTerrain,
   proposerIncidents,
-  REGLE_MARCHE_FORCEE,
+  regleMarcheForcee,
   reglesTrajet,
   resteKm,
   TERRAINS,
@@ -30,6 +30,7 @@ import { base } from '../donnees/base';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
+import { t } from '../i18n';
 
 type Ajout = { texte: string; n: number };
 
@@ -50,7 +51,7 @@ export function EcranRoute({
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="Ce que tu vois en chemin (facultatif)"
+      invite={t('route.invite')}
       avant={
         etape === 'depart' ? (
           <Depart entreeId={entreeId} onParti={() => setVersion((v) => v + 1)} />
@@ -96,7 +97,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   if (trajet) {
     return (
       <div class="carte route">
-        <p class="meteo-titre">En route vers {trajet.destination}</p>
+        <p class="meteo-titre">{t('route.enRouteVers', { destination: trajet.destination })}</p>
         <p class="contexte">
           {nomMoyen(trajet.moyen ?? 'pied')} · {dureeFloue(resteKm(trajet), trajet.moyen)}
         </p>
@@ -105,7 +106,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
             <li key={r}>{r}</li>
           ))}
         </ul>
-        <p class="contexte">À chaque halte, touche à nouveau le badge Route.</p>
+        <p class="contexte">{t('route.chaqueHalte')}</p>
       </div>
     );
   }
@@ -130,24 +131,26 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
 
   return (
     <div class="carte route">
-      <h2>{enCours ? `Reprendre la route vers ${enCours.destination} ?` : 'Je pars vers…'}</h2>
+      <h2>{enCours ? t('route.reprendre', { destination: enCours.destination }) : t('route.jePars')}</h2>
       {enCours && (
         <p class="contexte">
-          {dureeFloue(resteKm(enCours), enCours.moyen)[0]!.toUpperCase() +
-            dureeFloue(resteKm(enCours), enCours.moyen).slice(1)}
-          . Change ce qui doit l'être, ou une autre destination pour un nouveau voyage.
+          {t('route.changer', {
+            duree:
+              dureeFloue(resteKm(enCours), enCours.moyen)[0]!.toUpperCase() +
+              dureeFloue(resteKm(enCours), enCours.moyen).slice(1),
+          })}
         </p>
       )}
       <input
         class="saisie"
-        placeholder="Destination"
+        placeholder={t('route.destination')}
         value={destination}
         onInput={(e) => setDestination((e.target as HTMLInputElement).value)}
       />
       <Bouton discret icone="carte" onClick={() => ouvrirCarte()}>
-        Voir la carte
+        {t('route.voirCarte')}
       </Bouton>
-      <h2>Comment voyages-tu ?</h2>
+      <h2>{t('route.comment')}</h2>
       <div class="grille-choix">
         {MOYENS.map((m) => (
           <button key={m} class={m === moyen ? 'choix actif' : 'choix'} onClick={() => setMoyen(m)}>
@@ -157,7 +160,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       </div>
       {!reprise && (
         <>
-          <h2>À combien de jours, à ton estime ?</h2>
+          <h2>{t('route.combienJours')}</h2>
           <div class="grille-choix quatre">
             {JOURS_PROPOSES.map((j) => (
               <button key={j} class={j === jours ? 'choix actif' : 'choix'} onClick={() => setJours(j)}>
@@ -169,17 +172,17 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       )}
       {moyen !== 'bateau' && (
         <>
-          <h2>Terrain</h2>
+          <h2>{t('route.terrain')}</h2>
           <div class="grille-choix">
-            {TERRAINS.map((t) => (
-              <button key={t} class={t === terrain ? 'choix actif' : 'choix'} onClick={() => setTerrain(t)}>
-                {nomTerrain(t)}
+            {TERRAINS.map((x) => (
+              <button key={x} class={x === terrain ? 'choix actif' : 'choix'} onClick={() => setTerrain(x)}>
+                {nomTerrain(x)}
               </button>
             ))}
           </div>
         </>
       )}
-      <h2>Allure</h2>
+      <h2>{t('route.allure')}</h2>
       <div class="grille-choix trois">
         {ALLURES.map((a) => (
           <button key={a} class={a === allure ? 'choix actif' : 'choix'} onClick={() => setAllure(a)}>
@@ -190,10 +193,10 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       {moyen !== 'bateau' && (
         <label class="case">
           <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
-          Près de l'eau (rivière, lac, côte)
+          {t('route.eau')}
         </label>
       )}
-      <Bouton onClick={valider}>En route !</Bouton>
+      <Bouton onClick={valider}>{t('route.enRoute')}</Bouton>
     </div>
   );
 }
@@ -231,12 +234,12 @@ function Halte({
   if (!resultat) {
     return (
       <div class="carte route">
-        <h2>Halte sur la route de {trajet.destination}</h2>
+        <h2>{t('route.halteSur', { destination: trajet.destination })}</h2>
         <p class="contexte">
-          {libelleHeure(journee.heure ?? 6)} · {journee.heuresMarche ?? 0} h de route aujourd'hui ·{' '}
+          {libelleHeure(journee.heure ?? 6)} · {t('route.heuresAujourdhui', { h: journee.heuresMarche ?? 0 })} ·{' '}
           {dureeFloue(resteKm(trajet), trajet.moyen)}
         </p>
-        <p>Combien d'heures as-tu voyagé depuis ta dernière halte ?</p>
+        <p>{t('route.combienHeures')}</p>
         <div class="grille-choix quatre">
           {[1, 2, 3, 4].map((n) => (
             <button
@@ -248,7 +251,7 @@ function Halte({
                 onHalte();
               }}
             >
-              {n} h
+              {t('route.nHeures', { n })}
             </button>
           ))}
         </div>
@@ -262,7 +265,7 @@ function Halte({
     setIncidents(i ? { type: 'signe', incident: i } : { type: 'rien' });
   };
   const decider = (i: Incident, choix: 'engager' | 'eviter' | 'passer') => {
-    const suite = { engager: i.amorce, eviter: 'tu l’évites.', passer: 'tu passes ton chemin.' }[choix];
+    const suite = { engager: i.amorce, eviter: t('route.eviter.suite'), passer: t('route.passer.suite') }[choix];
     onTexte(`${i.signe} → ${suite}`);
     setIncidents({ type: 'fait' });
   };
@@ -271,17 +274,17 @@ function Halte({
     <div class="carte route">
       <p class="meteo-titre">
         {resultat.arrive
-          ? `En vue de ${trajet.destination} !`
+          ? t('route.enVue', { destination: trajet.destination })
           : dureeFloue(resultat.reste, trajet.moyen)[0]!.toUpperCase() + dureeFloue(resultat.reste, trajet.moyen).slice(1)}
       </p>
       <p class="contexte">
         {libelleHeure(resultat.heure)} · {NOMS_MOMENTS[moment]} ·{' '}
-        {resultat.arrive ? 'touche le badge Lieu en arrivant' : `jusqu'à ${trajet.destination}`}
+        {resultat.arrive ? t('route.toucheLieu') : t('route.jusqua', { destination: trajet.destination })}
       </p>
       {resultat.marcheForcee.length > 0 && (
         <ul class="regles alerte-regles">
           <li>
-            {REGLE_MARCHE_FORCEE} Cette fois : DD {resultat.marcheForcee.join(', puis DD ')}.
+            {regleMarcheForcee()} {t('route.cetteFois', { dd: resultat.marcheForcee.join(t('route.puisDd')) })}
           </li>
         </ul>
       )}
@@ -289,7 +292,7 @@ function Halte({
       {incidents.type === 'aucun' && (
         <div class="rangee">
           <Bouton discret icone="surprise" onClick={surprise}>
-            Que se passe-t-il ?
+            {t('route.queSePasse')}
           </Bouton>
           <Bouton
             discret
@@ -300,25 +303,25 @@ function Halte({
               })
             }
           >
-            3 propositions
+            {t('commun.trois')}
           </Bouton>
         </div>
       )}
 
-      {incidents.type === 'rien' && <p class="presage">La route est calme. Rien ne se passe.</p>}
+      {incidents.type === 'rien' && <p class="presage">{t('route.calme')}</p>}
 
       {incidents.type === 'signe' && (
         <>
           <p class="presage">{incidents.incident.signe}</p>
           <div class="rangee">
             <Bouton discret onClick={() => decider(incidents.incident, 'engager')}>
-              S'approcher
+              {t('route.approcher')}
             </Bouton>
             <Bouton discret onClick={() => decider(incidents.incident, 'eviter')}>
-              Éviter
+              {t('route.eviter')}
             </Bouton>
             <Bouton discret onClick={() => decider(incidents.incident, 'passer')}>
-              Passer
+              {t('route.passer')}
             </Bouton>
           </div>
         </>
@@ -333,7 +336,7 @@ function Halte({
             </button>
           ))}
           <Bouton discret onClick={() => setIncidents({ type: 'fait' })}>
-            Aucun
+            {t('route.aucun')}
           </Bouton>
         </>
       )}

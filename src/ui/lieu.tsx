@@ -24,6 +24,7 @@ import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
 import { PortraitDe } from './portrait';
+import { t } from '../i18n';
 
 export function EcranLieu({
   entreeId,
@@ -46,7 +47,7 @@ export function EcranLieu({
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="Ce que tu fais ici (facultatif)"
+      invite={t('lieu.invite')}
       avant={
         arrive ? (
           <SurPlace onTexte={verser} {...(onDonjon ? { onDonjon } : {})} />
@@ -98,17 +99,17 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   if (trajet && fin === undefined) {
     return (
       <div class="carte lieu">
-        <h2>J'arrive à…</h2>
+        <h2>{t('lieu.jArrive')}</h2>
         <Bouton
           onClick={() => {
             setFin(true);
             setNom(trajet.destination);
           }}
         >
-          {trajet.destination}, ma destination
+          {t('lieu.maDestination', { destination: trajet.destination })}
         </Bouton>
         <Bouton discret onClick={() => setFin(false)}>
-          Une étape en chemin
+          {t('lieu.etape')}
         </Bouton>
       </div>
     );
@@ -137,22 +138,22 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
 
   return (
     <div class="carte lieu">
-      <h2>{fin ? `Arrivée à ${trajet?.destination}` : 'J’arrive à…'}</h2>
+      <h2>{fin ? t('lieu.arriveeA', { destination: trajet?.destination ?? '' }) : t('lieu.jArrive')}</h2>
       <LieuxDeLAventure onChoisir={(lieuId) => valider({ lieuId })} />
       <input
         class="saisie"
-        placeholder="Nom du lieu"
+        placeholder={t('lieu.nom')}
         value={nom}
         onInput={(e) => setNom((e.target as HTMLInputElement).value)}
       />
       {connu ? (
         <Bouton onClick={() => valider({ lieuId: connu.id })}>
-          Retour à {connu.nom} ({nomTypeLieu(connu.type)})
+          {t('lieu.retour', { nom: connu.nom, type: nomTypeLieu(connu.type) })}
         </Bouton>
       ) : (
         suggestions.length > 0 && (
           <>
-            <p class="contexte">Un lieu déjà visité ?</p>
+            <p class="contexte">{t('lieu.dejaVisite')}</p>
             <div class="grille-choix">
               {suggestions.map((l) => (
                 <button key={l.id} class="choix" onClick={() => valider({ lieuId: l.id })}>
@@ -165,26 +166,26 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
       )}
       {!connu && (
         <>
-          <h2>Un nouveau lieu</h2>
+          <h2>{t('lieu.nouveau')}</h2>
           <div class="grille-choix">
-            {TYPES_LIEU.map((t) => (
-              <button key={t} class={t === type ? 'choix actif' : 'choix'} onClick={() => setType(t)}>
-                {nomTypeLieu(t)}
+            {TYPES_LIEU.map((x) => (
+              <button key={x} class={x === type ? 'choix actif' : 'choix'} onClick={() => setType(x)}>
+                {nomTypeLieu(x)}
               </button>
             ))}
           </div>
           <label class="case">
             <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
-            Près de l'eau
+            {t('lieu.eau')}
           </label>
           <label class="champ">
-            Climat de la région
+            {t('lieu.climat')}
             <select
               class="saisie"
               value={climat}
               onChange={(e) => setClimat((e.target as HTMLSelectElement).value as Climat | '')}
             >
-              <option value="">comme jusqu'ici</option>
+              <option value="">{t('lieu.commeIci')}</option>
               {CLIMATS.map((c) => (
                 <option key={c} value={c}>
                   {nomClimat(c)}
@@ -194,9 +195,9 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
           </label>
           {donjons.length > 0 && (
             <label class="champ">
-              Son donjon
+              {t('lieu.sonDonjon')}
               <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
-                <option value="">aucun pour l'instant</option>
+                <option value="">{t('lieu.aucunDonjon')}</option>
                 {donjons.map((c) => (
                   <option key={`${c.d.id}|${c.porte.i}`} value={`${c.d.id}|${c.porte.i}`}>
                     {nomChoixEntree(c)}
@@ -205,9 +206,9 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
               </select>
             </label>
           )}
-          {!nom.trim() && <p class="contexte">Donne-lui un nom pour pouvoir y arriver.</p>}
+          {!nom.trim() && <p class="contexte">{t('lieu.donneNom')}</p>}
           <Bouton desactive={!nom.trim()} onClick={() => valider('nouveau')}>
-            J'y suis
+            {t('lieu.jySuis')}
           </Bouton>
         </>
       )}
@@ -219,7 +220,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
 
 type Ambiance = { type: 'aucune' } | { type: 'propositions'; liste: DetailAmbiance[] } | { type: 'surprise'; detail: DetailAmbiance };
 
-function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjon?: (lieu: { id: Id; nom: string }) => void }) {
+function SurPlace({ onTexte, onDonjon }: { onTexte: (texte: string) => void; onDonjon?: (lieu: { id: Id; nom: string }) => void }) {
   const [lieu, setLieu] = useState<Lieu>();
   const [etat, setEtat] = useState<EtatJeu>();
   const [ambiance, setAmbiance] = useState<Ambiance>({ type: 'aucune' });
@@ -244,8 +245,8 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
     const nouvelle = await laisserPasserTemps(base, h);
     onTexte(
       reposCourt
-        ? `Repos court (jusqu'à ${libelleHeure(nouvelle)}).`
-        : `Le temps passe : ${h} h (${libelleHeure(nouvelle)}, ${NOMS_MOMENTS[momentDeLHeure(nouvelle)]}).`,
+        ? t('lieu.reposCourtJusqua', { heure: libelleHeure(nouvelle) })
+        : t('lieu.tempsPasse', { h, heure: libelleHeure(nouvelle), moment: NOMS_MOMENTS[momentDeLHeure(nouvelle)] }),
     );
     setRepos(reposCourt);
     await recharger();
@@ -263,9 +264,9 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
           <p class="meteo-titre">{lieu.nom}</p>
           <p class="contexte">
             {nomTypeLieu(lieu.type)}
-            {lieu.eau ? ' · près de l’eau' : ''}
-            {lieu.climat ? ` · climat ${nomClimat(lieu.climat)}` : ''}
-            {visites > 1 ? ` · ${visites}e visite` : ''}
+            {lieu.eau ? t('lieu.presEau') : ''}
+            {lieu.climat ? t('lieu.climatDe', { climat: nomClimat(lieu.climat) }) : ''}
+            {visites > 1 ? t('lieu.visite', { n: visites }) : ''}
           </p>
         </div>
         <PortraitDe famille="lieu" cibleId={lieu.id} nom={lieu.nom} />
@@ -273,11 +274,11 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
       {lieu.notes && <p class="presage">{lieu.notes}</p>}
       <div class="rangee">
         <Bouton discret icone="carte" onClick={() => ouvrirCarte({ lieuId: lieu.id })}>
-          Sur la carte
+          {t('lieu.surCarte')}
         </Bouton>
         {onDonjon && (sonDonjon || aUnDessous(lieu.type)) && (
           <Bouton icone="donjon" onClick={() => onDonjon({ id: lieu.id, nom: lieu.nom })}>
-            {sonDonjon ? `Descendre : ${sonDonjon.nom}` : 'Explorer ses profondeurs'}
+            {sonDonjon ? t('lieu.descendre', { nom: sonDonjon.nom }) : t('lieu.profondeurs')}
           </Bouton>
         )}
       </div>
@@ -285,10 +286,10 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
       {ambiance.type === 'aucune' && (
         <div class="rangee">
           <Bouton discret onClick={() => setAmbiance({ type: 'propositions', liste: proposerAmbiance(lieu.type, Math.random) })}>
-            3 propositions
+            {t('commun.trois')}
           </Bouton>
           <Bouton discret onClick={() => setAmbiance({ type: 'surprise', detail: surpriseAmbiance(lieu.type, Math.random) })}>
-            Surprise
+            {t('commun.surprise')}
           </Bouton>
         </div>
       )}
@@ -296,12 +297,12 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
         <>
           {ambiance.liste.map((d) => (
             <button key={d.texte} class="proposition" onClick={() => garder(d)}>
-              <span class="proposition-titre">{d.sorte === 'odeur' ? 'Une odeur' : d.sorte === 'son' ? 'Un son' : 'Un détail étrange'}</span>
+              <span class="proposition-titre">{d.sorte === 'odeur' ? t('lieu.odeur') : d.sorte === 'son' ? t('lieu.son') : t('lieu.etrange')}</span>
               <span class="proposition-texte">{d.texte}</span>
             </button>
           ))}
           <Bouton discret onClick={() => setAmbiance({ type: 'aucune' })}>
-            Aucune
+            {t('commun.aucune')}
           </Bouton>
         </>
       )}
@@ -309,25 +310,25 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (t: string) => void; onDonjo
         <>
           <p class="presage">{texteAmbiance(ambiance.detail)}</p>
           <div class="rangee">
-            <Bouton onClick={() => garder(ambiance.detail)}>Garder</Bouton>
+            <Bouton onClick={() => garder(ambiance.detail)}>{t('commun.garder')}</Bouton>
             <Bouton discret onClick={() => setAmbiance({ type: 'aucune' })}>
-              Non
+              {t('commun.non')}
             </Bouton>
           </div>
         </>
       )}
 
       <h2>
-        Le temps passe · {libelleHeure(heure)}, {NOMS_MOMENTS[etat.journee.moment]}
+        {t('lieu.lePasse', { heure: libelleHeure(heure), moment: NOMS_MOMENTS[etat.journee.moment] })}
       </h2>
       <div class="grille-choix quatre">
         {[1, 2, 4].map((h) => (
           <button key={h} class="choix" onClick={() => passer(h)}>
-            {h} h
+            {t('lieu.nH', { h })}
           </button>
         ))}
         <button class="choix" onClick={() => passer(1, true)}>
-          repos court
+          {t('lieu.reposCourt')}
         </button>
       </div>
       {repos && (

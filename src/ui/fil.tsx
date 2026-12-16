@@ -23,6 +23,7 @@ import {
   type Horloge,
   type NatureFil,
   type SorteEvolution,
+  type StatutFil,
 } from '../domaine/fils';
 import type { Lieu } from '../domaine/lieux';
 import type { Pnj } from '../domaine/pnj';
@@ -31,6 +32,7 @@ import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { EcranEntree } from './EcranEntree';
+import { t } from '../i18n';
 
 export function EcranFil({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [version, setVersion] = useState(0);
@@ -38,7 +40,7 @@ export function EcranFil({ entreeId, onTermine }: { entreeId: Id; onTermine: () 
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="Ce que tu en penses, ce que tu comptes faire (facultatif)"
+      invite={t('fil.invite')}
       avant={<Fils entreeId={entreeId} onNote={() => setVersion((v) => v + 1)} />}
       onTermine={onTermine}
     />
@@ -47,7 +49,7 @@ export function EcranFil({ entreeId, onTermine }: { entreeId: Id; onTermine: () 
 
 export function PointsHorloge({ h }: { h: Horloge }) {
   return (
-    <span class="horloge" aria-label={`Horloge : ${h.remplis} sur ${h.segments}`}>
+    <span class="horloge" aria-label={t('fil.horlogeAria', { remplis: h.remplis, segments: h.segments })}>
       {Array.from({ length: h.segments }, (_, i) => (
         <span key={i} class={i < h.remplis ? 'segment plein' : 'segment'} />
       ))}
@@ -79,7 +81,7 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
         entreeId={entreeId}
         {...(fils.length ? { onAnnuler: () => setVue({ type: 'liste' }) } : {})}
         onOuvert={(fil) => {
-          setVue({ type: 'fait', fil, texte: 'Fil ouvert.', eclate: false });
+          setVue({ type: 'fait', fil, texte: t('fil.ouvertNote'), eclate: false });
           onNote();
         }}
       />
@@ -104,14 +106,13 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
         <p class="meteo-titre">{vue.fil.titre}</p>
         <p class="contexte">
           {nomNature(vue.fil.nature)}
-          {vue.fil.statut !== 'ouvert' ? ` · ${vue.fil.statut === 'resolu' ? 'résolu' : 'abandonné'}` : ''}
+          {vue.fil.statut !== 'ouvert' ? ` · ${nomStatut(vue.fil.statut)}` : ''}
         </p>
         {vue.fil.horloge && <PointsHorloge h={vue.fil.horloge} />}
         <p class="presage">{vue.texte}</p>
         {vue.eclate && (
           <p class="carte alerte">
-            L'horloge est pleine : la menace éclate. Que se passe-t-il ? Raconte-le, ou fais évoluer ce fil au
-            prochain tap.
+            {t('fil.eclate')}
           </p>
         )}
       </div>
@@ -120,7 +121,7 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
 
   return (
     <div class="carte fil">
-      <h2>Fils ouverts</h2>
+      <h2>{t('fil.ouverts')}</h2>
       {fils.map((f) => (
         <button key={f.id} class="proposition" onClick={() => setVue({ type: 'fil', fil: f })}>
           <span class="proposition-titre">
@@ -132,7 +133,9 @@ function Fils({ entreeId, onNote }: { entreeId: Id; onNote: () => void }) {
           </span>
         </button>
       ))}
-      <Bouton icone="ajouter" onClick={() => setVue({ type: 'nouveau' })}>Un nouveau fil</Bouton>
+      <Bouton icone="ajouter" onClick={() => setVue({ type: 'nouveau' })}>
+        {t('fil.nouveau')}
+      </Bouton>
     </div>
   );
 }
@@ -200,10 +203,10 @@ function NouveauFil({
 
   return (
     <div class="carte fil">
-      <h2>Je promets, je soupçonne…</h2>
+      <h2>{t('fil.jePromets')}</h2>
       <input
         class="saisie"
-        placeholder="Le fil en une phrase"
+        placeholder={t('fil.enUnePhrase')}
         value={titre}
         onInput={(e) => setTitre((e.target as HTMLInputElement).value)}
       />
@@ -214,38 +217,38 @@ function NouveauFil({
           </button>
         ))}
       </div>
-      <h2>Horloge de tension</h2>
+      <h2>{t('fil.horloge')}</h2>
       <div class="grille-choix quatre">
         {[0, HORLOGE_PAR_DEFAUT, 6, 8].map((n) => (
           <button key={n} class={n === horloge ? 'choix actif' : 'choix'} onClick={() => setHorloge(n)}>
-            {n ? `${n}` : 'aucune'}
+            {n ? `${n}` : t('commun.aucune').toLowerCase()}
           </button>
         ))}
       </div>
       {pnjs.length > 0 && (
         <>
-          <h2>Qui est mêlé à ça ?</h2>
+          <h2>{t('fil.qui')}</h2>
           {puces(pnjs, (p) => p.nom)}
         </>
       )}
       {lieux.length > 0 && (
         <>
-          <h2>Où ?</h2>
+          <h2>{t('fil.ou')}</h2>
           {puces(lieux, (l) => l.nom)}
         </>
       )}
       {indices.length > 0 && (
         <>
-          <h2>Quels indices ?</h2>
+          <h2>{t('fil.indices')}</h2>
           {puces(indices, (i) => i.texte)}
         </>
       )}
       <Bouton desactive={!titre.trim()} onClick={ouvrir}>
-        Ouvrir le fil
+        {t('fil.ouvrir')}
       </Bouton>
       {onAnnuler && (
         <Bouton discret icone="retour" onClick={onAnnuler}>
-          Fils ouverts
+          {t('fil.ouverts')}
         </Bouton>
       )}
     </div>
@@ -253,6 +256,9 @@ function NouveauFil({
 }
 
 // ---------------------------------------------------------------- faire évoluer
+
+/** Le statut d'un fil, en minuscules (« résolu »). */
+const nomStatut = (s: StatutFil): string => t(`fil.statut.${s}`);
 
 const SORTES_MAIN: SorteEvolution[] = ['complication', 'aide', 'revelation', 'note'];
 
@@ -291,13 +297,13 @@ function EvoluerFil({
         {[...noms.pnjs, ...noms.lieux].length ? ` · ${[...noms.pnjs, ...noms.lieux].join(', ')}` : ''}
       </p>
       {fil.horloge && <PointsHorloge h={fil.horloge} />}
-      {horlogePleine(fil) && <p class="contexte">L'horloge est pleine.</p>}
+      {horlogePleine(fil) && <p class="contexte">{t('fil.pleine')}</p>}
       <ul class="regles">
         {fil.evolutions.slice(-3).map((e) => (
           <li key={e.le}>
             {nomSorteEvolution(e.sorte)}
-            {e.texte ? ` : ${e.texte}` : ''}
-            {e.jour ? ` (jour ${e.jour})` : ''}
+            {e.texte ? t('commun.suite', { texte: e.texte }) : ''}
+            {e.jour ? t('fil.duJour', { n: e.jour }) : ''}
           </li>
         ))}
       </ul>
@@ -311,19 +317,20 @@ function EvoluerFil({
             </button>
           ))}
           <Bouton discret onClick={() => setAide({ type: 'aucune' })}>
-            Aucune
+            {t('commun.aucune')}
           </Bouton>
         </>
       )}
       {aide.type === 'surprise' && (
         <>
           <p class="presage">
-            {nomSorteEvolution(aide.e.sorte)} : {aide.e.texte}
+            {nomSorteEvolution(aide.e.sorte)}
+            {t('commun.suite', { texte: aide.e.texte })}
           </p>
           <div class="rangee">
-            <Bouton onClick={() => noter(aide.e.sorte, aide.e.texte)}>Garder</Bouton>
+            <Bouton onClick={() => noter(aide.e.sorte, aide.e.texte)}>{t('commun.garder')}</Bouton>
             <Bouton discret onClick={() => setAide({ type: 'aucune' })}>
-              Non
+              {t('commun.non')}
             </Bouton>
           </div>
         </>
@@ -331,7 +338,7 @@ function EvoluerFil({
 
       {aide.type === 'aucune' && (
         <>
-          <h2>Ce qui change</h2>
+          <h2>{t('fil.ceQuiChange')}</h2>
           <div class="grille-choix">
             {SORTES_MAIN.map((s) => (
               <button key={s} class={s === sorte ? 'choix actif' : 'choix'} onClick={() => setSorte(s)}>
@@ -341,29 +348,29 @@ function EvoluerFil({
           </div>
           <input
             class="saisie"
-            placeholder="En une phrase (facultatif)"
+            placeholder={t('fil.phraseFacultatif')}
             value={texte}
             onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
           />
-          <Bouton onClick={() => noter(sorte, texte)}>Noter</Bouton>
+          <Bouton onClick={() => noter(sorte, texte)}>{t('commun.noter')}</Bouton>
           <div class="rangee">
             <Bouton discret onClick={() => setAide({ type: 'liste', l: proposerEvolutions(noms, Math.random) })}>
-              3 propositions
+              {t('commun.trois')}
             </Bouton>
             <Bouton discret onClick={() => setAide({ type: 'surprise', e: surpriseFil(noms, Math.random) })}>
-              Surprise
+              {t('commun.surprise')}
             </Bouton>
           </div>
           <div class="rangee">
             <Bouton discret onClick={() => noter('resolution', texte)}>
-              Résolu
+              {t('fil.resolu')}
             </Bouton>
             <Bouton discret onClick={() => noter('abandon', texte)}>
-              Abandonné
+              {t('fil.abandonne')}
             </Bouton>
           </div>
           <Bouton discret icone="retour" onClick={onRetour}>
-            Fils ouverts
+            {t('fil.ouverts')}
           </Bouton>
         </>
       )}
@@ -385,29 +392,29 @@ export function EcranCarnetFils({ onTermine }: { onTermine: () => void }) {
     return (
       <Ecran titre={ouvert.titre}>
         <p class="contexte">
-          {nomNature(ouvert.nature)} · {ouvert.statut === 'ouvert' ? 'ouvert' : ouvert.statut === 'resolu' ? 'résolu' : 'abandonné'}
+          {nomNature(ouvert.nature)} · {nomStatut(ouvert.statut)}
         </p>
         {ouvert.horloge && <PointsHorloge h={ouvert.horloge} />}
         <div class="bloc">
           {ouvert.evolutions.map((e) => (
             <p key={e.le} class="ligne-joueur">
-              {e.jour ? `Jour ${e.jour} · ` : ''}
+              {e.jour ? t('fil.jourDe', { n: e.jour }) : ''}
               {nomSorteEvolution(e.sorte)}
-              {e.texte ? ` : ${e.texte}` : ''}
+              {e.texte ? t('commun.suite', { texte: e.texte }) : ''}
             </p>
           ))}
         </div>
         <Bouton discret onClick={() => setOuvert(undefined)}>
-          Retour
+          {t('commun.retour')}
         </Bouton>
       </Ecran>
     );
   }
 
   return (
-    <Ecran titre="Fils">
+    <Ecran titre={t('fil.titre')}>
       {fils.length === 0 ? (
-        <p class="contexte">Aucun fil. Le badge Fil ouvre les promesses, soupçons et menaces.</p>
+        <p class="contexte">{t('fil.aucun')}</p>
       ) : (
         <div class="bloc">
           {fils.map((f) => (
@@ -417,7 +424,7 @@ export function EcranCarnetFils({ onTermine }: { onTermine: () => void }) {
                 <span class="ligne-resume">{f.titre}</span>
                 <span class="ligne-joueur">
                   {nomNature(f.nature)}
-                  {f.statut !== 'ouvert' ? ` · ${f.statut === 'resolu' ? 'résolu' : 'abandonné'}` : ''}
+                  {f.statut !== 'ouvert' ? ` · ${nomStatut(f.statut)}` : ''}
                 </span>
               </span>
               {f.horloge && <PointsHorloge h={f.horloge} />}
@@ -426,7 +433,7 @@ export function EcranCarnetFils({ onTermine }: { onTermine: () => void }) {
         </div>
       )}
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );

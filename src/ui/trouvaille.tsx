@@ -30,6 +30,7 @@ import { EcranEntree } from './EcranEntree';
 import { TrouvaillesDeLAventure } from './aventureJeu';
 import { PortraitDe } from './portrait';
 import { cleObjet } from '../domaine/images';
+import { t } from '../i18n';
 
 export function EcranTrouvaille({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [version, setVersion] = useState(0);
@@ -37,7 +38,7 @@ export function EcranTrouvaille({ entreeId, onTermine }: { entreeId: Id; onTermi
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="D'où vient-elle, à quoi peut-elle servir ? (facultatif)"
+      invite={t('trouvaille.invite')}
       avant={<Trouver entreeId={entreeId} onAjout={() => setVersion((v) => v + 1)} />}
       onTermine={onTermine}
     />
@@ -45,7 +46,7 @@ export function EcranTrouvaille({ entreeId, onTermine }: { entreeId: Id; onTermi
 }
 
 type Onglet = 'objet' | 'pieces' | 'indice';
-type Aide = { type: 'aucune' } | { type: 'propositions'; liste: Trouvaille[] } | { type: 'surprise'; t: Trouvaille };
+type Aide = { type: 'aucune' } | { type: 'propositions'; liste: Trouvaille[] } | { type: 'surprise'; tr: Trouvaille };
 
 const nombre = (v: string) => Number(v.replace(/\D/g, '')) || 0;
 
@@ -72,9 +73,9 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
   }, []);
   if (!ctx) return null;
 
-  const ajouter = async (t: Trouvaille) => {
-    await ajouterTrouvaille(base, entreeId, t);
-    setAjouts((a) => [...a, libelleTrouvaille(t)]);
+  const ajouter = async (tr: Trouvaille) => {
+    await ajouterTrouvaille(base, entreeId, tr);
+    setAjouts((a) => [...a, libelleTrouvaille(tr)]);
     setAide({ type: 'aucune' });
     setNom('');
     setQuantite(1);
@@ -97,33 +98,33 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
       {ajouts.length > 0 && (
         <ul class="regles">
           {ajouts.map((a, i) => (
-            <li key={i}>Ajouté : {a}</li>
+            <li key={i}>{t('trouvaille.ajoute', { quoi: a })}</li>
           ))}
         </ul>
       )}
 
       {aide.type === 'propositions' && (
         <>
-          <h2>Trois trouvailles possibles</h2>
-          {aide.liste.map((t) => (
-            <button key={libelleTrouvaille(t)} class="proposition" onClick={() => ajouter(t)}>
-              <span class="proposition-titre">{libelleTrouvaille(t)}</span>
-              {t.type === 'objet' && <span class="proposition-texte">{nomSorte(t.sorte)}</span>}
+          <h2>{t('trouvaille.trois')}</h2>
+          {aide.liste.map((tr) => (
+            <button key={libelleTrouvaille(tr)} class="proposition" onClick={() => ajouter(tr)}>
+              <span class="proposition-titre">{libelleTrouvaille(tr)}</span>
+              {tr.type === 'objet' && <span class="proposition-texte">{nomSorte(tr.sorte)}</span>}
             </button>
           ))}
           <Bouton discret onClick={() => setAide({ type: 'aucune' })}>
-            Aucune
+            {t('commun.aucune')}
           </Bouton>
         </>
       )}
       {aide.type === 'surprise' && (
         <>
-          <h2>Surprise</h2>
-          <p class="meteo-titre">{libelleTrouvaille(aide.t)}</p>
+          <h2>{t('commun.surprise')}</h2>
+          <p class="meteo-titre">{libelleTrouvaille(aide.tr)}</p>
           <div class="rangee">
-            <Bouton onClick={() => ajouter(aide.t)}>Garder</Bouton>
+            <Bouton onClick={() => ajouter(aide.tr)}>{t('commun.garder')}</Bouton>
             <Bouton discret onClick={() => setAide({ type: 'aucune' })}>
-              Non
+              {t('commun.non')}
             </Bouton>
           </div>
         </>
@@ -131,11 +132,11 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
 
       {aide.type === 'aucune' && (
         <>
-          <h2>{ajouts.length ? 'Autre chose ?' : 'Je trouve…'}</h2>
+          <h2>{ajouts.length ? t('trouvaille.autre') : t('trouvaille.jeTrouve')}</h2>
           <div class="grille-choix trois">
             {(['objet', 'pieces', 'indice'] as const).map((o) => (
               <button key={o} class={o === onglet ? 'choix actif' : 'choix'} onClick={() => setOnglet(o)}>
-                {{ objet: 'un objet', pieces: 'des pièces', indice: 'un indice' }[o]}
+                {t(`trouvaille.${o}`)}
               </button>
             ))}
           </div>
@@ -144,17 +145,17 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
             <>
               <div class="groupe">
                 <div class="compteur">
-                  <button class="choix" onClick={() => setQuantite((q) => Math.max(1, q - 1))} aria-label="Un de moins">
+                  <button class="choix" onClick={() => setQuantite((q) => Math.max(1, q - 1))} aria-label={t('trouvaille.moins')}>
                     −
                   </button>
                   <span>{quantite}</span>
-                  <button class="choix" onClick={() => setQuantite((q) => q + 1)} aria-label="Un de plus">
+                  <button class="choix" onClick={() => setQuantite((q) => q + 1)} aria-label={t('trouvaille.plus')}>
                     +
                   </button>
                 </div>
                 <input
                   class="saisie"
-                  placeholder="Quoi ?"
+                  placeholder={t('trouvaille.quoi')}
                   value={nom}
                   onInput={(e) => setNom((e.target as HTMLInputElement).value)}
                 />
@@ -167,7 +168,7 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
                 ))}
               </div>
               <Bouton desactive={!nom.trim()} icone="inventaire" onClick={() => ajouter({ type: 'objet', nom, sorte, quantite })}>
-                Dans l'inventaire
+                {t('trouvaille.inventaire')}
               </Bouton>
             </>
           )}
@@ -178,7 +179,7 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
                 desactive={nombre(po) + nombre(pa) + nombre(pc) === 0}
                 onClick={() => ajouter({ type: 'pieces', pieces: { po: nombre(po), pa: nombre(pa), pc: nombre(pc) } })}
               >
-                Ajouter à la bourse
+                {t('trouvaille.bourse')}
               </Bouton>
             </>
           )}
@@ -187,12 +188,12 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
               <textarea
                 class="saisie"
                 rows={2}
-                placeholder="Ce que tu as remarqué"
+                placeholder={t('trouvaille.remarque')}
                 value={indice}
                 onInput={(e) => setIndice((e.target as HTMLTextAreaElement).value)}
               />
               <Bouton desactive={!indice.trim()} icone="noter" onClick={() => ajouter({ type: 'indice', texte: indice })}>
-                Noter l'indice
+                {t('trouvaille.noterIndice')}
               </Bouton>
             </>
           )}
@@ -202,10 +203,10 @@ function Trouver({ entreeId, onAjout }: { entreeId: Id; onAjout: () => void }) {
               discret
               onClick={() => setAide({ type: 'propositions', liste: proposerTrouvailles(ctx, niveau, Math.random) })}
             >
-              3 propositions
+              {t('commun.trois')}
             </Bouton>
-            <Bouton discret onClick={() => setAide({ type: 'surprise', t: genererTrouvaille(ctx, niveau, Math.random) })}>
-              Surprise
+            <Bouton discret onClick={() => setAide({ type: 'surprise', tr: genererTrouvaille(ctx, niveau, Math.random) })}>
+              {t('commun.surprise')}
             </Bouton>
           </div>
         </>
@@ -230,9 +231,9 @@ function ChampsPieces(p: {
   );
   return (
     <div class="rangee">
-      {champ('or (po)', p.po, p.setPo)}
-      {champ('argent (pa)', p.pa, p.setPa)}
-      {champ('cuivre (pc)', p.pc, p.setPc)}
+      {champ(t('trouvaille.or'), p.po, p.setPo)}
+      {champ(t('trouvaille.argent'), p.pa, p.setPa)}
+      {champ(t('trouvaille.cuivre'), p.pc, p.setPc)}
     </div>
   );
 }
@@ -266,18 +267,18 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
   };
 
   return (
-    <Ecran titre="Inventaire">
+    <Ecran titre={t('inventaire.titre')}>
       <div class="grille-choix trois">
         {(['objets', 'bourse', 'indices'] as const).map((o) => (
           <button key={o} class={o === onglet ? 'choix actif' : 'choix'} onClick={() => setOnglet(o)}>
-            {o}
+            {t(`inventaire.${o}`)}
           </button>
         ))}
       </div>
 
       {onglet === 'objets' &&
         (objets.length === 0 ? (
-          <p class="contexte">Rien pour l'instant. Chaque badge Trouvaille remplit ton sac.</p>
+          <p class="contexte">{t('inventaire.vide')}</p>
         ) : (
           <div class="bloc">
             {objets.map((o) => (
@@ -291,13 +292,13 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
                   <span class="ligne-resume">{o.nom}</span>
                   <span class="ligne-joueur">
                     {nomSorte(o.sorte)}
-                    {o.valeurPo ? ` · ${o.valeurPo} po` : ''}
+                    {o.valeurPo ? t('inventaire.valeur', { n: o.valeurPo }) : ''}
                   </span>
                 </span>
                 <span class="compteur">
                   <button
                     class="choix"
-                    aria-label={`Un ${o.nom} de moins`}
+                    aria-label={t('inventaire.unDeMoins', { nom: o.nom })}
                     onClick={async () => {
                       await changerQuantite(base, o.id, -1);
                       await charger();
@@ -308,7 +309,7 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
                   <span>{o.quantite}</span>
                   <button
                     class="choix"
-                    aria-label={`Un ${o.nom} de plus`}
+                    aria-label={t('inventaire.unDePlus', { nom: o.nom })}
                     onClick={async () => {
                       await changerQuantite(base, o.id, 1);
                       await charger();
@@ -327,9 +328,9 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
           <p class="meteo-titre">{libelleBourse(bourse)}</p>
           <ChampsPieces po={po} pa={pa} pc={pc} setPo={setPo} setPa={setPa} setPc={setPc} />
           <div class="rangee">
-            <Bouton onClick={() => mouvement(1)}>Ajouter</Bouton>
+            <Bouton onClick={() => mouvement(1)}>{t('commun.ajouter')}</Bouton>
             <Bouton discret onClick={() => mouvement(-1)}>
-              Dépenser
+              {t('inventaire.depenser')}
             </Bouton>
           </div>
         </div>
@@ -337,7 +338,7 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
 
       {onglet === 'indices' &&
         (indices.length === 0 ? (
-          <p class="contexte">Aucun indice. Ils viennent du badge Trouvaille.</p>
+          <p class="contexte">{t('inventaire.aucunIndice')}</p>
         ) : (
           <div class="bloc">
             {indices.map((i) => (
@@ -345,7 +346,7 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
                 <span class="pastille b-fil" aria-hidden="true" />
                 <span class="ligne-texte">
                   <span class="ligne-resume">{i.texte}</span>
-                  {i.origine?.jour ? <span class="ligne-joueur">jour {i.origine.jour}</span> : null}
+                  {i.origine?.jour ? <span class="ligne-joueur">{t('commun.jour', { n: i.origine.jour })}</span> : null}
                 </span>
               </p>
             ))}
@@ -353,7 +354,7 @@ export function EcranInventaire({ onTermine }: { onTermine: () => void }) {
         ))}
 
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );

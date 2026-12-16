@@ -3,6 +3,7 @@ import donnees from '../../data/voyage.json';
 import { choisirFrais, type Hasard } from './hasard';
 import type { Meteo } from './meteo';
 import type { Moment } from './types';
+import { t, type Cle } from '../i18n';
 
 export type Allure = 'lente' | 'normale' | 'rapide';
 export type Terrain =
@@ -84,31 +85,38 @@ export function distanceDepuisJours(jours: number, moyen?: Moyen): number {
   return Math.round(jours * kmParJour(moyen) * 10) / 10;
 }
 
-/** Durée de voyage restante, floue et narrative : le joueur ne voit jamais de km. */
-export function dureeFloue(km: number, moyen?: Moyen): string {
-  if (km <= 0) return 'tu es arrivé';
+/** La tranche de durée d'un voyage, en jours de route. */
+function tranche(km: number, moyen?: Moyen): [string, number] {
+  if (km <= 0) return ['arrive', 0];
   const j = km / kmParJour(moyen);
-  if (j < 0.15) return 'la destination est toute proche';
-  if (j < 0.35) return 'encore quelques heures';
-  if (j < 0.65) return 'encore une demi-journée';
-  if (j < 0.85) return 'encore une bonne demi-journée';
-  if (j < 1.25) return 'encore environ une journée';
-  if (j < 1.75) return 'encore un jour et demi';
-  if (j < 2.5) return 'encore environ deux jours';
-  return `encore environ ${Math.round(j)} jours`;
+  if (j < 0.15) return ['proche', 0];
+  if (j < 0.35) return ['heures', 0];
+  if (j < 0.65) return ['demi', 0];
+  if (j < 0.85) return ['bonneDemi', 0];
+  if (j < 1.25) return ['jour', 0];
+  if (j < 1.75) return ['jourEtDemi', 0];
+  if (j < 2.5) return ['deuxJours', 0];
+  return ['nJours', Math.round(j)];
+}
+
+/** Durée de voyage restante, floue et narrative : le joueur ne voit jamais de km (« encore une demi-journée »). */
+export function dureeFloue(km: number, moyen?: Moyen): string {
+  const [cle, n] = tranche(km, moyen);
+  return t(`duree.reste.${cle}` as Cle, { n });
 }
 
 /** Ce que le joueur entend par la distance totale : « environ deux jours ». */
 export function dureeTotale(km: number, moyen?: Moyen): string {
-  return dureeFloue(km, moyen).replace(/^encore /, '').replace('tu es arrivé', 'tout près');
+  const [cle, n] = tranche(km, moyen);
+  return t(`duree.total.${cle}` as Cle, { n });
 }
 
 export const JOURS_PROPOSES = [0.5, 1, 1.5, 2, 3, 4, 5, 7];
 export function libelleJours(j: number): string {
-  if (j === 0.5) return '½ jour';
-  if (j === 1) return '1 jour';
-  if (j === 1.5) return '1 jour ½';
-  return `${j} jours`;
+  if (j === 0.5) return t('voyage.demiJour');
+  if (j === 1) return t('voyage.unJour');
+  if (j === 1.5) return t('voyage.jourEtDemi');
+  return t('voyage.nJours', { n: j });
 }
 
 export function resteKm(t: Trajet): number {
@@ -141,7 +149,7 @@ export function momentDeLHeure(h: number): Moment {
 
 /** « 14 h » */
 export function libelleHeure(h: number): string {
-  return `${Math.floor(((h % 24) + 24) % 24)} h`;
+  return t('voyage.heure', { h: Math.floor(((h % 24) + 24) % 24) });
 }
 
 /**
@@ -158,27 +166,26 @@ export function marcheForcee(heuresAvant: number, heures: number, moyen?: Moyen)
   return dd;
 }
 
-export const REGLE_MARCHE_FORCEE =
-  "Marche forcée : à la fin de chaque heure au-delà de 8, JS de Constitution (DD 10 + 1 par heure au-delà de 8), sinon 1 niveau d'Épuisement.";
+export const regleMarcheForcee = (): string => t('voyage.marcheForcee');
 
 /** Rappels de règles du trajet : allure, navigation, particularités du terrain. */
-export function reglesTrajet(t: Trajet): string[] {
-  const effective = allureEffective(t.allure, t.terrain, t.moyen);
+export function reglesTrajet(tr: Trajet): string[] {
+  const effective = allureEffective(tr.allure, tr.terrain, tr.moyen);
   const regles: string[] = [];
-  if (effective !== t.allure) {
-    const parTerrain = allureEffective(t.allure, t.terrain) === effective;
+  if (effective !== tr.allure) {
+    const parTerrain = allureEffective(tr.allure, tr.terrain) === effective;
     regles.push(
       parTerrain
-        ? `Le terrain (${nomTerrain(t.terrain)}) impose une allure ${nomAllure(effective)}.`
-        : `Voyager ${nomMoyen(t.moyen ?? 'pied')} impose une allure ${nomAllure(effective)}.`,
+        ? t('voyage.terrainImpose', { terrain: nomTerrain(tr.terrain), allure: nomAllure(effective) })
+        : t('voyage.moyenImpose', { moyen: nomMoyen(tr.moyen ?? 'pied'), allure: nomAllure(effective) }),
     );
   }
-  regles.push(`Allure ${nomAllure(effective)} : ${effetAllure(effective)}`);
-  const nav = infosTerrain(t.terrain).navigation;
-  if (nav > 0) regles.push(`Pour ne pas s'égarer : Sagesse (Survie) DD ${nav}.`);
-  const note = infosTerrain(t.terrain).note;
+  regles.push(t('voyage.allure', { allure: nomAllure(effective), effet: effetAllure(effective) }));
+  const nav = infosTerrain(tr.terrain).navigation;
+  if (nav > 0) regles.push(t('voyage.navigation', { dd: nav }));
+  const note = infosTerrain(tr.terrain).note;
   if (note) regles.push(note);
-  const noteMoyen = infosMoyen(t.moyen).note;
+  const noteMoyen = infosMoyen(tr.moyen).note;
   if (noteMoyen) regles.push(noteMoyen);
   return regles;
 }

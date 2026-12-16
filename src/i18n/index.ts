@@ -14,6 +14,7 @@ import { fr, type Cle } from './fr';
 import { en } from './en';
 import { es } from './es';
 
+export type { Cle };
 export type Langue = 'fr' | 'en' | 'es';
 
 export interface InfoLangue {

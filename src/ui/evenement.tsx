@@ -9,6 +9,8 @@ import type { Entree, Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { derniereReponseOracle } from './oracle';
+import { t } from '../i18n';
+import { NOMS_MOMENTS } from '../domaine/types';
 
 export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [entree, setEntree] = useState<Entree>();
@@ -29,28 +31,28 @@ export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermin
   }, [entreeId]);
 
   if (!entree) return null;
-  const ajouter = (t: string) => setTexte((x) => (x.trim() ? `${x.trim()}\n${t}` : t));
+  const ajouter = (ajout: string) => setTexte((x) => (x.trim() ? `${x.trim()}\n${ajout}` : ajout));
   const noter = async () => {
     await noterEvenement(base, entreeId, { texte, fort, ...(filId ? { filId } : {}) });
     onTermine();
   };
 
   return (
-    <Ecran titre="Événement">
+    <Ecran titre={t('evenement.titre')}>
       <p class="contexte">
-        Noté · jour {entree.contexte.jour}, {entree.contexte.moment}. Ce qui arrive et n’entre dans aucun autre badge.
+        {t('evenement.note', { jour: entree.contexte.jour, moment: NOMS_MOMENTS[entree.contexte.moment] })}
       </p>
       <textarea
         class="saisie"
         rows={4}
-        placeholder="Ce qui se passe : un orage, une chute, un rêve, une décision…"
+        placeholder={t('evenement.invite')}
         value={texte}
         onInput={(ev) => setTexte((ev.target as HTMLTextAreaElement).value)}
       />
 
       {oracle && (
         <button class="proposition evenement-oracle" onClick={() => ajouter(oracle)}>
-          <span class="proposition-titre">☉ Noter la dernière réponse de l’Oracle</span>
+          <span class="proposition-titre">{t('evenement.oracle')}</span>
           <span class="proposition-texte">{oracle}</span>
         </button>
       )}
@@ -66,27 +68,27 @@ export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermin
         ) : (
           <div class="rangee">
             <Bouton discret onClick={() => setIdees(troisIdees())}>
-              3 idées
+              {t('evenement.troisIdees')}
             </Bouton>
             <Bouton discret onClick={() => ajouter(surprise().texte)}>
-              Surprise
+              {t('commun.surprise')}
             </Bouton>
           </div>
         )}
         {idees && (
           <Bouton discret onClick={() => setIdees(troisIdees())}>
-            Trois autres
+            {t('evenement.troisAutres')}
           </Bouton>
         )}
       </div>
 
       <button class={fort ? 'choix evenement-fort actif' : 'choix evenement-fort'} aria-pressed={fort} onClick={() => setFort(!fort)}>
-        {fort ? '★ Moment fort' : '☆ En faire un moment fort'}
+        {fort ? t('evenement.fort') : t('evenement.enFaire')}
       </button>
 
       {fils.length > 0 && (
         <>
-          <p class="champ-titre">Fait avancer un fil ?</p>
+          <p class="champ-titre">{t('evenement.fil')}</p>
           <div class="grille-choix">
             {fils.map((f) => (
               <button key={f.id} class={filId === f.id ? 'choix actif' : 'choix'} onClick={() => setFilId(filId === f.id ? undefined : f.id)}>
@@ -94,12 +96,12 @@ export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermin
               </button>
             ))}
           </div>
-          {filId && <p class="contexte">L’événement s’ajoutera à l’histoire de ce fil.</p>}
+          {filId && <p class="contexte">{t('evenement.histoire')}</p>}
         </>
       )}
 
       <Bouton icone="valider" onClick={noter}>
-        Noter
+        {t('commun.noter')}
       </Bouton>
       <Bouton
         discret
@@ -109,7 +111,7 @@ export function EcranEvenement({ entreeId, onTermine }: { entreeId: Id; onTermin
           onTermine();
         }}
       >
-        Annuler ce badge
+        {t('evenement.annuler')}
       </Bouton>
     </Ecran>
   );
