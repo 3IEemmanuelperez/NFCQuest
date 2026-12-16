@@ -1,0 +1,254 @@
+{
+  "_note": "Noches: probabilidad de un suceso durante la guardia, noches tranquilas, incidentes y visitantes (una señal y luego un gancho). Reglas del descanso largo (SRD 5.2). Versión española de data/nuits.json.",
+  "chanceEvenement": {
+    "camp": 0.4,
+    "abri": 0.15
+  },
+  "calmes": {
+    "camp": [
+      "La noche es clara; las estrellas velan contigo.",
+      "El fuego crepita; nada se mueve hasta el alba.",
+      "Un búho caza a lo lejos, y luego vuelve el silencio.",
+      "La lluvia tamborilea sobre la lona, pero duermes como un tronco.",
+      "Las brasas brillan mucho rato; te duermes mirándolas.",
+      "Un zorro curioso ronda el campamento y luego se marcha.",
+      "El arroyo cercano acuna la noche entera.",
+      "La luna alumbra tanto que el vigía no tiene nada que temer.",
+      "Una estrella fugaz, luego otra: pides un deseo.",
+      "El frío pica, pero las mantas aguantan.",
+      "Los grillos cantan hasta el alba.",
+      "Sueñas con cosas dulces, por una vez.",
+      "Al amanecer, una cierva bebe en el arroyo sin verte.",
+      "El viento amaina durante la noche; el silencio es perfecto.",
+      "Un compañero canta en voz baja durante su guardia."
+    ],
+    "abri": [
+      "Los ruidos de la sala se apagan uno a uno; duermes profundamente.",
+      "Una cama de verdad: habías olvidado lo blanda que es.",
+      "Alguien ronca al otro lado del tabique, pero la noche es tranquila.",
+      "El viento silba bajo la puerta, y nada más.",
+      "Las sábanas huelen a lavanda; el sueño llega solo.",
+      "La lluvia sobre las tejas te adormece como a un niño.",
+      "Un gato viene a acurrucarse a tus pies.",
+      "El posadero ha dejado una vela y una jarra de agua fresca.",
+      "Las campanas dan las horas, y no las oyes.",
+      "Te despiertas descansado, por primera vez en mucho tiempo.",
+      "Fuego en la chimenea de la habitación: un lujo poco común.",
+      "Las risas de la sala se apagan pronto esta noche.",
+      "Por la mañana, un olor a pan caliente sube de la cocina.",
+      "La habitación es pequeña, pero la cerradura es sólida.",
+      "Una nana tarareada en la habitación de al lado te acompaña hasta el sueño."
+    ]
+  },
+  "incidents": {
+    "camp": [
+      {
+        "signe": "El fuego baja de golpe, como si lo hubieran soplado.",
+        "amorce": "Una silueta se alza en el límite de la luz."
+      },
+      {
+        "signe": "Crujen unas ramitas, y luego nada.",
+        "amorce": "Bestias hambrientas merodean alrededor del campamento."
+      },
+      {
+        "signe": "Tu caballo, o tu mochila, se agita sin motivo.",
+        "amorce": "Un ladrón se aleja ya con parte de tus cosas."
+      },
+      {
+        "signe": "Un olor a azufre te despierta.",
+        "amorce": "Un resplandor verde flota entre los árboles, y se acerca."
+      },
+      {
+        "signe": "Los caballos relinchan y tiran de sus ronzales.",
+        "amorce": "Un oso hambriento se acerca al campamento, atraído por los víveres."
+      },
+      {
+        "signe": "Una flecha se clava en el tronco de al lado, sin ruido.",
+        "amorce": "Unos bandidos rodean el campamento y exigen un peaje."
+      },
+      {
+        "signe": "El suelo vibra suavemente bajo las mantas.",
+        "amorce": "Algo está excavando bajo el campamento."
+      },
+      {
+        "signe": "La risa de un niño, muy cerca, en la oscuridad.",
+        "amorce": "Unas hadas traviesas han anudado todos los cordones y robado las raciones."
+      },
+      {
+        "signe": "Las brasas se vuelven azules.",
+        "amorce": "Un espíritu frío vaga alrededor del fuego y busca a alguien."
+      },
+      {
+        "signe": "Brillan ojos entre la maleza, muchos.",
+        "amorce": "Una manada de lobos merodea, cauta pero hambrienta."
+      },
+      {
+        "signe": "El vigía se ha dormido; algo se ha movido.",
+        "amorce": "Parte del equipo ha desaparecido, y unas huellas se alejan."
+      },
+      {
+        "signe": "Un zumbido sube de las marismas cercanas.",
+        "amorce": "Una nube de mosquitos gigantes cae sobre el campamento."
+      },
+      {
+        "signe": "Un olor a carroña traído por el viento.",
+        "amorce": "Unos muertos vivientes vagan en busca de calor."
+      },
+      {
+        "signe": "Una rama cruje justo detrás del vigía.",
+        "amorce": "Un explorador enemigo vigila el campamento, y huye si lo ven."
+      },
+      {
+        "signe": "El río ruge de pronto con más fuerza.",
+        "amorce": "Una crecida repentina amenaza con llevarse el campamento."
+      }
+    ],
+    "abri": [
+      {
+        "signe": "El pomo de tu puerta gira despacio.",
+        "amorce": "Alguien intenta entrar en tu habitación."
+      },
+      {
+        "signe": "Suben voces airadas de la sala común.",
+        "amorce": "Estalla una pelea abajo, y se oye tu nombre."
+      },
+      {
+        "signe": "Un olor a humo se cuela bajo la puerta.",
+        "amorce": "Se ha prendido fuego en el establo."
+      },
+      {
+        "signe": "Unos pasos pesados se detienen ante tu puerta.",
+        "amorce": "Unos hombres armados buscan «al forastero que llegó esta noche»."
+      },
+      {
+        "signe": "Tu mochila ya no está donde la dejaste.",
+        "amorce": "Un ladrón ágil huye por los tejados."
+      },
+      {
+        "signe": "Un grito estridente recorre el pasillo.",
+        "amorce": "Han encontrado a un huésped muerto en su habitación."
+      },
+      {
+        "signe": "El suelo cruje bajo un peso invisible.",
+        "amorce": "La habitación está encantada, y el espíritu tiene cosas que decir."
+      },
+      {
+        "signe": "Un olor a vino agrio y a rabia.",
+        "amorce": "Un borracho echa abajo tu puerta confundiéndote con otro."
+      },
+      {
+        "signe": "Los perros del patio ladran todos a la vez.",
+        "amorce": "Llegan jinetes en plena noche y despiertan a toda la posada."
+      },
+      {
+        "signe": "Un arañazo en la pared, regular.",
+        "amorce": "Unas ratas enormes han encontrado tu ración, y aún tienen hambre."
+      },
+      {
+        "signe": "La ventana se abre sola, la contraventana golpea.",
+        "amorce": "Una figura encapuchada está en el tejado de enfrente."
+      },
+      {
+        "signe": "Un murmullo de conspiración bajo tu ventana.",
+        "amorce": "Dos hombres conspiran; uno de ellos pronuncia el nombre de quien te contrató."
+      }
+    ]
+  },
+  "visiteurs": {
+    "camp": [
+      {
+        "signe": "Una linterna se acerca por el camino.",
+        "amorce": "Un viajero extraviado pide compartir tu fuego."
+      },
+      {
+        "signe": "Alguien tararea en la oscuridad.",
+        "amorce": "Una anciana se sienta sin decir palabra y te tiende una manzana."
+      },
+      {
+        "signe": "Un jinete se detiene a distancia.",
+        "amorce": "Un mensajero busca a alguien que se parece mucho a ti."
+      },
+      {
+        "signe": "Tintinean unos cascabeles en el camino.",
+        "amorce": "Un mercader nocturno ofrece artículos extraños a cambio de recuerdos."
+      },
+      {
+        "signe": "Una lechuza se posa muy cerca, y te mira.",
+        "amorce": "Un druida en forma animal viene a ver quién acampa en sus tierras."
+      },
+      {
+        "signe": "Un canto de pastor sube de la colina.",
+        "amorce": "Un pastor perdido busca su rebaño, dispersado por una bestia."
+      },
+      {
+        "signe": "Una luz dorada danza entre los árboles.",
+        "amorce": "Una dama del bosque te invita a un baile que dura toda la noche."
+      },
+      {
+        "signe": "Un paso cojo, una respiración silbante.",
+        "amorce": "Un soldado desertor, herido, pide ayuda y silencio."
+      },
+      {
+        "signe": "Un perro flaco se sienta junto al fuego.",
+        "amorce": "El perro ya no se separa de ti y parece querer llevarte a algún sitio."
+      },
+      {
+        "signe": "Dos siluetas discuten en voz baja en el camino.",
+        "amorce": "Una pareja que huye pide viajar contigo mañana."
+      },
+      {
+        "signe": "El fuego se inclina hacia la oscuridad, como atraído.",
+        "amorce": "Un fantasma educado pide que le cuenten una historia."
+      },
+      {
+        "signe": "Un silbido melodioso responde al tuyo.",
+        "amorce": "Un juglar errante pide un sitio junto al fuego, a cambio de una canción."
+      }
+    ],
+    "abri": [
+      {
+        "signe": "Llaman tres veces suavemente a tu puerta.",
+        "amorce": "Una criada desliza una nota bajo la puerta y huye."
+      },
+      {
+        "signe": "Un desconocido te observa desde el pie de la escalera.",
+        "amorce": "Quiere hablar contigo a solas, y paga una ronda."
+      },
+      {
+        "signe": "Un olor a perfume caro en el pasillo.",
+        "amorce": "Una noble enmascarada te propone un trabajo discreto y bien pagado."
+      },
+      {
+        "signe": "Un chiquillo te tira de la manga en la escalera.",
+        "amorce": "Te buscan abajo, en la mesa del fondo, de parte de un amigo."
+      },
+      {
+        "signe": "El posadero llama, con aire incómodo.",
+        "amorce": "Un huésped exige tu habitación y se ofrece a pagarte la noche en otra parte."
+      },
+      {
+        "signe": "Una silueta se sienta frente a ti sin que la invites.",
+        "amorce": "Un viejo aventurero quiere venderte un mapa del tesoro."
+      },
+      {
+        "signe": "Pasos ligeros, luego un aroma a flores.",
+        "amorce": "Una sanadora ofrece sus servicios a quien los necesite."
+      },
+      {
+        "signe": "Un mensaje deslizado bajo la puerta, escrito con tinta verde.",
+        "amorce": "Un desconocido sabe lo que buscas, y quiere verte al alba."
+      },
+      {
+        "signe": "Llaman, y luego nada. Un paquete en el umbral.",
+        "amorce": "Un paquete va dirigido a ti; se mueve ligeramente."
+      },
+      {
+        "signe": "Una voz conocida en la sala común.",
+        "amorce": "Un viejo conocido está aquí, y tiene problemas."
+      }
+    ]
+  },
+  "reposLong": "Descanso largo (8 h): recuperas todos tus puntos de golpe y todos tus dados de puntos de golpe gastados; un máximo de puntos de golpe reducido vuelve a la normalidad; tu nivel de cansancio disminuye en 1.",
+  "reposInterrompu": "Descanso interrumpido (combate, o 1 h de caminata o de lanzar conjuros): ningún beneficio, hay que volver a empezar; si ha durado al menos 1 h, obtienes los beneficios de un descanso corto.",
+  "sansRation": "No queda ninguna ración en tu mochila: mañana habrá que buscar comida."
+}

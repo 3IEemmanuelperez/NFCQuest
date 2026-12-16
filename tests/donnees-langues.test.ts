@@ -18,6 +18,9 @@ import armesFr from '../data/armes.json';
 import armuresFr from '../data/armures.json';
 import equipementEn from '../data/en/equipement.json';
 import equipementEs from '../data/es/equipement.json';
+import profilsFr from '../data/sorts-profils.json';
+import profilsEn from '../data/en/sorts-profils.json';
+import profilsEs from '../data/es/sorts-profils.json';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FICHIERS: Record<string, any> = {
@@ -40,6 +43,9 @@ const FICHIERS: Record<string, any> = {
   'armures.json': armuresFr,
   'en/equipement.json': equipementEn,
   'es/equipement.json': equipementEs,
+  'sorts-profils.json': profilsFr,
+  'en/sorts-profils.json': profilsEn,
+  'es/sorts-profils.json': profilsEs,
 };
 const lire = (f: string) => FICHIERS[f];
 const TITRES = ['Traits', 'Actions', 'Actions Bonus', 'Réactions', 'Actions Légendaires'];
@@ -168,6 +174,21 @@ describe('les données du SRD en anglais et en espagnol (5.10)', () => {
       expect(Object.keys(d.armures).sort()).toEqual(armuresFr.map((a) => a.nom).sort());
       for (const a of armuresFr) expect(d.armures[a.nom].nom.trim(), a.nom).not.toBe('');
       expect(d.bouclier.nom).toBeTruthy();
+    });
+
+    it(`profils des créatures convoquées ${langue} : les mêmes, détachables du texte du sort`, () => {
+      type Profil = { nom: string; debut: string; details: [string, string][]; sections: [string, [string, string][]][] };
+      const fr = lire('sorts-profils.json').profils as Record<string, Profil>;
+      const d = lire(`${langue}/sorts-profils.json`);
+      const sorts = lire(`${langue}/sorts.json`).sorts;
+      expect(Object.keys(d.profils).sort()).toEqual(Object.keys(fr).sort());
+      for (const [id, p] of Object.entries(fr)) {
+        const x = d.profils[id] as Profil;
+        // Le profil commence là où le texte du sort traduit le colle (cf. avecProfil, src/domaine/sorts.ts).
+        expect(sorts[id].superieur, id).toContain(x.debut);
+        expect(x.details.length, id).toBe(p.details.length);
+        expect(x.sections.map(([, e]) => e.length), id).toEqual(p.sections.map(([, e]) => e.length));
+      }
     });
   }
 });

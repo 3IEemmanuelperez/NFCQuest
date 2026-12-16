@@ -1,0 +1,254 @@
+{
+  "_note": "Nights: chances of a watch event, quiet nights, incidents and visitors (a sign, then a hook). Long Rest rules (SRD 5.2). English version of data/nuits.json.",
+  "chanceEvenement": {
+    "camp": 0.4,
+    "abri": 0.15
+  },
+  "calmes": {
+    "camp": [
+      "The night is clear; the stars keep watch with you.",
+      "The fire crackles; nothing stirs until dawn.",
+      "An owl hunts in the distance, then silence returns.",
+      "Rain drums on the canvas, but you sleep like a stone.",
+      "The embers glow a long while; you fall asleep watching them.",
+      "A curious fox circles the camp, then leaves.",
+      "The nearby stream lulls the whole night.",
+      "The moon shines so bright the lookout has nothing to fear.",
+      "A shooting star, then another: you make a wish.",
+      "The cold bites, but the blankets hold.",
+      "Crickets sing until dawn.",
+      "You dream of gentle things, for once.",
+      "At first light, a doe drinks from the stream without seeing you.",
+      "The wind dies down in the night; the silence is perfect.",
+      "A companion sings softly during their watch."
+    ],
+    "abri": [
+      "The noises of the common room die away one by one; you sleep deeply.",
+      "A real bed: you had forgotten how soft it is.",
+      "Someone snores behind the wall, but the night is peaceful.",
+      "The wind whistles under the door, and that is all.",
+      "The sheets smell of lavender; sleep comes on its own.",
+      "Rain on the roof tiles lulls you like a child.",
+      "A cat comes to curl up at your feet.",
+      "The innkeeper left a candle and a jug of fresh water.",
+      "The bells ring the hours, and you do not hear them.",
+      "You wake up rested, for the first time in a long while.",
+      "A fire in the bedroom hearth: a rare luxury.",
+      "The laughter in the common room dies down early tonight.",
+      "In the morning, the smell of warm bread rises from the kitchen.",
+      "The room is small, but the lock is solid.",
+      "A lullaby hummed in the next room carries you off to sleep."
+    ]
+  },
+  "incidents": {
+    "camp": [
+      {
+        "signe": "The fire suddenly sinks, as if blown on.",
+        "amorce": "A silhouette stands at the edge of the light."
+      },
+      {
+        "signe": "Twigs snap, then nothing.",
+        "amorce": "Hungry beasts prowl around the camp."
+      },
+      {
+        "signe": "Your horse, or your pack, stirs for no reason.",
+        "amorce": "A thief is already slipping away with some of your belongings."
+      },
+      {
+        "signe": "A smell of sulfur wakes you.",
+        "amorce": "A green glow drifts between the trees, and comes closer."
+      },
+      {
+        "signe": "The horses whinny and pull at their tethers.",
+        "amorce": "A hungry bear approaches the camp, drawn by the food."
+      },
+      {
+        "signe": "An arrow sinks into the nearby trunk, without a sound.",
+        "amorce": "Brigands surround the camp and demand a toll."
+      },
+      {
+        "signe": "The ground trembles softly beneath the blankets.",
+        "amorce": "Something is digging under the campsite."
+      },
+      {
+        "signe": "A child’s laugh, very close, in the dark.",
+        "amorce": "Mischievous fey have knotted every lace and stolen the rations."
+      },
+      {
+        "signe": "The embers turn blue.",
+        "amorce": "A cold spirit wanders around the fire, looking for someone."
+      },
+      {
+        "signe": "Eyes gleam in the undergrowth, many of them.",
+        "amorce": "A wolf pack prowls, wary but hungry."
+      },
+      {
+        "signe": "The lookout fell asleep; something moved.",
+        "amorce": "Part of the gear has vanished, and tracks lead away."
+      },
+      {
+        "signe": "A droning rises from the nearby marshes.",
+        "amorce": "A swarm of giant mosquitoes descends on the camp."
+      },
+      {
+        "signe": "A smell of carrion carried by the wind.",
+        "amorce": "Undead wander in search of warmth."
+      },
+      {
+        "signe": "A branch snaps right behind the lookout.",
+        "amorce": "An enemy scout watches the camp, and flees if seen."
+      },
+      {
+        "signe": "The river suddenly roars louder.",
+        "amorce": "A flash flood threatens to sweep the campsite away."
+      }
+    ],
+    "abri": [
+      {
+        "signe": "The handle of your door turns slowly.",
+        "amorce": "Someone is trying to get into your room."
+      },
+      {
+        "signe": "Raised voices rise from the common room.",
+        "amorce": "A brawl breaks out downstairs, and your name is spoken."
+      },
+      {
+        "signe": "A smell of smoke seeps under the door.",
+        "amorce": "The stable has caught fire."
+      },
+      {
+        "signe": "Heavy footsteps stop outside your door.",
+        "amorce": "Armed men are looking for “the stranger who arrived tonight.”"
+      },
+      {
+        "signe": "Your pack is no longer where you left it.",
+        "amorce": "A nimble thief flees across the rooftops."
+      },
+      {
+        "signe": "A shrill scream rings down the corridor.",
+        "amorce": "A guest has been found dead in their room."
+      },
+      {
+        "signe": "The floorboards creak under an invisible weight.",
+        "amorce": "The room is haunted, and the spirit has things to say."
+      },
+      {
+        "signe": "A smell of sour wine and anger.",
+        "amorce": "A drunkard breaks down your door, mistaking you for someone else."
+      },
+      {
+        "signe": "The dogs in the yard all bark at once.",
+        "amorce": "Riders arrive in the dead of night and wake the whole inn."
+      },
+      {
+        "signe": "A scratching in the wall, steady.",
+        "amorce": "Huge rats have found your ration, and are still hungry."
+      },
+      {
+        "signe": "The window opens on its own, the shutter banging.",
+        "amorce": "A hooded figure stands on the roof across the street."
+      },
+      {
+        "signe": "Conspiratorial whispers under your window.",
+        "amorce": "Two men are plotting; one of them speaks your patron’s name."
+      }
+    ]
+  },
+  "visiteurs": {
+    "camp": [
+      {
+        "signe": "A lantern approaches along the path.",
+        "amorce": "A lost traveler asks to share your fire."
+      },
+      {
+        "signe": "Someone is humming in the dark.",
+        "amorce": "An old woman sits down without a word and hands you an apple."
+      },
+      {
+        "signe": "A rider stops at a distance.",
+        "amorce": "A messenger is looking for someone who looks a lot like you."
+      },
+      {
+        "signe": "Little bells jingle on the path.",
+        "amorce": "A night peddler offers strange wares in exchange for memories."
+      },
+      {
+        "signe": "An owl lands close by, and stares at you.",
+        "amorce": "A druid in animal form comes to see who is camping on their land."
+      },
+      {
+        "signe": "A shepherd’s song rises from the hill.",
+        "amorce": "A lost shepherd is looking for a flock scattered by a beast."
+      },
+      {
+        "signe": "A golden light dances between the trees.",
+        "amorce": "A lady of the forest invites you to a ball that lasts all night."
+      },
+      {
+        "signe": "A limping step, a wheezing breath.",
+        "amorce": "A wounded deserter asks for help, and for silence."
+      },
+      {
+        "signe": "A thin dog sits down by the fire.",
+        "amorce": "The dog won’t leave your side and seems to want to lead you somewhere."
+      },
+      {
+        "signe": "Two figures argue in low voices on the path.",
+        "amorce": "A couple on the run asks to travel with you tomorrow."
+      },
+      {
+        "signe": "The fire leans toward the dark, as if drawn.",
+        "amorce": "A polite ghost asks to be told a story."
+      },
+      {
+        "signe": "A tuneful whistle answers yours.",
+        "amorce": "A wandering minstrel asks for a place by the fire, in exchange for a song."
+      }
+    ],
+    "abri": [
+      {
+        "signe": "Three light knocks at your door.",
+        "amorce": "A maid slips a note under the door and runs off."
+      },
+      {
+        "signe": "A stranger watches you from the foot of the stairs.",
+        "amorce": "He wants to speak with you alone, and buys a round."
+      },
+      {
+        "signe": "A scent of costly perfume in the corridor.",
+        "amorce": "A masked noblewoman offers you a discreet, well-paid job."
+      },
+      {
+        "signe": "A boy tugs at your sleeve on the stairs.",
+        "amorce": "You are wanted downstairs, at the back table, on behalf of a friend."
+      },
+      {
+        "signe": "The innkeeper knocks, looking embarrassed.",
+        "amorce": "A guest demands your room and offers to pay for your night elsewhere."
+      },
+      {
+        "signe": "A figure sits down across from you uninvited.",
+        "amorce": "An old adventurer wants to sell you a treasure map."
+      },
+      {
+        "signe": "Light footsteps, then a scent of flowers.",
+        "amorce": "A healer offers her services to those who need them."
+      },
+      {
+        "signe": "A message slipped under the door, written in green ink.",
+        "amorce": "A stranger knows what you are looking for, and wants to meet at dawn."
+      },
+      {
+        "signe": "A knock, then nothing. A parcel on the doorstep.",
+        "amorce": "A package is meant for you; it moves slightly."
+      },
+      {
+        "signe": "A familiar voice in the common room.",
+        "amorce": "An old acquaintance is here, and in trouble."
+      }
+    ]
+  },
+  "reposLong": "Long Rest (8 hours): you regain all lost Hit Points and all spent Hit Point Dice; a reduced Hit Point maximum returns to normal; your Exhaustion level decreases by 1.",
+  "reposInterrompu": "Interrupted rest (combat, or 1 hour of walking or casting spells): no benefit, you must start over; if it lasted at least 1 hour, you gain the benefits of a Short Rest.",
+  "sansRation": "No more rations in your pack: you will have to find food tomorrow."
+}

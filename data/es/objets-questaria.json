@@ -1,0 +1,65 @@
+{
+  "_note": "Los objetos mágicos propios de Questaria (creación original, no del SRD). Se suman a la lista de objetos mágicos del capítulo Reglas. Versión española de data/objets-questaria.json.",
+  "objets": [
+    {
+      "id": "le-carnet-de-questaria",
+      "nom": "El cuaderno de Questaria",
+      "sousTitre": "Objeto maravilloso, legendario (requiere sintonización)",
+      "questaria": true,
+      "blocs": [
+        {
+          "t": "p",
+          "x": "Un cuaderno de viaje del tamaño de una mano abierta, encuadernado en un cuero oscuro que el uso ha pulido. En la primera página, una letra que nadie reconoce ha trazado una sola línea: _«Quest everywhere, your way.»_ En la solapa de la tapa duermen once sellos de lacre, cada uno de un color, cada uno marcado con un signo: el alba, el camino, el lugar, el encuentro, la espada, el hallazgo, el hilo, la memoria, la bestia, la estrella, el ocaso. En la solapa de la contratapa, un mapa plegado en trescientas casillas espera a que lo recorran."
+        },
+        {
+          "t": "p",
+          "x": "El cuaderno no pertenece a nadie mucho tiempo. Se dice que elige a quienes viajan solos, o a quienes viajan con alguien a quien ven demasiado poco, y que se deja encontrar el día en que su anterior portador ha terminado de escribir su historia."
+        },
+        {
+          "t": "h",
+          "x": "Propiedades"
+        },
+        {
+          "t": "p",
+          "x": "**El Alba.** Cada mañana, al terminar un descanso largo, el sello del alba se abre y el cuaderno escribe el tiempo que hará, y luego un _presagio_: tira 1d20 y anota el resultado. Antes del próximo alba, puedes sustituir por ese presagio una tirada de ataque, una tirada de salvación o una prueba de característica que hagas tú o una criatura que puedas ver a 9 m o menos de ti, antes de que se anuncie el resultado. Sea alto o bajo el presagio, la suerte está echada: los dados siempre ofrecen un bonificador o un penalizador."
+        },
+        {
+          "t": "p",
+          "x": "**El Diario.** Mientras estés sintonizado con el cuaderno, este anota por sí solo cada lugar recorrido, cada encuentro, cada combate y cada hallazgo de tu jornada, con tu propia letra. Tienes ventaja en las pruebas de Inteligencia para recordar lo que has visto, oído o leído desde que llevas el cuaderno."
+        },
+        {
+          "t": "p",
+          "x": "**El mapa de las trescientas casillas.** El mapa de la contratapa se dibuja a medida que viajas. Mientras lo consultas, no puedes perderte salvo por medios mágicos, y siempre conoces el camino para volver al lugar donde abriste el cuaderno por última vez."
+        },
+        {
+          "t": "p",
+          "x": "**El Bestiario.** Cuando una criatura que puedas ver cae a 0 puntos de golpe, el cuaderno dibuja su retrato en un instante, en un marco dorado. Después, ante una criatura del mismo nombre, puedes realizar la acción de magia para hojear su retrato: averiguas su clase de armadura, sus puntos de golpe actuales y sus resistencias, inmunidades y vulnerabilidades al daño."
+        },
+        {
+          "t": "p",
+          "x": "**Los sellos.** El cuaderno tiene 11 cargas, una por sello. Mientras lo sostienes, puedes gastar una o más de sus cargas para lanzar uno de los siguientes conjuros (CD de salvación de conjuros 18): _augurio_ (1 carga), _entender idiomas_ (1 carga), _identificar_ (1 carga), _clarividencia_ (3 cargas) o _conocer las leyendas_ (5 cargas). El cuaderno recupera 1d6 + 4 cargas gastadas cada día al alba, cuando el sello del alba vuelve a abrirse."
+        },
+        {
+          "t": "p",
+          "x": "**El Hilo.** Una vez al día, como acción adicional, puedes reabrir un hilo que quedó en suspenso: hazle al GM una pregunta sobre una pista, una persona o un lugar que el cuaderno haya anotado. El GM responde sí, no o quizá, y esa respuesta es verdadera."
+        },
+        {
+          "t": "p",
+          "x": "**El Acontecimiento.** Una vez al día, cuando el GM recurre al azar para decidir qué ocurre (un encuentro, el clima, un incidente en el camino), puedes romper el sello de la estrella: tira tú también y elige cuál de los dos resultados se aplica."
+        },
+        {
+          "t": "p",
+          "x": "**El Ocaso.** Cuando terminas un descanso largo, puedes releer en voz alta la jornada transcurrida. Tú y hasta cinco criaturas que te escuchen obtenéis una cantidad de puntos de golpe temporales igual a 1d10 + tu nivel, que duran hasta el próximo ocaso."
+        },
+        {
+          "t": "h",
+          "x": "Destruir el cuaderno"
+        },
+        {
+          "t": "p",
+          "x": "El fuego no prende en sus páginas, y ninguna lluvia borra su tinta. El cuaderno solo desaparece de una manera: el día en que su portador escribe él mismo la palabra «Fin» al pie de una página, y lo siente de verdad. Entonces se cierra, y se dice que reaparece en otra parte, en manos de alguien que necesitaba una gesta, en cualquier lugar, a su manera."
+        }
+      ]
+    }
+  ]
+}

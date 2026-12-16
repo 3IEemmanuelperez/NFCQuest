@@ -1,0 +1,65 @@
+{
+  "_note": "Questaria’s own magic items (original creation, not the SRD). They join the list of magic items in the Rules chapter. English version of data/objets-questaria.json.",
+  "objets": [
+    {
+      "id": "le-carnet-de-questaria",
+      "nom": "The Questaria Journal",
+      "sousTitre": "Wondrous Item, Legendary (Requires Attunement)",
+      "questaria": true,
+      "blocs": [
+        {
+          "t": "p",
+          "x": "A travel journal the size of an open hand, bound in dark leather polished by use. On the first page, a handwriting no one recognizes has traced a single line: _“Quest everywhere, your way.”_ In the flap of the front cover sleep eleven wax seals, each of its own color, each stamped with a sign: the dawn, the road, the place, the encounter, the sword, the find, the thread, the memory, the beast, the star, the dusk. In the flap of the back cover, a map folded into three hundred squares waits to be traveled."
+        },
+        {
+          "t": "p",
+          "x": "The journal belongs to no one for long. They say it chooses those who travel alone, or those who travel with someone they see too seldom, and that it lets itself be found on the day its previous bearer has finished writing their story."
+        },
+        {
+          "t": "h",
+          "x": "Properties"
+        },
+        {
+          "t": "p",
+          "x": "**Dawn.** Each morning, at the end of a Long Rest, the seal of dawn opens and the journal writes down the weather to come, then an _omen_: roll 1d20 and record the number. Before the next dawn, you can replace an attack roll, a saving throw, or an ability check made by you or by a creature you can see within 30 feet of you with this omen, before the result is announced. Whether the omen is high or low, the die is cast: the dice always offer a bonus or a penalty."
+        },
+        {
+          "t": "p",
+          "x": "**The Journal.** While you are attuned to the journal, it records on its own every place crossed, every encounter, every combat and every find of your day, in your own hand. You have Advantage on Intelligence checks to remember anything you have seen, heard or read since you began carrying the journal."
+        },
+        {
+          "t": "p",
+          "x": "**The Map of Three Hundred Squares.** The map on the back cover draws itself as you travel. While you consult it, you can’t become lost except by magical means, and you always know the way back to the place where you last opened the journal."
+        },
+        {
+          "t": "p",
+          "x": "**The Bestiary.** When a creature you can see drops to 0 Hit Points, the journal draws its portrait in an instant, in a golden frame. Afterward, when facing a creature of the same name, you can take the Magic action to leaf through its portrait: you learn its Armor Class, its current Hit Points, and its damage Resistances, Immunities and Vulnerabilities."
+        },
+        {
+          "t": "p",
+          "x": "**The Seals.** The journal has 11 charges, one per seal. While holding it, you can expend one or more of its charges to cast one of the following spells (save DC 18) from it: _Augury_ (1 charge), _Comprehend Languages_ (1 charge), _Identify_ (1 charge), _Clairvoyance_ (3 charges), or _Legend Lore_ (5 charges). The journal regains 1d6 + 4 expended charges daily at dawn, when the seal of dawn opens again."
+        },
+        {
+          "t": "p",
+          "x": "**The Thread.** Once per day, as a Bonus Action, you can reopen a thread left hanging: ask the GM a question about a clue, a person or a place the journal has recorded. The GM answers yes, no or maybe, and that answer is true."
+        },
+        {
+          "t": "p",
+          "x": "**The Event.** Once per day, when the GM turns to chance to decide what happens (an encounter, the weather, an incident on the road), you can break the seal of the star: roll as well, and choose which of the two results applies."
+        },
+        {
+          "t": "p",
+          "x": "**Dusk.** When you finish a Long Rest, you can read the past day aloud. You and up to five creatures listening to you gain a number of Temporary Hit Points equal to 1d10 + your level, which last until the next dusk."
+        },
+        {
+          "t": "h",
+          "x": "Destroying the Journal"
+        },
+        {
+          "t": "p",
+          "x": "Fire won’t catch on its pages, and no rain can wash its ink away. The journal vanishes in only one way: on the day its bearer writes the word “End” at the bottom of a page themselves, and truly means it. It then closes, and they say it reappears elsewhere, in the hands of someone who needed a quest, everywhere, their way."
+        }
+      ]
+    }
+  ]
+}
