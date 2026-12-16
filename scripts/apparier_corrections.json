@@ -21,5 +21,20 @@
     "Baguettes": "Varitas",
     "Sceptres": "Varas",
     "Jets d’attaque": "Tiradas de ataque"
+  },
+  "aptitudes": {
+    "_note": "Aptitudes de même niveau que l'appariement par le contenu inverse : nom français → nom traduit.",
+    "en": {
+      "Instinct sauvage": "Feral Instinct",
+      "Bond instinctif": "Instinctive Pounce",
+      "Expertise": "Expertise",
+      "Touche-à-tout": "Jack of All Trades",
+      "Ennemi juré": "Favored Enemy",
+      "Bottes d’arme": "Weapon Mastery"
+    },
+    "es": {
+      "Ennemi juré": "Enemigo predilecto",
+      "Bottes d’arme": "Maestría con armas"
+    }
   }
 }

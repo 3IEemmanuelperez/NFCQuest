@@ -11,6 +11,9 @@ import reglesEs from '../data/es/regles.json';
 import glossaireFr from '../data/glossaire.json';
 import glossaireEn from '../data/en/glossaire.json';
 import glossaireEs from '../data/es/glossaire.json';
+import aptitudesFr from '../data/aptitudes.json';
+import aptitudesEn from '../data/en/aptitudes.json';
+import aptitudesEs from '../data/es/aptitudes.json';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FICHIERS: Record<string, any> = {
@@ -26,6 +29,9 @@ const FICHIERS: Record<string, any> = {
   'glossaire.json': glossaireFr,
   'en/glossaire.json': glossaireEn,
   'es/glossaire.json': glossaireEs,
+  'aptitudes.json': aptitudesFr,
+  'en/aptitudes.json': aptitudesEn,
+  'es/aptitudes.json': aptitudesEs,
 };
 const lire = (f: string) => FICHIERS[f];
 const TITRES = ['Traits', 'Actions', 'Actions Bonus', 'Réactions', 'Actions Légendaires'];
@@ -109,6 +115,32 @@ describe('les données du SRD en anglais et en espagnol (5.10)', () => {
       }
       // Les termes touchables en français le sont aussi ici (sauf « Fuego [peligro] » en espagnol, trop fréquent).
       expect(touchables).toBe(fr.filter((t) => t.motif).length - (langue === 'es' ? 1 : 0));
+    });
+
+    it(`aptitudes ${langue} : chaque classe, chaque aptitude au même niveau, rien de vide`, () => {
+      type Apt = { niveau: number; nom: string; texte: string[] };
+      type Classe = { aptitudes: Apt[]; sousClasse: { nom: string; aptitudes: Apt[] } };
+      const fr = lire('aptitudes.json').classes as Record<string, Classe>;
+      const d = lire(`${langue}/aptitudes.json`);
+      expect(d._attribution).toContain('SRD 5.2.1');
+      expect(Object.keys(d.classes).sort()).toEqual(Object.keys(fr).sort());
+      for (const [id, c] of Object.entries(fr)) {
+        const x = d.classes[id] as Classe & { nom: string };
+        expect(x.nom.trim(), id).not.toBe('');
+        expect(x.sousClasse.nom.trim(), id).not.toBe('');
+        for (const [a, b] of [[c.aptitudes, x.aptitudes], [c.sousClasse.aptitudes, x.sousClasse.aptitudes]] as [Apt[], Apt[]][]) {
+          // Même suite de niveaux : l'aptitude n traduite est bien celle du même niveau.
+          expect(b.map((p) => p.niveau), id).toEqual(a.map((p) => p.niveau));
+          for (const p of b) {
+            expect(p.nom.trim(), `${id} ${p.niveau}`).not.toBe('');
+            expect(p.texte.length, `${id} ${p.nom}`).toBeGreaterThan(0);
+            for (const t of p.texte) expect(t.trim(), `${id} ${p.nom}`).not.toBe('');
+          }
+          // Autant d'options (Métamagie, Manifestations) d'une langue à l'autre.
+          const options = (l: Apt[]) => l.map((p) => p.texte.filter((t) => t.startsWith('**')).length);
+          expect(options(b), id).toEqual(options(a));
+        }
+      }
     });
   }
 });

@@ -121,6 +121,8 @@ def extraire(pdf):
             if m:
                 courant = {"niveau": int(m.group(1)), "nom": m.group(2).strip(), "texte": []}
                 cible.append(courant)
+            elif courant is not None and not courant["texte"] and not courant["nom"].startswith("Options"):
+                courant["nom"] = joindre(courant["nom"], t)  # « Niveau 11 : Double attaque » / « supplémentaire »
             elif courant is not None:
                 # une option (Métamagie, Manifestation) : un intitulé en gras, suivi de son texte
                 courant["texte"].append("§" + t + "§")
