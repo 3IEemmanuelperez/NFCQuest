@@ -49,13 +49,14 @@ import {
   reserverLieux,
   ressortir,
   type ChoixEntree,
+  type Peuplement,
   type Case,
   type Donjon,
   type Evenement,
   type Geste,
   type Piege,
 } from '../domaine/donjon';
-import { signeDe, surpriseRencontre, type Bestiaire, type Creature, type Rencontre, NOMS_DIFFICULTES } from '../domaine/bestiaire';
+import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
   COMPETENCE_VERBE,
   equipement,
@@ -89,7 +90,9 @@ import { changerPv, reposDeLaCompagnie } from '../domaine/compagnie';
 import type { Carac } from '../domaine/bestiaire';
 import { ReposCourt, signalerHeros } from './compagnie';
 import { cleNom } from '../domaine/lieux';
-import { chargerBestiaireComplet, SRD, universDe, type Univers } from '../domaine/univers';
+import { chargerBestiaireComplet, SRD, type Univers } from '../domaine/univers';
+import { rencontreDuDonjon, textePeuplement } from '../domaine/peuplement';
+import { FPS } from '../domaine/combat';
 import { niveauxCompagnie } from '../domaine/compagnie';
 import { proposerTrouvailles, libelleTrouvaille, type Trouvaille } from '../domaine/trouvailles';
 import { ajouterTrouvaille, listerLieux, listerObjets } from '../domaine/jeu';
@@ -1168,13 +1171,97 @@ function Adversaire({ r }: { r: Rencontre }) {
   );
 }
 
-/** Une rencontre à la mesure de la Compagnie : les habitants des souterrains, ou ceux d'un univers. */
+/** Une rencontre à la mesure de la Compagnie : les habitants des souterrains, ou ceux d'un univers ; 5.9 : de la plage de FP du donjon. */
 function rencontre(b: Bestiaire & { univers: Univers[] }, d: Donjon, niveaux: number[]): Rencontre | undefined {
-  if (d.universId && d.universId !== SRD.id) {
-    const creatures = b.creatures.filter((c) => universDe(c) === d.universId);
-    if (creatures.length) return surpriseRencontre({ ...b, creatures, parId: new Map(creatures.map((c) => [c.id, c])) }, { niveaux }, Math.random);
-  }
-  return surpriseRencontre(b, { typeLieu: 'souterrain', niveaux }, Math.random);
+  return rencontreDuDonjon(b, d, niveaux, Math.random);
+}
+
+/** 5.9 : la plage de FP des monstres errants (FP min, FP max), ou « à la mesure de la Compagnie ». */
+function ChoixPeuplement({ valeur, onChange }: { valeur: Peuplement | undefined; onChange: (p: Peuplement | undefined) => void }) {
+  const p = valeur ?? { fpMin: '1/4' as Fp, fpMax: '2' as Fp };
+  const changer = (k: 'fpMin' | 'fpMax', v: Fp) => {
+    const n = { ...p, [k]: v };
+    // Le minimum ne dépasse jamais le maximum.
+    if (valeurFp(n.fpMin) > valeurFp(n.fpMax)) {
+      if (k === 'fpMin') n.fpMax = v;
+      else n.fpMin = v;
+    }
+    onChange(n);
+  };
+  const choix = (k: 'fpMin' | 'fpMax') => (
+    <label class="champ">
+      {k === 'fpMin' ? 'FP minimum' : 'FP maximum'}
+      <select class="saisie" value={p[k]} onChange={(e) => changer(k, (e.target as HTMLSelectElement).value as Fp)}>
+        {FPS.map((f) => (
+          <option key={f} value={f}>
+            FP {libelleFp(f)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div class="peuplement">
+      <label class="case">
+        <input type="checkbox" checked={!!valeur} onChange={(e) => onChange((e.target as HTMLInputElement).checked ? p : undefined)} />
+        Peupler : les monstres errants viennent d’une plage de FP
+      </label>
+      {valeur ? (
+        <div class="rangee">
+          {choix('fpMin')}
+          {choix('fpMax')}
+        </div>
+      ) : (
+        <p class="contexte">Sans peuplement, les monstres sont à la mesure de la Compagnie.</p>
+      )}
+    </div>
+  );
+}
+
+/** 5.9 : peupler un donjon de la liste ; s'il l'est déjà, on le dit et on demande avant d'écraser. */
+function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
+  const [p, setP] = useState<Peuplement | undefined>(d.peuplement);
+  const [confirmer, setConfirmer] = useState(false);
+  const garder = async () => {
+    const { peuplement: _, ...reste } = d;
+    await enregistrerDonjon(base, p ? { ...reste, peuplement: p } : reste);
+    onFini();
+  };
+  const change = JSON.stringify(p) !== JSON.stringify(d.peuplement);
+  return (
+    <div class="carte info">
+      {d.peuplement && <p>Ce donjon est déjà peuplé : {textePeuplement(d.peuplement)}.</p>}
+      <ChoixPeuplement
+        valeur={p}
+        onChange={(n) => {
+          setP(n);
+          setConfirmer(false);
+        }}
+      />
+      {confirmer ? (
+        <>
+          <p>
+            Remplacer {textePeuplement(d.peuplement!)} par {p ? textePeuplement(p) : 'des monstres à la mesure de la Compagnie'} ?
+          </p>
+          <div class="rangee">
+            <Bouton onClick={() => void garder()}>Oui, remplacer</Bouton>
+            <Bouton discret onClick={() => setConfirmer(false)}>
+              Non
+            </Bouton>
+          </div>
+        </>
+      ) : (
+        <div class="rangee">
+          <Bouton desactive={!change} onClick={() => (d.peuplement ? setConfirmer(true) : void garder())}>
+            {d.peuplement ? 'Remplacer le peuplement' : 'Peupler'}
+          </Bouton>
+          <Bouton discret onClick={onFini}>
+            Annuler
+          </Bouton>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------- l'éditeur
@@ -1256,6 +1343,14 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     <section class="ecran donjon">
       <h1>Dessiner un donjon</h1>
       <input class="saisie" value={d.nom} aria-label="Nom du donjon" onInput={(e) => setD({ ...d, nom: (e.target as HTMLInputElement).value })} />
+      {initial.peuplement && <p class="contexte">Ce donjon est déjà peuplé : {textePeuplement(initial.peuplement)}. Le changer ici le remplace.</p>}
+      <ChoixPeuplement
+        valeur={d.peuplement}
+        onChange={(p) => {
+          const { peuplement: _, ...reste } = d;
+          setD(p ? { ...reste, peuplement: p } : reste);
+        }}
+      />
       {lieux.length > 0 && (
         <div class="bloc">
           {portes.map((p) => (
@@ -1408,7 +1503,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
               portes: Object.fromEntries(portes.flatMap((p) => (p.lieuId ? [[p.i, p.lieuId]] : []))),
               ...(decls.length ? { declencheurs: decls } : {}),
             });
-            onFini({ ...x, id: initial.id, creeLe: initial.creeLe });
+            onFini({ ...x, id: initial.id, creeLe: initial.creeLe, ...(d.peuplement ? { peuplement: d.peuplement } : {}) });
           }}
         >
           Enregistrer
@@ -1634,6 +1729,8 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   const fichier = useRef<HTMLInputElement>(null);
 
   const [lieux, setLieux] = useState<Lieu[]>([]);
+  /** 5.9 : le donjon qu'on peuple. */
+  const [peupler, setPeupler] = useState<string>();
   const recharger = async () => {
     setListe(await listerDonjons(base));
     setLieux(await listerLieux(base));
@@ -1819,6 +1916,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? ` × ${nbNiveaux(d)} niveaux` : ''} · étage {d.etage}
                   {d.declencheurs?.length ? ` · ${d.declencheurs.length} déclencheur${d.declencheurs.length > 1 ? 's' : ''}` : ''}
+                  {d.peuplement ? ` · peuplé ${textePeuplement(d.peuplement)}` : ''}
                   {lieuxDuDonjon(d).length ? ` · sous ${lieuxDuDonjon(d).map((id) => lieux.find((l) => l.id === id)?.nom ?? 'un lieu').join(', ')}` : ''}
                 </span>
               </span>
@@ -1833,6 +1931,9 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
               <Bouton discret icone="partager" onClick={() => exporter(d)}>
                 CSV
               </Bouton>
+              <Bouton discret icone="combat" onClick={() => setPeupler(peupler === d.id ? undefined : d.id)}>
+                Peupler
+              </Bouton>
               <Bouton
                 discret
                 icone="effacer"
@@ -1845,6 +1946,15 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                 Effacer
               </Bouton>
             </div>
+            {peupler === d.id && (
+              <Peupler
+                d={d}
+                onFini={() => {
+                  setPeupler(undefined);
+                  void recharger();
+                }}
+              />
+            )}
           </div>
         ))}
       </div>

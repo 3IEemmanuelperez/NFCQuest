@@ -9,6 +9,7 @@ import { ajouterEntree, arriver, lireEtat } from './jeu';
 import type { BadgeId } from '../badges';
 import type { Id, Moment } from './types';
 import type { Declencheur } from './actions';
+import type { Fp } from './combat';
 
 /**
  * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' entrée (5.7 : il peut y en avoir plusieurs),
@@ -60,6 +61,8 @@ export interface Donjon {
   portes?: Record<number, Id>;
   /** 5.7 : le lieu par lequel la Compagnie est entrée (ou ressortie) en dernier. */
   porteActuelle?: Id;
+  /** 5.9 : les monstres qui surgissent en marchant, de FP min à FP max (sinon, à la mesure de la Compagnie). */
+  peuplement?: Peuplement;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
@@ -644,6 +647,11 @@ export function entreesDe(d: Grille): number[] {
     if (p) out.push(indice(d, p.x, p.y, p.z));
   }
   return out;
+}
+
+export interface Peuplement {
+  fpMin: Fp;
+  fpMax: Fp;
 }
 
 export interface Porte {

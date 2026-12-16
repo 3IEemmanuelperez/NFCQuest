@@ -1,6 +1,7 @@
 // La Compagnie : la liste des héros, leurs fiches vivantes, et la saisie pas à pas.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
+import { exporterHeros, importerHeros, lireFichierHeros, nomFichierHeros } from '../domaine/echangeHeros';
 import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, herosPresents, type BilanNuit } from '../domaine/compagnie';
 import { quetesOuvertes } from '../domaine/jeu';
 import type { Quete } from '../domaine/types';
@@ -122,6 +123,10 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
   const [heros, setHeros] = useState<Heros[]>();
   const [quetes, setQuetes] = useState<Quete[]>([]);
   const [presents, setPresents] = useState<string[]>([]);
+  /** 5.9 : les héros cochés pour l'export (absent : on n'exporte pas). */
+  const [aExporter, setAExporter] = useState<string[]>();
+  const [message, setMessage] = useState<string>();
+  const choix = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const lire = async () => {
       setHeros(await listerHeros(base));
@@ -132,6 +137,57 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
     return surModifHeros(lire);
   }, []);
   if (!heros) return null;
+  const exporter = async (ids: string[]) => {
+    const fichier = await exporterHeros(base, ids);
+    const f = new File([JSON.stringify(fichier, null, 1)], nomFichierHeros(fichier), { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch(() => undefined);
+    else {
+      const url = URL.createObjectURL(f);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = f.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    }
+    setAExporter(undefined);
+  };
+  const importer = async (ev: Event) => {
+    const input = ev.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (!f) return;
+    try {
+      const faits = await importerHeros(base, lireFichierHeros(await f.text()));
+      setMessage(`${faits.map((h) => h.nom || 'Sans nom').join(', ')} ${faits.length > 1 ? 'arrivent' : 'arrive'} au repos : ouvre une fiche et « Rappeler dans la Compagnie » pour partir à l’aventure.`);
+      setHeros(await listerHeros(base));
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : String(e));
+    }
+  };
+  if (aExporter) {
+    const coche = (id: string) => setAExporter(aExporter.includes(id) ? aExporter.filter((x) => x !== id) : [...aExporter, id]);
+    return (
+      <>
+        <h2>Exporter des héros</h2>
+        <p class="contexte">Coche ceux qui partent. La fiche entière voyage, avec ses XP et son portrait ; le journal et les quêtes restent ici.</p>
+        <div class="bloc">
+          {heros.map((h) => (
+            <label key={h.id} class="case">
+              <input type="checkbox" checked={aExporter.includes(h.id)} onChange={() => coche(h.id)} />
+              {h.nom || 'Sans nom'} · {nomClasse(h)} {h.niveau}
+              {h.actif ? '' : ' · au repos'}
+            </label>
+          ))}
+        </div>
+        <Bouton icone="partager" desactive={!aExporter.length} onClick={() => void exporter(aExporter)}>
+          {aExporter.length > 1 ? `Exporter ces ${aExporter.length} héros` : 'Exporter ce héros'}
+        </Bouton>
+        <Bouton discret icone="retour" onClick={() => setAExporter(undefined)}>
+          Annuler
+        </Bouton>
+      </>
+    );
+  }
   const actifs = heros.filter((h) => h.actif);
   const repos = heros.filter((h) => !h.actif);
   // Avec plusieurs quêtes ouvertes, chaque héros dit laquelle il vit.
@@ -175,6 +231,19 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
           <div class="bloc">{repos.map(ligne)}</div>
         </details>
       )}
+      {message && <p class="carte info">{message}</p>}
+      <div class="rangee">
+        {heros.length > 0 && (
+          <Bouton discret icone="partager" onClick={() => (setMessage(undefined), setAExporter(actifs.map((h) => h.id)))}>
+            Exporter
+          </Bouton>
+        )}
+        <Bouton discret icone="importer" onClick={() => choix.current?.click()}>
+          Importer
+        </Bouton>
+      </div>
+      {/* Sans filtre : sur iPhone, une extension inconnue serait grisée dans Fichiers. Le contenu est vérifié. */}
+      <input ref={choix} type="file" hidden onChange={importer} />
     </>
   );
 }

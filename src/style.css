@@ -4634,8 +4634,13 @@ main {
   column-gap: 0.5rem;
   align-items: center;
 }
-.ligne-donjon > .rangee {
+.ligne-donjon > .rangee,
+.ligne-donjon > .carte {
   grid-column: 1 / -1;
+}
+/* 5.9 : peupler un donjon, de FP… à FP… */
+.peuplement .rangee .champ {
+  margin: 0;
 }
 .sg-nom.rang-questaria { color: #f3ead8; }
 

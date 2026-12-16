@@ -638,6 +638,16 @@ const CHAPITRES: Chapitre[] = [
             <strong>⚜︎ Compagnie</strong> : tes héros. Création en 8 étapes, puis
             une fiche vivante : tout chiffre se touche et lance les dés. PV,
             repos, XP et passage de niveau s’y font.
+            <p>
+              <strong>Échanger des héros</strong> : sous la liste, « Exporter »
+              propose de cocher les héros qui partent (ceux de la Compagnie le
+              sont d’avance) et fait un fichier : la fiche entière, les XP
+              gagnés et le portrait. Le journal et les quêtes restent ici.
+              « Importer » ajoute les héros d’un tel fichier, au repos : ouvre
+              une fiche et « Rappeler dans la Compagnie » pour partir avec eux.
+              Importer deux fois le même fichier donne deux héros. Les sorts
+              d’un univers voyagent avec le fichier de cet univers.
+            </p>
           </li>
           <li>
             <strong>♞︎ Bestiaire</strong> : les créatures du SRD et les tiennes,
@@ -1007,16 +1017,22 @@ const CHAPITRES: Chapitre[] = [
             escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret ;
             une ligne « --- » entre deux niveaux ; jusqu’à 100 × 100) ; ou
             dessiné sur une grille, case par case. « CSV » l’exporte dans ce
-            même format (sans les déclencheurs, qui restent dans la sauvegarde).
+            même format : la géométrie seule, sans les déclencheurs, les lieux
+            ni le peuplement (ils restent dans la sauvegarde). À celui qui
+            l’importe de le peupler.
           </li>
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
             plus probables à chaque pas (réglage : jamais, rares, normales,
             fréquentes). Ils viennent des souterrains du SRD ou de l’univers
-            choisi, à la mesure de ta Compagnie. « Combattre » les engage dans
-            l’onglet Combat du Grimoire ; reviens à l’onglet Quête pour
-            reprendre la marche. Une créature qui a son portrait l’affiche au
-            fond du couloir.
+            choisi, à la mesure de ta Compagnie. <strong>Peupler</strong> (dans
+            la liste ou dans l’éditeur) les choisit de FP… à FP… : seules les
+            créatures de cette plage sortent. Si la plage dépasse la Compagnie,
+            une seule surgit à la fois, et la rencontre est élevée. Un donjon
+            déjà peuplé le dit, et l’app demande avant de remplacer son
+            peuplement. « Combattre » les engage dans l’onglet Combat du
+            Grimoire ; reviens à l’onglet Quête pour reprendre la marche. Une
+            créature qui a son portrait l’affiche au fond du couloir.
           </li>
           <li>
             <strong>Coffres</strong> : trois trouvailles, tu en gardes une, qui
