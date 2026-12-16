@@ -1,15 +1,16 @@
 // État technique de l'app : réseau, hors ligne, stockage protégé, version.
 import { useEffect, useState } from 'preact/hooks';
 import { Ico } from './icones';
+import { t, table } from '../i18n';
 
 type EtatStockage = 'verification' | 'accorde' | 'refuse' | 'indisponible';
 
-const TEXTE_STOCKAGE: Record<EtatStockage, string> = {
-  verification: 'vérification…',
-  accorde: 'protégé contre l’effacement',
-  refuse: 'non garanti par le navigateur',
-  indisponible: 'non disponible sur ce navigateur',
-};
+const TEXTE_STOCKAGE = table<EtatStockage>({
+  verification: 'statut.verification',
+  accorde: 'statut.accorde',
+  refuse: 'statut.refuse',
+  indisponible: 'statut.indisponible',
+});
 
 function useStockagePersistant(): EtatStockage {
   const [etat, setEtat] = useState<EtatStockage>('verification');
@@ -48,19 +49,19 @@ export function StatutApp({ onNotice }: { onNotice?: () => void }) {
   const horsLigne = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
   return (
     <dl class="statut">
-      <dt>Réseau</dt>
-      <dd>{enLigne ? 'en ligne' : 'hors ligne'}</dd>
-      <dt>Sans réseau</dt>
-      <dd>{horsLigne ? 'prêt' : 'au prochain lancement'}</dd>
-      <dt>Stockage</dt>
+      <dt>{t('statut.reseau')}</dt>
+      <dd>{enLigne ? t('statut.enLigne') : t('statut.horsLigne')}</dd>
+      <dt>{t('statut.sansReseau')}</dt>
+      <dd>{horsLigne ? t('statut.pret') : t('statut.prochainLancement')}</dd>
+      <dt>{t('statut.stockage')}</dt>
       <dd>{TEXTE_STOCKAGE[stockage]}</dd>
-      <dt>Version</dt>
+      <dt>{t('statut.version')}</dt>
       <dd>{__APP_VERSION__}</dd>
       {onNotice && (
         <dd class="statut-notice">
           <button class="lien" onClick={onNotice}>
             <Ico n="notice" />
-            Lire la notice
+            {t('statut.notice')}
           </button>
         </dd>
       )}

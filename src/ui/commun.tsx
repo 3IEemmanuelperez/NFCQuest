@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { NOMS_BADGES } from "../badges";
 import { NOMS_MODES, NOMS_MOMENTS, type Entree } from "../domaine/types";
 import { ICONES_AUTO, Ico, type NomIcone } from "./icones";
+import { enFrancais, locale, t } from "../i18n";
 
 export function Ecran({
   titre,
@@ -66,7 +67,7 @@ export function Bouton({
   icone?: NomIcone;
 }) {
   const auto =
-    typeof children === "string" ? ICONES_AUTO[children.trim()] : undefined;
+    typeof children === "string" ? ICONES_AUTO[enFrancais(children.trim())] : undefined;
   const n = icone ?? auto;
   return (
     <button
@@ -83,7 +84,7 @@ export function Bouton({
 /** « jour 2, matin, en route » */
 export function texteContexte(e: Entree): string {
   const morceaux = [
-    e.contexte.jour > 0 ? `jour ${e.contexte.jour}` : "hors quête",
+    e.contexte.jour > 0 ? t("commun.jour", { n: e.contexte.jour }) : t("commun.horsQuete"),
     NOMS_MOMENTS[e.contexte.moment],
   ];
   const mode = NOMS_MODES[e.contexte.mode];
@@ -92,7 +93,7 @@ export function texteContexte(e: Entree): string {
 }
 
 export function heure(iso: string): string {
-  return new Date(iso).toLocaleTimeString("fr-FR", {
+  return new Date(iso).toLocaleTimeString(locale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -111,7 +112,7 @@ export function LigneEntree({
       <span class="ligne-texte">
         <span class="ligne-resume">
           {e.fort && (
-            <span class="etoile" aria-label="Moment fort">
+            <span class="etoile" aria-label={t("commun.momentFort")}>
               ★{" "}
             </span>
           )}
@@ -126,7 +127,7 @@ export function LigneEntree({
     <button
       class="ligne"
       onClick={onClick}
-      aria-label={`Modifier : ${e.resume}`}
+      aria-label={t("commun.modifier", { quoi: e.resume })}
     >
       {contenu}
     </button>
@@ -136,3 +137,12 @@ export function LigneEntree({
 }
 
 export const LIENS_TEST = Object.entries(NOMS_BADGES);
+
+/** Un texte du dictionnaire avec des passages **en gras** (jamais de HTML dans les dictionnaires). */
+export function Gras({ texte }: { texte: string }) {
+  return (
+    <>
+      {texte.split("**").map((m, i) => (i % 2 ? <strong key={i}>{m}</strong> : m))}
+    </>
+  );
+}

@@ -11,6 +11,8 @@
 //
 // Ce que le joueur écrit (univers, journal, notes) reste dans sa langue : rien ne se traduit.
 import { fr, type Cle } from './fr';
+import { en } from './en';
+import { es } from './es';
 
 export type Langue = 'fr' | 'en' | 'es';
 
@@ -29,7 +31,7 @@ export const LANGUES: InfoLangue[] = [
 ];
 
 export type Dictionnaire = Partial<Record<Cle, string>>;
-const DICTIONNAIRES: Record<Langue, Dictionnaire> = { fr, en: {}, es: {} };
+const DICTIONNAIRES: Record<Langue, Dictionnaire> = { fr, en, es };
 
 /** La langue du téléphone, si Questaria la parle ; le français sinon. */
 export function langueDuTelephone(langues: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]): Langue {
@@ -70,6 +72,30 @@ export function tp(cle: string, n: number, v?: Variables): string {
   const un = courante === 'fr' ? n < 2 : n === 1;
   const k = `${cle}.${un ? 'un' : 'plusieurs'}` as Cle;
   return t(k, { n, ...v });
+}
+
+/** La locale des dates et des nombres (« 16 décembre 2026 », « December 16, 2026 »). */
+export const locale = (): string => ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES' })[courante];
+
+/**
+ * Une table de libellés (les moments de la journée, les noms des badges…) qui se traduit à la lecture :
+ * ces tables sont créées au chargement des modules, avant que la langue soit choisie.
+ */
+export function table<K extends string>(cles: Record<K, Cle>): Record<K, string> {
+  return new Proxy(cles as unknown as Record<K, string>, {
+    get: (cibles, k) => (typeof k === 'string' && k in cibles ? t((cibles as Record<string, Cle>)[k]!) : undefined),
+  });
+}
+
+/**
+ * Le libellé français d'un texte affiché dans la langue courante (« Back » → « Retour ») : pour les tables
+ * rangées par libellé français, comme les icônes posées d'office sur les boutons courants.
+ */
+export function enFrancais(texte: string): string {
+  if (courante === 'fr') return texte;
+  const d = DICTIONNAIRES[courante] as Record<string, string>;
+  const cle = Object.keys(d).find((k) => d[k] === texte);
+  return cle ? (fr as Record<string, string>)[cle]! : texte;
 }
 
 /** Pour les tests : les clés qu'une langue n'a pas encore traduites. */

@@ -1,6 +1,7 @@
 // Les badges du kit (onze depuis la 2.1 : Événement). Chaque badge NTAG215 contient une URL fixe :
 //   https://3ieemmanuelperez.github.io/NFCQuest/?b=<badge>&v=1
 // (voir « Spécification technique → Badges NFC » dans le document de game design).
+import { table } from './i18n';
 
 export const BADGES = [
   'aube',
@@ -18,19 +19,19 @@ export const BADGES = [
 
 export type BadgeId = (typeof BADGES)[number];
 
-export const NOMS_BADGES: Record<BadgeId, string> = {
-  aube: 'Aube',
-  crepuscule: 'Crépuscule',
-  memoire: 'Mémoire',
-  route: 'Route',
-  lieu: 'Lieu',
-  rencontre: 'Rencontre',
-  combat: 'Combat',
-  trouvaille: 'Trouvaille',
-  fil: 'Fil',
-  bestiaire: 'Bestiaire',
-  evenement: 'Événement',
-};
+export const NOMS_BADGES = table<BadgeId>({
+  aube: 'badge.aube',
+  crepuscule: 'badge.crepuscule',
+  memoire: 'badge.memoire',
+  route: 'badge.route',
+  lieu: 'badge.lieu',
+  rencontre: 'badge.rencontre',
+  combat: 'badge.combat',
+  trouvaille: 'badge.trouvaille',
+  fil: 'badge.fil',
+  bestiaire: 'badge.bestiaire',
+  evenement: 'badge.evenement',
+});
 
 /** Versions du format de badge que cette app sait lire. */
 export const VERSIONS_BADGE = [1] as const;

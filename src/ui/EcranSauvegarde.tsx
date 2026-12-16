@@ -14,21 +14,22 @@ import {
   SauvegardeInvalide,
   type Sauvegarde,
 } from '../donnees/sauvegarde';
-import { Bouton, Ecran } from './commun';
+import { Bouton, Ecran, Gras } from './commun';
 import { ConfirmerEffacement, Menage, type Effacement } from './menage';
+import { locale, t, tp } from '../i18n';
 
 /** « aujourd'hui », « hier », « il y a 4 jours », « jamais ». */
 export function depuis(d: Date | undefined, maintenant = new Date()): string {
-  if (!d) return 'jamais';
+  if (!d) return t('sauvegarde.jamais');
   const jour = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const ecart = Math.round((jour(maintenant) - jour(d)) / 86_400_000);
-  if (ecart <= 0) return 'aujourd’hui';
-  if (ecart === 1) return 'hier';
-  return `il y a ${ecart} jours`;
+  if (ecart <= 0) return t('sauvegarde.aujourdhui');
+  if (ecart === 1) return t('sauvegarde.hier');
+  return t('sauvegarde.ilYa', { n: ecart });
 }
 
 function dateLisible(iso: string): string {
-  return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+  return new Date(iso).toLocaleString(locale(), { dateStyle: 'long', timeStyle: 'short' });
 }
 
 export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
@@ -59,7 +60,7 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
     await marquerSauvegarde(base);
     setDerniere(new Date());
     setErreur(undefined);
-    setMessage('Sauvegarde faite. Garde ce fichier dans Fichiers ou iCloud Drive.');
+    setMessage(t('sauvegarde.faite'));
   };
 
   const telecharger = (f: File) => {
@@ -98,7 +99,7 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
       setARestaurer(lireSauvegarde(await f.text(), base.verno));
       setErreur(undefined);
     } catch (e) {
-      setErreur(e instanceof SauvegardeInvalide ? e.message : 'Impossible de lire ce fichier.');
+      setErreur(e instanceof SauvegardeInvalide ? e.message : t('sauvegarde.illisible'));
     }
   };
 
@@ -106,7 +107,7 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
     if (!aRestaurer) return;
     await importerSauvegarde(base, aRestaurer);
     setARestaurer(undefined);
-    setMessage('Restauration terminée : l’app est revenue à l’état de la sauvegarde.');
+    setMessage(t('sauvegarde.restauree'));
     await preparer();
   };
 
@@ -129,43 +130,44 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
   if (aRestaurer) {
     const r = resumer(aRestaurer);
     return (
-      <Ecran titre="Restaurer ?">
+      <Ecran titre={t('sauvegarde.restaurer.titre')}>
         <div class="carte">
-          <p>Sauvegarde du {dateLisible(r.creeLe)}</p>
+          <p>{t('sauvegarde.du', { date: dateLisible(r.creeLe) })}</p>
           <p class="contexte">
-            {r.quetes} quête{r.quetes > 1 ? 's' : ''} · {r.journees} journée{r.journees > 1 ? 's' : ''} ·{' '}
-            {r.entrees} entrée{r.entrees > 1 ? 's' : ''} de journal
+            {tp('sauvegarde.quetes', r.quetes)} · {tp('sauvegarde.journees', r.journees)} · {tp('sauvegarde.entrees', r.entrees)}
           </p>
         </div>
         <p>
-          Elle va <strong>remplacer tout</strong> ce que l’app contient en ce moment
-          {nbEntrees > 0 ? ` (${nbEntrees} entrée${nbEntrees > 1 ? 's' : ''} de journal)` : ''}.
+          <Gras
+            texte={
+              nbEntrees > 0
+                ? t('sauvegarde.remplacerAvec', { entrees: tp('sauvegarde.entrees', nbEntrees) })
+                : t('sauvegarde.remplacer')
+            }
+          />
         </p>
-        <Bouton onClick={restaurer}>Restaurer cette sauvegarde</Bouton>
+        <Bouton onClick={restaurer}>{t('sauvegarde.restaurerCette')}</Bouton>
         <Bouton discret onClick={() => setARestaurer(undefined)}>
-          Annuler
+          {t('sauvegarde.annuler')}
         </Bouton>
       </Ecran>
     );
   }
 
   return (
-    <Ecran titre="Sauvegarde">
-      <p class="contexte">Dernière sauvegarde : {depuis(derniere)}.</p>
+    <Ecran titre={t('sauvegarde.titre')}>
+      <p class="contexte">{t('sauvegarde.derniere', { quand: depuis(derniere) })}</p>
       {message && <p class="carte info">{message}</p>}
       {erreur && <p class="carte alerte">{erreur}</p>}
 
-      <h2>Sauvegarder</h2>
-      <p>
-        Toute ta partie dans un seul fichier. Dans le menu qui s’ouvre, choisis « Enregistrer dans
-        Fichiers », puis iCloud Drive.
-      </p>
+      <h2>{t('sauvegarde.sauvegarder')}</h2>
+      <p>{t('sauvegarde.sauvegarder.aide')}</p>
       <Bouton onClick={sauvegarder} desactive={!fichier}>
-        Sauvegarder maintenant
+        {t('sauvegarde.maintenant')}
       </Bouton>
 
-      <h2>Restaurer</h2>
-      <p>Reprendre une partie depuis un fichier de sauvegarde, sur ce téléphone ou un autre.</p>
+      <h2>{t('sauvegarde.restaurer')}</h2>
+      <p>{t('sauvegarde.restaurer.aide')}</p>
       <input
         ref={choixFichier}
         type="file"
@@ -174,13 +176,13 @@ export function EcranSauvegarde({ onTermine }: { onTermine: () => void }) {
         onChange={lireFichier}
       />
       <Bouton discret onClick={() => choixFichier.current?.click()}>
-        Choisir un fichier de sauvegarde…
+        {t('sauvegarde.choisir')}
       </Bouton>
 
       <Menage key={rev} onEffacer={setAEffacer} />
 
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('sauvegarde.retour')}
       </Bouton>
     </Ecran>
   );
@@ -197,8 +199,8 @@ export function RappelSauvegarde({ onSauvegarder }: { onSauvegarder: () => void 
   if (!conseillee) return null;
   return (
     <div class="carte info">
-      <p>Dernière sauvegarde : {depuis(derniere)}. Un fichier de sauvegarde protège ta partie.</p>
-      <Bouton onClick={onSauvegarder}>Sauvegarder maintenant</Bouton>
+      <p>{t('sauvegarde.rappel', { quand: depuis(derniere) })}</p>
+      <Bouton onClick={onSauvegarder}>{t('sauvegarde.maintenant')}</Bouton>
     </div>
   );
 }

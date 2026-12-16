@@ -4,6 +4,7 @@
 import type { BadgeId } from '../badges';
 import type { Climat, Meteo, Saison } from './meteo';
 import type { Trajet } from './voyage';
+import { table } from '../i18n';
 
 export type Id = string;
 export type Moment = 'matin' | 'apres-midi' | 'soir' | 'nuit';
@@ -98,34 +99,34 @@ export type Trace =
   | { sorte: 'fil'; id: Id }
   | { sorte: 'evolution'; filId: Id; le: string };
 
-export const NOMS_MOMENTS: Record<Moment, string> = {
-  matin: 'matin',
-  'apres-midi': 'après-midi',
-  soir: 'soir',
-  nuit: 'nuit',
-};
+export const NOMS_MOMENTS = table<Moment>({
+  matin: 'moment.matin',
+  'apres-midi': 'moment.apres-midi',
+  soir: 'moment.soir',
+  nuit: 'moment.nuit',
+});
 
-export const NOMS_MODES: Record<Mode, string> = {
-  indetermine: '',
-  'en-route': 'en route',
-  'sur-place': 'sur place',
-};
+/** Le mode indéterminé n'a pas de nom (rien ne s'affiche). */
+export const NOMS_MODES = table<Exclude<Mode, 'indetermine'>>({
+  'en-route': 'mode.en-route',
+  'sur-place': 'mode.sur-place',
+}) as Record<Mode, string>;
 
 export type NatureLien = 'separation' | 'rencontre' | 'suite';
-export const NOMS_LIENS: Record<NatureLien, string> = {
-  separation: 'le groupe s’est séparé',
-  rencontre: 'née d’une rencontre',
-  suite: 'suite de',
-};
+export const NOMS_LIENS = table<NatureLien>({
+  separation: 'lien.separation',
+  rencontre: 'lien.rencontre',
+  suite: 'lien.suite',
+});
 
 export const estOuverte = (q: Quete) => q.statut === 'active' || q.statut === 'pause';
 
-export const NOMS_ISSUES: Record<IssueQuete, string> = {
-  accomplie: 'accomplie',
-  heroique: 'accomplie de façon héroïque',
-  echouee: 'échouée',
-  abandonnee: 'abandonnée',
-};
+export const NOMS_ISSUES = table<IssueQuete>({
+  accomplie: 'issue.accomplie',
+  heroique: 'issue.heroique',
+  echouee: 'issue.echouee',
+  abandonnee: 'issue.abandonnee',
+});
 
 /** Le climat qui gouverne la météo : celui du dernier lieu atteint, sinon celui de la quête. */
 export function climatDe(q: Quete): Climat {

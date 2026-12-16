@@ -4,21 +4,19 @@ import { useErrorBoundary } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Ico } from './icones';
 import { connexionPerdue, reouvrirBase } from '../donnees/base';
+import { t } from '../i18n';
 
 /** 5.5.2 : la base s'était endormie (Safari) ; elle est déjà rouverte, il reste à recharger l'écran. */
 function Reveil() {
   return (
     <div class="carte oups" role="alert">
       <p>
-        <strong>La base s'était endormie.</strong>
+        <strong>{t('oups.reveil.titre')}</strong>
       </p>
-      <p class="contexte">
-        Safari coupe parfois le lien avec tes données quand l'app reste longtemps en veille. Rien n'est perdu : la base est
-        rouverte, touche « Reprendre » pour recharger l'écran.
-      </p>
+      <p class="contexte">{t('oups.reveil.texte')}</p>
       <button class="choix" onClick={() => location.reload()}>
         <Ico n="relancer" />
-        Reprendre
+        {t('oups.reprendre')}
       </button>
     </div>
   );
@@ -29,9 +27,9 @@ function Message({ erreur, onReset }: { erreur: unknown; onReset?: () => void })
   return (
     <div class="carte oups" role="alert">
       <p>
-        <strong>Oups, cet écran a rencontré une erreur.</strong>
+        <strong>{t('oups.titre')}</strong>
       </p>
-      <p class="contexte">Fais une capture d'écran de ce cadre et envoie-la : elle dit où chercher.</p>
+      <p class="contexte">{t('oups.capture')}</p>
       <pre class="oups-detail">
         {__APP_VERSION__} · {e.name}: {e.message}
         {'\n'}
@@ -40,7 +38,7 @@ function Message({ erreur, onReset }: { erreur: unknown; onReset?: () => void })
       {onReset && (
         <button class="choix" onClick={onReset}>
           <Ico n="relancer" />
-          Réessayer
+          {t('oups.reessayer')}
         </button>
       )}
     </div>
@@ -94,12 +92,9 @@ export function Attente() {
   return (
     <div class="carte oups">
       <p>
-        <strong>L'enregistrement du badge ne se termine pas.</strong>
+        <strong>{t('oups.attente.titre')}</strong>
       </p>
-      <p class="contexte">
-        Version {__APP_VERSION__}. Ferme complètement l'app (et les autres onglets ouverts sur Questaria), puis rouvre-la. Si
-        cela recommence, envoie une capture de ce message.
-      </p>
+      <p class="contexte">{t('oups.attente.texte', { version: __APP_VERSION__ })}</p>
     </div>
   );
 }

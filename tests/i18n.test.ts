@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { fr } from '../src/i18n/fr';
-import { choisirLangue, LANGUES, langueDuTelephone, manquantes, orphelines, t, tp } from '../src/i18n';
+import { choisirLangue, enFrancais, LANGUES, langueDuTelephone, locale, manquantes, orphelines, t, table, tp } from '../src/i18n';
+import { en } from '../src/i18n/en';
+import { es } from '../src/i18n/es';
 
 afterEach(() => choisirLangue('fr'));
 
@@ -10,9 +12,34 @@ describe('les langues (5.10)', () => {
     expect(t('onglet.des')).toBe('Dés');
   });
 
-  it('une langue sans traduction retombe sur le français, jamais sur un écran vide', () => {
+  it('une clé traduite suit la langue ; une clé absente retombe sur le français, jamais sur un écran vide', () => {
     choisirLangue('en');
-    expect(t('reglages.titre')).toBe('Réglages');
+    expect(t('reglages.titre')).toBe('Settings');
+    choisirLangue('es');
+    expect(t('reglages.titre')).toBe('Ajustes');
+    expect(t('inconnue.de.tous' as never)).toBe('inconnue.de.tous');
+  });
+
+  it('chaque écran passé au dictionnaire est traduit en anglais et en espagnol, mêmes variables', () => {
+    const trous = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    expect(manquantes('en')).toEqual([]);
+    expect(manquantes('es')).toEqual([]);
+    for (const [k, v] of Object.entries(fr)) {
+      for (const d of [en, es] as Record<string, string>[]) {
+        expect(d[k]?.trim(), k).toBeTruthy();
+        expect(trous(d[k]!), k).toBe(trous(v));
+      }
+    }
+  });
+
+  it('les tables se traduisent à la lecture ; un libellé traduit retrouve son libellé français', () => {
+    const noms = table({ a: 'reglages.titre' });
+    expect(noms.a).toBe('Réglages');
+    choisirLangue('en');
+    expect(noms.a).toBe('Settings');
+    expect(enFrancais('Settings')).toBe('Réglages');
+    expect(enFrancais('Pas une clé')).toBe('Pas une clé');
+    expect(locale()).toBe('en-US');
   });
 
   it('la langue du téléphone, si elle est prête ; le français sinon', () => {
