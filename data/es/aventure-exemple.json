@@ -1,0 +1,262 @@
+{
+  "format": "questaria-aventure",
+  "version": 1,
+  "aventure": {
+    "id": "exemple-dette-du-passeur",
+    "titre": "La deuda del barquero",
+    "auteur": "Questaria (aventura de ejemplo)",
+    "accroche": "El mensajero de maese Corvin, el barquero del vado gris, nunca volvió de Altabruma. Corvin promete una deuda de honor a quien lo encuentre.",
+    "niveau": "1 a 2",
+    "groupe": "1 a 3 héroes",
+    "introduction": "La barca chirría contra la orilla. Maese Corvin, el viejo barquero del vado gris, te espera con las manos crispadas sobre la pértiga.\n«Mi mensajero partió hacia Altabruma hace cinco días. Debería haber vuelto anteayer. Tráemelo, o tráeme al menos la carta que llevaba. Te deberé una deuda, y yo siempre pago mis deudas».\nAparta la mirada al decirlo.",
+    "objectif": "Encontrar al mensajero de maese Corvin",
+    "chapitres": [
+      {
+        "id": "gue",
+        "titre": "El vado gris",
+        "texte": "El camino de Altabruma se adentra en el bosque. El mensajero lo tomó antes que tú: una jornada de marcha, apenas más, si la bruma lo permite.",
+        "objectif": "Llegar a Altabruma siguiendo el camino del mensajero",
+        "notesMj": "Al mensajero lo mataron en el camino, cerca del pueblo, los hombres de Varenne, el hombre de negro. Querían la carta: en ella, Corvin prometía pagar una vieja deuda de juego. Corvin no dirá nada mientras no se le confronte.",
+        "recompense": {
+          "xp": 50
+        },
+        "suites": [
+          {
+            "id": "s-arrivee",
+            "vers": "village",
+            "libelle": "Llegas a Altabruma",
+            "declencheur": {
+              "sorte": "lieu",
+              "id": "hautes-brumes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "village",
+        "titre": "Altabruma",
+        "texte": "Las contraventanas están cerradas en pleno día. En la plaza solo hay una puerta abierta: la de la posada del Caldero. Alguien aquí vio pasar al mensajero, y otro alguien lo siguió.",
+        "objectif": "Descubrir qué le pasó al mensajero",
+        "notesMj": "Berta, la posadera, vio al hombre de negro hacer preguntas sobre el mensajero. El sello roto fue arrojado detrás del cobertizo de la posada. Unas huellas de botas claveteadas llevan a la vieja torre hendida, al norte.",
+        "recompense": {
+          "xp": 100
+        },
+        "suites": [
+          {
+            "id": "s-sceau",
+            "vers": "tour",
+            "libelle": "Encuentras el sello roto",
+            "declencheur": {
+              "sorte": "indice",
+              "id": "sceau"
+            }
+          },
+          {
+            "id": "s-piste",
+            "vers": "tour",
+            "libelle": "Averiguas dónde se esconde el hombre de negro"
+          }
+        ]
+      },
+      {
+        "id": "tour",
+        "titre": "La torre hendida",
+        "texte": "Al norte del pueblo, una atalaya partida en dos por un rayo. Sale humo de entre las piedras. Una voz tranquila te interpela desde la sombra: «¿Buscas al mensajero del barquero? Llegas tarde para él. No para su carta».",
+        "objectif": "Recuperar la carta del hombre de negro",
+        "notesMj": "Varenne no quiere pelear: propone un trato. Los héroes le dejan la carta y se marchan con 40 po; Corvin pagará. Si se niegan, Varenne y sus hombres atacan. Deja que el jugador elija, o que decida el Oráculo.",
+        "suites": [
+          {
+            "id": "s-victoire",
+            "vers": "dette",
+            "libelle": "Los hombres de Varenne son derrotados",
+            "declencheur": {
+              "sorte": "rencontre",
+              "id": "bandits"
+            }
+          },
+          {
+            "id": "s-marche",
+            "vers": "marche",
+            "libelle": "Aceptas el trato de Varenne"
+          }
+        ]
+      },
+      {
+        "id": "dette",
+        "titre": "La deuda saldada",
+        "texte": "Devuelves la carta a maese Corvin. La lee, la dobla y la arroja a la corriente. «Una deuda de juego, contraída hace veinte años. Varenne quería arruinarme con ella». Se queda callado mucho rato. «Ahora te debo una. Y yo siempre pago mis deudas».",
+        "objectif": "",
+        "recompense": {
+          "xp": 150,
+          "po": 25
+        },
+        "suites": []
+      },
+      {
+        "id": "marche",
+        "titre": "El trato",
+        "texte": "Te marchas con la bolsa de Varenne y sin la carta. En el vado gris, la barca sigue amarrada: Corvin ya no te espera. Un rumor corre ya río abajo, el de un barquero que no podrá pagar.",
+        "objectif": "",
+        "recompense": {
+          "xp": 100,
+          "po": 40
+        },
+        "suites": []
+      }
+    ],
+    "lieux": [
+      {
+        "id": "gue-gris",
+        "nom": "El vado gris",
+        "type": "port",
+        "eau": true,
+        "description": "Una barca, una cabaña de troncos, redes secándose. El agua es gris y lenta."
+      },
+      {
+        "id": "hautes-brumes",
+        "nom": "Altabruma",
+        "type": "village",
+        "eau": true,
+        "description": "Una veintena de casas apiñadas alrededor de un pozo. Todas las contraventanas están cerradas, incluso en pleno día."
+      },
+      {
+        "id": "tour-fendue",
+        "nom": "La torre hendida",
+        "type": "ruines",
+        "eau": false,
+        "chapitreId": "village",
+        "description": "Una atalaya abierta en dos por un rayo. Hace poco alguien encendió fuego entre sus piedras."
+      }
+    ],
+    "pnjs": [
+      {
+        "id": "corvin",
+        "nom": "Maese Corvin",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "barquero",
+        "trait": "Ojos pálidos, manos callosas",
+        "envie": "recuperar la carta sin decir lo que contiene",
+        "attitude": "amicale",
+        "lieuId": "gue-gris",
+        "description": "Un anciano enjuto que habla poco y lo cuenta todo. Esquiva tu mirada cuando habla de la carta."
+      },
+      {
+        "id": "berthe",
+        "nom": "Berta",
+        "genre": "f",
+        "peuple": "nain",
+        "role": "posadera",
+        "trait": "Brazos cruzados, voz baja",
+        "envie": "que los forasteros se vayan pronto",
+        "attitude": "mefiante",
+        "lieuId": "hautes-brumes",
+        "description": "Berta lleva secando el mismo vaso desde que entraste. «Un hombre de negro hizo preguntas sobre tu mensajero. Yo no dije nada. Y tú tampoco me has preguntado nada»."
+      },
+      {
+        "id": "varenne",
+        "nom": "Varenne",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "cabecilla de la banda",
+        "trait": "Abrigo negro, sonrisa educada",
+        "envie": "arruinar a Corvin con su vieja deuda",
+        "attitude": "hostile",
+        "lieuId": "tour-fendue",
+        "chapitreId": "tour",
+        "description": "No lleva ningún arma a la vista. Sus hombres, en cambio, llevan por dos."
+      }
+    ],
+    "fils": [
+      {
+        "id": "fil-messager",
+        "titre": "El mensajero desaparecido",
+        "nature": "mystere",
+        "description": "Partió hacia Altabruma y nunca volvió. ¿Qué le pasó, y dónde está su carta?"
+      },
+      {
+        "id": "fil-homme-en-noir",
+        "titre": "El hombre de negro",
+        "nature": "menace",
+        "chapitreId": "village",
+        "horloge": 4,
+        "description": "Busca lo mismo que tú. Cada complicación lo acerca a su objetivo."
+      }
+    ],
+    "indices": [
+      {
+        "id": "sceau",
+        "texte": "Un sello de lacre roto, con las armas del barquero",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Arrojado detrás del cobertizo de la posada. La carta se abrió aquí y luego se la llevaron."
+      },
+      {
+        "id": "traces",
+        "texte": "Huellas de botas claveteadas hacia el norte",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Tres hombres, quizá cuatro. Llevan hacia la vieja torre hendida."
+      }
+    ],
+    "tresors": [
+      {
+        "id": "bourse-messager",
+        "nom": "",
+        "sorte": "tresor",
+        "quantite": 1,
+        "pieces": {
+          "po": 8,
+          "pa": 5,
+          "pc": 0
+        },
+        "chapitreId": "gue",
+        "description": "Al borde del camino, bajo los helechos: el cuerpo del mensajero. Sus asesinos no se llevaron su bolsa. Solo querían la carta."
+      },
+      {
+        "id": "lettre",
+        "nom": "La carta de Corvin",
+        "sorte": "divers",
+        "quantite": 1,
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "description": "«Devolveré las doscientas monedas antes del invierno. Por mi honor de barquero. — Corvin»"
+      }
+    ],
+    "rencontres": [
+      {
+        "id": "loups",
+        "nom": "Los lobos del camino",
+        "description": "Dos lobos hambrientos siguen el olor de la sangre hasta el cuerpo del mensajero.",
+        "chapitreId": "gue",
+        "adversaires": [
+          {
+            "creatureId": "loup",
+            "nom": "Lobo",
+            "nombre": 2
+          }
+        ]
+      },
+      {
+        "id": "bandits",
+        "nom": "Los hombres de Varenne",
+        "description": "Tres bandidos salen de la sombra de la torre. Varenne retrocede un paso, y sonríe.",
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "adversaires": [
+          {
+            "creatureId": "bandit",
+            "nom": "Bandido",
+            "nombre": 3
+          }
+        ]
+      }
+    ],
+    "creatures": [],
+    "univers": [],
+    "cartes": [],
+    "pretires": [],
+    "creeLe": "2026-12-05T21:00:00.000Z",
+    "modifieLe": "2026-12-05T21:00:00.000Z"
+  }
+}

@@ -1,0 +1,1307 @@
+{
+ "_note": "Hallazgos: objetos corrientes por lugar, monedas, gemas y objetos de arte, objetos mágicos (nombres del SRD 5.2). Las cantidades y las probabilidades son decisiones de juego, ajustables aquí. Versión española de data/trouvailles.json.",
+ "sortes": {
+  "equipement": "equipo",
+  "consommable": "consumible",
+  "tresor": "tesoro",
+  "magique": "objeto mágico",
+  "divers": "varios"
+ },
+ "chances": {
+  "_note": "Probabilidades por escalón de nivel (1-4, 5-10, 11-16, 17-20): monedas, tesoro (gema u objeto de arte), magia; el resto es corriente.",
+  "pieces": [
+   0.3,
+   0.3,
+   0.3,
+   0.3
+  ],
+  "tresor": [
+   0.1,
+   0.15,
+   0.2,
+   0.25
+  ],
+  "magie": [
+   0.04,
+   0.07,
+   0.1,
+   0.12
+  ]
+ },
+ "pieces": [
+  {
+   "po": [
+    0,
+    4
+   ],
+   "pa": [
+    2,
+    12
+   ],
+   "pc": [
+    5,
+    30
+   ]
+  },
+  {
+   "po": [
+    5,
+    40
+   ],
+   "pa": [
+    5,
+    30
+   ],
+   "pc": [
+    0,
+    20
+   ]
+  },
+  {
+   "po": [
+    40,
+    250
+   ],
+   "pa": [
+    0,
+    50
+   ],
+   "pc": [
+    0,
+    0
+   ]
+  },
+  {
+   "po": [
+    200,
+    1500
+   ],
+   "pa": [
+    0,
+    0
+   ],
+   "pc": [
+    0,
+    0
+   ]
+  }
+ ],
+ "tresors": [
+  [
+   {
+    "nom": "ágata bandeada",
+    "valeurPo": 10
+   },
+   {
+    "nom": "trozo de obsidiana pulida",
+    "valeurPo": 10
+   },
+   {
+    "nom": "jarra de peltre grabada",
+    "valeurPo": 25
+   },
+   {
+    "nom": "broche de cobre esmaltado",
+    "valeurPo": 25
+   },
+   {
+    "nom": "ojo de tigre",
+    "valeurPo": 10
+   },
+   {
+    "nom": "lapislázuli",
+    "valeurPo": 10
+   },
+   {
+    "nom": "malaquita",
+    "valeurPo": 10
+   },
+   {
+    "nom": "turquesa",
+    "valeurPo": 10
+   },
+   {
+    "nom": "hematites",
+    "valeurPo": 10
+   },
+   {
+    "nom": "azurita",
+    "valeurPo": 10
+   },
+   {
+    "nom": "dado de hueso tallado",
+    "valeurPo": 25
+   },
+   {
+    "nom": "estatuilla de madera pintada",
+    "valeurPo": 25
+   },
+   {
+    "nom": "peine de carey",
+    "valeurPo": 25
+   },
+   {
+    "nom": "brazalete de cobre trenzado",
+    "valeurPo": 25
+   },
+   {
+    "nom": "cubilete de loza vidriada, pintado a mano",
+    "valeurPo": 25
+   },
+   {
+    "nom": "pequeño icono sobre tabla",
+    "valeurPo": 25
+   }
+  ],
+  [
+   {
+    "nom": "piedra de luna",
+    "valeurPo": 50
+   },
+   {
+    "nom": "cuarzo estrellado",
+    "valeurPo": 50
+   },
+   {
+    "nom": "cáliz de plata cincelado",
+    "valeurPo": 250
+   },
+   {
+    "nom": "espejito con marco de oro",
+    "valeurPo": 250
+   },
+   {
+    "nom": "cornalina",
+    "valeurPo": 50
+   },
+   {
+    "nom": "ónice",
+    "valeurPo": 50
+   },
+   {
+    "nom": "heliotropo",
+    "valeurPo": 50
+   },
+   {
+    "nom": "circón",
+    "valeurPo": 50
+   },
+   {
+    "nom": "citrino",
+    "valeurPo": 50
+   },
+   {
+    "nom": "crisoprasa",
+    "valeurPo": 50
+   },
+   {
+    "nom": "broche de plata adornado con granates",
+    "valeurPo": 250
+   },
+   {
+    "nom": "cofrecillo de ébano con marquetería",
+    "valeurPo": 250
+   },
+   {
+    "nom": "flauta de marfil",
+    "valeurPo": 250
+   },
+   {
+    "nom": "anillo de sello de plata",
+    "valeurPo": 250
+   },
+   {
+    "nom": "incensario de bronce cincelado",
+    "valeurPo": 250
+   },
+   {
+    "nom": "daga ceremonial con vaina grabada",
+    "valeurPo": 250
+   }
+  ],
+  [
+   {
+    "nom": "perla negra",
+    "valeurPo": 500
+   },
+   {
+    "nom": "topacio",
+    "valeurPo": 500
+   },
+   {
+    "nom": "máscara ceremonial de oro",
+    "valeurPo": 750
+   },
+   {
+    "nom": "tapiz bordado con hilo de plata",
+    "valeurPo": 750
+   },
+   {
+    "nom": "aguamarina",
+    "valeurPo": 500
+   },
+   {
+    "nom": "peridoto",
+    "valeurPo": 500
+   },
+   {
+    "nom": "turmalina",
+    "valeurPo": 500
+   },
+   {
+    "nom": "espinela roja",
+    "valeurPo": 500
+   },
+   {
+    "nom": "granate violeta",
+    "valeurPo": 500
+   },
+   {
+    "nom": "amatista tallada",
+    "valeurPo": 500
+   },
+   {
+    "nom": "collar de perlas finas",
+    "valeurPo": 750
+   },
+   {
+    "nom": "cáliz de oro engastado de piedras",
+    "valeurPo": 750
+   },
+   {
+    "nom": "espada de parada con guarnición de plata",
+    "valeurPo": 750
+   },
+   {
+    "nom": "bolsa bordada con hilo de oro",
+    "valeurPo": 750
+   },
+   {
+    "nom": "relicario de plata y esmalte",
+    "valeurPo": 750
+   },
+   {
+    "nom": "arpa de madera preciosa con incrustaciones de nácar",
+    "valeurPo": 750
+   }
+  ],
+  [
+   {
+    "nom": "zafiro estrella",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "esmeralda",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "corona de un rey olvidado",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "estatuilla de marfil y platino",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "rubí",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "zafiro azul",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "ópalo negro",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "diamante en bruto",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "jacinto",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "ópalo de fuego",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "cetro de oro de un reino desaparecido",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "tiara de platino engastada de zafiros",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "estatua de oro de un dios olvidado",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "orbe de cristal engastado en oro",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "armadura de parada sobredorada",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "libro de horas iluminado, con cierre de oro",
+    "valeurPo": 2500
+   }
+  ]
+ ],
+ "magiques": [
+  [
+   {
+    "nom": "poción de curación",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de trepar",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "pergamino de conjuro (nivel 1)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "cuerda de alpinista",
+    "sorte": "magique"
+   },
+   {
+    "nom": "abalorio de nutrición",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de resistencia",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de respirar bajo el agua",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de amistad animal",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "piedras mensajeras",
+    "sorte": "magique"
+   },
+   {
+    "nom": "gema del resplandor",
+    "sorte": "magique"
+   },
+   {
+    "nom": "linterna de revelación",
+    "sorte": "magique"
+   },
+   {
+    "nom": "sombrero de disfraz",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anteojos de la noche",
+    "sorte": "magique"
+   },
+   {
+    "nom": "polvo de estornudar y atragantarse",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "bolsa de trucos",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de calidez",
+    "sorte": "magique"
+   },
+   {
+    "nom": "cuerda de escalada",
+    "sorte": "magique"
+   },
+   {
+    "nom": "decantador de agua interminable",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "poción de curación (mayor)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "bolsa de contención",
+    "sorte": "magique"
+   },
+   {
+    "nom": "capa élfica",
+    "sorte": "magique"
+   },
+   {
+    "nom": "botas élficas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "arma +1",
+    "sorte": "magique"
+   },
+   {
+    "nom": "varita de proyectiles mágicos",
+    "sorte": "magique"
+   },
+   {
+    "nom": "talismán de cerrar heridas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de salto",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de natación",
+    "sorte": "magique"
+   },
+   {
+    "nom": "botas aladas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "brazales de arquería",
+    "sorte": "magique"
+   },
+   {
+    "nom": "broche escudo",
+    "sorte": "magique"
+   },
+   {
+    "nom": "capa de la mantarraya",
+    "sorte": "magique"
+   },
+   {
+    "nom": "babuchas de trepar cual arácnido",
+    "sorte": "magique"
+   },
+   {
+    "nom": "guantes de natación y escalada",
+    "sorte": "magique"
+   },
+   {
+    "nom": "guanteletes de fuerza de ogro",
+    "sorte": "magique"
+   },
+   {
+    "nom": "yelmo de entender idiomas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "piedra de la buena fortuna (piedra de la suerte)",
+    "sorte": "magique"
+   },
+   {
+    "nom": "poción de crecimiento",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "varita de secretos",
+    "sorte": "magique"
+   },
+   {
+    "nom": "vara inamovible",
+    "sorte": "magique"
+   },
+   {
+    "nom": "botas de zancadas y brincos",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "poción de curación (superior)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "anillo de protección",
+    "sorte": "magique"
+   },
+   {
+    "nom": "armadura +1",
+    "sorte": "magique"
+   },
+   {
+    "nom": "arma +2",
+    "sorte": "magique"
+   },
+   {
+    "nom": "capa de protección",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de evasión",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de caída de pluma",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de resistencia",
+    "sorte": "magique"
+   },
+   {
+    "nom": "varita de bolas de fuego",
+    "sorte": "magique"
+   },
+   {
+    "nom": "varita de parálisis",
+    "sorte": "magique"
+   },
+   {
+    "nom": "botas de velocidad",
+    "sorte": "magique"
+   },
+   {
+    "nom": "brazales de defensa",
+    "sorte": "magique"
+   },
+   {
+    "nom": "capa de desplazamiento",
+    "sorte": "magique"
+   },
+   {
+    "nom": "alas de vuelo",
+    "sorte": "magique"
+   },
+   {
+    "nom": "cinturón enano",
+    "sorte": "magique"
+   },
+   {
+    "nom": "estatuilla de poder maravilloso",
+    "sorte": "magique"
+   },
+   {
+    "nom": "morral práctico",
+    "sorte": "magique"
+   },
+   {
+    "nom": "poción de invisibilidad",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de heroísmo",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de fuerza de gigante",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "bolsa de judías",
+    "sorte": "magique"
+   },
+   {
+    "nom": "cuerda enredadora",
+    "sorte": "magique"
+   },
+   {
+    "nom": "ficha de pluma",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "poción de curación (suprema)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "armadura +2",
+    "sorte": "magique"
+   },
+   {
+    "nom": "arma +3",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de regeneración",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de telequinesis",
+    "sorte": "magique"
+   },
+   {
+    "nom": "bastón de fuego",
+    "sorte": "magique"
+   },
+   {
+    "nom": "bastón de escarcha",
+    "sorte": "magique"
+   },
+   {
+    "nom": "bola de cristal",
+    "sorte": "magique"
+   },
+   {
+    "nom": "sombrero de múltiples conjuros",
+    "sorte": "magique"
+   },
+   {
+    "nom": "poción de longevidad",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "manual de la salud corporal",
+    "sorte": "magique"
+   },
+   {
+    "nom": "poción de velocidad",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "poción de vuelo",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "túnica de las estrellas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "alfombra voladora",
+    "sorte": "magique"
+   },
+   {
+    "nom": "espejo atrapavidas",
+    "sorte": "magique"
+   },
+   {
+    "nom": "anillo de invisibilidad",
+    "sorte": "magique"
+   },
+   {
+    "nom": "capa de invisibilidad",
+    "sorte": "magique"
+   },
+   {
+    "nom": "escarabajo protector",
+    "sorte": "magique"
+   },
+   {
+    "nom": "el cuaderno de Questaria",
+    "sorte": "magique"
+   }
+  ]
+ ],
+ "ordinaires": {
+  "commun": [
+   {
+    "nom": "ración de viaje",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "antorcha",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "odre de agua",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "cuerda de cáñamo",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "pedernal y eslabón",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "daga mellada",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "vela de sebo",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "tiza",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "aguja e hilo",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "piedra de afilar",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "manta gastada",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "escudilla abollada",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "silbato de hueso",
+    "sorte": "divers"
+   },
+   {
+    "nom": "galletas secas",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "vendas limpias",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "pitón de escalada",
+    "sorte": "equipement",
+    "quantite": [
+     1,
+     5
+    ]
+   },
+   {
+    "nom": "espejito de bolsillo",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "jabón basto",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "petate",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "dedal de plata deslustrado",
+    "sorte": "divers"
+   }
+  ],
+  "village": [
+   {
+    "nom": "hogaza de pan y queso",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "saco de lona",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "jamón ahumado",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "ristra de salchichas",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "cesta de mimbre",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "zuecos nuevos",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "cuchillo de pan",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "tarro de miel",
+    "sorte": "consommable"
+   }
+  ],
+  "ville": [
+   {
+    "nom": "carta lacrada, dirigida a un desconocido",
+    "sorte": "divers"
+   },
+   {
+    "nom": "plano de la ciudad, anotado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "pluma y tintero",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "entrada de teatro",
+    "sorte": "divers"
+   },
+   {
+    "nom": "llave de habitación numerada",
+    "sorte": "divers"
+   },
+   {
+    "nom": "bolsa bordada, vacía",
+    "sorte": "divers"
+   },
+   {
+    "nom": "almanaque del año",
+    "sorte": "divers"
+   },
+   {
+    "nom": "jabón perfumado",
+    "sorte": "consommable"
+   }
+  ],
+  "auberge": [
+   {
+    "nom": "juego de dados trucados",
+    "sorte": "divers"
+   },
+   {
+    "nom": "petaca de aguardiente",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "jarra de peltre",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "rebanada de empanada",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "partitura de una canción de taberna",
+    "sorte": "divers"
+   },
+   {
+    "nom": "baraja grasienta",
+    "sorte": "divers"
+   },
+   {
+    "nom": "manta de lana gruesa",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "botella de vino de la tierra",
+    "sorte": "consommable"
+   }
+  ],
+  "ferme": [
+   {
+    "nom": "horca resistente",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "manzanas secas",
+    "sorte": "consommable",
+    "quantite": [
+     2,
+     5
+    ]
+   },
+   {
+    "nom": "hoz",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "queso de cabra",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     2
+    ]
+   },
+   {
+    "nom": "huevos frescos",
+    "sorte": "consommable",
+    "quantite": [
+     2,
+     6
+    ]
+   },
+   {
+    "nom": "cubo de madera",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "cordel de lino",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "farol de granero",
+    "sorte": "equipement"
+   }
+  ],
+  "ruines": [
+   {
+    "nom": "llave de bronce corroída",
+    "sorte": "divers"
+   },
+   {
+    "nom": "fragmento de fresco pintado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "tiesto de cerámica pintada",
+    "sorte": "divers"
+   },
+   {
+    "nom": "moneda de un reino desaparecido",
+    "sorte": "divers"
+   },
+   {
+    "nom": "anillo de hierro oxidado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "estatuilla rota",
+    "sorte": "divers"
+   },
+   {
+    "nom": "pergamino ilegible",
+    "sorte": "divers"
+   },
+   {
+    "nom": "palanqueta",
+    "sorte": "equipement"
+   }
+  ],
+  "souterrain": [
+   {
+    "nom": "linterna sorda",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "frasco de aceite",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "pico de minero",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "setas comestibles",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "tiza fosforescente",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "hueso roído",
+    "sorte": "divers"
+   },
+   {
+    "nom": "casco de minero abollado",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "piedra de luna en bruto",
+    "sorte": "divers"
+   }
+  ],
+  "sanctuaire": [
+   {
+    "nom": "frasco de agua bendita",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "símbolo sagrado de madera",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "incienso",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "cirio bendito",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "libro de oraciones",
+    "sorte": "divers"
+   },
+   {
+    "nom": "medalla de peregrino",
+    "sorte": "divers"
+   },
+   {
+    "nom": "rosario de boj",
+    "sorte": "divers"
+   },
+   {
+    "nom": "ungüento del monasterio",
+    "sorte": "consommable"
+   }
+  ],
+  "forteresse": [
+   {
+    "nom": "virotes de ballesta",
+    "sorte": "consommable",
+    "quantite": [
+     5,
+     20
+    ]
+   },
+   {
+    "nom": "escudo abollado",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "espada corta de guarnición",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "casco de hierro",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "ración de soldado",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "informe de guardia inacabado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "manojo de llaves",
+    "sorte": "divers"
+   },
+   {
+    "nom": "cuerno de señales",
+    "sorte": "equipement"
+   }
+  ],
+  "campement": [
+   {
+    "nom": "manta de lana",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "flechas",
+    "sorte": "consommable",
+    "quantite": [
+     5,
+     20
+    ]
+   },
+   {
+    "nom": "estacas de tienda",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "marmita ennegrecida",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "carne seca",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "dados de hueso",
+    "sorte": "divers"
+   },
+   {
+    "nom": "mapa tosco garabateado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "odre de vino aguado",
+    "sorte": "consommable"
+   }
+  ],
+  "port": [
+   {
+    "nom": "catalejo rajado",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "red de pesca",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "pescado salado",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "cuerda embreada",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "gancho de estibador",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "concha nacarada",
+    "sorte": "divers"
+   },
+   {
+    "nom": "cuaderno de bitácora empapado",
+    "sorte": "divers"
+   },
+   {
+    "nom": "botella de ron",
+    "sorte": "consommable"
+   }
+  ],
+  "site": [
+   {
+    "nom": "hierbas medicinales",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "pluma de un pájaro desconocido",
+    "sorte": "divers"
+   },
+   {
+    "nom": "cristal de cuarzo",
+    "sorte": "divers"
+   },
+   {
+    "nom": "bayas silvestres",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "bastón de caminante tallado",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "hueso grabado con runas",
+    "sorte": "divers"
+   },
+   {
+    "nom": "flor seca desconocida",
+    "sorte": "divers"
+   },
+   {
+    "nom": "piedra agujereada",
+    "sorte": "divers"
+   }
+  ],
+  "route": [
+   {
+    "nom": "herradura",
+    "sorte": "divers"
+   },
+   {
+    "nom": "alforja olvidada",
+    "sorte": "divers"
+   },
+   {
+    "nom": "rueda de carro rota",
+    "sorte": "divers"
+   },
+   {
+    "nom": "carta perdida",
+    "sorte": "divers"
+   },
+   {
+    "nom": "una sola bota, de buena calidad",
+    "sorte": "divers"
+   },
+   {
+    "nom": "navaja",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "saco de grano volcado",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "cartel de recompensa",
+    "sorte": "divers"
+   }
+  ]
+ },
+ "indices": [
+  "unas huellas que no llevan a ninguna parte",
+  "un nombre grabado a toda prisa, medio borrado",
+  "un mapa rasgado, al que le falta la esquina norte",
+  "una carta que habla de una cita en la luna nueva",
+  "un sello de lacre con unas armas desconocidas",
+  "un símbolo pintado del revés en una puerta",
+  "una pluma negra, dejada a la vista",
+  "un rumor oído dos veces en dos lugares distintos",
+  "un olor a perfume caro, donde no debería haberlo",
+  "la huella de una bota claveteada de modelo militar",
+  "un botón de uniforme arrancado",
+  "una página arrancada de un registro",
+  "las cenizas de una carta quemada, con una palabra aún legible",
+  "un cabello pelirrojo enganchado en una astilla",
+  "una gota de lacre rojo con el emblema de una casa noble",
+  "una moneda extranjera caída de un bolsillo",
+  "rodadas de un carro muy cargado",
+  "un símbolo grabado del revés en una puerta",
+  "un vaso aún medio lleno, dos sillas apartadas",
+  "una mancha de sangre limpiada a toda prisa",
+  "una llave que aquí no abre nada",
+  "una cinta de color atada a un poste, como una señal",
+  "una pipa aún tibia, de un tabaco poco común",
+  "marcas de dientes en un hueso, demasiado anchas para un lobo",
+  "un dibujo infantil que muestra una silueta sin rostro",
+  "un registro en el que una línea ha sido borrada con agua",
+  "un sello oficial imitado, pero mal",
+  "granos de arena roja, que solo se encuentran lejos de aquí",
+  "un nudo marinero en una cuerda de granero",
+  "una oración que murmura un testigo, siempre la misma",
+  "un doble fondo en un cajón",
+  "marcas de dedos tiznados de hollín en una pared blanca",
+  "un pendiente suelto, con forma de luna creciente",
+  "un perro que le gruñe a una persona concreta",
+  "una carta de amor firmada con una sola inicial",
+  "hierbas de bruja colgadas bajo un tejado",
+  "un recibo de usurero a nombre de un notable",
+  "un pasaje de un libro subrayado dos veces",
+  "una ventana cuyo polvo se ha limpiado desde fuera",
+  "un testigo que se contradice sobre el color de una capa"
+ ]
+}

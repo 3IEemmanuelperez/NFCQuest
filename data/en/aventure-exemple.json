@@ -1,0 +1,262 @@
+{
+  "format": "questaria-aventure",
+  "version": 1,
+  "aventure": {
+    "id": "exemple-dette-du-passeur",
+    "titre": "The Ferryman’s Debt",
+    "auteur": "Questaria (sample adventure)",
+    "accroche": "Master Corvin’s messenger, the ferryman of the Gray Ford, never came back from Highmist. Corvin promises a debt of honor to whoever finds him.",
+    "niveau": "1 to 2",
+    "groupe": "1 to 3 heroes",
+    "introduction": "The ferry grinds against the bank. Master Corvin, the old ferryman of the Gray Ford, is waiting for you, his hands clenched on his pole.\n“My messenger left for Highmist five days ago. He should have been back the day before yesterday. Bring him back, or at least bring me the letter he was carrying. I’ll owe you a debt, and I always pay my debts.”\nHe looks away as he says it.",
+    "objectif": "Find Master Corvin’s messenger",
+    "chapitres": [
+      {
+        "id": "gue",
+        "titre": "The Gray Ford",
+        "texte": "The road to Highmist plunges into the forest. The messenger took it before you: a day’s walk, hardly more, if the mist allows.",
+        "objectif": "Reach Highmist by following the messenger’s road",
+        "notesMj": "The messenger was killed on the road, near the village, by the men of Varenne, the man in black. They wanted the letter: in it, Corvin promised to repay an old gambling debt. Corvin will say nothing of it until he is confronted.",
+        "recompense": {
+          "xp": 50
+        },
+        "suites": [
+          {
+            "id": "s-arrivee",
+            "vers": "village",
+            "libelle": "You arrive at Highmist",
+            "declencheur": {
+              "sorte": "lieu",
+              "id": "hautes-brumes"
+            }
+          }
+        ]
+      },
+      {
+        "id": "village",
+        "titre": "Highmist",
+        "texte": "The shutters are closed in broad daylight. On the square, a single door stands open: that of the Cauldron inn. Someone here saw the messenger pass, and someone else followed him.",
+        "objectif": "Find out what happened to the messenger",
+        "notesMj": "Bertha, the innkeeper, saw the man in black asking questions about the messenger. The broken seal was thrown behind the inn’s shed. Hobnailed boot prints lead to the old split tower, to the north.",
+        "recompense": {
+          "xp": 100
+        },
+        "suites": [
+          {
+            "id": "s-sceau",
+            "vers": "tour",
+            "libelle": "You find the broken seal",
+            "declencheur": {
+              "sorte": "indice",
+              "id": "sceau"
+            }
+          },
+          {
+            "id": "s-piste",
+            "vers": "tour",
+            "libelle": "You learn where the man in black is hiding"
+          }
+        ]
+      },
+      {
+        "id": "tour",
+        "titre": "The Split Tower",
+        "texte": "North of the village, a watchtower split in two by lightning. Smoke rises from between the stones. A calm voice calls out to you from the shadows: “Looking for the ferryman’s messenger? You’re too late for him. Not for his letter.”",
+        "objectif": "Take the letter back from the man in black",
+        "notesMj": "Varenne doesn’t want to fight: he offers a deal. The heroes leave him the letter and go away with 40 gp; Corvin will pay. If they refuse, Varenne and his men attack. Let the player choose, or let the Oracle decide.",
+        "suites": [
+          {
+            "id": "s-victoire",
+            "vers": "dette",
+            "libelle": "Varenne’s men are defeated",
+            "declencheur": {
+              "sorte": "rencontre",
+              "id": "bandits"
+            }
+          },
+          {
+            "id": "s-marche",
+            "vers": "marche",
+            "libelle": "You accept Varenne’s deal"
+          }
+        ]
+      },
+      {
+        "id": "dette",
+        "titre": "The Debt Paid",
+        "texte": "You return the letter to Master Corvin. He reads it, folds it, then throws it into the current. “A gambling debt, run up twenty years ago. Varenne wanted to ruin me with it.” He falls silent for a long while. “Now I owe you one. And I always pay my debts.”",
+        "objectif": "",
+        "recompense": {
+          "xp": 150,
+          "po": 25
+        },
+        "suites": []
+      },
+      {
+        "id": "marche",
+        "titre": "The Deal",
+        "texte": "You leave with Varenne’s purse and without the letter. At the Gray Ford, the ferry stays moored: Corvin no longer waits for you. A rumor is already running along the river, about a ferryman who won’t be able to pay.",
+        "objectif": "",
+        "recompense": {
+          "xp": 100,
+          "po": 40
+        },
+        "suites": []
+      }
+    ],
+    "lieux": [
+      {
+        "id": "gue-gris",
+        "nom": "The Gray Ford",
+        "type": "port",
+        "eau": true,
+        "description": "A ferry, a log cabin, nets drying. The water is gray and slow."
+      },
+      {
+        "id": "hautes-brumes",
+        "nom": "Highmist",
+        "type": "village",
+        "eau": true,
+        "description": "Some twenty houses huddled around a well. Every shutter is closed, even in broad daylight."
+      },
+      {
+        "id": "tour-fendue",
+        "nom": "The Split Tower",
+        "type": "ruines",
+        "eau": false,
+        "chapitreId": "village",
+        "description": "A watchtower torn open by lightning. Someone recently lit a fire between its stones."
+      }
+    ],
+    "pnjs": [
+      {
+        "id": "corvin",
+        "nom": "Master Corvin",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "ferryman",
+        "trait": "Pale eyes, calloused hands",
+        "envie": "to recover the letter without saying what it contains",
+        "attitude": "amicale",
+        "lieuId": "gue-gris",
+        "description": "A wiry old man who speaks little and counts everything. He avoids your eyes when he talks about the letter."
+      },
+      {
+        "id": "berthe",
+        "nom": "Bertha",
+        "genre": "f",
+        "peuple": "nain",
+        "role": "innkeeper",
+        "trait": "Arms crossed, low voice",
+        "envie": "for strangers to leave quickly",
+        "attitude": "mefiante",
+        "lieuId": "hautes-brumes",
+        "description": "Bertha has been wiping the same cup since you walked in. “A man in black asked questions about your messenger. I said nothing. And you didn’t ask me anything either.”"
+      },
+      {
+        "id": "varenne",
+        "nom": "Varenne",
+        "genre": "m",
+        "peuple": "humain",
+        "role": "gang leader",
+        "trait": "Black coat, polite smile",
+        "envie": "to ruin Corvin with his old debt",
+        "attitude": "hostile",
+        "lieuId": "tour-fendue",
+        "chapitreId": "tour",
+        "description": "He carries no visible weapon. His men carry enough for two."
+      }
+    ],
+    "fils": [
+      {
+        "id": "fil-messager",
+        "titre": "The Missing Messenger",
+        "nature": "mystere",
+        "description": "Left for Highmist, never came back. What happened to him, and where is his letter?"
+      },
+      {
+        "id": "fil-homme-en-noir",
+        "titre": "The Man in Black",
+        "nature": "menace",
+        "chapitreId": "village",
+        "horloge": 4,
+        "description": "He is after the same thing as you. Every complication brings him closer to his goal."
+      }
+    ],
+    "indices": [
+      {
+        "id": "sceau",
+        "texte": "A broken wax seal, bearing the ferryman’s arms",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Thrown behind the inn’s shed. The letter was opened here, then taken away."
+      },
+      {
+        "id": "traces",
+        "texte": "Hobnailed boot prints heading north",
+        "chapitreId": "village",
+        "lieuId": "hautes-brumes",
+        "description": "Three men, maybe four. They lead toward the old split tower."
+      }
+    ],
+    "tresors": [
+      {
+        "id": "bourse-messager",
+        "nom": "",
+        "sorte": "tresor",
+        "quantite": 1,
+        "pieces": {
+          "po": 8,
+          "pa": 5,
+          "pc": 0
+        },
+        "chapitreId": "gue",
+        "description": "By the side of the road, under the ferns: the messenger’s body. His killers didn’t take his purse. All they wanted was the letter."
+      },
+      {
+        "id": "lettre",
+        "nom": "Corvin’s letter",
+        "sorte": "divers",
+        "quantite": 1,
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "description": "“I will repay the two hundred coins before winter. On my honor as a ferryman. — Corvin”"
+      }
+    ],
+    "rencontres": [
+      {
+        "id": "loups",
+        "nom": "The Wolves of the Road",
+        "description": "Two hungry wolves follow the smell of blood to the messenger’s body.",
+        "chapitreId": "gue",
+        "adversaires": [
+          {
+            "creatureId": "loup",
+            "nom": "Wolf",
+            "nombre": 2
+          }
+        ]
+      },
+      {
+        "id": "bandits",
+        "nom": "Varenne’s Men",
+        "description": "Three bandits step out of the tower’s shadow. Varenne steps back, and smiles.",
+        "chapitreId": "tour",
+        "lieuId": "tour-fendue",
+        "adversaires": [
+          {
+            "creatureId": "bandit",
+            "nom": "Bandit",
+            "nombre": 3
+          }
+        ]
+      }
+    ],
+    "creatures": [],
+    "univers": [],
+    "cartes": [],
+    "pretires": [],
+    "creeLe": "2026-12-05T21:00:00.000Z",
+    "modifieLe": "2026-12-05T21:00:00.000Z"
+  }
+}

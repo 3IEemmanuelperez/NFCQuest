@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 const FICHIERS = import.meta.glob('../data/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const TRADUITS = import.meta.glob('../data/{en,es}/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 
-// Les fichiers de contenu, et les champs dont la valeur est un code (jamais traduite).
+// Les fichiers de contenu, et ce qui y est un code (jamais traduit) : un nom de champ (« id »),
+// ou toute une partie du fichier (« lieux.* » : tout ce qui est sous « lieux »).
 const CONTENUS: Record<string, string[]> = {
   fils: [],
   nuits: [],
@@ -17,6 +18,10 @@ const CONTENUS: Record<string, string[]> = {
   lieux: [],
   pnj: [],
   voyage: ['allureMax', 'terrain'],
+  trouvailles: ['sorte'],
+  habitats: ['lieux.*', 'terrains.*', 'nuit*'],
+  evenements: [],
+  'aventure-exemple': ['format', 'id', 'vers', 'sorte', 'type', 'chapitreId', 'genre', 'peuple', 'attitude', 'lieuId', 'nature', 'creatureId', 'creeLe', 'modifieLe'],
 };
 
 type Ecart = string;
@@ -33,8 +38,11 @@ function comparer(fr: unknown, x: unknown, codes: string[], chemin: string, ecar
     for (const k of a) comparer((fr as Record<string, unknown>)[k], (x as Record<string, unknown>)[k], codes, `${chemin}.${k}`, ecarts);
   } else if (typeof fr === 'string') {
     const champ = chemin.replace(/\[\d+\]$/, '').split('.').pop()!;
+    const relatif = chemin.split('.').slice(1).join('.');
+    const estCode = codes.includes(champ) || codes.some((c) => c.endsWith('*') && relatif.startsWith(c.slice(0, -1)));
+    if (fr === '') return void (x !== '' && ecarts.push(`${chemin} : vide en français, pas ici`));
     if (typeof x !== 'string' || !x.trim()) return void ecarts.push(`${chemin} : vide`);
-    if (codes.includes(champ) && x !== fr) ecarts.push(`${chemin} : code « ${fr} » changé en « ${x} »`);
+    if (estCode && x !== fr) ecarts.push(`${chemin} : code « ${fr} » changé en « ${x} »`);
     const trous = (t: string) => (t.match(/\{\w+\}/g) ?? []).sort().join();
     if (trous(fr) !== trous(x)) ecarts.push(`${chemin} : ${trous(fr) || 'aucun trou'} en français, ${trous(x) || 'aucun'} ici`);
   } else if (fr !== x) ecarts.push(`${chemin} : ${String(fr)} en français, ${String(x)} ici`);

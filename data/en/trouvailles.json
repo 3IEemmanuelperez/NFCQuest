@@ -1,0 +1,1307 @@
+{
+ "_note": "Finds: ordinary items by place, coins, gems and art objects, magic items (SRD 5.2 names). Amounts and chances are game choices, adjustable here. English version of data/trouvailles.json.",
+ "sortes": {
+  "equipement": "gear",
+  "consommable": "consumable",
+  "tresor": "treasure",
+  "magique": "magic item",
+  "divers": "miscellaneous"
+ },
+ "chances": {
+  "_note": "Probabilities by level tier (1-4, 5-10, 11-16, 17-20): coins, treasure (gem or art object), magic; the rest is ordinary.",
+  "pieces": [
+   0.3,
+   0.3,
+   0.3,
+   0.3
+  ],
+  "tresor": [
+   0.1,
+   0.15,
+   0.2,
+   0.25
+  ],
+  "magie": [
+   0.04,
+   0.07,
+   0.1,
+   0.12
+  ]
+ },
+ "pieces": [
+  {
+   "po": [
+    0,
+    4
+   ],
+   "pa": [
+    2,
+    12
+   ],
+   "pc": [
+    5,
+    30
+   ]
+  },
+  {
+   "po": [
+    5,
+    40
+   ],
+   "pa": [
+    5,
+    30
+   ],
+   "pc": [
+    0,
+    20
+   ]
+  },
+  {
+   "po": [
+    40,
+    250
+   ],
+   "pa": [
+    0,
+    50
+   ],
+   "pc": [
+    0,
+    0
+   ]
+  },
+  {
+   "po": [
+    200,
+    1500
+   ],
+   "pa": [
+    0,
+    0
+   ],
+   "pc": [
+    0,
+    0
+   ]
+  }
+ ],
+ "tresors": [
+  [
+   {
+    "nom": "banded agate",
+    "valeurPo": 10
+   },
+   {
+    "nom": "piece of polished obsidian",
+    "valeurPo": 10
+   },
+   {
+    "nom": "engraved pewter tankard",
+    "valeurPo": 25
+   },
+   {
+    "nom": "enameled copper brooch",
+    "valeurPo": 25
+   },
+   {
+    "nom": "tiger eye",
+    "valeurPo": 10
+   },
+   {
+    "nom": "lapis lazuli",
+    "valeurPo": 10
+   },
+   {
+    "nom": "malachite",
+    "valeurPo": 10
+   },
+   {
+    "nom": "turquoise",
+    "valeurPo": 10
+   },
+   {
+    "nom": "hematite",
+    "valeurPo": 10
+   },
+   {
+    "nom": "azurite",
+    "valeurPo": 10
+   },
+   {
+    "nom": "carved bone die",
+    "valeurPo": 25
+   },
+   {
+    "nom": "painted wooden statuette",
+    "valeurPo": 25
+   },
+   {
+    "nom": "tortoiseshell comb",
+    "valeurPo": 25
+   },
+   {
+    "nom": "twisted copper bracelet",
+    "valeurPo": 25
+   },
+   {
+    "nom": "hand-painted glazed earthenware cup",
+    "valeurPo": 25
+   },
+   {
+    "nom": "small icon painted on wood",
+    "valeurPo": 25
+   }
+  ],
+  [
+   {
+    "nom": "moonstone",
+    "valeurPo": 50
+   },
+   {
+    "nom": "star rose quartz",
+    "valeurPo": 50
+   },
+   {
+    "nom": "chased silver chalice",
+    "valeurPo": 250
+   },
+   {
+    "nom": "small mirror in a gold frame",
+    "valeurPo": 250
+   },
+   {
+    "nom": "carnelian",
+    "valeurPo": 50
+   },
+   {
+    "nom": "onyx",
+    "valeurPo": 50
+   },
+   {
+    "nom": "bloodstone",
+    "valeurPo": 50
+   },
+   {
+    "nom": "zircon",
+    "valeurPo": 50
+   },
+   {
+    "nom": "citrine",
+    "valeurPo": 50
+   },
+   {
+    "nom": "chrysoprase",
+    "valeurPo": 50
+   },
+   {
+    "nom": "silver brooch set with garnets",
+    "valeurPo": 250
+   },
+   {
+    "nom": "inlaid ebony casket",
+    "valeurPo": 250
+   },
+   {
+    "nom": "ivory flute",
+    "valeurPo": 250
+   },
+   {
+    "nom": "silver signet ring",
+    "valeurPo": 250
+   },
+   {
+    "nom": "chased bronze censer",
+    "valeurPo": 250
+   },
+   {
+    "nom": "ceremonial dagger in an engraved sheath",
+    "valeurPo": 250
+   }
+  ],
+  [
+   {
+    "nom": "black pearl",
+    "valeurPo": 500
+   },
+   {
+    "nom": "topaz",
+    "valeurPo": 500
+   },
+   {
+    "nom": "gold ceremonial mask",
+    "valeurPo": 750
+   },
+   {
+    "nom": "tapestry embroidered with silver thread",
+    "valeurPo": 750
+   },
+   {
+    "nom": "aquamarine",
+    "valeurPo": 500
+   },
+   {
+    "nom": "peridot",
+    "valeurPo": 500
+   },
+   {
+    "nom": "tourmaline",
+    "valeurPo": 500
+   },
+   {
+    "nom": "red spinel",
+    "valeurPo": 500
+   },
+   {
+    "nom": "violet garnet",
+    "valeurPo": 500
+   },
+   {
+    "nom": "cut amethyst",
+    "valeurPo": 500
+   },
+   {
+    "nom": "necklace of fine pearls",
+    "valeurPo": 750
+   },
+   {
+    "nom": "gold chalice set with gems",
+    "valeurPo": 750
+   },
+   {
+    "nom": "parade sword with a silver hilt",
+    "valeurPo": 750
+   },
+   {
+    "nom": "purse embroidered with gold thread",
+    "valeurPo": 750
+   },
+   {
+    "nom": "silver and enamel reliquary",
+    "valeurPo": 750
+   },
+   {
+    "nom": "harp of precious wood inlaid with mother-of-pearl",
+    "valeurPo": 750
+   }
+  ],
+  [
+   {
+    "nom": "star sapphire",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "emerald",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "crown of a forgotten king",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "statuette of ivory and platinum",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "ruby",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "blue sapphire",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "black opal",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "rough diamond",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "jacinth",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "fire opal",
+    "valeurPo": 1000
+   },
+   {
+    "nom": "gold scepter of a vanished kingdom",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "platinum tiara set with sapphires",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "gold statue of a forgotten god",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "crystal orb set in gold",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "gilded parade armor",
+    "valeurPo": 2500
+   },
+   {
+    "nom": "illuminated book of hours with a gold clasp",
+    "valeurPo": 2500
+   }
+  ]
+ ],
+ "magiques": [
+  [
+   {
+    "nom": "Potion of Healing",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Climbing",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Spell Scroll (level 1)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "climber’s rope",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Bead of Nourishment",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Resistance",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Water Breathing",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Animal Friendship",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Sending Stones",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Gem of Brightness",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Lantern of Revealing",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Hat of Disguise",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Goggles of Night",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Dust of Sneezing and Choking",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Bag of Tricks",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Warmth",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Rope of Climbing",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Decanter of Endless Water",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "Potion of Healing (greater)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Bag of Holding",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Cloak of Elvenkind",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Boots of Elvenkind",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Weapon, +1",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Wand of Magic Missiles",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Periapt of Wound Closure",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Jumping",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Swimming",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Winged Boots",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Bracers of Archery",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Brooch of Shielding",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Cloak of the Manta Ray",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Slippers of Spider Climbing",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Gloves of Swimming and Climbing",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Gauntlets of Ogre Power",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Helm of Comprehending Languages",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Stone of Good Luck (Luckstone)",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Potion of Growth",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Wand of Secrets",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Immovable Rod",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Boots of Striding and Springing",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "Potion of Healing (superior)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Ring of Protection",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Armor, +1",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Weapon, +2",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Cloak of Protection",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Evasion",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Feather Falling",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Resistance",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Wand of Fireballs",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Wand of Paralysis",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Boots of Speed",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Bracers of Defense",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Cloak of Displacement",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Wings of Flying",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Belt of Dwarvenkind",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Figurine of Wondrous Power",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Handy Haversack",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Potion of Invisibility",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Heroism",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Giant Strength",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Bag of Beans",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Rope of Entanglement",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Feather Token",
+    "sorte": "magique"
+   }
+  ],
+  [
+   {
+    "nom": "Potion of Healing (supreme)",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Armor, +2",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Weapon, +3",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Regeneration",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Telekinesis",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Staff of Fire",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Staff of Frost",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Crystal Ball",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Hat of Many Spells",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Potion of Longevity",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Manual of Bodily Health",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Potion of Speed",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Potion of Flying",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "Robe of Stars",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Carpet of Flying",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Mirror of Life Trapping",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Ring of Invisibility",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Cloak of Invisibility",
+    "sorte": "magique"
+   },
+   {
+    "nom": "Scarab of Protection",
+    "sorte": "magique"
+   },
+   {
+    "nom": "The Questaria Journal",
+    "sorte": "magique"
+   }
+  ]
+ ],
+ "ordinaires": {
+  "commun": [
+   {
+    "nom": "travel ration",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "torch",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "waterskin",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "hempen rope",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "flint and steel",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "chipped dagger",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "tallow candle",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "chalk",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "needle and thread",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "whetstone",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "worn blanket",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "dented mess tin",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "bone whistle",
+    "sorte": "divers"
+   },
+   {
+    "nom": "hardtack",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "clean bandages",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "climbing piton",
+    "sorte": "equipement",
+    "quantite": [
+     1,
+     5
+    ]
+   },
+   {
+    "nom": "small pocket mirror",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "coarse soap",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "bedroll",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "tarnished silver thimble",
+    "sorte": "divers"
+   }
+  ],
+  "village": [
+   {
+    "nom": "loaf of bread and cheese",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "canvas sack",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "smoked ham",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "string of sausages",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "wicker basket",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "new clogs",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "bread knife",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "jar of honey",
+    "sorte": "consommable"
+   }
+  ],
+  "ville": [
+   {
+    "nom": "sealed letter, addressed to a stranger",
+    "sorte": "divers"
+   },
+   {
+    "nom": "annotated map of the town",
+    "sorte": "divers"
+   },
+   {
+    "nom": "quill and inkwell",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "theater ticket",
+    "sorte": "divers"
+   },
+   {
+    "nom": "numbered room key",
+    "sorte": "divers"
+   },
+   {
+    "nom": "embroidered purse, empty",
+    "sorte": "divers"
+   },
+   {
+    "nom": "this year’s almanac",
+    "sorte": "divers"
+   },
+   {
+    "nom": "scented soap",
+    "sorte": "consommable"
+   }
+  ],
+  "auberge": [
+   {
+    "nom": "set of loaded dice",
+    "sorte": "divers"
+   },
+   {
+    "nom": "flask of brandy",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "pewter tankard",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "slice of pork pie",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "sheet music for a drinking song",
+    "sorte": "divers"
+   },
+   {
+    "nom": "greasy deck of cards",
+    "sorte": "divers"
+   },
+   {
+    "nom": "thick wool blanket",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "bottle of local wine",
+    "sorte": "consommable"
+   }
+  ],
+  "ferme": [
+   {
+    "nom": "sturdy pitchfork",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "dried apples",
+    "sorte": "consommable",
+    "quantite": [
+     2,
+     5
+    ]
+   },
+   {
+    "nom": "sickle",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "goat cheese",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     2
+    ]
+   },
+   {
+    "nom": "fresh eggs",
+    "sorte": "consommable",
+    "quantite": [
+     2,
+     6
+    ]
+   },
+   {
+    "nom": "wooden bucket",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "linen cord",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "barn lantern",
+    "sorte": "equipement"
+   }
+  ],
+  "ruines": [
+   {
+    "nom": "corroded bronze key",
+    "sorte": "divers"
+   },
+   {
+    "nom": "fragment of a painted fresco",
+    "sorte": "divers"
+   },
+   {
+    "nom": "shard of painted pottery",
+    "sorte": "divers"
+   },
+   {
+    "nom": "coin of a vanished kingdom",
+    "sorte": "divers"
+   },
+   {
+    "nom": "rusty iron ring",
+    "sorte": "divers"
+   },
+   {
+    "nom": "broken statuette",
+    "sorte": "divers"
+   },
+   {
+    "nom": "illegible scroll",
+    "sorte": "divers"
+   },
+   {
+    "nom": "crowbar",
+    "sorte": "equipement"
+   }
+  ],
+  "souterrain": [
+   {
+    "nom": "hooded lantern",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "flask of oil",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "miner’s pick",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "edible mushrooms",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "glowing chalk",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "gnawed bone",
+    "sorte": "divers"
+   },
+   {
+    "nom": "dented miner’s helmet",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "uncut moonstone",
+    "sorte": "divers"
+   }
+  ],
+  "sanctuaire": [
+   {
+    "nom": "flask of holy water",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "wooden holy symbol",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "incense",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "blessed candle",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "prayer book",
+    "sorte": "divers"
+   },
+   {
+    "nom": "pilgrim’s medal",
+    "sorte": "divers"
+   },
+   {
+    "nom": "boxwood prayer beads",
+    "sorte": "divers"
+   },
+   {
+    "nom": "monastery ointment",
+    "sorte": "consommable"
+   }
+  ],
+  "forteresse": [
+   {
+    "nom": "crossbow bolts",
+    "sorte": "consommable",
+    "quantite": [
+     5,
+     20
+    ]
+   },
+   {
+    "nom": "dented shield",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "garrison shortsword",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "iron helmet",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "soldier’s ration",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "unfinished guard report",
+    "sorte": "divers"
+   },
+   {
+    "nom": "ring of keys",
+    "sorte": "divers"
+   },
+   {
+    "nom": "signal horn",
+    "sorte": "equipement"
+   }
+  ],
+  "campement": [
+   {
+    "nom": "wool blanket",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "arrows",
+    "sorte": "consommable",
+    "quantite": [
+     5,
+     20
+    ]
+   },
+   {
+    "nom": "tent pegs",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "blackened cooking pot",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "dried meat",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "bone dice",
+    "sorte": "divers"
+   },
+   {
+    "nom": "crude scribbled map",
+    "sorte": "divers"
+   },
+   {
+    "nom": "skin of watered wine",
+    "sorte": "consommable"
+   }
+  ],
+  "port": [
+   {
+    "nom": "cracked spyglass",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "fishing net",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "salted fish",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     3
+    ]
+   },
+   {
+    "nom": "tarred rope",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "docker’s hook",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "pearly seashell",
+    "sorte": "divers"
+   },
+   {
+    "nom": "sodden ship’s log",
+    "sorte": "divers"
+   },
+   {
+    "nom": "bottle of rum",
+    "sorte": "consommable"
+   }
+  ],
+  "site": [
+   {
+    "nom": "medicinal herbs",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "feather of an unknown bird",
+    "sorte": "divers"
+   },
+   {
+    "nom": "quartz crystal",
+    "sorte": "divers"
+   },
+   {
+    "nom": "wild berries",
+    "sorte": "consommable",
+    "quantite": [
+     1,
+     4
+    ]
+   },
+   {
+    "nom": "carved walking stick",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "rune-carved bone",
+    "sorte": "divers"
+   },
+   {
+    "nom": "unknown dried flower",
+    "sorte": "divers"
+   },
+   {
+    "nom": "holed stone",
+    "sorte": "divers"
+   }
+  ],
+  "route": [
+   {
+    "nom": "horseshoe",
+    "sorte": "divers"
+   },
+   {
+    "nom": "forgotten satchel",
+    "sorte": "divers"
+   },
+   {
+    "nom": "broken cartwheel",
+    "sorte": "divers"
+   },
+   {
+    "nom": "lost letter",
+    "sorte": "divers"
+   },
+   {
+    "nom": "single boot, good quality",
+    "sorte": "divers"
+   },
+   {
+    "nom": "pocketknife",
+    "sorte": "equipement"
+   },
+   {
+    "nom": "spilled sack of grain",
+    "sorte": "consommable"
+   },
+   {
+    "nom": "bounty poster",
+    "sorte": "divers"
+   }
+  ]
+ },
+ "indices": [
+  "footprints that lead nowhere",
+  "a name carved in haste, half worn away",
+  "a torn map, missing its northern corner",
+  "a letter that mentions a meeting at the new moon",
+  "a wax seal bearing unknown arms",
+  "a symbol painted upside down on a door",
+  "a black feather, left in plain sight",
+  "a rumor heard twice in two different places",
+  "a scent of costly perfume, where there shouldn’t be any",
+  "a hobnailed boot print of a military make",
+  "a torn-off uniform button",
+  "a page ripped from a register",
+  "the ashes of a burned letter, one word still legible",
+  "a red hair caught on a splinter",
+  "a drop of red wax bearing a noble house’s emblem",
+  "a foreign coin dropped from a pocket",
+  "wheel tracks of a heavily loaded wagon",
+  "a symbol carved upside down on a door",
+  "a glass still half full, two chairs pulled back",
+  "a bloodstain wiped up in haste",
+  "a key that opens nothing here",
+  "a colored ribbon tied to a post, like a signal",
+  "a pipe still warm, filled with a rare tobacco",
+  "tooth marks on a bone, too wide for a wolf",
+  "a child’s drawing of a faceless figure",
+  "a register in which one line has been washed out",
+  "an official seal, imitated, but badly",
+  "grains of red sand, found only far from here",
+  "a sailor’s knot on a barn rope",
+  "a prayer muttered by a witness, always the same one",
+  "a false bottom in a drawer",
+  "soot-covered finger marks on a white wall",
+  "a single earring, shaped like a crescent moon",
+  "a dog that growls at one particular person",
+  "a love letter signed with a single initial",
+  "witch’s herbs hung under a roof",
+  "a moneylender’s receipt in a notable’s name",
+  "a passage in a book underlined twice",
+  "a window whose dust was wiped from the outside",
+  "a witness who contradicts themselves about the color of a cloak"
+ ]
+}
