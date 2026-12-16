@@ -1,0 +1,451 @@
+{
+ "_note": "Contenido del clima. Modificable sin tocar el código. Pesos = probabilidades relativas; temperaturas en índices de 0 (gélido) a 5 (abrasador). Versión española de data/meteo.json.",
+ "persistance": 0.5,
+ "dureeSaison": 91,
+ "types": {
+  "clair": {
+   "nom": "cielo despejado",
+   "description": "Cielo limpio, buena visibilidad."
+  },
+  "couvert": {
+   "nom": "cielo cubierto",
+   "description": "Nubes bajas y luz gris."
+  },
+  "pluie": {
+   "nom": "lluvia",
+   "description": "Una lluvia fina y persistente; los caminos se embarran."
+  },
+  "orage": {
+   "nom": "tormenta",
+   "description": "Chaparrones violentos, relámpagos y ráfagas."
+  },
+  "brouillard": {
+   "nom": "niebla",
+   "description": "Bruma espesa; no se ve a treinta pasos."
+  },
+  "vent": {
+   "nom": "viento fuerte",
+   "description": "Ráfagas que tumban la hierba y azotan las capas."
+  },
+  "neige": {
+   "nom": "nieve",
+   "description": "Copos y suelo blanqueado; las huellas se ven de lejos."
+  },
+  "canicule": {
+   "nom": "ola de calor",
+   "description": "Calor sofocante; el agua se vuelve preciosa."
+  }
+ },
+ "temperatures": [
+  {
+   "nom": "gélido",
+   "plage": "−18 °C o menos"
+  },
+  {
+   "nom": "frío",
+   "plage": "de −17 a 2 °C"
+  },
+  {
+   "nom": "fresco",
+   "plage": "de 3 a 12 °C"
+  },
+  {
+   "nom": "templado",
+   "plage": "de 13 a 22 °C"
+  },
+  {
+   "nom": "caluroso",
+   "plage": "de 23 a 37 °C"
+  },
+  {
+   "nom": "abrasador",
+   "plage": "38 °C o más"
+  }
+ ],
+ "climats": {
+  "tempere": {
+   "nom": "templado",
+   "saisons": {
+    "printemps": {
+     "temperature": 2,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "ete": {
+     "temperature": 4,
+     "poids": {
+      "clair": 6,
+      "couvert": 2,
+      "pluie": 1,
+      "orage": 2,
+      "brouillard": 0,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "automne": {
+     "temperature": 2,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 4,
+      "orage": 1,
+      "brouillard": 3,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "hiver": {
+     "temperature": 1,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 3,
+      "vent": 2,
+      "neige": 3,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "froid": {
+   "nom": "nórdico",
+   "saisons": {
+    "printemps": {
+     "temperature": 1,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 2,
+      "vent": 3,
+      "neige": 3,
+      "canicule": 0
+     }
+    },
+    "ete": {
+     "temperature": 2,
+     "poids": {
+      "clair": 4,
+      "couvert": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "automne": {
+     "temperature": 1,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 3,
+      "vent": 4,
+      "neige": 3,
+      "canicule": 0
+     }
+    },
+    "hiver": {
+     "temperature": 0,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 0,
+      "orage": 0,
+      "brouillard": 1,
+      "vent": 4,
+      "neige": 6,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "aride": {
+   "nom": "desértico",
+   "saisons": {
+    "printemps": {
+     "temperature": 4,
+     "poids": {
+      "clair": 8,
+      "couvert": 1,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "ete": {
+     "temperature": 5,
+     "poids": {
+      "clair": 6,
+      "couvert": 0,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 5
+     }
+    },
+    "automne": {
+     "temperature": 4,
+     "poids": {
+      "clair": 8,
+      "couvert": 1,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "hiver": {
+     "temperature": 3,
+     "poids": {
+      "clair": 7,
+      "couvert": 2,
+      "pluie": 1,
+      "orage": 0,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "tropical": {
+   "nom": "tropical",
+   "saisons": {
+    "printemps": {
+     "temperature": 4,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 4,
+      "orage": 3,
+      "brouillard": 2,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "ete": {
+     "temperature": 4,
+     "poids": {
+      "clair": 2,
+      "couvert": 3,
+      "pluie": 5,
+      "orage": 5,
+      "brouillard": 1,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 2
+     }
+    },
+    "automne": {
+     "temperature": 4,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 4,
+      "orage": 3,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "hiver": {
+     "temperature": 3,
+     "poids": {
+      "clair": 5,
+      "couvert": 3,
+      "pluie": 2,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 0
+     }
+    }
+   }
+  }
+ },
+ "presages": {
+  "clair": [
+   "Un halcón da vueltas mucho rato sobre ti antes de partir hacia el este.",
+   "El rocío centellea como un puñado de monedas sembradas en la hierba.",
+   "El sol sale rojo sangre en el horizonte: dicen que es un día de decisiones.",
+   "Ni un soplo de viento. El mundo parece contener la respiración.",
+   "El cielo está tan limpio que se ve la luna en pleno día, pálida como una uña.",
+   "Una sola nube, con forma de mano, cruza el azul.",
+   "Las lagartijas se tuestan sobre todas las piedras, vueltas hacia el norte.",
+   "La luz es tan nítida que las montañas lejanas parecen al alcance de la mano.",
+   "Una golondrina vuela muy alto: buen tiempo para tres días, dicen los pastores.",
+   "El rocío ha dibujado círculos perfectos en la hierba.",
+   "El sol se pone rojo sangre; los ancianos se santiguan.",
+   "Nada de viento, ni siquiera una brisa: el mundo contiene el aliento."
+  ],
+  "couvert": [
+   "Los cuervos callan todos a la vez, y luego reemprenden el vuelo.",
+   "Flota un olor a hierro y a tierra mojada, aunque no llueve.",
+   "El cielo está tan bajo que parece que se podría tocar desde lo alto de una colina.",
+   "Tu sombra ha desaparecido; un viejo dicho asegura que se ha adelantado a explorar.",
+   "Las nubes bajan tanto que se enganchan en las copas de los árboles.",
+   "Un claro en el gris deja pasar un rayo, posado sobre una colina concreta.",
+   "Los cuervos vuelan en silencio bajo el techo gris.",
+   "La luz es uniforme, sin sombras; las horas se confunden.",
+   "El humo de las chimeneas se arrastra por el suelo en vez de subir.",
+   "El cielo tiene el color de una hoja vieja de espada.",
+   "Una nube solitaria sigue el camino a tu mismo paso.",
+   "Las campanas se oyen más lejos que de costumbre bajo las nubes."
+  ],
+  "pluie": [
+   "Los charcos reflejan un cielo que no es del todo el de aquí.",
+   "Las ranas cantan antes del alba, todas vueltas hacia el mismo lado.",
+   "El fuego de anoche ha dejado brasas que aún humean bajo la lluvia.",
+   "La lluvia borra todas las huellas, salvo una hilera de pisadas muy nítidas.",
+   "La lluvia huele a hierro.",
+   "Las gotas caen tibias, como lágrimas.",
+   "Un charco conserva la forma de un rostro pese al chaparrón.",
+   "Los caracoles salen a cientos y cruzan el camino.",
+   "La lluvia se detiene en seco sobre un solo campo.",
+   "Los canalones cantan una melodía casi reconocible.",
+   "El arroyo crece en pocos minutos y arrastra flores blancas.",
+   "Un chubasco fino dibuja un arcoíris bajo la luna."
+  ],
+  "orage": [
+   "Un rayo cae sobre un árbol solitario; arde con una llama verde.",
+   "El trueno retumba tres veces, y luego nada durante una hora.",
+   "Los animales huyen todos en la misma dirección que tú.",
+   "Un olor a ozono y a ceniza te pica en la nariz.",
+   "El rayo cae tres veces sobre el mismo árbol.",
+   "Entre dos truenos, jurarías oír cuernos.",
+   "Los relámpagos revelan una silueta inmóvil en la cresta.",
+   "El aire huele a metal y se te eriza el pelo.",
+   "Un rayo en bola rueda por el camino y se apaga en una charca.",
+   "Los caballos se niegan a avanzar, con las orejas gachas.",
+   "El trueno retumba como una voz que llama a alguien por su nombre.",
+   "El granizo deja en el suelo piedras perfectamente redondas, como perlas."
+  ],
+  "brouillard": [
+   "Una campana suena en algún lugar de la bruma, sin ningún pueblo alrededor.",
+   "Unas siluetas inmóviles resultan ser piedras alzadas.",
+   "La niebla se abre un instante sobre un camino que no habías visto.",
+   "Tu propia voz te vuelve en eco, con una palabra de más.",
+   "Flotan farolillos en la bruma, demasiado altos para que alguien los lleve.",
+   "La niebla ahoga todos los sonidos salvo tu propia respiración.",
+   "Una campana suena en la bruma, sin una iglesia en leguas a la redonda.",
+   "Los árboles aparecen y desaparecen como centinelas.",
+   "Una voz conocida te llama, desde una dirección imposible.",
+   "La niebla se rasga un instante sobre una torre que nadie conoce.",
+   "Las gotas de bruma se hielan en las pestañas.",
+   "Un olor a mar flota en la niebla, a cien leguas de la costa."
+  ],
+  "vent": [
+   "El viento trae voces lejanas, imposibles de entender.",
+   "Un jirón de tela de colores se engancha en tu bota.",
+   "Todos los árboles se inclinan hacia tu destino, como un dedo que señala.",
+   "Una hoja de pergamino en blanco pasa girando.",
+   "El viento trae hojas de un árbol que no crece aquí.",
+   "Una ráfaga abre tu libro por una página concreta.",
+   "El viento silba entre los juncos un lamento casi humano.",
+   "Las veletas del pueblo apuntan todas en direcciones distintas.",
+   "El viento cesa en seco a mediodía, y luego vuelve en sentido contrario.",
+   "Una bufanda roja pasa con el viento, venida de ninguna parte.",
+   "El viento tumba el trigo trazando un camino hacia el bosque.",
+   "Las nubes corren, pero ni una hoja se mueve en el suelo."
+  ],
+  "neige": [
+   "Unas huellas empiezan en medio de la nieve, sin origen.",
+   "Un zorro blanco te sigue a distancia, sin acercarse nunca.",
+   "La nieve lo amortigua todo; el silencio parece casi vivo.",
+   "Un copo más grande que los demás se funde en tu mano con forma de estrella.",
+   "Unas pisadas empiezan en medio de un campo de nieve virgen.",
+   "La nieve cae en copos enormes, sin un ruido.",
+   "Un zorro blanco te mira, casi invisible.",
+   "La nieve se tiñe de rosa al ponerse el sol, como sangre diluida.",
+   "Tus huellas de ayer han desaparecido, pero no las de otro.",
+   "Un muñeco de nieve se alza solo, lejos de cualquier pueblo.",
+   "El frío hace cantar el hielo del lago como un arpa.",
+   "Nieva copiosamente en un solo lado del valle."
+  ],
+  "canicule": [
+   "Un espejismo muestra una torre donde solo hay llanura.",
+   "Los insectos callan; solo una cigarra canta, obstinada.",
+   "Un manantial seco guarda en el fondo una antigua moneda de plata.",
+   "El aire tiembla sobre las piedras como sobre un fuego.",
+   "El aire ondula sobre el camino y dibuja una ciudad que no existe.",
+   "Las cigarras callan todas a la vez, en pleno mediodía.",
+   "Un pozo está seco; el siguiente también.",
+   "La tierra agrietada forma dibujos que parecen runas.",
+   "Los perros duermen a la sombra y no levantan la cabeza.",
+   "Una charca se evapora a ojos vistas y deja al descubierto un objeto en el fondo.",
+   "El sol parece el doble de grande al ponerse.",
+   "La fruta madura y se pudre en un mismo día."
+  ]
+ },
+ "reves": [
+  "Soñaste con una puerta en un árbol. Alguien llamaba desde dentro.",
+  "Soñaste con una ciudad bajo el agua, cuyas campanas aún sonaban.",
+  "Soñaste que tu arma te hablaba, con una voz que conoces.",
+  "Soñaste con un festín servido para un invitado que nunca llegaba.",
+  "Soñaste con un lobo de ojos dorados que caminaba a tu lado.",
+  "Soñaste con un mapa cuyo centro estaba quemado.",
+  "Soñaste con tu infancia, pero un desconocido siempre estaba presente.",
+  "Soñaste con una estrella que caía, y contigo atrapándola.",
+  "Soñaste con una escalera que bajaba al mar. Alguien subía.",
+  "Soñaste que visitabas tu propia tumba; estaba cubierta de flores.",
+  "Soñaste con un lobo que llevaba tu capa y hablaba con tu voz.",
+  "Soñaste con una biblioteca donde todos los libros llevaban tu nombre.",
+  "Soñaste con un banquete donde cada plato era un recuerdo.",
+  "Soñaste con una llave que se fundía en tu mano como la nieve.",
+  "Soñaste con un niño que te llamaba desde el fondo de un pozo.",
+  "Soñaste con una corona posada sobre un trono vacío, entre zarzas.",
+  "Soñaste que las estrellas caían, una a una, en un lago.",
+  "Soñaste con un mercado donde se vendían años.",
+  "Soñaste con un caballo de humo que te esperaba en la encrucijada.",
+  "Soñaste con una torre que crecía con cada paso que dabas hacia ella.",
+  "Soñaste con una carta que no conseguías abrir.",
+  "Soñaste con un bosque de lanzas, clavadas en un campo de batalla olvidado.",
+  "Soñaste que hablabas la lengua de los pájaros, y que te advertían.",
+  "Soñaste con una puerta roja al final de un pasillo infinito.",
+  "Soñaste con un anciano que jugaba al ajedrez contra ti, con tus compañeros como piezas.",
+  "Soñaste con una ciudad en llamas que cantaba.",
+  "Soñaste con una máscara dorada que lloraba arena.",
+  "Soñaste que caminabas sobre una cuerda tendida por encima de las nubes.",
+  "Soñaste con una barca sin remero que te llevaba hacia una isla brumosa.",
+  "Soñaste con una serpiente enroscada alrededor de la luna.",
+  "Soñaste con tus manos cubiertas de tinta, escribiendo una historia que no ha terminado.",
+  "Soñaste con una campana bajo tierra; cada tañido te hacía temblar los huesos.",
+  "Soñaste con un jardín donde cada flor tenía un rostro.",
+  "Soñaste que olvidabas tu nombre, y que alguien te lo devolvía.",
+  "Soñaste con un dragón dormido cuyas escamas contabas.",
+  "Soñaste con una espada que cantaba al desenvainarla.",
+  "Soñaste con un puente que se derrumbaba detrás de cada uno de tus pasos.",
+  "Soñaste con una fiesta donde nadie te veía.",
+  "Soñaste con un árbol de ramas cargadas de farolillos apagados.",
+  "Soñaste con un espejo que mostraba a la persona que podrías haber sido."
+ ]
+}

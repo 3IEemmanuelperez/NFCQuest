@@ -1,0 +1,546 @@
+{
+ "_note": "Viaje: ritmos (PHB 2024), terrenos (DMG 2024, Travel Terrain), medios de viaje e incidentes en los altos. Las velocidades sirven para los cálculos internos; el jugador solo ve duraciones de viaje. Versión española de data/voyage.json.",
+ "heuresParJour": 8,
+ "allures": {
+  "rapide": {
+   "nom": "rápido",
+   "kmh": 6,
+   "effet": "Desventaja en las pruebas de Sabiduría (Percepción o Supervivencia) y de Destreza (Sigilo)."
+  },
+  "normale": {
+   "nom": "normal",
+   "kmh": 4.5,
+   "effet": "Desventaja en las pruebas de Destreza (Sigilo)."
+  },
+  "lente": {
+   "nom": "lento",
+   "kmh": 3,
+   "effet": "Ventaja en las pruebas de Sabiduría (Percepción o Supervivencia)."
+  }
+ },
+ "terrains": {
+  "plaine": {
+   "nom": "llanura",
+   "allureMax": "rapide",
+   "navigation": 5,
+   "chanceIncident": 0.35
+  },
+  "foret": {
+   "nom": "bosque",
+   "allureMax": "normale",
+   "navigation": 15,
+   "chanceIncident": 0.4
+  },
+  "colline": {
+   "nom": "colinas",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.35
+  },
+  "montagne": {
+   "nom": "montaña",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.35
+  },
+  "marais": {
+   "nom": "pantano",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4
+  },
+  "neige": {
+   "nom": "nieve",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.3,
+   "note": "Ritmo rápido posible con el equipo adecuado (esquís, raquetas)."
+  },
+  "route": {
+   "nom": "camino",
+   "allureMax": "rapide",
+   "navigation": 0,
+   "chanceIncident": 0.5,
+   "note": "Un buen camino aumenta un grado el ritmo máximo; no hay tirada de orientación."
+  },
+  "chemin": {
+   "nom": "sendero",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.4
+  },
+  "eau": {
+   "nom": "río o costa",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.3
+  }
+ },
+ "bonus": {
+  "brouillard": 0.1,
+  "orage": 0.05,
+  "nuit": 0.15
+ },
+ "incidents": {
+  "commun": [
+   {
+    "signe": "Una fina columna de humo sube tras la siguiente cresta.",
+    "amorce": "Un campamento: el fuego aún caliente, nadie a la vista."
+   },
+   {
+    "signe": "Unos cuervos dan vueltas sobre un mismo punto.",
+    "amorce": "Un cadáver de animal, o quizá de persona, apartado del camino."
+   },
+   {
+    "signe": "Un silbido corto, repetido más lejos.",
+    "amorce": "Unos vigías avisan a alguien de tu paso."
+   },
+   {
+    "signe": "Unas huellas recientes cruzan tu camino.",
+    "amorce": "Huellas de botas y de cascos, hacia el norte."
+   },
+   {
+    "signe": "Un carro volcado corta el paso.",
+    "amorce": "Las mercancías están esparcidas; el carretero ha huido, o algo peor."
+   },
+   {
+    "signe": "Un cartel clavado en un árbol, con la tinta fresca.",
+    "amorce": "Un aviso de busca y captura, con un retrato que se te parece vagamente."
+   },
+   {
+    "signe": "Un caballo ensillado pasta solo junto al camino.",
+    "amorce": "Su jinete no anda lejos, herido en una zanja."
+   },
+   {
+    "signe": "Suben cantos de un vallejo.",
+    "amorce": "Una boda campesina celebrada en pleno campo; te invitan."
+   },
+   {
+    "signe": "Un olor a humo acre llega con el viento.",
+    "amorce": "Arde un granero; la gente intenta salvar a sus animales."
+   },
+   {
+    "signe": "Un niño corre hacia ti agitando los brazos.",
+    "amorce": "Su abuelo se ha caído por un barranco."
+   },
+   {
+    "signe": "Un peaje improvisado: dos mocetones y una cadena.",
+    "amorce": "Reclaman un impuesto que nadie ha votado jamás."
+   },
+   {
+    "signe": "Las campanas repican a lo lejos.",
+    "amorce": "El pueblo vecino pide ayuda."
+   }
+  ],
+  "plaine": [
+   {
+    "signe": "Una nube de polvo en el horizonte.",
+    "amorce": "Unos jinetes se acercan al trote."
+   },
+   {
+    "signe": "La hierba alta ondula contra el viento.",
+    "amorce": "Algo repta hacia ti, bajo y rápido."
+   },
+   {
+    "signe": "Una piedra alzada solitaria, cubierta de ofrendas.",
+    "amorce": "Un santuario olvidado; aún humea una ofrenda reciente."
+   },
+   {
+    "signe": "Los caballos salvajes galopan al unísono.",
+    "amorce": "Una manada entera huye de algo venido del oeste."
+   },
+   {
+    "signe": "Un espantapájaros sobre un montículo, sin ningún campo alrededor.",
+    "amorce": "Marca la entrada de un túmulo olvidado."
+   },
+   {
+    "signe": "La tierra está quemada en un círculo perfecto.",
+    "amorce": "Una criatura de fuego pasó por aquí."
+   },
+   {
+    "signe": "Se forma una tormenta en el horizonte, sin refugio a la vista.",
+    "amorce": "Habrá que correr, o afrontar la tormenta a cielo abierto."
+   },
+   {
+    "signe": "Una columna de soldados a lo lejos, con los estandartes restallando.",
+    "amorce": "Un ejército en marcha requisa todo lo que encuentra."
+   },
+   {
+    "signe": "Unas piedras alzadas alineadas hacia el sol poniente.",
+    "amorce": "Esta noche se celebra allí un ritual antiguo."
+   }
+  ],
+  "foret": [
+   {
+    "signe": "El canto de los pájaros cesa en seco.",
+    "amorce": "Un depredador caza muy cerca."
+   },
+   {
+    "signe": "Ramas rotas a la altura de un hombre.",
+    "amorce": "Una senda reciente, abierta a golpe de hoja."
+   },
+   {
+    "signe": "Una cuerda cuelga de un árbol, cortada limpiamente.",
+    "amorce": "Una trampa ya disparada; su presa se ha liberado."
+   },
+   {
+    "signe": "Un resplandor azul entre los troncos.",
+    "amorce": "Un corro de setas que brilla débilmente."
+   },
+   {
+    "signe": "Una melodía de flauta entre los troncos.",
+    "amorce": "Un sátiro te invita a una fiesta que nunca termina."
+   },
+   {
+    "signe": "Telarañas gigantes entre las ramas.",
+    "amorce": "Unas arañas gigantes han hecho de este bosque su despensa."
+   },
+   {
+    "signe": "Un árbol tiene rostros tallados en la corteza.",
+    "amorce": "El bosque tiene guardianes, y están mirando."
+   },
+   {
+    "signe": "Un claro de flores demasiado perfecto.",
+    "amorce": "Un corro de hadas; quien entra pierde la noción del tiempo."
+   },
+   {
+    "signe": "Hachas que golpean, muchas.",
+    "amorce": "Unos leñadores talan un bosque sagrado pese a las advertencias."
+   },
+   {
+    "signe": "Un reguero de sangre fresca sobre las hojas.",
+    "amorce": "Un ciervo herido, perseguido por unos furtivos."
+   }
+  ],
+  "colline": [
+   {
+    "signe": "Un desprendimiento reciente corta el sendero.",
+    "amorce": "Puede que alguien lo haya provocado."
+   },
+   {
+    "signe": "Un pastor te hace señas desde lejos.",
+    "amorce": "Ha perdido animales y ha visto luces por la noche."
+   },
+   {
+    "signe": "La boca de una cueva en la ladera de la colina.",
+    "amorce": "Sale de ella un olor a animal."
+   },
+   {
+    "signe": "Un mojón de piedras reciente en lo alto de un cerro.",
+    "amorce": "Marca una tumba, o un escondite."
+   },
+   {
+    "signe": "Ovejas dispersas por la ladera, sin pastor.",
+    "amorce": "Algo se ha llevado al pastor."
+   },
+   {
+    "signe": "La boca de una cueva exhala vapor.",
+    "amorce": "Un oso, o algo mucho peor, duerme ahí dentro."
+   },
+   {
+    "signe": "Un desprendimiento reciente en la pendiente.",
+    "amorce": "Unos gigantes o trols lanzan rocas desde más arriba."
+   },
+   {
+    "signe": "Una atalaya en ruinas en la cresta.",
+    "amorce": "Unos bandidos se han instalado allí y vigilan el valle."
+   },
+   {
+    "signe": "Un manantial brota entre dos rocas talladas.",
+    "amorce": "Allí vive una ninfa, sedienta de noticias."
+   }
+  ],
+  "montagne": [
+   {
+    "signe": "Un retumbo sordo por encima de ti.",
+    "amorce": "Unas piedras bajan rodando por la pendiente."
+   },
+   {
+    "signe": "Una sombra inmensa pasa sobre la roca.",
+    "amorce": "Una gran rapaz, o algo peor, sobrevuela el puerto."
+   },
+   {
+    "signe": "Escalones tallados en la pared.",
+    "amorce": "Un antiguo paso enano, medio derrumbado."
+   },
+   {
+    "signe": "La nieve cruje bajo los pies, en una cornisa.",
+    "amorce": "Amenaza un alud."
+   },
+   {
+    "signe": "Gritos de águilas resuenan muy arriba.",
+    "amorce": "Un nido de grifos, y no les gustan las visitas."
+   },
+   {
+    "signe": "Una cuerda fijada a la roca, gastada.",
+    "amorce": "Un paso de contrabandistas, peligroso pero rápido."
+   },
+   {
+    "signe": "Un eco de martillos en la pared de roca.",
+    "amorce": "Una puerta enana, cerrada desde hace siglos, quizá se esté abriendo."
+   },
+   {
+    "signe": "El sendero se estrecha hasta el ancho de un pie.",
+    "amorce": "Habrá que encordarse, o buscar otro camino."
+   },
+   {
+    "signe": "Un refugio de piedra, con humo en la chimenea.",
+    "amorce": "Allí vive un ermitaño, y esperaba a alguien."
+   }
+  ],
+  "marais": [
+   {
+    "signe": "Suben burbujas a la superficie.",
+    "amorce": "Algo se mueve bajo el agua turbia."
+   },
+   {
+    "signe": "Una linterna baila a lo lejos en la bruma.",
+    "amorce": "Un fuego fatuo, o un guía que quiere extraviarte."
+   },
+   {
+    "signe": "Un olor dulzón a podrido.",
+    "amorce": "Una cabaña sobre pilotes, con la puerta entreabierta."
+   },
+   {
+    "signe": "Unos fuegos fatuos bailan sobre el agua.",
+    "amorce": "Llevan a un tesoro, o a morir ahogado."
+   },
+   {
+    "signe": "Suben burbujas a la superficie, regulares.",
+    "amorce": "Algo respira bajo el cieno."
+   },
+   {
+    "signe": "Una choza sobre pilotes, con una linterna encendida.",
+    "amorce": "Una bruja de los pantanos ofrece ayuda, a su precio."
+   },
+   {
+    "signe": "Los juncos están tumbados en un ancho surco.",
+    "amorce": "Un reptil enorme ha pasado por aquí."
+   },
+   {
+    "signe": "Un olor a muerte sube de las aguas oscuras.",
+    "amorce": "En este pantano los ahogados no descansan en paz."
+   },
+   {
+    "signe": "Una pasarela de tablas podridas.",
+    "amorce": "Se hunde con el peso; el rodeo lleva media jornada."
+   }
+  ],
+  "neige": [
+   {
+    "signe": "Un aullido traído por el viento.",
+    "amorce": "Una manada sigue tu rastro."
+   },
+   {
+    "signe": "Una forma oscura medio enterrada.",
+    "amorce": "Un viajero congelado; su mochila sigue llena."
+   },
+   {
+    "signe": "La costra de nieve cruje bajo tus pasos.",
+    "amorce": "Una grieta oculta se abre ante ti."
+   },
+   {
+    "signe": "Huellas enormes, medio cubiertas.",
+    "amorce": "Un yeti caza por los alrededores."
+   },
+   {
+    "signe": "El viento forma remolinos de nieve que parecen bailar.",
+    "amorce": "Unos espíritus del frío juegan con los viajeros extraviados."
+   },
+   {
+    "signe": "Una forma oscura bajo el hielo de un lago.",
+    "amorce": "Un viajero congelado, y una alforja intacta."
+   },
+   {
+    "signe": "El cielo se vuelve blanco de golpe.",
+    "amorce": "Llega una ventisca: hay que refugiarse ya."
+   },
+   {
+    "signe": "Trineos abandonados, sin perros.",
+    "amorce": "Sus ocupantes se han refugiado en una cueva cercana."
+   },
+   {
+    "signe": "Humo a lo lejos, en la blancura.",
+    "amorce": "Un campamento de cazadores, desconfiados pero hospitalarios."
+   }
+  ],
+  "route": [
+   {
+    "signe": "Un carro volcado al borde del camino.",
+    "amorce": "Un mercader herido pide ayuda."
+   },
+   {
+    "signe": "Una barrera de ramas atravesada en el camino.",
+    "amorce": "Un peaje improvisado, en manos de gente armada."
+   },
+   {
+    "signe": "Se acerca una patrulla, con el estandarte al viento.",
+    "amorce": "Unos soldados controlan a los viajeros."
+   },
+   {
+    "signe": "Un peregrino canta mientras camina.",
+    "amorce": "Va en tu misma dirección y conoce algunos rumores."
+   },
+   {
+    "signe": "Una posada de postas con el letrero nuevo.",
+    "amorce": "Sirven el mejor guiso de la región, y rumores."
+   },
+   {
+    "signe": "Una horca ocupada en la encrucijada.",
+    "amorce": "El ahorcado lleva un mensaje prendido en la camisa."
+   },
+   {
+    "signe": "Una diligencia detenida, con los caballos desenganchados.",
+    "amorce": "Un pasajero noble exige que lo escolten hasta la ciudad."
+   },
+   {
+    "signe": "Unos mercaderes discuten con aspereza al borde del camino.",
+    "amorce": "Una disputa que podría acabar en sangre; buscan un árbitro."
+   },
+   {
+    "signe": "Un mojón volcado, grabado a mano hace poco.",
+    "amorce": "Alguien indica un atajo, y es una trampa."
+   }
+  ],
+  "chemin": [
+   {
+    "signe": "Una bifurcación que tu mapa no muestra.",
+    "amorce": "Un sendero lleva a unas ruinas invadidas por la maleza."
+   },
+   {
+    "signe": "Un mojón volcado, grabado con runas.",
+    "amorce": "Una antigua frontera; alguien lo derribó a propósito."
+   },
+   {
+    "signe": "Risas de niños, sin niños a la vista.",
+    "amorce": "Una aldehuela aislada, extrañamente silenciosa."
+   },
+   {
+    "signe": "El sendero se pierde entre la hierba alta.",
+    "amorce": "Habrá que orientarse, o volver sobre tus pasos."
+   },
+   {
+    "signe": "Una cabra perdida bala sobre una roca.",
+    "amorce": "Lleva a una granja aislada, donde hace años que no se ve a un forastero."
+   },
+   {
+    "signe": "Cintas atadas a los árboles, como un balizamiento.",
+    "amorce": "Llevan a un claro de citas secretas."
+   },
+   {
+    "signe": "Un puente de lianas sobre un torrente.",
+    "amorce": "Aguantará, quizá, de uno en uno."
+   },
+   {
+    "signe": "Un viejo pozo al borde del sendero.",
+    "amorce": "Una voz sube del fondo y pide ayuda."
+   }
+  ],
+  "brouillard": [
+   {
+    "signe": "Siluetas en la bruma, inmóviles.",
+    "amorce": "Se prepara una emboscada."
+   },
+   {
+    "signe": "Una campana suena, muy cerca, sin campanario.",
+    "amorce": "Un monasterio que nadie ha encontrado nunca dos veces."
+   },
+   {
+    "signe": "Unos pasos resuenan como eco de los tuyos.",
+    "amorce": "Alguien te sigue, y se detiene cuando te detienes."
+   },
+   {
+    "signe": "Una linterna se balancea en la bruma.",
+    "amorce": "Un guía se ofrece a llevarte, a cambio de una moneda, o de un nombre."
+   },
+   {
+    "signe": "La bruma se tiñe de verde.",
+    "amorce": "Un gas tóxico sube de una ciénaga cercana."
+   }
+  ],
+  "nuit": [
+   {
+    "signe": "Unos ojos reflejan tu luz, a ras de suelo.",
+    "amorce": "Unas criaturas nocturnas te observan."
+   },
+   {
+    "signe": "Un ulular, y luego otro que responde.",
+    "amorce": "Unos exploradores se pasan tu posición."
+   },
+   {
+    "signe": "Brilla una luz en una ruina que se creía vacía.",
+    "amorce": "Unos ladrones se reparten el botín."
+   },
+   {
+    "signe": "La luna se vela y el frío cae de golpe.",
+    "amorce": "Un espectro vaga por el camino de los vivos."
+   },
+   {
+    "signe": "Cantos roncos alrededor de una gran hoguera.",
+    "amorce": "Una banda de trasgos celebra una victoria."
+   }
+  ],
+  "eau": [
+   {
+    "signe": "Un remolino inusual junto al casco.",
+    "amorce": "Algo grande nada bajo el barco."
+   },
+   {
+    "signe": "Un pecio varado en la orilla.",
+    "amorce": "Su carga está intacta, pero la tripulación ha desaparecido."
+   },
+   {
+    "signe": "Un canto sube de un islote cubierto de bruma.",
+    "amorce": "Unas voces llaman a los viajeros a desembarcar."
+   },
+   {
+    "signe": "Una barca vacía va a la deriva hacia ti.",
+    "amorce": "Aún arde en ella una linterna, junto a un mapa empapado."
+   },
+   {
+    "signe": "La corriente arrecia de golpe.",
+    "amorce": "Se acercan unos rápidos, invisibles río arriba."
+   },
+   {
+    "signe": "Un barco empavesado se cruza en tu camino.",
+    "amorce": "Unos mercaderes fluviales proponen un trueque, o una carrera."
+   },
+   {
+    "signe": "Redes tendidas de lado a lado del río.",
+    "amorce": "Unos pescadores desconfiados exigen que pagues el paso."
+   },
+   {
+    "signe": "De pronto se ve el fondo, y brilla.",
+    "amorce": "Un pecio antiguo, a pocas brazas."
+   },
+   {
+    "signe": "Llegan gritos desde la orilla.",
+    "amorce": "Un niño ha caído al agua y se lo lleva la corriente."
+   }
+  ]
+ },
+ "moyens": {
+  "pied": {
+   "nom": "a pie",
+   "facteur": 1
+  },
+  "monture": {
+   "nom": "a caballo",
+   "facteur": 1.33,
+   "note": "Una jornada a caballo equivale a una jornada y un tercio de marcha."
+  },
+  "chariot": {
+   "nom": "en carro",
+   "facteur": 1,
+   "allureMax": "normale",
+   "note": "Un carro nunca supera el ritmo normal, pero carga mucho más que un viajero."
+  },
+  "bateau": {
+   "nom": "en barco",
+   "facteur": 1,
+   "terrain": "eau",
+   "sansMarcheForcee": true,
+   "note": "En el agua, la tripulación rema o empuja el viento: no hay marcha forzada."
+  }
+ }
+}

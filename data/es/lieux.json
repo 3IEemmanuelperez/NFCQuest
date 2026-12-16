@@ -1,0 +1,506 @@
+{
+ "_note": "Lugares: tipos y detalles de ambiente (olor, sonido, detalle extraño). Modificable sin tocar el código. Versión española de data/lieux.json.",
+ "chanceQuelqueChoseCloche": 0.25,
+ "types": {
+  "village": {
+   "nom": "aldea",
+   "odeurs": [
+    "humo de turba y pan caliente",
+    "estiércol fresco y heno segado",
+    "pan que sale del horno comunal",
+    "fuego de turba",
+    "ropa tendida al sol",
+    "manzanas fermentando en una bodega",
+    "grasa de cordero y hollín",
+    "madreselva sobre las tapias",
+    "cuero curtiéndose junto al arroyo"
+   ],
+   "sons": [
+    "un herrero batiendo el hierro",
+    "niños que se persiguen a gritos",
+    "un gallo que canta mucho después del alba",
+    "el martillo del herrador",
+    "niños que se pelean",
+    "la campana de la capilla, algo rajada",
+    "un perro que ladra a cada transeúnte",
+    "unas comadres que callan cuando te acercas",
+    "el chirrido de una rueda de molino",
+    "unos gansos graznando en fila"
+   ],
+   "etranges": [
+    "todas las puertas llevan la misma marca de tiza",
+    "han tapiado el pozo con tablas nuevas",
+    "todas las contraventanas están pintadas del mismo azul, salvo una, negra",
+    "un espantapájaros lleva una corona de flores frescas",
+    "el pozo está cubierto por una reja con candado",
+    "ningún niño juega después de la hora sexta",
+    "una casa no tiene puerta ni ventana del lado de la calle",
+    "los aldeanos saludan a un árbol al pasar",
+    "una tumba recién hecha en medio de la plaza",
+    "los perros se tumban todos mirando hacia la colina"
+   ]
+  },
+  "ville": {
+   "nom": "ciudad",
+   "odeurs": [
+    "especias, sudor y pescado del mercado",
+    "alcantarillas a cielo abierto e incienso de templo",
+    "especias venidas de muy lejos",
+    "alcantarillas a cielo abierto, en verano",
+    "tinta y pergamino del puesto de un escribano",
+    "buñuelos fritos en las esquinas",
+    "el perfume caro de una litera que pasa",
+    "caballos, estiércol y paja mojada",
+    "cerveza fermentando en un patio",
+    "pescado del mercado que empieza a oler"
+   ],
+   "sons": [
+    "un pregonero anuncia un ahorcamiento",
+    "las campanas de varios templos se responden",
+    "un pregonero que anuncia las noticias",
+    "el tintineo de una patrulla con armadura",
+    "las campanas de varios templos, desacompasadas",
+    "un mercader que vocea sus precios",
+    "una reyerta en un callejón",
+    "la música de un laúd tras una ventana",
+    "las ruedas con aros de hierro sobre los adoquines",
+    "un sermón encendido en una plaza"
+   ],
+   "etranges": [
+    "patrullan unos guardias con una armadura desconocida",
+    "un cartel muestra un rostro que se parece al tuyo",
+    "una estatua ha cambiado de mano durante la noche",
+    "todo un barrio está de luto sin motivo conocido",
+    "los mendigos del barrio saben tu nombre",
+    "una calle que no figura en ningún plano",
+    "los cuervos se posan todos en el mismo tejado",
+    "un muro cubierto de carteles arrancados, salvo uno",
+    "una de las puertas de la ciudad sigue cerrada en pleno día",
+    "todos los guardias llevan una cinta verde en el hombro"
+   ]
+  },
+  "auberge": {
+   "nom": "posada",
+   "odeurs": [
+    "un guiso que se cuece a fuego lento desde el alba",
+    "cerveza derramada y velas de sebo",
+    "sidra caliente con canela",
+    "una pipa de tabaco de contrabando",
+    "perro mojado junto al hogar",
+    "sopa de puerros y tocino ahumado",
+    "sudor de viajeros y lana húmeda",
+    "cera de abeja en las mesas",
+    "cebollas dorándose en mantequilla",
+    "un establo demasiado cerca de la sala"
+   ],
+   "sons": [
+    "un juglar afinando su laúd",
+    "dados que ruedan sobre una mesa, y luego un juramento",
+    "una partida de cartas que se acalora",
+    "el crujido de los peldaños con cada huésped",
+    "una canción de taberna coreada por todos",
+    "el tintineo de las jarras al lavarlas",
+    "un ronquido sonoro en un rincón",
+    "el viento que hace golpear un letrero",
+    "un bebé que llora en el piso de arriba",
+    "la risa grasienta de un mercader próspero"
+   ],
+   "etranges": [
+    "una silla sigue vacía y nadie se sienta en ella",
+    "el posadero sirve un vaso de más, siempre en el mismo rincón",
+    "la habitación número siete nunca se alquila",
+    "un retrato sobre el hogar sigue a los huéspedes con la mirada",
+    "el posadero rechaza cualquier moneda de plata",
+    "un huésped lleva tres días esperando a alguien que no llega",
+    "una trampilla en el suelo, recién clavada",
+    "el gato de la casa no se separa de tus pies",
+    "el libro de viajeros contiene tu firma, de hace un año",
+    "la sopa sabe exactamente como la de tu abuela"
+   ]
+  },
+  "ferme": {
+   "nom": "granja",
+   "odeurs": [
+    "leche cuajada y paja húmeda",
+    "manzanas fermentando en la bodega",
+    "leche tibia y paja",
+    "tierra removida después de la lluvia",
+    "la pocilga a la hora de comer",
+    "mermelada de ciruela al fuego",
+    "heno calentándose en el granero",
+    "lana de oveja engrasada",
+    "fuego de sarmientos",
+    "manzanas caídas en la hierba"
+   ],
+   "sons": [
+    "un perro que ladra sin parar",
+    "el chirrido de una veleta oxidada",
+    "el mugido de una vaca impaciente",
+    "el mayal que trilla el grano",
+    "una cabra que se sube a un tejado",
+    "gallinas asustadas por un zorro",
+    "un granjero que silba a sus perros",
+    "el chirrido del pozo de cigüeñal",
+    "el crepitar de una quema de rastrojos",
+    "abejas alrededor de las colmenas"
+   ],
+   "etranges": [
+    "los animales miran todos hacia el bosque",
+    "un espantapájaros nuevo, vestido con ropas de noble",
+    "los animales se niegan a entrar en el establo del fondo",
+    "un círculo de hierba chamuscada en medio del prado",
+    "el granjero habla a sus vacas como a personas",
+    "hay un sitio puesto en la mesa para alguien ausente",
+    "la leche se corta en cuanto se ordeña",
+    "espigas trenzadas cuelgan de cada puerta",
+    "un surco se ha dejado en barbecho, cuidadosamente rodeado",
+    "el espantapájaros ha cambiado de sitio durante la noche"
+   ]
+  },
+  "ruines": {
+   "nom": "ruinas",
+   "odeurs": [
+    "piedra mojada y hiedra aplastada",
+    "la ceniza fría de un fuego muy antiguo",
+    "piedra húmeda y musgo",
+    "cenizas muy antiguas",
+    "excrementos de murciélago",
+    "hiedra aplastada",
+    "metal oxidado",
+    "incienso rancio desde hace siglos",
+    "tierra removida hace poco",
+    "cuero podrido"
+   ],
+   "sons": [
+    "el viento que silba en un arco roto",
+    "piedras que ruedan a lo lejos, solas",
+    "una piedra que se desprende y rueda",
+    "el viento que silba en una aspillera",
+    "un batir de alas en un campanario destripado",
+    "un eco que repite una palabra de más",
+    "el goteo de una bóveda",
+    "un arañazo detrás de un muro",
+    "cadenas que tintinean, muy lejos",
+    "silencio absoluto, ni un insecto"
+   ],
+   "etranges": [
+    "inscripciones recientes en un muro milenario",
+    "una estatua intacta en medio de los escombros",
+    "un fresco muestra una escena que se parece a tu grupo",
+    "un altar intacto en medio de los escombros",
+    "pisadas recientes en el polvo, pies de niño",
+    "una puerta nueva en un muro milenario",
+    "las inscripciones están en una lengua que entiendes sin haberla aprendido",
+    "una estatua tiene los ojos cerrados, que esta mañana estaban abiertos",
+    "el suelo está caliente en un punto concreto",
+    "una hoguera reciente, apagada con cuidado"
+   ]
+  },
+  "souterrain": {
+   "nom": "subterráneo",
+   "odeurs": [
+    "tierra húmeda y moho",
+    "un olor metálico, como a sangre",
+    "moho y salitre",
+    "aceite de lámpara rancio",
+    "un leve olor a azufre",
+    "agua estancada",
+    "setas pálidas aplastadas",
+    "humo de antorcha",
+    "un cadáver en descomposición",
+    "tierra fría y mineral"
+   ],
+   "sons": [
+    "el agua que gotea en la oscuridad",
+    "un arañazo detrás de la pared de roca",
+    "el agua que corre por las paredes",
+    "un roce de escamas sobre la piedra",
+    "unos pasos que resuenan y luego se detienen",
+    "el crujido de los puntales",
+    "un zumbido sordo bajo el suelo",
+    "susurros que llegan por las galerías",
+    "una rata que chilla y huye",
+    "el golpe de un rastrillo lejano"
+   ],
+   "etranges": [
+    "el aire está tibio cuando debería estar frío",
+    "marcas de garras en el techo",
+    "unas marcas de tiza indican un camino, y luego lo contradicen",
+    "el aire se vuelve de pronto cálido y seco",
+    "una linterna encendida, dejada en un peldaño",
+    "un muro de cráneos ordenados por tamaño",
+    "unas raíces atraviesan el techo a una profundidad imposible",
+    "una corriente de aire sin salida visible",
+    "una reja oxidada, abierta desde dentro",
+    "las telarañas están todas rotas a la altura de un hombre"
+   ]
+  },
+  "sanctuaire": {
+   "nom": "santuario",
+   "odeurs": [
+    "incienso apagado y flores marchitas",
+    "óleo sagrado y cera de abeja",
+    "incienso de mirra",
+    "cera de cirio",
+    "flores cortadas que se marchitan",
+    "óleo sagrado",
+    "piedra fría y limpia",
+    "agua bendita",
+    "salvia quemada",
+    "pergaminos antiguos"
+   ],
+   "sons": [
+    "una oración susurrada, sin ningún sacerdote a la vista",
+    "el tintineo de una campanilla al viento",
+    "un canto salmodiado, apenas audible",
+    "el sonido de una campanilla",
+    "el paso amortiguado de un monje",
+    "una oración murmurada en una lengua muerta",
+    "el chisporroteo de los cirios",
+    "una puerta de bronce que se cierra",
+    "el arrullo de las palomas en el campanario",
+    "un silencio que pesa como un manto"
+   ],
+   "etranges": [
+    "las ofrendas son frescas, pero el lugar está abandonado",
+    "han borrado a martillazos el rostro de la divinidad",
+    "la estatua del dios llora una lágrima de cera",
+    "una ofrenda de pan fresco cada mañana, sin que nadie la traiga",
+    "un banco está reservado, cubierto con una tela negra",
+    "las vidrieras muestran una escena que no aparece en ningún texto",
+    "la llama eterna está apagada",
+    "han raspado un nombre de la lista de los santos",
+    "el sacerdote evita pronunciar el nombre del dios",
+    "una puerta baja, detrás del altar, que nadie abre"
+   ]
+  },
+  "forteresse": {
+   "nom": "fortaleza",
+   "odeurs": [
+    "pez caliente y cuero engrasado",
+    "caballos, heno y hierro",
+    "pez caliente",
+    "caballos de guerra",
+    "aceite para las armas",
+    "pan duro de guarnición",
+    "cuero de los arreos",
+    "fuego de fragua",
+    "las letrinas de las murallas",
+    "polvo de piedra recién tallada"
+   ],
+   "sons": [
+    "órdenes ladradas en el patio",
+    "el chirrido de un rastrillo que se levanta",
+    "un sargento que ladra órdenes",
+    "el chirrido del puente levadizo",
+    "flechas que silban en el entrenamiento",
+    "la corneta del relevo",
+    "los cascos sobre el patio empedrado",
+    "una cota de malla que alguien sacude",
+    "un prisionero que canta en el torreón",
+    "el viento en los estandartes"
+   ],
+   "etranges": [
+    "han puesto el estandarte del revés",
+    "ni un centinela en las murallas",
+    "un estandarte desconocido ondea bajo el del señor",
+    "han tapiado hace poco una almena",
+    "los guardias cambian de santo y seña cada hora",
+    "una torre entera está clausurada",
+    "el capitán nunca se quita la armadura",
+    "una jaula vacía cuelga de las murallas",
+    "los perros de guerra guardan una sola puerta",
+    "los víveres se racionan como antes de un asedio"
+   ]
+  },
+  "campement": {
+   "nom": "campamento",
+   "odeurs": [
+    "fuego de leña y carne asada",
+    "lona mojada y caballos",
+    "humo de leña verde",
+    "carne a la brasa",
+    "lona mojada",
+    "caballos y cuero",
+    "una infusión amarga",
+    "pies cansados",
+    "resina de pino",
+    "hierba pisoteada"
+   ],
+   "sons": [
+    "una canción de taberna coreada por todos",
+    "el tintineo de armas que se afilan",
+    "un guiso que hierve en un caldero",
+    "risas alrededor de un fuego",
+    "un violín desafinado",
+    "el mazo sobre una estaca de tienda",
+    "caballos que resoplan",
+    "centinelas que se relevan",
+    "dados sobre una piel tensada",
+    "una discusión en voz baja"
+   ],
+   "etranges": [
+    "las tiendas están montadas, pero nadie duerme",
+    "un fuego arde sin echar humo",
+    "un fuego arde sin que nadie lo atienda",
+    "una tienda más lujosa que las demás, vigilada",
+    "sus ocupantes hablan una lengua que dicen no conocer",
+    "hay armas escondidas bajo sacos de grano",
+    "un prisionero atado a una estaca, amordazado",
+    "al jefe nunca se le ve",
+    "carros vacíos, pero fuertemente custodiados",
+    "un niño que no se parece a nadie"
+   ]
+  },
+  "port": {
+   "nom": "puerto",
+   "odeurs": [
+    "sal, brea y pescado seco",
+    "algas pudriéndose con la marea baja",
+    "sal y brea",
+    "pescado seco",
+    "algas que se pudren",
+    "ron derramado",
+    "cáñamo de las jarcias",
+    "especias recién descargadas",
+    "madera mojada de los muelles",
+    "hollín de los ahumaderos"
+   ],
+   "sons": [
+    "las gaviotas y las jarcias que restallan",
+    "un marinero que maldice en una lengua lejana",
+    "gaviotas que se pelean",
+    "jarcias que crujen",
+    "un estibador que canta",
+    "la campana de un barco que entra",
+    "las olas contra el espigón",
+    "un regateo en una lengua extranjera",
+    "barriles que ruedan",
+    "el látigo de un capataz"
+   ],
+   "etranges": [
+    "un barco sin tripulación en el muelle",
+    "la marea está baja a una hora imposible",
+    "un barco atracado sin tripulación, con las velas perfectamente aferradas",
+    "los pescadores se niegan a salir hoy",
+    "un mascarón de proa arrancado, dejado en el muelle",
+    "un capitán paga con monedas de un reino desaparecido",
+    "la marea se retrasa",
+    "cajas marcadas con un símbolo prohibido",
+    "las ratas abandonan un barco en fila india",
+    "una sirena tallada en la madera del faro, aún reciente"
+   ]
+  },
+  "site": {
+   "nom": "paraje natural",
+   "odeurs": [
+    "musgo, resina y sotobosque",
+    "agua viva y piedra fresca",
+    "hierba silvestre",
+    "piedra calentada por el sol",
+    "ozono después de la tormenta",
+    "tierra negra",
+    "flores silvestres",
+    "ceniza antigua",
+    "madera muerta",
+    "agua viva"
+   ],
+   "sons": [
+    "una cascada invisible",
+    "un silencio demasiado perfecto",
+    "el viento entre las piedras alzadas",
+    "un zumbido sin insecto",
+    "un pájaro que imita una campana",
+    "un eco desfasado",
+    "un arroyo subterráneo",
+    "el crujido del hielo",
+    "un canto lejano sin origen",
+    "un latido sordo bajo el suelo"
+   ],
+   "etranges": [
+    "un círculo de piedras donde no crece nada",
+    "un árbol inmenso cuya corteza muestra rostros",
+    "la sombra del menhir no sigue al sol",
+    "las huellas se borran detrás de ti",
+    "la brújula gira despacio",
+    "ni una mosca, ni un pájaro",
+    "ofrendas recientes al pie de la piedra",
+    "aquí el tiempo parece distinto",
+    "un círculo perfecto de hierba más verde",
+    "grabados recientes en una roca antigua"
+   ]
+  }
+ },
+ "communs": {
+  "odeurs": [
+   "lluvia sobre el polvo",
+   "un aroma a lavanda, sin flores alrededor",
+   "quemado, muy leve",
+   "miel y cera",
+   "hierro caliente",
+   "tabaco frío",
+   "nieve que se avecina",
+   "rosa marchita",
+   "una tormenta lejana",
+   "madera de cedro",
+   "papel viejo",
+   "sangre seca"
+  ],
+  "sons": [
+   "una risa a lo lejos",
+   "unos pasos que se detienen cuando te detienes",
+   "un pájaro que imita una voz",
+   "una puerta que chirría, en algún sitio",
+   "el canto de un pájaro desconocido",
+   "un tintineo de cascabeles",
+   "una respiración detrás de ti",
+   "un murmullo que podría ser el viento",
+   "cascos a lo lejos",
+   "un silbido melodioso",
+   "el crujido de una rama",
+   "una gota que cae, regular"
+  ],
+  "etranges": [
+   "un objeto tuyo, dejado ahí",
+   "tu sombra parece ir con retraso",
+   "una puerta pintada en un muro macizo",
+   "una moneda en equilibrio sobre el canto",
+   "una cinta roja anudada a la altura de los ojos",
+   "una pisada en el barro, más grande que las tuyas",
+   "una palabra escrita en el polvo, al revés",
+   "una pluma negra que flota sin caer",
+   "un olor que no viene de ninguna parte",
+   "una mirada que sientes sin verla",
+   "una flor que crece en la piedra",
+   "un objeto que creías haber perdido"
+  ]
+ },
+ "quelqueChoseCloche": [
+  "Algo no encaja: todo el mundo calla cuando pasas.",
+  "Algo no encaja: nadie se acuerda del día anterior.",
+  "Algo no encaja: los perros se niegan a entrar aquí.",
+  "Algo no encaja: estás seguro de haber estado aquí antes, sin recordarlo.",
+  "Algo no encaja: el reloj del lugar va hacia atrás.",
+  "Algo no encaja: todo el mundo lleva la misma cinta negra.",
+  "Algo no encaja: han cubierto todos los espejos.",
+  "Algo no encaja: te sirven antes incluso de que pidas.",
+  "Algo no encaja: los niños han desaparecido de las calles.",
+  "Algo no encaja: las caras se parecen un poco demasiado.",
+  "Algo no encaja: nadie pronuncia el nombre del señor.",
+  "Algo no encaja: cada puerta lleva una marca de tiza.",
+  "Algo no encaja: los animales miran todos al mismo punto.",
+  "Algo no encaja: no hay sombra bajo el gran árbol.",
+  "Algo no encaja: te llaman por un título que nunca has tenido.",
+  "Algo no encaja: la campana da trece campanadas.",
+  "Algo no encaja: en el mercado venden cosas que te pertenecen.",
+  "Algo no encaja: las tumbas son recientes, y numerosas.",
+  "Algo no encaja: el río fluye en silencio.",
+  "Algo no encaja: todo el mundo sonríe, todo el tiempo.",
+  "Algo no encaja: aquí nadie duerme por la noche.",
+  "Algo no encaja: el mapa del lugar colgado en la entrada está mal.",
+  "Algo no encaja: un desconocido conoce el objetivo de tu gesta.",
+  "Algo no encaja: el viento amaina cuando llegas.",
+  "Algo no encaja: ya te han preparado la habitación."
+ ],
+ "reposCourt": "Descanso corto (1 h): puedes gastar dados de puntos de golpe para recuperar puntos de golpe; algunas capacidades se recargan."
+}

@@ -1,0 +1,451 @@
+{
+ "_note": "Weather content. Editable without touching the code. Weights = relative chances; temperatures as indices from 0 (freezing) to 5 (scorching). English version of data/meteo.json; temperatures in degrees Fahrenheit.",
+ "persistance": 0.5,
+ "dureeSaison": 91,
+ "types": {
+  "clair": {
+   "nom": "clear sky",
+   "description": "Cloudless sky, good visibility."
+  },
+  "couvert": {
+   "nom": "overcast sky",
+   "description": "Low clouds and gray light."
+  },
+  "pluie": {
+   "nom": "rain",
+   "description": "A fine, steady rain; the paths turn to mud."
+  },
+  "orage": {
+   "nom": "thunderstorm",
+   "description": "Violent downpours, lightning and gusts."
+  },
+  "brouillard": {
+   "nom": "fog",
+   "description": "Thick mist; you can’t see thirty paces."
+  },
+  "vent": {
+   "nom": "strong wind",
+   "description": "Gusts that flatten the grass and whip the cloaks."
+  },
+  "neige": {
+   "nom": "snow",
+   "description": "Flakes and whitened ground; tracks can be seen from afar."
+  },
+  "canicule": {
+   "nom": "heat wave",
+   "description": "Crushing heat; water becomes precious."
+  }
+ },
+ "temperatures": [
+  {
+   "nom": "freezing",
+   "plage": "0 °F and below"
+  },
+  {
+   "nom": "cold",
+   "plage": "from 1 to 35 °F"
+  },
+  {
+   "nom": "cool",
+   "plage": "from 36 to 54 °F"
+  },
+  {
+   "nom": "mild",
+   "plage": "from 55 to 72 °F"
+  },
+  {
+   "nom": "hot",
+   "plage": "from 73 to 99 °F"
+  },
+  {
+   "nom": "scorching",
+   "plage": "100 °F and above"
+  }
+ ],
+ "climats": {
+  "tempere": {
+   "nom": "temperate",
+   "saisons": {
+    "printemps": {
+     "temperature": 2,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "ete": {
+     "temperature": 4,
+     "poids": {
+      "clair": 6,
+      "couvert": 2,
+      "pluie": 1,
+      "orage": 2,
+      "brouillard": 0,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "automne": {
+     "temperature": 2,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 4,
+      "orage": 1,
+      "brouillard": 3,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "hiver": {
+     "temperature": 1,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 3,
+      "vent": 2,
+      "neige": 3,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "froid": {
+   "nom": "northern",
+   "saisons": {
+    "printemps": {
+     "temperature": 1,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 2,
+      "vent": 3,
+      "neige": 3,
+      "canicule": 0
+     }
+    },
+    "ete": {
+     "temperature": 2,
+     "poids": {
+      "clair": 4,
+      "couvert": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 0
+     }
+    },
+    "automne": {
+     "temperature": 1,
+     "poids": {
+      "clair": 2,
+      "couvert": 4,
+      "pluie": 2,
+      "orage": 0,
+      "brouillard": 3,
+      "vent": 4,
+      "neige": 3,
+      "canicule": 0
+     }
+    },
+    "hiver": {
+     "temperature": 0,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 0,
+      "orage": 0,
+      "brouillard": 1,
+      "vent": 4,
+      "neige": 6,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "aride": {
+   "nom": "desert",
+   "saisons": {
+    "printemps": {
+     "temperature": 4,
+     "poids": {
+      "clair": 8,
+      "couvert": 1,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "ete": {
+     "temperature": 5,
+     "poids": {
+      "clair": 6,
+      "couvert": 0,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 5
+     }
+    },
+    "automne": {
+     "temperature": 4,
+     "poids": {
+      "clair": 8,
+      "couvert": 1,
+      "pluie": 0,
+      "orage": 1,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "hiver": {
+     "temperature": 3,
+     "poids": {
+      "clair": 7,
+      "couvert": 2,
+      "pluie": 1,
+      "orage": 0,
+      "brouillard": 0,
+      "vent": 3,
+      "neige": 0,
+      "canicule": 0
+     }
+    }
+   }
+  },
+  "tropical": {
+   "nom": "tropical",
+   "saisons": {
+    "printemps": {
+     "temperature": 4,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 4,
+      "orage": 3,
+      "brouillard": 2,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "ete": {
+     "temperature": 4,
+     "poids": {
+      "clair": 2,
+      "couvert": 3,
+      "pluie": 5,
+      "orage": 5,
+      "brouillard": 1,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 2
+     }
+    },
+    "automne": {
+     "temperature": 4,
+     "poids": {
+      "clair": 3,
+      "couvert": 3,
+      "pluie": 4,
+      "orage": 3,
+      "brouillard": 2,
+      "vent": 2,
+      "neige": 0,
+      "canicule": 1
+     }
+    },
+    "hiver": {
+     "temperature": 3,
+     "poids": {
+      "clair": 5,
+      "couvert": 3,
+      "pluie": 2,
+      "orage": 1,
+      "brouillard": 2,
+      "vent": 1,
+      "neige": 0,
+      "canicule": 0
+     }
+    }
+   }
+  }
+ },
+ "presages": {
+  "clair": [
+   "A hawk circles above you for a long while before darting east.",
+   "The dew sparkles like a handful of coins scattered in the grass.",
+   "The sun rises blood-red on the horizon: they say it is a day of choices.",
+   "Not a breath of wind. The world seems to hold its breath.",
+   "The sky is so pure you can see the moon in broad daylight, pale as a fingernail.",
+   "A single cloud, shaped like a hand, crosses the blue.",
+   "Lizards bask on every stone, all facing north.",
+   "The light is so sharp the distant mountains seem within arm’s reach.",
+   "A swallow flies very high: fair weather for three days, the shepherds say.",
+   "The dew has drawn perfect circles in the grass.",
+   "The sun sets blood-red; the elders make a sign against ill luck.",
+   "No wind, not even a breeze: the world holds its breath."
+  ],
+  "couvert": [
+   "The crows all fall silent at once, then fly off again.",
+   "A smell of iron and wet earth hangs in the air, though it isn’t raining.",
+   "The sky is so low you’d think you could touch it from a hilltop.",
+   "Your shadow has vanished; an old saying claims it has gone scouting ahead.",
+   "The clouds come down so low they snag on the treetops.",
+   "A gap in the gray lets a single ray through, resting on one particular hill.",
+   "Crows fly in silence beneath the gray ceiling.",
+   "The light is even, shadowless; the hours blur together.",
+   "Chimney smoke creeps along the ground instead of rising.",
+   "The sky is the color of an old blade.",
+   "A lone cloud follows the road at the same pace as you.",
+   "Bells carry farther than usual under the clouds."
+  ],
+  "pluie": [
+   "The puddles reflect a sky that isn’t quite the one above.",
+   "Frogs sing before dawn, all facing the same way.",
+   "Last night’s fire left embers still smoking in the rain.",
+   "The rain washes away every track, except for one very clear row of footprints.",
+   "The rain smells of iron.",
+   "The drops fall warm, like tears.",
+   "A puddle keeps the shape of a face despite the downpour.",
+   "Snails come out by the hundreds and cross the path.",
+   "The rain stops dead above a single field.",
+   "The gutters sing an almost familiar tune.",
+   "The stream swells in minutes and carries white flowers along.",
+   "A fine shower draws a rainbow under the moon."
+  ],
+  "orage": [
+   "Lightning strikes a lone tree; it burns with a green flame.",
+   "Thunder rumbles three times, then nothing for an hour.",
+   "The animals all flee in the same direction as you.",
+   "A smell of ozone and ash stings your nostrils.",
+   "Lightning strikes the same tree three times.",
+   "Between two thunderclaps, you could swear you hear horns.",
+   "The lightning reveals a motionless figure on the ridge.",
+   "The air smells of metal and your hair stands on end.",
+   "Ball lightning rolls along the path and dies out in a pond.",
+   "The horses refuse to go on, ears pinned back.",
+   "The thunder rumbles like a voice calling a name.",
+   "The hail leaves perfectly round hailstones on the ground, like pearls."
+  ],
+  "brouillard": [
+   "A bell rings somewhere in the mist, with no village nearby.",
+   "Motionless figures turn out to be standing stones.",
+   "The fog parts for a moment on a path you hadn’t seen.",
+   "Your own voice echoes back to you, with one word more.",
+   "Lanterns float in the mist, too high to be carried.",
+   "The fog muffles every sound except your own breathing.",
+   "A bell rings in the mist, with no church for leagues around.",
+   "Trees appear and disappear like sentinels.",
+   "A familiar voice calls you, from an impossible direction.",
+   "The fog tears open for a moment on a tower no one knows.",
+   "Droplets of mist freeze on your eyelashes.",
+   "A smell of the sea drifts through the fog, a hundred leagues from the coast."
+  ],
+  "vent": [
+   "The wind carries distant voices, impossible to make out.",
+   "A scrap of colorful cloth catches on your boot.",
+   "The trees all lean toward your destination, like a pointing finger.",
+   "A blank sheet of parchment whirls past.",
+   "The wind brings leaves from a tree that doesn’t grow here.",
+   "A gust opens your book to one particular page.",
+   "The wind whistles through the reeds, an almost human lament.",
+   "The village weathervanes all point in different directions.",
+   "The wind dies at noon, then starts again the other way.",
+   "A red scarf drifts by on the wind, out of nowhere.",
+   "The wind flattens the wheat, tracing a path toward the forest.",
+   "The clouds race, yet not a leaf stirs on the ground."
+  ],
+  "neige": [
+   "Footprints begin in the middle of the snow, coming from nowhere.",
+   "A white fox follows you at a distance, never coming closer.",
+   "The snow muffles everything; the silence feels almost alive.",
+   "A flake bigger than the others melts on your hand in the shape of a star.",
+   "Footprints begin in the middle of a field of untouched snow.",
+   "The snow falls in huge flakes, without a sound.",
+   "A white fox watches you, almost invisible.",
+   "The snow turns pink in the setting sun, like diluted blood.",
+   "Your tracks from yesterday are gone, but not someone else’s.",
+   "A snowman stands alone, far from any village.",
+   "The cold makes the lake ice sing like a harp.",
+   "Heavy snow falls on only one side of the valley."
+  ],
+  "canicule": [
+   "A mirage shows a tower where there is only plain.",
+   "The insects fall silent; only a cicada sings on, stubborn.",
+   "A dried-up spring hides an old silver coin at its bottom.",
+   "The air shimmers above the stones as above a fire.",
+   "The air ripples above the path and draws a city that doesn’t exist.",
+   "The cicadas all fall silent together, at high noon.",
+   "One well is dry; so is the next.",
+   "The cracked earth forms patterns that look like runes.",
+   "The dogs sleep in the shade and don’t lift their heads.",
+   "A pond evaporates before your eyes, revealing an object at its bottom.",
+   "The sun looks twice as big as it sets.",
+   "Fruit ripens and rots within a single day."
+  ]
+ },
+ "reves": [
+  "You dreamed of a door in a tree. Someone was knocking from inside.",
+  "You dreamed of a city under the water, whose bells were still ringing.",
+  "You dreamed that your weapon spoke to you, in a voice you know.",
+  "You dreamed of a feast laid out for a guest who never came.",
+  "You dreamed of a golden-eyed wolf walking at your side.",
+  "You dreamed of a map whose center was burned away.",
+  "You dreamed of your childhood, but a stranger was always there.",
+  "You dreamed of a falling star, and of yourself catching it.",
+  "You dreamed of a staircase going down into the sea. Someone was coming up.",
+  "You dreamed you visited your own grave; it was covered in flowers.",
+  "You dreamed of a wolf wearing your cloak and speaking with your voice.",
+  "You dreamed of a library where every book bore your name.",
+  "You dreamed of a banquet where every dish was a memory.",
+  "You dreamed of a key melting in your hand like snow.",
+  "You dreamed of a child calling you from the bottom of a well.",
+  "You dreamed of a crown resting on an empty throne, amid the brambles.",
+  "You dreamed that the stars were falling, one by one, into a lake.",
+  "You dreamed of a market where years were sold.",
+  "You dreamed of a horse made of smoke waiting for you at the crossroads.",
+  "You dreamed of a tower that grew taller with every step you took toward it.",
+  "You dreamed of a letter you could not manage to open.",
+  "You dreamed of a forest of spears, planted in a forgotten battlefield.",
+  "You dreamed that you spoke the language of birds, and that they were warning you.",
+  "You dreamed of a red door at the end of an endless corridor.",
+  "You dreamed of an old man playing chess against you, with your companions as pieces.",
+  "You dreamed of a burning city that was singing.",
+  "You dreamed of a golden mask weeping sand.",
+  "You dreamed you were walking on a rope stretched above the clouds.",
+  "You dreamed of a boat with no rower taking you toward a misty island.",
+  "You dreamed of a serpent coiled around the moon.",
+  "You dreamed of your hands covered in ink, writing a story that isn’t finished.",
+  "You dreamed of a bell beneath the earth; every stroke made your bones tremble.",
+  "You dreamed of a garden where every flower had a face.",
+  "You dreamed you forgot your name, and someone gave it back to you.",
+  "You dreamed of a sleeping dragon whose scales you were counting.",
+  "You dreamed of a sword that sang when drawn.",
+  "You dreamed of a bridge collapsing behind each of your steps.",
+  "You dreamed of a party where no one could see you.",
+  "You dreamed of a tree whose branches were heavy with unlit lanterns.",
+  "You dreamed of a mirror that showed the person you could have been."
+ ]
+}

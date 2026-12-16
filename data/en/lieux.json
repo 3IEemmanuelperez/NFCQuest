@@ -1,0 +1,506 @@
+{
+ "_note": "Places: types and atmosphere details (smell, sound, strange detail). Editable without touching the code. English version of data/lieux.json.",
+ "chanceQuelqueChoseCloche": 0.25,
+ "types": {
+  "village": {
+   "nom": "village",
+   "odeurs": [
+    "peat smoke and warm bread",
+    "fresh manure and cut hay",
+    "bread coming out of the common oven",
+    "peat fire",
+    "laundry drying in the sun",
+    "apples fermenting in a cellar",
+    "mutton fat and soot",
+    "honeysuckle on the low walls",
+    "leather being tanned by the stream"
+   ],
+   "sons": [
+    "a blacksmith hammering iron",
+    "children chasing each other, shouting",
+    "a rooster crowing long after dawn",
+    "the farrier’s hammer",
+    "children squabbling",
+    "the chapel bell, slightly cracked",
+    "a dog barking at every passerby",
+    "gossips falling silent as you approach",
+    "the creak of a mill wheel",
+    "geese honking in single file"
+   ],
+   "etranges": [
+    "every door bears the same chalk mark",
+    "the well has been boarded up with new planks",
+    "every shutter is painted the same blue, except one, black",
+    "a scarecrow wears a crown of fresh flowers",
+    "the well is covered by a padlocked grate",
+    "no child plays after the sixth hour",
+    "one house has neither door nor window on the street side",
+    "the villagers greet a tree as they pass",
+    "a brand-new grave in the middle of the square",
+    "the dogs all lie down facing the hill"
+   ]
+  },
+  "ville": {
+   "nom": "town",
+   "odeurs": [
+    "spices, sweat and fish from the market",
+    "open sewers and temple incense",
+    "spices from very far away",
+    "open sewers, in summer",
+    "ink and parchment from a scribe’s stall",
+    "fritters fried on the street corners",
+    "the costly perfume of a passing litter",
+    "horses, manure and wet straw",
+    "beer brewing in a courtyard",
+    "market fish going off"
+   ],
+   "sons": [
+    "a town crier announcing a hanging",
+    "the bells of several temples answering each other",
+    "a crier calling out the news",
+    "the clatter of a patrol in armor",
+    "the bells of several temples, out of tune with each other",
+    "a merchant shouting his prices",
+    "a brawl in an alley",
+    "the music of a lute behind a window",
+    "iron-rimmed wheels on the cobblestones",
+    "a fiery sermon in a square"
+   ],
+   "etranges": [
+    "guards in unfamiliar armor are on patrol",
+    "a poster shows a face that looks like yours",
+    "a statue switched hands during the night",
+    "a whole district is in mourning for no known reason",
+    "the local beggars know your name",
+    "a street that appears on no map",
+    "the crows all perch on the same roof",
+    "a wall covered in torn-down posters, except one",
+    "one of the town gates stays shut in broad daylight",
+    "the guards all wear a green ribbon on the shoulder"
+   ]
+  },
+  "auberge": {
+   "nom": "inn",
+   "odeurs": [
+    "stew simmering since dawn",
+    "spilled beer and tallow candles",
+    "hot cider with cinnamon",
+    "a pipe of smuggled tobacco",
+    "a wet dog by the hearth",
+    "leek soup and smoked bacon",
+    "travelers’ sweat and damp wool",
+    "beeswax on the tables",
+    "onions browning in butter",
+    "a stable too close to the common room"
+   ],
+   "sons": [
+    "a minstrel tuning a lute",
+    "dice rolling on a table, then a curse",
+    "a card game heating up",
+    "the stairs creaking under every guest",
+    "a drinking song taken up in chorus",
+    "the clink of tankards being washed",
+    "a loud snore in a corner",
+    "the wind banging a sign",
+    "a baby crying upstairs",
+    "the fat laugh of a prosperous merchant"
+   ],
+   "etranges": [
+    "a chair stays empty and no one sits in it",
+    "the innkeeper pours one drink too many, always at the same corner",
+    "room number seven is never let",
+    "a portrait above the hearth follows the guests with its eyes",
+    "the innkeeper refuses any silver coin",
+    "a guest has been waiting three days for someone who never comes",
+    "a trapdoor in the floor, freshly nailed shut",
+    "the house cat won’t leave your feet",
+    "the guest book holds your signature, a year old",
+    "the soup tastes exactly like your grandmother’s"
+   ]
+  },
+  "ferme": {
+   "nom": "farm",
+   "odeurs": [
+    "curdled milk and damp straw",
+    "apples fermenting in the cellar",
+    "warm milk and straw",
+    "earth turned after the rain",
+    "the pigsty at feeding time",
+    "plum jam on the fire",
+    "hay warming in the barn",
+    "greasy sheep’s wool",
+    "a fire of vine cuttings",
+    "apples fallen in the grass"
+   ],
+   "sons": [
+    "a dog barking without stopping",
+    "the creak of a rusty weathervane",
+    "an impatient cow lowing",
+    "the flail threshing grain",
+    "a goat climbing onto a roof",
+    "hens panicked by a fox",
+    "a farmer whistling for his dogs",
+    "the creak of the well sweep",
+    "the crackle of a brush fire",
+    "bees around the hives"
+   ],
+   "etranges": [
+    "the animals all face the forest",
+    "a new scarecrow, dressed in noble clothes",
+    "the animals refuse to enter the back barn",
+    "a circle of scorched grass in the middle of the meadow",
+    "the farmer talks to his cows as if they were people",
+    "a place is set at the table for someone absent",
+    "the milk curdles as soon as it is drawn",
+    "braided ears of wheat hang on every door",
+    "one furrow is left fallow, carefully avoided",
+    "the scarecrow was moved during the night"
+   ]
+  },
+  "ruines": {
+   "nom": "ruins",
+   "odeurs": [
+    "wet stone and crushed ivy",
+    "the cold ash of a very old fire",
+    "damp stone and moss",
+    "very old ashes",
+    "bat droppings",
+    "crushed ivy",
+    "rusted metal",
+    "incense gone stale for centuries",
+    "recently turned earth",
+    "rotten leather"
+   ],
+   "sons": [
+    "the wind whistling through a broken arch",
+    "stones rolling in the distance, on their own",
+    "a stone working loose and rolling",
+    "the wind whistling through an arrow slit",
+    "wings beating in a gutted bell tower",
+    "an echo that repeats one word too many",
+    "the drip of a vault",
+    "a scratching behind a wall",
+    "chains clinking, very far away",
+    "complete silence, not even an insect"
+   ],
+   "etranges": [
+    "fresh inscriptions on a thousand-year-old wall",
+    "an intact statue amid the rubble",
+    "a fresco shows a scene that looks like your group",
+    "an intact altar amid the rubble",
+    "recent footprints in the dust, a child’s feet",
+    "a new door in a thousand-year-old wall",
+    "the inscriptions are in a language you understand without having learned it",
+    "a statue has its eyes closed, though they were open this morning",
+    "the ground is warm at one precise spot",
+    "a recent campfire, carefully put out"
+   ]
+  },
+  "souterrain": {
+   "nom": "underground",
+   "odeurs": [
+    "damp earth and mold",
+    "a metallic smell, like blood",
+    "mildew and saltpeter",
+    "rancid lamp oil",
+    "faint sulfur",
+    "stagnant water",
+    "crushed pale mushrooms",
+    "torch smoke",
+    "a rotting carcass",
+    "cold, mineral earth"
+   ],
+   "sons": [
+    "water dripping in the dark",
+    "a scratching behind the rock wall",
+    "water trickling down the walls",
+    "scales scraping on stone",
+    "footsteps echoing, then stopping",
+    "the creak of pit props",
+    "a dull hum beneath the ground",
+    "whispers carried through the tunnels",
+    "a rat squeaking and scurrying off",
+    "the clang of a distant portcullis"
+   ],
+   "etranges": [
+    "the air is warm when it should be cold",
+    "claw marks on the ceiling",
+    "chalk marks point out a path, then contradict it",
+    "the air is suddenly hot and dry",
+    "a lit lantern, set on a step",
+    "a wall of skulls sorted by size",
+    "roots break through the ceiling at an impossible depth",
+    "a draft with no visible way out",
+    "a rusty grate, opened from the inside",
+    "the cobwebs are all torn at head height"
+   ]
+  },
+  "sanctuaire": {
+   "nom": "shrine",
+   "odeurs": [
+    "snuffed incense and wilted flowers",
+    "holy oil and beeswax",
+    "myrrh incense",
+    "candle wax",
+    "cut flowers wilting",
+    "holy oil",
+    "cold, clean stone",
+    "holy water",
+    "burnt sage",
+    "ancient scrolls"
+   ],
+   "sons": [
+    "a whispered prayer, with no priest in sight",
+    "a little bell chiming in the wind",
+    "a chanted psalm, barely audible",
+    "the tinkle of a small bell",
+    "the soft step of a monk",
+    "a prayer murmured in a dead language",
+    "the crackle of candles",
+    "a bronze door closing",
+    "pigeons cooing in the bell tower",
+    "a silence that weighs like a cloak"
+   ],
+   "etranges": [
+    "the offerings are fresh, but the place is abandoned",
+    "the deity’s face has been hammered off",
+    "the god’s statue weeps a tear of wax",
+    "an offering of fresh bread every morning, though no one brings it",
+    "a pew is reserved, covered with a black sheet",
+    "the stained glass shows a scene found in no text",
+    "the eternal flame has gone out",
+    "a name has been scratched off the list of saints",
+    "the priest avoids speaking the god’s name",
+    "a low door behind the altar that no one opens"
+   ]
+  },
+  "forteresse": {
+   "nom": "fortress",
+   "odeurs": [
+    "hot pitch and greased leather",
+    "horses, hay and iron",
+    "hot pitch",
+    "warhorses",
+    "weapon oil",
+    "stale garrison bread",
+    "harness leather",
+    "forge fire",
+    "the latrines on the ramparts",
+    "dust of freshly cut stone"
+   ],
+   "sons": [
+    "orders barked in the courtyard",
+    "the creak of a portcullis being raised",
+    "a sergeant barking orders",
+    "the creak of the drawbridge",
+    "arrows whistling at practice",
+    "the bugle for the changing of the guard",
+    "hooves on the paved courtyard",
+    "a mail shirt being shaken out",
+    "a prisoner singing in the keep",
+    "the wind in the banners"
+   ],
+   "etranges": [
+    "the banner has been flown upside down",
+    "no sentry on the ramparts",
+    "an unknown banner flies beneath the lord’s",
+    "a crenel has been freshly walled up",
+    "the guards change the password every hour",
+    "a whole tower is sealed off",
+    "the captain never takes off his armor",
+    "an empty cage hangs from the ramparts",
+    "the war dogs guard a single door",
+    "the food is rationed as before a siege"
+   ]
+  },
+  "campement": {
+   "nom": "encampment",
+   "odeurs": [
+    "wood fire and roasting meat",
+    "wet canvas and horses",
+    "smoke from green wood",
+    "grilled meat",
+    "wet canvas",
+    "horses and leather",
+    "bitter herbal tea",
+    "tired feet",
+    "pine resin",
+    "trampled grass"
+   ],
+   "sons": [
+    "a drinking song taken up in chorus",
+    "the clink of weapons being sharpened",
+    "a stew bubbling in a cauldron",
+    "laughter around a fire",
+    "an out-of-tune fiddle",
+    "a mallet on a tent peg",
+    "horses snorting",
+    "sentries relieving each other",
+    "dice on a stretched hide",
+    "a quarrel in low voices"
+   ],
+   "etranges": [
+    "the tents are pitched, but no one sleeps",
+    "a fire burns without giving off smoke",
+    "a fire burns with no one tending it",
+    "one tent richer than the others, under guard",
+    "the occupants speak a language they claim not to know",
+    "weapons are hidden under sacks of grain",
+    "a prisoner tied to a stake, gagged",
+    "the leader is never seen",
+    "empty wagons, yet heavily guarded",
+    "a child who looks like no one"
+   ]
+  },
+  "port": {
+   "nom": "harbor",
+   "odeurs": [
+    "salt, tar and dried fish",
+    "seaweed rotting at low tide",
+    "salt and tar",
+    "dried fish",
+    "rotting seaweed",
+    "spilled rum",
+    "hemp rigging",
+    "spices being unloaded",
+    "wet timber of the docks",
+    "soot from the smokehouses"
+   ],
+   "sons": [
+    "gulls and snapping rigging",
+    "a sailor cursing in a faraway tongue",
+    "gulls squabbling",
+    "creaking ropes",
+    "a docker singing",
+    "the bell of a ship coming in",
+    "waves against the jetty",
+    "haggling in a foreign tongue",
+    "barrels rolling",
+    "a foreman’s whip"
+   ],
+   "etranges": [
+    "a ship with no crew at the quay",
+    "the tide is low at an impossible hour",
+    "a ship moored with no crew, sails perfectly furled",
+    "the fishermen refuse to go out today",
+    "a torn-off figurehead, set on the quay",
+    "a captain pays in coins of a vanished kingdom",
+    "the tide is late",
+    "crates marked with a forbidden symbol",
+    "the rats leave a ship in single file",
+    "a mermaid carved into the lighthouse timber, still fresh"
+   ]
+  },
+  "site": {
+   "nom": "natural site",
+   "odeurs": [
+    "moss, resin and undergrowth",
+    "running water and cool stone",
+    "wild grass",
+    "sun-warmed stone",
+    "ozone after the storm",
+    "black earth",
+    "wildflowers",
+    "ancient ash",
+    "deadwood",
+    "running water"
+   ],
+   "sons": [
+    "an unseen waterfall",
+    "a silence too perfect",
+    "the wind among the standing stones",
+    "a hum with no insect",
+    "a bird imitating a bell",
+    "an echo out of step",
+    "an underground stream",
+    "the crack of ice",
+    "a distant song with no source",
+    "a dull beat beneath the ground"
+   ],
+   "etranges": [
+    "a circle of stones where nothing grows",
+    "a huge tree whose bark bears faces",
+    "the menhir’s shadow doesn’t follow the sun",
+    "footprints fade behind you",
+    "the compass turns slowly",
+    "no flies, no birds",
+    "recent offerings at the foot of the stone",
+    "time seems different here",
+    "a perfect circle of greener grass",
+    "fresh carvings on an ancient rock"
+   ]
+  }
+ },
+ "communs": {
+  "odeurs": [
+   "rain on dust",
+   "a scent of lavender, with no flowers nearby",
+   "burning, very faint",
+   "honey and wax",
+   "hot iron",
+   "stale tobacco",
+   "snow on the way",
+   "faded rose",
+   "a distant storm",
+   "cedarwood",
+   "old paper",
+   "dried blood"
+  ],
+  "sons": [
+   "laughter in the distance",
+   "footsteps that stop when you stop",
+   "a bird imitating a voice",
+   "a door creaking, somewhere",
+   "the song of an unknown bird",
+   "a tinkling of little bells",
+   "breathing behind you",
+   "a murmur that might be the wind",
+   "hooves in the distance",
+   "a tuneful whistle",
+   "a branch cracking",
+   "a drop falling, steadily"
+  ],
+  "etranges": [
+   "an object of yours, set down there",
+   "your shadow seems to lag behind",
+   "a door painted on a solid wall",
+   "a coin balanced on its edge",
+   "a red ribbon tied at eye level",
+   "a footprint in the mud, bigger than yours",
+   "a word written in the dust, backward",
+   "a black feather floating without falling",
+   "a smell that comes from nowhere",
+   "a gaze you feel without seeing it",
+   "a flower growing out of the stone",
+   "an object you thought you had lost"
+  ]
+ },
+ "quelqueChoseCloche": [
+  "Something is wrong: everyone falls silent as you pass.",
+  "Something is wrong: no one remembers yesterday.",
+  "Something is wrong: the dogs refuse to come in here.",
+  "Something is wrong: you are certain you have been here before, without remembering it.",
+  "Something is wrong: the clock here runs backward.",
+  "Something is wrong: everyone wears the same black ribbon.",
+  "Something is wrong: every mirror has been veiled.",
+  "Something is wrong: you are served before you even order.",
+  "Something is wrong: the children have vanished from the streets.",
+  "Something is wrong: the faces look a little too alike.",
+  "Something is wrong: no one speaks the lord’s name.",
+  "Something is wrong: every door bears a chalk mark.",
+  "Something is wrong: the animals all stare at the same spot.",
+  "Something is wrong: there is no shadow under the great tree.",
+  "Something is wrong: people address you by a title you have never held.",
+  "Something is wrong: the bell tolls thirteen times.",
+  "Something is wrong: the market sells things that belong to you.",
+  "Something is wrong: the graves are fresh, and many.",
+  "Something is wrong: the river flows in silence.",
+  "Something is wrong: everyone smiles, all the time.",
+  "Something is wrong: no one sleeps here at night.",
+  "Something is wrong: the map of the place posted at the entrance is wrong.",
+  "Something is wrong: a stranger knows the goal of your quest.",
+  "Something is wrong: the wind drops as you arrive.",
+  "Something is wrong: your room has already been made ready."
+ ],
+ "reposCourt": "Short Rest (1 hour): you can spend Hit Point Dice to regain Hit Points; some abilities recharge."
+}

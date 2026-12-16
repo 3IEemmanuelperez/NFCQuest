@@ -1,0 +1,546 @@
+{
+ "_note": "Travel: paces (PHB 2024), terrains (DMG 2024, Travel Terrain), means of travel and halt incidents. Speeds are for internal calculations; the player only sees travel times. English version of data/voyage.json.",
+ "heuresParJour": 8,
+ "allures": {
+  "rapide": {
+   "nom": "fast",
+   "kmh": 6,
+   "effet": "Disadvantage on Wisdom (Perception or Survival) and Dexterity (Stealth) checks."
+  },
+  "normale": {
+   "nom": "normal",
+   "kmh": 4.5,
+   "effet": "Disadvantage on Dexterity (Stealth) checks."
+  },
+  "lente": {
+   "nom": "slow",
+   "kmh": 3,
+   "effet": "Advantage on Wisdom (Perception or Survival) checks."
+  }
+ },
+ "terrains": {
+  "plaine": {
+   "nom": "grassland",
+   "allureMax": "rapide",
+   "navigation": 5,
+   "chanceIncident": 0.35
+  },
+  "foret": {
+   "nom": "forest",
+   "allureMax": "normale",
+   "navigation": 15,
+   "chanceIncident": 0.4
+  },
+  "colline": {
+   "nom": "hills",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.35
+  },
+  "montagne": {
+   "nom": "mountains",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.35
+  },
+  "marais": {
+   "nom": "swamp",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4
+  },
+  "neige": {
+   "nom": "snow",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.3,
+   "note": "Fast pace possible with suitable gear (skis, snowshoes)."
+  },
+  "route": {
+   "nom": "road",
+   "allureMax": "rapide",
+   "navigation": 0,
+   "chanceIncident": 0.5,
+   "note": "A good road raises the maximum pace by one step; no navigation roll."
+  },
+  "chemin": {
+   "nom": "trail",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.4
+  },
+  "eau": {
+   "nom": "river or coast",
+   "allureMax": "normale",
+   "navigation": 10,
+   "chanceIncident": 0.3
+  }
+ },
+ "bonus": {
+  "brouillard": 0.1,
+  "orage": 0.05,
+  "nuit": 0.15
+ },
+ "incidents": {
+  "commun": [
+   {
+    "signe": "A thin plume of smoke rises behind the next ridge.",
+    "amorce": "A campsite: the fire still warm, no one in sight."
+   },
+   {
+    "signe": "Crows circle above one spot.",
+    "amorce": "A carcass, or perhaps a body, off the path."
+   },
+   {
+    "signe": "A short whistle, answered farther on.",
+    "amorce": "Lookouts are signaling your passage to someone."
+   },
+   {
+    "signe": "Fresh tracks cross your path.",
+    "amorce": "Boot and hoof prints, heading north."
+   },
+   {
+    "signe": "An overturned cart blocks the way.",
+    "amorce": "The goods are scattered; the driver fled, or worse."
+   },
+   {
+    "signe": "A notice nailed to a tree, the ink fresh.",
+    "amorce": "A wanted poster, with a portrait that looks vaguely like you."
+   },
+   {
+    "signe": "A saddled horse grazes alone by the path.",
+    "amorce": "Its rider is not far off, injured in a ditch."
+   },
+   {
+    "signe": "Singing rises from a little valley.",
+    "amorce": "A peasant wedding celebrated in the open field; you are invited."
+   },
+   {
+    "signe": "An acrid smell of smoke carries on the wind.",
+    "amorce": "A barn is burning; people are trying to save their animals."
+   },
+   {
+    "signe": "A child runs toward you, waving their arms.",
+    "amorce": "Their grandfather has fallen into a ravine."
+   },
+   {
+    "signe": "A makeshift toll: two burly fellows and a chain.",
+    "amorce": "They demand a tax no one ever voted for."
+   },
+   {
+    "signe": "Bells ring out wildly in the distance.",
+    "amorce": "The neighboring village is calling for help."
+   }
+  ],
+  "plaine": [
+   {
+    "signe": "A cloud of dust on the horizon.",
+    "amorce": "Riders approach at a trot."
+   },
+   {
+    "signe": "The tall grass ripples against the wind.",
+    "amorce": "Something crawls toward you, low and fast."
+   },
+   {
+    "signe": "A lone standing stone, covered with offerings.",
+    "amorce": "A forgotten shrine; a recent offering still smolders there."
+   },
+   {
+    "signe": "Wild horses gallop in unison.",
+    "amorce": "A whole herd is fleeing something from the west."
+   },
+   {
+    "signe": "A scarecrow on a mound, with no field around it.",
+    "amorce": "It marks the entrance to a forgotten barrow."
+   },
+   {
+    "signe": "The earth is scorched in a perfect circle.",
+    "amorce": "A creature of fire passed this way."
+   },
+   {
+    "signe": "A storm builds on the horizon, with no shelter in sight.",
+    "amorce": "You will have to run, or face the storm in the open."
+   },
+   {
+    "signe": "A column of soldiers in the distance, banners snapping.",
+    "amorce": "An army on the march requisitions everything in its path."
+   },
+   {
+    "signe": "Standing stones aligned toward the setting sun.",
+    "amorce": "An ancient ritual takes place there tonight."
+   }
+  ],
+  "foret": [
+   {
+    "signe": "The birdsong stops dead.",
+    "amorce": "A predator is hunting close by."
+   },
+   {
+    "signe": "Branches broken at head height.",
+    "amorce": "A recent trail, hacked with a blade."
+   },
+   {
+    "signe": "A rope hangs from a tree, cleanly cut.",
+    "amorce": "A trap already sprung; its prey got free."
+   },
+   {
+    "signe": "A blue glow between the trunks.",
+    "amorce": "A ring of faintly glowing mushrooms."
+   },
+   {
+    "signe": "A flute melody between the trunks.",
+    "amorce": "A satyr invites you to a party that never ends."
+   },
+   {
+    "signe": "Giant webs between the branches.",
+    "amorce": "Giant spiders have made this wood their larder."
+   },
+   {
+    "signe": "A tree bears faces carved into its bark.",
+    "amorce": "The forest has guardians, and they are watching."
+   },
+   {
+    "signe": "A clearing of flowers too perfect to be natural.",
+    "amorce": "A fairy ring; whoever steps inside loses track of time."
+   },
+   {
+    "signe": "Axes striking, many of them.",
+    "amorce": "Woodcutters are felling a sacred grove despite the warnings."
+   },
+   {
+    "signe": "A trail of fresh blood on the leaves.",
+    "amorce": "A wounded stag, pursued by poachers."
+   }
+  ],
+  "colline": [
+   {
+    "signe": "A fresh rockslide blocks the trail.",
+    "amorce": "Someone may have caused the slide."
+   },
+   {
+    "signe": "A shepherd waves at you from afar.",
+    "amorce": "He has lost animals and has seen lights at night."
+   },
+   {
+    "signe": "A cave mouth in the side of the hill.",
+    "amorce": "An animal smell drifts out of it."
+   },
+   {
+    "signe": "A fresh cairn on top of a knoll.",
+    "amorce": "It marks a grave, or a cache."
+   },
+   {
+    "signe": "Sheep scattered across the slope, with no shepherd.",
+    "amorce": "The shepherd has been taken by something."
+   },
+   {
+    "signe": "A cave mouth breathes out steam.",
+    "amorce": "A bear, or something much worse, is sleeping inside."
+   },
+   {
+    "signe": "A fresh rockslide on the slope.",
+    "amorce": "Giants or trolls are throwing boulders from higher up."
+   },
+   {
+    "signe": "A ruined watchtower on the ridge.",
+    "amorce": "Bandits have settled there and watch the valley."
+   },
+   {
+    "signe": "A spring gushes between two carved rocks.",
+    "amorce": "A nymph lives there, and she is hungry for news."
+   }
+  ],
+  "montagne": [
+   {
+    "signe": "A dull rumble above you.",
+    "amorce": "Stones come tumbling down the slope."
+   },
+   {
+    "signe": "A huge shadow passes over the rock.",
+    "amorce": "A great bird of prey, or worse, flies over the pass."
+   },
+   {
+    "signe": "Steps carved into the cliff face.",
+    "amorce": "An old dwarven path, half collapsed."
+   },
+   {
+    "signe": "The snow creaks underfoot, on an overhang.",
+    "amorce": "An avalanche threatens."
+   },
+   {
+    "signe": "Eagle cries echo very high up.",
+    "amorce": "A griffon nest, and they don’t like visitors."
+   },
+   {
+    "signe": "A rope anchored in the rock, frayed.",
+    "amorce": "A smugglers’ route, dangerous but fast."
+   },
+   {
+    "signe": "An echo of hammers in the cliff.",
+    "amorce": "A dwarven door, shut for centuries, may be opening."
+   },
+   {
+    "signe": "The path narrows to the width of a foot.",
+    "amorce": "You will have to rope up, or find another way."
+   },
+   {
+    "signe": "A stone shelter, smoke from the chimney.",
+    "amorce": "A hermit lives there, and was expecting someone."
+   }
+  ],
+  "marais": [
+   {
+    "signe": "Bubbles rise to the surface.",
+    "amorce": "Something moves under the murky water."
+   },
+   {
+    "signe": "A lantern dances in the distance, in the mist.",
+    "amorce": "A will-o’-wisp, or a guide who wants to lead you astray."
+   },
+   {
+    "signe": "A sweet smell of rot.",
+    "amorce": "A hut on stilts, its door ajar."
+   },
+   {
+    "signe": "Will-o’-wisps dance above the water.",
+    "amorce": "They lead to a treasure, or to drowning."
+   },
+   {
+    "signe": "Bubbles rise to the surface, steadily.",
+    "amorce": "Something is breathing under the mud."
+   },
+   {
+    "signe": "A stilt hut, its lantern lit.",
+    "amorce": "A swamp witch offers help, at her price."
+   },
+   {
+    "signe": "The reeds are flattened in a wide furrow.",
+    "amorce": "An enormous reptile passed through here."
+   },
+   {
+    "signe": "A smell of death rises from the dark water.",
+    "amorce": "The drowned do not rest easy in this swamp."
+   },
+   {
+    "signe": "A walkway of rotten planks.",
+    "amorce": "It sinks under the weight; the detour takes half a day."
+   }
+  ],
+  "neige": [
+   {
+    "signe": "A howl carried by the wind.",
+    "amorce": "A pack is following your trail."
+   },
+   {
+    "signe": "A dark shape half buried.",
+    "amorce": "A frozen traveler; their pack is still full."
+   },
+   {
+    "signe": "The snow crust cracks under your steps.",
+    "amorce": "A hidden crevasse opens before you."
+   },
+   {
+    "signe": "Enormous footprints, half covered.",
+    "amorce": "A yeti is hunting in the area."
+   },
+   {
+    "signe": "The wind whirls the snow into eddies that seem to dance.",
+    "amorce": "Spirits of the cold are toying with lost travelers."
+   },
+   {
+    "signe": "A dark shape under the ice of a lake.",
+    "amorce": "A frozen traveler, and an intact satchel."
+   },
+   {
+    "signe": "The sky turns white all at once.",
+    "amorce": "A blizzard is coming: you must take shelter right away."
+   },
+   {
+    "signe": "Abandoned sleds, the dogs gone.",
+    "amorce": "Their riders took refuge in a nearby cave."
+   },
+   {
+    "signe": "Smoke in the distance, in the whiteness.",
+    "amorce": "A hunters’ camp, wary but hospitable."
+   }
+  ],
+  "route": [
+   {
+    "signe": "An overturned cart by the side of the road.",
+    "amorce": "An injured merchant calls for help."
+   },
+   {
+    "signe": "A barricade of branches across the road.",
+    "amorce": "A makeshift toll, held by armed people."
+   },
+   {
+    "signe": "A patrol approaches, banner flying.",
+    "amorce": "Soldiers are checking travelers."
+   },
+   {
+    "signe": "A pilgrim sings as he walks.",
+    "amorce": "He is going the same way as you and knows some rumors."
+   },
+   {
+    "signe": "A coaching inn with a new sign.",
+    "amorce": "They serve the best stew in the region there, and rumors."
+   },
+   {
+    "signe": "An occupied gibbet at the crossroads.",
+    "amorce": "The hanged man has a message pinned to his shirt."
+   },
+   {
+    "signe": "A stopped stagecoach, the horses unhitched.",
+    "amorce": "A noble passenger demands an escort to the city."
+   },
+   {
+    "signe": "Merchants argue bitterly by the roadside.",
+    "amorce": "A dispute that could turn bloody; they are looking for an arbiter."
+   },
+   {
+    "signe": "An overturned milestone, freshly carved by hand.",
+    "amorce": "Someone points to a shortcut, and it is a trap."
+   }
+  ],
+  "chemin": [
+   {
+    "signe": "A fork your map doesn’t show.",
+    "amorce": "A trail leads to overgrown ruins."
+   },
+   {
+    "signe": "An overturned boundary stone, carved with runes.",
+    "amorce": "An old border; someone knocked it down on purpose."
+   },
+   {
+    "signe": "Children’s laughter, with no children in sight.",
+    "amorce": "An isolated hamlet, strangely silent."
+   },
+   {
+    "signe": "The trail fades into the tall grass.",
+    "amorce": "You will have to find your bearings, or retrace your steps."
+   },
+   {
+    "signe": "A lost goat bleats on a rock.",
+    "amorce": "It leads to an isolated farm, where no stranger has been seen in years."
+   },
+   {
+    "signe": "Ribbons tied to the trees, like trail markers.",
+    "amorce": "They lead to a clearing for secret meetings."
+   },
+   {
+    "signe": "A vine bridge over a torrent.",
+    "amorce": "It might hold, one person at a time."
+   },
+   {
+    "signe": "An old well by the trail.",
+    "amorce": "A voice rises from the bottom, asking for help."
+   }
+  ],
+  "brouillard": [
+   {
+    "signe": "Figures in the mist, motionless.",
+    "amorce": "An ambush is being prepared."
+   },
+   {
+    "signe": "A bell rings, very close, with no bell tower.",
+    "amorce": "A monastery no one has ever found twice."
+   },
+   {
+    "signe": "Footsteps echo yours.",
+    "amorce": "Someone is following you, and stops when you stop."
+   },
+   {
+    "signe": "A lantern swings in the mist.",
+    "amorce": "A guide offers to lead you, for a coin, or a name."
+   },
+   {
+    "signe": "The mist turns green.",
+    "amorce": "A toxic gas rises from a nearby marsh."
+   }
+  ],
+  "nuit": [
+   {
+    "signe": "Eyes reflect your light, close to the ground.",
+    "amorce": "Nocturnal creatures are watching you."
+   },
+   {
+    "signe": "A hoot, then another answering it.",
+    "amorce": "Scouts are passing your position to each other."
+   },
+   {
+    "signe": "A light shines in a ruin thought to be empty.",
+    "amorce": "Thieves are sharing out their loot."
+   },
+   {
+    "signe": "The moon is veiled, and the cold falls all at once.",
+    "amorce": "A specter wanders the road of the living."
+   },
+   {
+    "signe": "Hoarse singing around a great fire.",
+    "amorce": "A band of goblins is celebrating a victory."
+   }
+  ],
+  "eau": [
+   {
+    "signe": "An unusual swirl near the hull.",
+    "amorce": "Something big is swimming under the boat."
+   },
+   {
+    "signe": "A wreck run aground on the bank.",
+    "amorce": "Its cargo is intact, but the crew has vanished."
+   },
+   {
+    "signe": "Singing rises from a mist-covered islet.",
+    "amorce": "Voices call travelers to come ashore."
+   },
+   {
+    "signe": "An empty rowboat drifts toward you.",
+    "amorce": "A lantern still burns in it, beside a soaked map."
+   },
+   {
+    "signe": "The current suddenly grows stronger.",
+    "amorce": "Rapids, invisible from upstream, are coming."
+   },
+   {
+    "signe": "A boat decked with flags crosses your path.",
+    "amorce": "River traders offer a trade, or a race."
+   },
+   {
+    "signe": "Nets stretched across the river.",
+    "amorce": "Wary fishermen demand you pay for passage."
+   },
+   {
+    "signe": "The bottom is suddenly visible, and gleaming.",
+    "amorce": "An ancient wreck, a few fathoms down."
+   },
+   {
+    "signe": "Cries come from the bank.",
+    "amorce": "A child has fallen into the water, swept away by the current."
+   }
+  ]
+ },
+ "moyens": {
+  "pied": {
+   "nom": "on foot",
+   "facteur": 1
+  },
+  "monture": {
+   "nom": "on horseback",
+   "facteur": 1.33,
+   "note": "A day on horseback is worth about a day and a third on foot."
+  },
+  "chariot": {
+   "nom": "by wagon",
+   "facteur": 1,
+   "allureMax": "normale",
+   "note": "A wagon never goes faster than a normal pace, but carries far more than a traveler."
+  },
+  "bateau": {
+   "nom": "by boat",
+   "facteur": 1,
+   "terrain": "eau",
+   "sansMarcheForcee": true,
+   "note": "On the water, the crew rows or the wind pushes: no forced march."
+  }
+ }
+}

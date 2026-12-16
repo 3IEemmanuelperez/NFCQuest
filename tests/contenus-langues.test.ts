@@ -13,6 +13,10 @@ const CONTENUS: Record<string, string[]> = {
   nuits: [],
   oracle: ['id', 'cible', 'tables'],
   'objets-questaria': ['id', 't'],
+  meteo: [],
+  lieux: [],
+  pnj: [],
+  voyage: ['allureMax', 'terrain'],
 };
 
 type Ecart = string;
