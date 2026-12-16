@@ -185,11 +185,11 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         case 'aucun':
           return setVue({ type: 'tableau' });
         case 'inconnu':
-          return setVue({ type: 'erreur', texte: `Ce badge (« ${lecture.brut} ») n'est pas reconnu.` });
+          return setVue({ type: 'erreur', texte: t('app.badgeInconnu', { brut: lecture.brut }) });
         case 'version':
           return setVue({
             type: 'erreur',
-            texte: `Ce badge ${NOMS_BADGES[lecture.badge]} est écrit pour une version plus récente de l'app. Mets-la à jour.`,
+            texte: t('app.badgeRecent', { nom: NOMS_BADGES[lecture.badge] }),
           });
         case 'badge':
           return toucher(lecture.badge);
@@ -208,7 +208,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
           <Ico n="relancer" />
-          Nouvelle version · toucher pour recharger
+          {t('app.majDispo')}
         </button>
       )}
       <div hidden={nav.onglet !== 'grimoire'}>
@@ -224,7 +224,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         )}
       </div>
       <div hidden={nav.onglet !== 'quete'}>
-        {doublon && <p class="carte info">Déjà noté il y a quelques secondes : rien n'a été ajouté.</p>}
+        {doublon && <p class="carte info">{t('app.doublon')}</p>}
         <Garde cle={vue}>
           <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
         </Garde>
@@ -324,7 +324,7 @@ function Contenu({
       );
 
     case 'erreur':
-      return <EcranMessage titre="Oups" texte={vue.texte} onTermine={accueil} />;
+      return <EcranMessage titre={t('app.oups')} texte={vue.texte} onTermine={accueil} />;
 
     case 'declarer':
       return (
@@ -371,7 +371,7 @@ function Contenu({
         <EcranEntree
           key={vue.rejoueeId}
           entreeId={vue.rejoueeId}
-          avant={<p class="contexte">La journée est ouverte, et le badge est noté.</p>}
+          avant={<p class="contexte">{t('app.journeeOuverteNote')}</p>}
           onTermine={accueil}
         />
       ) : (
@@ -486,8 +486,8 @@ function Contenu({
     case 'aucune-quete':
       return (
         <EcranMessage
-          titre="Crépuscule"
-          texte="Aucune quête en cours : il n'y a pas de journée à fermer."
+          titre={NOMS_BADGES.crepuscule}
+          texte={t('app.aucuneJournee')}
           onTermine={accueil}
         />
       );
@@ -506,17 +506,17 @@ function Contenu({
 
     case 'proposer-quete': {
       const nom = NOMS_BADGES[vue.badge];
-      const actions = [{ libelle: 'Déclarer une quête', icone: 'quete' as NomIcone, faire: () => setVue({ type: 'declarer', badge: vue.badge }) }];
+      const actions = [{ libelle: t('app.declarer'), icone: 'quete' as NomIcone, faire: () => setVue({ type: 'declarer', badge: vue.badge }) }];
       if (vue.horsQuete) {
         actions.push({
-          libelle: 'Noter hors quête', icone: 'noter' as NomIcone,
+          libelle: t('app.horsQuete'), icone: 'noter' as NomIcone,
           faire: async () => setVue({ type: 'jalon', entreeId: await noterHorsQuete(base, vue.badge) }),
         });
       }
       return (
         <EcranMessage
           titre={nom}
-          texte={`Aucune quête en cours. Le badge ${nom} attend : rien ne sera perdu.`}
+          texte={t('app.badgeAttend', { nom })}
           actions={actions}
           onTermine={async () => {
             await annulerAttente(base);
@@ -531,10 +531,10 @@ function Contenu({
       return (
         <EcranMessage
           titre={nom}
-          texte={`La journée est fermée. Ouvre-la d'abord : le badge ${nom} sera noté juste après.`}
+          texte={t('app.journeeFermee', { nom })}
           actions={[
             {
-              libelle: 'Ouvrir la journée', icone: 'suivant' as const,
+              libelle: t('app.ouvrirJournee'), icone: 'suivant' as const,
               faire: async () => {
                 const r = await ouvrirJournee(base);
                 setVue(
@@ -560,7 +560,7 @@ function EcranAube({ entreeId, onTermine }: { entreeId: Id; onTermine: () => voi
   return (
     <EcranEntree
       entreeId={entreeId}
-      invite="Le programme du jour (facultatif)"
+      invite={t('app.programme')}
       avant={
         <>
           <BandeauDuJourCourant modifiable />
@@ -588,22 +588,19 @@ function EcranEtat({ nuit = false, onTermine }: { nuit?: boolean; onTermine: () 
         <>
           <h1>
             <Ico n="repos" />
-            Pleine nuit
+            {t('app.pleineNuit')}
           </h1>
           <BandeauDuJourCourant modifiable />
-          <p>
-            Tu repars en pleine nuit, jour {etat.journee?.numero}. Les badges notent de nouveau tes faits ; le prochain
-            Crépuscule clôt cette sortie et te ramène au camp.
-          </p>
+          <p>{t('app.repartNuit', { n: etat.journee?.numero ?? '' })}</p>
         </>
       ) : (
         <>
-          <h1>Aube</h1>
-          <p>La journée est déjà ouverte : rien n'a changé.</p>
+          <h1>{NOMS_BADGES.aube}</h1>
+          <p>{t('app.dejaOuverte')}</p>
         </>
       )}
       <ResumeQuete etat={etat} />
-      <Bouton onClick={onTermine}>Terminé</Bouton>
+      <Bouton onClick={onTermine}>{t('app.termine')}</Bouton>
     </section>
   );
 }
@@ -625,15 +622,11 @@ function CrepusculeDejaFerme({
   if (nuit === undefined) return null;
   return (
     <EcranMessage
-      titre="Crépuscule"
-      texte={
-        nuit
-          ? 'La journée est déjà fermée. Tu peux repartir sur ta quête en pleine nuit (le repos long est alors perdu), ou clore la quête.'
-          : 'La journée est déjà fermée. Veux-tu clore la quête ?'
-      }
+      titre={NOMS_BADGES.crepuscule}
+      texte={nuit ? t('app.dejaFermeeNuit') : t('app.dejaFermee')}
       actions={[
-        ...(nuit ? [{ libelle: 'Repartir de nuit', icone: 'repos' as const, faire: () => void onNuit() }] : []),
-        { libelle: 'Clore la quête…', icone: 'clore' as const, faire: onClore },
+        ...(nuit ? [{ libelle: t('app.repartirNuit'), icone: 'repos' as const, faire: () => void onNuit() }] : []),
+        { libelle: t('app.clore'), icone: 'clore' as const, faire: onClore },
       ]}
       onTermine={onTermine}
     />

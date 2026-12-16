@@ -2,6 +2,7 @@
 // Elle dépend du climat de la quête et de la saison, et reste souvent proche de la veille.
 import donnees from '../../data/meteo.json';
 import { choisirFrais, choisirPondere, type Hasard } from './hasard';
+import { table } from '../i18n';
 
 export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'canicule';
 export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
@@ -22,12 +23,12 @@ export const TYPES_METEO = Object.keys(donnees.types) as TypeMeteo[];
 export const SAISONS: Saison[] = ['printemps', 'ete', 'automne', 'hiver'];
 export const CLIMATS = Object.keys(donnees.climats) as Climat[];
 
-export const NOMS_SAISONS: Record<Saison, string> = {
-  printemps: 'printemps',
-  ete: 'été',
-  automne: 'automne',
-  hiver: 'hiver',
-};
+export const NOMS_SAISONS = table<Saison>({
+  printemps: 'saison.printemps',
+  ete: 'saison.ete',
+  automne: 'saison.automne',
+  hiver: 'saison.hiver',
+});
 
 export const nomClimat = (c: Climat): string => donnees.climats[c].nom;
 export const nomType = (t: TypeMeteo): string => donnees.types[t].nom;
@@ -142,18 +143,15 @@ export function surpriseMeteo(
 
 // ---------------------------------------------------------------- règles D&D 2024 (environnement)
 
-export const REGLES = {
-  froid:
-    "Froid extrême : à la fin de chaque heure d'exposition, JS de Constitution DD 10, sinon 1 niveau d'Épuisement. Résistance ou immunité au froid : réussite automatique.",
-  chaleur:
-    "Chaleur extrême, sans eau potable : à la fin de chaque heure, JS de Constitution (DD 5, puis +1 par heure), sinon 1 niveau d'Épuisement. Désavantage en armure intermédiaire ou lourde. Résistance ou immunité au feu : réussite automatique.",
-  precipitations:
-    "Fortes précipitations : tout est légèrement obscurci ; Désavantage aux tests de Sagesse (Perception). Une forte pluie éteint les flammes nues.",
-  vent: "Vent fort : Désavantage aux jets d'attaque à distance avec une arme ; il éteint les flammes nues et disperse le brouillard. Une créature qui vole doit se poser à la fin de son tour, sinon elle tombe.",
-  sable: 'Tempête de sable : Désavantage aux tests de Sagesse (Perception).',
-  brouillard: 'Brouillard : zone légèrement obscurcie, fortement obscurcie là où il est épais.',
-  neige: 'Si la neige tombe dru, fortes précipitations : tout est légèrement obscurci ; Désavantage aux tests de Sagesse (Perception).',
-} as const;
+export const REGLES = table({
+  froid: 'regleMeteo.froid',
+  chaleur: 'regleMeteo.chaleur',
+  precipitations: 'regleMeteo.precipitations',
+  vent: 'regleMeteo.vent',
+  sable: 'regleMeteo.sable',
+  brouillard: 'regleMeteo.brouillard',
+  neige: 'regleMeteo.neige',
+});
 
 /** Rappels courts des règles d'environnement qui s'appliquent à cette météo. */
 export function effetsRegles(m: Meteo, climat: Climat): string[] {

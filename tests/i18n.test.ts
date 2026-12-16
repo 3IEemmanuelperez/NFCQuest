@@ -32,6 +32,10 @@ describe('les langues (5.10)', () => {
     }
   });
 
+  it('la typographie française : espace insécable devant « : ; ! ? » et dans les guillemets', () => {
+    for (const [k, v] of Object.entries(fr)) expect(v, k).not.toMatch(/ [:;!?»]|« /);
+  });
+
   it('les tables se traduisent à la lecture ; un libellé traduit retrouve son libellé français', () => {
     const noms = table({ a: 'reglages.titre' });
     expect(noms.a).toBe('Réglages');

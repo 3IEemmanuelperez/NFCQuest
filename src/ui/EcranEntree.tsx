@@ -17,11 +17,12 @@ import { base } from '../donnees/base';
 import { Bouton, Ecran, texteContexte } from './commun';
 import { PortraitDe } from './portrait';
 import { estMoment } from '../domaine/images';
+import { t } from '../i18n';
 
 export function EcranEntree({
   entreeId,
   titre,
-  invite = 'Un mot, une phrase (facultatif)',
+  invite = t('entree.invite'),
   avant,
   apres,
   ajout,
@@ -110,19 +111,20 @@ export function EcranEntree({
         onInput={(ev) => setTexte((ev.target as HTMLTextAreaElement).value)}
         onBlur={enregistrer}
       />
-      <Bouton onClick={terminer}>Terminé</Bouton>
+      <Bouton onClick={terminer}>{t('entree.termine')}</Bouton>
       {apres}
       {annulable && (
         <Bouton discret icone="effacer" onClick={() => void annulerCeBadge()}>
-          Annuler ce badge
+          {t('entree.annulerBadge')}
         </Bouton>
       )}
       {gerer && place && (
         <div class="carte gerer-entree">
-          <p class="champ-titre">Dans le journal</p>
+          <p class="champ-titre">{t('entree.dansJournal')}</p>
           <p class="contexte">
-            {place.total - place.rang + 1}
-            {place.total - place.rang + 1 === 1 ? 're' : 'e'} ligne sur {place.total} de cette journée, en partant du haut. Monter, c’est plus tard dans l’histoire ; descendre, plus tôt. L’Aube reste en bas.
+            {place.total - place.rang + 1 === 1
+              ? t('entree.placePremiere', { total: place.total })
+              : t('entree.place', { n: place.total - place.rang + 1, total: place.total })}
           </p>
           <div class="grille-choix">
             {/* Le journal montre les plus récentes en haut : monter, c'est plus tard dans la journée. */}
@@ -135,7 +137,7 @@ export function EcranEntree({
                 relirePlace();
               }}
             >
-              ↑ Monter
+              {t('entree.monter')}
             </button>
             <button
               class="choix"
@@ -146,11 +148,11 @@ export function EcranEntree({
                 relirePlace();
               }}
             >
-              ↓ Descendre
+              {t('entree.descendre')}
             </button>
           </div>
           <Bouton discret icone="effacer" onClick={async () => setEffacer(await bilanEffacementEntree(base, entreeId))}>
-            Effacer cette entrée…
+            {t('entree.effacerEntree')}
           </Bouton>
         </div>
       )}
@@ -173,12 +175,12 @@ function ConfirmerEffacement({
   onFait: () => void;
   onAnnuler: () => void;
 }) {
-  const titre = annulation ? 'Annuler ce badge ?' : 'Effacer cette entrée ?';
+  const titre = annulation ? t('entree.annulerBadge.titre') : t('entree.effacer.titre');
   if (bilan.interdit) {
     return (
       <Ecran titre={titre}>
         <p>{bilan.interdit}</p>
-        <Bouton onClick={onAnnuler}>Retour</Bouton>
+        <Bouton onClick={onAnnuler}>{t('entree.retour')}</Bouton>
       </Ecran>
     );
   }
@@ -192,7 +194,7 @@ function ConfirmerEffacement({
       </div>
       {bilan.lignes.length > 0 ? (
         <>
-          <p>Part avec elle :</p>
+          <p>{t('entree.partAvec')}</p>
           <ul>
             {bilan.lignes.map((l) => (
               <li key={l}>{l}</li>
@@ -200,14 +202,14 @@ function ConfirmerEffacement({
           </ul>
         </>
       ) : (
-        <p>Seule la ligne du journal disparaît.</p>
+        <p>{t('entree.seuleLigne')}</p>
       )}
       {bilan.avis.map((a) => (
         <p key={a} class="contexte">
           {a}
         </p>
       ))}
-      <p class="contexte">C’est définitif.</p>
+      <p class="contexte">{t('entree.definitif')}</p>
       <Bouton
         icone="effacer"
         onClick={async () => {
@@ -215,10 +217,10 @@ function ConfirmerEffacement({
           onFait();
         }}
       >
-        {annulation ? 'Annuler le badge' : 'Effacer'}
+        {annulation ? t('entree.annulerLeBadge') : t('entree.effacer')}
       </Bouton>
       <Bouton discret onClick={onAnnuler}>
-        {annulation ? 'Continuer' : 'Annuler'}
+        {annulation ? t('entree.continuer') : t('entree.annuler')}
       </Bouton>
     </Ecran>
   );

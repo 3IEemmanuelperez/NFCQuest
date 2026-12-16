@@ -38,6 +38,7 @@ import { Chronique, libelleLien, LienEtCompagnie, ProposerReprise, QuiTAccompagn
 import { Ico, type NomIcone } from './icones';
 import { BandeauDeLaVeille, BandeauJour } from './photo';
 import { ResumeAventure } from './aventureJeu';
+import { t } from '../i18n';
 
 // ---------------------------------------------------------------- déclarer une quête
 
@@ -83,11 +84,11 @@ export function EcranDeclarerQuete({
   };
 
   return (
-    <Ecran titre="Nouvelle quête">
+    <Ecran titre={t('quete.nouvelle')}>
       {badgeEnAttente && badgeEnAttente !== 'aube' && (
-        <p class="contexte">Le badge {NOMS_BADGES[badgeEnAttente]} sera noté juste après.</p>
+        <p class="contexte">{t('quete.badgeApres', { nom: NOMS_BADGES[badgeEnAttente] })}</p>
       )}
-      {suivie && <p class="contexte">« {suivie.titre} » passera en pause : tu pourras la reprendre depuis l’accueil.</p>}
+      {suivie && <p class="contexte">{t('quete.enPause', { titre: suivie.titre })}</p>}
       <form
         onSubmit={(ev) => {
           ev.preventDefault();
@@ -96,7 +97,7 @@ export function EcranDeclarerQuete({
       >
         <input
           class="saisie"
-          placeholder="Titre de la quête"
+          placeholder={t('quete.titre')}
           value={titre}
           enterKeyHint="go"
           autoFocus
@@ -104,14 +105,14 @@ export function EcranDeclarerQuete({
         />
         <input
           class="saisie"
-          placeholder="Objectif (facultatif)"
+          placeholder={t('quete.objectifFacultatif')}
           value={objectif}
           enterKeyHint="go"
           onInput={(ev) => setObjectif((ev.target as HTMLInputElement).value)}
         />
         <div class="rangee">
           <label class="champ">
-            Saison
+            {t('quete.saison')}
             <select
               class="saisie"
               value={saison}
@@ -125,7 +126,7 @@ export function EcranDeclarerQuete({
             </select>
           </label>
           <label class="champ">
-            Climat
+            {t('quete.climat')}
             <select
               class="saisie"
               value={climat}
@@ -142,11 +143,11 @@ export function EcranDeclarerQuete({
         <LienEtCompagnie lien={lien} setLien={setLien} herosIds={herosIds} setHerosIds={setHerosIds} />
         <button class="bouton" type="submit" disabled={envoi || personne}>
           <Ico n="route" />
-          Partir · jour 1
+          {t('quete.partir')}
         </button>
       </form>
       <Bouton discret onClick={onAnnuler}>
-        Annuler
+        {t('quete.annuler')}
       </Bouton>
     </Ecran>
   );
@@ -163,10 +164,10 @@ export function Precedemment() {
   }, []);
   return (
     <>
-      {etat?.quete?.objectif && <p class="objectif">Objectif : {etat.quete.objectif}</p>}
+      {etat?.quete?.objectif && <p class="objectif">{t('quete.objectif', { objectif: etat.quete.objectif })}</p>}
       {veille && veille.length > 0 && (
         <div class="bloc">
-          <h2>Précédemment…</h2>
+          <h2>{t('quete.precedemment')}</h2>
           <BandeauDeLaVeille />
           {veille.map((e) => (
             <LigneEntree key={e.id} e={e} />
@@ -198,7 +199,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
   if (!etat) return null;
 
   return (
-    <Ecran titre="Où en suis-je ?">
+    <Ecran titre={t('quete.ouEnSuisJe')}>
       {etat.quete ? (
         <>
           <BandeauJour journeeId={etat.journee?.id} />
@@ -207,7 +208,7 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
           <QuiTAccompagne />
           {derniers.length > 0 && (
             <div class="bloc">
-              <h2>Derniers faits</h2>
+              <h2>{t('quete.derniersFaits')}</h2>
               {derniers.map((e) => (
                 <LigneEntree key={e.id} e={e} />
               ))}
@@ -216,11 +217,10 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
         </>
       ) : (
         <>
-          <p>Aucune quête en cours. Touche le badge Aube pour en commencer une.</p>
+          <p>{t('accueil.aucuneQuete')}</p>
           {close && (
             <p class="contexte">
-              Dernière quête : « {close.titre} », {NOMS_ISSUES[close.statut as IssueQuete]} au jour{' '}
-              {close.jourCourant}.
+              {t('quete.derniere', { titre: close.titre, issue: NOMS_ISSUES[close.statut as IssueQuete], n: close.jourCourant })}
             </p>
           )}
         </>
@@ -228,15 +228,15 @@ export function EcranMemoire({ onTermine }: { onTermine: () => void }) {
       <Chronique />
       {fils.length > 0 && (
         <div class="bloc">
-          <h2>Fils ouverts</h2>
-          {fils.map((t) => (
-            <p key={t} class="ligne-joueur">
-              {t}
+          <h2>{t('quete.filsOuverts')}</h2>
+          {fils.map((f) => (
+            <p key={f} class="ligne-joueur">
+              {f}
             </p>
           ))}
         </div>
       )}
-      <Bouton onClick={onTermine}>Terminé</Bouton>
+      <Bouton onClick={onTermine}>{t('quete.termine')}</Bouton>
     </Ecran>
   );
 }
@@ -253,17 +253,17 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
   return (
     <div class="carte quete">
       <p class="quete-titre">{quete.titre}</p>
-      {quete.objectif && <p class="objectif">Objectif : {quete.objectif}</p>}
+      {quete.objectif && <p class="objectif">{t('quete.objectif', { objectif: quete.objectif })}</p>}
       <InfosQuete quete={quete} />
       <p class="quete-jour">
         {etat.etat === 'E2' && journee
-          ? `Jour ${journee.numero} · ${NOMS_MOMENTS[journee.moment]}${mode ? ` · ${mode}` : ''}`
-          : `Jour ${quete.jourCourant} terminé · touche l’Aube pour repartir`}
+          ? `${t('quete.jourEnCours', { n: journee.numero, moment: NOMS_MOMENTS[journee.moment] })}${mode ? ` · ${mode}` : ''}`
+          : t('quete.jourTermine', { n: quete.jourCourant })}
       </p>
       {etat.etat === 'E2' && <LigneMeteo etat={etat} />}
-      {lieu && <p class="meteo-ligne">à {lieu}</p>}
+      {lieu && <p class="meteo-ligne">{t('quete.a', { lieu })}</p>}
       {!lieu && quete.trajet && etat.etat === 'E2' && (
-        <p class="meteo-ligne">en route vers {quete.trajet.destination}</p>
+        <p class="meteo-ligne">{t('quete.versDestination', { destination: quete.trajet.destination })}</p>
       )}
     </div>
   );
@@ -274,14 +274,14 @@ function InfosQuete({ quete }: { quete: Quete }) {
   const [texte, setTexte] = useState<string[]>([]);
   useEffect(() => {
     (async () => {
-      const t: string[] = [];
+      const lignes: string[] = [];
       const lien = libelleLien(quete, await toutesLesQuetes(base));
-      if (lien) t.push(lien[0]!.toUpperCase() + lien.slice(1));
+      if (lien) lignes.push(lien[0]!.toUpperCase() + lien.slice(1));
       if (quete.herosIds) {
         const noms = (await base.heros.bulkGet(quete.herosIds)).flatMap((h) => (h ? [h.nom] : []));
-        t.push(noms.length ? `Avec ${noms.join(', ')}` : 'Seul, sans la Compagnie');
+        lignes.push(noms.length ? t('quete.avec', { noms: noms.join(', ') }) : t('quete.seul'));
       }
-      setTexte(t);
+      setTexte(lignes);
     })();
   }, [quete.id, quete.herosIds?.join()]);
   return (
@@ -317,7 +317,7 @@ export function EcranMessage({
         </Bouton>
       ))}
       <Bouton discret={!!actions?.length} onClick={onTermine}>
-        {actions?.length ? 'Annuler' : 'Terminé'}
+        {actions?.length ? t('quete.annuler') : t('quete.termine')}
       </Bouton>
     </Ecran>
   );
@@ -335,18 +335,15 @@ export function EcranCloture({ onClose, onAnnuler }: { onClose: (id: Id) => void
   }, []);
   if (close) {
     return (
-      <Ecran titre="Quête close">
+      <Ecran titre={t('quete.close')}>
         <ProposerReprise close={close.quete} onFini={() => onClose(close.entreeId)} />
       </Ecran>
     );
   }
   if (!etat?.quete) return null;
   return (
-    <Ecran titre="Clore la quête ?">
-      <p>
-        « {etat.quete.titre} » se termine. Comment s'achève-t-elle ? La quête close reste consultable
-        dans le journal.
-      </p>
+    <Ecran titre={t('quete.clore')}>
+      <p>{t('quete.seTermine', { titre: etat.quete.titre })}</p>
       {ISSUES.map((issue) => (
         <Bouton
           key={issue}
@@ -359,7 +356,7 @@ export function EcranCloture({ onClose, onAnnuler }: { onClose: (id: Id) => void
         </Bouton>
       ))}
       <Bouton discret icone="annuler" onClick={onAnnuler}>
-        La quête continue
+        {t('quete.continue')}
       </Bouton>
     </Ecran>
   );

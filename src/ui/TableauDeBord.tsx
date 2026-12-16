@@ -15,6 +15,7 @@ import { MesQuetes } from "./quetes";
 import { ICONES, type NomIcone } from "./icones";
 import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
+import { t } from "../i18n";
 
 interface GroupeJour {
   cle: string;
@@ -36,8 +37,8 @@ function grouperParJour(
       const meteo = meteos.get(cle);
       // Un journal par quête : le titre du jour n'a plus à répéter celui de la quête.
       const titre = e.queteId
-        ? `Jour ${e.contexte.jour}${meteo ? ` · ${meteo}` : ""}`
-        : "Hors quête";
+        ? `${t("accueil.jour", { n: e.contexte.jour })}${meteo ? ` · ${meteo}` : ""}`
+        : t("accueil.horsQuete");
       const journeeId = e.journeeId ?? journees.get(cle);
       g = { cle, titre, entrees: [], ...(journeeId ? { journeeId } : {}) };
       groupes.push(g);
@@ -144,7 +145,7 @@ export function TableauDeBord({
         ],
     ),
     ...(entrees.some((e) => !e.queteId)
-      ? [["hors", "Hors quête"] as ["hors", string]]
+      ? [["hors", t("accueil.horsQuete")] as ["hors", string]]
       : []),
   ];
   const montre =
@@ -159,11 +160,9 @@ export function TableauDeBord({
     <section class="ecran">
       {etat.etat === "E0" ? (
         <div class="carte">
-          <p>
-            Aucune quête en cours. Touche le badge Aube pour en commencer une.
-          </p>
+          <p>{t("accueil.aucuneQuete")}</p>
           <Bouton discret icone="quete" onClick={onDeclarer}>
-            Quête sans badge
+            {t("accueil.sansBadge")}
           </Bouton>
         </div>
       ) : (
@@ -191,19 +190,19 @@ export function TableauDeBord({
         }}
       >
         <summary>
-          <h2>Journal</h2>
+          <h2>{t("accueil.journal")}</h2>
         </summary>
         {etat.quete && (
           <button class="choix journal-evenement" onClick={onEvenement}>
-            <span class="pastille b-evenement" aria-hidden="true" /> Noter un
-            événement
+            <span class="pastille b-evenement" aria-hidden="true" />{" "}
+            {t("accueil.noterEvenement")}
           </button>
         )}
         {choixJournal.length > 1 && (
           <div
             class="journal-quetes"
             role="tablist"
-            aria-label="Journal de quelle quête ?"
+            aria-label={t("accueil.quelleQuete")}
           >
             {choixJournal.map(([id, nom]) => (
               <button
@@ -219,9 +218,7 @@ export function TableauDeBord({
           </div>
         )}
         {duJournal.length === 0 ? (
-          <p class="contexte">
-            Le journal est vide. Chaque badge touché y ajoute une ligne.
-          </p>
+          <p class="contexte">{t("accueil.journalVide")}</p>
         ) : (
           <Journal
             groupes={grouperParJour(duJournal, meteos, journeesParCle)}
@@ -233,28 +230,28 @@ export function TableauDeBord({
       <div class="tuiles">
         <Tuile
           icone="aventure"
-          nom="Aventures"
+          nom={t("accueil.aventures")}
           large
           onClick={() => onAventures()}
         />
-        <Tuile icone="carte" nom="Atlas" large onClick={onCarte} />
-        <Tuile icone="donjon" nom="Donjons" large onClick={onDonjons} />
-        <Tuile icone="inventaire" nom="Inventaire" onClick={onInventaire} />
-        <Tuile icone="fil" nom="Fils" onClick={onFils} />
-        <Tuile icone="lieu" nom="Lieux" onClick={onCarnet} />
-        <Tuile icone="pnj" nom="PNJ" onClick={onCarnetPnj} />
+        <Tuile icone="carte" nom={t("accueil.atlas")} large onClick={onCarte} />
+        <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={onDonjons} />
+        <Tuile icone="inventaire" nom={t("accueil.inventaire")} onClick={onInventaire} />
+        <Tuile icone="fil" nom={t("accueil.fils")} onClick={onFils} />
+        <Tuile icone="lieu" nom={t("accueil.lieux")} onClick={onCarnet} />
+        <Tuile icone="pnj" nom={t("accueil.pnj")} onClick={onCarnetPnj} />
         <Tuile
           icone="sauvegarde"
-          nom="Sauvegarde"
+          nom={t("accueil.sauvegarde")}
           detail={depuis(sauvegarde)}
           onClick={onSauvegarde}
         />
-        <Tuile icone="notice" nom="Notice" onClick={onNotice} />
+        <Tuile icone="notice" nom={t("accueil.notice")} onClick={onNotice} />
       </div>
 
       <div class="pied-quete">
         <Bouton discret icone="reglages" onClick={onReglages}>
-          Réglages
+          {t("reglages.titre")}
         </Bouton>
       </div>
 
@@ -291,7 +288,7 @@ function Journal({
       {recents.map(bloc)}
       {anciens.length > 0 && (
         <details class="anciens">
-          <summary>Jours plus anciens ({anciens.length})</summary>
+          <summary>{t("accueil.anciens", { n: anciens.length })}</summary>
           {anciens.map(bloc)}
         </details>
       )}
