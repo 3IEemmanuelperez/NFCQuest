@@ -105,6 +105,12 @@ class Extracteur:
         if self.saute:
             return
         if self.mode_objets and niveau >= 3:
+            o = self.objet
+            # Un nom sur deux lignes (« Encensoir de contrôle des élémentaires » / « de l’air ») : un seul objet.
+            if o is not None and not o["blocs"] and not o["sousTitre"] and self.precedent_etait_titre:
+                o["nom"] = joindre(o["nom"], titre)
+                o["id"] = slug(o["nom"])
+                return
             self.objet = {"id": slug(titre), "nom": titre, "sousTitre": "", "blocs": []}
             self.objets.append(self.objet)
             self.para = None

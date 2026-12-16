@@ -5,6 +5,12 @@ import bestiaireEs from '../data/es/bestiaire.json';
 import sortsEn from '../data/en/sorts.json';
 import sortsEs from '../data/es/sorts.json';
 import sortsFr from '../data/sorts.json';
+import reglesFr from '../data/regles.json';
+import reglesEn from '../data/en/regles.json';
+import reglesEs from '../data/es/regles.json';
+import glossaireFr from '../data/glossaire.json';
+import glossaireEn from '../data/en/glossaire.json';
+import glossaireEs from '../data/es/glossaire.json';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const FICHIERS: Record<string, any> = {
@@ -14,6 +20,12 @@ const FICHIERS: Record<string, any> = {
   'sorts.json': sortsFr,
   'en/sorts.json': sortsEn,
   'es/sorts.json': sortsEs,
+  'regles.json': reglesFr,
+  'en/regles.json': reglesEn,
+  'es/regles.json': reglesEs,
+  'glossaire.json': glossaireFr,
+  'en/glossaire.json': glossaireEn,
+  'es/glossaire.json': glossaireEs,
 };
 const lire = (f: string) => FICHIERS[f];
 const TITRES = ['Traits', 'Actions', 'Actions Bonus', 'Réactions', 'Actions Légendaires'];
@@ -50,6 +62,53 @@ describe('les données du SRD en anglais et en espagnol (5.10)', () => {
         // Les deux ont un paragraphe « niveau supérieur », ou aucun des deux.
         expect(!!x.superieur, s.id).toBe(!!s.superieur);
       }
+    });
+
+    it(`règles ${langue} : chaque section et chaque objet magique ont leur traduction, rien de vide`, () => {
+      const fr = lire('regles.json') as { chapitres: { id: string; sections: { id: string }[] }[]; objets: { id: string }[] };
+      const d = lire(`${langue}/regles.json`);
+      expect(d._attribution).toContain('SRD 5.2.1');
+      expect(Object.keys(d.chapitres).sort()).toEqual(fr.chapitres.map((c) => c.id).sort());
+      for (const c of fr.chapitres) {
+        const x = d.chapitres[c.id];
+        expect(x.titre.trim(), c.id).not.toBe('');
+        for (const s of c.sections) {
+          const t = x.sections[s.id];
+          expect(t, s.id).toBeDefined();
+          expect(t.titre.trim(), s.id).not.toBe('');
+        }
+      }
+      expect(Object.keys(d.objets).sort()).toEqual(fr.objets.map((o) => o.id).sort());
+      for (const o of fr.objets) {
+        const x = d.objets[o.id];
+        expect(x.nom.trim(), o.id).not.toBe('');
+        expect(x.blocs.length, o.id).toBeGreaterThan(0);
+      }
+    });
+
+    it(`glossaire ${langue} : chaque terme traduit, et ses motifs trouvent leur terme`, () => {
+      const fr = lire('glossaire.json') as { id: string; terme: string; motif?: string }[];
+      const d = lire(`${langue}/glossaire.json`);
+      expect(Object.keys(d.termes).sort()).toEqual(fr.map((t) => t.id).sort());
+      // Tous les textes des règles de cette langue : chaque terme touchable doit s'y trouver au moins une fois.
+      const r = lire(`${langue}/regles.json`);
+      const textes: string[] = [];
+      for (const c of Object.values(r.chapitres) as { sections: Record<string, { blocs: { x?: string }[] }> }[])
+        for (const s of Object.values(c.sections)) for (const b of s.blocs) if (b.x) textes.push(b.x);
+      const tout = textes.join(' ');
+      let touchables = 0;
+      for (const t of fr) {
+        const x = d.termes[t.id];
+        expect(x.terme.trim(), t.id).not.toBe('');
+        expect(x.blocs.length, t.id).toBeGreaterThan(0);
+        if (!x.motif) continue;
+        touchables++;
+        expect(t.motif, `${t.id} est touchable en ${langue}, pas en français`).toBeTruthy();
+        const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${x.motif})(?![\\p{L}\\p{N}])`, 'u');
+        expect(re.test(tout), `${x.terme} : /${x.motif}/`).toBe(true);
+      }
+      // Les termes touchables en français le sont aussi ici (sauf « Fuego [peligro] » en espagnol, trop fréquent).
+      expect(touchables).toBe(fr.filter((t) => t.motif).length - (langue === 'es' ? 1 : 0));
     });
   }
 });

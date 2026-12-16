@@ -1,0 +1,25 @@
+{
+  "_note": "Paires relues à la main que l'appariement automatique se trompe : titre français → titre dans l'autre langue (même section parente).",
+  "en": {
+    "Faveur d’attaque irrésistible": "Boon of Irresistible Offense",
+    "Faveur de prouesse martiale": "Boon of Combat Prowess",
+    "Faveur de l’esprit nocturne": "Boon of the Night Spirit",
+    "Faveur de Vision lucide": "Boon of Truesight",
+    "Lumière faible": "Dim Light",
+    "Lumière vive": "Bright Light",
+    "Jets d’attaque": "Attack Rolls"
+  },
+  "es": {
+    "Faveur d’attaque irrésistible": "Don del ataque imparable",
+    "Faveur de déplacement dimensionnel": "Don del viaje dimensional",
+    "Faveur de l’esprit nocturne": "Don del espíritu de la noche",
+    "Faveur de prouesse martiale": "Don de la pericia en combate",
+    "Faveur de mémoire magique": "Don del recuerdo de conjuros",
+    "Faveur de Vision lucide": "Don de la visión verdadera",
+    "Faveur du destin": "Don del destino",
+    "Anneaux": "Anillos",
+    "Baguettes": "Varitas",
+    "Sceptres": "Varas",
+    "Jets d’attaque": "Tiradas de ataque"
+  }
+}
