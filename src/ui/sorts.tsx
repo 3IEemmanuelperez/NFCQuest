@@ -40,11 +40,12 @@ import {
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { sectionsParLettre } from './bestiaire';
-import { Bouton } from './commun';
+import { Bouton, Gras } from './commun';
 import { EditionSort } from './editionSort';
 import { GestionUnivers, Pastille } from './creatures';
 import { jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Termes } from './regles';
+import { t, tp } from '../i18n';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -80,12 +81,12 @@ function Marques({ s }: { s: Sort }) {
   return (
     <>
       {s.concentration && (
-        <span class="marque-sort" title="Concentration">
+        <span class="marque-sort" title={t('sort.concentration')}>
           C
         </span>
       )}
       {s.rituel && (
-        <span class="marque-sort" title="Rituel">
+        <span class="marque-sort" title={t('sort.rituel')}>
           R
         </span>
       )}
@@ -101,7 +102,7 @@ function AvecDes({ texte, libelle }: { texte: string; libelle: string }) {
     const f = m[0];
     morceaux.push(<Termes key={`t${dernier}`} texte={texte.slice(dernier, m.index)} />);
     morceaux.push(
-      <Jet key={m.index} titre={`Lancer ${f}`} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
+      <Jet key={m.index} titre={t('jet.lancer', { f })} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
         {f}
       </Jet>,
     );
@@ -116,7 +117,8 @@ function AvecDes({ texte, libelle }: { texte: string; libelle: string }) {
  * et le nom d'un profil de jeu (« monture d’outre-monde ») ouvre sa fiche.
  */
 export function Paragraphe({ texte, libelle, lien }: { texte: string; libelle: string; lien?: { mots: string; onOuvrir: () => void } | undefined }) {
-  const intitule = /^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/.exec(texte);
+  const intitule =
+    /^(Emplacement de niveau supérieur|Amélioration de sort mineur|Using a Higher-Level Spell Slot|Cantrip Upgrade|Con un espacio de conjuro de nivel superior|Mejora de truco)\.\s*/.exec(texte);
   const corps = intitule ? texte.slice(intitule[0].length) : texte;
   const i = lien ? corps.toLowerCase().indexOf(lien.mots.toLowerCase()) : -1;
   return (
@@ -150,17 +152,17 @@ function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetou
       <h1>{p.nom}</h1>
       <p class="fiche-type">{p.type}</p>
       <p class="fiche-univers">
-        Profil de jeu du sort <strong>{sort.nom}</strong>
+        <Gras texte={t('sort.profilDe', { sort: sort.nom })} />
       </p>
       <div class="fiche-bloc">
         <p>
-          <strong>CA</strong> {p.ca}
+          <strong>{t('sort.ca')}</strong> {p.ca}
         </p>
         <p>
-          <strong>Pv</strong> {p.pv}
+          <strong>{t('sort.pv')}</strong> {p.pv}
         </p>
         <p>
-          <strong>Vitesse</strong> {p.vitesse}
+          <strong>{t('sort.vitesse')}</strong> {p.vitesse}
         </p>
       </div>
       <table class="caracs">
@@ -168,8 +170,8 @@ function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetou
           <tr>
             <th />
             <th />
-            <th>mod</th>
-            <th>JS</th>
+            <th>{t('sort.mod')}</th>
+            <th>{t('sort.js')}</th>
           </tr>
         </thead>
         <tbody>
@@ -180,12 +182,12 @@ function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetou
                 <th>{NOMS_CARACS[k]}</th>
                 <td>{valeur}</td>
                 <td>
-                  <Jet titre={`Test de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${p.nom} : ${NOMS_CARACS_LONGS[k]}`, mod)}>
+                  <Jet titre={t('jet.test', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.caracDe', { nom: p.nom, carac: NOMS_CARACS_LONGS[k] }), mod)}>
                     {signeProfil(mod)}
                   </Jet>
                 </td>
                 <td>
-                  <Jet titre={`Jet de sauvegarde de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${p.nom} : JS ${NOMS_CARACS_LONGS[k]}`, js)}>
+                  <Jet titre={t('jet.sauvegardeDe', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.jsDe', { nom: p.nom, carac: NOMS_CARACS_LONGS[k] }), js)}>
                     {signeProfil(js)}
                   </Jet>
                 </td>
@@ -195,9 +197,9 @@ function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetou
         </tbody>
       </table>
       <div class="fiche-bloc">
-        {p.details.map(([t, v]) => (
-          <p key={t}>
-            <strong>{t}</strong> {v}
+        {p.details.map(([titre, v]) => (
+          <p key={titre}>
+            <strong>{titre}</strong> {v}
           </p>
         ))}
       </div>
@@ -214,9 +216,9 @@ function FicheProfil({ p, sort, onRetour }: { p: ProfilSort; sort: Sort; onRetou
           ))}
         </details>
       ))}
-      <p class="contexte">Les valeurs suivent le niveau du sort lancé. Touche une formule pour la lancer.</p>
+      <p class="contexte">{t('sort.profilAide')}</p>
       <Bouton discret onClick={onRetour}>
-        Retour au sort {sort.nom}
+        {t('sort.retourAuSort', { nom: sort.nom })}
       </Bouton>
     </section>
   );
@@ -230,7 +232,7 @@ export function FicheSort({
   h,
   onRetour,
   onChange,
-  retour = 'Retour',
+  retour,
   onModifier,
   onDepuis,
   onEfface,
@@ -284,16 +286,16 @@ export function FicheSort({
       )}
       <div class="fiche-bloc">
         <p>
-          <strong>Incantation</strong> {s.incantation}
+          <strong>{t('sort.incantation')}</strong> {s.incantation}
         </p>
         <p>
-          <strong>Portée</strong> {s.portee}
+          <strong>{t('sort.portee')}</strong> {s.portee}
         </p>
         <p>
-          <strong>Composantes</strong> {s.composantes}
+          <strong>{t('sort.composantes')}</strong> {s.composantes}
         </p>
         <p>
-          <strong>Durée</strong> {s.duree}
+          <strong>{t('sort.duree')}</strong> {s.duree}
         </p>
         <p class="contexte">{NOMS_CLASSES(s.classes)}</p>
       </div>
@@ -304,22 +306,22 @@ export function FicheSort({
             <>
               {s.niveau === 0 ? (
                 <Bouton icone="sort" onClick={() => lancer('mineur')}>
-                  Lancer{effet ? ` · ${effet.libelle}` : ''}
+                  {effet ? t('sort.lancerEffet', { effet: effet.libelle }) : t('sort.lancer')}
                 </Bouton>
               ) : possibles.length ? (
                 <>
-                  <p class="champ-titre">Lancer avec un emplacement</p>
+                  <p class="champ-titre">{t('sort.avecEmplacement')}</p>
                   <div class="bloc">
                     {possibles.map((e) => {
                       const ef = effetDuSort(s, e.niveau, h.niveau, modInc, modArme);
                       return (
                         <button key={e.niveau} class="ligne" onClick={() => lancer(e.niveau)}>
                           <span class="ligne-texte">
-                            <span class="ligne-resume">Niveau {e.niveau}</span>
+                            <span class="ligne-resume">{t('sort.niveauN', { n: e.niveau })}</span>
                             {ef && <span class="ligne-joueur">{ef.libelle}</span>}
                           </span>
                           <span class="ligne-heure">
-                            {e.restants} emplacement{e.restants > 1 ? 's' : ''}
+                            {tp('sort.emplacements', e.restants)}
                           </span>
                         </button>
                       );
@@ -327,21 +329,27 @@ export function FicheSort({
                   </div>
                 </>
               ) : (
-                <p class="alerte">Plus d'emplacement de niveau {s.niveau} ou plus.</p>
+                <p class="alerte">{t('sort.plusDEmplacement', { n: s.niveau })}</p>
               )}
               {ritualPossible && (
                 <Bouton discret onClick={() => lancer('rituel')}>
-                  En rituel · +10 min, sans emplacement
+                  {t('sort.enRituel')}
                 </Bouton>
               )}
-              {!prepare && s.niveau > 0 && !ritualPossible && <p class="contexte">Ce sort n'est pas préparé.</p>}
+              {!prepare && s.niveau > 0 && !ritualPossible && <p class="contexte">{t('sort.pasPrepare')}</p>}
             </>
           ) : (
             <>
               <p>
-                <strong>{h.nom}</strong> lance {s.nom}
-                {typeof lance === 'number' && lance > s.niveau ? ` au niveau ${lance}` : ''}
-                {lance === 'rituel' ? ' en rituel' : ''}.{s.concentration ? ' Concentration.' : ''}
+                <Gras
+                  texte={t('sort.lance', {
+                    nom: h.nom,
+                    sort: s.nom,
+                    niveau: typeof lance === 'number' && lance > s.niveau ? t('sort.auNiveau', { n: lance }) : '',
+                    rituel: lance === 'rituel' ? t('sort.enRituelCourt') : '',
+                    conc: s.concentration ? t('sort.concPoint') : '',
+                  })}
+                />
               </p>
               <div class="rangee">
                 {sortArme(s) && (
@@ -349,11 +357,11 @@ export function FicheSort({
                     onClick={() =>
                       // 5.3.0 : une arme de magie, maniée avec la maîtrise et le meilleur de Force ou de Dextérité.
                       effet && effet.fois === 1
-                        ? jeterAttaque(`${h.nom} · ${s.nom}`, v.maitrise + modArme, effet.lignes)
-                        : jeterD20(`${h.nom} · ${s.nom} : attaque`, v.maitrise + modArme)
+                        ? jeterAttaque(t('sort.libelle', { nom: h.nom, sort: s.nom }), v.maitrise + modArme, effet.lignes)
+                        : jeterD20(t('jet.attaque', { libelle: t('sort.libelle', { nom: h.nom, sort: s.nom }) }), v.maitrise + modArme)
                     }
                   >
-                    Attaque {signe(v.maitrise + modArme)}
+                    {t('sort.attaque', { bonus: signe(v.maitrise + modArme) })}
                   </Bouton>
                 )}
                 {!sortArme(s) && demandeAttaque(s) && (
@@ -361,18 +369,20 @@ export function FicheSort({
                     onClick={() =>
                       // Une seule attaque (4.3.1) : ses dégâts sont proposés juste après, doublés sur un critique.
                       effet && effet.fois === 1
-                        ? jeterAttaque(`${h.nom} · ${s.nom}`, v.attaqueSorts, effet.lignes)
-                        : jeterD20(`${h.nom} · ${s.nom} : attaque`, v.attaqueSorts)
+                        ? jeterAttaque(t('sort.libelle', { nom: h.nom, sort: s.nom }), v.attaqueSorts, effet.lignes)
+                        : jeterD20(t('jet.attaque', { libelle: t('sort.libelle', { nom: h.nom, sort: s.nom }) }), v.attaqueSorts)
                     }
                   >
-                    Attaque {signe(v.attaqueSorts)}
+                    {t('sort.attaque', { bonus: signe(v.attaqueSorts) })}
                   </Bouton>
                 )}
                 {effet && (
                   <Bouton
                     onClick={() =>
                       jeterDegats(
-                        `${h.nom} · ${s.nom}${typeof lance === 'number' && lance > s.niveau ? ` (niv. ${lance})` : ''}`,
+                        typeof lance === 'number' && lance > s.niveau
+                          ? t('sort.libelleNiv', { nom: h.nom, sort: s.nom, n: lance })
+                          : t('sort.libelle', { nom: h.nom, sort: s.nom }),
                         Array.from({ length: effet.fois }, () => effet.lignes).flat(),
                       )
                     }
@@ -383,25 +393,25 @@ export function FicheSort({
               </div>
               {effet && effet.fois > 1 && (
                 <p class="contexte">
-                  {effet.fois} {s.id === 'projectile-magique' ? 'traits' : 'rayons'} : le plateau donne chacun et le total.
+                  {t(s.id === 'projectile-magique' ? 'sort.traits' : 'sort.rayons', { n: effet.fois })}
                 </p>
               )}
-              {!effet && <p class="contexte">Les dés du sort se lancent depuis son texte, plus bas.</p>}
+              {!effet && <p class="contexte">{t('sort.desDuTexte')}</p>}
               {sauvegarde && (
                 <p class="contexte">
-                  Les cibles font un jet de sauvegarde de {sauvegarde}, DD {v.ddSorts}.
+                  {t('sort.sauvegarde', { carac: sauvegarde, dd: v.ddSorts })}
                 </p>
               )}
               <Bouton discret onClick={() => setLance(undefined)}>
-                Relancer
+                {t('sort.relancer')}
               </Bouton>
             </>
           )}
         </div>
       )}
 
-      {s.texte.map((t, i) => (
-        <Paragraphe key={i} texte={t} libelle={s.nom} lien={lien} />
+      {s.texte.map((x, i) => (
+        <Paragraphe key={i} texte={x} libelle={s.nom} lien={lien} />
       ))}
       {s.superieur && <Paragraphe texte={s.superieur} libelle={s.nom} />}
       {s.profil && (
@@ -409,7 +419,7 @@ export function FicheSort({
           <span class="pastille b-bestiaire" aria-hidden="true" />
           <span class="ligne-texte">
             <span class="ligne-resume">{s.profil.nom}</span>
-            <span class="ligne-joueur">Profil de jeu · {s.profil.type}</span>
+            <span class="ligne-joueur">{t('sort.profilJeu', { type: s.profil.type })}</span>
           </span>
         </button>
       )}
@@ -417,24 +427,24 @@ export function FicheSort({
         <div class="actions-sort">
           {onModifier && estSortPerso(s) && (
             <Bouton icone="modifier" onClick={onModifier}>
-              Modifier ce sort
+              {t('sort.modifier')}
             </Bouton>
           )}
           {onDepuis && (
             <Bouton discret icone="ajouter" onClick={onDepuis}>
-              Créer un sort à partir de celui-ci
+              {t('sort.depuis')}
             </Bouton>
           )}
           {onEfface && estSortPerso(s) && !effacer && (
             <Bouton discret onClick={async () => setEffacer(await herosQuiConnaissent(base, s.id))}>
-              Effacer ce sort
+              {t('sort.effacer')}
             </Bouton>
           )}
           {effacer && (
             <div class="carte">
               <p>
-                Effacer « {s.nom} » ?
-                {effacer.length > 0 && ` ${effacer.join(', ')} ${effacer.length > 1 ? 'le connaissent' : 'le connaît'} : il quittera ${effacer.length > 1 ? 'leurs' : 'son'} grimoire${effacer.length > 1 ? 's' : ''}.`}
+                {t('sort.effacerQ', { nom: s.nom })}
+                {effacer.length > 0 && tp('sort.connaissent', effacer.length, { qui: effacer.join(', ') })}
               </p>
               <div class="rangee">
                 <Bouton
@@ -444,10 +454,10 @@ export function FicheSort({
                     onEfface?.();
                   }}
                 >
-                  Effacer
+                  {t('sort.effacerBouton')}
                 </Bouton>
                 <Bouton discret onClick={() => setEffacer(undefined)}>
-                  Garder
+                  {t('commun.garder')}
                 </Bouton>
               </div>
             </div>
@@ -455,7 +465,7 @@ export function FicheSort({
         </div>
       )}
       <Bouton discret onClick={onRetour}>
-        {retour}
+        {retour ?? t('sort.retour')}
       </Bouton>
     </section>
   );
@@ -509,10 +519,10 @@ export function RecueilSorts() {
   const [edition, setEdition] = useState<{ s?: Sort; depuis?: Sort }>();
   const [gerer, setGerer] = useState(false);
   const [ajout, setAjout] = useState(false);
-  if (!g) return <p class="contexte">Ouverture du recueil de sorts…</p>;
+  if (!g) return <p class="contexte">{t('sort.ouverture')}</p>;
   if (gerer)
     // Le même écran que dans le Bestiaire : renommer, partager, importer, effacer un univers.
-    return <GestionUnivers onRetour={() => setGerer(false)} onChange={signalerSorts} retour="Retour aux sorts" />;
+    return <GestionUnivers onRetour={() => setGerer(false)} onChange={signalerSorts} retour={t('sort.retourSorts')} />;
   if (edition)
     return (
       <EditionSort
@@ -555,21 +565,21 @@ export function RecueilSorts() {
         <input
           class="saisie"
           type="search"
-          placeholder="Chercher un sort : boule de feu, soins…"
+          placeholder={t('sort.chercher')}
           value={texte}
           onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
         />
         <div class="rangee filtres">
-          <select class="saisie" value={classe} onChange={(e) => setClasse((e.target as HTMLSelectElement).value)} aria-label="Classe">
-            <option value="">toutes les classes</option>
+          <select class="saisie" value={classe} onChange={(e) => setClasse((e.target as HTMLSelectElement).value)} aria-label={t('sort.classe')}>
+            <option value="">{t('sort.toutesClasses')}</option>
             {CLASSES_LANCEURS.map((c) => (
               <option key={c} value={c}>
                 {CLASSES[c]!.nom}
               </option>
             ))}
           </select>
-          <select class="saisie" value={ecole} onChange={(e) => setEcole((e.target as HTMLSelectElement).value)} aria-label="École">
-            <option value="">toutes les écoles</option>
+          <select class="saisie" value={ecole} onChange={(e) => setEcole((e.target as HTMLSelectElement).value)} aria-label={t('sort.ecole')}>
+            <option value="">{t('sort.toutesEcoles')}</option>
             {ECOLES.map((x) => (
               <option key={x}>{x}</option>
             ))}
@@ -578,7 +588,7 @@ export function RecueilSorts() {
         {universAvecSorts.length > 0 && (
           <div class="univers-filtre">
             <button class={universVu === '' ? 'puce actif' : 'puce'} onClick={() => setUnivers('')}>
-              tous
+              {t('sort.tous')}
             </button>
             {[g.univers.get(SRD.id) ?? SRD, ...universAvecSorts].map((u) => (
               <button key={u.id} class={universVu === u.id ? 'puce actif' : 'puce'} onClick={() => setUnivers(u.id)}>
@@ -589,32 +599,32 @@ export function RecueilSorts() {
         )}
         <div class="niveaux-sorts">
           <button class={niveau === undefined ? 'puce actif' : 'puce'} onClick={() => setNiveau(undefined)}>
-            tous
+            {t('sort.tous')}
           </button>
           {Array.from({ length: 10 }, (_, n) => (
             <button key={n} class={niveau === n ? 'puce actif' : 'puce'} onClick={() => setNiveau(n)}>
-              {n === 0 ? 'mineurs' : n}
+              {n === 0 ? t('sort.mineurs') : n}
             </button>
           ))}
         </div>
         <div class="rangee">
           <label class="case">
             <input type="checkbox" checked={concentration} onChange={() => setConcentration(!concentration)} />
-            Concentration
+            {t('sort.concentration')}
           </label>
           <label class="case">
             <input type="checkbox" checked={rituel} onChange={() => setRituel(!rituel)} />
-            Rituel
+            {t('sort.rituel')}
           </label>
         </div>
         <div class="compte-creatures">
           <p class="contexte">
-            {liste.length} sort{liste.length > 1 ? 's' : ''}
+            {tp('sort.compte', liste.length)}
           </p>
           <button class="choix" onClick={() => setGerer(true)}>
-            Univers
+            {t('sort.univers')}
           </button>
-          <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label="Ajouter" aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
+          <button class={ajout ? 'choix ajouter' : 'choix actif ajouter'} aria-label={t('sort.ajouter')} aria-expanded={ajout} onClick={() => setAjout(!ajout)}>
             {ajout ? '×' : '+'}
           </button>
         </div>
@@ -624,13 +634,13 @@ export function RecueilSorts() {
               <span class="ico" aria-hidden="true">
                 ✧︎
               </span>
-              Un sort
+              {t('sort.unSort')}
             </button>
             <button class="choix" onClick={() => setGerer(true)}>
               <span class="ico" aria-hidden="true">
                 ❦︎
               </span>
-              Un livre de sorts (fichier)
+              {t('sort.unLivre')}
             </button>
           </div>
         )}
@@ -678,7 +688,7 @@ function LigneSort({ s, u, onClick, droite }: { s: Sort; u?: Univers | undefined
           {s.nom} <Marques s={s} />
         </span>
         <span class="ligne-joueur">
-          {s.niveau === 0 ? 'mineur' : `niv. ${s.niveau}`} · {s.ecole}
+          {s.niveau === 0 ? t('sort.mineurCourt') : t('sort.niv', { n: s.niveau })} · {s.ecole}
           {u && <span class="origine-sort"> · {u.nom}</span>}
         </span>
       </span>
@@ -732,10 +742,10 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
     setX({ ...x, grimoire: { ...x.grimoire, prepares, [partie]: liste } });
   };
   const parties: Partie[] = magicien ? ['livre', 'prepares', 'mineurs'] : l.mineurs ? ['prepares', 'mineurs'] : ['prepares'];
-  const noms: Record<Partie, string> = { livre: 'Grimoire', prepares: 'Préparés', mineurs: 'Mineurs' };
+  const noms: Record<Partie, string> = { livre: t('sort.partie.livre'), prepares: t('sort.partie.prepares'), mineurs: t('sort.partie.mineurs') };
   return (
     <section class="ecran">
-      <h1>Sorts de {x.nom}</h1>
+      <h1>{t('sort.sortsDe', { nom: x.nom })}</h1>
       <p class="contexte">{REGLE_CHANGEMENT[CHANGEMENT[x.classe] ?? 'tous']}</p>
       <div class={`grille-choix ${parties.length === 3 ? 'trois' : ''}`}>
         {parties.map((p) => (
@@ -746,20 +756,19 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
       </div>
       {partie === 'livre' && (
         <p class="contexte">
-          Ton grimoire : six sorts du 1er niveau au départ, puis deux à chaque niveau gagné, d'un niveau que tu pouvais lancer
-          à ce moment-là. Au niveau {x.niveau} : {regleDuLivre(x)}
+          {t('sort.livreRegle', { n: x.niveau, regle: regleDuLivre(x) })}
         </p>
       )}
       {partie === 'livre' && livreTropPlein(x, livre) && (
-        <p class="alerte">Ton grimoire dépasse ce que la règle permet : retire quelques sorts de haut niveau.</p>
+        <p class="alerte">{t('sort.tropPlein')}</p>
       )}
       {partie === 'prepares' && (
-        <p class="contexte">Tu prépares les sorts de ton choix, de n'importe quel niveau que tu peux lancer.</p>
+        <p class="contexte">{t('sort.preparesAide')}</p>
       )}
-      {partie === 'prepares' && magicien && <p class="contexte">Le Magicien prépare ses sorts parmi ceux de son grimoire.</p>}
+      {partie === 'prepares' && magicien && <p class="contexte">{t('sort.magicienPrepare')}</p>}
       {universAvecSorts.length > 0 && (
         <>
-          <p class="champ-titre">Univers dont {x.nom || 'ce héros'} peut apprendre les sorts</p>
+          <p class="champ-titre">{t('sort.universApprendre', { nom: x.nom || t('sort.ceHeros') })}</p>
           <div class="niveaux-sorts univers-sorts">
             {[SRD, ...universAvecSorts].map((u) => (
               <button key={u.id} class={ouverts.includes(u.id) ? 'puce actif' : 'puce'} aria-pressed={ouverts.includes(u.id)} onClick={() => basculerUnivers(u.id)}>
@@ -769,11 +778,11 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
           </div>
         </>
       )}
-      <input class="saisie" type="search" placeholder="Chercher…" value={texte} onInput={(e) => setTexte((e.target as HTMLInputElement).value)} />
+      <input class="saisie" type="search" placeholder={t('sort.chercherCourt')} value={texte} onInput={(e) => setTexte((e.target as HTMLInputElement).value)} />
       {partie !== 'mineurs' && (
         <div class="niveaux-sorts">
           <button class={niveau === undefined ? 'puce actif' : 'puce'} onClick={() => setNiveau(undefined)}>
-            tous
+            {t('sort.tous')}
           </button>
           {Array.from({ length: l.niveauMax }, (_, n) => (
             <button key={n} class={niveau === n + 1 ? 'puce actif' : 'puce'} onClick={() => setNiveau(n + 1)}>
@@ -789,7 +798,7 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
             <div key={s.id} class={coche ? 'sort-choix coche' : 'sort-choix'}>
               <input
                 type="checkbox"
-                aria-label={`Choisir ${s.nom}`}
+                aria-label={t('sort.choisir', { nom: s.nom })}
                 checked={coche}
                 disabled={!coche && (choisis.length >= max || !permis(s))}
                 onChange={() => basculer(s.id)}
@@ -799,13 +808,13 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
               </button>
               <span class="sort-droite">
                 {universPerso(g, s) && <span class="pastille" style={{ background: universPerso(g, s)!.couleur }} title={universPerso(g, s)!.nom} />}
-                {s.niveau === 0 ? 'mineur' : `niv. ${s.niveau}`} <Marques s={s} />
+                {s.niveau === 0 ? t('sort.mineurCourt') : t('sort.niv', { n: s.niveau })} <Marques s={s} />
               </span>
             </div>
           );
         })}
         {candidats.length === 0 && (
-          <p class="contexte">{partie === 'prepares' && magicien ? 'Copie d’abord des sorts dans ton grimoire.' : 'Aucun sort.'}</p>
+          <p class="contexte">{partie === 'prepares' && magicien ? t('sort.copieDabord') : t('sort.aucun')}</p>
         )}
       </div>
       <Bouton
@@ -814,10 +823,10 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
           onFini(x);
         }}
       >
-        Enregistrer
+        {t('sort.enregistrer')}
       </Bouton>
       <Bouton discret onClick={() => onFini(h)}>
-        Annuler
+        {t('commun.annuler')}
       </Bouton>
     </section>
   );
@@ -855,10 +864,10 @@ export function BlocMagie({
   return (
     <>
       <p>
-        <strong>DD des sorts</strong> {v.ddSorts}
+        <strong>{t('sort.dd')}</strong> {v.ddSorts}
         <span class="fiche-sep" />
-        <strong>Attaque</strong>{' '}
-        <Jet titre="Attaque de sort" onJet={() => jeterD20(`${nom} : attaque de sort`, v.attaqueSorts)}>
+        <strong>{t('sort.attaqueTitre')}</strong>{' '}
+        <Jet titre={t('sort.attaqueDeSort')} onJet={() => jeterD20(t('jet.attaqueSort', { nom }), v.attaqueSorts)}>
           {signe(v.attaqueSorts)}
         </Jet>{' '}
         <span class="contexte">({NOMS_CARACS[h.caracSorts]})</span>
@@ -866,17 +875,17 @@ export function BlocMagie({
       {conc && (
         <div class="concentration">
           <span>
-            Concentration : <strong>{conc.nom}</strong>
+            <Gras texte={t('sort.concentrationSur', { nom: conc.nom })} />
           </span>
           <button class="choix" onClick={() => garder(finirConcentration(h))}>
-            Terminer
+            {t('sort.terminer')}
           </button>
         </div>
       )}
       {v.emplacements.map((n, i) =>
         n > 0 ? (
           <div key={i} class="emplacements">
-            <span>Niv. {i + 1}</span>
+            <span>{t('sort.nivCourt', { n: i + 1 })}</span>
             {Array.from({ length: n }, (_, k) => {
               const utilises = h.emplacementsUtilises[i] ?? 0;
               const plein = k >= utilises;
@@ -884,7 +893,7 @@ export function BlocMagie({
                 <button
                   key={k}
                   class={plein ? 'emplacement' : 'emplacement vide'}
-                  aria-label={plein ? `Dépenser un emplacement de niveau ${i + 1}` : `Récupérer un emplacement de niveau ${i + 1}`}
+                  aria-label={plein ? t('sort.depenser', { n: i + 1 }) : t('sort.recuperer', { n: i + 1 })}
                   onClick={() => {
                     const u = [...h.emplacementsUtilises];
                     u[i] = Math.max(0, Math.min(n, utilises + (plein ? 1 : -1)));
@@ -898,7 +907,7 @@ export function BlocMagie({
       )}
       {mineurs.length > 0 && (
         <>
-          <p class="champ-titre">Sorts mineurs</p>
+          <p class="champ-titre">{t('sort.sortsMineurs')}</p>
           <div class="bloc">
             {mineurs.map((s) => (
               <LigneSort key={s.id} s={s} u={universPerso(g, s)} onClick={() => onSort(s)} />
@@ -910,7 +919,7 @@ export function BlocMagie({
         .sort((a, b) => a - b)
         .map((n) => (
           <div key={n}>
-            <p class="champ-titre">Niveau {n}</p>
+            <p class="champ-titre">{t('sort.niveauN', { n })}</p>
             <div class="bloc">
               {parNiveau.get(n)!.map((s) => (
                 <LigneSort
@@ -918,16 +927,22 @@ export function BlocMagie({
                   s={s}
                   u={universPerso(g, s)}
                   onClick={() => onSort(s)}
-                  droite={emplacementsPossibles(h, s).length === 0 ? <span class="ligne-heure">plus d'emplacement</span> : undefined}
+                  droite={emplacementsPossibles(h, s).length === 0 ? <span class="ligne-heure">{t('sort.plusDEmplacementCourt')}</span> : undefined}
                 />
               ))}
             </div>
           </div>
         ))}
       <Bouton discret icone="sort" onClick={onChoisir}>
-        Mes sorts ({h.grimoire.prepares.length}/{l.prepares} préparés{l.mineurs ? `, ${h.grimoire.mineurs.length}/${l.mineurs} mineurs` : ''})
+        {t('sort.mesSorts', {
+          p: h.grimoire.prepares.length,
+          pmax: l.prepares,
+          m: l.mineurs ? t('sort.mesMineurs', { m: h.grimoire.mineurs.length, mmax: l.mineurs }) : '',
+        })}
       </Bouton>
-      <p class="fiche-lien">Touche un sort pour le lire et le lancer. {lien}</p>
+      <p class="fiche-lien">
+        {t('sort.toucheSort')} {lien}
+      </p>
     </>
   );
 }

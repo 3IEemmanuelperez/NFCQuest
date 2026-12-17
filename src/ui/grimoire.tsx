@@ -9,16 +9,17 @@ import { EcranQuestadex } from './questadex';
 import { EcranAtlas } from './atlas';
 import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
+import { table } from '../i18n';
 
-const NOMS: Record<OngletHaut, string> = {
-  compagnie: 'Compagnie',
-  bestiaire: 'Bestiaire',
-  questadex: 'Questadex',
-  atlas: 'Atlas',
-  sorts: 'Sorts',
-  combat: 'Combat',
-  regles: 'Règles',
-};
+const NOMS = table<OngletHaut>({
+  compagnie: 'grimoire.compagnie',
+  bestiaire: 'grimoire.bestiaire',
+  questadex: 'grimoire.questadex',
+  atlas: 'grimoire.atlas',
+  sorts: 'grimoire.sorts',
+  combat: 'grimoire.combat',
+  regles: 'grimoire.regles',
+});
 
 /** Les onglets du haut n'affichent qu'une icône ; le nom reste pour la lecture vocale. */
 const SIGNES: Record<OngletHaut, string> = {

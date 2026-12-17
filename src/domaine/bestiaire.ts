@@ -8,10 +8,15 @@ import { table } from '../i18n';
 
 export type Carac = 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha';
 export const CARACS: Carac[] = ['for', 'dex', 'con', 'int', 'sag', 'cha'];
-export const NOMS_CARACS: Record<Carac, string> = { for: 'For', dex: 'Dex', con: 'Con', int: 'Int', sag: 'Sag', cha: 'Cha' };
-export const NOMS_CARACS_LONGS: Record<Carac, string> = {
-  for: 'Force', dex: 'Dextérité', con: 'Constitution', int: 'Intelligence', sag: 'Sagesse', cha: 'Charisme',
-};
+export const NOMS_CARACS = table<Carac>({ for: 'carac.for', dex: 'carac.dex', con: 'carac.con', int: 'carac.int', sag: 'carac.sag', cha: 'carac.cha' });
+export const NOMS_CARACS_LONGS = table<Carac>({
+  for: 'carac.long.for',
+  dex: 'carac.long.dex',
+  con: 'carac.long.con',
+  int: 'carac.long.int',
+  sag: 'carac.long.sag',
+  cha: 'carac.long.cha',
+});
 
 export interface EntreeProfil {
   nom: string;
@@ -109,9 +114,14 @@ export function typePrincipal(type: string): string {
 }
 
 export const TAILLES = ['TP', 'P', 'M', 'G', 'TG', 'Gig'] as const;
-export const NOMS_TAILLES: Record<string, string> = {
-  TP: 'Très Petite', P: 'Petite', M: 'Moyenne', G: 'Grande', TG: 'Très Grande', Gig: 'Gigantesque',
-};
+export const NOMS_TAILLES: Record<string, string> = table<(typeof TAILLES)[number]>({
+  TP: 'taille.TP',
+  P: 'taille.P',
+  M: 'taille.M',
+  G: 'taille.G',
+  TG: 'taille.TG',
+  Gig: 'taille.Gig',
+});
 
 /** Tailles possibles d'une créature : « M ou P » → [M, P]. */
 export function tailles(c: Creature): string[] {
@@ -158,7 +168,7 @@ export const BUDGET_PX: Record<number, [number, number, number]> = {
 };
 export type Difficulte = 'faible' | 'moderee' | 'elevee';
 export const DIFFICULTES: Difficulte[] = ['faible', 'moderee', 'elevee'];
-export const NOMS_DIFFICULTES: Record<Difficulte, string> = { faible: 'faible', moderee: 'modérée', elevee: 'élevée' };
+export const NOMS_DIFFICULTES = table<Difficulte>({ faible: 'difficulte.faible', moderee: 'difficulte.moderee', elevee: 'difficulte.elevee' });
 
 export function budget(niveau: number, d: Difficulte): number {
   const b = BUDGET_PX[Math.min(20, Math.max(1, niveau))]!;

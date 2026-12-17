@@ -23,6 +23,7 @@ import {
 import { RE_FORMULE } from "../domaine/sorts";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
+import { t, tp } from "../i18n";
 import { jeterFormule, Jet } from "./des";
 import { allerA, useNavigation } from "./navigation";
 import { PortraitDe } from "./portrait";
@@ -120,16 +121,16 @@ export function TexteRegle({
   const out: ComponentChildren[] = [];
   const re = /\*\*(.+?)\*\*|_([^_]+)_/g;
   let dernier = 0;
-  const simple = (t: string, cle: string) => {
+  const simple = (texte: string, cle: string) => {
     let d = 0;
     const morceaux: ComponentChildren[] = [];
-    for (const m of t.matchAll(new RegExp(RE_FORMULE.source, "g"))) {
-      morceaux.push(<Termes key={`${cle}t${d}`} texte={t.slice(d, m.index)} />);
+    for (const m of texte.matchAll(new RegExp(RE_FORMULE.source, "g"))) {
+      morceaux.push(<Termes key={`${cle}t${d}`} texte={texte.slice(d, m.index)} />);
       const f = m[0];
       morceaux.push(
         <Jet
           key={`${cle}j${m.index}`}
-          titre={`Lancer ${f}`}
+          titre={t("jet.lancer", { f })}
           onJet={() => jeterFormule(libelle, f.replace(/\s+/g, " "))}
         >
           {f}
@@ -137,7 +138,7 @@ export function TexteRegle({
       );
       d = m.index! + f.length;
     }
-    morceaux.push(<Termes key={`${cle}t${d}`} texte={t.slice(d)} />);
+    morceaux.push(<Termes key={`${cle}t${d}`} texte={texte.slice(d)} />);
     return morceaux;
   };
   for (const m of texte.matchAll(re)) {
@@ -339,7 +340,7 @@ export function OngletRegles() {
   const marquer = async (id: string) =>
     setMarques(await basculerMarquePage(base, id));
 
-  if (!r) return <p class="contexte">Ouverture des livres…</p>;
+  if (!r) return <p class="contexte">{t("regles.ouverture")}</p>;
 
   if (vue.type === "chapitre") {
     const c = r.chapitres.find((x) => x.id === vue.id)!;
@@ -397,42 +398,42 @@ export function OngletRegles() {
       <input
         class="saisie"
         type="search"
-        placeholder="Chercher une règle, un état, un objet…"
+        placeholder={t("regles.chercher")}
         value={requete}
         onInput={(e) => setRequete((e.target as HTMLInputElement).value)}
       />
       {trouvees ? (
         trouvees.length ? (
           <div class="bloc">
-            {trouvees.map((t) => (
+            {trouvees.map((x) => (
               <button
-                key={t.id}
+                key={x.id}
                 class="ligne regle-trouvee"
-                onClick={() => ouvrir(t.id)}
+                onClick={() => ouvrir(x.id)}
               >
                 <span class="ligne-texte">
-                  <span class="ligne-resume">{t.titre}</span>
-                  <span class="ligne-joueur">{t.lieu}</span>
-                  <span class="regle-extrait">{t.extrait}</span>
+                  <span class="ligne-resume">{x.titre}</span>
+                  <span class="ligne-joueur">{x.lieu}</span>
+                  <span class="regle-extrait">{x.extrait}</span>
                 </span>
               </button>
             ))}
           </div>
         ) : (
-          <p class="contexte">Rien trouvé pour « {requete} ».</p>
+          <p class="contexte">{t("regles.rienTrouve", { requete })}</p>
         )
       ) : (
         <>
           {marques.length > 0 && (
             <>
-              <p class="champ-titre">☆ Marque-pages</p>
+              <p class="champ-titre">{t("regles.marquePages")}</p>
               <div class="bloc">
                 {marques.map((id) => {
                   const o = trouver(r, id);
                   if (!o) return null;
                   const titre = "objet" in o ? o.objet.nom : o.section.titre;
                   const lieu =
-                    "objet" in o ? "Objet magique" : o.chapitre.titre;
+                    "objet" in o ? t("regles.objetMagique") : o.chapitre.titre;
                   return (
                     <button key={id} class="ligne" onClick={() => ouvrir(id)}>
                       <span class="ligne-texte">
@@ -445,7 +446,7 @@ export function OngletRegles() {
               </div>
             </>
           )}
-          <p class="champ-titre">Les livres</p>
+          <p class="champ-titre">{t("regles.livres")}</p>
           <div class="bloc">
             {r.chapitres.map((c) => (
               <button
@@ -463,9 +464,7 @@ export function OngletRegles() {
             ))}
           </div>
           <p class="contexte">
-            SRD 5.2.1, Wizards of the Coast, licence CC-BY-4.0. Les sorts,
-            monstres, classes, armes et armures sont dans les autres onglets du
-            Grimoire.
+            {t("regles.attribution")}
           </p>
         </>
       )}
@@ -484,7 +483,7 @@ function Etoile({
     <button
       class={marque ? "choix etoile actif" : "choix etoile"}
       aria-pressed={marque}
-      aria-label={marque ? "Retirer le marque-page" : "Poser un marque-page"}
+      aria-label={marque ? t("regles.retirerMarque") : t("regles.poserMarque")}
       onClick={onMarquer}
     >
       {marque ? "★" : "☆"}
@@ -513,10 +512,10 @@ function VueChapitre({
       {c.intro.length > 0 && <Blocs blocs={c.intro} libelle={c.titre} />}
       <div class="bloc">
         {entrees.map((s) =>
-          s.titre.startsWith("Objets magiques de A") ? (
+          /^(Objets magiques de A|Magic Items A|Objetos mágicos de la A)/.test(s.titre) ? (
             <button key={s.id} class="ligne" onClick={onObjets}>
               <span class="ligne-texte">
-                <span class="ligne-resume">❂ Objets magiques de A à Z</span>
+                <span class="ligne-resume">{t("regles.objetsAZ")}</span>
               </span>
             </button>
           ) : (
@@ -529,7 +528,7 @@ function VueChapitre({
         )}
       </div>
       <Bouton discret icone="retour" onClick={onRetour}>
-        Les livres
+        {t("regles.livres")}
       </Bouton>
     </>
   );
@@ -584,7 +583,7 @@ function VueSection({
         ))
       )}
       <Bouton discret icone="retour" onClick={onRetour}>
-        Retour
+        {t("regles.retour")}
       </Bouton>
     </>
   );
@@ -631,14 +630,11 @@ function ListeObjets({
     () => new Set(JSON.parse(memoire(CLE_OBJ_SECTIONS) ?? "[]") as string[]),
   );
   const [message, setMessage] = useState("");
-  const RARETES = [
-    "courant",
-    "peu courant",
-    "rare",
-    "très rare",
-    "légendaire",
-    "artefact",
-  ];
+  const RARETES = (["courant", "peuCourant", "rare", "tresRare", "legendaire", "artefact"] as const).map((k) => ({
+    k,
+    nom: t(`rarete.${k}`),
+    motif: t(`rarete.${k}.motif`),
+  }));
   const avecObjets = univers.filter(
     (u) => u.id !== SRD.id && objets.some((o) => universDeLObjet(o) === u.id),
   );
@@ -654,7 +650,7 @@ function ListeObjets({
         (!vu || universDeLObjet(o) === vu) &&
         (!f || normaliser(`${o.nom} ${o.sousTitre}`).includes(f)) &&
         (!rarete ||
-          new RegExp(`(^|, )${rarete}`, "i").test(o.sousTitre.split("(")[0]!)),
+          new RegExp(`(^|, )${RARETES.find((x) => x.k === rarete)?.motif ?? rarete}`, "i").test(o.sousTitre.split("(")[0]!)),
     );
   }, [filtre, rarete, objets, vu]);
   const sections = sectionsParLettre(liste);
@@ -671,7 +667,7 @@ function ListeObjets({
     try {
       const f = lireFichierUnivers(await fichier.text());
       if (!f.objets?.length) {
-        setMessage("Ce fichier d'univers n'apporte pas d'objets magiques.");
+        setMessage(t("regles.pasDObjets"));
         return;
       }
       await importerUnivers(base, f);
@@ -679,23 +675,23 @@ function ListeObjets({
       retenir(CLE_OBJ_UNIVERS, f.univers.id);
       choisir(f.univers.id);
       setMessage(
-        `${f.objets.length} objet${f.objets.length > 1 ? "s" : ""} magique${f.objets.length > 1 ? "s" : ""} dans « ${f.univers.nom} ».`,
+        tp("regles.objetsDans", f.objets.length, { univers: f.univers.nom }),
       );
     } catch (e) {
       setMessage(
         e instanceof UniversInvalide
           ? e.message
-          : "Ce fichier n'a pas pu être lu.",
+          : t("regles.illisible"),
       );
     }
   };
   return (
     <>
-      <h1>Objets magiques</h1>
+      <h1>{t("regles.objetsMagiques")}</h1>
       <input
         class="saisie"
         type="search"
-        placeholder="Nom ou catégorie (anneau, potion…)"
+        placeholder={t("regles.nomCategorie")}
         value={filtre}
         onInput={(e) => setFiltre((e.target as HTMLInputElement).value)}
       />
@@ -705,7 +701,7 @@ function ListeObjets({
             class={vu === "" ? "puce actif" : "puce"}
             onClick={() => (choisir(""), retenir(CLE_OBJ_UNIVERS, ""))}
           >
-            tous
+            {t("regles.tous")}
           </button>
           {[univers.find((u) => u.id === SRD.id) ?? SRD, ...avecObjets].map(
             (u) => (
@@ -728,15 +724,15 @@ function ListeObjets({
       <div class="univers-filtre">
         {RARETES.map((x) => (
           <button
-            key={x}
-            class={rarete === x ? "puce actif" : "puce"}
-            onClick={() => setRarete(rarete === x ? "" : x)}
+            key={x.k}
+            class={rarete === x.k ? "puce actif" : "puce"}
+            onClick={() => setRarete(rarete === x.k ? "" : x.k)}
           >
-            {x}
+            {x.nom}
           </button>
         ))}
       </div>
-      <p class="contexte">{liste.length} objets</p>
+      <p class="contexte">{tp("regles.nObjets", liste.length)}</p>
       {sections.map(([lettre, l]) => {
         const ouverte = toutOuvert || ouvertes.has(lettre);
         return (
@@ -793,7 +789,7 @@ function ListeObjets({
         );
       })}
       <label class="bouton discret choix-image">
-        ❦︎ Ajouter des objets magiques (fichier)
+        {t("regles.ajouterObjets")}
         <input
           type="file"
           accept="application/json,.json"
@@ -808,7 +804,7 @@ function ListeObjets({
       </label>
       {message && <p class="contexte">{message}</p>}
       <Bouton discret icone="retour" onClick={onRetour}>
-        Retour
+        {t("regles.retour")}
       </Bouton>
     </>
   );
@@ -829,7 +825,7 @@ function VueObjet({
 }) {
   return (
     <>
-      <p class="regle-fil">Objet magique</p>
+      <p class="regle-fil">{t("regles.objetMagique")}</p>
       <div class="regle-entete">
         <h1>{o.nom}</h1>
         <Etoile marque={marque} onMarquer={onMarquer} />
@@ -843,7 +839,7 @@ function VueObjet({
       <p class="sous-titre">
         <em>{o.sousTitre}</em>
         {o.questaria && (
-          <span class="marque-questaria"> · ✦ Un objet né avec Questaria</span>
+          <span class="marque-questaria">{t("regles.neQuestaria")}</span>
         )}
         {u && (
           <span class="contexte">
@@ -860,7 +856,7 @@ function VueObjet({
       </p>
       <Blocs blocs={o.blocs} libelle={o.nom} />
       <Bouton discret icone="retour" onClick={onRetour}>
-        Retour
+        {t("regles.retour")}
       </Bouton>
     </>
   );

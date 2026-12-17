@@ -10,22 +10,15 @@ import { Bouton, Ecran } from './commun';
 import { ChoixUnivers } from './creatures';
 import { jeterDegats } from './des';
 import { Paragraphe, signalerSorts, useSorts } from './sorts';
+import { t, tp } from '../i18n';
 
 // Les mots du SRD, pour que les sorts à soi se lisent comme les autres.
-const INCANTATIONS = ['action', 'action Bonus', 'Réaction', '1 minute', '10 minutes', '1 heure'];
-const PORTEES = ['personnelle', 'contact', '9 m', '18 m', '36 m', '45 m', '90 m'];
-const DUREES = [
-  'instantanée',
-  '1 round',
-  'Concentration, jusqu’à 1 minute',
-  'Concentration, jusqu’à 10 minutes',
-  'Concentration, jusqu’à 1 heure',
-  '1 minute',
-  '1 heure',
-  '8 heures',
-  '24 heures',
-  'jusqu’à dissipation',
-];
+const INCANTATIONS = () => t('editSort.incantations').split('|');
+const PORTEES = () => t('editSort.portees').split('|');
+const DUREES = () => t('editSort.durees').split('|');
+/** Les intitulés du paragraphe des niveaux supérieurs, dans toutes les langues (pour les retirer à l'édition). */
+const RE_INTITULE =
+  /^(Emplacement de niveau supérieur|Amélioration de sort mineur|Using a Higher-Level Spell Slot|Cantrip Upgrade|Con un espacio de conjuro de nivel superior|Mejora de truco)\.\s*/;
 
 /** Une liste de suggestions sous un champ libre : on touche, ou on écrit autre chose. */
 function Champ({ titre, valeur, onChange, suggestions, exemple }: { titre: string; valeur: string; onChange: (v: string) => void; suggestions?: string[]; exemple?: string }) {
@@ -80,7 +73,7 @@ export function EditionSort({
     onFini(propre.id);
   };
   return (
-    <Ecran titre={`${s.nom.trim() || 'Nouveau sort'} · ${initial ? 'Modification' : 'Création'}`}>
+    <Ecran titre={t('editSort.titre', { nom: s.nom.trim() || t('editSort.nouveau'), mode: initial ? t('editSort.modification') : t('editSort.creation') })}>
       <ChoixUnivers universId={universId} onChoix={(id) => maj({ universId: id })} univers={univers} onUnivers={setUnivers} />
 
       {!initial && (
@@ -93,18 +86,18 @@ export function EditionSort({
         />
       )}
 
-      <Champ titre="Nom" valeur={s.nom} onChange={(nom) => maj({ nom })} exemple="Lance de givre" />
+      <Champ titre={t('editSort.nom')} valeur={s.nom} onChange={(nom) => maj({ nom })} exemple={t('editSort.exempleNom')} />
 
-      <p class="champ-titre">Niveau</p>
+      <p class="champ-titre">{t('editSort.niveau')}</p>
       <div class="niveaux-sorts">
         {Array.from({ length: 10 }, (_, n) => (
           <button key={n} class={s.niveau === n ? 'puce actif' : 'puce'} onClick={() => maj({ niveau: n })}>
-            {n === 0 ? 'mineur' : n}
+            {n === 0 ? t('editSort.mineur') : n}
           </button>
         ))}
       </div>
 
-      <p class="champ-titre">École</p>
+      <p class="champ-titre">{t('editSort.ecole')}</p>
       <div class="grille-choix">
         {ECOLES.map((e) => (
           <button key={e} class={s.ecole === e ? 'choix actif' : 'choix'} onClick={() => maj({ ecole: e })}>
@@ -113,7 +106,7 @@ export function EditionSort({
         ))}
       </div>
 
-      <p class="champ-titre">Classes qui l'apprennent</p>
+      <p class="champ-titre">{t('editSort.classes')}</p>
       <div class="grille-choix">
         {CLASSES_LANCEURS.map((c) => {
           const a = s.classes.includes(c);
@@ -124,51 +117,51 @@ export function EditionSort({
           );
         })}
       </div>
-      {s.classes.length === 0 && <p class="contexte">Sans classe, aucun héros ne pourra l'apprendre : il restera à lire dans le recueil.</p>}
+      {s.classes.length === 0 && <p class="contexte">{t('editSort.sansClasse')}</p>}
 
-      <Champ titre="Incantation" valeur={s.incantation} onChange={(incantation) => maj({ incantation })} suggestions={INCANTATIONS} />
-      <Champ titre="Portée" valeur={s.portee} onChange={(portee) => maj({ portee })} suggestions={PORTEES} />
-      <Champ titre="Composantes" valeur={s.composantes} onChange={(composantes) => maj({ composantes })} exemple="V, S, M (une pincée de soufre)" />
+      <Champ titre={t('sort.incantation')} valeur={s.incantation} onChange={(incantation) => maj({ incantation })} suggestions={INCANTATIONS()} />
+      <Champ titre={t('sort.portee')} valeur={s.portee} onChange={(portee) => maj({ portee })} suggestions={PORTEES()} />
+      <Champ titre={t('sort.composantes')} valeur={s.composantes} onChange={(composantes) => maj({ composantes })} exemple={t('editSort.exempleComposantes')} />
       <Champ
-        titre="Durée"
+        titre={t('sort.duree')}
         valeur={s.duree}
         // « Concentration, jusqu'à… » coche la concentration d'elle-même, et inversement.
-        onChange={(duree) => maj({ duree, concentration: /^concentration/i.test(duree) || (s.concentration && !/^concentration/i.test(s.duree)) })}
-        suggestions={DUREES}
+        onChange={(duree) => maj({ duree, concentration: /^concentra/i.test(duree) || (s.concentration && !/^concentra/i.test(s.duree)) })}
+        suggestions={DUREES()}
       />
       <div class="rangee">
         <label class="case">
           <input type="checkbox" checked={s.concentration} onChange={() => maj({ concentration: !s.concentration })} />
-          Concentration
+          {t('sort.concentration')}
         </label>
         <label class="case">
           <input type="checkbox" checked={s.rituel} onChange={() => maj({ rituel: !s.rituel })} />
-          Rituel
+          {t('sort.rituel')}
         </label>
       </div>
 
       <label class="champ">
-        Description
+        {t('editSort.description')}
         <textarea
           class="saisie"
           rows={7}
-          placeholder={'Une lance de glace jaillit vers une créature à portée. Fais une attaque de sort à distance ; touchée, elle subit 3d8 dégâts de froid.\n\nUne ligne vide sépare deux paragraphes.'}
+          placeholder={`${t('editSort.exempleDescription')}\n\n${t('editSort.exempleParagraphes')}`}
           value={s.texte.join('\n\n')}
           onInput={(e) => maj({ texte: (e.target as HTMLTextAreaElement).value.split(/\n\s*\n/) })}
         />
       </label>
-      <p class="contexte">Écris « attaque de sort » ou « jet de sauvegarde de Dextérité » : au lancer, l'app proposera le jet et le DD du héros. Chaque formule comme 3d8 se lance d'un toucher.</p>
+      <p class="contexte">{t('editSort.aideTexte')}</p>
       <label class="champ">
-        {s.niveau === 0 ? 'Amélioration de sort mineur' : 'Emplacement de niveau supérieur'}
+        {s.niveau === 0 ? t('editSort.ameliorationMineur') : t('editSort.niveauSuperieur')}
         <textarea
           class="saisie"
           rows={3}
-          placeholder={s.niveau === 0 ? 'Les dégâts augmentent de 1d8 aux niveaux 5, 11 et 17.' : 'Les dégâts augmentent de 1d8 par niveau d’emplacement au-delà du 1er.'}
-          value={(s.superieur ?? '').replace(/^(Emplacement de niveau supérieur|Amélioration de sort mineur)\.\s*/, '')}
+          placeholder={s.niveau === 0 ? t('editSort.exempleMineur') : t('editSort.exempleSuperieur')}
+          value={(s.superieur ?? '').replace(RE_INTITULE, '')}
           onInput={(e) => {
-            const t = (e.target as HTMLTextAreaElement).value;
-            const titre = s.niveau === 0 ? 'Amélioration de sort mineur' : 'Emplacement de niveau supérieur';
-            maj(t.trim() ? { superieur: `${titre}. ${t}` } : { superieur: '' });
+            const texte = (e.target as HTMLTextAreaElement).value;
+            const titre = s.niveau === 0 ? t('editSort.ameliorationMineur') : t('editSort.niveauSuperieur');
+            maj(texte.trim() ? { superieur: `${titre}. ${texte}` } : { superieur: '' });
           }}
         />
       </label>
@@ -178,11 +171,11 @@ export function EditionSort({
       <Apercu s={s} />
 
       <Bouton desactive={!pret} icone="valider" onClick={enregistrer}>
-        {initial ? 'Enregistrer' : 'Ajouter au recueil'}
+        {initial ? t('editSort.enregistrer') : t('editSort.ajouter')}
       </Bouton>
-      {!pret && <p class="contexte">Il lui faut un nom et un univers.</p>}
+      {!pret && <p class="contexte">{t('editSort.ilFaut')}</p>}
       <Bouton discret onClick={() => onFini()}>
-        Annuler
+        {t('commun.annuler')}
       </Bouton>
     </Ecran>
   );
@@ -196,11 +189,11 @@ function APartirDeSort({ modele, onChoix }: { modele?: string | undefined; onCho
   const trouves = g && cle ? g.sorts.filter((x) => x.nom.toLowerCase().includes(cle)).slice(0, 8) : [];
   return (
     <div class="a-partir-de">
-      <p class="champ-titre">À partir de…</p>
-      {modele && <p class="contexte">Rempli d’après « {modele} ». Change le nom et ce que tu veux : l’original reste intact.</p>}
+      <p class="champ-titre">{t('editSort.aPartirDe')}</p>
+      {modele && <p class="contexte">{t('editSort.rempli', { modele })}</p>}
       {ouvert ? (
         <>
-          <input class="saisie" type="search" placeholder="Boule de feu, rayon de givre…" value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
+          <input class="saisie" type="search" placeholder={t('editSort.chercher')} value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
           {trouves.map((x) => (
             <button
               key={x.id}
@@ -217,7 +210,7 @@ function APartirDeSort({ modele, onChoix }: { modele?: string | undefined; onCho
         </>
       ) : (
         <Bouton discret onClick={() => setOuvert(true)}>
-          {modele ? 'Repartir d’un autre sort' : 'Partir d’un sort existant'}
+          {modele ? t('editSort.autre') : t('editSort.existant')}
         </Bouton>
       )}
     </div>
@@ -229,15 +222,15 @@ function APartirDeSort({ modele, onChoix }: { modele?: string | undefined; onCho
 function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => void }) {
   const e = s.effet ?? { lignes: [] };
   const ligne = (i: number, m: Partial<LigneEffet>) => onChange({ ...e, lignes: e.lignes.map((l, k) => (k === i ? { ...l, ...m } : l)) });
-  const des = (t: string) => {
-    const r = /^(\d+)d(\d+)$/.exec(t.trim());
+  const des = (formule: string) => {
+    const r = /^(\d+)d(\d+)$/.exec(formule.trim());
     return r ? { nombre: Number(r[1]), faces: Number(r[2]) } : { nombre: 1, faces: 8 };
   };
   const ajouter = () => onChange({ ...e, lignes: [...e.lignes, { des: '1d8', bonus: 0, type: e.soins ? '' : 'feu', parNiveau: '' }] });
   return (
     <div class="carte des-sort">
-      <p class="champ-titre">Ses dés</p>
-      <p class="contexte">Les dégâts ou les soins que l'app lance quand un héros jette ce sort. Sans dés, le sort se lance quand même ; ses formules restent à toucher dans le texte.</p>
+      <p class="champ-titre">{t('editSort.sesDes')}</p>
+      <p class="contexte">{t('editSort.aideDes')}</p>
       {e.lignes.map((l, i) => {
         const d = des(l.des);
         const plus = des(l.parNiveau || `0d${d.faces}`);
@@ -249,11 +242,11 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
                 type="number"
                 min={1}
                 max={40}
-                aria-label="Nombre de dés"
+                aria-label={t('editSort.nombreDes')}
                 value={d.nombre}
                 onInput={(ev) => ligne(i, { des: `${Math.max(1, Number((ev.target as HTMLInputElement).value) || 1)}d${d.faces}` })}
               />
-              <select class="saisie" aria-label="Dé" value={d.faces} onChange={(ev) => ligne(i, { des: `${d.nombre}d${(ev.target as HTMLSelectElement).value}`, ...(l.parNiveau ? { parNiveau: `${plus.nombre}d${(ev.target as HTMLSelectElement).value}` } : {}) })}>
+              <select class="saisie" aria-label={t('editSort.de')} value={d.faces} onChange={(ev) => ligne(i, { des: `${d.nombre}d${(ev.target as HTMLSelectElement).value}`, ...(l.parNiveau ? { parNiveau: `${plus.nombre}d${(ev.target as HTMLSelectElement).value}` } : {}) })}>
                 {FACES.map((f) => (
                   <option key={f} value={f}>
                     d{f}
@@ -264,33 +257,32 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
               <input
                 class="saisie nombre"
                 type="number"
-                aria-label="Bonus fixe"
+                aria-label={t('editSort.bonusFixe')}
                 value={l.bonus}
                 onInput={(ev) => ligne(i, { bonus: Number((ev.target as HTMLInputElement).value) || 0 })}
               />
-              <button class="choix" aria-label="Retirer cette ligne" onClick={() => onChange({ ...e, lignes: e.lignes.filter((_, k) => k !== i) })}>
+              <button class="choix" aria-label={t('editSort.retirerLigne')} onClick={() => onChange({ ...e, lignes: e.lignes.filter((_, k) => k !== i) })}>
                 ✕
               </button>
             </div>
             {!e.soins && (
-              <select class="saisie" aria-label="Type de dégâts" value={l.type} onChange={(ev) => ligne(i, { type: (ev.target as HTMLSelectElement).value })}>
-                {TYPES_DEGATS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+              <select class="saisie" aria-label={t('editSort.typeDegats')} value={l.type} onChange={(ev) => ligne(i, { type: (ev.target as HTMLSelectElement).value })}>
+                {TYPES_DEGATS.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
                   </option>
                 ))}
               </select>
             )}
             {s.niveau > 0 && (
               <label class="champ en-ligne">
-                Dés en plus par niveau d'emplacement au-delà du {s.niveau}
-                {s.niveau === 1 ? 'er' : 'e'} :
+                {tp('editSort.plusParNiveau', s.niveau)}
                 <input
                   class="saisie nombre"
                   type="number"
                   min={0}
                   max={10}
-                  aria-label="Dés en plus par niveau"
+                  aria-label={t('editSort.plusParNiveauAria')}
                   value={plus.nombre}
                   onInput={(ev) => {
                     const n = Number((ev.target as HTMLInputElement).value) || 0;
@@ -304,13 +296,13 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
         );
       })}
       <Bouton discret icone="ajouter" onClick={ajouter}>
-        {e.lignes.length ? 'Une autre ligne de dés (ex. feu + radiant)' : 'Des dés de dégâts ou de soins'}
+        {e.lignes.length ? t('editSort.autreLigne') : t('editSort.desDegats')}
       </Bouton>
       {e.lignes.length > 0 && (
         <>
           <label class="case">
             <input type="checkbox" checked={!!e.soins} onChange={() => onChange({ ...e, soins: !e.soins || undefined } as EffetSaisi)} />
-            Ce sont des soins
+            {t('editSort.soins')}
           </label>
           <label class="case">
             <input
@@ -318,7 +310,7 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
               checked={e.mod === true}
               onChange={() => onChange({ ...e, mod: e.mod === true ? undefined : true } as EffetSaisi)}
             />
-            + le modificateur d'incantation du héros
+            {t('editSort.modIncantation')}
           </label>
           <label class="case">
             <input
@@ -326,16 +318,16 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
               checked={e.mod === 'arme'}
               onChange={() => onChange({ ...e, mod: e.mod === 'arme' ? undefined : 'arme' } as EffetSaisi)}
             />
-            + le meilleur de Force ou de Dextérité (un sort qui se manie comme une arme)
+            {t('editSort.modArme')}
           </label>
           {s.niveau === 0 && (
             <label class="case">
               <input type="checkbox" checked={!!e.paliers} onChange={() => onChange({ ...e, paliers: !e.paliers || undefined } as EffetSaisi)} />
-              Un dé de plus aux niveaux 5, 11 et 17 du héros
+              {t('editSort.paliers')}
             </label>
           )}
           <label class="champ en-ligne">
-            Nombre de rayons ou de traits
+            {t('editSort.rayons')}
             <input
               class="saisie nombre"
               type="number"
@@ -351,7 +343,7 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
           </label>
           {(e.fois ?? 1) > 1 && s.niveau > 0 && (
             <label class="champ en-ligne">
-              Rayons en plus par niveau d'emplacement au-delà
+              {t('editSort.rayonsPlus')}
               <input
                 class="saisie nombre"
                 type="number"
@@ -376,40 +368,40 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
 
 /** Le sort tel qu'il sera : ses dés à chaque niveau, à lancer tout de suite, et son texte avec ses formules. */
 function Apercu({ s }: { s: Sort }) {
-  const nom = s.nom.trim() || 'Nouveau sort';
+  const nom = s.nom.trim() || t('editSort.nouveau');
   // Les niveaux qui comptent : les paliers du personnage pour un sort mineur, les emplacements sinon.
   const niveaux =
     s.niveau === 0
-      ? [1, 5, 11, 17].map((n) => ({ titre: `héros niv. ${n}`, ef: effetDuSort(s, 0, n, 0) }))
-      : Array.from({ length: Math.min(3, 10 - s.niveau) }, (_, k) => s.niveau + k).map((n) => ({ titre: `emplacement ${n}`, ef: effetDuSort(s, n, 20, 0) }));
+      ? [1, 5, 11, 17].map((n) => ({ titre: t('editSort.herosNiv', { n }), ef: effetDuSort(s, 0, n, 0) }))
+      : Array.from({ length: Math.min(3, 10 - s.niveau) }, (_, k) => s.niveau + k).map((n) => ({ titre: t('editSort.emplacement', { n }), ef: effetDuSort(s, n, 20, 0) }));
   const utiles = niveaux.filter((x) => x.ef);
   return (
     <div class="carte apercu-sort">
-      <p class="champ-titre">Aperçu</p>
+      <p class="champ-titre">{t('editSort.apercu')}</p>
       <p>
         <strong>{nom}</strong>{' '}
         <span class="contexte">
           · {libelleNiveau(s.niveau)} · {s.ecole}
-          {s.concentration ? ' · concentration' : ''}
-          {s.rituel ? ' · rituel' : ''}
+          {s.concentration ? t('editSort.concentration') : ''}
+          {s.rituel ? t('editSort.rituel') : ''}
         </span>
       </p>
       {utiles.length > 0 && (
         <div class="rangee apercu-des">
           {utiles.map(({ titre, ef }) => (
-            <button key={titre} class="choix" onClick={() => jeterDegats(`${nom} (${titre})`, Array.from({ length: ef!.fois }, () => ef!.lignes).flat())}>
+            <button key={titre} class="choix" onClick={() => jeterDegats(t('editSort.libelleApercu', { nom, titre }), Array.from({ length: ef!.fois }, () => ef!.lignes).flat())}>
               <span class="contexte">{titre}</span> {ef!.libelle}
             </button>
           ))}
         </div>
       )}
-      {utiles.length > 0 && s.effet?.mod === true && <p class="contexte">+ le modificateur d'incantation du héros qui le lance.</p>}
-      {utiles.length > 0 && s.effet?.mod === 'arme' && <p class="contexte">+ le meilleur de Force ou de Dextérité du héros qui le lance.</p>}
-      {s.texte.filter((t) => t.trim()).map((t, i) => (
-        <Paragraphe key={i} texte={t.trim()} libelle={nom} />
+      {utiles.length > 0 && s.effet?.mod === true && <p class="contexte">{t('editSort.modIncantationLance')}</p>}
+      {utiles.length > 0 && s.effet?.mod === 'arme' && <p class="contexte">{t('editSort.modArmeLance')}</p>}
+      {s.texte.filter((x) => x.trim()).map((x, i) => (
+        <Paragraphe key={i} texte={x.trim()} libelle={nom} />
       ))}
       {s.superieur?.trim() && <Paragraphe texte={s.superieur.trim()} libelle={nom} />}
-      {universDuSort(s) === SRD.id && <p class="contexte">Choisis un univers pour le ranger.</p>}
+      {universDuSort(s) === SRD.id && <p class="contexte">{t('editSort.choisisUnivers')}</p>}
     </div>
   );
 }

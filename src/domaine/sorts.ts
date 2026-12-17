@@ -3,6 +3,7 @@ import tables from '../../data/classes.json';
 import effetsJson from '../../data/sorts-effets.json';
 import profilsJson from '../../data/sorts-profils.json';
 import { calculer, CLASSES, type Heros } from './heros';
+import { t, table } from '../i18n';
 
 export interface Sort {
   id: string;
@@ -77,7 +78,7 @@ export function chargerSorts(): Promise<Grimoire> {
 export const ECOLES = ['Abjuration', 'Divination', 'Enchantement', 'Évocation', 'Illusion', 'Invocation', 'Nécromancie', 'Transmutation'];
 export const CLASSES_LANCEURS = ['barde', 'clerc', 'druide', 'ensorceleur', 'magicien', 'occultiste', 'paladin', 'rodeur'];
 
-export const libelleNiveau = (n: number) => (n === 0 ? 'Sort mineur' : `Niveau ${n}`);
+export const libelleNiveau = (n: number) => (n === 0 ? t('sort.mineur') : t('sort.niveauN', { n }));
 
 const cle = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -128,11 +129,11 @@ export const CHANGEMENT: Record<string, Changement> = {
   occultiste: 'niveau',
 };
 
-export const REGLE_CHANGEMENT: Record<Changement, string> = {
-  tous: 'Après un repos long, tu peux changer tous tes sorts préparés.',
-  un: 'Après un repos long, tu peux remplacer un de tes sorts préparés.',
-  niveau: 'À chaque niveau gagné, tu peux remplacer un de tes sorts préparés.',
-};
+export const REGLE_CHANGEMENT = table<Changement>({
+  tous: 'sort.changement.tous',
+  un: 'sort.changement.un',
+  niveau: 'sort.changement.niveau',
+});
 
 export const lanceDesSorts = (h: Heros) => CLASSES_LANCEURS.includes(h.classe);
 
@@ -177,8 +178,8 @@ export function peutCopier(h: Heros, s: Sort, livre: Sort[]): boolean {
 export function regleDuLivre(h: Heros): string {
   const p = plafondsDuLivre(h);
   const morceaux = [];
-  for (let k = 2; k <= 9 && p[k]! > 0; k++) morceaux.push(`${p[k]} au plus du niveau ${k} ou plus`);
-  return `${p[1]} sorts en tout${morceaux.length ? `, dont ${morceaux.join(', ')}` : ', tous du 1er niveau'}.`;
+  for (let k = 2; k <= 9 && p[k]! > 0; k++) morceaux.push(t('sort.livreAuPlus', { n: p[k]!, k }));
+  return t('sort.livreEnTout', { n: p[1]!, dont: morceaux.length ? t('sort.livreDont', { liste: morceaux.join(', ') }) : t('sort.livrePremier') });
 }
 
 /** Ce qui change en passant au niveau suivant, pour le dire au joueur. */
@@ -187,12 +188,12 @@ export function nouveautesDuNiveau(h: Heros): string[] {
   const avant = limites({ ...h, niveau: h.niveau - 1 });
   const apres = limites(h);
   const dit: string[] = [];
-  if (apres.mineurs > avant.mineurs) dit.push(`${apres.mineurs - avant.mineurs} sort mineur de plus (${apres.mineurs})`);
-  if (apres.prepares > avant.prepares) dit.push(`${apres.prepares - avant.prepares} sort préparé de plus (${apres.prepares})`);
-  if (apres.niveauMax > avant.niveauMax) dit.push(`accès aux sorts du niveau ${apres.niveauMax}`);
-  if (h.classe === 'magicien') dit.push('2 sorts de plus à copier dans ton grimoire');
-  if (CHANGEMENT[h.classe] === 'niveau') dit.push('tu peux remplacer un sort préparé (et un sort mineur)');
-  else dit.push('tu peux remplacer un sort mineur');
+  if (apres.mineurs > avant.mineurs) dit.push(t('sort.plusMineur', { n: apres.mineurs - avant.mineurs, total: apres.mineurs }));
+  if (apres.prepares > avant.prepares) dit.push(t('sort.plusPrepare', { n: apres.prepares - avant.prepares, total: apres.prepares }));
+  if (apres.niveauMax > avant.niveauMax) dit.push(t('sort.acces', { n: apres.niveauMax }));
+  if (h.classe === 'magicien') dit.push(t('sort.copier'));
+  if (CHANGEMENT[h.classe] === 'niveau') dit.push(t('sort.remplacerPrepare'));
+  else dit.push(t('sort.remplacerMineur'));
   return dit;
 }
 

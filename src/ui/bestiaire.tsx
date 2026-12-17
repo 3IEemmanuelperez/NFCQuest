@@ -37,6 +37,7 @@ import { NOMS_MOMENTS } from "../domaine/types";
 import { nomTerrain } from "../domaine/voyage";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
+import { t, tp } from "../i18n";
 import { jeterAttaque, jeterD20, jeterFormule, jeterRecharge, Jet } from "./des";
 import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
 import { tirerCreature } from "../domaine/tirage";
@@ -123,7 +124,7 @@ export function EcranBestiaire({
     setAntagoniste(undefined);
   }, [jeton]);
 
-  if (!b) return <p class="contexte">Ouverture du bestiaire…</p>;
+  if (!b) return <p class="contexte">{t("bestiaire.ouverture")}</p>;
 
   // libre : défini quand le combat est vide (choix « combat de quête » ou « combat libre »).
   const engager = (c: Creature, n: number, libre?: boolean) => {
@@ -210,7 +211,7 @@ export function EcranBestiaire({
               })
             }
           >
-            En faire un antagoniste
+            {t("bestiaire.enFaireAntagoniste")}
           </Bouton>
         )}
         {estPerso(fiche) && (
@@ -219,7 +220,7 @@ export function EcranBestiaire({
               discret
               onClick={() => setEdition({ id: fiche.id, saisie: fiche.saisie })}
             >
-              Modifier
+              {t("bestiaire.modifier")}
             </Bouton>
             {effacer ? (
               <Bouton
@@ -231,11 +232,11 @@ export function EcranBestiaire({
                   signalerBestiaire();
                 }}
               >
-                Oui, l'effacer
+                {t("bestiaire.ouiEffacer")}
               </Bouton>
             ) : (
               <Bouton discret onClick={() => setEffacer(true)}>
-                Effacer
+                {t("bestiaire.effacer")}
               </Bouton>
             )}
           </div>
@@ -255,7 +256,7 @@ export function EcranBestiaire({
               class={o === onglet ? "choix actif" : "choix"}
               onClick={() => setOnglet(o)}
             >
-              {{ chercher: "chercher", rencontre: "rencontre" }[o]}
+              {t(`bestiaire.onglet.${o}`)}
             </button>
           ))}
         </div>
@@ -306,12 +307,20 @@ export function surModifBestiaire(f: () => void) {
 
 const FP_PALIERS: [string, number, number][] = [
   ["tous", 0, 30],
-  ["0 à ½", 0, 0.5],
-  ["1 à 4", 1, 4],
-  ["5 à 10", 5, 10],
-  ["11 à 16", 11, 16],
-  ["17 et plus", 17, 30],
+  ["0-½", 0, 0.5],
+  ["1-4", 1, 4],
+  ["5-10", 5, 10],
+  ["11-16", 11, 16],
+  ["17+", 17, 30],
 ];
+
+/** Le libellé d'un palier de FP : « tous », « 1 à 4 », « 17 et plus ». */
+function palier(l: string): string {
+  if (l === "tous") return t("bestiaire.fpTous");
+  if (l === "17+") return t("bestiaire.fp17");
+  const [a, b] = l.split("-");
+  return t("bestiaire.fpDe", { a: a!, b: b! });
+}
 
 function Recherche({
   b,
@@ -416,7 +425,7 @@ function Recherche({
       <input
         class="saisie"
         type="search"
-        placeholder="Nom, groupe, type…"
+        placeholder={t("bestiaire.nomGroupe")}
         value={texte}
         onInput={(e) => setTexte((e.target as HTMLInputElement).value)}
       />
@@ -428,7 +437,7 @@ function Recherche({
         >
           {FP_PALIERS.map(([l], i) => (
             <option key={l} value={i}>
-              FP {l}
+              {t("bestiaire.fpN", { fp: palier(l) })}
             </option>
           ))}
         </select>
@@ -437,10 +446,10 @@ function Recherche({
           value={type}
           onChange={(e) => setType((e.target as HTMLSelectElement).value)}
         >
-          <option value="">tous les types</option>
-          {types.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          <option value="">{t("bestiaire.tousTypes")}</option>
+          {types.map((x) => (
+            <option key={x} value={x}>
+              {x}
             </option>
           ))}
         </select>
@@ -451,10 +460,10 @@ function Recherche({
           value={taille}
           onChange={(e) => setTaille((e.target as HTMLSelectElement).value)}
         >
-          <option value="">toutes les tailles</option>
-          {TAILLES.map((t) => (
-            <option key={t} value={t}>
-              {NOMS_TAILLES[t]}
+          <option value="">{t("bestiaire.toutesTailles")}</option>
+          {TAILLES.map((x) => (
+            <option key={x} value={x}>
+              {NOMS_TAILLES[x]}
             </option>
           ))}
         </select>
@@ -466,7 +475,7 @@ function Recherche({
               setSeulementDeja((e.target as HTMLInputElement).checked)
             }
           />
-          déjà affrontées
+          {t("bestiaire.dejaAffrontees")}
         </label>
       </div>
       {b.univers.length > 1 && (
@@ -475,7 +484,7 @@ function Recherche({
             class={!univers ? "puce actif" : "puce"}
             onClick={() => setUnivers("")}
           >
-            tous
+            {t("bestiaire.tous")}
           </button>
           {b.univers.map((u) => (
             <button
@@ -490,15 +499,14 @@ function Recherche({
       )}
       <div class="compte-creatures">
         <p class="contexte">
-          {creaturesSeules.length} créature
-          {creaturesSeules.length > 1 ? "s" : ""}
+          {tp("bestiaire.compte", creaturesSeules.length)}
         </p>
         <button class="choix" onClick={onGerer}>
-          Univers
+          {t("bestiaire.univers")}
         </button>
         <button
           class={tirage ? "choix actif ajouter" : "choix ajouter"}
-          aria-label="Tirage au hasard"
+          aria-label={t("bestiaire.tirage")}
           aria-expanded={tirage}
           onClick={() => setTirage(!tirage)}
         >
@@ -506,7 +514,7 @@ function Recherche({
         </button>
         <button
           class={ajout ? "choix ajouter" : "choix actif ajouter"}
-          aria-label="Ajouter"
+          aria-label={t("bestiaire.ajouter")}
           aria-expanded={ajout}
           onClick={() => setAjout(!ajout)}
         >
@@ -525,7 +533,7 @@ function Recherche({
             <span class="ico" aria-hidden="true">
               ♞︎
             </span>
-            Une créature
+            {t("bestiaire.uneCreature")}
           </button>
           <button
             class={formeAntagoniste ? "choix actif" : "choix"}
@@ -534,23 +542,21 @@ function Recherche({
             <span class="ico" aria-hidden="true">
               ⚜︎
             </span>
-            Un antagoniste
+            {t("bestiaire.unAntagoniste")}
           </button>
         </div>
       )}
       {ajout && formeAntagoniste && (
         <div class="carte">
-          <p class="champ-titre">Un antagoniste, mais lequel ?</p>
+          <p class="champ-titre">{t("bestiaire.lequel")}</p>
           <button
             class="proposition"
             onClick={() =>
               onAjouterAntagoniste(univers || (b.univers.at(-1) ?? SRD).id)
             }
           >
-            <span class="proposition-titre">Comme un héros</span>
-            <span class="proposition-texte">
-              Une race, une classe, un niveau : la sorcière, le chevalier noir.
-            </span>
+            <span class="proposition-titre">{t("bestiaire.commeHeros")}</span>
+            <span class="proposition-texte">{t("bestiaire.commeHerosAide")}</span>
           </button>
           <button
             class="proposition"
@@ -560,17 +566,14 @@ function Recherche({
               )
             }
           >
-            <span class="proposition-titre">Comme une créature</span>
-            <span class="proposition-texte">
-              Un profil de monstre, au besoin à partir d’un existant : Smaug,
-              d’après le dragon rouge vénérable.
-            </span>
+            <span class="proposition-titre">{t("bestiaire.commeCreature")}</span>
+            <span class="proposition-texte">{t("bestiaire.commeCreatureAide")}</span>
           </button>
         </div>
       )}
       {leurs.length + antaCreatures.length > 0 && (
         <>
-          <p class="champ-titre">Antagonistes</p>
+          <p class="champ-titre">{t("bestiaire.antagonistes")}</p>
           <div class="bloc">
             {antaCreatures.map((c) => (
               <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
@@ -617,16 +620,16 @@ function Recherche({
                     {[h.espece, `${nomClasse(h)} ${h.niveau}`]
                       .filter(Boolean)
                       .join(" · ")}{" "}
-                    · CA {calculer(h).ca}
+                    {t("bestiaire.ca", { ca: calculer(h).ca })}
                   </span>
                 </span>
                 <span class="ligne-heure">
-                  FP {libelleFp(h.antagoniste!.fp)}
+                  {t("bestiaire.fpN", { fp: libelleFp(h.antagoniste!.fp) })}
                 </span>
               </button>
             ))}
           </div>
-          <p class="champ-titre">Créatures</p>
+          <p class="champ-titre">{t("bestiaire.creatures")}</p>
         </>
       )}
       {sections.map(([lettre, l]) => {
@@ -747,7 +750,7 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
             return (
               <Jet
                 key={i}
-                titre={`Lancer l'attaque ${libelle}`}
+                titre={t("bestiaire.lancerAttaque", { libelle })}
                 onJet={async () =>
                   jeterAttaque(
                     libelle,
@@ -764,8 +767,8 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
             return (
               <Jet
                 key={i}
-                titre={`Lancer les dégâts ${s.formule}`}
-                onJet={() => jeterFormule(`${libelle} : dégâts`, s.formule)}
+                titre={t("bestiaire.lancerDegats", { f: s.formule })}
+                onJet={() => jeterFormule(t("jet.degats", { libelle }), s.formule)}
               >
                 {s.t}
               </Jet>
@@ -774,7 +777,7 @@ function Texte({ texte, libelle }: { texte: string; libelle: string }) {
             return (
               <Jet
                 key={i}
-                titre="Lancer la recharge"
+                titre={t("bestiaire.lancerRecharge")}
                 onJet={() => jeterRecharge(libelle, s.min)}
               >
                 {s.t}
@@ -799,8 +802,8 @@ function ListeBonus({ texte, nom }: { texte: string; nom: string }) {
           <span key={i}>
             {x[1]}{" "}
             <Jet
-              titre={`Test de ${x[1]}`}
-              onJet={() => jeterD20(`${nom} : ${x[1]}`, mod)}
+              titre={t("jet.test", { carac: x[1]! })}
+              onJet={() => jeterD20(t("jet.caracDe", { nom, carac: x[1]! }), mod)}
             >
               {x[2]}
             </Jet>
@@ -815,7 +818,7 @@ export function FicheCreature({
   c,
   onRetour,
   onCombattre,
-  retour = "Retour",
+  retour,
   univers,
 }: {
   c: Creature;
@@ -842,12 +845,12 @@ export function FicheCreature({
         <div class="fiche-tete-texte">
           <h1
             class={`rang-${categorieCreature(c)}`}
-            title={`Catégorie : ${CATEGORIES[categorieCreature(c)]}`}
+            title={t("bestiaire.categorie", { c: CATEGORIES[categorieCreature(c)] })}
           >
             {c.nom}
           </h1>
           <p class="fiche-type">
-            {c.type} de taille {c.taille}, {c.alignement}
+            {t("bestiaire.typeTaille", { type: c.type, taille: c.taille, alignement: c.alignement })}
           </p>
           {ficheUnivers && (
             <p class="fiche-univers">
@@ -859,26 +862,26 @@ export function FicheCreature({
       </div>
       <div class="fiche-bloc">
         <p>
-          <strong>CA</strong> {c.ca}
+          <strong>{t("sort.ca")}</strong> {c.ca}
           <span class="fiche-sep" />
-          <strong>Initiative</strong>{" "}
+          <strong>{t("bestiaire.initiative")}</strong>{" "}
           <Jet
-            titre="Lancer l'initiative"
-            onJet={() => jeterD20(`${c.nom} : initiative`, c.initiative.mod)}
+            titre={t("bestiaire.lancerInitiative")}
+            onJet={() => jeterD20(t("bestiaire.jetInitiative", { nom: c.nom }), c.initiative.mod)}
           >
             {signe(c.initiative.mod)}
           </Jet>{" "}
           ({c.initiative.score})
         </p>
         <p>
-          <strong>Pv</strong> {c.pv.moyenne}
+          <strong>{t("sort.pv")}</strong> {c.pv.moyenne}
           {c.pv.formule && (
             <>
               {" ("}
               <Jet
-                titre="Tirer les points de vie"
+                titre={t("bestiaire.tirerPv")}
                 onJet={() =>
-                  jeterFormule(`${c.nom} : points de vie`, c.pv.formule!)
+                  jeterFormule(t("bestiaire.jetPv", { nom: c.nom }), c.pv.formule!)
                 }
               >
                 {c.pv.formule}
@@ -888,7 +891,7 @@ export function FicheCreature({
           )}
         </p>
         <p>
-          <strong>Vitesse</strong> {c.vitesse}
+          <strong>{t("sort.vitesse")}</strong> {c.vitesse}
         </p>
       </div>
       <table class="caracs">
@@ -896,8 +899,8 @@ export function FicheCreature({
           <tr>
             <th />
             <th />
-            <th>mod</th>
-            <th>JS</th>
+            <th>{t("sort.mod")}</th>
+            <th>{t("sort.js")}</th>
           </tr>
         </thead>
         <tbody>
@@ -907,10 +910,10 @@ export function FicheCreature({
               <td>{c.carac[k].valeur}</td>
               <td>
                 <Jet
-                  titre={`Test de ${NOMS_CARACS_LONGS[k]}`}
+                  titre={t("jet.test", { carac: NOMS_CARACS_LONGS[k] })}
                   onJet={() =>
                     jeterD20(
-                      `${c.nom} : ${NOMS_CARACS_LONGS[k]}`,
+                      t("jet.caracDe", { nom: c.nom, carac: NOMS_CARACS_LONGS[k] }),
                       c.carac[k].mod,
                     )
                   }
@@ -920,10 +923,10 @@ export function FicheCreature({
               </td>
               <td>
                 <Jet
-                  titre={`Jet de sauvegarde de ${NOMS_CARACS_LONGS[k]}`}
+                  titre={t("jet.sauvegardeDe", { carac: NOMS_CARACS_LONGS[k] })}
                   onJet={() =>
                     jeterD20(
-                      `${c.nom} : JS ${NOMS_CARACS_LONGS[k]}`,
+                      t("jet.jsDe", { nom: c.nom, carac: NOMS_CARACS_LONGS[k] }),
                       c.carac[k].js,
                     )
                   }
@@ -938,42 +941,42 @@ export function FicheCreature({
       <div class="fiche-bloc">
         {c.competences && (
           <p>
-            <strong>Compétences</strong>{" "}
+            <strong>{t("bestiaire.competences")}</strong>{" "}
             <ListeBonus texte={c.competences} nom={c.nom} />
           </p>
         )}
         {c.vulnerabilites && (
           <p>
-            <strong>Vulnérabilités</strong> {c.vulnerabilites}
+            <strong>{t("bestiaire.vulnerabilites")}</strong> {c.vulnerabilites}
           </p>
         )}
         {c.resistances && (
           <p>
-            <strong>Résistances</strong> {c.resistances}
+            <strong>{t("bestiaire.resistances")}</strong> {c.resistances}
           </p>
         )}
         {c.immunites && (
           <p>
-            <strong>Immunités</strong> {c.immunites}
+            <strong>{t("bestiaire.immunites")}</strong> {c.immunites}
           </p>
         )}
         {c.equipement && (
           <p>
-            <strong>Équipement</strong> {c.equipement}
+            <strong>{t("bestiaire.equipement")}</strong> {c.equipement}
           </p>
         )}
         {c.sens && (
           <p>
-            <strong>Sens</strong> {c.sens}
+            <strong>{t("bestiaire.sens")}</strong> {c.sens}
           </p>
         )}
         {c.langues && (
           <p>
-            <strong>Langues</strong> {c.langues}
+            <strong>{t("bestiaire.langues")}</strong> {c.langues}
           </p>
         )}
         <p>
-          <strong>FP</strong> {c.fpTexte}
+          <strong>{t("bestiaire.fp")}</strong> {c.fpTexte}
         </p>
       </div>
       {c.sections.map((s) => (
@@ -982,7 +985,7 @@ export function FicheCreature({
           class="fiche-section"
           open={
             !repliee &&
-            (s.titre !== "Actions Légendaires" || c.sections.length < 4)
+            (!/^(Actions légendaires|Legendary Actions|Acciones legendarias)$/i.test(s.titre) || c.sections.length < 4)
           }
         >
           <summary>{s.titre}</summary>
@@ -998,7 +1001,7 @@ export function FicheCreature({
         </details>
       ))}
       <p class="contexte">
-        Touche un nombre souligné pour le lancer. SRD 5.2.1, p. {c.page}.
+        {t("bestiaire.toucheNombre", { page: c.page })}
       </p>
       {onCombattre && (
         <div class="combattre">
@@ -1006,7 +1009,7 @@ export function FicheCreature({
             <button
               class="choix"
               onClick={() => setN((x) => Math.max(1, x - 1))}
-              aria-label="Un de moins"
+              aria-label={t("combat.unDeMoins")}
             >
               −
             </button>
@@ -1014,33 +1017,33 @@ export function FicheCreature({
             <button
               class="choix"
               onClick={() => setN((x) => x + 1)}
-              aria-label="Un de plus"
+              aria-label={t("combat.unDePlus")}
             >
               +
             </button>
           </div>
           {enCours ? (
             <Bouton icone="combat" onClick={() => onCombattre(n)}>
-              Rejoindre le combat
+              {t("bestiaire.rejoindre")}
             </Bouton>
           ) : (
             <div class="combattre-modes">
               <Bouton icone="combat" onClick={() => onCombattre(n, false)}>
-                Combat de quête
+                {t("bestiaire.combatQuete")}
               </Bouton>
               <Bouton
                 discret
                 icone="relancer"
                 onClick={() => onCombattre(n, true)}
               >
-                Combat libre
+                {t("bestiaire.combatLibre")}
               </Bouton>
             </div>
           )}
         </div>
       )}
       <Bouton discret onClick={onRetour}>
-        {retour}
+        {retour ?? t("bestiaire.retour")}
       </Bouton>
     </section>
   );
@@ -1072,10 +1075,10 @@ function Generateur({
       const { journee } = await lireEtat(base);
       const niveaux = await niveauxCompagnie(base);
       const ou = c.lieu
-        ? `${c.lieu.nom} (${nomTypeLieu(c.lieu.type)})`
+        ? t("bestiaire.ouLieu", { nom: c.lieu.nom, type: nomTypeLieu(c.lieu.type) })
         : c.terrain
-          ? `en chemin, ${nomTerrain(c.terrain)}`
-          : "partout";
+          ? t("bestiaire.enChemin", { terrain: nomTerrain(c.terrain) })
+          : t("bestiaire.partout");
       setCtx({
         niveaux,
         ou,
@@ -1094,15 +1097,14 @@ function Generateur({
         {r.creature.nom}
       </p>
       <p class="contexte">
-        FP {libelleFp(r.creature.fp as Fp)} · {r.xp} PX · difficulté{" "}
-        {NOMS_DIFFICULTES[r.difficulte]}
+        {t("bestiaire.carteDetail", { fp: libelleFp(r.creature.fp as Fp), xp: r.xp, d: NOMS_DIFFICULTES[r.difficulte] })}
       </p>
       <div class="rangee">
         <Bouton discret onClick={() => onOuvrir(r.creature)}>
-          Voir la fiche
+          {t("bestiaire.voirFiche")}
         </Bouton>
         <Bouton onClick={() => onCombattre(r.creature, r.nombre)}>
-          Combattre
+          {t("bestiaire.combattre")}
         </Bouton>
       </div>
     </div>
@@ -1114,8 +1116,8 @@ function Generateur({
         {ctx.ou}
         {ctx.moment ? ` · ${NOMS_MOMENTS[ctx.moment]}` : ""} ·{" "}
         {ctx.niveaux.length > 1
-          ? `Compagnie de ${ctx.niveaux.length} (niveaux ${ctx.niveaux.join(", ")})`
-          : `héros de niveau ${ctx.niveaux[0]}`}
+          ? t("bestiaire.compagnieDe", { n: ctx.niveaux.length, niveaux: ctx.niveaux.join(", ") })
+          : t("bestiaire.herosNiveau", { n: ctx.niveaux[0] ?? 1 })}
       </p>
       {vue.type === "base" && (
         <div class="rangee">
@@ -1128,7 +1130,7 @@ function Generateur({
               })
             }
           >
-            3 propositions
+            {t("commun.trois")}
           </Bouton>
           <Bouton
             discret
@@ -1137,7 +1139,7 @@ function Generateur({
               setVue(r ? { type: "signe", r } : { type: "personne" });
             }}
           >
-            Surprise
+            {t("commun.surprise")}
           </Bouton>
         </div>
       )}
@@ -1145,12 +1147,12 @@ function Generateur({
         <>
           {vue.l.map((r) => (
             <div key={r.difficulte}>
-              <h3>Difficulté {NOMS_DIFFICULTES[r.difficulte]}</h3>
+              <h3>{t("bestiaire.difficulte", { d: NOMS_DIFFICULTES[r.difficulte] })}</h3>
               {carte(r)}
             </div>
           ))}
           <Bouton discret onClick={() => setVue({ type: "base" })}>
-            Autre chose
+            {t("bestiaire.autreChose")}
           </Bouton>
         </>
       )}
@@ -1159,10 +1161,10 @@ function Generateur({
           <p class="presage">{vue.r.signe}</p>
           <div class="rangee">
             <Bouton onClick={() => setVue({ type: "revele", r: vue.r })}>
-              S'approcher
+              {t("bestiaire.approcher")}
             </Bouton>
             <Bouton discret onClick={() => setVue({ type: "base" })}>
-              S'éloigner
+              {t("bestiaire.eloigner")}
             </Bouton>
           </div>
         </div>
@@ -1171,21 +1173,20 @@ function Generateur({
         <>
           {carte(vue.r)}
           <Bouton discret onClick={() => setVue({ type: "base" })}>
-            Autre chose
+            {t("bestiaire.autreChose")}
           </Bouton>
         </>
       )}
       {vue.type === "personne" && (
         <>
-          <p class="presage">Rien ne rôde ici à ta mesure.</p>
+          <p class="presage">{t("bestiaire.rienNeRode")}</p>
           <Bouton discret onClick={() => setVue({ type: "base" })}>
-            Retour
+            {t("bestiaire.retour")}
           </Bouton>
         </>
       )}
       <p class="contexte">
-        Difficulté selon le budget de PX de 2024, additionné pour chaque héros (
-        {DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(", ")}).
+        {t("bestiaire.budget", { liste: DIFFICULTES.map((d) => NOMS_DIFFICULTES[d]).join(", ") })}
       </p>
     </>
   );
@@ -1207,7 +1208,7 @@ function TirageHasard({
   return (
     <div class="carte tirage">
       <label class="champ">
-        Facteur de puissance
+        {t("bestiaire.facteur")}
         <select
           class="saisie"
           value={fp}
@@ -1216,15 +1217,15 @@ function TirageHasard({
             setSortie(undefined)
           )}
         >
-          <option value="">Tous les FP</option>
+          <option value="">{t("bestiaire.tousFp")}</option>
           {FPS.map((f) => (
             <option key={f} value={f}>
-              FP {libelleFp(f)}
+              {t("bestiaire.fpN", { fp: libelleFp(f) })}
             </option>
           ))}
         </select>
       </label>
-      <p class="champ-titre">Univers</p>
+      <p class="champ-titre">{t("bestiaire.univers")}</p>
       {b.univers.map((u) => (
         <label key={u.id} class="case">
           <input
@@ -1242,20 +1243,20 @@ function TirageHasard({
         </label>
       ))}
       <Bouton icone="des" desactive={!univers.length} onClick={tirer}>
-        {sortie ? "Relancer" : "Tirer au hasard"}
+        {sortie ? t("bestiaire.relancer") : t("bestiaire.tirer")}
       </Bouton>
       {sortie === null && (
-        <p class="contexte">Aucune créature de ce FP dans ces univers.</p>
+        <p class="contexte">{t("bestiaire.aucuneFp")}</p>
       )}
       {sortie && (
         <button class="ligne tirage-sortie" onClick={() => onOuvrir(sortie)}>
           <span class="ligne-texte">
             <span class="ligne-resume">⚄︎ {sortie.nom}</span>
             <span class="ligne-joueur">
-              {sortie.type}, {sortie.taille} · touche pour la fiche et le combat
+              {t("bestiaire.touchePour", { type: sortie.type, taille: sortie.taille })}
             </span>
           </span>
-          <span class="ligne-heure">FP {libelleFp(sortie.fp as Fp)}</span>
+          <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(sortie.fp as Fp) })}</span>
         </button>
       )}
     </div>
@@ -1266,18 +1267,17 @@ function TirageHasard({
 function PvAntagoniste({ c }: { c: Creature }) {
   const [pv, setPv] = useState<number>();
   const relire = () =>
-    void lirePvAntagonistes(base).then((t) => setPv(t[c.id] ?? c.pv.moyenne));
+    void lirePvAntagonistes(base).then((pvs) => setPv(pvs[c.id] ?? c.pv.moyenne));
   useEffect(relire, [c.id]);
   if (pv === undefined) return null;
   return (
     <div class="carte pv-antagoniste">
       <p>
-        <strong>Antagoniste</strong> · {pv} / {c.pv.moyenne} PV
-        {pv <= 0 ? " · vaincu" : pv < c.pv.moyenne ? " · blessé" : ""}
+        <strong>{t("bestiaire.antagonisteTitre")}</strong> {t("bestiaire.pvSur", { pv, max: c.pv.moyenne })}
+        {pv <= 0 ? t("bestiaire.vaincu") : pv < c.pv.moyenne ? t("bestiaire.blesse") : ""}
       </p>
       <p class="contexte">
-        Il garde ses blessures d’un combat à l’autre, et n’est jamais tiré au
-        hasard.
+        {t("bestiaire.garde")}
       </p>
       {pv < c.pv.moyenne && (
         <Bouton
@@ -1287,7 +1287,7 @@ function PvAntagoniste({ c }: { c: Creature }) {
             relire();
           }}
         >
-          Il s’est remis : PV au maximum
+          {t("bestiaire.remis")}
         </Bouton>
       )}
     </div>

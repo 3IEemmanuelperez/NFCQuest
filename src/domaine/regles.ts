@@ -2,6 +2,7 @@
 // et le glossaire dont les termes sont touchables partout dans l'app. Données : data/regles.json et
 // data/glossaire.json (scripts/extraire_regles.py), chargées à la demande.
 import type { BaseQuete } from "../donnees/base";
+import { t } from "../i18n";
 
 export type Bloc =
   { t: "p" | "n" | "li" | "ol" | "h"; x: string } | { t: "tab"; l: string[][] };
@@ -159,7 +160,7 @@ export function chercherRegles(
   for (const c of r.chapitres)
     for (const s of c.sections) examiner(s.id, s.titre, c.titre, s.blocs);
   for (const o of r.objets)
-    examiner(o.id, o.nom, `Objet magique · ${o.sousTitre}`, o.blocs);
+    examiner(o.id, o.nom, `${t('regles.objetMagique')} · ${o.sousTitre}`, o.blocs);
   return resultats
     .sort((a, b) => a.rang - b.rang || a.titre.localeCompare(b.titre, "fr"))
     .slice(0, max);
