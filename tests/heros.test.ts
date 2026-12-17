@@ -372,7 +372,7 @@ describe('B4 : la CA se calcule avec l’équipement', () => {
     const v = calculer({ ...h, possessions: [{ ...cotte, bonusCa: 1 }, possessionBouclier('e'), cape] });
     expect(v.ca).toBe(16 + 1 + 2 + 1);
     expect(v.caDetail).toEqual(['Cotte de mailles 16', 'Bouclier 2', 'Cotte de mailles +1', 'Cape de protection +1']);
-    expect(v.alertes).toEqual(['Cotte de mailles : désavantage aux tests de Discrétion.']);
+    expect(v.alertes).toEqual(['Cotte de mailles\u00a0: désavantage aux tests de Discrétion.']);
     expect(v.js.sag).toBe(1 + 3 + 1);
     const faible = calculer({ ...h, carac: { ...h.carac, for: 10 }, possessions: [cotte] });
     expect(faible.alertes[0]).toContain('Force 13 requise');

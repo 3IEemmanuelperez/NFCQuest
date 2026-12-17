@@ -3,6 +3,7 @@
 // chacun peut être corrigé à la main (corrections[clé]), et la correction l'emporte.
 import { CARACS, type Carac } from './bestiaire';
 import { palierDuNiveau, progression, type Fp, type Progression } from './combat';
+import { t, table, type Cle } from '../i18n';
 
 export type { Carac };
 
@@ -31,6 +32,30 @@ export const COMPETENCES: { nom: string; carac: Carac }[] = [
   { nom: 'Survie', carac: 'sag' },
   { nom: 'Tromperie', carac: 'cha' },
 ];
+
+const CLES_COMPETENCES: Record<string, Cle> = {
+  'Acrobaties': 'competence.acrobaties',
+  'Arcanes': 'competence.arcanes',
+  'Athlétisme': 'competence.athletisme',
+  'Discrétion': 'competence.discretion',
+  'Dressage': 'competence.dressage',
+  'Escamotage': 'competence.escamotage',
+  'Histoire': 'competence.histoire',
+  'Intimidation': 'competence.intimidation',
+  'Intuition': 'competence.intuition',
+  'Investigation': 'competence.investigation',
+  'Médecine': 'competence.medecine',
+  'Nature': 'competence.nature',
+  'Perception': 'competence.perception',
+  'Persuasion': 'competence.persuasion',
+  'Religion': 'competence.religion',
+  'Représentation': 'competence.representation',
+  'Survie': 'competence.survie',
+  'Tromperie': 'competence.tromperie',
+};
+
+/** Le nom d'une compétence dans la langue de l'app (la fiche la garde sous son nom français). */
+export const nomCompetence = (nom: string): string => (CLES_COMPETENCES[nom] ? t(CLES_COMPETENCES[nom]!) : nom);
 
 export type Lanceur = 'complet' | 'demi' | 'pacte' | 'aucun';
 
@@ -131,11 +156,11 @@ export interface Capacite {
 // ---------------------------------------------------------------- équipement
 
 export type CategorieArmure = 'legere' | 'intermediaire' | 'lourde';
-export const NOMS_CATEGORIES: Record<CategorieArmure, string> = {
-  legere: 'légère',
-  intermediaire: 'intermédiaire',
-  lourde: 'lourde',
-};
+export const NOMS_CATEGORIES = table<CategorieArmure>({
+  legere: 'categorieArmure.legere',
+  intermediaire: 'categorieArmure.intermediaire',
+  lourde: 'categorieArmure.lourde',
+});
 
 export interface ArmureSrd {
   nom: string;
@@ -282,7 +307,7 @@ export function calculer(h: Heros): Valeurs {
     emplacements: Array.from({ length: nEmp }, (_, i) => val(`emp.${i}`, emplacements[i] ?? 0)),
     armes,
     ca: val('ca', ca),
-    caDetail: c['ca'] !== undefined ? ['corrigée à la main'] : caDetail,
+    caDetail: c['ca'] !== undefined ? [t('calcul.corrigee')] : caDetail,
     alertes,
     deDeVie: CLASSES[h.classe]?.de ?? 8,
     desDeVieRestants: Math.max(0, h.niveau - h.desDeVieUtilises),
@@ -303,18 +328,18 @@ function classeArmure(h: Heros, mod: Record<Carac, number>, portees: Possession[
     const a = armure.armure;
     const dex = a.categorie === 'lourde' ? 0 : a.categorie === 'intermediaire' ? Math.min(2, mod.dex) : mod.dex;
     ca = a.base + dex;
-    detail.push(`${armure.nom} ${a.base}${dex ? ` ${dex > 0 ? '+' : '−'} Dex ${Math.abs(dex)}` : ''}`);
-    if (a.force && h.carac.for < a.force) alertes.push(`Force ${a.force} requise pour ${armure.nom} : vitesse −3 m.`);
-    if (a.discretion) alertes.push(`${armure.nom} : désavantage aux tests de Discrétion.`);
+    detail.push(`${armure.nom} ${a.base}${dex ? ` ${dex > 0 ? '+' : '−'} ${t('calcul.dex')} ${Math.abs(dex)}` : ''}`);
+    if (a.force && h.carac.for < a.force) alertes.push(t('calcul.forceRequise', { f: a.force, armure: armure.nom }));
+    if (a.discretion) alertes.push(t('calcul.discretion', { armure: armure.nom }));
   } else if (h.classe === 'barbare') {
     ca = 10 + mod.dex + mod.con;
-    detail.push(`Défense sans armure 10 + Dex + Con`);
+    detail.push(t('calcul.defenseCon'));
   } else if (h.classe === 'moine' && !bouclier) {
     ca = 10 + mod.dex + mod.sag;
-    detail.push(`Défense sans armure 10 + Dex + Sag`);
+    detail.push(t('calcul.defenseSag'));
   } else {
     ca = 10 + mod.dex;
-    detail.push(`Sans armure 10${mod.dex ? ` ${mod.dex > 0 ? '+' : '−'} Dex ${Math.abs(mod.dex)}` : ''}`);
+    detail.push(`${t('calcul.sansArmure')}${mod.dex ? ` ${mod.dex > 0 ? '+' : '−'} ${t('calcul.dex')} ${Math.abs(mod.dex)}` : ''}`);
   }
   if (bouclier) {
     ca += 2;
@@ -326,10 +351,10 @@ function classeArmure(h: Heros, mod: Record<Carac, number>, portees: Possession[
       detail.push(`${p.nom} ${p.bonusCa > 0 ? '+' : '−'}${Math.abs(p.bonusCa)}`);
     }
   }
-  if (portees.filter((p) => p.sorte === 'armure').length > 1) alertes.push('Une seule armure à la fois : la première portée compte.');
-  if (portees.filter((p) => p.sorte === 'bouclier').length > 1) alertes.push('Un seul bouclier à la fois.');
+  if (portees.filter((p) => p.sorte === 'armure').length > 1) alertes.push(t('calcul.uneArmure'));
+  if (portees.filter((p) => p.sorte === 'bouclier').length > 1) alertes.push(t('calcul.unBouclier'));
   const harmonises = h.possessions.filter((p) => p.harmonisation).length;
-  if (harmonises > 3) alertes.push(`${harmonises} objets harmonisés : trois au plus.`);
+  if (harmonises > 3) alertes.push(t('calcul.harmonises', { n: harmonises }));
   return { ca, detail, alertes };
 }
 
@@ -461,14 +486,18 @@ export function jetContreLaMort(h: Heros, d20: number): ResultatMort {
   if (h.pv.actuels > 0 || estMort(h) || h.agonie?.etat === 'stabilise') return { h, texte: '' };
   if (d20 === 20) {
     const { agonie: _, ...reste } = h;
-    return { h: { ...reste, pv: { ...h.pv, actuels: 1 } }, texte: `${h.nom} se relève avec 1 PV !` };
+    return { h: { ...reste, pv: { ...h.pv, actuels: 1 } }, texte: t('mort.releve', { nom: h.nom }) };
   }
   const a = h.agonie ?? { succes: 0, echecs: 0, etat: 'en-peril' as const };
   const succes = a.succes + (d20 >= 10 ? 1 : 0);
   const echecs = Math.min(3, a.echecs + (d20 === 1 ? 2 : d20 < 10 ? 1 : 0));
   const etat = echecs >= 3 ? 'mort' : succes >= 3 ? 'stabilise' : 'en-peril';
   const texte =
-    etat === 'mort' ? `${h.nom} succombe…` : etat === 'stabilise' ? `${h.nom} est stabilisé.` : d20 >= 10 ? 'Réussite.' : d20 === 1 ? 'Deux échecs !' : 'Échec.';
+    etat === 'mort'
+      ? t('mort.succombe', { nom: h.nom })
+      : etat === 'stabilise'
+        ? t('mort.stabilise', { nom: h.nom })
+        : t(d20 >= 10 ? 'mort.reussite' : d20 === 1 ? 'mort.deuxEchecs' : 'mort.echec');
   return { h: { ...h, agonie: { succes, echecs, etat } }, texte };
 }
 

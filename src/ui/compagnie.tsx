@@ -42,17 +42,19 @@ import {
   type LigneDegats,
   type Carac,
   type Heros,
+  nomCompetence,
 } from '../domaine/heros';
 import { base } from '../donnees/base';
 import armesJson from '../../data/armes.json';
 import armuresJson from '../../data/armures.json';
-import { Bouton, Ecran } from './commun';
+import { Bouton, Ecran, Gras } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Ico } from './icones';
 import { PortraitDe } from './portrait';
 import { chargerRegles, type ObjetMagique } from '../domaine/regles';
 import { listerObjetsPerso, possessionDepuisObjet, universDeLObjet } from '../domaine/objetsPerso';
 import { SRD } from '../domaine/univers';
+import { locale, t, table, tp } from '../i18n';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -158,7 +160,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
     if (!f) return;
     try {
       const faits = await importerHeros(base, lireFichierHeros(await f.text()));
-      setMessage(`${faits.map((h) => h.nom || 'Sans nom').join(', ')} ${faits.length > 1 ? 'arrivent' : 'arrive'} au repos : ouvre une fiche et « Rappeler dans la Compagnie » pour partir à l’aventure.`);
+      setMessage(tp('compagnie.arrivent', faits.length, { noms: faits.map((h) => h.nom || t('compagnie.sansNom')).join(', ') }));
       setHeros(await listerHeros(base));
     } catch (e) {
       setMessage(e instanceof Error ? e.message : String(e));
@@ -168,22 +170,22 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
     const coche = (id: string) => setAExporter(aExporter.includes(id) ? aExporter.filter((x) => x !== id) : [...aExporter, id]);
     return (
       <>
-        <h2>Exporter des héros</h2>
-        <p class="contexte">Coche ceux qui partent. La fiche entière voyage, avec ses XP et son portrait ; le journal et les quêtes restent ici.</p>
+        <h2>{t('compagnie.exporterTitre')}</h2>
+        <p class="contexte">{t('compagnie.exporterAide')}</p>
         <div class="bloc">
           {heros.map((h) => (
             <label key={h.id} class="case">
               <input type="checkbox" checked={aExporter.includes(h.id)} onChange={() => coche(h.id)} />
-              {h.nom || 'Sans nom'} · {nomClasse(h)} {h.niveau}
-              {h.actif ? '' : ' · au repos'}
+              {h.nom || t('compagnie.sansNom')} · {nomClasse(h)} {h.niveau}
+              {h.actif ? '' : t('compagnie.auRepos')}
             </label>
           ))}
         </div>
         <Bouton icone="partager" desactive={!aExporter.length} onClick={() => void exporter(aExporter)}>
-          {aExporter.length > 1 ? `Exporter ces ${aExporter.length} héros` : 'Exporter ce héros'}
+          {aExporter.length > 1 ? t('compagnie.exporterCes', { n: aExporter.length }) : t('compagnie.exporterCe')}
         </Bouton>
         <Bouton discret icone="retour" onClick={() => setAExporter(undefined)}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </>
     );
@@ -198,10 +200,10 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
       <button key={h.id} class="ligne heros-ligne" onClick={() => onOuvrir(h.id)}>
         <span class="pastille b-compagnie" aria-hidden="true" />
         <span class="ligne-texte">
-          <span class="ligne-resume">{h.nom || 'Sans nom'}</span>
+          <span class="ligne-resume">{h.nom || t('compagnie.sansNom')}</span>
           <span class="ligne-joueur">
-            {nomClasse(h)} {h.niveau} · CA {v.ca}
-            {ouLe(h) && ` · ${ouLe(h)!.statut === 'active' ? 'avec toi' : `dans « ${ouLe(h)!.titre} »`}`}
+            {t('compagnie.classeCa', { classe: nomClasse(h), n: h.niveau, ca: v.ca })}
+            {ouLe(h) && (ouLe(h)!.statut === 'active' ? t('compagnie.avecToi') : t('compagnie.dans', { titre: ouLe(h)!.titre }))}
           </span>
           <span class="barre">
             <span class="barre-pleine pv-barre" style={{ width: `${Math.min(100, (100 * h.pv.actuels) / v.pvMax)}%` }} />
@@ -217,17 +219,19 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
   return (
     <>
       {actifs.length === 0 ? (
-        <p class="contexte">Personne encore. Crée ton premier héros : la saisie se fait pas à pas.</p>
+        <p class="contexte">{t('compagnie.personne')}</p>
       ) : (
         <div class="bloc">{actifs.map(ligne)}</div>
       )}
-      <Bouton icone="ajouter" onClick={onNouveau}>Nouveau héros</Bouton>
+      <Bouton icone="ajouter" onClick={onNouveau}>
+        {t('compagnie.nouveau')}
+      </Bouton>
       {presents.length > 0 && (
         <Repos heros={actifs.filter((h) => presents.includes(h.id))} onFait={() => listerHeros(base).then(setHeros)} />
       )}
       {repos.length > 0 && (
         <details class="anciens">
-          <summary>Au repos ({repos.length})</summary>
+          <summary>{t('compagnie.auReposN', { n: repos.length })}</summary>
           <div class="bloc">{repos.map(ligne)}</div>
         </details>
       )}
@@ -235,11 +239,11 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
       <div class="rangee">
         {heros.length > 0 && (
           <Bouton discret icone="partager" onClick={() => (setMessage(undefined), setAExporter(actifs.map((h) => h.id)))}>
-            Exporter
+            {t('compagnie.exporter')}
           </Bouton>
         )}
         <Bouton discret icone="importer" onClick={() => choix.current?.click()}>
-          Importer
+          {t('compagnie.importer')}
         </Bouton>
       </div>
       {/* Sans filtre : sur iPhone, une extension inconnue serait grisée dans Fichiers. Le contenu est vérifié. */}
@@ -264,13 +268,11 @@ export function ReposNuit() {
     <div class="carte repos">
       {bilan.sorte === 'long' ? (
         <p>
-          <strong>Une nuit réparatrice.</strong> {bilan.heros.map((h) => h.nom).join(', ')}{' '}
-          {bilan.heros.length > 1 ? 'retrouvent' : 'retrouve'} PV, dés de vie, emplacements de sorts et capacités.
+          <Gras texte={tp('repos.nuitReparatrice', bilan.heros.length, { noms: bilan.heros.map((h) => h.nom).join(', ') })} />
         </p>
       ) : (
         <p>
-          <strong>Une nuit hachée.</strong> Le repos a été interrompu : il ne vaut qu'un repos court. Les dés de vie se
-          dépensent dans la Compagnie.
+          <Gras texte={t('repos.nuitHachee')} />
         </p>
       )}
       {bilan.sorte === 'long' &&
@@ -278,7 +280,7 @@ export function ReposNuit() {
           .filter((h) => CHANGEMENT[h.classe] === 'tous' || CHANGEMENT[h.classe] === 'un')
           .map((h) => (
             <Bouton key={h.id} discret icone="sort" onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', herosId: h.id, ouvrirSorts: true })}>
-              {CHANGEMENT[h.classe] === 'tous' ? `Sorts préparés de ${h.nom}` : `${h.nom} : changer un sort ?`}
+              {CHANGEMENT[h.classe] === 'tous' ? t('repos.sortsPrepares', { nom: h.nom }) : t('repos.changerSort', { nom: h.nom })}
             </Bouton>
           ))}
     </div>
@@ -292,10 +294,7 @@ function Repos({ heros, onFait }: { heros: Heros[]; onFait: () => void }) {
     <div class="carte repos">
       {vue === 'long' ? (
         <>
-          <p>
-            Repos long : 8 heures, dont 6 de sommeil. Toute la Compagnie récupère ses PV, ses dés de vie, ses emplacements
-            de sorts et ses capacités.
-          </p>
+          <p>{t('repos.longAide')}</p>
           <div class="rangee">
             <Bouton
               onClick={async () => {
@@ -305,26 +304,26 @@ function Repos({ heros, onFait }: { heros: Heros[]; onFait: () => void }) {
                 onFait();
               }}
             >
-              Se reposer
+              {t('repos.seReposer')}
             </Bouton>
             <Bouton discret onClick={() => setVue('')}>
-              Annuler
+              {t('commun.annuler')}
             </Bouton>
           </div>
         </>
       ) : (
         <>
-          {vue === 'fait-long' && <p class="contexte">Repos long terminé : la Compagnie est d'attaque.</p>}
-          {vue === 'fait-court' && <p class="contexte">Repos court terminé.</p>}
+          {vue === 'fait-long' && <p class="contexte">{t('repos.longFini')}</p>}
+          {vue === 'fait-court' && <p class="contexte">{t('repos.courtFini')}</p>}
           <div class="rangee">
             <Bouton discret onClick={() => setVue('court')}>
-              Repos court
+              {t('repos.court')}
             </Bouton>
             <Bouton discret onClick={() => setVue('long')}>
-              Repos long
+              {t('repos.long')}
             </Bouton>
           </div>
-          <p class="contexte">Le Crépuscule s'en charge aussi : une nuit sans interruption vaut un repos long, à l'Aube.</p>
+          <p class="contexte">{t('repos.crepuscule')}</p>
         </>
       )}
     </div>
@@ -337,22 +336,20 @@ export function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => vo
   const [soins, setSoins] = useState<Record<string, number[]>>({});
   return (
     <div class="carte repos">
-      <p>
-        Repos court : une heure de halte. Chaque dé de vie dépensé rend le dé + Constitution (au moins 1 PV).
-      </p>
+      <p>{t('repos.courtAide')}</p>
       {hs.map((h) => {
         const v = calculer(h);
         return (
           <div key={h.id} class="repos-heros">
             <p>
-              <strong>{h.nom}</strong> · {h.pv.actuels}/{v.pvMax} PV · dés de vie {v.desDeVieRestants}/{h.niveau}
+              <strong>{h.nom}</strong> {t('repos.etat', { pv: h.pv.actuels, max: v.pvMax, d: v.desDeVieRestants, n: h.niveau })}
               {(soins[h.id] ?? []).length > 0 && <span class="contexte"> · +{soins[h.id]!.join(', +')}</span>}
             </p>
             <button
               class="choix"
               disabled={v.desDeVieRestants < 1 || h.pv.actuels < 1 || h.pv.actuels >= v.pvMax}
               onClick={async () => {
-                const l = jeterFormule(`${h.nom} : dé de vie`, `1d${v.deDeVie}`);
+                const l = jeterFormule(t('repos.deDeVieLibelle', { nom: h.nom }), `1d${v.deDeVie}`);
                 const r = depenserDeVie(h, l.total);
                 await base.heros.put(r.h);
                 setHs(hs.map((x) => (x.id === h.id ? r.h : x)));
@@ -360,7 +357,7 @@ export function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => vo
                 signalerHeros();
               }}
             >
-              Dépenser un dé de vie (d{v.deDeVie} {signe(v.mod.con)})
+              {t('repos.depenser', { f: v.deDeVie, mod: signe(v.mod.con) })}
             </button>
           </div>
         );
@@ -372,7 +369,7 @@ export function ReposCourt({ heros, onFini }: { heros: Heros[]; onFini: () => vo
           onFini();
         }}
       >
-        Fin du repos court
+        {t('repos.finCourt')}
       </Bouton>
     </div>
   );
@@ -433,7 +430,7 @@ export function FicheHeros({
           signalerHeros();
         }}
         onRetour={() => setSortOuvert(undefined)}
-        retour={`Retour à ${h.nom || 'la fiche'}`}
+        retour={t('fiche.retourA', { nom: h.nom || t('fiche.laFiche') })}
       />
     );
   }
@@ -447,10 +444,10 @@ export function FicheHeros({
   const lien = (etape: Etape) =>
     onModifier && !enCombat ? (
       <button class="modifier-lien" onClick={() => onModifier(h, etape)}>
-        modifier
+        {t('fiche.modifier')}
       </button>
     ) : null;
-  const nom = h.nom || 'Sans nom';
+  const nom = h.nom || t('compagnie.sansNom');
 
   return (
     <section class="ecran fiche fiche-heros">
@@ -458,8 +455,9 @@ export function FicheHeros({
         <div class="fiche-tete-texte">
           <h1>{nom}</h1>
           <p class="fiche-type">
-            {[h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(', ')}
-            {h.antagoniste && ` · antagoniste, FP ${libelleFp(h.antagoniste.fp)} (${xpDuFp(h.antagoniste.fp).toLocaleString('fr-FR')} PX)`}{' '}
+            {[h.espece, t('fiche.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(', ')}
+            {h.antagoniste &&
+              t('fiche.antagoniste', { fp: libelleFp(h.antagoniste.fp), xp: xpDuFp(h.antagoniste.fp).toLocaleString(locale()) })}{' '}
             {lien('identite')}
           </p>
         </div>
@@ -475,22 +473,22 @@ export function FicheHeros({
             const suivant = await enregistrerHeros(base, { ...h, niveau: h.niveau + 1 });
             setH(suivant);
             const apt = nouvellesAptitudes(suivant, await chargerAptitudes()).map((x) => x.nom);
-            setNouveautes([...(apt.length ? [`nouvelles aptitudes : ${apt.join(', ')}`] : []), ...nouveautesDuNiveau(suivant)]);
+            setNouveautes([...(apt.length ? [t('fiche.nouvellesAptitudes', { liste: apt.join(', ') })] : []), ...nouveautesDuNiveau(suivant)]);
             signalerHeros();
           }}
         >
-          Passer au niveau {h.niveau + 1}
+          {t('fiche.passerNiveau', { n: h.niveau + 1 })}
         </Bouton>
       )}
       {nouveautes && nouveautes.length > 0 && (
         <div class="carte nouveautes">
           <p>
-            <strong>Niveau {h.niveau} !</strong> {nouveautes.join(' ; ')}.
+            <Gras texte={t('fiche.niveauAtteint', { n: h.niveau, liste: nouveautes.join(' ; ') })} />
           </p>
           <div class="rangee">
-            {lanceDesSorts(h) && <Bouton onClick={() => (setNouveautes(undefined), setChoix(true))}>Choisir mes sorts</Bouton>}
+            {lanceDesSorts(h) && <Bouton onClick={() => (setNouveautes(undefined), setChoix(true))}>{t('fiche.choisirSorts')}</Bouton>}
             <Bouton discret onClick={() => setNouveautes(undefined)}>
-              Plus tard
+              {t('fiche.plusTard')}
             </Bouton>
           </div>
         </div>
@@ -498,25 +496,25 @@ export function FicheHeros({
 
       <div class="fiche-bloc">
         <p>
-          <strong>CA</strong> {v.ca}
+          <strong>{t('sort.ca')}</strong> {v.ca}
           <span class="fiche-sep" />
-          <strong>Initiative</strong>{' '}
-          <Jet titre="Lancer l'initiative" onJet={() => jeterD20(`${nom} : initiative`, v.initiative)}>
+          <strong>{t('bestiaire.initiative')}</strong>{' '}
+          <Jet titre={t('bestiaire.lancerInitiative')} onJet={() => jeterD20(t('bestiaire.jetInitiative', { nom }), v.initiative)}>
             {signe(v.initiative)}
           </Jet>
           <span class="fiche-sep" />
-          <strong>Vitesse</strong> {h.vitesse}
+          <strong>{t('sort.vitesse')}</strong> {h.vitesse}
         </p>
         <p>
-          <strong>Dés de vie</strong> {v.desDeVieRestants}/{h.niveau} (d{v.deDeVie})
+          <strong>{t('fiche.desDeVie')}</strong> {v.desDeVieRestants}/{h.niveau} (d{v.deDeVie})
           <span class="fiche-sep" />
-          <strong>Maîtrise</strong> {signe(v.maitrise)}
+          <strong>{t('fiche.maitrise')}</strong> {signe(v.maitrise)}
           <span class="fiche-sep" />
-          <strong>Perception passive</strong> {v.perceptionPassive} {lien('combat')}
+          <strong>{t('fiche.perceptionPassive')}</strong> {v.perceptionPassive} {lien('combat')}
         </p>
         <label class="case">
           <input type="checkbox" checked={h.inspiration} onChange={() => garder({ ...h, inspiration: !h.inspiration })} />
-          Inspiration héroïque
+          {t('fiche.inspiration')}
         </label>
       </div>
 
@@ -525,8 +523,8 @@ export function FicheHeros({
           <tr>
             <th />
             <th />
-            <th>mod</th>
-            <th>JS</th>
+            <th>{t('sort.mod')}</th>
+            <th>{t('sort.js')}</th>
           </tr>
         </thead>
         <tbody>
@@ -535,15 +533,19 @@ export function FicheHeros({
               <th>{NOMS_CARACS[k]}</th>
               <td>{h.carac[k]}</td>
               <td>
-                <Jet titre={`Test de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${nom} : ${NOMS_CARACS_LONGS[k]}`, v.mod[k])}>
+                <Jet titre={t('jet.test', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: NOMS_CARACS_LONGS[k] }), v.mod[k])}>
                   {signe(v.mod[k])}
                 </Jet>
               </td>
               <td>
-                <Jet titre={`Jet de sauvegarde de ${NOMS_CARACS_LONGS[k]}`} onJet={() => jeterD20(`${nom} : JS ${NOMS_CARACS_LONGS[k]}`, v.js[k])}>
+                <Jet titre={t('jet.sauvegardeDe', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.jsDe', { nom, carac: NOMS_CARACS_LONGS[k] }), v.js[k])}>
                   {signe(v.js[k])}
                 </Jet>
-                {h.jsMaitrise.includes(k) && <span class="marque" title="maîtrise">●</span>}
+                {h.jsMaitrise.includes(k) && (
+                  <span class="marque" title={t('fiche.maitriseTitre')}>
+                    ●
+                  </span>
+                )}
               </td>
             </tr>
           ))}
@@ -552,41 +554,43 @@ export function FicheHeros({
       <p class="fiche-lien">{lien('caracs')}</p>
 
       <details class="fiche-section">
-        <summary>Compétences</summary>
+        <summary>{t('fiche.competences')}</summary>
         <div class="competences">
           {COMPETENCES.map(({ nom: c }) => (
             <span key={c} class={h.competences[c] ? 'competence maitrisee' : 'competence'}>
               <span>
-                {c}
+                {nomCompetence(c)}
                 {h.competences[c] === 2 ? ' ◆' : h.competences[c] ? ' ●' : ''}
               </span>
-              <Jet titre={`Test de ${c}`} onJet={() => jeterD20(`${nom} : ${c}`, v.comp[c]!)}>
+              <Jet titre={t('jet.test', { carac: nomCompetence(c) })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: nomCompetence(c) }), v.comp[c]!)}>
                 {signe(v.comp[c]!)}
               </Jet>
             </span>
           ))}
         </div>
-        <p class="fiche-lien">● maîtrise · ◆ expertise {lien('maitrises')}</p>
+        <p class="fiche-lien">
+          {t('fiche.legendeMaitrise')} {lien('maitrises')}
+        </p>
       </details>
 
       <details class="fiche-section">
-        <summary>Armes et attaques</summary>
-        {h.armes.length === 0 && <p class="contexte">Aucune arme encore.</p>}
+        <summary>{t('fiche.armes')}</summary>
+        {h.armes.length === 0 && <p class="contexte">{t('fiche.aucuneArme')}</p>}
         {h.armes.map((a) => {
           const va = v.armes[a.id]!;
           return (
             <p key={a.id} class="fiche-entree">
               <strong>
-                <em>{a.nom || 'Arme'}.</em>
+                <em>{a.nom || t('fiche.arme')}.</em>
               </strong>{' '}
-              {va.magique && <span class="magique">✦ magique </span>}
+              {va.magique && <span class="magique">{t('fiche.magique')}</span>}
               <Jet
-                titre={`Attaque : ${a.nom}`}
-                onJet={() => jeterAttaque(`${nom} · ${a.nom}${va.magique ? ' (magique)' : ''}`, va.toucher, va.lignes)}
+                titre={t('fiche.attaqueDe', { nom: a.nom })}
+                onJet={() => jeterAttaque(`${nom} · ${a.nom}${va.magique ? t('fiche.magiqueParenthese') : ''}`, va.toucher, va.lignes)}
               >
                 {signe(va.toucher)}
               </Jet>{' '}
-              · <Jet titre={`Dégâts : ${a.nom}`} onJet={() => jeterDegats(`${nom} · ${a.nom}${va.magique ? ' (magique)' : ''}`, va.lignes)}>
+              · <Jet titre={t('fiche.degatsDe', { nom: a.nom })} onJet={() => jeterDegats(`${nom} · ${a.nom}${va.magique ? t('fiche.magiqueParenthese') : ''}`, va.lignes)}>
                 {libelleDegats(va.lignes)}
               </Jet>
               {a.notes && <span class="ligne-joueur"> {a.notes}</span>}
@@ -594,24 +598,24 @@ export function FicheHeros({
           );
         })}
         <p class="fiche-lien">
-          Touche le bonus pour attaquer : les dégâts suivent sur le plateau. {lien('armes')}
+          {t('fiche.toucheBonus')} {lien('armes')}
         </p>
       </details>
 
       {lanceDesSorts(h) && (
         <details class="fiche-section">
-          <summary>Magie</summary>
+          <summary>{t('fiche.magie')}</summary>
           <BlocMagie h={h} garder={garder} onSort={setSortOuvert} onChoisir={() => setChoix(true)} lien={lien('magie')} />
         </details>
       )}
       {h.sorts && !lanceDesSorts(h) && (
         <details class="fiche-section">
-          <summary>Magie</summary>
+          <summary>{t('fiche.magie')}</summary>
           <p>
-            <strong>DD des sorts</strong> {v.ddSorts}
+            <strong>{t('sort.dd')}</strong> {v.ddSorts}
             <span class="fiche-sep" />
-            <strong>Attaque</strong>{' '}
-            <Jet titre="Attaque de sort" onJet={() => jeterD20(`${nom} : attaque de sort`, v.attaqueSorts)}>
+            <strong>{t('sort.attaqueTitre')}</strong>{' '}
+            <Jet titre={t('sort.attaqueDeSort')} onJet={() => jeterD20(t('jet.attaqueSort', { nom }), v.attaqueSorts)}>
               {signe(v.attaqueSorts)}
             </Jet>{' '}
             <span class="contexte">({NOMS_CARACS[h.caracSorts]})</span>
@@ -619,7 +623,7 @@ export function FicheHeros({
           {v.emplacements.map((n, i) =>
             n > 0 ? (
               <div key={i} class="emplacements">
-                <span>Niv. {i + 1}</span>
+                <span>{t('sort.nivCourt', { n: i + 1 })}</span>
                 {Array.from({ length: n }, (_, k) => {
                   const utilises = h.emplacementsUtilises[i] ?? 0;
                   const plein = k >= utilises;
@@ -627,7 +631,7 @@ export function FicheHeros({
                     <button
                       key={k}
                       class={plein ? 'emplacement' : 'emplacement vide'}
-                      aria-label={plein ? `Dépenser un emplacement de niveau ${i + 1}` : `Récupérer un emplacement de niveau ${i + 1}`}
+                      aria-label={plein ? t('sort.depenser', { n: i + 1 }) : t('sort.recuperer', { n: i + 1 })}
                       onClick={() => {
                         const u = [...h.emplacementsUtilises];
                         u[i] = Math.max(0, Math.min(n, utilises + (plein ? 1 : -1)));
@@ -639,30 +643,32 @@ export function FicheHeros({
               </div>
             ) : null,
           )}
-          <p class="fiche-lien">Une pastille pleine est disponible ; touche-la pour la dépenser. {lien('magie')}</p>
+          <p class="fiche-lien">
+            {t('fiche.pastille')} {lien('magie')}
+          </p>
         </details>
       )}
 
       {CLASSES[h.classe] && (
         <details class="fiche-section">
-          <summary>Aptitudes de classe</summary>
+          <summary>{t('fiche.aptitudes')}</summary>
           <BlocAptitudes h={h} garder={garder} />
         </details>
       )}
 
       <details class="fiche-section">
-        <summary>Autres capacités</summary>
-        {h.capacites.length === 0 && <p class="contexte">Dons, objets, aptitudes d’autres livres… avec leurs usages.</p>}
+        <summary>{t('fiche.autresCapacites')}</summary>
+        {h.capacites.length === 0 && <p class="contexte">{t('fiche.capacitesAide')}</p>}
         {h.capacites.map((c) => (
           <div key={c.id} class="capacite">
             <span>
               {c.nom}
-              <span class="contexte"> · {c.recup === 'court' ? 'repos court' : 'repos long'}</span>
+              <span class="contexte">{c.recup === 'court' ? t('fiche.recupCourt') : t('fiche.recupLong')}</span>
             </span>
             <div class="compteur">
               <button
                 class="choix"
-                aria-label={`Utiliser ${c.nom}`}
+                aria-label={t('fiche.utiliser', { nom: c.nom })}
                 onClick={() => garder(majCapacite(h, c.id, Math.max(0, c.restant - 1)))}
               >
                 −
@@ -672,7 +678,7 @@ export function FicheHeros({
               </span>
               <button
                 class="choix"
-                aria-label={`Récupérer ${c.nom}`}
+                aria-label={t('fiche.recuperer', { nom: c.nom })}
                 onClick={() => garder(majCapacite(h, c.id, Math.min(c.max, c.restant + 1)))}
               >
                 +
@@ -684,14 +690,14 @@ export function FicheHeros({
       </details>
 
       <details class="fiche-section">
-        <summary>Équipement</summary>
-        <p class="contexte">CA {v.ca} : {v.caDetail.join(' + ')}</p>
+        <summary>{t('fiche.equipement')}</summary>
+        <p class="contexte">{t('fiche.caDetail', { ca: v.ca, detail: v.caDetail.join(' + ') })}</p>
         {v.alertes.map((a) => (
           <p key={a} class="alerte">
             {a}
           </p>
         ))}
-        {h.possessions.length === 0 && <p class="contexte">Rien encore.</p>}
+        {h.possessions.length === 0 && <p class="contexte">{t('fiche.rien')}</p>}
         {h.possessions.map((p) => (
           <label key={p.id} class="case possession">
             <input
@@ -701,29 +707,31 @@ export function FicheHeros({
             />
             <span>
               {p.quantite > 1 ? `${p.quantite} × ` : ''}
-              {p.nom || 'Objet'}
+              {p.nom || t('fiche.objet')}
               {p.magique && <span class="magique"> ✦</span>}
               <span class="contexte"> {resumePossession(p)}</span>
             </span>
           </label>
         ))}
         {h.equipement && <p class="fiche-entree">{h.equipement}</p>}
-        <p class="fiche-lien">Coché : porté sur soi. {lien('equipement')}</p>
+        <p class="fiche-lien">
+          {t('fiche.coche')} {lien('equipement')}
+        </p>
       </details>
 
       <details class="fiche-section">
-        <summary>Notes</summary>
-        {h.notes ? <p class="fiche-entree">{h.notes}</p> : <p class="contexte">Aucune note.</p>}
+        <summary>{t('fiche.notes')}</summary>
+        {h.notes ? <p class="fiche-entree">{h.notes}</p> : <p class="contexte">{t('fiche.aucuneNote')}</p>}
         <p class="fiche-lien">{lien('notes')}</p>
       </details>
 
       {h.antagoniste && !enCombat && (
         <Bouton icone="combat" onClick={() => void engagerAntagoniste(h)}>
-          Combattre {nom}
+          {t('fiche.combattre', { nom })}
         </Bouton>
       )}
       <Bouton discret icone="retour" onClick={onRetour}>
-        {enCombat ? 'Combat' : h.antagoniste ? 'Bestiaire' : 'Compagnie'}
+        {enCombat ? t('fiche.retourCombat') : h.antagoniste ? t('fiche.retourBestiaire') : t('fiche.retourCompagnie')}
       </Bouton>
       {!enCombat && (
       <div class="rangee">
@@ -734,7 +742,7 @@ export function FicheHeros({
               await garder({ ...h, actif: !h.actif });
             }}
           >
-            {h.actif ? 'Mettre au repos' : 'Rappeler dans la Compagnie'}
+            {h.actif ? t('fiche.mettreRepos') : t('fiche.rappeler')}
           </Bouton>
         )}
         {effacer ? (
@@ -745,11 +753,11 @@ export function FicheHeros({
             }}
           >
             <Ico n="effacer" />
-            Oui, effacer {nom}
+            {t('fiche.ouiEffacer', { nom })}
           </Bouton>
         ) : (
           <Bouton discret onClick={() => setEffacer(true)}>
-            Effacer la fiche
+            {t('fiche.effacer')}
           </Bouton>
         )}
       </div>
@@ -781,8 +789,8 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
   return (
     <div class={h.pv.actuels === 0 ? 'carte pv-carte a-terre' : 'carte pv-carte'}>
       <p class="pv-total">
-        <strong>{h.pv.actuels}</strong> / {pvMax} PV
-        {h.pv.temporaires > 0 && <span class="pv-temp"> +{h.pv.temporaires} temporaires</span>}
+        <strong>{h.pv.actuels}</strong> {t('fiche.pv', { max: pvMax })}
+        {h.pv.temporaires > 0 && <span class="pv-temp">{t('fiche.temporaires', { n: h.pv.temporaires })}</span>}
       </p>
       <div class="barre">
         <span class="barre-pleine pv-barre" style={{ width: `${Math.min(100, (100 * h.pv.actuels) / pvMax)}%` }} />
@@ -794,19 +802,19 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
           type="number"
           inputMode="numeric"
           min="0"
-          placeholder="PV"
+          placeholder={t('fiche.pvPlaceholder')}
           value={n}
           onInput={(e) => setN((e.target as HTMLInputElement).value)}
-          aria-label="Nombre de points de vie"
+          aria-label={t('fiche.pvAria')}
         />
         <button class="choix" disabled={!valeur} onClick={() => appliquer(-valeur)}>
-          Dégâts
+          {t('fiche.degats')}
         </button>
         <button class="choix" disabled={!valeur} onClick={() => appliquer(valeur)}>
-          Soins
+          {t('fiche.soins')}
         </button>
         <button class="choix" disabled={!n} onClick={temporaires}>
-          Temp.
+          {t('fiche.temp')}
         </button>
       </div>
     </div>
@@ -817,16 +825,16 @@ function PointsDeVie({ h, pvMax, onChange }: { h: Heros; pvMax: number; onChange
 
 export type Etape = 'identite' | 'caracs' | 'maitrises' | 'equipement' | 'combat' | 'armes' | 'magie' | 'notes';
 const ETAPES: Etape[] = ['identite', 'caracs', 'maitrises', 'equipement', 'combat', 'armes', 'magie', 'notes'];
-const TITRES: Record<Etape, string> = {
-  identite: 'Qui est-ce ?',
-  caracs: 'Caractéristiques',
-  maitrises: 'Maîtrises',
-  equipement: 'Armure et équipement',
-  combat: 'Au combat',
-  armes: 'Armes et attaques',
-  magie: 'Magie et capacités',
-  notes: 'Autres affaires et notes',
-};
+const TITRES = table<Etape>({
+  identite: 'etape.identite',
+  caracs: 'etape.caracs',
+  maitrises: 'etape.maitrises',
+  equipement: 'etape.equipement',
+  combat: 'etape.combat',
+  armes: 'etape.armes',
+  magie: 'etape.magie',
+  notes: 'etape.notes',
+});
 
 export function Edition({
   initial,
@@ -850,10 +858,10 @@ export function Edition({
   const nomManquant = !h.nom.trim();
 
   return (
-    <Ecran titre={`${h.nom.trim() || (h.antagoniste ? 'Nouvel antagoniste' : 'Nouveau héros')} · ${TITRES[etape]}`}>
+    <Ecran titre={t('edition.titre', { nom: h.nom.trim() || (h.antagoniste ? t('edition.nouvelAntagoniste') : t('compagnie.nouveau')), etape: TITRES[etape] })}>
       {creation && (
         <p class="contexte">
-          Étape {i + 1} sur {ETAPES.length}
+          {t('edition.etapeSur', { i: i + 1, n: ETAPES.length })}
         </p>
       )}
       {etape === 'identite' && <EtapeIdentite h={h} setH={setH} />}
@@ -867,33 +875,33 @@ export function Edition({
 
       {creation ? (
         <>
-          {nomManquant && etape === 'identite' && <p class="contexte">Il lui faut au moins un nom.</p>}
+          {nomManquant && etape === 'identite' && <p class="contexte">{t('edition.nomManquant')}</p>}
           {i < ETAPES.length - 1 ? (
             <Bouton desactive={nomManquant} onClick={() => setEtape(ETAPES[i + 1]!)}>
-              Suivant
+              {t('edition.suivant')}
             </Bouton>
           ) : (
             <Bouton desactive={nomManquant} icone="valider" onClick={enregistrer}>
-              {h.antagoniste ? `Ranger ${h.nom} au Bestiaire` : `Accueillir ${h.nom}`}
+              {h.antagoniste ? t('edition.ranger', { nom: h.nom }) : t('edition.accueillir', { nom: h.nom })}
             </Bouton>
           )}
           {i > 0 ? (
             <Bouton discret onClick={() => setEtape(ETAPES[i - 1]!)}>
-              Précédent
+              {t('edition.precedent')}
             </Bouton>
           ) : (
             <Bouton discret onClick={() => onFini()}>
-              Abandonner
+              {t('edition.abandonner')}
             </Bouton>
           )}
         </>
       ) : (
         <>
           <Bouton desactive={nomManquant} onClick={enregistrer}>
-            Enregistrer
+            {t('edition.enregistrer')}
           </Bouton>
           <Bouton discret onClick={() => onFini(initial)}>
-            Annuler
+            {t('commun.annuler')}
           </Bouton>
         </>
       )}
@@ -929,9 +937,9 @@ export function Nombre({
       value={valeur}
       aria-label={libelle}
       onInput={(e) => {
-        const t = (e.target as HTMLInputElement).value;
-        if (t === '') return;
-        onChange(Math.max(min, Math.min(max, Math.floor(Number(t)) || 0)));
+        const texte = (e.target as HTMLInputElement).value;
+        if (texte === '') return;
+        onChange(Math.max(min, Math.min(max, Math.floor(Number(texte)) || 0)));
       }}
     />
   );
@@ -941,10 +949,10 @@ export function Nombre({
 export function Corrigeable({ h, setH, cle, libelle }: PropsEtape & { cle: string; libelle: string }) {
   const calcule = sansCorrection(h, cle) ?? 0;
   const corrige = h.corrections[cle];
-  const changer = (t: string) => {
+  const changer = (texte: string) => {
     const { [cle]: _, ...reste } = h.corrections;
-    const n = Number(t.replace('−', '-'));
-    setH({ ...h, corrections: t.trim() === '' || Number.isNaN(n) ? reste : { ...reste, [cle]: Math.floor(n) } });
+    const n = Number(texte.replace('−', '-'));
+    setH({ ...h, corrections: texte.trim() === '' || Number.isNaN(n) ? reste : { ...reste, [cle]: Math.floor(n) } });
   };
   return (
     <label class="corrigeable">
@@ -957,7 +965,7 @@ export function Corrigeable({ h, setH, cle, libelle }: PropsEtape & { cle: strin
         value={corrige ?? ''}
         onInput={(e) => changer((e.target as HTMLInputElement).value)}
       />
-      <span class="contexte">{corrige === undefined ? 'calculé' : `calcul : ${calcule}`}</span>
+      <span class="contexte">{corrige === undefined ? t('edition.calcule') : t('edition.calcul', { n: calcule })}</span>
     </label>
   );
 }
@@ -966,17 +974,17 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
   return (
     <>
       <label class="champ">
-        Nom
+        {t('edition.nom')}
         <input class="saisie" value={h.nom} onInput={(e) => setH({ ...h, nom: (e.target as HTMLInputElement).value })} />
       </label>
       <ChoixOuAutre
-        titre="Espèce"
+        titre={t('edition.espece')}
         options={ESPECES_SRD}
         valeur={h.espece}
-        exemple="Demi-elfe, Aasimar…"
+        exemple={t('edition.exempleEspece')}
         onChange={(espece) => setH({ ...h, espece })}
       />
-      <p class="champ-titre">Classe</p>
+      <p class="champ-titre">{t('edition.classe')}</p>
       <div class="grille-choix trois">
         {ORDRE_CLASSES.map((c) => (
           <button key={c} class={h.classe === c ? 'choix actif' : 'choix'} onClick={() => setH(appliquerClasse(h, c))}>
@@ -985,23 +993,23 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
         ))}
       </div>
       <ChoixOuAutre
-        titre="Sous-classe"
+        titre={t('edition.sousClasse')}
         options={CLASSES[h.classe] ? [CLASSES[h.classe]!.sousClasseSrd] : []}
         valeur={h.sousClasse ?? ''}
-        exemple="une sous-classe d'un autre livre"
+        exemple={t('edition.exempleSousClasse')}
         aucune
-        onChange={(t) => {
+        onChange={(x) => {
           const { sousClasse: _, ...reste } = h;
-          setH(t ? { ...reste, sousClasse: t } : reste);
+          setH(x ? { ...reste, sousClasse: x } : reste);
         }}
       />
-      <p class="champ-titre">Niveau</p>
+      <p class="champ-titre">{t('edition.niveau')}</p>
       <div class="compteur">
-        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau - 1))} aria-label="Niveau de moins">
+        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau - 1))} aria-label={t('edition.niveauMoins')}>
           −
         </button>
         <span>{h.niveau}</span>
-        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau + 1))} aria-label="Niveau de plus">
+        <button class="choix" onClick={() => setH(changerNiveau(h, h.niveau + 1))} aria-label={t('edition.niveauPlus')}>
           +
         </button>
       </div>
@@ -1009,12 +1017,12 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
         <ChoixAntagoniste h={h} setH={setH} />
       ) : (
         <label class="corrigeable">
-          <span>XP déjà acquis</span>
-          <Nombre valeur={h.xpDepart} max={355000} libelle="XP déjà acquis" onChange={(xpDepart) => setH({ ...h, xpDepart })} />
-          <span class="contexte">avant d'entrer dans la Compagnie ; ses parts de combat s'y ajouteront</span>
+          <span>{t('edition.xpAcquis')}</span>
+          <Nombre valeur={h.xpDepart} max={355000} libelle={t('edition.xpAcquis')} onChange={(xpDepart) => setH({ ...h, xpDepart })} />
+          <span class="contexte">{t('edition.xpAide')}</span>
         </label>
       )}
-      <p class="contexte">La classe règle d'elle-même les jets de sauvegarde maîtrisés, les points de vie et la magie.</p>
+      <p class="contexte">{t('edition.classeRegle')}</p>
     </>
   );
 }
@@ -1028,7 +1036,7 @@ function ChoixAntagoniste({ h, setH }: PropsEtape) {
   const a = h.antagoniste!;
   return (
     <>
-      <p class="champ-titre">Univers</p>
+      <p class="champ-titre">{t('edition.univers')}</p>
       <div class="univers-filtre">
         {univers.map((u) => (
           <button
@@ -1041,7 +1049,7 @@ function ChoixAntagoniste({ h, setH }: PropsEtape) {
         ))}
       </div>
       <label class="champ">
-        Facteur de puissance
+        {t('bestiaire.facteur')}
         <select
           class="saisie"
           value={a.fp}
@@ -1049,12 +1057,12 @@ function ChoixAntagoniste({ h, setH }: PropsEtape) {
         >
           {FPS.map((f) => (
             <option key={f} value={f}>
-              FP {libelleFp(f)} · {xpDuFp(f).toLocaleString('fr-FR')} PX
+              {t('edition.fpOption', { fp: libelleFp(f), xp: xpDuFp(f).toLocaleString(locale()) })}
             </option>
           ))}
         </select>
       </label>
-      <p class="contexte">Le FP donné par l'aventure : il fixe les PX gagnés quand ton groupe le vainc.</p>
+      <p class="contexte">{t('edition.fpAide')}</p>
     </>
   );
 }
@@ -1089,7 +1097,7 @@ export function ChoixOuAutre({
       <div class="grille-choix trois">
         {aucune && (
           <button class={!valeur && !autre ? 'choix actif' : 'choix'} onClick={() => (setAutre(false), onChange(''))}>
-            aucune
+            {t('edition.aucune')}
           </button>
         )}
         {options.map((o) => (
@@ -1098,7 +1106,7 @@ export function ChoixOuAutre({
           </button>
         ))}
         <button class={autre ? 'choix actif' : 'choix'} onClick={() => (setAutre(true), onChange(''))}>
-          Autre…
+          {t('edition.autre')}
         </button>
       </div>
       {autre && (
@@ -1131,18 +1139,15 @@ function EtapeCaracs({ h, setH }: PropsEtape) {
             <strong>{signe(Math.floor((h.carac[k] - 10) / 2))}</strong>
             <button
               class="choix tirer"
-              aria-label={`Tirer ${NOMS_CARACS_LONGS[k]} : 4d6, on garde les 3 meilleurs`}
+              aria-label={t('edition.tirerAria', { carac: NOMS_CARACS_LONGS[k] })}
               onClick={() => setH({ ...h, carac: { ...h.carac, [k]: jeter4d6(NOMS_CARACS_LONGS[k]) } })}
             >
-              tirer 4d6
+              {t('edition.tirer')}
             </button>
           </label>
         ))}
       </div>
-      <p class="contexte">
-        Saisis les valeurs finales, bonus d'espèce et d'historique compris, ou tire-les : 4d6, on garde les 3 meilleurs.
-        Le modificateur suit tout seul.
-      </p>
+      <p class="contexte">{t('edition.caracsAide')}</p>
     </>
   );
 }
@@ -1157,7 +1162,7 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
   };
   return (
     <>
-      <p class="champ-titre">Jets de sauvegarde</p>
+      <p class="champ-titre">{t('edition.js')}</p>
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button key={k} class={h.jsMaitrise.includes(k) ? 'choix actif' : 'choix'} onClick={() => basculerJs(k)}>
@@ -1165,22 +1170,22 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
           </button>
         ))}
       </div>
-      <p class="champ-titre">Compétences</p>
-      <p class="contexte">Un toucher : maîtrise ●. Deux : expertise ◆. Trois : rien.</p>
+      <p class="champ-titre">{t('edition.competences')}</p>
+      <p class="contexte">{t('edition.competencesAide')}</p>
       <div class="grille-choix deux">
         {COMPETENCES.map(({ nom }) => (
           <button key={nom} class={h.competences[nom] ? 'choix actif' : 'choix'} onClick={() => basculerComp(nom)}>
-            {nom} {h.competences[nom] === 2 ? '◆' : h.competences[nom] ? '●' : ''} {signe(v.comp[nom]!)}
+            {nomCompetence(nom)} {h.competences[nom] === 2 ? '◆' : h.competences[nom] ? '●' : ''} {signe(v.comp[nom]!)}
           </button>
         ))}
       </div>
       <details class="anciens">
-        <summary>Corriger un nombre à la main</summary>
+        <summary>{t('edition.corriger')}</summary>
         {CARACS.map((k) => (
-          <Corrigeable key={k} h={h} setH={setH} cle={`js.${k}`} libelle={`JS ${NOMS_CARACS_LONGS[k]}`} />
+          <Corrigeable key={k} h={h} setH={setH} cle={`js.${k}`} libelle={t('edition.jsDe', { carac: NOMS_CARACS_LONGS[k] })} />
         ))}
         {COMPETENCES.map(({ nom }) => (
-          <Corrigeable key={nom} h={h} setH={setH} cle={`comp.${nom}`} libelle={nom} />
+          <Corrigeable key={nom} h={h} setH={setH} cle={`comp.${nom}`} libelle={nomCompetence(nom)} />
         ))}
       </details>
     </>
@@ -1190,19 +1195,16 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
 function EtapeCombat({ h, setH }: PropsEtape) {
   return (
     <>
-      <Corrigeable h={h} setH={setH} cle="ca" libelle="Classe d'armure" />
+      <Corrigeable h={h} setH={setH} cle="ca" libelle={t('edition.ca')} />
       <p class="contexte ca-detail">{calculer(h).caDetail.join(' + ')}</p>
       <label class="champ">
-        Vitesse
+        {t('edition.vitesse')}
         <input class="saisie" value={h.vitesse} onInput={(e) => setH({ ...h, vitesse: (e.target as HTMLInputElement).value })} />
       </label>
-      <Corrigeable h={h} setH={setH} cle="pvMax" libelle="PV maximum" />
-      <Corrigeable h={h} setH={setH} cle="initiative" libelle="Initiative" />
-      <Corrigeable h={h} setH={setH} cle="perceptionPassive" libelle="Perception passive" />
-      <p class="contexte">
-        Laisse vide pour garder le calcul. Les PV maximum suivent la règle : dé de vie plein au niveau 1, puis la moyenne
-        à chaque niveau, Constitution comprise.
-      </p>
+      <Corrigeable h={h} setH={setH} cle="pvMax" libelle={t('edition.pvMax')} />
+      <Corrigeable h={h} setH={setH} cle="initiative" libelle={t('edition.initiative')} />
+      <Corrigeable h={h} setH={setH} cle="perceptionPassive" libelle={t('edition.perception')} />
+      <p class="contexte">{t('edition.combatAide')}</p>
     </>
   );
 }
@@ -1241,7 +1243,7 @@ function EtapeArmes({ h, setH }: PropsEtape) {
         ) : (
           <button key={a.id} class="ligne" onClick={() => setOuverte(a.id)}>
             <span class="ligne-texte">
-              <span class="ligne-resume">{a.nom || 'Arme sans nom'}</span>
+              <span class="ligne-resume">{a.nom || t('arme.sansNom')}</span>
               <span class="ligne-joueur">
                 {signe(v.armes[a.id]!.toucher)} · {libelleDegats(v.armes[a.id]!.lignes)}
               </span>
@@ -1250,7 +1252,7 @@ function EtapeArmes({ h, setH }: PropsEtape) {
         ),
       )}
       <Bouton discret icone="ajouter" onClick={ajouter}>
-        Une arme
+        {t('arme.uneArme')}
       </Bouton>
     </>
   );
@@ -1268,11 +1270,11 @@ function EditeurArme({
   const va = v.armes[a.id]!;
   const ligne = (i: number, modif: Partial<LigneDegats>) =>
     onChange({ ...a, degats: a.degats.map((l, k) => (k === i ? { ...l, ...modif } : l)) });
-  const nbre = (t: string) => Number(t.replace('−', '-'));
+  const nbre = (x: string) => Number(x.replace('−', '-'));
   return (
     <div class="carte arme">
       <label class="champ">
-        Choisir dans les armes du SRD
+        {t('arme.choisirSrd')}
         <select
           class="saisie"
           value=""
@@ -1281,9 +1283,9 @@ function EditeurArme({
             if (choisie) onChange({ ...armeDepuisSrd(choisie, h, a.id), magique: a.magique });
           }}
         >
-          <option value="">— une arme —</option>
+          <option value="">{t('arme.option')}</option>
           {(['courante', 'guerre'] as const).map((cat) => (
-            <optgroup key={cat} label={cat === 'courante' ? 'Armes courantes' : 'Armes de guerre'}>
+            <optgroup key={cat} label={cat === 'courante' ? t('arme.courantes') : t('arme.guerre')}>
               {ARMES_SRD.filter((x) => x.categorie === cat).map((x) => (
                 <option key={x.nom} value={x.nom}>
                   {x.nom} ({x.des} {x.type})
@@ -1294,15 +1296,15 @@ function EditeurArme({
         </select>
       </label>
       <label class="champ">
-        Nom
+        {t('edition.nom')}
         <input
           class="saisie"
-          placeholder="Marteau de guerre du dragonnet"
+          placeholder={t('arme.exempleNom')}
           value={a.nom}
           onInput={(e) => onChange({ ...a, nom: (e.target as HTMLInputElement).value })}
         />
       </label>
-      <p class="champ-titre">Caractéristique d'attaque</p>
+      <p class="champ-titre">{t('arme.caracAttaque')}</p>
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button key={k} class={a.carac === k ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, carac: k })}>
@@ -1312,7 +1314,7 @@ function EditeurArme({
       </div>
       <label class="case">
         <input type="checkbox" checked={a.maitrise} onChange={() => onChange({ ...a, maitrise: !a.maitrise })} />
-        Maîtrisée (+{v.maitrise} au toucher)
+        {t('arme.maitrisee', { n: v.maitrise })}
       </label>
       <div class="rangee arme-options">
         <label class="case">
@@ -1321,11 +1323,11 @@ function EditeurArme({
             checked={estMagique(a)}
             onChange={() => onChange(estMagique(a) ? { ...a, estMagique: false, magique: 0 } : { ...a, estMagique: true })}
           />
-          Arme magique
+          {t('arme.magique')}
         </label>
         {estMagique(a) && (
           <label class="champ">
-            Bonus
+            {t('arme.bonus')}
             <select
               class="saisie"
               value={a.magique}
@@ -1333,7 +1335,7 @@ function EditeurArme({
             >
               {[0, 1, 2, 3].map((n) => (
                 <option key={n} value={n}>
-                  {n ? `+${n}` : 'aucun'}
+                  {n ? `+${n}` : t('arme.aucun')}
                 </option>
               ))}
             </select>
@@ -1341,49 +1343,46 @@ function EditeurArme({
         )}
       </div>
       {estMagique(a) && (
-        <p class="contexte">
-          Ses dégâts sont magiques : ils passent les résistances et immunités aux attaques non magiques. Un bonus +1 à +3
-          s'ajoute au toucher et aux dégâts de l'arme.
-        </p>
+        <p class="contexte">{t('arme.magiqueAide')}</p>
       )}
 
-      <p class="champ-titre">Dégâts</p>
+      <p class="champ-titre">{t('arme.degats')}</p>
       {a.degats.map((l, i) => (
         <div key={i} class="ligne-degats">
-          <select class="saisie" value={l.nombre} aria-label="Nombre de dés" onChange={(e) => ligne(i, { nombre: Number((e.target as HTMLSelectElement).value) })}>
+          <select class="saisie" value={l.nombre} aria-label={t('editSort.nombreDes')} onChange={(e) => ligne(i, { nombre: Number((e.target as HTMLSelectElement).value) })}>
             {NOMBRES_DES.map((n) => (
               <option key={n} value={n}>
                 {n || '—'}
               </option>
             ))}
           </select>
-          <select class="saisie" value={l.faces} aria-label="Dé" disabled={!l.nombre} onChange={(e) => ligne(i, { faces: Number((e.target as HTMLSelectElement).value) })}>
+          <select class="saisie" value={l.faces} aria-label={t('editSort.de')} disabled={!l.nombre} onChange={(e) => ligne(i, { faces: Number((e.target as HTMLSelectElement).value) })}>
             {FACES.map((f) => (
               <option key={f} value={f}>
                 d{f}
               </option>
             ))}
           </select>
-          <select class="saisie" value={l.bonus} aria-label="Bonus" onChange={(e) => ligne(i, { bonus: nbre((e.target as HTMLSelectElement).value) })}>
+          <select class="saisie" value={l.bonus} aria-label={t('arme.bonus')} onChange={(e) => ligne(i, { bonus: nbre((e.target as HTMLSelectElement).value) })}>
             {BONUS.map((n) => (
               <option key={n} value={n}>
                 {n >= 0 ? `+ ${n}` : `− ${-n}`}
               </option>
             ))}
           </select>
-          <select class="saisie type" value={l.type} aria-label="Type de dégâts" onChange={(e) => ligne(i, { type: (e.target as HTMLSelectElement).value })}>
-            {TYPES_DEGATS.map((t) => (
-              <option key={t} value={t}>
-                {t}
+          <select class="saisie type" value={l.type} aria-label={t('editSort.typeDegats')} onChange={(e) => ligne(i, { type: (e.target as HTMLSelectElement).value })}>
+            {TYPES_DEGATS.map((x) => (
+              <option key={x} value={x}>
+                {x}
               </option>
             ))}
           </select>
           <label class="case petite">
             <input type="checkbox" checked={l.plusMod} onChange={() => ligne(i, { plusMod: !l.plusMod })} />
-            ajouter aussi le mod. de {NOMS_CARACS[a.carac]} ({signe(v.mod[a.carac])})
+            {t('arme.ajouterMod', { carac: NOMS_CARACS[a.carac], mod: signe(v.mod[a.carac]) })}
           </label>
           {i > 0 && (
-            <button class="choix retirer" aria-label="Retirer ces dégâts" onClick={() => onChange({ ...a, degats: a.degats.filter((_, k) => k !== i) })}>
+            <button class="choix retirer" aria-label={t('arme.retirerDegats')} onClick={() => onChange({ ...a, degats: a.degats.filter((_, k) => k !== i) })}>
               ×
             </button>
           )}
@@ -1393,43 +1392,43 @@ function EditeurArme({
         discret
         onClick={() => onChange({ ...a, degats: [...a.degats, { nombre: 1, faces: 6, bonus: 0, type: 'foudre', plusMod: false }] })}
       >
-        + Ajouter des dégâts (foudre, feu…)
+        {t('arme.ajouterDegats')}
       </Bouton>
 
       <div class="apercu">
         <p>
           <strong>
-            <em>{a.nom || 'Arme'}.</em>
+            <em>{a.nom || t('fiche.arme')}.</em>
           </strong>{' '}
           {signe(va.toucher)} · {libelleDegats(va.lignes)}
         </p>
-        <button class="choix actif" onClick={() => jeterAttaque(`${h.nom || 'Héros'} · ${a.nom || 'arme'}`, va.toucher, va.lignes)}>
-          Essayer
+        <button class="choix actif" onClick={() => jeterAttaque(`${h.nom || t('arme.heros')} · ${a.nom || t('arme.armeMin')}`, va.toucher, va.lignes)}>
+          {t('arme.essayer')}
         </button>
       </div>
 
       <details class="anciens">
-        <summary>Note et toucher à la main</summary>
+        <summary>{t('arme.noteToucher')}</summary>
         <label class="champ">
-          Note
+          {t('arme.note')}
           <input
             class="saisie"
-            placeholder="Polyvalente (1d10), Lancer…"
+            placeholder={t('arme.exempleNote')}
             value={a.notes ?? ''}
             onInput={(e) => {
-              const t = (e.target as HTMLInputElement).value;
+              const x = (e.target as HTMLInputElement).value;
               const { notes: _, ...reste } = a;
-              onChange(t ? { ...reste, notes: t } : reste);
+              onChange(x ? { ...reste, notes: x } : reste);
             }}
           />
         </label>
-        <Corrigeable h={h} setH={setH} cle={`arme.${a.id}.toucher`} libelle="Bonus au toucher" />
+        <Corrigeable h={h} setH={setH} cle={`arme.${a.id}.toucher`} libelle={t('arme.bonusToucher')} />
       </details>
 
       <div class="rangee">
-        <Bouton onClick={onFermer}>Ranger</Bouton>
+        <Bouton onClick={onFermer}>{t('arme.ranger')}</Bouton>
         <Bouton discret onClick={onRetirer}>
-          Retirer l'arme
+          {t('arme.retirer')}
         </Bouton>
       </div>
     </div>
@@ -1449,11 +1448,11 @@ function EtapeMagie({ h, setH }: PropsEtape) {
     <>
       <label class="case">
         <input type="checkbox" checked={h.sorts} onChange={() => setH({ ...h, sorts: !h.sorts })} />
-        Lance des sorts
+        {t('magie.lanceSorts')}
       </label>
       {h.sorts && (
         <>
-          <p class="champ-titre">Caractéristique d'incantation</p>
+          <p class="champ-titre">{t('magie.caracIncantation')}</p>
           <div class="grille-choix trois">
             {CARACS.map((k) => (
               <button key={k} class={h.caracSorts === k ? 'choix actif' : 'choix'} onClick={() => setH({ ...h, caracSorts: k })}>
@@ -1461,48 +1460,48 @@ function EtapeMagie({ h, setH }: PropsEtape) {
               </button>
             ))}
           </div>
-          <Corrigeable h={h} setH={setH} cle="ddSorts" libelle="DD des sorts" />
-          <Corrigeable h={h} setH={setH} cle="attaqueSorts" libelle="Attaque de sort" />
-          <p class="champ-titre">Emplacements de sorts</p>
+          <Corrigeable h={h} setH={setH} cle="ddSorts" libelle={t('sort.dd')} />
+          <Corrigeable h={h} setH={setH} cle="attaqueSorts" libelle={t('sort.attaqueDeSort')} />
+          <p class="champ-titre">{t('magie.emplacements')}</p>
           {Array.from({ length: Math.max(v.emplacements.length, 1) }, (_, i) => (
-            <Corrigeable key={i} h={h} setH={setH} cle={`emp.${i}`} libelle={`Niveau ${i + 1}`} />
+            <Corrigeable key={i} h={h} setH={setH} cle={`emp.${i}`} libelle={t('sort.niveauN', { n: i + 1 })} />
           ))}
           {v.emplacements.length < 9 && (
             <Bouton
               discret
               onClick={() => setH({ ...h, corrections: { ...h.corrections, [`emp.${v.emplacements.length}`]: 1 } })}
             >
-              + Un niveau de sort de plus
+              {t('magie.niveauDePlus')}
             </Bouton>
           )}
-          <p class="contexte">Les emplacements suivent la table de la classe et du niveau ; corrige-les au besoin.</p>
+          <p class="contexte">{t('magie.emplacementsAide')}</p>
         </>
       )}
 
-      <p class="champ-titre">Capacités à usages</p>
+      <p class="champ-titre">{t('magie.capacites')}</p>
       {h.capacites.map((c) => (
         <div key={c.id} class="carte capacite-saisie">
           <input
             class="saisie"
-            placeholder="Imposition des mains"
+            placeholder={t('magie.exempleCapacite')}
             value={c.nom}
             onInput={(e) => majCap({ ...c, nom: (e.target as HTMLInputElement).value })}
           />
           <div class="rangee">
             <label class="corrigeable">
-              <span>Usages</span>
-              <Nombre valeur={c.max} min={1} max={99} libelle="Usages" onChange={(max) => majCap({ ...c, max, restant: max })} />
+              <span>{t('magie.usages')}</span>
+              <Nombre valeur={c.max} min={1} max={99} libelle={t('magie.usages')} onChange={(max) => majCap({ ...c, max, restant: max })} />
             </label>
             <div class="grille-choix deux">
               {(['long', 'court'] as const).map((r) => (
                 <button key={r} class={c.recup === r ? 'choix actif' : 'choix'} onClick={() => majCap({ ...c, recup: r })}>
-                  repos {r}
+                  {t(`magie.repos.${r}`)}
                 </button>
               ))}
             </div>
           </div>
           <Bouton discret onClick={() => setH({ ...h, capacites: h.capacites.filter((x) => x.id !== c.id) })}>
-            Retirer
+            {t('magie.retirer')}
           </Bouton>
         </div>
       ))}
@@ -1512,7 +1511,7 @@ function EtapeMagie({ h, setH }: PropsEtape) {
           setH({ ...h, capacites: [...h.capacites, { id: crypto.randomUUID(), nom: '', max: 1, restant: 1, recup: 'long' }] })
         }
       >
-        + Ajouter une capacité
+        {t('magie.ajouterCapacite')}
       </Bouton>
     </>
   );
@@ -1524,11 +1523,11 @@ const ARMURES_SRD = (armuresJson as { armures: ArmureSrd[] }).armures;
 
 function resumePossession(p: Possession): string {
   const morceaux: string[] = [];
-  if (p.armure) morceaux.push(`armure ${NOMS_CATEGORIES[p.armure.categorie]}, CA ${p.armure.base}`);
-  if (p.sorte === 'bouclier') morceaux.push('+2 CA');
-  if (p.bonusCa) morceaux.push(`${signe(p.bonusCa)} CA`);
-  if (p.bonusJs) morceaux.push(`${signe(p.bonusJs)} aux JS`);
-  if (p.harmonisation) morceaux.push('harmonisé');
+  if (p.armure) morceaux.push(t('possession.armure', { cat: NOMS_CATEGORIES[p.armure.categorie], ca: p.armure.base }));
+  if (p.sorte === 'bouclier') morceaux.push(t('possession.bouclier'));
+  if (p.bonusCa) morceaux.push(t('possession.bonusCa', { n: signe(p.bonusCa) }));
+  if (p.bonusJs) morceaux.push(t('possession.bonusJs', { n: signe(p.bonusJs) }));
+  if (p.harmonisation) morceaux.push(t('possession.harmonise'));
   if (p.notes) morceaux.push(p.notes);
   return morceaux.length ? `· ${morceaux.join(', ')}` : '';
 }
@@ -1538,7 +1537,7 @@ function useCatalogueObjets(): { objets: ObjetMagique[]; univers: Univers[] } | 
   const [c, setC] = useState<{ objets: ObjetMagique[]; univers: Univers[] }>();
   useEffect(() => {
     void Promise.all([chargerRegles(), listerObjetsPerso(base), listerUnivers(base)]).then(([r, perso, univers]) =>
-      setC({ objets: [...r.objets, ...perso].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), univers }),
+      setC({ objets: [...r.objets, ...perso].sort((a, b) => a.nom.localeCompare(b.nom, locale())), univers }),
     );
   }, []);
   return c;
@@ -1559,7 +1558,7 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
     <>
       <div class="carte ca-carte">
         <p>
-          <strong>CA {v.ca}</strong>
+          <strong>{t('equip.ca', { ca: v.ca })}</strong>
         </p>
         <p class="contexte">{v.caDetail.join(' + ')}</p>
         {v.alertes.map((a) => (
@@ -1582,18 +1581,18 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
             <span class="ligne-texte">
               <span class="ligne-resume">
                 {p.quantite > 1 ? `${p.quantite} × ` : ''}
-                {p.nom || 'Objet sans nom'}
+                {p.nom || t('equip.sansNom')}
                 {p.magique ? ' ✦' : ''}
               </span>
               <span class="ligne-joueur">
-                {p.equipe ? 'porté' : 'dans le sac'} {resumePossession(p)}
+                {p.equipe ? t('equip.porte') : t('equip.sac')} {resumePossession(p)}
               </span>
             </span>
           </button>
         ),
       )}
       <label class="champ">
-        Ajouter une armure du SRD
+        {t('equip.ajouterArmure')}
         <select
           class="saisie"
           value=""
@@ -1602,13 +1601,12 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
             if (a) ajouter(possessionArmure(a, crypto.randomUUID()));
           }}
         >
-          <option value="">— une armure —</option>
+          <option value="">{t('equip.optionArmure')}</option>
           {(['legere', 'intermediaire', 'lourde'] as const).map((cat) => (
-            <optgroup key={cat} label={`Armures ${NOMS_CATEGORIES[cat]}s`}>
+            <optgroup key={cat} label={t(`armure.groupe.${cat}`)}>
               {ARMURES_SRD.filter((a) => a.categorie === cat).map((a) => (
                 <option key={a.nom} value={a.nom}>
-                  {a.nom} (CA {a.base}
-                  {cat === 'legere' ? ' + Dex' : cat === 'intermediaire' ? ' + Dex max 2' : ''})
+                  {a.nom} ({t('equip.caArmure', { ca: a.base, dex: cat === 'legere' ? t('equip.dex') : cat === 'intermediaire' ? t('equip.dexMax') : '' })})
                 </option>
               ))}
             </optgroup>
@@ -1617,7 +1615,7 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
       </label>
       {catalogue && (
         <label class="champ">
-          Ajouter un objet magique
+          {t('equip.ajouterObjet')}
           <select
             class="saisie"
             value=""
@@ -1628,7 +1626,7 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
               ajouter({ ...possessionObjet(crypto.randomUUID()), ...m, equipe: m.bonusCa > 0 });
             }}
           >
-            <option value="">— un objet du SRD ou de tes univers —</option>
+            <option value="">{t('equip.optionObjet')}</option>
             {catalogue.univers
               .filter((u) => catalogue.objets.some((o) => universDeLObjet(o) === u.id))
               .map((u) => (
@@ -1647,7 +1645,7 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
       )}
       <div class="grille-choix trois">
         <button class="choix" onClick={() => ajouter(possessionBouclier(crypto.randomUUID()))}>
-          + Bouclier
+          {t('equip.bouclier')}
         </button>
         <button
           class="choix"
@@ -1658,16 +1656,13 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
             })
           }
         >
-          + Armure trouvée
+          {t('equip.armureTrouvee')}
         </button>
         <button class="choix" onClick={() => ajouter(possessionObjet(crypto.randomUUID()))}>
-          + Objet
+          {t('equip.objet')}
         </button>
       </div>
-      <p class="contexte">
-        La CA se calcule avec l'armure et le bouclier portés, la Dextérité et les objets magiques. Les armes se règlent à
-        l'étape suivante.
-      </p>
+      <p class="contexte">{t('equip.aide')}</p>
     </>
   );
 }
@@ -1696,21 +1691,21 @@ function EditeurPossession({
       </select>
     </label>
   );
-  const bonus = (n: number) => (n ? signe(n) : 'aucun');
+  const bonus = (n: number) => (n ? signe(n) : t('equip.aucun'));
   return (
     <div class="carte arme">
       <label class="champ">
-        Nom
+        {t('edition.nom')}
         <input
           class="saisie"
-          placeholder={p.sorte === 'armure' ? 'Cotte d’écailles de dragon bleu' : p.sorte === 'bouclier' ? 'Bouclier' : 'Cape de protection'}
+          placeholder={p.sorte === 'armure' ? t('equip.exempleArmure') : p.sorte === 'bouclier' ? t('equip.exempleBouclier') : t('equip.exempleObjet')}
           value={p.nom}
           onInput={(e) => onChange({ ...p, nom: (e.target as HTMLInputElement).value })}
         />
       </label>
       {armure && (
         <>
-          <p class="champ-titre">Catégorie</p>
+          <p class="champ-titre">{t('equip.categorie')}</p>
           <div class="grille-choix trois">
             {(['legere', 'intermediaire', 'lourde'] as const).map((c) => (
               <button key={c} class={armure.categorie === c ? 'choix actif' : 'choix'} onClick={() => onChange({ ...p, armure: { ...armure, categorie: c } })}>
@@ -1719,58 +1714,58 @@ function EditeurPossession({
             ))}
           </div>
           <div class="rangee">
-            {choixNombre('CA de base', armure.base, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], (base) => onChange({ ...p, armure: { ...armure, base } }))}
-            {choixNombre('Force requise', armure.force, [0, 11, 12, 13, 14, 15, 16, 17, 18], (force) => onChange({ ...p, armure: { ...armure, force } }), (n) => (n ? `For ${n}` : 'aucune'))}
+            {choixNombre(t('equip.caBase'), armure.base, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], (base) => onChange({ ...p, armure: { ...armure, base } }))}
+            {choixNombre(t('equip.forceRequise'), armure.force, [0, 11, 12, 13, 14, 15, 16, 17, 18], (force) => onChange({ ...p, armure: { ...armure, force } }), (n) => (n ? t('equip.force', { n }) : t('equip.aucune')))}
           </div>
           <label class="case">
             <input type="checkbox" checked={armure.discretion} onChange={() => onChange({ ...p, armure: { ...armure, discretion: !armure.discretion } })} />
-            Désavantage en Discrétion
+            {t('equip.desavantage')}
           </label>
         </>
       )}
       {p.sorte === 'objet' && (
         <label class="corrigeable">
-          <span>Quantité</span>
-          <Nombre valeur={p.quantite} min={1} max={999} libelle="Quantité" onChange={(quantite) => onChange({ ...p, quantite })} />
+          <span>{t('equip.quantite')}</span>
+          <Nombre valeur={p.quantite} min={1} max={999} libelle={t('equip.quantite')} onChange={(quantite) => onChange({ ...p, quantite })} />
         </label>
       )}
       <label class="case">
         <input type="checkbox" checked={p.equipe} onChange={() => onChange({ ...p, equipe: !p.equipe })} />
-        Porté sur soi
+        {t('equip.porteSurSoi')}
       </label>
       <label class="case">
         <input type="checkbox" checked={p.magique} onChange={() => onChange({ ...p, magique: !p.magique })} />
-        Magique
+        {t('equip.magique')}
       </label>
       {p.magique && (
         <>
           <div class="rangee">
-            {choixNombre('Bonus à la CA', p.bonusCa, [0, 1, 2, 3], (bonusCa) => onChange({ ...p, bonusCa }), bonus)}
-            {choixNombre('Bonus aux JS', p.bonusJs, [0, 1, 2, 3], (bonusJs) => onChange({ ...p, bonusJs }), bonus)}
+            {choixNombre(t('equip.bonusCa'), p.bonusCa, [0, 1, 2, 3], (bonusCa) => onChange({ ...p, bonusCa }), bonus)}
+            {choixNombre(t('equip.bonusJs'), p.bonusJs, [0, 1, 2, 3], (bonusJs) => onChange({ ...p, bonusJs }), bonus)}
           </div>
           <label class="case">
             <input type="checkbox" checked={p.harmonisation} onChange={() => onChange({ ...p, harmonisation: !p.harmonisation })} />
-            Harmonisé (trois objets au plus)
+            {t('equip.harmonise')}
           </label>
         </>
       )}
       <label class="champ">
-        Note
+        {t('equip.note')}
         <input
           class="saisie"
-          placeholder="Résistance à la foudre, trouvée dans l’antre du dragonnet…"
+          placeholder={t('equip.exempleNote')}
           value={p.notes ?? ''}
           onInput={(e) => {
-            const t = (e.target as HTMLInputElement).value;
+            const x = (e.target as HTMLInputElement).value;
             const { notes: _, ...reste } = p;
-            onChange(t ? { ...reste, notes: t } : reste);
+            onChange(x ? { ...reste, notes: x } : reste);
           }}
         />
       </label>
       <div class="rangee">
-        <Bouton onClick={onFermer}>Ranger</Bouton>
+        <Bouton onClick={onFermer}>{t('arme.ranger')}</Bouton>
         <Bouton discret onClick={onRetirer}>
-          Retirer
+          {t('magie.retirer')}
         </Bouton>
       </div>
     </div>
@@ -1778,28 +1773,28 @@ function EditeurPossession({
 }
 
 function EtapeNotes({ h, setH }: PropsEtape) {
-  const texte = (cle: 'equipement' | 'notes', t: string) => {
+  const texte = (cle: 'equipement' | 'notes', x: string) => {
     const { [cle]: _, ...reste } = h;
-    setH(t ? { ...reste, [cle]: t } : (reste as Heros));
+    setH(x ? { ...reste, [cle]: x } : (reste as Heros));
   };
   return (
     <>
       <label class="champ">
-        Autres affaires (texte libre)
+        {t('notes.affaires')}
         <textarea
           class="saisie"
           rows={4}
-          placeholder="Corde de chanvre, rations, lettre scellée…"
+          placeholder={t('notes.exempleAffaires')}
           value={h.equipement ?? ''}
           onInput={(e) => texte('equipement', (e.target as HTMLTextAreaElement).value)}
         />
       </label>
       <label class="champ">
-        Notes
+        {t('notes.notes')}
         <textarea
           class="saisie"
           rows={4}
-          placeholder="Dons, traits, serments, ce qu'il faut retenir…"
+          placeholder={t('notes.exempleNotes')}
           value={h.notes ?? ''}
           onInput={(e) => texte('notes', (e.target as HTMLTextAreaElement).value)}
         />
