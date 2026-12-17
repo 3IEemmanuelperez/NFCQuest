@@ -11,7 +11,7 @@ import {
   listerAntagonistes,
   listerHeros,
 } from "../domaine/compagnie";
-import { calculer, type Heros } from "../domaine/heros";
+import { calculer, estMort, type Heros } from "../domaine/heros";
 import { combatDepuisBestiaire, lireEtat } from "../domaine/jeu";
 import type { Id } from "../domaine/types";
 import { base } from "../donnees/base";
@@ -249,7 +249,7 @@ export function AppliquerJet() {
           const hors = h
             ? h.antagoniste
               ? h.pv.actuels <= 0 && mode !== "soins"
-              : h.agonie?.etat === "mort"
+              : estMort(h)
             : c.pv <= 0 && mode !== "soins";
           return (
             <button
@@ -778,7 +778,7 @@ function Suivi({
   /** Hors combat : une créature (ou un antagoniste) à 0 PV, un héros mort. Un héros à terre joue encore. */
   const horsCombat = (c: Combattant) => {
     const h = c.herosId ? heros.get(c.herosId) : undefined;
-    if (h) return h.antagoniste ? h.pv.actuels <= 0 : h.agonie?.etat === "mort";
+    if (h) return h.antagoniste ? h.pv.actuels <= 0 : estMort(h);
     return c.pv <= 0;
   };
   const commencer = () => {
@@ -899,7 +899,7 @@ function Suivi({
         const ko = h
           ? h.antagoniste
             ? h.pv.actuels <= 0
-            : h.agonie?.etat === "mort"
+            : estMort(h)
           : pv <= 0;
         return (
           <div

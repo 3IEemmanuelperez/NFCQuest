@@ -389,3 +389,32 @@ describe('B4 : la CA se calcule avec l’équipement', () => {
     expect(normaliserHeros({ ...paladin(), ca: 10 } as Heros).corrections['ca']).toBeUndefined();
   });
 });
+
+describe('5.21.1 · un « mort » remonté au-dessus de 0 PV', () => {
+  // Le paladin restait à 26/36 : une agonie « mort » restée sur la fiche bloquait soins, dégâts et repos.
+  const fige = (): Heros => ({ ...paladin(), pv: { actuels: 26, temporaires: 0 }, agonie: { succes: 0, echecs: 3, etat: 'mort' } });
+
+  it('se soigne, prend des coups et récupère tout au repos long', () => {
+    const max = calculer(fige()).pvMax;
+    expect(soigner(fige(), 5, max).pv.actuels).toBe(31);
+    expect(subirDegats(fige(), 5, max).pv.actuels).toBe(21);
+    expect(reposLong(fige()).pv.actuels).toBe(max);
+  });
+
+  it('la fiche relue oublie l’agonie au-dessus de 0 PV, pas à 0 PV', () => {
+    expect(normaliserHeros(fige()).agonie).toBeUndefined();
+    const vraimentMort = { ...fige(), pv: { actuels: 0, temporaires: 0 } };
+    expect(normaliserHeros(vraimentMort).agonie?.etat).toBe('mort');
+    expect(soigner(vraimentMort, 5, 36).pv.actuels).toBe(0);
+    expect(reposLong(vraimentMort).pv.actuels).toBe(0);
+  });
+
+  it('par la base aussi : les soins de la fiche remontent les PV', async () => {
+    const db = new BaseQuete('pv-fige');
+    await db.heros.put(fige());
+    const apres = await changerPv(db, 'p', 4);
+    expect(apres?.pv.actuels).toBe(30);
+    expect((await lireHeros(db, 'p'))?.pv.actuels).toBe(30);
+    db.close();
+  });
+});

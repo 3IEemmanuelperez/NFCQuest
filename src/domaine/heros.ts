@@ -415,12 +415,19 @@ export function nomClasse(h: Heros): string {
 // ---------------------------------------------------------------- points de vie
 
 /**
+ * Mort : trois échecs contre la mort, et toujours à 0 PV. Une fiche remontée au-dessus de 0 PV par
+ * un autre chemin (niveau gagné, fiche corrigée, sauvegarde ancienne) n'est plus morte : elle se soigne,
+ * prend des coups et se repose comme les autres (5.21.1).
+ */
+export const estMort = (h: Pick<Heros, 'agonie' | 'pv'>): boolean => h.agonie?.etat === 'mort' && h.pv.actuels <= 0;
+
+/**
  * Des dégâts : les PV temporaires d'abord, jamais sous 0. À 0 PV, le héros est en péril ;
  * si le reste des dégâts atteint ses PV max, il meurt sur le coup (règle des dégâts massifs).
  * Déjà à 0 PV, chaque coup est un échec contre la mort (deux pour un critique).
  */
 export function subirDegats(h: Heros, n: number, pvMax = Infinity, critique = false): Heros {
-  if (n <= 0 || h.agonie?.etat === 'mort') return h;
+  if (n <= 0 || estMort(h)) return h;
   const tmp = Math.min(h.pv.temporaires, n);
   const reste = n - tmp;
   const pv = { temporaires: h.pv.temporaires - tmp, actuels: Math.max(0, h.pv.actuels - reste) };
@@ -439,7 +446,7 @@ export function subirDegats(h: Heros, n: number, pvMax = Infinity, critique = fa
 
 /** Des soins : jusqu'au max ; dès 1 PV, l'agonie est oubliée. Les morts ne se soignent pas. */
 export function soigner(h: Heros, n: number, pvMax: number): Heros {
-  if (n <= 0 || h.agonie?.etat === 'mort') return h;
+  if (n <= 0 || estMort(h)) return h;
   const { agonie: _, ...reste } = h;
   return { ...reste, pv: { ...h.pv, actuels: Math.min(pvMax, h.pv.actuels + n) } };
 }
@@ -451,7 +458,7 @@ export interface ResultatMort {
 
 /** Un jet de sauvegarde contre la mort (d20 naturel) : 10+ réussite, 1 = deux échecs, 20 = 1 PV. */
 export function jetContreLaMort(h: Heros, d20: number): ResultatMort {
-  if (h.pv.actuels > 0 || h.agonie?.etat === 'mort' || h.agonie?.etat === 'stabilise') return { h, texte: '' };
+  if (h.pv.actuels > 0 || estMort(h) || h.agonie?.etat === 'stabilise') return { h, texte: '' };
   if (d20 === 20) {
     const { agonie: _, ...reste } = h;
     return { h: { ...reste, pv: { ...h.pv, actuels: 1 } }, texte: `${h.nom} se relève avec 1 PV !` };
@@ -469,7 +476,7 @@ export function jetContreLaMort(h: Heros, d20: number): ResultatMort {
 
 /** Repos long : tous les PV, tous les dés de vie, les emplacements et toutes les capacités. */
 export function reposLong(h: Heros): Heros {
-  if (h.agonie?.etat === 'mort') return h;
+  if (estMort(h)) return h;
   const { agonie: _, ...reste } = h;
   return {
     ...reste,
@@ -484,7 +491,7 @@ export function reposLong(h: Heros): Heros {
 
 /** Repos court : les capacités « repos court », et la magie de pacte de l'occultiste. */
 export function reposCourt(h: Heros): Heros {
-  if (h.agonie?.etat === 'mort' || h.pv.actuels < 1) return h;
+  if (estMort(h) || h.pv.actuels < 1) return h;
   return {
     ...h,
     capacites: h.capacites.map((c) => (c.recup === 'court' ? { ...c, restant: c.max } : c)),
@@ -571,6 +578,9 @@ export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
     pv: { ...neuf.pv, ...h.pv },
     grimoire: { ...neuf.grimoire, ...h.grimoire },
   } as Heros;
+  // L'agonie ne vaut qu'à 0 PV : au-dessus, une trace restée là (un « mort » remonté à 26 PV) bloquait
+  // soins, dégâts et repos (5.21.1). On l'oublie.
+  if (fiche.pv.actuels > 0 && fiche.agonie) delete fiche.agonie;
   // 0.13 : les dégâts étaient « des: '1d8' » et leur bonus une correction cachée ; ils ont maintenant leurs champs.
   const corrections = { ...fiche.corrections };
   const armes = fiche.armes.map((a) => ({
