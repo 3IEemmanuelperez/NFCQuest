@@ -10,6 +10,8 @@ import type { BadgeId } from '../badges';
 import type { Id, Moment } from './types';
 import type { Declencheur } from './actions';
 import type { Fp } from './combat';
+import { t, type Cle } from '../i18n';
+import { type Carac } from './bestiaire';
 
 /**
  * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' entrée (5.7 : il peut y en avoir plusieurs),
@@ -69,7 +71,11 @@ export interface Donjon {
   majLe: string;
 }
 
-export const NOMS_CAPS = ['Nord', 'Est', 'Sud', 'Ouest'] as const;
+const IDS_CAPS = ['nord', 'est', 'sud', 'ouest'] as const;
+/** Nord, Est, Sud, Ouest : lus dans la langue courante (NOMS_CAPS[0], NOMS_CAPS.map…). */
+export const NOMS_CAPS: readonly string[] = new Proxy([...IDS_CAPS], {
+  get: (a, k) => (typeof k === 'string' && /^\d$/.test(k) && a[Number(k)] ? t(`cap.${a[Number(k)]!}`) : Reflect.get(a, k)),
+});
 
 /** Une grille : une ou plusieurs couches de largeur × hauteur cases. */
 export type Grille = Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> & { z?: number };
@@ -79,8 +85,8 @@ export const nbNiveaux = (g: Grille) => Math.max(1, Math.round(g.cases.length / 
 /** « Pos 12/07 · Dir Nord » : la colonne (x) puis la ligne (y), comptées depuis 0 comme dans l'éditeur. */
 export function position(d: Pick<Donjon, 'x' | 'y' | 'cap'> & { z?: number; niveaux?: number }): string {
   const deux = (n: number) => String(n).padStart(2, '0');
-  const niv = (d.niveaux ?? 1) > 1 ? ` · Niv ${(d.z ?? 0) + 1}` : '';
-  return `Pos ${deux(d.x)}/${deux(d.y)}${niv} · Dir ${NOMS_CAPS[d.cap]}`;
+  const niv = (d.niveaux ?? 1) > 1 ? t('donjon.niv', { n: (d.z ?? 0) + 1 }) : '';
+  return t('donjon.position', { x: deux(d.x), y: deux(d.y), niv, cap: NOMS_CAPS[d.cap]! });
 }
 const DX = [0, 1, 0, -1] as const;
 const DY = [-1, 0, 1, 0] as const;
@@ -244,12 +250,12 @@ export function lireCsv(texte: string): Grille {
     if (l && !l.startsWith('#') && !l.startsWith("'")) blocs[blocs.length - 1]!.push(l);
   }
   const couches = blocs.filter((b) => b.length).map((b) => b.map((l) => l.split(/[,;\t ]+/).filter(Boolean)));
-  if (!couches.length) throw new Error('Ce fichier est vide.');
-  if (couches.length > 9) throw new Error('9 niveaux au plus.');
+  if (!couches.length) throw new Error(t('donjon.erreur.vide'));
+  if (couches.length > 9) throw new Error(t('donjon.erreur.neuf'));
   const largeur = Math.max(...couches.flat().map((r) => r.length));
   const hauteur = Math.max(...couches.map((c) => c.length));
-  if (largeur < 3 || hauteur < 3) throw new Error('Il faut au moins 3 × 3 cases.');
-  if (largeur > 100 || hauteur > 100) throw new Error('100 × 100 cases au plus.');
+  if (largeur < 3 || hauteur < 3) throw new Error(t('donjon.erreur.petit'));
+  if (largeur > 100 || hauteur > 100) throw new Error(t('donjon.erreur.grand'));
   const code: Record<string, Case> = { '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P' };
   let cases = '';
   for (const rangs of couches)
@@ -260,7 +266,7 @@ export function lireCsv(texte: string): Grille {
         cases += bord ? '#' : (v !== undefined && code[v]) || '#';
       }
   const d = { largeur, hauteur, cases };
-  if (!premiereCaseLibre(d)) throw new Error('Aucun couloir : il n’y a nulle part où marcher.');
+  if (!premiereCaseLibre(d)) throw new Error(t('donjon.erreur.couloir'));
   return d;
 }
 
@@ -585,8 +591,8 @@ export function directionDe(d: Pick<Donjon, 'x' | 'y' | 'cap'>, x: number, y: nu
   const av = dx * DX[d.cap] + dy * DY[d.cap];
   const dr = ((d.cap + 1) % 4) as Cap;
   const cote = dx * DX[dr] + dy * DY[dr];
-  if (Math.abs(av) >= Math.abs(cote)) return av >= 0 ? 'devant toi' : 'derrière toi';
-  return cote > 0 ? 'sur ta droite' : 'sur ta gauche';
+  if (Math.abs(av) >= Math.abs(cote)) return t(av >= 0 ? 'direction.devant' : 'direction.derriere');
+  return t(cote > 0 ? 'direction.droite' : 'direction.gauche');
 }
 
 // ---------------------------------------------------------------- les pièges
@@ -594,26 +600,27 @@ export function directionDe(d: Pick<Donjon, 'x' | 'y' | 'cap'>, x: number, y: nu
 export interface Piege {
   nom: string;
   texte: string;
-  carac: 'Dextérité' | 'Constitution' | 'Force' | 'Sagesse';
+  carac: Carac;
   dd: number;
   degats: string;
   type: string;
 }
 
-const PIEGES: Omit<Piege, 'dd' | 'degats'>[] = [
-  { nom: 'Dalle piégée', texte: 'Une dalle s’enfonce sous ton pied ; des fléchettes jaillissent des murs.', carac: 'Dextérité', type: 'perforants' },
-  { nom: 'Fosse', texte: 'Le sol se dérobe : une fosse s’ouvre sous tes pas.', carac: 'Dextérité', type: 'contondants' },
-  { nom: 'Gaz empoisonné', texte: 'Un sifflement, puis une odeur âcre : un gaz verdâtre envahit le couloir.', carac: 'Constitution', type: 'de poison' },
-  { nom: 'Lame pendulaire', texte: 'Une lame en croissant balaie le passage à hauteur de taille.', carac: 'Dextérité', type: 'tranchants' },
-  { nom: 'Bloc qui tombe', texte: 'Un craquement au plafond : un bloc de pierre se détache.', carac: 'Force', type: 'contondants' },
-  { nom: 'Glyphe de givre', texte: 'Une rune s’illumine au sol et souffle un froid mordant.', carac: 'Constitution', type: 'de froid' },
-  { nom: 'Rune de feu', texte: 'Un symbole gravé s’embrase : les flammes lèchent le couloir.', carac: 'Dextérité', type: 'de feu' },
-  { nom: 'Murmures', texte: 'Des voix sans corps chuchotent ton nom ; ta tête se met à tourner.', carac: 'Sagesse', type: 'psychiques' },
+const PIEGES: { id: string; carac: Carac }[] = [
+  { id: 'dalle', carac: 'dex' },
+  { id: 'fosse', carac: 'dex' },
+  { id: 'gaz', carac: 'con' },
+  { id: 'lame', carac: 'dex' },
+  { id: 'bloc', carac: 'for' },
+  { id: 'givre', carac: 'con' },
+  { id: 'feu', carac: 'dex' },
+  { id: 'murmures', carac: 'sag' },
 ];
 
 /** Un piège à la mesure du héros (DMG : DD 10 à 20, dégâts par palier). */
 export function tirerPiege(niveau: number, etage: number, h: Hasard): Piege {
-  const p = choisir(PIEGES, h);
+  const x = choisir(PIEGES, h);
+  const p = { nom: t(`piege.${x.id}` as Cle), texte: t(`piege.${x.id}.texte` as Cle), type: t(`piege.${x.id}.type` as Cle), carac: x.carac };
   const palier = niveau <= 4 ? 0 : niveau <= 10 ? 1 : niveau <= 16 ? 2 : 3;
   const dd = Math.min(20, [12, 14, 16, 18][palier]! + Math.floor((etage - 1) / 3));
   const degats = ['2d10', '4d10', '10d10', '18d10'][palier]!;
@@ -734,7 +741,7 @@ export interface ChoixEntree {
 }
 
 /** « La Moria » ou « La Moria · entrée 2 ». */
-export const nomChoixEntree = (c: ChoixEntree) => (c.total > 1 ? `${c.d.nom} · entrée ${c.porte.n}` : c.d.nom);
+export const nomChoixEntree = (c: ChoixEntree) => (c.total > 1 ? t('donjon.entreeN', { nom: c.d.nom, n: c.porte.n }) : c.d.nom);
 
 /** Les entrées qu'on peut donner à un lieu : les libres, et celle qu'il a déjà. */
 export async function donjonsLiables(db: BaseQuete, lieuId?: Id): Promise<ChoixEntree[]> {
@@ -777,7 +784,7 @@ export function issueIci(d: Donjon): Porte | undefined {
 export async function ressortir(db: BaseQuete, d: Donjon, lieuId: Id, maintenant = new Date()): Promise<Donjon> {
   const lieu = await db.lieux.get(lieuId);
   const x = await enregistrerDonjon(db, { ...d, porteActuelle: lieuId }, maintenant);
-  const texte = `Donjon « ${d.nom} » : on ressort à ${lieu?.nom ?? 'un lieu'}.`;
+  const texte = t('donjon.ressort', { nom: d.nom, lieu: lieu?.nom ?? t('donjon.unLieu') });
   const entreeId = await noterDonjon(db, texte, 'lieu', maintenant);
   const { journee } = await lireEtat(db);
   if (lieu && journee?.ouverte) {

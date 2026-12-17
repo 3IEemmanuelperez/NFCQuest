@@ -56,7 +56,7 @@ import {
   type Geste,
   type Piege,
 } from '../domaine/donjon';
-import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_DIFFICULTES } from '../domaine/bestiaire';
+import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_CARACS_LONGS, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
   COMPETENCE_VERBE,
   equipement,
@@ -87,7 +87,6 @@ import {
 import { herosPresents } from '../domaine/compagnie';
 import { calculer, type Heros } from '../domaine/heros';
 import { changerPv, reposDeLaCompagnie } from '../domaine/compagnie';
-import type { Carac } from '../domaine/bestiaire';
 import { ReposCourt, signalerHeros } from './compagnie';
 import { cleNom } from '../domaine/lieux';
 import { chargerBestiaireComplet, SRD, type Univers } from '../domaine/univers';
@@ -111,6 +110,7 @@ import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
+import { locale, nommes, t, table, tp, type Cle } from '../i18n';
 
 // ---------------------------------------------------------------- la vue en fil de fer
 
@@ -233,7 +233,7 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
 function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
   const lignes = useMemo(() => lignesVue(d), [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee]);
   return (
-    <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={`Vue du donjon, face au ${NOMS_CAPS[d.cap]}`}>
+    <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={t('donjon.vueAria', { cap: NOMS_CAPS[d.cap]! })}>
       <rect x="0.5" y="0.5" width={W - 1} height={W - 1} class="cadre" />
       {lignes.map(([x1, y1, x2, y2, o], n) => (
         <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} />
@@ -258,7 +258,7 @@ function Carte({ d }: { d: Donjon }) {
       cases.push(<rect key={i} x={x * c} y={y * c} width={c} height={c} class={cls} />);
     }
   return (
-    <svg class="carte-donjon" viewBox={`0 0 ${d.largeur * c} ${d.hauteur * c}`} role="img" aria-label="Carte des cases déjà vues">
+    <svg class="carte-donjon" viewBox={`0 0 ${d.largeur * c} ${d.hauteur * c}`} role="img" aria-label={t('donjon.carteAria')}>
       {cases}
       <text x={d.x * c + c / 2} y={d.y * c + c * 0.8} class="heros" font-size={c}>
         {fleche}
@@ -269,8 +269,8 @@ function Carte({ d }: { d: Donjon }) {
 
 // ---------------------------------------------------------------- la partie
 
-const NOMS_ORIGINES = { hasard: 'au hasard', csv: 'importé', dessin: 'dessiné' } as const;
-const NOMS_DONJONS = ['La crypte oubliée', 'Les galeries du roi nain', 'Le terrier des ombres', 'Les catacombes', 'La mine abandonnée', 'Le temple englouti', 'Les oubliettes', 'Le dédale de givre', 'La tanière du ver', 'Les caves du baron'];
+const NOMS_ORIGINES = table<'hasard' | 'csv' | 'dessin'>({ hasard: 'donjon.origine.hasard', csv: 'donjon.origine.csv', dessin: 'donjon.origine.dessin' });
+const nomsDonjons = () => t('donjon.noms').split('|');
 
 type Etat =
   | { type: 'rien' }
@@ -339,9 +339,12 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     const ici = caseBrute(x, x.x, x.y);
     const p = passages(x);
     const issue = issueIci(x);
-    if (issue?.lieuId) setMessage(`Une issue : elle mène à ${nomsLieux.get(issue.lieuId) ?? 'un lieu'}.`);
-    else if (ici === 'E') setMessage(p.monter && p.descendre ? 'Une échelle monte et descend.' : p.monter ? 'Une échelle monte.' : p.descendre ? 'Une échelle descend.' : 'Une échelle.');
-    else if (p.monter) setMessage('Un escalier remonte ici.');
+    if (issue?.lieuId) setMessage(t('donjon.issueVers', { lieu: nomsLieux.get(issue.lieuId) ?? t('donjon.unLieu') }));
+    else if (ici === 'E')
+      setMessage(
+        t(p.monter && p.descendre ? 'donjon.echelleMonteDescend' : p.monter ? 'donjon.echelleMonte' : p.descendre ? 'donjon.echelleDescend' : 'donjon.echelle'),
+      );
+    else if (p.monter) setMessage(t('donjon.escalierRemonte'));
   };
 
   const declencher = (x: Donjon, e: Evenement | undefined) => {
@@ -360,7 +363,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   };
   const lancerRencontre = (x: Donjon, r: Rencontre) => {
     setEtat({ type: 'rencontre', r });
-    void noterDonjon(base, `Donjon « ${x.nom} » : ${r.nombre > 1 ? `${r.nombre} × ` : ''}${r.creature.nom} surgit.`);
+    void noterDonjon(base, t('donjon.surgit', { nom: x.nom, qui: `${r.nombre > 1 ? `${r.nombre} × ` : ''}${r.creature.nom}` }));
   };
 
   const geste = (g: Geste) => {
@@ -371,14 +374,17 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     // La Perception passive veille à chaque pas : un piège devant, un courant d'air dans un mur.
     const pa = perceptionPassive(r.d, pp);
     setD(pa.d);
-    const qui = vigie?.nom ?? 'Tu';
     const vu = pa.pieges.length
-      ? `${qui} ${vigie ? 'repère' : 'repères'} un piège devant !`
+      ? vigie
+        ? t('donjon.repere', { qui: vigie.nom })
+        : t('donjon.reperesTu')
       : pa.secrets.length
-        ? `${qui} ${vigie ? 'sent' : 'sens'} un courant d’air dans le mur…`
+        ? vigie
+          ? t('donjon.sent', { qui: vigie.nom })
+          : t('donjon.sensTu')
         : undefined;
     if (r.deplace) declencher(pa.d, evenementSur(pa.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
-    else if (g === 'avancer' || g === 'reculer') setMessage('Un mur.');
+    else if (g === 'avancer' || g === 'reculer') setMessage(t('donjon.unMur'));
     if (vu) setMessage(vu);
   };
 
@@ -394,13 +400,13 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     setD({ ...x, id: d.id, creeLe: d.creeLe, ...(d.porteActuelle ? { porteActuelle: d.porteActuelle } : {}) });
     setEtat({ type: 'rien' });
     setRecit(undefined);
-    void noterDonjon(base, `Donjon « ${d.nom} » : on descend à l’étage ${d.etage + 1}.`, 'lieu');
+    void noterDonjon(base, t('donjon.etageSuivant', { nom: d.nom, n: d.etage + 1 }), 'lieu');
   };
   const changer = (dz: 1 | -1) => {
     const x = changerNiveau(d, dz);
     setD(x);
     setEtat({ type: 'rien' });
-    setMessage(dz > 0 ? `Tu descends : niveau ${(x.z ?? 0) + 1}.` : `Tu montes : niveau ${(x.z ?? 0) + 1}.`);
+    setMessage(t(dz > 0 ? 'donjon.tuDescends' : 'donjon.tuMontes', { n: (x.z ?? 0) + 1 }));
   };
   const descendre = () => {
     const p = passages(d);
@@ -414,11 +420,11 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     const r = resoudre(d, v, c, Math.random);
     setMessage(undefined);
     if (r.type === 'monter') {
-      setRecit({ phrase: ph, texte: 'Barreau après barreau, tu te hisses dans le noir.' });
+      setRecit({ phrase: ph, texte: t('donjon.barreaux') });
       return changer(-1);
     }
     if (r.type === 'descendre') {
-      setRecit({ phrase: ph, texte: 'Tu descends, à tâtons.' });
+      setRecit({ phrase: ph, texte: t('donjon.aTatons') });
       return descendre();
     }
     if (r.type === 'coffre') {
@@ -444,18 +450,18 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       const i = e.cible ?? passageLePlusProche(x, decl?.x ?? x.x, decl?.y ?? x.y, decl?.z ?? z);
       if (i !== undefined && !x.ouverts?.includes(i)) {
         x = ouvrirPassage(x, i);
-        texte ||= 'Un grondement sourd : quelque part, la pierre a pivoté.';
+        texte ||= t('donjon.grondement');
       }
     } else if (e.type === 'objet' && e.nom.trim()) {
-      const t: Trouvaille = { type: 'objet', nom: e.nom.trim(), sorte: 'divers', quantite: 1 };
-      const entree = await noterDonjon(base, `Trouvaille : ${t.nom} (donjon « ${x.nom} »)`, 'trouvaille');
-      await ajouterTrouvaille(base, entree, t);
+      const tr: Trouvaille = { type: 'objet', nom: e.nom.trim(), sorte: 'divers', quantite: 1 };
+      const entree = await noterDonjon(base, t('donjon.trouvaille', { nom: tr.nom, donjon: x.nom }), 'trouvaille');
+      await ajouterTrouvaille(base, entree, tr);
       relireSac();
-      texte = `${texte}${texte ? ' ' : ''}Tu prends : ${t.nom}.`;
+      texte = `${texte}${texte ? ' ' : ''}${t('donjon.tuPrends', { nom: tr.nom })}`;
     } else if (e.type === 'reperer') {
       const r = repererPieges(x);
       x = r.d;
-      texte = `${texte}${texte ? ' ' : ''}${r.n ? `Une dalle trop propre, un fil tendu : ${r.n > 1 ? `${r.n} pièges repérés` : 'un piège repéré'} devant.` : 'Rien de suspect : la voie semble sûre.'}`;
+      texte = `${texte}${texte ? ' ' : ''}${r.n ? tp('donjon.piegesReperes', r.n) : t('donjon.voieSure')}`;
     } else if (e.type === 'tresor') {
       suite = { type: 'coffre', i: -1 };
     } else if (e.type === 'piege') {
@@ -469,15 +475,15 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         return lancerRencontre(x, r);
       }
     }
-    if (e.type !== 'rien' && e.type !== 'reperer') void noterDonjon(base, `Donjon « ${x.nom} » : ${ph}${texte ? ` — ${texte}` : ''}`);
+    if (e.type !== 'rien' && e.type !== 'reperer') void noterDonjon(base, t('donjon.journalPhrase', { nom: x.nom, phrase: `${ph}${texte ? ` — ${texte}` : ''}` }));
     setD(x);
-    setRecit({ phrase: ph, texte: texte || (reussi ? 'C’est fait.' : 'Rien ne se passe.') });
+    setRecit({ phrase: ph, texte: texte || (reussi ? t('donjon.cestFait') : t('action.rien')) });
     setEtat(suite);
   };
 
   /** Se reposer : le d6 dit si l'on est dérangé ; dérangé, une rencontre surgit. */
   const reposer = async (long: boolean) => {
-    const de = jeterFormule(long ? 'Repos long : dérangé ?' : 'Repos court : dérangé ?', '1d6').total;
+    const de = jeterFormule(t(long ? 'donjon.reposLongDerange' : 'donjon.reposCourtDerange'), '1d6').total;
     const derange = de <= (long ? 2 : 1);
     if (derange && b) {
       const r = rencontre(b, d, niveaux);
@@ -485,10 +491,10 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       relireHeros();
       signalerHeros();
       setRecit({
-        phrase: long ? 'Repos long' : 'Repos court',
-        texte: long ? 'Au cœur de la nuit, un bruit vous réveille en sursaut. Le repos ne vaut qu’un repos court.' : 'À peine assis, des pas approchent…',
+        phrase: t(long ? 'repos.long' : 'repos.court'),
+        texte: t(long ? 'donjon.reveilSursaut' : 'donjon.pasApprochent'),
       });
-      void noterDonjon(base, `Donjon « ${d.nom} » : repos ${long ? 'long' : 'court'} dérangé.`);
+      void noterDonjon(base, t(long ? 'donjon.reposDerange.long' : 'donjon.reposDerange.court', { nom: d.nom }));
       if (r) return lancerRencontre(d, r);
       return setEtat({ type: 'rien' });
     }
@@ -498,15 +504,15 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     signalerHeros();
     setD(reposerRencontres(d));
     setEtat({ type: 'rien' });
-    setRecit({ phrase: 'Repos long', texte: 'Huit heures à veiller tour à tour. Au réveil, la Compagnie a retrouvé ses forces.' });
-    void noterDonjon(base, `Donjon « ${d.nom} » : repos long.`);
+    setRecit({ phrase: t('repos.long'), texte: t('donjon.huitHeures') });
+    void noterDonjon(base, t('donjon.reposLongJournal', { nom: d.nom }));
   };
 
   // Le clavier : flèches ou ZQSD / WASD, A et E pour pivoter, Entrée pour agir, M pour la carte.
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
-      const t = (e.target as HTMLElement | null)?.tagName;
-      if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+      const balise = (e.target as HTMLElement | null)?.tagName;
+      if (balise === 'INPUT' || balise === 'TEXTAREA' || balise === 'SELECT') return;
       const k = e.key.toLowerCase();
       const g: Geste | undefined =
         k === 'arrowup' || k === 'z' || k === 'w' ? 'avancer' : k === 'arrowdown' || k === 's' ? 'reculer' : k === 'arrowleft' || k === 'q' || k === 'a' ? 'gauche' : k === 'arrowright' || k === 'd' || k === 'e' ? 'droite' : undefined;
@@ -537,7 +543,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     geste(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'droite' : 'gauche') : dy < 0 ? 'avancer' : 'reculer');
   };
 
-  if (fiche) return <FicheCreature c={fiche} onRetour={() => setFiche(undefined)} retour="Retour au donjon" />;
+  if (fiche) return <FicheCreature c={fiche} onRetour={() => setFiche(undefined)} retour={t('donjon.retour')} />;
 
   const pe = passages(d);
   /** Pour les raccourcis Monter et Descendre : l'échelle, ou l'escalier. */
@@ -548,15 +554,15 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     <section class="ecran donjon">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        Étage {d.etage}
-        {multi ? (d.origine === 'hasard' ? ' · le caveau secret' : ` · niveau ${z + 1} sur ${nbNiveaux(d)}`) : ''}
-        {reg.donjonPosition ? '' : ` · face au ${NOMS_CAPS[d.cap]}`}
+        {t('donjon.etage', { n: d.etage })}
+        {multi ? (d.origine === 'hasard' ? t('donjon.caveau') : t('donjon.niveauSur', { n: z + 1, total: nbNiveaux(d) })) : ''}
+        {reg.donjonPosition ? '' : t('donjon.faceAu', { cap: NOMS_CAPS[d.cap]! })}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
         {' · '}
-        {eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? `vision dans le noir (${eq.visionNoir.join(', ')})` : 'dans le noir'}
+        {eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? t('donjon.vision', { qui: eq.visionNoir.join(', ') }) : t('donjon.noir')}
       </p>
       {heros.length > 0 && (
-        <div class="compagnie-donjon" aria-label="La Compagnie (touche un héros pour le mettre en tête)">
+        <div class="compagnie-donjon" aria-label={t('donjon.compagnieAria')}>
           {heros.map((h) => {
             const v = calculer(h);
             return (
@@ -584,32 +590,32 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
 
       {etat.type === 'rien' && (
         <>
-          <div class="croix-donjon" aria-label="Se déplacer">
-            <button class="pas" aria-label="Pas à gauche" onClick={() => geste('pas-gauche')}>
+          <div class="croix-donjon" aria-label={t('donjon.seDeplacer')}>
+            <button class="pas" aria-label={t('donjon.pasGauche')} onClick={() => geste('pas-gauche')}>
               ⇤
             </button>
-            <button aria-label="Avancer" onClick={() => geste('avancer')}>
+            <button aria-label={t('donjon.avancer')} onClick={() => geste('avancer')}>
               ▲
             </button>
-            <button class="pas" aria-label="Pas à droite" onClick={() => geste('pas-droite')}>
+            <button class="pas" aria-label={t('donjon.pasDroite')} onClick={() => geste('pas-droite')}>
               ⇥
             </button>
-            <button aria-label="Pivoter à gauche" onClick={() => geste('gauche')}>
+            <button aria-label={t('donjon.pivoterGauche')} onClick={() => geste('gauche')}>
               ↶
             </button>
-            <button aria-label="Reculer" onClick={() => geste('reculer')}>
+            <button aria-label={t('donjon.reculer')} onClick={() => geste('reculer')}>
               ▼
             </button>
-            <button aria-label="Pivoter à droite" onClick={() => geste('droite')}>
+            <button aria-label={t('donjon.pivoterDroite')} onClick={() => geste('droite')}>
               ↷
             </button>
           </div>
           <div class="croix-donjon action-donjon">
-            {pe.monter && <button onClick={() => choisirComplement('monter', parLa)}>Monter</button>}
+            {pe.monter && <button onClick={() => choisirComplement('monter', parLa)}>{t('donjon.monter')}</button>}
             <button class="action" onClick={() => setEtat({ type: 'action' })}>
-              Action
+              {t('donjon.action')}
             </button>
-            {pe.descendre && <button onClick={() => choisirComplement('descendre', parLa)}>Descendre</button>}
+            {pe.descendre && <button onClick={() => choisirComplement('descendre', parLa)}>{t('donjon.descendre')}</button>}
           </div>
         </>
       )}
@@ -618,7 +624,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         <div class="phrase-donjon">
           {!etat.verbe ? (
             <>
-              <p class="recit-phrase">Que fais-tu ?</p>
+              <p class="recit-phrase">{t('donjon.queFais')}</p>
               <div class="croix-donjon verbes">
                 {VERBES.map((v) => (
                   <button key={v.v} onClick={() => setEtat({ type: 'action', verbe: v.v })}>
@@ -629,7 +635,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
             </>
           ) : (
             <>
-              <p class="recit-phrase">{NOMS_VERBES[etat.verbe]} quoi ?</p>
+              <p class="recit-phrase">{t('donjon.quoi', { verbe: NOMS_VERBES[etat.verbe] })}</p>
               <div class="complements">
                 {complementsIci(d, sac).map((c) => (
                   <button key={c.cle + (c.objet ?? '')} class={c.cle === 'objet' ? 'objet' : ''} onClick={() => choisirComplement(etat.verbe!, c)}>
@@ -642,11 +648,11 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           <div class="rangee">
             {etat.verbe && (
               <Bouton discret icone="retour" onClick={() => setEtat({ type: 'action' })}>
-                Autre verbe
+                {t('donjon.autreVerbe')}
               </Bouton>
             )}
             <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
-              Annuler
+              {t('commun.annuler')}
             </Bouton>
           </div>
         </div>
@@ -660,8 +666,8 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           heros={debout}
           eq={eq}
           onResultat={(ok) => {
-            const t = etat;
-            void appliquer(t.phrase, ok ? t.reussite : t.echec, ok, t.decl);
+            const x = etat;
+            void appliquer(x.phrase, ok ? x.reussite : x.echec, ok, x.decl);
           }}
           onAnnuler={() => setEtat({ type: 'rien' })}
         />
@@ -675,11 +681,11 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
             {etat.r.creature.nom}
           </p>
           <p class="contexte">
-            FP {libelleFp(etat.r.creature.fp as Fp)} · {etat.r.xp} PX · difficulté {NOMS_DIFFICULTES[etat.r.difficulte]}
+            {t('bestiaire.carteDetail', { fp: libelleFp(etat.r.creature.fp as Fp), xp: etat.r.xp, d: NOMS_DIFFICULTES[etat.r.difficulte] })}
           </p>
           <div class="rangee">
             <Bouton discret onClick={() => setFiche(etat.r.creature)}>
-              Voir la fiche
+              {t('donjon.voirFiche')}
             </Bouton>
             <Bouton
               icone="combat"
@@ -689,17 +695,17 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
                 allerA({ onglet: 'grimoire', haut: 'combat' });
               }}
             >
-              Combattre
+              {t('donjon.combattre')}
             </Bouton>
             <Bouton
               discret
               onClick={() => {
                 setD(bouger(d, 'reculer').d);
                 setEtat({ type: 'rien' });
-                setMessage('Tu recules dans l’ombre…');
+                setMessage(t('donjon.recules'));
               }}
             >
-              Fuir
+              {t('donjon.fuir')}
             </Bouton>
           </div>
         </div>
@@ -707,36 +713,36 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
 
       {etat.type === 'coffre' && (
         <div class="carte">
-          <p class="meteo-titre">{etat.i < 0 ? 'Un trésor' : 'Un coffre'}</p>
+          <p class="meteo-titre">{etat.i < 0 ? t('donjon.unTresor') : t('donjon.unCoffre')}</p>
           {!etat.choix ? (
             <>
-              <p class="presage">{etat.i < 0 ? 'Quelque chose brille dans l’ombre.' : choisir(['Couvert de poussière, cerclé de fer rouillé.', 'Un coffre de chêne, à demi enfoui sous les gravats.', 'Une malle au couvercle orné d’une tête de lion.', 'Un petit coffret de pierre, scellé à la cire.'], () => (etat.i % 97) / 97)}</p>
+              <p class="presage">{etat.i < 0 ? t('donjon.brille') : choisir(t('donjon.coffres').split('|'), () => (etat.i % 97) / 97)}</p>
               <div class="rangee">
-                <Bouton onClick={() => setEtat({ ...etat, choix: proposerTrouvailles({ typeLieu: 'souterrain' }, niveau, Math.random, 3) })}>{etat.i < 0 ? 'Regarder' : 'Ouvrir'}</Bouton>
+                <Bouton onClick={() => setEtat({ ...etat, choix: proposerTrouvailles({ typeLieu: 'souterrain' }, niveau, Math.random, 3) })}>{etat.i < 0 ? t('donjon.regarder') : t('donjon.ouvrir')}</Bouton>
                 <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
-                  Le laisser
+                  {t('donjon.laisser')}
                 </Bouton>
               </div>
             </>
           ) : (
             <>
-              <p class="contexte">Tu en gardes une :</p>
+              <p class="contexte">{t('donjon.tuEnGardes')}</p>
               <div class="bloc">
-                {etat.choix.map((t) => (
+                {etat.choix.map((tr) => (
                   <button
-                    key={libelleTrouvaille(t)}
+                    key={libelleTrouvaille(tr)}
                     class="ligne"
                     onClick={async () => {
-                      const entree = await noterDonjon(base, `Trouvaille : ${libelleTrouvaille(t)} (donjon « ${d.nom} »)`, 'trouvaille');
-                      await ajouterTrouvaille(base, entree, t);
+                      const entree = await noterDonjon(base, t('donjon.trouvaille', { nom: libelleTrouvaille(tr), donjon: d.nom }), 'trouvaille');
+                      await ajouterTrouvaille(base, entree, tr);
                       relireSac();
                       if (etat.i >= 0) setD(marquerFait(d, etat.i));
                       setEtat({ type: 'rien' });
-                      setMessage(`Gardé : ${libelleTrouvaille(t)}.`);
+                      setMessage(t('donjon.garde', { nom: libelleTrouvaille(tr) }));
                     }}
                   >
                     <span class="ligne-texte">
-                      <span class="ligne-resume">{libelleTrouvaille(t)}</span>
+                      <span class="ligne-resume">{libelleTrouvaille(tr)}</span>
                     </span>
                   </button>
                 ))}
@@ -752,7 +758,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           heros={debout}
           tete={tete}
           onFini={(bilan) => {
-            void noterDonjon(base, `Donjon « ${d.nom} » : ${etat.p.nom} (JS ${etat.p.carac} DD ${etat.p.dd})${bilan ? ` — ${bilan}` : ''}.`);
+            void noterDonjon(base, t('donjon.piegeJournal', { nom: d.nom, piege: etat.p.nom, carac: NOMS_CARACS_LONGS[etat.p.carac], dd: etat.p.dd, bilan: bilan ? ` — ${bilan}` : '' }));
             relireHeros();
             signalerHeros();
             setEtat({ type: 'rien' });
@@ -763,51 +769,51 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
 
       {etat.type === 'piege-repere' && !etat.jet && (
         <div class="carte">
-          <p class="meteo-titre">Piège repéré : {etat.p.nom}</p>
-          <p class="presage">Tu t’arrêtes juste à temps : le mécanisme est là, sous tes yeux.</p>
+          <p class="meteo-titre">{t('donjon.piegeRepere', { nom: etat.p.nom })}</p>
+          <p class="presage">{t('donjon.justeATemps')}</p>
           {etat.note && <p class="contexte">{etat.note}</p>}
-          <Bouton onClick={() => setEtat({ ...etat, jet: 'desamorcer' })}>Désamorcer</Bouton>
+          <Bouton onClick={() => setEtat({ ...etat, jet: 'desamorcer' })}>{t('donjon.desamorcer')}</Bouton>
           <div class="rangee">
             <Bouton discret onClick={() => setEtat({ ...etat, jet: 'enjamber' })}>
-              L’enjamber
+              {t('donjon.enjamber')}
             </Bouton>
             <Bouton
               discret
               onClick={() => {
                 setD(bouger(d, 'reculer').d);
                 setEtat({ type: 'rien' });
-                setMessage('Tu recules prudemment.');
+                setMessage(t('donjon.reculesPrudemment'));
               }}
             >
-              Reculer
+              {t('donjon.reculer')}
             </Bouton>
           </div>
         </div>
       )}
       {etat.type === 'piege-repere' && etat.jet && (
         <JetAction
-          phrase={etat.jet === 'desamorcer' ? `Désamorcer : ${etat.p.nom}` : `Enjamber : ${etat.p.nom}`}
+          phrase={etat.jet === 'desamorcer' ? t('donjon.desamorcerDe', { nom: etat.p.nom }) : t('donjon.enjamberDe', { nom: etat.p.nom })}
           verbe={etat.jet}
           jet={etat.jet === 'desamorcer' ? { quoi: 'dex', dd: etat.p.dd } : { quoi: 'Acrobaties', dd: 10 }}
           heros={debout}
           eq={eq}
           onAnnuler={() => setEtat({ ...etat, jet: undefined } as Etat)}
           onResultat={(ok, total) => {
-            const t = etat;
-            if (ok && t.jet === 'desamorcer') {
-              setD(marquerFait(d, t.i));
+            const x = etat;
+            if (ok && x.jet === 'desamorcer') {
+              setD(marquerFait(d, x.i));
               setEtat({ type: 'rien' });
-              setRecit({ phrase: `Désamorcer : ${t.p.nom}`, texte: 'Un déclic, puis plus rien : le piège est désamorcé.' });
-              void noterDonjon(base, `Donjon « ${d.nom} » : ${t.p.nom} désamorcé.`);
+              setRecit({ phrase: t('donjon.desamorcerDe', { nom: x.p.nom }), texte: t('donjon.declic') });
+              void noterDonjon(base, t('donjon.desamorceJournal', { nom: d.nom, piege: x.p.nom }));
             } else if (ok) {
               setEtat({ type: 'rien' });
-              setRecit({ phrase: `Enjamber : ${t.p.nom}`, texte: 'Tu passes par-dessus sans rien effleurer. Le piège reste armé derrière toi.' });
-            } else if (t.jet === 'desamorcer' && total !== undefined && total > t.p.dd - 5) {
+              setRecit({ phrase: t('donjon.enjamberDe', { nom: x.p.nom }), texte: t('donjon.parDessus') });
+            } else if (x.jet === 'desamorcer' && total !== undefined && total > x.p.dd - 5) {
               // Raté de peu : rien ne se déclenche, on peut réessayer.
-              setEtat({ type: 'piege-repere', i: t.i, p: t.p, note: 'Raté, mais de peu : le mécanisme n’a pas bronché. Tu peux réessayer.' });
+              setEtat({ type: 'piege-repere', i: x.i, p: x.p, note: t('donjon.ratePeu') });
             } else {
-              setD(marquerFait(d, t.i));
-              setEtat({ type: 'piege', i: t.i, p: t.p });
+              setD(marquerFait(d, x.i));
+              setEtat({ type: 'piege', i: x.i, p: x.p });
             }
           }}
         />
@@ -815,16 +821,16 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
 
       {etat.type === 'escalier' && (
         <div class="carte">
-          <p class="meteo-titre">Un escalier</p>
-          {pe.descendre ? (
-            <p class="presage">Des marches usées s’enfoncent dans le noir. Un souffle froid remonte d’en bas.</p>
-          ) : (
-            <p class="presage">Les marches s’arrêtent sur un éboulis : on ne descend pas plus bas.</p>
-          )}
+          <p class="meteo-titre">{t('donjon.unEscalier')}</p>
+          {pe.descendre ? <p class="presage">{t('donjon.marches')}</p> : <p class="presage">{t('action.escalierBas')}</p>}
           <div class="rangee">
-            {pe.descendre && <Bouton onClick={descendre}>{pe.descendre === 'etage' ? `Descendre (étage ${d.etage + 1})` : `Descendre (niveau ${z + 2})`}</Bouton>}
+            {pe.descendre && (
+              <Bouton onClick={descendre}>
+                {pe.descendre === 'etage' ? t('donjon.descendreEtage', { n: d.etage + 1 }) : t('donjon.descendreNiveau', { n: z + 2 })}
+              </Bouton>
+            )}
             <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
-              Rester ici
+              {t('donjon.rester')}
             </Bouton>
           </div>
         </div>
@@ -832,20 +838,17 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
 
       {etat.type === 'repos' && !etat.court && (
         <div class="carte repos">
-          <p class="meteo-titre">Se reposer ici</p>
-          <p>
-            Dans un donjon, rien n’est sûr : un repos court (1 heure) est dérangé sur un 1 au d6 ; un repos long (8 heures) sur un 1 ou un 2. Un repos long interrompu ne
-            vaut qu’un repos court.
-          </p>
+          <p class="meteo-titre">{t('donjon.seReposerIci')}</p>
+          <p>{t('donjon.reposAide')}</p>
           <div class="rangee">
             <Bouton icone="reposCourt" onClick={() => void reposer(false)}>
-              Repos court
+              {t('repos.court')}
             </Bouton>
             <Bouton icone="repos" onClick={() => void reposer(true)}>
-              Repos long
+              {t('repos.long')}
             </Bouton>
             <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
-              Annuler
+              {t('commun.annuler')}
             </Bouton>
           </div>
         </div>
@@ -856,8 +859,8 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           onFini={() => {
             relireHeros();
             setEtat({ type: 'rien' });
-            setRecit({ phrase: 'Repos court', texte: 'Une heure de halte, adossés à la pierre froide. On repart.' });
-            void noterDonjon(base, `Donjon « ${d.nom} » : repos court.`);
+            setRecit({ phrase: t('repos.court'), texte: t('donjon.uneHeure') });
+            void noterDonjon(base, t('donjon.reposCourtJournal', { nom: d.nom }));
           }}
         />
       )}
@@ -870,27 +873,27 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
             onSortir();
           }}
         >
-          Ressortir à {nomsLieux.get(issueIci(d)!.lieuId!) ?? 'ce lieu'}
+          {t('donjon.ressortirA', { lieu: nomsLieux.get(issueIci(d)!.lieuId!) ?? t('donjon.ceLieu') })}
         </Bouton>
       )}
       <div class="rangee">
         {etat.type === 'rien' && (
           <Bouton discret icone="repos" onClick={() => setEtat({ type: 'repos' })}>
-            Repos
+            {t('donjon.repos')}
           </Bouton>
         )}
         <Bouton discret icone="carte" onClick={() => setCarte((c) => !c)}>
-          {carte ? 'La vue' : 'La carte'}
+          {carte ? t('donjon.laVue') : t('donjon.laCarte')}
         </Bouton>
         <Bouton discret icone="retour" onClick={onSortir}>
-          Remonter
+          {t('donjon.remonter')}
         </Bouton>
       </div>
     </section>
   );
 }
 
-const NOMS_MODES: Record<Mode, string> = { normal: 'Normal', avantage: 'Avantage', desavantage: 'Désavantage' };
+const NOMS_MODES = table<Mode>({ normal: 'des.normal', avantage: 'des.avantage', desavantage: 'des.desavantage' });
 
 /**
  * Le jet d'une action, à la façon d'un MJ : la compétence du verbe (on peut en tenter une autre),
@@ -940,11 +943,11 @@ function JetAction({
     <div class="carte jet-action">
       <p class="recit-phrase">&gt; {ph.toUpperCase()}</p>
       <p class="meteo-titre">
-        {nomJet(quoi)} DD {jet.dd}
+        {t('jetDonjon.dd', { jet: nomJet(quoi), dd: jet.dd })}
       </p>
       <select
         class="saisie"
-        aria-label="Tenter une autre compétence"
+        aria-label={t('jetDonjon.autre')}
         value={quoi}
         onChange={(e) => {
           setQuoi((e.target as HTMLSelectElement).value);
@@ -955,7 +958,7 @@ function JetAction({
       >
         {QUOI_JETS.map((q) => (
           <option key={q.quoi} value={q.quoi}>
-            {q.quoi === jet.quoi ? `${q.nom} (proposé)` : q.nom}
+            {q.quoi === jet.quoi ? t('jetDonjon.propose', { nom: q.nom }) : q.nom}
           </option>
         ))}
       </select>
@@ -978,27 +981,27 @@ function JetAction({
       </div>
       {conseil.raison && (
         <p class="contexte">
-          {NOMS_MODES[conseil.mode]} : {conseil.raison}.
+          {t('jetDonjon.raison', { mode: NOMS_MODES[conseil.mode], raison: conseil.raison })}
         </p>
       )}
       <div class="compteur-bonus">
         <span>
-          {h ? `${h.nom} ${signe(base_)}` : 'Modificateur'}
-          {outilsRoublard ? ' (outils de voleur)' : ''}
+          {h ? `${h.nom} ${signe(base_)}` : t('jetDonjon.modificateur')}
+          {outilsRoublard ? t('jetDonjon.outils') : ''}
           {bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''} = <strong>{signe(mod)}</strong>
         </span>
         <span class="rangee">
-          <button class="choix" aria-label="Malus" onClick={() => setBonus((x) => x - 1)}>
+          <button class="choix" aria-label={t('jetDonjon.malus')} onClick={() => setBonus((x) => x - 1)}>
             −
           </button>
-          <button class="choix" aria-label="Bonus" onClick={() => setBonus((x) => x + 1)}>
+          <button class="choix" aria-label={t('jetDonjon.bonus')} onClick={() => setBonus((x) => x + 1)}>
             +
           </button>
         </span>
       </div>
       {lance && (
         <p class={lance.ok ? 'resultat-jet reussi' : 'resultat-jet rate'}>
-          {lance.total} contre DD {jet.dd} : {lance.ok ? 'réussi' : 'raté'}
+          {t('jetDonjon.contre', { total: lance.total, dd: jet.dd, resultat: lance.ok ? t('jetDonjon.reussiMin') : t('jetDonjon.rateMin') })}
         </p>
       )}
       {!lance ? (
@@ -1007,33 +1010,32 @@ function JetAction({
             icone="des"
             onClick={() => {
               choisirMode(m);
-              const l = jeterD20(`${h ? `${h.nom} · ` : ''}${ph} : ${nomJet(quoi)} DD ${jet.dd}`, mod);
+              const l = jeterD20(`${h ? `${h.nom} · ` : ''}${t('jetDonjon.libelle', { phrase: ph, jet: nomJet(quoi), dd: jet.dd })}`, mod);
               setLance({ total: l.total, ok: l.total >= jet.dd });
             }}
           >
-            Lancer le d20
+            {t('jetDonjon.lancer')}
           </Bouton>
-          <p class="contexte">Avec tes propres dés :</p>
+          <p class="contexte">{t('jetDonjon.tesDes')}</p>
           <div class="rangee">
             <Bouton discret onClick={() => onResultat(true)}>
-              Réussi
+              {t('jetDonjon.reussi')}
             </Bouton>
             <Bouton discret onClick={() => onResultat(false)}>
-              Raté
+              {t('jetDonjon.rate')}
             </Bouton>
             <Bouton discret onClick={onAnnuler}>
-              Renoncer
+              {t('jetDonjon.renoncer')}
             </Bouton>
           </div>
         </>
       ) : (
-        <Bouton onClick={() => onResultat(lance.ok, lance.total)}>La suite</Bouton>
+        <Bouton onClick={() => onResultat(lance.ok, lance.total)}>{t('jetDonjon.suite')}</Bouton>
       )}
     </div>
   );
 }
 
-const CARAC_PIEGE: Record<Piege['carac'], Carac> = { Dextérité: 'dex', Constitution: 'con', Force: 'for', Sagesse: 'sag' };
 
 /**
  * Un piège qui se déclenche : il vise le héros de tête (ou un autre). Son jet de sauvegarde (son JS,
@@ -1046,22 +1048,21 @@ function PiegeDeclenche({ p, heros, tete, onFini }: { p: Piege; heros: Heros[]; 
   const [degats, setDegats] = useState<number>();
   const [saisie, setSaisie] = useState('');
   const h = heros.find((x) => x.id === id) ?? heros[0];
-  const js = h ? calculer(h).js[CARAC_PIEGE[p.carac]] : 0;
+  const js = h ? calculer(h).js[p.carac] : 0;
+  const carac = NOMS_CARACS_LONGS[p.carac];
   const mod = js + bonus;
   const signe = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
   const subis = degats === undefined ? undefined : sauve ? Math.floor(degats / 2) : degats;
   const appliquer = async () => {
     if (!h || subis === undefined) return onFini();
     const apres = await changerPv(base, h.id, -subis);
-    onFini(`${h.nom} perd ${subis} PV${apres && apres.pv.actuels < 1 ? ' et s’effondre' : ''}`);
+    onFini(`${t('piegeJet.perd', { nom: h.nom, n: subis })}${apres && apres.pv.actuels < 1 ? t('piegeJet.effondre') : ''}`);
   };
   return (
     <div class="carte jet-action">
-      <p class="meteo-titre">Piège : {p.nom}</p>
+      <p class="meteo-titre">{t('piegeJet.titre', { nom: p.nom })}</p>
       <p class="presage">{p.texte}</p>
-      <p>
-        Jet de sauvegarde de {p.carac} DD {p.dd} ; sinon {p.degats} dégâts {p.type}, la moitié en cas de réussite.
-      </p>
+      <p>{t('piegeJet.regle', { carac, dd: p.dd, degats: p.degats, type: p.type })}</p>
       {heros.length > 1 && (
         <div class="univers-filtre">
           {heros.map((x) => (
@@ -1076,14 +1077,14 @@ function PiegeDeclenche({ p, heros, tete, onFini }: { p: Piege; heros: Heros[]; 
         <>
           <div class="compteur-bonus">
             <span>
-              {h ? `${h.nom}, JS ${p.carac} ${signe(js)}` : 'Modificateur'}
+              {h ? t('piegeJet.js', { nom: h.nom, carac, mod: signe(js) }) : t('jetDonjon.modificateur')}
               {bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''} = <strong>{signe(mod)}</strong>
             </span>
             <span class="rangee">
-              <button class="choix" aria-label="Malus" onClick={() => setBonus((x) => x - 1)}>
+              <button class="choix" aria-label={t('jetDonjon.malus')} onClick={() => setBonus((x) => x - 1)}>
                 −
               </button>
-              <button class="choix" aria-label="Bonus" onClick={() => setBonus((x) => x + 1)}>
+              <button class="choix" aria-label={t('jetDonjon.bonus')} onClick={() => setBonus((x) => x + 1)}>
                 +
               </button>
             </span>
@@ -1091,50 +1092,50 @@ function PiegeDeclenche({ p, heros, tete, onFini }: { p: Piege; heros: Heros[]; 
           <Bouton
             icone="des"
             onClick={() => {
-              const l = jeterD20(`${h ? `${h.nom} · ` : ''}JS ${p.carac} DD ${p.dd}`, mod);
+              const l = jeterD20(`${h ? `${h.nom} · ` : ''}${t('piegeJet.libelle', { carac, dd: p.dd })}`, mod);
               setSauve(l.total >= p.dd);
             }}
           >
-            Le jet de sauvegarde
+            {t('piegeJet.leJet')}
           </Bouton>
           <div class="rangee">
             <Bouton discret onClick={() => setSauve(true)}>
-              Réussi
+              {t('jetDonjon.reussi')}
             </Bouton>
             <Bouton discret onClick={() => setSauve(false)}>
-              Raté
+              {t('jetDonjon.rate')}
             </Bouton>
           </div>
         </>
       ) : (
         <>
-          <p class={sauve ? 'resultat-jet reussi' : 'resultat-jet rate'}>{sauve ? 'Sauvegarde réussie : la moitié des dégâts.' : 'Sauvegarde ratée : tous les dégâts.'}</p>
+          <p class={sauve ? 'resultat-jet reussi' : 'resultat-jet rate'}>{sauve ? t('piegeJet.reussie') : t('piegeJet.ratee')}</p>
           {degats === undefined ? (
             <>
-              <Bouton icone="des" onClick={() => setDegats(jeterFormule(`${p.nom} : dégâts ${p.type}`, p.degats).total)}>
-                Les dégâts ({p.degats})
+              <Bouton icone="des" onClick={() => setDegats(jeterFormule(t('piegeJet.degatsLibelle', { nom: p.nom, type: p.type }), p.degats).total)}>
+                {t('piegeJet.lesDegats', { f: p.degats })}
               </Bouton>
               <div class="rangee">
                 <input
                   class="saisie"
                   type="number"
                   min={0}
-                  placeholder="Tes dés : le total"
+                  placeholder={t('piegeJet.tesDes')}
                   value={saisie}
                   onInput={(e) => setSaisie((e.target as HTMLInputElement).value)}
                 />
                 <Bouton discret onClick={() => saisie !== '' && setDegats(Math.max(0, Number(saisie) || 0))}>
-                  Valider
+                  {t('piegeJet.valider')}
                 </Bouton>
               </div>
             </>
           ) : (
-            <Bouton onClick={() => void appliquer()}>{h ? `${h.nom} perd ${subis} PV` : `${subis} dégâts : continuer`}</Bouton>
+            <Bouton onClick={() => void appliquer()}>{h ? t('piegeJet.perd', { nom: h.nom, n: subis ?? 0 }) : t('piegeJet.degatsContinuer', { n: subis ?? 0 })}</Bouton>
           )}
         </>
       )}
       <Bouton discret onClick={() => onFini()}>
-        Ignorer
+        {t('piegeJet.ignorer')}
       </Bouton>
     </div>
   );
@@ -1190,11 +1191,11 @@ function ChoixPeuplement({ valeur, onChange }: { valeur: Peuplement | undefined;
   };
   const choix = (k: 'fpMin' | 'fpMax') => (
     <label class="champ">
-      {k === 'fpMin' ? 'FP minimum' : 'FP maximum'}
+      {k === 'fpMin' ? t('peuplement.min') : t('peuplement.max')}
       <select class="saisie" value={p[k]} onChange={(e) => changer(k, (e.target as HTMLSelectElement).value as Fp)}>
         {FPS.map((f) => (
           <option key={f} value={f}>
-            FP {libelleFp(f)}
+            {t('bestiaire.fpN', { fp: libelleFp(f) })}
           </option>
         ))}
       </select>
@@ -1204,7 +1205,7 @@ function ChoixPeuplement({ valeur, onChange }: { valeur: Peuplement | undefined;
     <div class="peuplement">
       <label class="case">
         <input type="checkbox" checked={!!valeur} onChange={(e) => onChange((e.target as HTMLInputElement).checked ? p : undefined)} />
-        Peupler : les monstres errants viennent d’une plage de FP
+        {t('peuplement.case')}
       </label>
       {valeur ? (
         <div class="rangee">
@@ -1212,7 +1213,7 @@ function ChoixPeuplement({ valeur, onChange }: { valeur: Peuplement | undefined;
           {choix('fpMax')}
         </div>
       ) : (
-        <p class="contexte">Sans peuplement, les monstres sont à la mesure de la Compagnie.</p>
+        <p class="contexte">{t('peuplement.sans')}</p>
       )}
     </div>
   );
@@ -1230,7 +1231,7 @@ function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
   const change = JSON.stringify(p) !== JSON.stringify(d.peuplement);
   return (
     <div class="carte info">
-      {d.peuplement && <p>Ce donjon est déjà peuplé : {textePeuplement(d.peuplement)}.</p>}
+      {d.peuplement && <p>{t('peuplement.deja', { p: textePeuplement(d.peuplement) })}</p>}
       <ChoixPeuplement
         valeur={p}
         onChange={(n) => {
@@ -1241,22 +1242,22 @@ function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
       {confirmer ? (
         <>
           <p>
-            Remplacer {textePeuplement(d.peuplement!)} par {p ? textePeuplement(p) : 'des monstres à la mesure de la Compagnie'} ?
+            {t('peuplement.remplacerQ', { ancien: textePeuplement(d.peuplement!), nouveau: p ? textePeuplement(p) : t('peuplement.mesure') })}
           </p>
           <div class="rangee">
-            <Bouton onClick={() => void garder()}>Oui, remplacer</Bouton>
+            <Bouton onClick={() => void garder()}>{t('peuplement.ouiRemplacer')}</Bouton>
             <Bouton discret onClick={() => setConfirmer(false)}>
-              Non
+              {t('commun.non')}
             </Bouton>
           </div>
         </>
       ) : (
         <div class="rangee">
           <Bouton desactive={!change} onClick={() => (d.peuplement ? setConfirmer(true) : void garder())}>
-            {d.peuplement ? 'Remplacer le peuplement' : 'Peupler'}
+            {d.peuplement ? t('peuplement.remplacer') : t('peuplement.peupler')}
           </Bouton>
           <Bouton discret onClick={onFini}>
-            Annuler
+            {t('commun.annuler')}
           </Bouton>
         </div>
       )}
@@ -1266,16 +1267,16 @@ function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
 
 // ---------------------------------------------------------------- l'éditeur
 
-const PINCEAUX: { c: Case; nom: string }[] = [
-  { c: '#', nom: 'Mur' },
-  { c: '.', nom: 'Couloir' },
-  { c: 'C', nom: 'Coffre' },
-  { c: 'T', nom: 'Piège' },
-  { c: 'S', nom: 'Escalier' },
-  { c: 'E', nom: 'Échelle' },
-  { c: 'P', nom: 'Passage secret' },
-  { c: 'D', nom: 'Entrée' },
-];
+const PINCEAUX = nommes<{ c: Case; cle: Cle }>([
+  { c: '#', cle: 'case.mur' },
+  { c: '.', cle: 'case.couloir' },
+  { c: 'C', cle: 'case.coffre' },
+  { c: 'T', cle: 'case.piege' },
+  { c: 'S', cle: 'case.escalier' },
+  { c: 'E', cle: 'case.echelle' },
+  { c: 'P', cle: 'case.secret' },
+  { c: 'D', cle: 'case.entree' },
+]);
 const CLASSES_CASES: Record<Case, string> = { '#': 'mur', '.': 'sol', C: 'coffre', T: 'piege', S: 'escalier', D: 'depart', E: 'echelle', P: 'secret' };
 const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?' };
 const deux = (n: number) => String(n).padStart(2, '0');
@@ -1293,8 +1294,8 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     const plan = d.largeur * d.hauteur;
     // Comme en jeu : « Pos 07/01 », colonne puis ligne.
     const deux = (k: number) => String(k).padStart(2, '0');
-    const pos = `Pos ${deux((i % plan) % d.largeur)}/${deux(Math.floor((i % plan) / d.largeur))}`;
-    return n > 1 ? `${pos} · Niv ${Math.floor(i / plan) + 1}` : pos;
+    const pos = t('editeur.pos', { x: deux((i % plan) % d.largeur), y: deux(Math.floor((i % plan) / d.largeur)) });
+    return n > 1 ? `${pos}${t('editeur.niv', { n: Math.floor(i / plan) + 1 })}` : pos;
   };
   /** Un lieu ne mène qu'à une entrée : le choisir ici le retire des autres. */
   const lierPorte = (i: number, lieuId: string) => {
@@ -1304,7 +1305,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     setD({ ...reste, portes: p });
   };
   useEffect(() => {
-    void listerLieux(base).then((l) => setLieux([...l].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))));
+    void listerLieux(base).then((l) => setLieux([...l].sort((a, b) => a.nom.localeCompare(b.nom, locale()))));
   }, []);
   const peint = useRef(false);
   const n = nbNiveaux(d);
@@ -1319,8 +1320,8 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     setPointee({ x, y });
     if (pinceau !== 'declencheur') setD((v) => ({ ...v, cases: poserCase(v, x, y, pinceau, z) }));
   };
-  const ici = pointee ? decls.filter((t) => t.x === pointee.x && t.y === pointee.y && t.z === z) : [];
-  const ranger = (t: Declencheur) => setD((v) => ({ ...v, declencheurs: [...(v.declencheurs ?? []).filter((x) => x.id !== t.id), t] }));
+  const ici = pointee ? decls.filter((dc) => dc.x === pointee.x && dc.y === pointee.y && dc.z === z) : [];
+  const ranger = (dc: Declencheur) => setD((v) => ({ ...v, declencheurs: [...(v.declencheurs ?? []).filter((x) => x.id !== dc.id), dc] }));
   const enlever = (id: string) => setD((v) => ({ ...v, declencheurs: (v.declencheurs ?? []).filter((x) => x.id !== id) }));
 
   if (edite)
@@ -1328,8 +1329,8 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       <FormDeclencheur
         d={d}
         initial={edite}
-        onFini={(t) => {
-          if (t) ranger(t);
+        onFini={(dc) => {
+          if (dc) ranger(dc);
           setEdite(undefined);
         }}
         onEffacer={() => {
@@ -1341,9 +1342,9 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
 
   return (
     <section class="ecran donjon">
-      <h1>Dessiner un donjon</h1>
-      <input class="saisie" value={d.nom} aria-label="Nom du donjon" onInput={(e) => setD({ ...d, nom: (e.target as HTMLInputElement).value })} />
-      {initial.peuplement && <p class="contexte">Ce donjon est déjà peuplé : {textePeuplement(initial.peuplement)}. Le changer ici le remplace.</p>}
+      <h1>{t('editeur.titre')}</h1>
+      <input class="saisie" value={d.nom} aria-label={t('editeur.nomAria')} onInput={(e) => setD({ ...d, nom: (e.target as HTMLInputElement).value })} />
+      {initial.peuplement && <p class="contexte">{t('editeur.dejaPeuple', { p: textePeuplement(initial.peuplement) })}</p>}
       <ChoixPeuplement
         valeur={d.peuplement}
         onChange={(p) => {
@@ -1355,9 +1356,9 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         <div class="bloc">
           {portes.map((p) => (
             <label key={p.i} class="champ">
-              {portes.length > 1 ? `Entrée ${p.n} (${ou(p.i)}) mène à` : 'Sous quel lieu ?'}
+              {portes.length > 1 ? t('editeur.entreeMene', { n: p.n, ou: ou(p.i) }) : t('editeur.sousQuelLieu')}
               <select class="saisie" value={p.lieuId ?? ''} onChange={(e) => lierPorte(p.i, (e.target as HTMLSelectElement).value)}>
-                <option value="">{portes.length > 1 ? 'aucun lieu' : 'aucun (dans la liste des donjons)'}</option>
+                <option value="">{portes.length > 1 ? t('editeur.aucunLieu') : t('editeur.aucunListe')}</option>
                 {lieux.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.nom}
@@ -1371,7 +1372,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       <div class="univers-filtre niveaux-editeur">
         {Array.from({ length: n }, (_, k) => (
           <button key={k} class={z === k ? 'puce actif' : 'puce'} onClick={() => setZ(k)}>
-            Niveau {k + 1}
+            {t('editeur.niveau', { n: k + 1 })}
           </button>
         ))}
         {n < 9 && (
@@ -1382,19 +1383,19 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
               setZ(n);
             }}
           >
-            + Niveau
+            {t('editeur.plusNiveau')}
           </button>
         )}
         {n > 1 && (
           <button
             class="puce"
             onClick={() => {
-              if (!confirm(`Retirer le niveau ${n} et tout ce qu’il contient ?`)) return;
-              setD({ ...d, cases: retirerNiveau(d), declencheurs: decls.filter((t) => t.z < n - 1) });
+              if (!confirm(t('editeur.retirerNiveauQ', { n }))) return;
+              setD({ ...d, cases: retirerNiveau(d), declencheurs: decls.filter((dc) => dc.z < n - 1) });
               setZ(Math.min(z, n - 2));
             }}
           >
-            − Niveau {n}
+            {t('editeur.moinsNiveau', { n })}
           </button>
         )}
       </div>
@@ -1406,13 +1407,13 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           </button>
         ))}
         <button class={pinceau === 'declencheur' ? 'puce actif' : 'puce'} onClick={() => setPinceau('declencheur')}>
-          ! Déclencheur
+          {t('editeur.declencheur')}
         </button>
       </div>
       <p class="contexte">
         {pinceau === 'declencheur'
-          ? 'Touche la case où le héros devra se tenir.'
-          : 'Touche ou glisse sur les cases. Les bords restent des murs. Une ou plusieurs entrées, chacune peut mener à un lieu. Une échelle relie deux niveaux à la même place : pose-la sur les deux.'}
+          ? t('editeur.toucheCase')
+          : t('editeur.aide')}
       </p>
       <svg
         class="editeur-donjon"
@@ -1430,7 +1431,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           const y = Math.floor(i / d.largeur);
           // Ce qui est au-dessus ou dessous, à la même place : pour aligner échelles et escaliers.
           const voisin = [z - 1, z + 1].some((zz) => zz >= 0 && zz < n && ['E', 'S'].includes(d.cases[zz * plan + i]!));
-          const marque = decls.some((t) => t.x === x && t.y === y && t.z === z);
+          const marque = decls.some((dc) => dc.x === x && dc.y === y && dc.z === z);
           return (
             <g key={i}>
               <rect x={x * c} y={y * c} width={c} height={c} class={`ed-${CLASSES_CASES[k as Case]}${pointee?.x === x && pointee.y === y ? ' ed-pointee' : ''}`} />
@@ -1456,40 +1457,40 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       </svg>
       {pointee && (
         <p class="hud-editeur">
-          Pos {deux(pointee.x)}/{deux(pointee.y)}
-          {n > 1 ? ` · Niv ${z + 1}` : ''}
+          {t('editeur.pos', { x: deux(pointee.x), y: deux(pointee.y) })}
+          {n > 1 ? t('editeur.niv', { n: z + 1 }) : ''}
         </p>
       )}
 
       {pinceau === 'declencheur' && pointee && (
         <div class="carte">
           <p class="meteo-titre">
-            Déclencheurs en {deux(pointee.x)}/{deux(pointee.y)}
-            {n > 1 ? `, niveau ${z + 1}` : ''}
+            {t('editeur.declencheursEn', { x: deux(pointee.x), y: deux(pointee.y) })}
+            {n > 1 ? t('editeur.virguleNiveau', { n: z + 1 }) : ''}
           </p>
           {ici.length ? (
             <div class="bloc">
-              {ici.map((t) => (
-                <button key={t.id} class="ligne" onClick={() => setEdite(t)}>
+              {ici.map((dc) => (
+                <button key={dc.id} class="ligne" onClick={() => setEdite(dc)}>
                   <span class="ligne-texte">
-                    <span class="ligne-resume">{resumeDeclencheur(t, { caps: NOMS_CAPS })}</span>
-                    {t.reussite.texte && <span class="ligne-joueur">« {t.reussite.texte} »</span>}
+                    <span class="ligne-resume">{resumeDeclencheur(dc, { caps: NOMS_CAPS })}</span>
+                    {dc.reussite.texte && <span class="ligne-joueur">{t('editeur.guillemets', { texte: dc.reussite.texte })}</span>}
                   </span>
                   <span class="ligne-heure">✎</span>
                 </button>
               ))}
             </div>
           ) : (
-            <p class="contexte">Aucun ici.</p>
+            <p class="contexte">{t('editeur.aucunIci')}</p>
           )}
           <Bouton icone="ajouter" onClick={() => setEdite(nouveauDeclencheur(pointee.x, pointee.y, z))}>
-            Nouveau déclencheur
+            {t('editeur.nouveauDecl')}
           </Bouton>
         </div>
       )}
       {decls.length > 0 && pinceau !== 'declencheur' && (
         <p class="contexte">
-          {decls.length} déclencheur{decls.length > 1 ? 's' : ''} (marqués « ! » sur la grille).
+          {tp('editeur.nDecl', decls.length)}
         </p>
       )}
 
@@ -1498,7 +1499,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           onClick={() => {
             if (!/[.D]/.test(d.cases)) return;
             const grille = { largeur: d.largeur, hauteur: d.hauteur, cases: d.cases };
-            const x = nouveauDonjon(grille, d.nom.trim() || 'Donjon sans nom', d.origine === 'csv' ? 'csv' : 'dessin', {
+            const x = nouveauDonjon(grille, d.nom.trim() || t('editeur.sansNom'), d.origine === 'csv' ? 'csv' : 'dessin', {
               ...(d.universId ? { universId: d.universId } : {}),
               portes: Object.fromEntries(portes.flatMap((p) => (p.lieuId ? [[p.i, p.lieuId]] : []))),
               ...(decls.length ? { declencheurs: decls } : {}),
@@ -1506,10 +1507,10 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
             onFini({ ...x, id: initial.id, creeLe: initial.creeLe, ...(d.peuplement ? { peuplement: d.peuplement } : {}) });
           }}
         >
-          Enregistrer
+          {t('editeur.enregistrer')}
         </Bouton>
         <Bouton discret onClick={() => onFini()}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </div>
     </section>
@@ -1520,12 +1521,12 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
 function ChampIssue({ d, titre, issue, onChange }: { d: Donjon; titre: string; issue: Issue; onChange: (i: Issue) => void }) {
   const e = issue.effet;
   const secrets = passagesSecrets(d);
-  const effet = (t: Effet['type']): Effet => (t === 'objet' ? { type: 'objet', nom: '' } : ({ type: t } as Effet));
+  const effet = (k: Effet['type']): Effet => (k === 'objet' ? { type: 'objet', nom: '' } : ({ type: k } as Effet));
   return (
     <fieldset class="issue-declencheur">
       <legend>{titre}</legend>
       <label class="champ-titre" for={`effet-${titre}`}>
-        Ce qui arrive
+        {t('issue.ceQuiArrive')}
       </label>
       <select id={`effet-${titre}`} class="saisie" value={e.type} onChange={(ev) => onChange({ ...issue, effet: effet((ev.target as HTMLSelectElement).value as Effet['type']) })}>
         {(Object.keys(NOMS_EFFETS) as Effet['type'][]).map((k) => (
@@ -1537,30 +1538,30 @@ function ChampIssue({ d, titre, issue, onChange }: { d: Donjon; titre: string; i
       {e.type === 'ouvrir' && (
         <select
           class="saisie"
-          aria-label="Quel passage secret"
+          aria-label={t('issue.quelPassage')}
           value={e.cible === undefined ? '' : String(e.cible)}
           onChange={(ev) => {
             const v = (ev.target as HTMLSelectElement).value;
             onChange({ ...issue, effet: v ? { type: 'ouvrir', cible: Number(v) } : { type: 'ouvrir' } });
           }}
         >
-          <option value="">Le passage secret le plus proche</option>
+          <option value="">{t('issue.plusProche')}</option>
           {secrets.map((p) => (
             <option key={p.i} value={p.i}>
-              Passage en {deux(p.x)}/{deux(p.y)}
-              {nbNiveaux(d) > 1 ? `, niveau ${p.z + 1}` : ''}
+              {t('issue.passageEn', { x: deux(p.x), y: deux(p.y) })}
+              {nbNiveaux(d) > 1 ? t('editeur.virguleNiveau', { n: p.z + 1 }) : ''}
             </option>
           ))}
         </select>
       )}
-      {e.type === 'ouvrir' && !secrets.length && <p class="contexte">Pose d’abord un « ? Passage secret » sur la grille.</p>}
+      {e.type === 'ouvrir' && !secrets.length && <p class="contexte">{t('issue.poseDabord')}</p>}
       {e.type === 'objet' && (
-        <input class="saisie" placeholder="L’objet (une clé de fer, un parchemin…)" value={e.nom} onInput={(ev) => onChange({ ...issue, effet: { type: 'objet', nom: (ev.target as HTMLInputElement).value } })} />
+        <input class="saisie" placeholder={t('issue.objet')} value={e.nom} onInput={(ev) => onChange({ ...issue, effet: { type: 'objet', nom: (ev.target as HTMLInputElement).value } })} />
       )}
       {e.type === 'rencontre' && (
         <input
           class="saisie"
-          placeholder="La créature (vide : au hasard)"
+          placeholder={t('issue.creature')}
           value={e.creature ?? ''}
           onInput={(ev) => {
             const v = (ev.target as HTMLInputElement).value;
@@ -1569,13 +1570,13 @@ function ChampIssue({ d, titre, issue, onChange }: { d: Donjon; titre: string; i
         />
       )}
       <label class="champ-titre" for={`texte-${titre}`}>
-        Le texte
+        {t('issue.texte')}
       </label>
       <textarea
         id={`texte-${titre}`}
         class="saisie"
         rows={3}
-        placeholder="Ce que le héros voit, entend, ressent…"
+        placeholder={t('issue.texteAide')}
         value={issue.texte ?? ''}
         onInput={(ev) => {
           const v = (ev.target as HTMLTextAreaElement).value;
@@ -1588,37 +1589,36 @@ function ChampIssue({ d, titre, issue, onChange }: { d: Donjon; titre: string; i
 }
 
 function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial: Declencheur; onFini: (t?: Declencheur) => void; onEffacer: () => void }) {
-  const [t, setT] = useState(initial);
+  const [x, setT] = useState(initial);
   const neuf = !(d.declencheurs ?? []).some((x) => x.id === initial.id);
   const set = (m: Partial<Declencheur>) => setT((v) => ({ ...v, ...m }));
   return (
     <section class="ecran donjon form-declencheur">
-      <h1>Un déclencheur</h1>
+      <h1>{t('decl.titre')}</h1>
       <p class="contexte">
-        En {deux(t.x)}/{deux(t.y)}
-        {nbNiveaux(d) > 1 ? `, niveau ${t.z + 1}` : ''} : si le héros est là, dit cette phrase et passe le test, alors…
+        {t('decl.en', { x: deux(x.x), y: deux(x.y), niv: nbNiveaux(d) > 1 ? t('editeur.virguleNiveau', { n: x.z + 1 }) : '' })}
       </p>
 
-      <p class="champ-titre">Face à</p>
+      <p class="champ-titre">{t('decl.faceA')}</p>
       <div class="univers-filtre">
-        <button class={t.cap === undefined ? 'puce actif' : 'puce'} onClick={() => setT(({ cap: _, ...v }) => v)}>
-          N’importe où
+        <button class={x.cap === undefined ? 'puce actif' : 'puce'} onClick={() => setT(({ cap: _, ...v }) => v)}>
+          {t('decl.nimporte')}
         </button>
         {NOMS_CAPS.map((nom, k) => (
-          <button key={nom} class={t.cap === k ? 'puce actif' : 'puce'} onClick={() => set({ cap: k as 0 | 1 | 2 | 3 })}>
+          <button key={nom} class={x.cap === k ? 'puce actif' : 'puce'} onClick={() => set({ cap: k as 0 | 1 | 2 | 3 })}>
             {nom}
           </button>
         ))}
       </div>
 
-      <p class="champ-titre">Le verbe</p>
+      <p class="champ-titre">{t('decl.verbe')}</p>
       <div class="univers-filtre">
         {VERBES.map((v) => (
           <button
             key={v.v}
-            class={t.verbe === v.v ? 'puce actif' : 'puce'}
+            class={x.verbe === v.v ? 'puce actif' : 'puce'}
             // Un jet suit la compétence du verbe (on peut la changer ensuite).
-            onClick={() => set({ verbe: v.v, ...(t.test.type === 'jet' ? { test: { ...t.test, quoi: COMPETENCE_VERBE[v.v] } } : {}) })}
+            onClick={() => set({ verbe: v.v, ...(x.test.type === 'jet' ? { test: { ...x.test, quoi: COMPETENCE_VERBE[v.v] } } : {}) })}
           >
             {v.nom}
           </button>
@@ -1626,46 +1626,46 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
       </div>
 
       <label class="champ-titre" for="complement">
-        Le complément
+        {t('decl.complement')}
       </label>
-      <select id="complement" class="saisie" value={t.complement} onChange={(e) => set({ complement: (e.target as HTMLSelectElement).value as Complement })}>
+      <select id="complement" class="saisie" value={x.complement} onChange={(e) => set({ complement: (e.target as HTMLSelectElement).value as Complement })}>
         {(Object.keys(NOMS_COMPLEMENTS) as Complement[]).map((k) => (
           <option key={k} value={k}>
             {NOMS_COMPLEMENTS[k]}
           </option>
         ))}
       </select>
-      {t.complement === 'objet' && (
-        <input class="saisie" placeholder="Lequel (vide : n’importe lequel)" value={t.objet ?? ''} onInput={(e) => {
+      {x.complement === 'objet' && (
+        <input class="saisie" placeholder={t('decl.lequel')} value={x.objet ?? ''} onInput={(e) => {
           const v = (e.target as HTMLInputElement).value;
           setT(({ objet: _, ...x }) => (v ? { ...x, objet: v } : x));
         }} />
       )}
       <p class="recit-phrase">
-        &gt; {NOMS_VERBES[t.verbe].toUpperCase()} {(t.complement === 'objet' ? t.objet || 'un objet du sac' : NOMS_COMPLEMENTS[t.complement]).toUpperCase()}
+        &gt; {NOMS_VERBES[x.verbe].toUpperCase()} {(x.complement === 'objet' ? x.objet || NOMS_COMPLEMENTS.objet : NOMS_COMPLEMENTS[x.complement]).toUpperCase()}
       </p>
 
-      <p class="champ-titre">Le test (le résultat 1 ou 0)</p>
+      <p class="champ-titre">{t('decl.test')}</p>
       <div class="univers-filtre">
         {(
           [
-            ['aucun', 'Aucun : ça marche'],
-            ['jet', 'Un jet de dé'],
-            ['objet', 'Un objet possédé'],
+            ['aucun', t('decl.test.aucun')],
+            ['jet', t('decl.test.jet')],
+            ['objet', t('decl.test.objet')],
           ] as const
         ).map(([k, nom]) => (
           <button
             key={k}
-            class={t.test.type === k ? 'puce actif' : 'puce'}
-            onClick={() => set({ test: k === 'aucun' ? { type: 'aucun' } : k === 'jet' ? { type: 'jet', quoi: COMPETENCE_VERBE[t.verbe], dd: 13 } : { type: 'objet', nom: '' } })}
+            class={x.test.type === k ? 'puce actif' : 'puce'}
+            onClick={() => set({ test: k === 'aucun' ? { type: 'aucun' } : k === 'jet' ? { type: 'jet', quoi: COMPETENCE_VERBE[x.verbe], dd: 13 } : { type: 'objet', nom: '' } })}
           >
             {nom}
           </button>
         ))}
       </div>
-      {t.test.type === 'jet' && (
+      {x.test.type === 'jet' && (
         <div class="rangee">
-          <select class="saisie" aria-label="Le jet" value={t.test.quoi} onChange={(e) => t.test.type === 'jet' && set({ test: { ...t.test, quoi: (e.target as HTMLSelectElement).value } })}>
+          <select class="saisie" aria-label={t('decl.leJet')} value={x.test.quoi} onChange={(e) => x.test.type === 'jet' && set({ test: { ...x.test, quoi: (e.target as HTMLSelectElement).value } })}>
             {QUOI_JETS.map((q) => (
               <option key={q.quoi} value={q.quoi}>
                 {q.nom}
@@ -1673,40 +1673,40 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
             ))}
           </select>
           <label class="dd-declencheur">
-            DD
+            {t('decl.dd')}
             <input
               class="saisie"
               type="number"
               min={5}
               max={30}
-              value={t.test.dd}
-              onInput={(e) => t.test.type === 'jet' && set({ test: { ...t.test, dd: Math.max(1, Math.min(40, Number((e.target as HTMLInputElement).value) || 10)) } })}
+              value={x.test.dd}
+              onInput={(e) => x.test.type === 'jet' && set({ test: { ...x.test, dd: Math.max(1, Math.min(40, Number((e.target as HTMLInputElement).value) || 10)) } })}
             />
           </label>
         </div>
       )}
-      {t.test.type === 'objet' && (
-        <input class="saisie" placeholder="L’objet à avoir dans le sac (une clé…)" value={t.test.nom} onInput={(e) => set({ test: { type: 'objet', nom: (e.target as HTMLInputElement).value } })} />
+      {x.test.type === 'objet' && (
+        <input class="saisie" placeholder={t('decl.objetSac')} value={x.test.nom} onInput={(e) => set({ test: { type: 'objet', nom: (e.target as HTMLInputElement).value } })} />
       )}
 
-      <ChampIssue d={d} titre={t.test.type === 'aucun' ? 'Alors' : 'Si c’est réussi (1)'} issue={t.reussite} onChange={(i) => set({ reussite: i })} />
-      {t.test.type !== 'aucun' && (
-        <ChampIssue d={d} titre="Si c’est raté (0)" issue={t.echec ?? { effet: { type: 'rien' } }} onChange={(i) => set({ echec: i })} />
+      <ChampIssue d={d} titre={x.test.type === 'aucun' ? t('decl.alors') : t('decl.reussi')} issue={x.reussite} onChange={(i) => set({ reussite: i })} />
+      {x.test.type !== 'aucun' && (
+        <ChampIssue d={d} titre={t('decl.rate')} issue={x.echec ?? { effet: { type: 'rien' } }} onChange={(i) => set({ echec: i })} />
       )}
 
       <label class="case">
-        <input type="checkbox" checked={t.unique} onChange={(e) => set({ unique: (e.target as HTMLInputElement).checked })} />
-        Une seule fois (après une réussite)
+        <input type="checkbox" checked={x.unique} onChange={(e) => set({ unique: (e.target as HTMLInputElement).checked })} />
+        {t('decl.uneFois')}
       </label>
 
       <div class="rangee">
-        <Bouton onClick={() => onFini(t.test.type === 'aucun' ? (({ echec: _, ...x }) => x)(t) : t)}>Valider</Bouton>
+        <Bouton onClick={() => onFini(x.test.type === 'aucun' ? (({ echec: _, ...y }) => y)(x) : x)}>{t('decl.valider')}</Bouton>
         <Bouton discret onClick={() => onFini()}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
         {!neuf && (
           <Bouton discret icone="effacer" onClick={onEffacer}>
-            Effacer
+            {t('decl.effacer')}
           </Bouton>
         )}
       </div>
@@ -1746,13 +1746,13 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
       const lie = await donjonDuLieu(base, l.id);
       if (!lie) return;
       const d = await enregistrerDonjon(base, entrerPar(lie, l.id));
-      await noterDonjon(base, `Donjon « ${d.nom} » : on descend.`, 'lieu');
+      await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
       setVue({ type: 'jeu', d });
       return;
     }
-    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random), Math.random), `Sous ${l.nom}`, 'hasard', { lieuId: l.id });
+    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random), Math.random), t('liste.sous', { lieu: l.nom }), 'hasard', { lieuId: l.id });
     await enregistrerDonjon(base, d);
-    await noterDonjon(base, `Donjon « ${d.nom} » : on descend.`, 'lieu');
+    await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
   };
   useEffect(() => {
@@ -1782,16 +1782,16 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
     return (
       <section class="ecran donjon">
         <h1>
-          <Ico n="donjon" /> Sous {lieu.nom}
+          <Ico n="donjon" /> {t('liste.sous', { lieu: lieu.nom })}
         </h1>
-        <p class="contexte">Ce lieu n’a pas encore de donjon. Choisis un de tes donjons : il restera lié à {lieu.nom} et tu le retrouveras à chaque visite.</p>
+        <p class="contexte">{t('liste.pasEncore', { lieu: lieu.nom })}</p>
         <div class="bloc">
           {vue.libres.map((c) => (
             <button key={`${c.d.id}|${c.porte.i}`} class="ligne" onClick={() => void sousLeLieu(lieu, c)}>
               <span class="ligne-texte">
                 <span class="ligne-resume">{nomChoixEntree(c)}</span>
                 <span class="ligne-joueur">
-                  {NOMS_ORIGINES[c.d.origine]} · {c.d.largeur} × {c.d.hauteur} · étage {c.d.etage}
+                  {t('liste.detail', { origine: NOMS_ORIGINES[c.d.origine], l: c.d.largeur, h: c.d.hauteur, etage: c.d.etage })}
                 </span>
               </span>
               <span class="ligne-heure">▶</span>
@@ -1799,10 +1799,10 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
           ))}
         </div>
         <Bouton icone="donjon" onClick={() => void sousLeLieu(lieu)}>
-          Un donjon au hasard
+          {t('liste.auHasard')}
         </Bouton>
         <Bouton discret icone="retour" onClick={onTermine}>
-          Retour
+          {t('liste.retour')}
         </Bouton>
       </section>
     );
@@ -1823,9 +1823,9 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
     );
 
   const creer = async () => {
-    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille]), Math.random), choisir(NOMS_DONJONS, Math.random), 'hasard', { universId: choixUnivers });
+    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille]), Math.random), choisir(nomsDonjons(), Math.random), 'hasard', { universId: choixUnivers });
     await enregistrerDonjon(base, d);
-    await noterDonjon(base, `Donjon « ${d.nom} » : on descend.`, 'lieu');
+    await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
   };
   const importer = async (f: File) => {
@@ -1852,46 +1852,48 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   return (
     <section class="ecran donjon">
       <h1>
-        <Ico n="donjon" /> Donjons
+        <Ico n="donjon" /> {t('liste.titre')}
       </h1>
-      <p class="contexte">En fil de fer, à l’ancienne : on avance case par case. Les monstres, les coffres et les pièges passent par le Bestiaire, le Combat et l’inventaire.</p>
+      <p class="contexte">{t('liste.intro')}</p>
 
-      <p class="champ-titre">Les monstres viennent de</p>
+      <p class="champ-titre">{t('liste.monstres')}</p>
       <div class="univers-filtre">
         {univers.map((u) => (
           <button key={u.id} class={choixUnivers === u.id ? 'puce actif' : 'puce'} onClick={() => setChoixUnivers(u.id)}>
-            <Pastille couleur={u.couleur} /> {u.id === SRD.id ? 'les souterrains (SRD)' : u.nom}
+            <Pastille couleur={u.couleur} /> {u.id === SRD.id ? t('liste.souterrains') : u.nom}
           </button>
         ))}
       </div>
 
       <div class="compte-creatures">
-        <span>{liste?.length ?? 0} donjon{(liste?.length ?? 0) > 1 ? 's' : ''}</span>
-        <button class={plus ? 'bouton discret actif' : 'bouton'} aria-label="Nouveau donjon" onClick={() => setPlus(!plus)}>
+        <span>{tp('liste.compte', liste?.length ?? 0)}</span>
+        <button class={plus ? 'bouton discret actif' : 'bouton'} aria-label={t('liste.nouveau')} onClick={() => setPlus(!plus)}>
           {plus ? '×' : '+'}
         </button>
       </div>
       {plus && (
         <div class="propositions">
           <div class="proposition">
-            <span class="proposition-titre">Au hasard</span>
-            <span class="proposition-texte">Un labyrinthe neuf, avec ses salles, ses coffres, ses pièges, un escalier vers l’étage suivant… et peut-être un passage secret.</span>
+            <span class="proposition-titre">{t('liste.hasard')}</span>
+            <span class="proposition-texte">{t('liste.hasardAide')}</span>
             <div class="univers-filtre">
-              {['Petit', 'Moyen', 'Grand'].map((t, i) => (
-                <button key={t} class={taille === i ? 'puce actif' : 'puce'} onClick={() => setTaille(i)}>
-                  {t}
+              {t('liste.tailles')
+                .split('|')
+                .map((nom, i) => (
+                <button key={nom} class={taille === i ? 'puce actif' : 'puce'} onClick={() => setTaille(i)}>
+                  {nom}
                 </button>
               ))}
             </div>
-            <Bouton onClick={() => void creer()}>Descendre</Bouton>
+            <Bouton onClick={() => void creer()}>{t('liste.descendre')}</Bouton>
           </div>
           <button class="proposition" onClick={() => fichier.current?.click()}>
-            <span class="proposition-titre">Un fichier CSV</span>
-            <span class="proposition-texte">Le format du PicoCalc : 0 couloir, 1 mur ; en plus, 2 coffre, 3 piège, 4 escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret. Une ligne « --- » entre deux niveaux. Jusqu’à 100 × 100.</span>
+            <span class="proposition-titre">{t('liste.csv')}</span>
+            <span class="proposition-texte">{t('liste.csvAide')}</span>
           </button>
-          <button class="proposition" onClick={() => setVue({ type: 'editeur', d: { ...nouveauDonjon(grilleVide(15, 15), 'Mon donjon', 'dessin'), universId: choixUnivers } })}>
-            <span class="proposition-titre">Le dessiner</span>
-            <span class="proposition-texte">Une grille de 15 × 15, sur un ou plusieurs niveaux : murs, couloirs, coffres, pièges, escaliers, échelles, passages secrets, et des déclencheurs pour le bouton Action.</span>
+          <button class="proposition" onClick={() => setVue({ type: 'editeur', d: { ...nouveauDonjon(grilleVide(15, 15), t('liste.monDonjon'), 'dessin'), universId: choixUnivers } })}>
+            <span class="proposition-titre">{t('liste.dessiner')}</span>
+            <span class="proposition-texte">{t('liste.dessinerAide')}</span>
           </button>
           <input ref={fichier} type="file" accept=".csv,.txt,text/csv,text/plain" hidden onChange={(e) => {
             const f = (e.target as HTMLInputElement).files?.[0];
@@ -1914,10 +1916,13 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
-                  {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? ` × ${nbNiveaux(d)} niveaux` : ''} · étage {d.etage}
-                  {d.declencheurs?.length ? ` · ${d.declencheurs.length} déclencheur${d.declencheurs.length > 1 ? 's' : ''}` : ''}
-                  {d.peuplement ? ` · peuplé ${textePeuplement(d.peuplement)}` : ''}
-                  {lieuxDuDonjon(d).length ? ` · sous ${lieuxDuDonjon(d).map((id) => lieux.find((l) => l.id === id)?.nom ?? 'un lieu').join(', ')}` : ''}
+                  {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
+                  {t('liste.etage', { n: d.etage })}
+                  {d.declencheurs?.length ? tp('liste.declencheurs', d.declencheurs.length) : ''}
+                  {d.peuplement ? t('liste.peuple', { p: textePeuplement(d.peuplement) }) : ''}
+                  {lieuxDuDonjon(d).length
+                    ? t('liste.sousLieux', { lieux: lieuxDuDonjon(d).map((id) => lieux.find((l) => l.id === id)?.nom ?? t('donjon.unLieu')).join(', ') })
+                    : ''}
                 </span>
               </span>
               <span class="ligne-heure">▶</span>
@@ -1925,25 +1930,25 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
             <div class="rangee">
               {d.origine !== 'hasard' && (
                 <Bouton discret icone="modifier" onClick={() => setVue({ type: 'editeur', d })}>
-                  Modifier
+                  {t('liste.modifier')}
                 </Bouton>
               )}
               <Bouton discret icone="partager" onClick={() => exporter(d)}>
                 CSV
               </Bouton>
               <Bouton discret icone="combat" onClick={() => setPeupler(peupler === d.id ? undefined : d.id)}>
-                Peupler
+                {t('liste.peupler')}
               </Bouton>
               <Bouton
                 discret
                 icone="effacer"
                 onClick={async () => {
-                  if (!confirm(`Effacer « ${d.nom} » ?`)) return;
+                  if (!confirm(t('liste.effacerQ', { nom: d.nom }))) return;
                   await effacerDonjon(base, d.id);
                   await recharger();
                 }}
               >
-                Effacer
+                {t('liste.effacer')}
               </Bouton>
             </div>
             {peupler === d.id && (
@@ -1958,9 +1963,9 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
           </div>
         ))}
       </div>
-      {liste?.length === 0 && <p class="contexte">Aucun donjon pour l’instant : touche « + ».</p>}
+      {liste?.length === 0 && <p class="contexte">{t('liste.aucun')}</p>}
       <Bouton discret icone="retour" onClick={onTermine}>
-        Retour
+        {t('liste.retour')}
       </Bouton>
     </section>
   );

@@ -4,6 +4,7 @@ import { libelleFp } from './combat';
 import type { Donjon, Peuplement } from './donjon';
 import type { Hasard } from './hasard';
 import { SRD, universDe } from './univers';
+import { t } from '../i18n';
 
 export const dansPeuplement = (p: Peuplement, fp: string) => {
   const v = valeurFp(fp);
@@ -11,7 +12,8 @@ export const dansPeuplement = (p: Peuplement, fp: string) => {
 };
 
 /** « FP 1/4 à 2 ». */
-export const textePeuplement = (p: Peuplement) => (p.fpMin === p.fpMax ? `FP ${libelleFp(p.fpMin)}` : `FP ${libelleFp(p.fpMin)} à ${libelleFp(p.fpMax)}`);
+export const textePeuplement = (p: Peuplement) =>
+  p.fpMin === p.fpMax ? t('peuplement.un', { fp: libelleFp(p.fpMin) }) : t('peuplement.plage', { a: libelleFp(p.fpMin), b: libelleFp(p.fpMax) });
 
 const avec = (b: Bestiaire, creatures: Creature[]): Bestiaire => ({ ...b, creatures, parId: new Map(creatures.map((c) => [c.id, c])) });
 

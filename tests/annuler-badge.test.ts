@@ -143,7 +143,7 @@ describe('un donjon à plusieurs entrées (5.7)', () => {
     expect(d.porteActuelle).toBe(rigoles.id);
     expect((await lireEtat(db)).journee!.lieuId).toBe(rigoles.id);
     const derniere = (await db.entrees.toArray()).sort((a, b) => a.creeLe.localeCompare(b.creeLe)).at(-1)!;
-    expect(derniere.resume).toBe('Donjon « La Moria » : on ressort à Les Rigoles Sombres.');
+    expect(derniere.resume).toBe('Donjon «\u00a0La Moria\u00a0»\u00a0: on ressort à Les Rigoles Sombres.');
 
     // Par la même porte, on reprend où l'on était ; par l'autre, on se retrouve à son entrée, coffre toujours ouvert.
     expect([entrerPar(d, rigoles.id).x, entrerPar(d, rigoles.id).y]).toEqual([7, 1]);
