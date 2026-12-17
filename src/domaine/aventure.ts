@@ -16,18 +16,19 @@ import type { Bourse, SorteObjet } from './trouvailles';
 import { libelleBourse } from './trouvailles';
 import type { Id, Quete, QueteAventure } from './types';
 import type { SaisieCreature, Univers } from './univers';
+import { t, table } from '../i18n';
 
 // ---------------------------------------------------------------- le modèle
 
 export type SorteDeclencheur = 'lieu' | 'pnj' | 'indice' | 'tresor' | 'rencontre';
 
-export const NOMS_DECLENCHEURS: Record<SorteDeclencheur, string> = {
-  lieu: 'arriver dans un lieu',
-  pnj: 'rencontrer un PNJ',
-  indice: 'trouver un indice',
-  tresor: 'trouver un trésor',
-  rencontre: 'gagner une rencontre',
-};
+export const NOMS_DECLENCHEURS = table<SorteDeclencheur>({
+  lieu: 'decl.aventure.lieu',
+  pnj: 'decl.aventure.pnj',
+  indice: 'decl.aventure.indice',
+  tresor: 'decl.aventure.tresor',
+  rencontre: 'decl.aventure.rencontre',
+});
 
 export interface Declencheur {
   sorte: SorteDeclencheur;
@@ -182,7 +183,7 @@ export function nouvelleAventure(maintenant = new Date()): Aventure {
     accroche: '',
     introduction: '',
     objectif: '',
-    chapitres: [{ id: nouvelIdCourt(), titre: 'Le commencement', texte: '', objectif: '', suites: [] }],
+    chapitres: [{ id: nouvelIdCourt(), titre: t('aventure.commencement'), texte: '', objectif: '', suites: [] }],
     lieux: [],
     pnjs: [],
     fils: [],
@@ -201,10 +202,10 @@ export function nouvelleAventure(maintenant = new Date()): Aventure {
 /** Le nom d'un élément préparé, pour les listes. */
 export function nomElement(a: Aventure, d: Declencheur): string {
   const el = elementPar(a, d.sorte, d.id);
-  if (!el) return 'élément effacé';
+  if (!el) return t('aventure.elementEfface');
   if (d.sorte === 'tresor') return nomTresor(el as TresorPrepare);
   if (d.sorte === 'indice') return (el as IndicePrepare).texte;
-  return (el as LieuPrepare | PnjPrepare | RencontrePreparee).nom || 'sans nom';
+  return (el as LieuPrepare | PnjPrepare | RencontrePreparee).nom || t('aventure.sansNom');
 }
 
 const TABLE: Record<SorteDeclencheur, SorteElement> = {
@@ -235,8 +236,8 @@ export const nomTresor = (t: TresorPrepare) =>
 /** Les oublis d'écriture : chapitre inatteignable, suite sans but, déclencheur orphelin… */
 export function verifierAventure(a: Aventure): string[] {
   const avis: string[] = [];
-  if (!a.titre.trim()) avis.push('L’aventure n’a pas de titre.');
-  if (!a.chapitres.length) return [...avis, 'Il faut au moins un chapitre.'];
+  if (!a.titre.trim()) avis.push(t('aventure.pasDeTitre'));
+  if (!a.chapitres.length) return [...avis, t('aventure.unChapitre')];
   const ids = new Set(a.chapitres.map((c) => c.id));
   const atteints = new Set<string>([a.chapitres[0]!.id]);
   const file = [a.chapitres[0]!.id];
@@ -246,16 +247,15 @@ export function verifierAventure(a: Aventure): string[] {
     for (const s of c?.suites ?? []) if (ids.has(s.vers) && !atteints.has(s.vers)) (atteints.add(s.vers), file.push(s.vers));
   }
   for (const c of a.chapitres) {
-    const nom = `« ${c.titre || 'sans titre'} »`;
-    if (!atteints.has(c.id)) avis.push(`Le chapitre ${nom} n’est atteint par aucune suite.`);
+    const nom = t('aventure.nomChapitre', { titre: c.titre || t('aventure.sansTitre') });
+    if (!atteints.has(c.id)) avis.push(t('aventure.nonAtteint', { nom }));
     for (const s of c.suites) {
-      if (!ids.has(s.vers)) avis.push(`Une suite du chapitre ${nom} mène à un chapitre effacé.`);
-      if (s.declencheur && !elementPar(a, s.declencheur.sorte, s.declencheur.id))
-        avis.push(`Une suite du chapitre ${nom} attend un élément effacé.`);
+      if (!ids.has(s.vers)) avis.push(t('aventure.suiteEffacee', { nom }));
+      if (s.declencheur && !elementPar(a, s.declencheur.sorte, s.declencheur.id)) avis.push(t('aventure.suiteElement', { nom }));
     }
   }
-  if (!a.chapitres.some((c) => c.suites.length === 0)) avis.push('Aucun chapitre ne termine l’aventure (un chapitre sans suite est une fin).');
-  for (const r of a.rencontres) if (!r.adversaires.length) avis.push(`La rencontre « ${r.nom || 'sans nom'} » n’a pas d’adversaires.`);
+  if (!a.chapitres.some((c) => c.suites.length === 0)) avis.push(t('aventure.pasDeFin'));
+  for (const r of a.rencontres) if (!r.adversaires.length) avis.push(t('aventure.sansAdversaires', { nom: r.nom || t('aventure.sansNom') }));
   return avis;
 }
 
@@ -403,7 +403,7 @@ async function ouvrirFilsDuChapitre(db: BaseQuete, e: EnCours, chapitreId: strin
     if ((f.chapitreId ?? undefined) !== chapitreId || deja.has(f.id)) continue;
     await db.fils.add({
       id: crypto.randomUUID(),
-      titre: f.titre.trim() || 'Fil sans nom',
+      titre: f.titre.trim() || t('aventure.filSansNom'),
       nature: f.nature,
       statut: 'ouvert',
       pnjIds: [],
@@ -415,8 +415,8 @@ async function ouvrirFilsDuChapitre(db: BaseQuete, e: EnCours, chapitreId: strin
       prepare: f.id,
       ...(f.horloge ? { horloge: { segments: f.horloge, remplis: 0 } } : {}),
     });
-    await noter(db, e.quete, `Fil ouvert : ${f.titre}`, maintenant);
-    await annoncer(db, { sorte: 'fil', titre: `Un fil s’ouvre : ${f.titre}`, texte: f.description?.trim() || 'Il te suivra jusqu’à ce que tu le résolves.' });
+    await noter(db, e.quete, t('aventure.filOuvert', { titre: f.titre }), maintenant);
+    await annoncer(db, { sorte: 'fil', titre: t('aventure.filSOuvre', { titre: f.titre }), texte: f.description?.trim() || t('aventure.filSuivra') });
   }
 }
 
@@ -503,7 +503,7 @@ async function accueillirCreatures(db: BaseQuete, a: Aventure) {
 /** Départ : une nouvelle quête, son premier chapitre, ses cartes, ses fils. */
 export async function demarrerAventure(db: BaseQuete, aventureId: Id, depart: DepartAventure, maintenant = new Date()) {
   const a = await db.aventures.get(aventureId);
-  if (!a?.chapitres.length) throw new Error('Aventure introuvable.');
+  if (!a?.chapitres.length) throw new Error(t('aventure.introuvable'));
   const { declarerQuete } = await import('./jeu');
   await accueillirCreatures(db, a);
 
@@ -574,7 +574,7 @@ export async function lieuAuCarnet(db: BaseQuete, elId: string, maintenant = new
     if (reel && p) positions[reel] = p;
   }
   if (!lieu) {
-    lieu = { id: crypto.randomUUID(), nom: el.nom.trim() || 'Lieu sans nom', type: el.type, eau: el.eau, visites: [], creeLe: maintenant.toISOString() };
+    lieu = { id: crypto.randomUUID(), nom: el.nom.trim() || t('aventure.lieuSansNom'), type: el.type, eau: el.eau, visites: [], creeLe: maintenant.toISOString() };
   }
   await db.lieux.put({ ...lieu, prepare: el.id, ...(Object.keys(positions).length ? { positions } : {}) });
   return lieu.id;

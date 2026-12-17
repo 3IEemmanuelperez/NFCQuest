@@ -9,6 +9,7 @@ import { calculer, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
 import type { Sort } from './sorts';
 import type { Terrain } from './voyage';
+import { t } from '../i18n';
 
 // ---------------------------------------------------------------- univers
 
@@ -390,7 +391,7 @@ export interface FichierUnivers {
 
 export async function exporterUnivers(db: BaseQuete, id: string): Promise<FichierUnivers> {
   const univers = await db.univers.get(id);
-  if (!univers) throw new Error('Univers introuvable');
+  if (!univers) throw new Error(t('univers.introuvable'));
   const creatures = (await db.creatures.where('universId').equals(id).toArray()).map((c) => ({ id: c.id, saisie: c.saisie }));
   const antagonistes = await db.heros.filter((h) => h.antagoniste?.universId === id).toArray();
   const sorts = (await db.sorts.where('universId').equals(id).toArray()).map((p) => p.sort);
@@ -413,14 +414,14 @@ export function lireFichierUnivers(texte: string): FichierUnivers {
   try {
     d = JSON.parse(texte);
   } catch {
-    throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
+    throw new UniversInvalide(t('univers.pasUnivers'));
   }
   const f = d as Partial<FichierUnivers>;
   // Un « livre » peut n'apporter que des sorts, que des créatures, ou que des objets magiques (5.5).
   if (f.format !== FORMAT_UNIVERS || !f.univers?.id || !f.univers.nom || (!Array.isArray(f.creatures) && !Array.isArray(f.sorts) && !Array.isArray(f.objets))) {
-    throw new UniversInvalide("Ce fichier n'est pas un univers Questaria.");
+    throw new UniversInvalide(t('univers.pasUnivers'));
   }
-  if (f.univers.id === SRD.id) throw new UniversInvalide('Le SRD est déjà dans l’app.');
+  if (f.univers.id === SRD.id) throw new UniversInvalide(t('univers.srdDeja'));
   return { ...f, creatures: Array.isArray(f.creatures) ? f.creatures : [] } as FichierUnivers;
 }
 

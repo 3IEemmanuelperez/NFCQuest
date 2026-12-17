@@ -27,24 +27,12 @@ import { chargerBestiaireComplet } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { Ico } from './icones';
+import { t, tp } from '../i18n';
 
 type Onglet = 'presentation' | 'chapitres' | 'carnets' | 'extras' | 'verifier';
-const ONGLETS: [Onglet, string][] = [
-  ['presentation', 'Présentation'],
-  ['chapitres', 'Chapitres'],
-  ['carnets', 'Carnets'],
-  ['extras', 'Extras'],
-  ['verifier', 'Vérifier'],
-];
+const ONGLETS: Onglet[] = ['presentation', 'chapitres', 'carnets', 'extras', 'verifier'];
 
-const CARNETS: [SorteElement, string][] = [
-  ['lieux', 'Lieux'],
-  ['pnjs', 'PNJ'],
-  ['fils', 'Fils'],
-  ['indices', 'Indices'],
-  ['tresors', 'Trésors'],
-  ['rencontres', 'Rencontres'],
-];
+const CARNETS: SorteElement[] = ['lieux', 'pnjs', 'fils', 'indices', 'tresors', 'rencontres'];
 
 /** Pose une valeur ; vide ou absente, la clé disparaît (rien d'inutile dans le fichier). */
 function poser<T extends object>(o: T, k: keyof T, v: unknown): T {
@@ -137,15 +125,15 @@ export function Atelier({ initiale, onFini }: { initiale: Aventure; onFini: () =
   );
 
   return (
-    <Ecran titre={a.titre.trim() || 'Nouvelle aventure'}>
+    <Ecran titre={a.titre.trim() || t('atelier.nouvelle')}>
       <div class="onglets-haut atelier-onglets" role="tablist">
-        {ONGLETS.map(([o, nom]) => (
+        {ONGLETS.map((o) => (
           <button key={o} role="tab" aria-selected={onglet === o} class={onglet === o ? 'choix actif' : 'choix'} onClick={() => setOnglet(o)}>
-            {nom}
+            {t(`atelier.onglet.${o}`)}
           </button>
         ))}
       </div>
-      <p class="contexte atelier-etat">{etat === 'enregistre' ? '✓ Enregistré' : 'Enregistrement…'}</p>
+      <p class="contexte atelier-etat">{etat === 'enregistre' ? t('atelier.enregistre') : t('atelier.enCours')}</p>
 
       {onglet === 'presentation' && <Presentation a={a} maj={maj} />}
       {onglet === 'chapitres' && <Chapitres a={a} maj={maj} />}
@@ -161,7 +149,7 @@ export function Atelier({ initiale, onFini }: { initiale: Aventure; onFini: () =
           onFini();
         }}
       >
-        Terminé
+        {t('atelier.termine')}
       </Bouton>
     </Ecran>
   );
@@ -173,15 +161,15 @@ function Presentation({ a, maj }: { a: Aventure; maj: Maj }) {
   const champ = (k: 'titre' | 'auteur' | 'accroche' | 'introduction' | 'objectif') => (v: string) => maj((x) => ({ ...x, [k]: v }));
   return (
     <>
-      <Champ titre="Titre" valeur={a.titre} onChange={champ('titre')} placeholder="La dette du passeur" />
-      <Champ titre="Auteur" valeur={a.auteur} onChange={champ('auteur')} />
-      <Champ titre="Accroche" aide="Visible avant de jouer : donne envie, sans rien dévoiler." multi valeur={a.accroche} onChange={champ('accroche')} />
+      <Champ titre={t('atelier.titre')} valeur={a.titre} onChange={champ('titre')} placeholder={t('atelier.exempleTitre')} />
+      <Champ titre={t('atelier.auteur')} valeur={a.auteur} onChange={champ('auteur')} />
+      <Champ titre={t('atelier.accroche')} aide={t('atelier.accrocheAide')} multi valeur={a.accroche} onChange={champ('accroche')} />
       <div class="rangee">
-        <Champ titre="Niveau conseillé" valeur={a.niveau ?? ''} onChange={(v) => maj((x) => poser(x, 'niveau', v))} placeholder="1 à 3" />
-        <Champ titre="Groupe" valeur={a.groupe ?? ''} onChange={(v) => maj((x) => poser(x, 'groupe', v))} placeholder="1 à 4 héros" />
+        <Champ titre={t('atelier.niveau')} valeur={a.niveau ?? ''} onChange={(v) => maj((x) => poser(x, 'niveau', v))} placeholder={t('atelier.exempleNiveau')} />
+        <Champ titre={t('atelier.groupe')} valeur={a.groupe ?? ''} onChange={(v) => maj((x) => poser(x, 'groupe', v))} placeholder={t('atelier.exempleGroupe')} />
       </div>
-      <Champ titre="Introduction" aide="Lue au départ, avant le premier chapitre." multi valeur={a.introduction} onChange={champ('introduction')} />
-      <Champ titre="Objectif de la quête" valeur={a.objectif} onChange={champ('objectif')} />
+      <Champ titre={t('atelier.introduction')} aide={t('atelier.introductionAide')} multi valeur={a.introduction} onChange={champ('introduction')} />
+      <Champ titre={t('atelier.objectifQuete')} valeur={a.objectif} onChange={champ('objectif')} />
     </>
   );
 }
@@ -197,7 +185,7 @@ function optionsDeclencheurs(a: Aventure): [string, string][] {
     ['tresor', a.tresors],
     ['rencontre', a.rencontres],
   ];
-  return groupes.flatMap(([sorte, els]) => els.map((e) => [`${sorte}:${e.id}`, `${NOMS_DECLENCHEURS[sorte]} : ${nomElement(a, { sorte, id: e.id })}`] as [string, string]));
+  return groupes.flatMap(([sorte, els]) => els.map((e) => [`${sorte}:${e.id}`, t('atelier.declencheur', { nature: NOMS_DECLENCHEURS[sorte], nom: nomElement(a, { sorte, id: e.id }) })] as [string, string]));
 }
 
 function Chapitres({ a, maj }: { a: Aventure; maj: Maj }) {
@@ -206,16 +194,16 @@ function Chapitres({ a, maj }: { a: Aventure; maj: Maj }) {
   if (c) return <EditeurChapitre a={a} c={c} maj={maj} onFermer={() => setOuvert(undefined)} />;
   return (
     <>
-      <p class="contexte">Le premier chapitre ouvre l’aventure. Un chapitre sans suite en est une fin. Chaque suite peut s’ouvrir toute seule, sur un événement.</p>
+      <p class="contexte">{t('atelier.chapitresAide')}</p>
       {a.chapitres.map((x, i) => (
         <button key={x.id} class="proposition" onClick={() => setOuvert(x.id)}>
           <span class="proposition-titre">
-            {i + 1}. {x.titre || 'Sans titre'}
+            {i + 1}. {x.titre || t('atelier.sansTitre')}
           </span>
           <span class="proposition-texte">
             {x.suites.length
               ? `→ ${x.suites.map((s) => a.chapitres.find((y) => y.id === s.vers)?.titre || '?').join(' / ')}`
-              : 'Fin de l’aventure'}
+              : t('atelier.fin')}
           </span>
         </button>
       ))}
@@ -223,11 +211,11 @@ function Chapitres({ a, maj }: { a: Aventure; maj: Maj }) {
         icone="ajouter"
         onClick={() => {
           const id = nouvelIdCourt();
-          maj((x) => ({ ...x, chapitres: [...x.chapitres, { id, titre: `Chapitre ${x.chapitres.length + 1}`, texte: '', objectif: '', suites: [] }] }));
+          maj((x) => ({ ...x, chapitres: [...x.chapitres, { id, titre: t('atelier.chapitreN', { n: x.chapitres.length + 1 }), texte: '', objectif: '', suites: [] }] }));
           setOuvert(id);
         }}
       >
-        Ajouter un chapitre
+        {t('atelier.ajouterChapitre')}
       </Bouton>
     </>
   );
@@ -240,43 +228,43 @@ function EditeurChapitre({ a, c, maj, onFermer }: { a: Aventure; c: Chapitre; ma
   return (
     <div class="atelier-editeur">
       <button class="lien-discret" onClick={onFermer}>
-        <Ico n="retour" /> Tous les chapitres
+        <Ico n="retour" /> {t('atelier.tousChapitres')}
       </button>
-      <Champ titre="Titre du chapitre" valeur={c.titre} onChange={(v) => majC((y) => ({ ...y, titre: v }))} />
-      <Champ titre="Ce qui se passe" aide="Lu quand le chapitre s’ouvre." multi valeur={c.texte} onChange={(v) => majC((y) => ({ ...y, texte: v }))} />
-      <Champ titre="Objectif" valeur={c.objectif} onChange={(v) => majC((y) => ({ ...y, objectif: v }))} />
-      <Champ titre="Notes du MJ" aide="Secrets, conseils : seulement en lecture MJ." multi valeur={c.notesMj ?? ''} onChange={(v) => majC((y) => poser(y, 'notesMj', v))} />
+      <Champ titre={t('atelier.titreChapitre')} valeur={c.titre} onChange={(v) => majC((y) => ({ ...y, titre: v }))} />
+      <Champ titre={t('atelier.ceQuiSePasse')} aide={t('atelier.ceQuiSePasseAide')} multi valeur={c.texte} onChange={(v) => majC((y) => ({ ...y, texte: v }))} />
+      <Champ titre={t('atelier.objectif')} valeur={c.objectif} onChange={(v) => majC((y) => ({ ...y, objectif: v }))} />
+      <Champ titre={t('atelier.notesMj')} aide={t('atelier.notesMjAide')} multi valeur={c.notesMj ?? ''} onChange={(v) => majC((y) => poser(y, 'notesMj', v))} />
       <div class="rangee">
-        <Nombre titre="Récompense XP" valeur={c.recompense?.xp} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'xp', v) }))} />
-        <Nombre titre="Récompense po" valeur={c.recompense?.po} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'po', v) }))} />
+        <Nombre titre={t('atelier.recompenseXp')} valeur={c.recompense?.xp} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'xp', v) }))} />
+        <Nombre titre={t('atelier.recompensePo')} valeur={c.recompense?.po} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'po', v) }))} />
       </div>
 
-      <h3>Suites</h3>
-      {c.suites.length === 0 && <p class="contexte">Aucune suite : ce chapitre termine l’aventure.</p>}
+      <h3>{t('atelier.suites')}</h3>
+      {c.suites.length === 0 && <p class="contexte">{t('atelier.aucuneSuite')}</p>}
       {c.suites.map((s) => {
         const majS = (f: (s: Chapitre['suites'][number]) => Chapitre['suites'][number]) =>
           majC((y) => ({ ...y, suites: y.suites.map((z) => (z.id === s.id ? f(z) : z)) }));
         return (
           <div key={s.id} class="carte atelier-suite">
-            <Champ titre="Quand…" valeur={s.libelle} placeholder="S’il sauve le passeur" onChange={(v) => majS((z) => ({ ...z, libelle: v }))} />
+            <Champ titre={t('atelier.quand')} valeur={s.libelle} placeholder={t('atelier.exempleQuand')} onChange={(v) => majS((z) => ({ ...z, libelle: v }))} />
             <Liste
-              titre="…on passe au chapitre"
+              titre={t('atelier.onPasse')}
               valeur={s.vers}
-              options={a.chapitres.filter((y) => y.id !== c.id).map((y) => [y.id, y.titre || 'Sans titre'] as [string, string])}
+              options={a.chapitres.filter((y) => y.id !== c.id).map((y) => [y.id, y.titre || t('atelier.sansTitre')] as [string, string])}
               onChange={(v) => v && majS((z) => ({ ...z, vers: v }))}
             />
             <Liste
-              titre="Tout seul, si…"
+              titre={t('atelier.toutSeul')}
               valeur={s.declencheur ? `${s.declencheur.sorte}:${s.declencheur.id}` : undefined}
               options={decl}
-              vide="(non : le joueur choisit avec « Objectif atteint »)"
+              vide={t('atelier.nonJoueur')}
               onChange={(v) => {
                 const [sorte, id] = (v ?? '').split(':');
                 majS((z) => poser(z, 'declencheur', v ? ({ sorte: sorte as SorteDeclencheur, id: id! } satisfies Declencheur) : undefined));
               }}
             />
             <Bouton discret icone="effacer" onClick={() => majC((y) => ({ ...y, suites: y.suites.filter((z) => z.id !== s.id) }))}>
-              Retirer cette suite
+              {t('atelier.retirerSuite')}
             </Bouton>
           </div>
         );
@@ -289,14 +277,14 @@ function EditeurChapitre({ a, c, maj, onFermer }: { a: Aventure; c: Chapitre; ma
           majC((y) => ({ ...y, suites: [...y.suites, { id: nouvelIdCourt(), vers, libelle: '' }] }));
         }}
       >
-        Ajouter une suite
+        {t('atelier.ajouterSuite')}
       </Bouton>
-      {a.chapitres.length < 2 && <p class="contexte">Ajoute d’abord un autre chapitre.</p>}
+      {a.chapitres.length < 2 && <p class="contexte">{t('atelier.autreChapitre')}</p>}
 
       {!premier && (
         <>
           <Bouton discret onClick={() => maj((x) => ({ ...x, chapitres: [c, ...x.chapitres.filter((y) => y.id !== c.id)] }))}>
-            En faire le chapitre de départ
+            {t('atelier.depart')}
           </Bouton>
           <Bouton
             discret
@@ -306,13 +294,13 @@ function EditeurChapitre({ a, c, maj, onFermer }: { a: Aventure; c: Chapitre; ma
                 ...x,
                 chapitres: x.chapitres.filter((y) => y.id !== c.id).map((y) => ({ ...y, suites: y.suites.filter((s) => s.vers !== c.id) })),
                 ...Object.fromEntries(
-                  CARNETS.map(([k]) => [k, (x[k] as { chapitreId?: string }[]).map((e) => (e.chapitreId === c.id ? poser(e, 'chapitreId', undefined) : e))]),
+                  CARNETS.map((k) => [k, (x[k] as { chapitreId?: string }[]).map((e) => (e.chapitreId === c.id ? poser(e, 'chapitreId', undefined) : e))]),
                 ),
               }));
               onFermer();
             }}
           >
-            Effacer ce chapitre
+            {t('atelier.effacerChapitre')}
           </Bouton>
         </>
       )}
@@ -324,9 +312,9 @@ function EditeurChapitre({ a, c, maj, onFermer }: { a: Aventure; c: Chapitre; ma
 
 function nomDansListe(sorte: SorteElement, e: Record<string, unknown>): string {
   if (sorte === 'tresors') return nomTresor(e as never);
-  if (sorte === 'indices') return (e.texte as string) || 'Indice sans texte';
-  if (sorte === 'fils') return (e.titre as string) || 'Fil sans titre';
-  return (e.nom as string) || 'Sans nom';
+  if (sorte === 'indices') return (e.texte as string) || t('atelier.indiceSansTexte');
+  if (sorte === 'fils') return (e.titre as string) || t('atelier.filSansTitre');
+  return (e.nom as string) || t('compagnie.sansNom');
 }
 
 function nouvelElement(sorte: SorteElement): { id: string } & Record<string, unknown> {
@@ -359,17 +347,17 @@ function Carnets({ a, maj }: { a: Aventure; maj: Maj }) {
     return (
       <div class="atelier-editeur">
         <button class="lien-discret" onClick={() => setOuvert(undefined)}>
-          <Ico n="retour" /> Retour à la liste
+          <Ico n="retour" /> {t('atelier.retourListe')}
         </button>
         <EditeurElement a={a} sorte={sorte} e={el} maj={majEl} />
         <Liste
-          titre="Disponible"
+          titre={t('atelier.disponible')}
           valeur={el.chapitreId}
-          options={a.chapitres.map((c, i) => [c.id, `à partir du chapitre ${i + 1} : ${c.titre || 'sans titre'}`] as [string, string])}
-          vide="dès le début"
+          options={a.chapitres.map((c, i) => [c.id, t('atelier.aPartirChapitre', { n: i + 1, titre: c.titre || t('aventure.sansTitre') })] as [string, string])}
+          vide={t('atelier.desLeDebut')}
           onChange={(v) => majEl((e) => poser(e, 'chapitreId', v))}
         />
-        <p class="contexte">{sorte === 'fils' ? 'Le fil s’ouvre tout seul quand ce chapitre commence.' : 'Avant, le joueur ne le voit pas.'}</p>
+        <p class="contexte">{sorte === 'fils' ? t('atelier.filSOuvre') : t('atelier.avant')}</p>
         <Bouton
           discret
           icone="effacer"
@@ -378,7 +366,7 @@ function Carnets({ a, maj }: { a: Aventure; maj: Maj }) {
             setOuvert(undefined);
           }}
         >
-          Effacer
+          {t('atelier.effacer')}
         </Bouton>
       </div>
     );
@@ -386,9 +374,9 @@ function Carnets({ a, maj }: { a: Aventure; maj: Maj }) {
   return (
     <>
       <div class="grille-choix trois">
-        {CARNETS.map(([k, nom]) => (
+        {CARNETS.map((k) => (
           <button key={k} class={sorte === k ? 'choix actif' : 'choix'} onClick={() => setSorte(k)}>
-            {nom} ({(a[k] as unknown[]).length})
+            {t(`atelier.carnet.${k}`)} ({(a[k] as unknown[]).length})
           </button>
         ))}
       </div>
@@ -396,7 +384,7 @@ function Carnets({ a, maj }: { a: Aventure; maj: Maj }) {
         <button key={e.id} class="proposition" onClick={() => setOuvert(e.id)}>
           <span class="proposition-titre">{nomDansListe(sorte, e)}</span>
           <span class="proposition-texte">
-            {e.chapitreId ? `à partir de « ${a.chapitres.find((c) => c.id === e.chapitreId)?.titre ?? '?'} »` : 'dès le début'}
+            {e.chapitreId ? t('atelier.aPartirDe', { titre: a.chapitres.find((c) => c.id === e.chapitreId)?.titre ?? '?' }) : t('atelier.desLeDebut')}
           </span>
         </button>
       ))}
@@ -408,59 +396,59 @@ function Carnets({ a, maj }: { a: Aventure; maj: Maj }) {
           setOuvert(n.id);
         }}
       >
-        Ajouter
+        {t('atelier.ajouter')}
       </Bouton>
     </>
   );
 }
 
 function EditeurElement({ a, sorte, e, maj }: { a: Aventure; sorte: SorteElement; e: Record<string, unknown>; maj: (f: (e: Record<string, unknown>) => Record<string, unknown>) => void }) {
-  const t = (k: string) => (e[k] as string | undefined) ?? '';
+  const val = (k: string) => (e[k] as string | undefined) ?? '';
   const mettre = (k: string) => (v: unknown) => maj((x) => poser(x, k, v));
-  const lieux = a.lieux.map((l) => [l.id, l.nom || 'Lieu sans nom'] as [string, string]);
+  const lieux = a.lieux.map((l) => [l.id, l.nom || t('atelier.lieuSansNom')] as [string, string]);
   const ouChamp = (
-    <Liste titre="Où" valeur={e.lieuId as string | undefined} options={lieux} vide="n’importe où" onChange={mettre('lieuId')} />
+    <Liste titre={t('atelier.ou')} valeur={e.lieuId as string | undefined} options={lieux} vide={t('atelier.nimporteOu')} onChange={mettre('lieuId')} />
   );
   switch (sorte) {
     case 'lieux':
       return (
         <>
-          <Champ titre="Nom" valeur={t('nom')} onChange={mettre('nom')} />
-          <Liste titre="Type" valeur={e.type as TypeLieu} options={TYPES_LIEU.map((x) => [x, nomTypeLieu(x)])} onChange={(v) => v && mettre('type')(v)} />
+          <Champ titre={t('atelier.nom')} valeur={val('nom')} onChange={mettre('nom')} />
+          <Liste titre={t('atelier.type')} valeur={e.type as TypeLieu} options={TYPES_LIEU.map((x) => [x, nomTypeLieu(x)])} onChange={(v) => v && mettre('type')(v)} />
           <label class="case">
-            <input type="checkbox" checked={!!e.eau} onChange={(ev) => maj((x) => ({ ...x, eau: (ev.target as HTMLInputElement).checked }))} /> De l’eau sur place
+            <input type="checkbox" checked={!!e.eau} onChange={(ev) => maj((x) => ({ ...x, eau: (ev.target as HTMLInputElement).checked }))} /> {t('atelier.eau')}
           </label>
-          <Champ titre="Description" aide="Lue à la première arrivée." multi valeur={t('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
+          <Champ titre={t('atelier.description')} aide={t('atelier.descLieu')} multi valeur={val('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
         </>
       );
     case 'pnjs':
       return (
         <>
-          <Champ titre="Nom" valeur={t('nom')} onChange={mettre('nom')} />
-          <Champ titre="Rôle" valeur={t('role')} placeholder="passeur, aubergiste…" onChange={mettre('role')} />
-          <Liste titre="Peuple" valeur={e.peuple as Peuple | undefined} options={PEUPLES.map((p) => [p, nomPeuple(p)])} vide="—" onChange={mettre('peuple')} />
-          <Liste titre="Attitude" valeur={e.attitude as Attitude | undefined} options={ATTITUDES.map((x) => [x, nomAttitude(x)])} vide="—" onChange={mettre('attitude')} />
-          <Champ titre="Trait" valeur={t('trait')} onChange={mettre('trait')} />
-          <Champ titre="Ce qu’il veut" valeur={t('envie')} onChange={mettre('envie')} />
+          <Champ titre={t('atelier.nom')} valeur={val('nom')} onChange={mettre('nom')} />
+          <Champ titre={t('atelier.role')} valeur={val('role')} placeholder={t('atelier.exempleRole')} onChange={mettre('role')} />
+          <Liste titre={t('atelier.peuple')} valeur={e.peuple as Peuple | undefined} options={PEUPLES.map((p) => [p, nomPeuple(p)])} vide="—" onChange={mettre('peuple')} />
+          <Liste titre={t('atelier.attitude')} valeur={e.attitude as Attitude | undefined} options={ATTITUDES.map((x) => [x, nomAttitude(x)])} vide="—" onChange={mettre('attitude')} />
+          <Champ titre={t('atelier.trait')} valeur={val('trait')} onChange={mettre('trait')} />
+          <Champ titre={t('atelier.envie')} valeur={val('envie')} onChange={mettre('envie')} />
           {ouChamp}
-          <Champ titre="Description" aide="Lue à la première rencontre." multi valeur={t('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
+          <Champ titre={t('atelier.description')} aide={t('atelier.descPnj')} multi valeur={val('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
         </>
       );
     case 'fils':
       return (
         <>
-          <Champ titre="Titre" valeur={t('titre')} onChange={(v) => maj((x) => ({ ...x, titre: v }))} />
-          <Liste titre="Nature" valeur={e.nature as NatureFil} options={NATURES.map((n) => [n, nomNature(n)])} onChange={(v) => v && mettre('nature')(v)} />
-          <Nombre titre="Horloge (cases, 0 = aucune)" valeur={e.horloge as number | undefined} onChange={(v) => mettre('horloge')(v || undefined)} />
-          <Champ titre="Description" aide="Lue quand le fil s’ouvre." multi valeur={t('description')} onChange={mettre('description')} />
+          <Champ titre={t('atelier.titre')} valeur={val('titre')} onChange={(v) => maj((x) => ({ ...x, titre: v }))} />
+          <Liste titre={t('atelier.nature')} valeur={e.nature as NatureFil} options={NATURES.map((n) => [n, nomNature(n)])} onChange={(v) => v && mettre('nature')(v)} />
+          <Nombre titre={t('atelier.horloge')} valeur={e.horloge as number | undefined} onChange={(v) => mettre('horloge')(v || undefined)} />
+          <Champ titre={t('atelier.description')} aide={t('atelier.descFil')} multi valeur={val('description')} onChange={mettre('description')} />
         </>
       );
     case 'indices':
       return (
         <>
-          <Champ titre="L’indice" valeur={t('texte')} placeholder="Un sceau de cire brisé" onChange={(v) => maj((x) => ({ ...x, texte: v }))} />
+          <Champ titre={t('atelier.lIndice')} valeur={val('texte')} placeholder={t('atelier.exempleIndice')} onChange={(v) => maj((x) => ({ ...x, texte: v }))} />
           {ouChamp}
-          <Champ titre="Ce qu’il révèle" aide="Lu quand on le trouve." multi valeur={t('description')} onChange={mettre('description')} />
+          <Champ titre={t('atelier.revele')} aide={t('atelier.descTrouve')} multi valeur={val('description')} onChange={mettre('description')} />
         </>
       );
     case 'tresors': {
@@ -471,29 +459,29 @@ function EditeurElement({ a, sorte, e, maj }: { a: Aventure; sorte: SorteElement
       };
       return (
         <>
-          <Champ titre="Objet" aide="Vide : seulement des pièces." valeur={t('nom')} onChange={(v) => maj((x) => ({ ...x, nom: v }))} />
-          <Liste titre="Sorte" valeur={e.sorte as SorteObjet} options={SORTES.map((s) => [s, nomSorte(s)])} onChange={(v) => v && mettre('sorte')(v)} />
+          <Champ titre={t('atelier.objet')} aide={t('atelier.objetAide')} valeur={val('nom')} onChange={(v) => maj((x) => ({ ...x, nom: v }))} />
+          <Liste titre={t('atelier.sorte')} valeur={e.sorte as SorteObjet} options={SORTES.map((s) => [s, nomSorte(s)])} onChange={(v) => v && mettre('sorte')(v)} />
           <div class="rangee">
-            <Nombre titre="Quantité" valeur={e.quantite as number} onChange={(v) => maj((x) => ({ ...x, quantite: Math.max(1, v ?? 1) }))} />
-            <Nombre titre="Valeur (po)" valeur={e.valeurPo as number | undefined} onChange={mettre('valeurPo')} />
+            <Nombre titre={t('atelier.quantite')} valeur={e.quantite as number} onChange={(v) => maj((x) => ({ ...x, quantite: Math.max(1, v ?? 1) }))} />
+            <Nombre titre={t('atelier.valeur')} valeur={e.valeurPo as number | undefined} onChange={mettre('valeurPo')} />
           </div>
           <div class="rangee">
-            <Nombre titre="po" valeur={pieces.po || undefined} onChange={majPieces('po')} />
-            <Nombre titre="pa" valeur={pieces.pa || undefined} onChange={majPieces('pa')} />
-            <Nombre titre="pc" valeur={pieces.pc || undefined} onChange={majPieces('pc')} />
+            <Nombre titre={t('atelier.po')} valeur={pieces.po || undefined} onChange={majPieces('po')} />
+            <Nombre titre={t('atelier.pa')} valeur={pieces.pa || undefined} onChange={majPieces('pa')} />
+            <Nombre titre={t('atelier.pc')} valeur={pieces.pc || undefined} onChange={majPieces('pc')} />
           </div>
           {ouChamp}
-          <Champ titre="Description" aide="Lue quand on le trouve." multi valeur={t('description')} onChange={mettre('description')} />
+          <Champ titre={t('atelier.description')} aide={t('atelier.descTrouve')} multi valeur={val('description')} onChange={mettre('description')} />
         </>
       );
     }
     case 'rencontres':
       return (
         <>
-          <Champ titre="Nom" valeur={t('nom')} placeholder="Les loups de la tour" onChange={(v) => maj((x) => ({ ...x, nom: v }))} />
+          <Champ titre={t('atelier.nom')} valeur={val('nom')} placeholder={t('atelier.exempleRencontre')} onChange={(v) => maj((x) => ({ ...x, nom: v }))} />
           <Adversaires e={e} maj={maj} />
           {ouChamp}
-          <Champ titre="Description" aide="Pour le MJ, et rappel en jeu." multi valeur={t('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
+          <Champ titre={t('atelier.description')} aide={t('atelier.descRencontre')} multi valeur={val('description')} onChange={(v) => maj((x) => ({ ...x, description: v }))} />
         </>
       );
   }
@@ -511,22 +499,22 @@ function Adversaires({ e, maj }: { e: Record<string, unknown>; maj: (f: (e: Reco
   const trouvees = cle ? creatures.filter((c) => c.nom.toLowerCase().includes(cle)).slice(0, 8) : [];
   return (
     <div class="atelier-champ">
-      <span class="champ-titre">Adversaires</span>
+      <span class="champ-titre">{t('atelier.adversaires')}</span>
       {liste.map((x, i) => (
         <div key={x.creatureId} class="aventure-ligne">
           <span>{x.nom}</span>
           <span class="compteur">
-            <button class="choix" aria-label="Un de moins" onClick={() => poserListe(x.nombre > 1 ? liste.map((y, j) => (j === i ? { ...y, nombre: y.nombre - 1 } : y)) : liste.filter((_, j) => j !== i))}>
+            <button class="choix" aria-label={t('combat.unDeMoins')} onClick={() => poserListe(x.nombre > 1 ? liste.map((y, j) => (j === i ? { ...y, nombre: y.nombre - 1 } : y)) : liste.filter((_, j) => j !== i))}>
               −
             </button>
             <strong>{x.nombre}</strong>
-            <button class="choix" aria-label="Un de plus" onClick={() => poserListe(liste.map((y, j) => (j === i ? { ...y, nombre: y.nombre + 1 } : y)))}>
+            <button class="choix" aria-label={t('combat.unDePlus')} onClick={() => poserListe(liste.map((y, j) => (j === i ? { ...y, nombre: y.nombre + 1 } : y)))}>
               +
             </button>
           </span>
         </div>
       ))}
-      <input class="saisie" placeholder="Chercher une créature du Bestiaire…" value={cherche} onInput={(ev) => setCherche((ev.target as HTMLInputElement).value)} />
+      <input class="saisie" placeholder={t('atelier.chercherCreature')} value={cherche} onInput={(ev) => setCherche((ev.target as HTMLInputElement).value)} />
       {trouvees.map((c) => (
         <button
           key={c.id}
@@ -536,7 +524,7 @@ function Adversaires({ e, maj }: { e: Record<string, unknown>; maj: (f: (e: Reco
             setCherche('');
           }}
         >
-          {c.nom} <span class="contexte">· FP {c.fp}</span>
+          {c.nom} <span class="contexte">{t('crea.fp', { fp: c.fp })}</span>
         </button>
       ))}
     </div>
@@ -565,9 +553,9 @@ function Extras({ a, maj }: { a: Aventure; maj: Maj }) {
   const nbCreatures = a.creatures.length;
   return (
     <>
-      <h3>Prétirés</h3>
-      <p class="contexte">Des héros prêts à jouer, copiés tels quels de ta Compagnie. Le joueur pourra partir avec eux ou avec les siens.</p>
-      {heros.length === 0 && <p class="contexte">Ta Compagnie est vide.</p>}
+      <h3>{t('atelier.pretires')}</h3>
+      <p class="contexte">{t('atelier.pretiresAide')}</p>
+      {heros.length === 0 && <p class="contexte">{t('atelier.compagnieVide')}</p>}
       <div class="grille-choix">
         {heros.map((h) => {
           const pris = a.pretires.some((p) => p.id === h.id);
@@ -583,25 +571,25 @@ function Extras({ a, maj }: { a: Aventure; maj: Maj }) {
         })}
       </div>
 
-      <h3>Cartes</h3>
-      <p class="contexte">Tes cartes du monde, emportées avec l’aventure. Épingle-y ses lieux : ils apparaîtront sur la carte quand le joueur les découvrira.</p>
+      <h3>{t('atelier.cartes')}</h3>
+      <p class="contexte">{t('atelier.cartesAide')}</p>
       {a.cartes.map((c) => (
         <div key={c.id} class="aventure-ligne">
           <span>
             <strong>{c.nom}</strong>
-            <span class="contexte"> · {Object.keys(c.epingles).length} épingle{Object.keys(c.epingles).length > 1 ? 's' : ''}</span>
+            <span class="contexte">{tp('atelier.epingles', Object.keys(c.epingles).length)}</span>
           </span>
           <span>
             <button class="choix" onClick={() => setPlacer(c.id)}>
-              Épingler
+              {t('atelier.epingler')}
             </button>
-            <button class="choix" aria-label={`Retirer ${c.nom}`} onClick={() => maj((x) => ({ ...x, cartes: x.cartes.filter((y) => y.id !== c.id) }))}>
+            <button class="choix" aria-label={t('atelier.retirer', { nom: c.nom })} onClick={() => maj((x) => ({ ...x, cartes: x.cartes.filter((y) => y.id !== c.id) }))}>
               <Ico n="effacer" />
             </button>
           </span>
         </div>
       ))}
-      {cartes.filter((c) => !a.cartes.some((x) => x.nom === c.nom)).length > 0 && <p class="champ-titre">Ajouter une de mes cartes</p>}
+      {cartes.filter((c) => !a.cartes.some((x) => x.nom === c.nom)).length > 0 && <p class="champ-titre">{t('atelier.ajouterCarte')}</p>}
       <div class="grille-choix">
         {cartes
           .filter((c) => !a.cartes.some((x) => x.nom === c.nom))
@@ -620,13 +608,10 @@ function Extras({ a, maj }: { a: Aventure; maj: Maj }) {
             </button>
           ))}
       </div>
-      {cartes.length === 0 && a.cartes.length === 0 && <p class="contexte">Aucune carte : ajoute-en d’abord une depuis l’Atlas.</p>}
+      {cartes.length === 0 && a.cartes.length === 0 && <p class="contexte">{t('atelier.aucuneCarte')}</p>}
 
-      <h3>Créatures</h3>
-      <p class="contexte">
-        {nbCreatures
-          ? `${nbCreatures} créature${nbCreatures > 1 ? 's' : ''} maison partent avec l’aventure.`
-          : 'Les créatures maison de tes rencontres partiront avec l’aventure. Celles du SRD sont déjà chez tout le monde.'}
+      <h3>{t('atelier.creatures')}</h3>
+      <p class="contexte">{nbCreatures ? tp('atelier.creaturesMaison', nbCreatures) : t('atelier.creaturesAide')}
       </p>
     </>
   );
@@ -643,19 +628,19 @@ function Epingles({ a, c, maj, onFermer }: { a: Aventure; c: CartePreparee; maj:
   return (
     <div class="atelier-editeur">
       <button class="lien-discret" onClick={onFermer}>
-        <Ico n="retour" /> Extras
+        <Ico n="retour" /> {t('atelier.extras')}
       </button>
       <h3>{c.nom}</h3>
       {a.lieux.length === 0 ? (
-        <p class="contexte">Ajoute d’abord des lieux dans Carnets.</p>
+        <p class="contexte">{t('atelier.lieuxDabord')}</p>
       ) : (
         <>
-          <p class="contexte">Choisis un lieu, puis touche la carte pour l’épingler.</p>
+          <p class="contexte">{t('atelier.choisisLieu')}</p>
           <div class="grille-choix">
             {a.lieux.map((l) => (
               <button key={l.id} class={lieu === l.id ? 'choix actif' : 'choix'} onClick={() => setLieu(l.id)}>
                 {c.epingles[l.id] ? '⌖ ' : ''}
-                {l.nom || 'Lieu sans nom'}
+                {l.nom || t('atelier.lieuSansNom')}
               </button>
             ))}
           </div>
@@ -683,10 +668,10 @@ function Verifier({ a }: { a: Aventure }) {
   return (
     <>
       {avis.length === 0 ? (
-        <p class="carte info">✓ L’aventure tient debout : chaque chapitre est atteignable, et elle a au moins une fin.</p>
+        <p class="carte info">{t('atelier.tientDebout')}</p>
       ) : (
         <>
-          <p>À regarder avant de la partager :</p>
+          <p>{t('atelier.aRegarder')}</p>
           <ul>
             {avis.map((x) => (
               <li key={x}>{x}</li>
@@ -695,10 +680,17 @@ function Verifier({ a }: { a: Aventure }) {
         </>
       )}
       <p class="contexte">
-        {a.chapitres.length} chapitre{a.chapitres.length > 1 ? 's' : ''} · {a.lieux.length} lieux · {a.pnjs.length} PNJ · {a.fils.length} fils ·{' '}
-        {a.indices.length} indices · {a.tresors.length} trésors · {a.rencontres.length} rencontres
+        {t('atelier.bilan', {
+          c: tp('atelier.chapitres', a.chapitres.length),
+          l: a.lieux.length,
+          p: a.pnjs.length,
+          f: a.fils.length,
+          i: a.indices.length,
+          t: a.tresors.length,
+          r: a.rencontres.length,
+        })}
       </p>
-      <p class="contexte">Pour tout relire comme un MJ, reviens à la liste et touche « Lire en MJ ».</p>
+      <p class="contexte">{t('atelier.lireMj')}</p>
     </>
   );
 }

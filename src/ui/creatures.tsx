@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS, NOMS_TAILLES, type Carac, type Creature } from '../domaine/bestiaire';
 import { FPS, libelleFp, xpDuFp, type Fp } from '../domaine/combat';
-import { COMPETENCES, FACES, TYPES_DEGATS } from '../domaine/heros';
+import { COMPETENCES, FACES, TYPES_DEGATS, nomCompetence } from '../domaine/heros';
 import { nomTypeLieu, type TypeLieu } from '../domaine/lieux';
 import {
   ALIGNEMENTS,
@@ -41,11 +41,12 @@ import {
 import { nomTerrain, TERRAINS, type Terrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import donneesLieux from '../../data/lieux.json';
-import { Bouton, Ecran } from './commun';
+import { Bouton, Ecran, Gras } from './commun';
 import { Nombre } from './compagnie';
 import { FicheCreature } from './bestiaire';
 import { Ico } from './icones';
 import { signalerSorts } from './sorts';
+import { locale, t, table, tp } from '../i18n';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
@@ -62,17 +63,17 @@ export function Pastille({ couleur }: { couleur: string }) {
 
 type Etape = 'identite' | 'defenses' | 'caracs' | 'details' | 'ou' | 'traits' | 'actions' | 'autres' | 'apercu';
 const ETAPES: Etape[] = ['identite', 'defenses', 'caracs', 'details', 'ou', 'traits', 'actions', 'autres', 'apercu'];
-const TITRES: Record<Etape, string> = {
-  identite: 'Qui est-ce ?',
-  defenses: 'Défenses',
-  caracs: 'Caractéristiques',
-  details: 'Détails et FP',
-  ou: 'Où la rencontrer',
-  traits: 'Traits',
-  actions: 'Actions',
-  autres: 'Bonus, réactions, légendaires',
-  apercu: 'La fiche',
-};
+const TITRES = table<Etape>({
+  identite: 'etapeCrea.identite',
+  defenses: 'etapeCrea.defenses',
+  caracs: 'etapeCrea.caracs',
+  details: 'etapeCrea.details',
+  ou: 'etapeCrea.ou',
+  traits: 'etapeCrea.traits',
+  actions: 'etapeCrea.actions',
+  autres: 'etapeCrea.autres',
+  apercu: 'etapeCrea.apercu',
+});
 
 export function EditionCreature({
   id,
@@ -103,9 +104,9 @@ export function EditionCreature({
   };
 
   return (
-    <Ecran titre={`${s.nom.trim() || 'Nouvelle créature'} · ${TITRES[etape]}`}>
+    <Ecran titre={t('edition.titre', { nom: s.nom.trim() || t('crea.nouvelle'), etape: TITRES[etape] })}>
       <p class="contexte">
-        Étape {i + 1} sur {ETAPES.length}
+        {t('edition.etapeSur', { i: i + 1, n: ETAPES.length })}
       </p>
       {etape === 'identite' && <EtapeIdentite s={s} setS={setS} univers={univers} onUnivers={setUnivers} creation={!id} />}
       {etape === 'defenses' && <EtapeDefenses s={s} setS={setS} />}
@@ -116,40 +117,40 @@ export function EditionCreature({
         <Entrees
           liste={s.traits}
           onChange={(traits) => setS({ ...s, traits })}
-          aide="Les capacités permanentes : Résistance à la magie, Odorat aiguisé…"
-          exemple="Odorat aiguisé"
+          aide={t('crea.traitsAide')}
+          exemple={t('crea.traitsExemple')}
         />
       )}
       {etape === 'actions' && <EtapeActions s={s} setS={setS} />}
       {etape === 'autres' && <EtapeAutres s={s} setS={setS} />}
       {etape === 'apercu' && (
         <div class="apercu-creature">
-          <FicheCreature c={fabriquerCreature(id ?? 'apercu', s)} onRetour={() => setEtape('identite')} retour="Revoir depuis le début" />
+          <FicheCreature c={fabriquerCreature(id ?? 'apercu', s)} onRetour={() => setEtape('identite')} retour={t('crea.revoir')} />
         </div>
       )}
 
-      {!pret && etape === 'identite' && <p class="contexte">Il lui faut un nom et un univers à toi.</p>}
+      {!pret && etape === 'identite' && <p class="contexte">{t('crea.ilFaut')}</p>}
       {i < ETAPES.length - 1 ? (
         <Bouton desactive={!pret} onClick={() => setEtape(ETAPES[i + 1]!)}>
-          Suivant
+          {t('edition.suivant')}
         </Bouton>
       ) : (
         <Bouton desactive={!pret} icone="valider" onClick={enregistrer}>
-          {initiale ? 'Enregistrer' : 'Ajouter au Bestiaire'}
+          {initiale ? t('edition.enregistrer') : t('crea.ajouter')}
         </Bouton>
       )}
       {initiale && i < ETAPES.length - 1 && (
         <Bouton desactive={!pret} onClick={enregistrer}>
-          Enregistrer maintenant
+          {t('crea.enregistrerMaintenant')}
         </Bouton>
       )}
       {i > 0 ? (
         <Bouton discret onClick={() => setEtape(ETAPES[i - 1]!)}>
-          Précédent
+          {t('edition.precedent')}
         </Bouton>
       ) : (
         <Bouton discret onClick={() => onFini()}>
-          Abandonner
+          {t('edition.abandonner')}
         </Bouton>
       )}
     </Ecran>
@@ -187,7 +188,7 @@ export function ChoixUnivers({
   };
   return (
     <>
-      <p class="champ-titre">Univers</p>
+      <p class="champ-titre">{t('crea.univers')}</p>
       <div class="grille-choix">
         {univers
           .filter((u) => u.id !== SRD.id)
@@ -198,23 +199,23 @@ export function ChoixUnivers({
           ))}
         <button class={nouveau ? 'choix actif' : 'choix'} onClick={() => setNouveau(true)}>
           <Ico n="ajouter" />
-          Nouvel univers
+          {t('crea.nouvelUnivers')}
         </button>
       </div>
       {nouveau && (
         <div class="carte">
           <label class="champ">
-            Nom de l'univers
+            {t('crea.nomUnivers')}
             <input
               class="saisie"
-              placeholder="Tome of Beasts 1, Héros & Dragons…"
+              placeholder={t('crea.exempleUnivers')}
               value={nom}
               onInput={(e) => setNom((e.target as HTMLInputElement).value)}
             />
           </label>
           <PaletteCouleurs couleur={couleur} onChange={setCouleur} />
           <Bouton desactive={!nom.trim()} icone="valider" onClick={creer}>
-            Créer l'univers
+            {t('crea.creerUnivers')}
           </Bouton>
         </div>
       )}
@@ -237,39 +238,39 @@ function EtapeIdentite({
       {creation && <APartirDe s={s} setS={setS} />}
 
       <label class="champ">
-        Nom
-        <input class="saisie" placeholder="Drake des marais" value={s.nom} onInput={(e) => setS({ ...s, nom: (e.target as HTMLInputElement).value })} />
+        {t('crea.nom')}
+        <input class="saisie" placeholder={t('crea.exempleNom')} value={s.nom} onInput={(e) => setS({ ...s, nom: (e.target as HTMLInputElement).value })} />
       </label>
       <label class="case-option">
         <input type="checkbox" checked={!!s.antagoniste} onChange={(e) => setS({ ...s, antagoniste: (e.target as HTMLInputElement).checked || undefined } as SaisieCreature)} />
         <span>
-          <strong>Antagoniste</strong> : une créature unique (Smaug, et pas « Dragon 2 ») qui garde ses blessures d’un combat à l’autre.
+          <Gras texte={t('crea.antagoniste')} />
         </span>
       </label>
-      <p class="champ-titre">Taille</p>
+      <p class="champ-titre">{t('crea.taille')}</p>
       <div class="grille-choix trois">
-        {TAILLES_SAISIE.map((t) => (
+        {TAILLES_SAISIE.map((x) => (
           <button
-            key={t}
-            class={s.taille === t ? 'choix actif' : 'choix'}
-            onClick={() => setS({ ...s, taille: t, pv: { ...s.pv, faces: DE_PAR_TAILLE[t]! } })}
+            key={x}
+            class={s.taille === x ? 'choix actif' : 'choix'}
+            onClick={() => setS({ ...s, taille: x, pv: { ...s.pv, faces: DE_PAR_TAILLE[x]! } })}
           >
-            {NOMS_TAILLES[t]}
+            {NOMS_TAILLES[x]}
           </button>
         ))}
       </div>
       <label class="champ">
-        Type
+        {t('crea.type')}
         <select class="saisie" value={s.type} onChange={(e) => setS({ ...s, type: (e.target as HTMLSelectElement).value })}>
-          {TYPES_CREATURES.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          {TYPES_CREATURES.map((x) => (
+            <option key={x} value={x}>
+              {x}
             </option>
           ))}
         </select>
       </label>
       <label class="champ">
-        Alignement
+        {t('crea.alignement')}
         <select class="saisie" value={s.alignement} onChange={(e) => setS({ ...s, alignement: (e.target as HTMLSelectElement).value })}>
           {ALIGNEMENTS.map((a) => (
             <option key={a} value={a}>
@@ -290,7 +291,7 @@ function PaletteCouleurs({ couleur, onChange }: { couleur: string; onChange: (c:
           key={c}
           class={c === couleur ? 'teinte active' : 'teinte'}
           style={{ background: c }}
-          aria-label={`Couleur ${c}`}
+          aria-label={t('crea.couleur', { c })}
           onClick={() => onChange(c)}
         />
       ))}
@@ -303,28 +304,28 @@ function EtapeDefenses({ s, setS }: PropsEtape) {
   return (
     <>
       <label class="corrigeable">
-        <span>Classe d'armure</span>
-        <Nombre valeur={s.ca} min={1} max={30} libelle="Classe d'armure" onChange={(ca) => setS({ ...s, ca })} />
+        <span>{t('crea.ca')}</span>
+        <Nombre valeur={s.ca} min={1} max={30} libelle={t('crea.ca')} onChange={(ca) => setS({ ...s, ca })} />
       </label>
       <label class="champ">
-        Détail de la CA (facultatif)
+        {t('crea.caDetail')}
         <input
           class="saisie"
-          placeholder="armure naturelle, cotte de mailles…"
+          placeholder={t('crea.exempleCa')}
           value={s.caDetail}
           onInput={(e) => setS({ ...s, caDetail: (e.target as HTMLInputElement).value })}
         />
       </label>
-      <p class="champ-titre">Points de vie</p>
+      <p class="champ-titre">{t('crea.pv')}</p>
       <div class="rangee pv-des">
-        <select class="saisie" aria-label="Nombre de dés de vie" value={s.pv.nombre} onChange={(e) => setS({ ...s, pv: { ...s.pv, nombre: Number((e.target as HTMLSelectElement).value) } })}>
+        <select class="saisie" aria-label={t('crea.nombreDes')} value={s.pv.nombre} onChange={(e) => setS({ ...s, pv: { ...s.pv, nombre: Number((e.target as HTMLSelectElement).value) } })}>
           {Array.from({ length: 41 }, (_, k) => k).map((n) => (
             <option key={n} value={n}>
               {n || '—'}
             </option>
           ))}
         </select>
-        <select class="saisie" aria-label="Dé de vie" value={s.pv.faces} onChange={(e) => setS({ ...s, pv: { ...s.pv, faces: Number((e.target as HTMLSelectElement).value) } })}>
+        <select class="saisie" aria-label={t('crea.deVie')} value={s.pv.faces} onChange={(e) => setS({ ...s, pv: { ...s.pv, faces: Number((e.target as HTMLSelectElement).value) } })}>
           {[4, 6, 8, 10, 12, 20].map((f) => (
             <option key={f} value={f}>
               d{f}
@@ -333,7 +334,7 @@ function EtapeDefenses({ s, setS }: PropsEtape) {
         </select>
         <select
           class="saisie"
-          aria-label="Bonus aux points de vie"
+          aria-label={t('crea.bonusPv')}
           value={s.pv.bonus ?? bonusPvAuto(s)}
           onChange={(e) => setS({ ...s, pv: { ...s.pv, bonus: Number((e.target as HTMLSelectElement).value) } })}
         >
@@ -345,18 +346,18 @@ function EtapeDefenses({ s, setS }: PropsEtape) {
         </select>
       </div>
       <p class="contexte">
-        <strong>{pv.moyenne} PV</strong> ({pv.formule}).{' '}
+        <Gras texte={t('crea.pvMoyenne', { n: pv.moyenne, formule: pv.formule })} />{' '}
         {s.pv.bonus === undefined ? (
-          'Le bonus suit la Constitution ; change-le si ton livre dit autre chose.'
+          t('crea.bonusSuit')
         ) : (
           <button class="modifier-lien" onClick={() => setS({ ...s, pv: { nombre: s.pv.nombre, faces: s.pv.faces } })}>
-            revenir au calcul ({signe(bonusPvAuto(s))})
+            {t('crea.revenirCalcul', { n: signe(bonusPvAuto(s)) })}
           </button>
         )}
       </p>
       <label class="champ">
-        Vitesse
-        <input class="saisie" placeholder="9 m, vol 18 m" value={s.vitesse} onInput={(e) => setS({ ...s, vitesse: (e.target as HTMLInputElement).value })} />
+        {t('crea.vitesse')}
+        <input class="saisie" placeholder={t('crea.exempleVitesse')} value={s.vitesse} onInput={(e) => setS({ ...s, vitesse: (e.target as HTMLInputElement).value })} />
       </label>
     </>
   );
@@ -375,7 +376,7 @@ function EtapeCaracs({ s, setS }: PropsEtape) {
           </label>
         ))}
       </div>
-      <p class="champ-titre">Jets de sauvegarde maîtrisés (+{bm} au FP {libelleFp(s.fp)})</p>
+      <p class="champ-titre">{t('crea.jsMaitrises', { bm, fp: libelleFp(s.fp) })}</p>
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button
@@ -414,11 +415,11 @@ function Lignes<T>({
       <p class="champ-titre">{titre}</p>
       {lignes.map((l, k) => (
         <div key={k} class="ligne-liste">
-          <div class="ligne-liste-corps">{rendu(l, (t) => onChange(lignes.map((x, j) => (j === k ? t : x))))}</div>
-          <button class="choix" aria-label={`Ajouter une ligne après`} onClick={() => onChange([...lignes.slice(0, k + 1), nouvelle(), ...lignes.slice(k + 1)])}>
+          <div class="ligne-liste-corps">{rendu(l, (y) => onChange(lignes.map((x, j) => (j === k ? y : x))))}</div>
+          <button class="choix" aria-label={t('crea.ajouterApres')} onClick={() => onChange([...lignes.slice(0, k + 1), nouvelle(), ...lignes.slice(k + 1)])}>
             +
           </button>
-          <button class="choix" aria-label="Retirer cette ligne" onClick={() => onChange(lignes.filter((_, j) => j !== k))}>
+          <button class="choix" aria-label={t('crea.retirerLigne')} onClick={() => onChange(lignes.filter((_, j) => j !== k))}>
             ×
           </button>
         </div>
@@ -459,13 +460,13 @@ function ListeOuAutre({ valeur, options, onChange, libelle, exemple }: { valeur:
         } else onChange(v);
       }}
     >
-      <option value="">— choisir —</option>
+      <option value="">{t('crea.choisir')}</option>
       {options.map((o) => (
         <option key={o} value={o}>
           {o}
         </option>
       ))}
-      <option value="__autre">Autre…</option>
+      <option value="__autre">{t('crea.autre')}</option>
     </select>
   );
 }
@@ -489,40 +490,40 @@ function EtapeDetails({ s, setS }: PropsEtape) {
   return (
     <>
       <label class="champ">
-        Facteur de puissance
+        {t('bestiaire.facteur')}
         <select class="saisie" value={s.fp} onChange={(e) => setS({ ...s, fp: (e.target as HTMLSelectElement).value as Fp })}>
           {FPS.map((f) => (
             <option key={f} value={f}>
-              FP {libelleFp(f)} · {xpDuFp(f).toLocaleString('fr-FR')} PX · BM +{bmDuFp(f)}
+              {t('crea.fpOption', { fp: libelleFp(f), xp: xpDuFp(f).toLocaleString(locale()), bm: bmDuFp(f) })}
             </option>
           ))}
         </select>
       </label>
       <Lignes
-        titre="Compétences"
+        titre={t('crea.competences')}
         lignes={s.competences}
         nouvelle={() => ({ nom: '', bonus: 0 })}
-        vide="Ajouter une compétence"
+        vide={t('crea.ajouterCompetence')}
         onChange={(competences) => setS({ ...s, competences })}
         rendu={(c, maj) => (
           <div class="deux-champs">
             <select
               class="saisie"
-              aria-label="Compétence"
+              aria-label={t('crea.competence')}
               value={c.nom}
               onChange={(e) => {
                 const nom = (e.target as HTMLSelectElement).value;
                 maj({ nom, bonus: bonusCompetence(nom) });
               }}
             >
-              <option value="">— compétence —</option>
+              <option value="">{t('crea.optionCompetence')}</option>
               {COMPETENCES.map((x) => (
                 <option key={x.nom} value={x.nom}>
-                  {x.nom}
+                  {nomCompetence(x.nom)}
                 </option>
               ))}
             </select>
-            <select class="saisie" aria-label="Bonus" value={c.bonus} onChange={(e) => maj({ ...c, bonus: Number((e.target as HTMLSelectElement).value) })}>
+            <select class="saisie" aria-label={t('crea.bonus')} value={c.bonus} onChange={(e) => maj({ ...c, bonus: Number((e.target as HTMLSelectElement).value) })}>
               {BONUS_COMP.map((n) => (
                 <option key={n} value={n}>
                   {signe(n)}
@@ -532,19 +533,19 @@ function EtapeDetails({ s, setS }: PropsEtape) {
           </div>
         )}
       />
-      {listeSimple('resistances', 'Résistances', DEGATS_PROFIL, 'Ajouter une résistance', 'dégâts d’une arme non magique')}
-      {listeSimple('vulnerabilites', 'Vulnérabilités', DEGATS_PROFIL, 'Ajouter une vulnérabilité', 'argent')}
-      {listeSimple('immunites', 'Immunités (dégâts et états)', [...DEGATS_PROFIL, ...ETATS_IMMUNITE], 'Ajouter une immunité', 'sommeil magique')}
+      {listeSimple('resistances', t('crea.resistances'), DEGATS_PROFIL, t('crea.ajouterResistance'), t('crea.exempleResistance'))}
+      {listeSimple('vulnerabilites', t('crea.vulnerabilites'), DEGATS_PROFIL, t('crea.ajouterVulnerabilite'), t('crea.exempleVulnerabilite'))}
+      {listeSimple('immunites', t('crea.immunites'), [...DEGATS_PROFIL, ...ETATS_IMMUNITE], t('crea.ajouterImmunite'), t('crea.exempleImmunite'))}
       <Lignes
-        titre="Sens"
+        titre={t('crea.sens')}
         lignes={s.sens}
         nouvelle={() => ({ nom: 'Vision dans le noir', distance: '18 m' })}
-        vide="Ajouter un sens"
+        vide={t('crea.ajouterSens')}
         onChange={(sens) => setS({ ...s, sens })}
         rendu={(x, maj) => (
           <div class="deux-champs">
-            <ListeOuAutre valeur={x.nom} options={SENS} onChange={(nom) => maj({ ...x, nom })} libelle="Sens" exemple="Odorat" />
-            <select class="saisie" aria-label="Portée" value={x.distance} onChange={(e) => maj({ ...x, distance: (e.target as HTMLSelectElement).value })}>
+            <ListeOuAutre valeur={x.nom} options={SENS} onChange={(nom) => maj({ ...x, nom })} libelle={t('crea.sens')} exemple={t('crea.exempleSens')} />
+            <select class="saisie" aria-label={t('crea.portee')} value={x.distance} onChange={(e) => maj({ ...x, distance: (e.target as HTMLSelectElement).value })}>
               <option value="">—</option>
               {DISTANCES.map((d) => (
                 <option key={d}>{d}</option>
@@ -554,10 +555,9 @@ function EtapeDetails({ s, setS }: PropsEtape) {
         )}
       />
       <p class="contexte">
-        Perception passive {10 + (s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag))} : elle se calcule
-        toute seule.
+        {t('crea.perception', { n: 10 + (s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag)) })}
       </p>
-      {listeSimple('langues', 'Langues', LANGUES, 'Ajouter une langue', 'comprend le commun mais ne le parle pas')}
+      {listeSimple('langues', t('crea.langues'), LANGUES, t('crea.ajouterLangue'), t('crea.exempleLangue'))}
     </>
   );
 }
@@ -566,26 +566,26 @@ function EtapeOu({ s, setS }: PropsEtape) {
   const basculer = <T,>(liste: T[], x: T) => (liste.includes(x) ? liste.filter((y) => y !== x) : [...liste, x]);
   return (
     <>
-      <p class="contexte">Le générateur de rencontres la proposera là où tu la places. Rien de coché : seulement dans la recherche.</p>
-      <p class="champ-titre">Terrains de voyage</p>
+      <p class="contexte">{t('crea.ouAide')}</p>
+      <p class="champ-titre">{t('crea.terrains')}</p>
       <div class="grille-choix trois">
-        {TERRAINS.map((t: Terrain) => (
-          <button key={t} class={s.ou.terrains.includes(t) ? 'choix actif' : 'choix'} onClick={() => setS({ ...s, ou: { ...s.ou, terrains: basculer(s.ou.terrains, t) } })}>
-            {nomTerrain(t)}
+        {TERRAINS.map((x: Terrain) => (
+          <button key={x} class={s.ou.terrains.includes(x) ? 'choix actif' : 'choix'} onClick={() => setS({ ...s, ou: { ...s.ou, terrains: basculer(s.ou.terrains, x) } })}>
+            {nomTerrain(x)}
           </button>
         ))}
       </div>
-      <p class="champ-titre">Lieux</p>
+      <p class="champ-titre">{t('crea.lieux')}</p>
       <div class="grille-choix trois">
-        {TYPES_LIEUX.map((t) => (
-          <button key={t} class={s.ou.lieux.includes(t) ? 'choix actif' : 'choix'} onClick={() => setS({ ...s, ou: { ...s.ou, lieux: basculer(s.ou.lieux, t) } })}>
-            {nomTypeLieu(t)}
+        {TYPES_LIEUX.map((x) => (
+          <button key={x} class={s.ou.lieux.includes(x) ? 'choix actif' : 'choix'} onClick={() => setS({ ...s, ou: { ...s.ou, lieux: basculer(s.ou.lieux, x) } })}>
+            {nomTypeLieu(x)}
           </button>
         ))}
       </div>
       <label class="case">
         <input type="checkbox" checked={s.ou.nuit} onChange={() => setS({ ...s, ou: { ...s.ou, nuit: !s.ou.nuit } })} />
-        Rôde la nuit, partout
+        {t('crea.nuit')}
       </label>
     </>
   );
@@ -612,17 +612,17 @@ function Entrees({
           <textarea
             class="saisie"
             rows={3}
-            placeholder="Le texte. Écris « 7 (2d6) » et ces dégâts se lanceront d'un toucher."
+            placeholder={t('crea.texteAide')}
             value={e.texte}
             onInput={(ev) => maj(k, { texte: (ev.target as HTMLTextAreaElement).value })}
           />
           <Bouton discret onClick={() => onChange(liste.filter((_, j) => j !== k))}>
-            Retirer
+            {t('crea.retirer')}
           </Bouton>
         </div>
       ))}
       <Bouton discret onClick={() => onChange([...liste, { nom: '', texte: '' }])}>
-        + Ajouter
+        {t('crea.plusAjouter')}
       </Bouton>
     </>
   );
@@ -636,14 +636,14 @@ function EtapeActions({ s, setS }: PropsEtape) {
   const maj = (a: AttaqueSaisie) => setS({ ...s, actions: s.actions.map((x) => (x.id === a.id ? a : x)) });
   return (
     <>
-      <p class="contexte">Ses attaques, et ses autres actions (souffle, Attaques multiples…).</p>
+      <p class="contexte">{t('crea.actionsAide')}</p>
       {s.actions.map((a) =>
         ouverte === a.id ? (
           <EditeurAttaque key={a.id} a={a} s={s} onChange={maj} onFermer={() => setOuverte(undefined)} onRetirer={() => setS({ ...s, actions: s.actions.filter((x) => x.id !== a.id) })} />
         ) : (
           <button key={a.id} class="ligne" onClick={() => setOuverte(a.id)}>
             <span class="ligne-texte">
-              <span class="ligne-resume">{a.nom || 'Action sans nom'}</span>
+              <span class="ligne-resume">{a.nom || t('crea.actionSansNom')}</span>
               <span class="ligne-joueur">{texteAttaque(a, s)}</span>
             </span>
           </button>
@@ -666,7 +666,7 @@ function EtapeActions({ s, setS }: PropsEtape) {
           setOuverte(a.id);
         }}
       >
-        + Ajouter une action
+        {t('crea.ajouterAction')}
       </Bouton>
     </>
   );
@@ -690,19 +690,19 @@ function EditeurAttaque({
   return (
     <div class="carte arme">
       <label class="champ">
-        Nom
-        <input class="saisie" placeholder="Morsure, Griffes, Souffle de feu…" value={a.nom} onInput={(e) => onChange({ ...a, nom: (e.target as HTMLInputElement).value })} />
+        {t('crea.nom')}
+        <input class="saisie" placeholder={t('crea.exempleAction')} value={a.nom} onInput={(e) => onChange({ ...a, nom: (e.target as HTMLInputElement).value })} />
       </label>
       <div class="grille-choix">
         {(['cac', 'dist', 'cac-dist', 'autre'] as const).map((o) => (
           <button key={o} class={a.sorte === o ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, sorte: o, ...(o === 'dist' ? { carac: 'dex' as Carac } : {}) })}>
-            {{ cac: 'Corps à corps', dist: 'À distance', 'cac-dist': 'Les deux', autre: 'Autre action' }[o]}
+            {t(`crea.sorte.${o}`)}
           </button>
         ))}
       </div>
       {a.sorte !== 'autre' && (
         <>
-          <p class="champ-titre">Caractéristique d'attaque</p>
+          <p class="champ-titre">{t('crea.caracAttaque')}</p>
           <div class="grille-choix trois">
             {CARACS.map((k) => (
               <button key={k} class={a.carac === k ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, carac: k })}>
@@ -713,7 +713,7 @@ function EditeurAttaque({
           <div class="rangee">
             {a.sorte !== 'dist' && (
               <label class="champ">
-                Allonge
+                {t('crea.allonge')}
                 <select class="saisie" value={a.allonge} onChange={(e) => onChange({ ...a, allonge: (e.target as HTMLSelectElement).value })}>
                   {ALLONGES.map((x) => (
                     <option key={x}>{x}</option>
@@ -723,7 +723,7 @@ function EditeurAttaque({
             )}
             {a.sorte !== 'cac' && (
               <label class="champ">
-                Portée
+                {t('crea.portee')}
                 <select class="saisie" value={a.portee} onChange={(e) => onChange({ ...a, portee: (e.target as HTMLSelectElement).value })}>
                   {PORTEES.map((x) => (
                     <option key={x}>{x}</option>
@@ -732,60 +732,60 @@ function EditeurAttaque({
               </label>
             )}
           </div>
-          <p class="champ-titre">Dégâts</p>
+          <p class="champ-titre">{t('crea.degats')}</p>
           {a.degats.map((l, k) => (
             <div key={k} class="ligne-degats">
-              <select class="saisie" aria-label="Nombre de dés" value={l.nombre} onChange={(e) => ligne(k, { nombre: Number((e.target as HTMLSelectElement).value) })}>
+              <select class="saisie" aria-label={t('editSort.nombreDes')} value={l.nombre} onChange={(e) => ligne(k, { nombre: Number((e.target as HTMLSelectElement).value) })}>
                 {Array.from({ length: 21 }, (_, n) => n).map((n) => (
                   <option key={n} value={n}>
                     {n || '—'}
                   </option>
                 ))}
               </select>
-              <select class="saisie" aria-label="Dé" value={l.faces} onChange={(e) => ligne(k, { faces: Number((e.target as HTMLSelectElement).value) })}>
+              <select class="saisie" aria-label={t('editSort.de')} value={l.faces} onChange={(e) => ligne(k, { faces: Number((e.target as HTMLSelectElement).value) })}>
                 {FACES.map((f) => (
                   <option key={f} value={f}>
                     d{f}
                   </option>
                 ))}
               </select>
-              <select class="saisie" aria-label="Bonus" value={l.bonus ?? 0} onChange={(e) => ligne(k, { bonus: Number((e.target as HTMLSelectElement).value) })}>
+              <select class="saisie" aria-label={t('crea.bonus')} value={l.bonus ?? 0} onChange={(e) => ligne(k, { bonus: Number((e.target as HTMLSelectElement).value) })}>
                 {BONUS_LIGNE.map((n) => (
                   <option key={n} value={n}>
                     {n >= 0 ? `+ ${n}` : `− ${-n}`}
                   </option>
                 ))}
               </select>
-              <select class="saisie type" aria-label="Type de dégâts" value={l.type} onChange={(e) => ligne(k, { type: (e.target as HTMLSelectElement).value })}>
-                {TYPES_DEGATS.map((t) => (
-                  <option key={t}>{t}</option>
+              <select class="saisie type" aria-label={t('editSort.typeDegats')} value={l.type} onChange={(e) => ligne(k, { type: (e.target as HTMLSelectElement).value })}>
+                {TYPES_DEGATS.map((x) => (
+                  <option key={x}>{x}</option>
                 ))}
               </select>
               <label class="case petite">
                 <input type="checkbox" checked={l.plusMod} onChange={() => ligne(k, { plusMod: !l.plusMod })} />
-                ajouter aussi le mod. de {NOMS_CARACS[a.carac]} ({signe(mod(s.carac[a.carac]))})
+                {t('crea.ajouterMod', { carac: NOMS_CARACS[a.carac], mod: signe(mod(s.carac[a.carac])) })}
               </label>
               {k > 0 && (
-                <button class="choix retirer" aria-label="Retirer ces dégâts" onClick={() => onChange({ ...a, degats: a.degats.filter((_, j) => j !== k) })}>
+                <button class="choix retirer" aria-label={t('arme.retirerDegats')} onClick={() => onChange({ ...a, degats: a.degats.filter((_, j) => j !== k) })}>
                   ×
                 </button>
               )}
             </div>
           ))}
           <Bouton discret onClick={() => onChange({ ...a, degats: [...a.degats, { nombre: 1, faces: 6, bonus: 0, type: 'feu', plusMod: false }] })}>
-            + Des dégâts en plus
+            {t('crea.degatsEnPlus')}
           </Bouton>
         </>
       )}
       <label class="champ">
-        {a.sorte === 'autre' ? 'Le texte de l’action' : 'La suite (facultatif)'}
+        {a.sorte === 'autre' ? t('crea.texteAction') : t('crea.laSuite')}
         <textarea
           class="saisie"
           rows={3}
           placeholder={
             a.sorte === 'autre'
-              ? 'Jet de sauvegarde de Dextérité : DD 13. Échec : 22 (4d10) dégâts de feu. Réussite : moitié.'
-              : 'Si la cible est une créature de taille M ou inférieure, elle a l’état À terre.'
+              ? t('crea.exempleAutre')
+              : t('crea.exempleSuite')
           }
           value={a.texte}
           onInput={(e) => onChange({ ...a, texte: (e.target as HTMLTextAreaElement).value })}
@@ -793,14 +793,14 @@ function EditeurAttaque({
       </label>
       <p class="apercu-texte">
         <strong>
-          <em>{a.nom || 'Action'}.</em>
+          <em>{a.nom || t('crea.action')}.</em>
         </strong>{' '}
         {texteAttaque(a, s) || '…'}
       </p>
       <div class="rangee">
-        <Bouton onClick={onFermer}>Ranger</Bouton>
+        <Bouton onClick={onFermer}>{t('arme.ranger')}</Bouton>
         <Bouton discret onClick={onRetirer}>
-          Retirer
+          {t('crea.retirer')}
         </Bouton>
       </div>
     </div>
@@ -814,7 +814,7 @@ function EtapeAutres({ s, setS }: PropsEtape) {
       <div class="grille-choix trois">
         {(['actionsBonus', 'reactions', 'legendaires'] as const).map((p) => (
           <button key={p} class={partie === p ? 'choix actif' : 'choix'} onClick={() => setPartie(p)}>
-            {{ actionsBonus: 'Actions bonus', reactions: 'Réactions', legendaires: 'Légendaires' }[p]} ({s[p].length})
+            {t(`crea.partie.${p}`)} ({s[p].length})
           </button>
         ))}
       </div>
@@ -822,8 +822,8 @@ function EtapeAutres({ s, setS }: PropsEtape) {
         key={partie}
         liste={s[partie]}
         onChange={(l) => setS({ ...s, [partie]: l })}
-        aide={{ actionsBonus: 'Facultatif. Ex. : Fuite agile, Bond…', reactions: 'Facultatif. Ex. : Parade…', legendaires: 'Facultatif, pour les grandes créatures.' }[partie]}
-        exemple={{ actionsBonus: 'Fuite agile', reactions: 'Parade', legendaires: 'Coup de queue' }[partie]}
+        aide={t(`crea.aide.${partie}`)}
+        exemple={t(`crea.exemple.${partie}`)}
       />
     </>
   );
@@ -835,7 +835,7 @@ export function GestionUnivers({
   creatures: donnees,
   onRetour,
   onChange,
-  retour = 'Retour au Bestiaire',
+  retour,
 }: {
   creatures?: Creature[];
   onRetour: () => void;
@@ -870,7 +870,6 @@ export function GestionUnivers({
   const compte = (id: string) => creatures.filter((c) => ((c as { universId?: string }).universId ?? SRD.id) === id).length;
   const nbSorts = (id: string) => sortsPerso.filter((x) => x === id).length;
   const nbObjets = (id: string) => objetsPerso.filter((x) => x === id).length;
-  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
   const partager = async (u: Univers) => {
     const f = new File([JSON.stringify(await exporterUnivers(base, u.id), null, 1)], `univers-${u.nom.replace(/[^\p{L}\p{N}]+/gu, '-')}.json`, {
@@ -897,12 +896,12 @@ export function GestionUnivers({
       setAImporter(lireFichierUnivers(await f.text()));
       setMessage('');
     } catch (e) {
-      setMessage(e instanceof UniversInvalide ? e.message : 'Impossible de lire ce fichier.');
+      setMessage(e instanceof UniversInvalide ? e.message : t('gu.illisible'));
     }
   };
 
   return (
-    <Ecran titre="Univers">
+    <Ecran titre={t('gu.titre')}>
       {univers.map((u) =>
         edite?.id === u.id ? (
           <div key={u.id} class="carte">
@@ -918,10 +917,10 @@ export function GestionUnivers({
                   onChange();
                 }}
               >
-                Enregistrer
+                {t('gu.enregistrer')}
               </Bouton>
               <Bouton discret onClick={() => setEdite(undefined)}>
-                Annuler
+                {t('commun.annuler')}
               </Bouton>
             </div>
           </div>
@@ -930,18 +929,18 @@ export function GestionUnivers({
             <p>
               <Pastille couleur={u.couleur} /> <strong>{u.nom}</strong>{' '}
               <span class="contexte">
-                · {pluriel(compte(u.id), 'créature')}
-                {(nbSorts(u.id) > 0 || u.id === SRD.id) && ` · ${u.id === SRD.id ? 'les sorts du SRD' : pluriel(nbSorts(u.id), 'sort')}`}
-                {nbObjets(u.id) > 0 && ` · ${nbObjets(u.id)} objet${nbObjets(u.id) > 1 ? 's' : ''} magique${nbObjets(u.id) > 1 ? 's' : ''}`}
+                · {tp('gu.creatures', compte(u.id))}
+                {(nbSorts(u.id) > 0 || u.id === SRD.id) && ` · ${u.id === SRD.id ? t('gu.sortsSrd') : tp('gu.sorts', nbSorts(u.id))}`}
+                {nbObjets(u.id) > 0 && ` · ${tp('gu.objets', nbObjets(u.id))}`}
               </span>
             </p>
             {u.id !== SRD.id && (
               <div class="rangee">
                 <Bouton discret onClick={() => setEdite(u)}>
-                  Renommer
+                  {t('gu.renommer')}
                 </Bouton>
                 <Bouton discret onClick={() => partager(u)}>
-                  Partager
+                  {t('gu.partager')}
                 </Bouton>
                 {effacer === u.id ? (
                   <Bouton
@@ -953,20 +952,22 @@ export function GestionUnivers({
                       onChange();
                     }}
                   >
-                    Oui, effacer
+                    {t('gu.ouiEffacer')}
                   </Bouton>
                 ) : (
                   <Bouton discret onClick={() => setEffacer(u.id)}>
-                    Effacer
+                    {t('gu.effacer')}
                   </Bouton>
                 )}
               </div>
             )}
             {effacer === u.id && (
               <p class="alerte">
-                Ses {pluriel(compte(u.id), 'créature')}
-                {nbSorts(u.id) > 0 ? ` et ses ${pluriel(nbSorts(u.id), 'sort')}` : ''} seront effacés avec lui
-                {nbSorts(u.id) > 0 ? ' (les héros qui les connaissent les oublieront)' : ''}.
+                {t('gu.effaceAvec', {
+                  creatures: tp('gu.creatures', compte(u.id)),
+                  sorts: nbSorts(u.id) > 0 ? t('gu.etSes', { sorts: tp('gu.sorts', nbSorts(u.id)) }) : '',
+                  heros: nbSorts(u.id) > 0 ? t('gu.herosOublient') : '',
+                })}
               </p>
             )}
           </div>
@@ -976,17 +977,25 @@ export function GestionUnivers({
       {aImporter ? (
         <div class="carte">
           <p>
-            Importer <strong>{aImporter.univers.nom}</strong> (
-            {[
-              aImporter.creatures.length ? pluriel(aImporter.creatures.length, 'créature') : '',
-              aImporter.sorts?.length ? pluriel(aImporter.sorts.length, 'sort') : '',
-              aImporter.objets?.length ? `${aImporter.objets.length} objet${aImporter.objets.length > 1 ? 's' : ''} magique${aImporter.objets.length > 1 ? 's' : ''}` : '',
-            ]
-              .filter(Boolean)
-              .join(', ') || 'vide'}
-            ) ?
+            <Gras
+              texte={t('gu.importerQ', {
+                nom: aImporter.univers.nom,
+                contenu:
+                  [
+                    aImporter.creatures.length ? tp('gu.creatures', aImporter.creatures.length) : '',
+                    aImporter.sorts?.length ? tp('gu.sorts', aImporter.sorts.length) : '',
+                    aImporter.objets?.length ? tp('gu.objets', aImporter.objets.length) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(', ') || t('gu.vide'),
+              })}
+            />
             {univers.some((u) => u.id === aImporter.univers.id) &&
-              ` Cet univers existe déjà : ${[aImporter.creatures.length ? 'ses créatures' : '', aImporter.sorts?.length ? 'ses sorts' : '', aImporter.objets?.length ? 'ses objets magiques' : ''].filter(Boolean).join(' et ')} seront remplacés, le reste ne change pas.`}
+              t('gu.existeDeja', {
+                quoi: [aImporter.creatures.length ? t('gu.sesCreatures') : '', aImporter.sorts?.length ? t('gu.sesSorts') : '', aImporter.objets?.length ? t('gu.sesObjets') : '']
+                  .filter(Boolean)
+                  .join(t('gu.et')),
+              })}
           </p>
           <div class="rangee">
             <Bouton
@@ -996,29 +1005,28 @@ export function GestionUnivers({
                 const no = aImporter.objets?.length ?? 0;
                 setAImporter(undefined);
                 signalerSorts();
-                setMessage(
-                  `${[n ? `${n} créature${n > 1 ? 's' : ''}` : '', ns ? pluriel(ns, 'sort') : '', no ? `${no} objet${no > 1 ? 's' : ''} magique${no > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ') || 'Rien'} importé${ns || no ? '' : 'e'}${n + ns + no > 1 ? 's' : ''}.`,
-                );
+                const quoi = [n ? tp('gu.creatures', n) : '', ns ? tp('gu.sorts', ns) : '', no ? tp('gu.objets', no) : ''].filter(Boolean).join(t('gu.et'));
+                setMessage(quoi ? t('gu.importe', { quoi }) : t('gu.rien'));
                 relire();
                 onChange();
               }}
             >
-              Importer
+              {t('gu.importer')}
             </Bouton>
             <Bouton discret onClick={() => setAImporter(undefined)}>
-              Annuler
+              {t('commun.annuler')}
             </Bouton>
           </div>
         </div>
       ) : (
         <Bouton discret onClick={() => choix.current?.click()}>
-          Importer un univers
+          {t('gu.importerUnivers')}
         </Bouton>
       )}
       <input ref={choix} type="file" accept="application/json,.json" hidden onChange={lire} />
       {message && <p class="contexte">{message}</p>}
       <Bouton discret onClick={onRetour}>
-        {retour}
+        {retour ?? t('gu.retourBestiaire')}
       </Bouton>
     </Ecran>
   );
@@ -1034,11 +1042,11 @@ function APartirDe({ s, setS }: PropsEtape) {
   const trouvees = creatures && cle ? creatures.filter((c) => c.nom.toLowerCase().includes(cle)).slice(0, 8) : [];
   return (
     <div class="a-partir-de">
-      <p class="champ-titre">À partir de…</p>
-      {modele && <p class="contexte">Rempli d’après « {modele} ». Change le nom et ce que tu veux : l’original reste intact.</p>}
+      <p class="champ-titre">{t('crea.aPartirDe')}</p>
+      {modele && <p class="contexte">{t('crea.rempli', { modele })}</p>}
       {creatures ? (
         <>
-          <input class="saisie" type="search" placeholder="Dragon rouge vénérable, gobelin…" value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
+          <input class="saisie" type="search" placeholder={t('crea.exempleCherche')} value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
           {trouvees.map((c) => (
             <button
               key={c.id}
@@ -1050,13 +1058,13 @@ function APartirDe({ s, setS }: PropsEtape) {
                 setCreatures(undefined);
               }}
             >
-              {c.nom} <span class="contexte">· FP {c.fp}</span>
+              {c.nom} <span class="contexte">{t('crea.fp', { fp: c.fp })}</span>
             </button>
           ))}
         </>
       ) : (
         <Bouton discret onClick={ouvrir}>
-          {modele ? 'Repartir d’une autre créature' : 'Partir d’une créature existante'}
+          {modele ? t('crea.autreCreature') : t('crea.existante')}
         </Bouton>
       )}
     </div>

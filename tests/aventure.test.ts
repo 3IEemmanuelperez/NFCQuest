@@ -98,7 +98,7 @@ describe('écrire une aventure', () => {
     expect(verifierAventure(a)).toEqual([]);
     a.chapitres.push({ id: 'perdu', titre: 'Perdu', texte: '', objectif: '', suites: [{ id: 'x', vers: 'nulle-part', libelle: '' }] });
     const avis = verifierAventure(a);
-    expect(avis.some((x) => x.includes('« Perdu » n’est atteint'))).toBe(true);
+    expect(avis.some((x) => x.includes('«\u00a0Perdu\u00a0» n’est atteint'))).toBe(true);
     expect(avis.some((x) => x.includes('chapitre effacé'))).toBe(true);
   });
 });
