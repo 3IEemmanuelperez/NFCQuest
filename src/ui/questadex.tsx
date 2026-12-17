@@ -9,17 +9,19 @@ import { chargerBestiaireComplet, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { FicheCreature } from './bestiaire';
 import { useLien, surImages } from './portrait';
+import { t, tp, table } from '../i18n';
+import { Gras } from './commun';
 
-const OU_PRENDRE: Record<Exclude<Famille, 'creature'>, string> = {
-  heros: 'Sur la fiche d’un héros (Compagnie), touche le cadre doré.',
-  pnj: 'Dans le carnet de PNJ, sur la fiche d’un PNJ.',
-  lieu: 'Dans le carnet de lieux, ou sur place avec le badge Lieu.',
-  objet: 'Dans l’Inventaire (objets magiques) ou dans les Règles.',
-  moment: 'Dans le journal : une halte de la Route, ou un événement.',
-  donjon: 'Dans la liste des Donjons.',
-  aventure: 'Dans la liste des Aventures, ou la lecture MJ.',
-  quete: 'Dans « Mes quêtes », ou la Chronique.',
-};
+const OU_PRENDRE = table<Exclude<Famille, 'creature'>>({
+  heros: 'questadex.ou.heros',
+  pnj: 'questadex.ou.pnj',
+  lieu: 'questadex.ou.lieu',
+  objet: 'questadex.ou.objet',
+  moment: 'questadex.ou.moment',
+  donjon: 'questadex.ou.donjon',
+  aventure: 'questadex.ou.aventure',
+  quete: 'questadex.ou.quete',
+});
 
 type Filtre = 'toutes' | 'vues' | 'a-voir';
 const PAR_PAGE = 60;
@@ -55,7 +57,7 @@ export function EcranQuestadex() {
 
   const numerotees = useMemo(() => (b ? numeroter(b, vues) : new Map<string, Entree[]>()), [b, vues]);
   const albums = useMemo(() => parFamille(photos), [photos]);
-  if (!b) return <p class="contexte">Le Questadex s’ouvre…</p>;
+  if (!b) return <p class="contexte">{t('questadex.ouvre')}</p>;
 
   if (fiche)
     return (
@@ -63,7 +65,7 @@ export function EcranQuestadex() {
         c={fiche}
         univers={b.univers.find((u) => u.id === univers)}
         onRetour={() => setFiche(undefined)}
-        retour="Retour au Questadex"
+        retour={t('questadex.retour')}
       />
     );
 
@@ -78,17 +80,17 @@ export function EcranQuestadex() {
   return (
     <section class="questadex">
       <div class="questadex-tete">
-        <h1>Questadex</h1>
+        <h1>{t('questadex.titre')}</h1>
         <p class="questadex-total">
-          <strong>{tout.vues}</strong> / {tout.total} créatures · <strong>{photos.length}</strong> photo{photos.length > 1 ? 's' : ''} en tout
+          <Gras texte={tp('questadex.total', photos.length, { vues: tout.vues, total: tout.total })} />
         </p>
       </div>
       <div class="onglets-haut des-oracle questadex-vues" role="tablist">
         <button role="tab" aria-selected={vue === 'creatures'} class={vue === 'creatures' ? 'choix actif' : 'choix'} onClick={() => setVue('creatures')}>
-          Créatures
+          {t('questadex.creatures')}
         </button>
         <button role="tab" aria-selected={vue === 'albums'} class={vue === 'albums' ? 'choix actif' : 'choix'} onClick={() => setVue('albums')}>
-          Albums
+          {t('questadex.albums')}
         </button>
       </div>
 
@@ -111,7 +113,7 @@ export function EcranQuestadex() {
               );
             })}
           </div>
-          <div class="jauge-questadex" aria-label={`${c.vues} sur ${c.total}`}>
+          <div class="jauge-questadex" aria-label={t('questadex.surTotal', { vues: c.vues, total: c.total })}>
             <span style={{ width: `${c.total ? (100 * c.vues) / c.total : 0}%` }} />
           </div>
           <div class="categories-questadex">
@@ -135,9 +137,9 @@ export function EcranQuestadex() {
           <div class="univers-filtre">
             {(
               [
-                ['toutes', 'Toutes'],
-                ['vues', 'Vues'],
-                ['a-voir', 'À voir'],
+                ['toutes', t('questadex.toutes')],
+                ['vues', t('questadex.vues')],
+                ['a-voir', t('questadex.aVoir')],
               ] as const
             ).map(([f, nom]) => (
               <button
@@ -154,7 +156,7 @@ export function EcranQuestadex() {
           </div>
           <div class="grille-questadex">
             {montrees.slice(0, page * PAR_PAGE).map((e) => (
-              <button key={e.id} class={`case-questadex${e.vue ? ' vue' : ''}`} onClick={() => setFiche(b.parId.get(e.id))} aria-label={e.vue ? `${numero(e.n)}, ${e.nom}` : `${numero(e.n)}, pas encore vue`}>
+              <button key={e.id} class={`case-questadex${e.vue ? ' vue' : ''}`} onClick={() => setFiche(b.parId.get(e.id))} aria-label={e.vue ? `${numero(e.n)}, ${e.nom}` : t('questadex.pasVue', { numero: numero(e.n) })}>
                 <span class="case-image">{e.vue ? <Vignette famille="creature" cibleId={e.id} /> : <span class="silhouette">?</span>}</span>
                 <span class="case-numero">{numero(e.n)}</span>
                 <span class={`case-nom${e.vue ? ` rang-${e.categorie}` : ''}`}>{e.vue ? e.nom : '???'}</span>
@@ -163,10 +165,10 @@ export function EcranQuestadex() {
           </div>
           {montrees.length > page * PAR_PAGE && (
             <button class="choix voir-plus" onClick={() => setPage(page + 1)}>
-              Voir les suivantes ({montrees.length - page * PAR_PAGE})
+              {t('questadex.suivantes', { n: montrees.length - page * PAR_PAGE })}
             </button>
           )}
-          {!montrees.length && <p class="contexte">Aucune créature ici.</p>}
+          {!montrees.length && <p class="contexte">{t('questadex.aucune')}</p>}
         </>
       )}
 
@@ -213,7 +215,7 @@ export function EcranQuestadex() {
               <span class="contexte"> · {grande.detail}</span>
             </p>
             <button class="choix" onClick={() => setGrande(undefined)}>
-              Fermer
+              {t('commun.fermer')}
             </button>
           </div>
         </div>

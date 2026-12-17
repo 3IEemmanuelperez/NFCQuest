@@ -21,13 +21,14 @@ import { base } from '../donnees/base';
 import { faireVignette, ouvrirCarte, surCartes } from './carte';
 import { Bouton } from './commun';
 import { useNavigation } from './navigation';
+import { t, tp } from '../i18n';
 
 type Lieux = Awaited<ReturnType<typeof listerLieux>>;
 
 /** « 3 / 5 découverts », pour une carte ou toutes celles d'un univers. */
 function compte(cs: Carte[], lieux: Lieux): string {
-  const t = cs.map((c) => exploration(c, lieux)).reduce((a, b) => ({ decouverts: a.decouverts + b.decouverts, total: a.total + b.total }), { decouverts: 0, total: 0 });
-  return t.total ? `${t.decouverts} / ${t.total} découvert${t.decouverts > 1 ? 's' : ''}` : '';
+  const x = cs.map((c) => exploration(c, lieux)).reduce((a, b) => ({ decouverts: a.decouverts + b.decouverts, total: a.total + b.total }), { decouverts: 0, total: 0 });
+  return x.total ? tp('atlas.decouverts', x.decouverts, { d: x.decouverts, n: x.total }) : '';
 }
 
 export function EcranAtlas() {
@@ -72,14 +73,14 @@ export function EcranAtlas() {
     if (nav.haut === 'atlas' && nav.atlasUnivers) setPorte(nav.atlasUnivers);
   }, [nav.jeton]);
 
-  if (!cartes) return <p class="contexte">L’Atlas s’ouvre…</p>;
+  if (!cartes) return <p class="contexte">{t('atlas.ouvre')}</p>;
   const groupes = cartesParUnivers(cartes);
   const nomDe = (id: string) =>
-    id === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === id)?.nom ?? (id === SRD.id ? SRD.nom : 'Univers inconnu'));
+    id === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === id)?.nom ?? (id === SRD.id ? SRD.nom : t('atlas.inconnu')));
   const couleurDe = (id: string) => (id === BATAILLE.id ? BATAILLE.couleur : (univers.find((u) => u.id === id)?.couleur ?? SRD.couleur));
   const pions = (cs: Carte[]) => {
-    const n = cs.reduce((t, c) => t + (c.pions?.length ?? 0), 0);
-    return n ? `${n} pion${n > 1 ? 's' : ''} posé${n > 1 ? 's' : ''}` : 'aucun pion';
+    const n = cs.reduce((somme, c) => somme + (c.pions?.length ?? 0), 0);
+    return n ? tp('atlas.pions', n) : t('atlas.aucunPion');
   };
 
   if (porte) {
@@ -87,17 +88,17 @@ export function EcranAtlas() {
     return (
       <section class="atlas">
         <Bouton discret icone="retour" onClick={() => setPorte(undefined)}>
-          Toutes les portes
+          {t('atlas.toutesPortes')}
         </Bouton>
         <h1 class="atlas-titre">
           <span class="pastille" style={{ background: couleurDe(porte) }} aria-hidden="true" /> {nomDe(porte)}
         </h1>
         <p class="contexte">
           {siennes.length
-            ? `${siennes.length} carte${siennes.length > 1 ? 's' : ''}`
+            ? tp('atlas.cartes', siennes.length)
             : porte === BATAILLE.id
-              ? 'Pas encore de battlemap : ajoute tes cartes tactiques, rangées par terrain.'
-              : 'Pas encore de carte dans cet univers.'}
+              ? t('atlas.pasBataille')
+              : t('atlas.pasCarte')}
           {compte(siennes, lieux) && ` · ${compte(siennes, lieux)}`}
         </p>
         {porte === BATAILLE.id &&
@@ -127,14 +128,14 @@ export function EcranAtlas() {
                 <button key={c.id} class="atlas-carte" onClick={() => ouvrirCarte({ carteId: c.id })}>
                   {c.vignette ? <img src={c.vignette} alt="" /> : <span class="atlas-vide" aria-hidden="true">✥</span>}
                   <span class="atlas-nom">{c.nom}</span>
-                  <span class="atlas-detail">{compte([c], lieux) || 'rien d’épinglé'}</span>
+                  <span class="atlas-detail">{compte([c], lieux) || t('atlas.rienEpingle')}</span>
                 </button>
               ))}
             </div>
           </div>
         ))}
         <button class="bouton atlas-ajout" onClick={() => ouvrirCarte({ nouvelle: porte })}>
-          ＋ Ajouter une carte à {nomDe(porte)}
+          {t('atlas.ajouter', { nom: nomDe(porte) })}
         </button>
       </section>
     );
@@ -156,7 +157,7 @@ export function EcranAtlas() {
           {id === BATAILLE.id ? '⚔ ' : ''}
           {nomDe(id)}
         </span>
-        <span class="atlas-detail">{cs.length ? `${cs.length} carte${cs.length > 1 ? 's' : ''}` : 'aucune carte'}</span>
+        <span class="atlas-detail">{cs.length ? tp('atlas.cartes', cs.length) : t('atlas.aucuneCarte')}</span>
         {id === BATAILLE.id && cs.length > 0 && <span class="atlas-detail">{pions(cs)}</span>}
         {compte(cs, lieux) && <span class="atlas-detail atlas-explore">{compte(cs, lieux)}</span>}
         {cs.length > 0 && (
@@ -175,11 +176,11 @@ export function EcranAtlas() {
 
   return (
     <section class="atlas">
-      <h1 class="atlas-titre">Atlas</h1>
-      <p class="contexte">Chaque univers est une porte : derrière, ses cartes, rangées par famille.</p>
+      <h1 class="atlas-titre">{t('atlas.titre')}</h1>
+      <p class="contexte">{t('atlas.intro')}</p>
       {courante && (
         <button class="bouton atlas-reprendre" onClick={() => ouvrirCarte({ carteId: courante.id })}>
-          ✥ Reprendre : {courante.nom}
+          {t('atlas.reprendre', { nom: courante.nom })}
         </button>
       )}
       <div class="atlas-portes">
@@ -189,7 +190,7 @@ export function EcranAtlas() {
       </div>
       {sans.length > 0 && (
         <>
-          <h2 class="atlas-sous-titre">Les autres univers</h2>
+          <h2 class="atlas-sous-titre">{t('atlas.autres')}</h2>
           <div class="atlas-portes">
             {sans.map((u) => (
               <Porte key={u.id} id={u.id} />
@@ -197,8 +198,8 @@ export function EcranAtlas() {
           </div>
         </>
       )}
-      <h2 class="atlas-sous-titre">Les battlemaps</h2>
-      <p class="contexte">Les cartes tactiques, à part des univers : on y pose des pions qu’on déplace au fil du combat.</p>
+      <h2 class="atlas-sous-titre">{t('atlas.batailles')}</h2>
+      <p class="contexte">{t('atlas.bataillesIntro')}</p>
       <div class="atlas-portes">
         <Porte id={BATAILLE.id} />
       </div>

@@ -8,32 +8,32 @@ import type { Categorie } from './bestiaire';
 import { FAMILLES, type Famille } from './images';
 import type { Hasard } from './hasard';
 import { cleNom } from './lieux';
+import { t, table, type Cle } from '../i18n';
 
 /** Il faut au moins ce nombre de photos (familles choisies confondues) pour s'endormir. */
 export const MIN_PORTRAITS = 25;
 
 export type Tableau = 'derive' | 'braises' | 'brume' | 'vitrail' | 'phosphore' | 'astres' | 'persiennes' | 'mosaique' | 'spirale' | 'orage' | 'parchemin';
 
-export const TABLEAUX: { t: Tableau; nom: string; texte: string }[] = [
-  { t: 'derive', nom: 'Lente dérive', texte: 'Le portrait glisse et s’approche, dans une poussière d’or.' },
-  { t: 'braises', nom: 'Braises', texte: 'Des braises montent devant le portrait, comme au coin du feu.' },
-  { t: 'brume', nom: 'Brume', texte: 'Le monstre sort lentement d’un brouillard qui se dissipe.' },
-  { t: 'vitrail', nom: 'Vitrail', texte: 'Le portrait se compose en lames de lumière, comme un vitrail.' },
-  { t: 'phosphore', nom: 'Phosphore', texte: 'Vert sur noir, lignes de balayage : l’écran du Donjon.' },
-  { t: 'astres', nom: 'Constellation', texte: 'Un médaillon d’or tourne lentement sous un ciel étoilé.' },
-  { t: 'persiennes', nom: 'Persiennes', texte: 'Des lames horizontales glissent tour à tour, comme des volets qu’on ouvre.' },
-  { t: 'mosaique', nom: 'Mosaïque', texte: 'Trente-six tesselles se posent une à une, au hasard.' },
-  { t: 'spirale', nom: 'Spirale', texte: 'Les tesselles naissent au centre et s’enroulent jusqu’aux bords.' },
-  { t: 'orage', nom: 'Orage', texte: 'La pluie tombe ; chaque éclair révèle le monstre un instant.' },
-  { t: 'parchemin', nom: 'Parchemin', texte: 'Le portrait se déroule à l’encre sépia, sur un vieux vélin.' },
-];
-export const NOMS_TABLEAUX = Object.fromEntries(TABLEAUX.map((x) => [x.t, x.nom])) as Record<Tableau, string>;
+const IDS_TABLEAUX: Tableau[] = ['derive', 'braises', 'brume', 'vitrail', 'phosphore', 'astres', 'persiennes', 'mosaique', 'spirale', 'orage', 'parchemin'];
+
+/** Les tableaux, nom et description lus dans la langue courante. */
+export const TABLEAUX: { t: Tableau; readonly nom: string; readonly texte: string }[] = IDS_TABLEAUX.map((id) => ({
+  t: id,
+  get nom() {
+    return t(`songe.tableau.${id}`);
+  },
+  get texte() {
+    return t(`songe.tableau.${id}.texte`);
+  },
+}));
+export const NOMS_TABLEAUX = table<Tableau>(Object.fromEntries(IDS_TABLEAUX.map((id) => [id, `songe.tableau.${id}`])) as Record<Tableau, Cle>);
 
 export type Ordre = 'hasard' | 'alpha' | 'categorie';
-export const NOMS_ORDRES: Record<Ordre, string> = { hasard: 'Au hasard', alpha: 'De A à Z', categorie: 'Du commun au légendaire' };
+export const NOMS_ORDRES = table<Ordre>({ hasard: 'songe.ordre.hasard', alpha: 'songe.ordre.alpha', categorie: 'songe.ordre.categorie' });
 
 export type Legende = 'aucune' | 'nom' | 'complete';
-export const NOMS_LEGENDES: Record<Legende, string> = { aucune: 'Aucune', nom: 'Le nom', complete: 'Le nom et le détail (FP, type…)' };
+export const NOMS_LEGENDES = table<Legende>({ aucune: 'songe.legende.aucune', nom: 'songe.legende.nom', complete: 'songe.legende.complete' });
 
 export interface Songe {
   id: string;
@@ -59,7 +59,9 @@ export interface Songe {
 /** Le songe de base, toujours là : tous les tableaux, tous les portraits. */
 export const SONGE_QUESTARIA: Songe = {
   id: 'songe-questaria',
-  nom: 'Le Songe de Questaria',
+  get nom() {
+    return t('songe.questaria');
+  },
   tableaux: TABLEAUX.map((x) => x.t),
   duree: 9,
   ordre: 'hasard',
@@ -73,7 +75,7 @@ export const SONGE_QUESTARIA: Songe = {
 };
 
 export function nouveauSonge(maintenant = new Date()): Songe {
-  return { ...SONGE_QUESTARIA, id: crypto.randomUUID(), nom: 'Mon songe', creeLe: maintenant.toISOString() };
+  return { ...SONGE_QUESTARIA, id: crypto.randomUUID(), nom: t('songe.monSonge'), creeLe: maintenant.toISOString() };
 }
 
 export const DUREES = [5, 7, 9, 12, 15, 20] as const;
@@ -147,7 +149,11 @@ export function pret(s: Songe, figures: Figure[]): { ok: true; n: number } | { o
   return {
     ok: false,
     n,
-    raison: `Il faut au moins ${MIN_PORTRAITS} photos${s.univers.length || s.categories.length || famillesDe(s).length < FAMILLES.length ? ' (avec ses choix)' : ''} : ${n} pour l’instant.`,
+    raison: t('songe.raison', {
+      min: MIN_PORTRAITS,
+      n,
+      choix: s.univers.length || s.categories.length || famillesDe(s).length < FAMILLES.length ? t('songe.avecChoix') : '',
+    }),
   };
 }
 

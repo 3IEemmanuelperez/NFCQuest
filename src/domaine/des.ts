@@ -1,5 +1,6 @@
 // Dés : lancers, et repérage des jets dans le texte d'un profil (attaques, dégâts, recharge).
 import type { Hasard } from './hasard';
+import { t } from '../i18n';
 
 export type ModeD20 = 'normal' | 'avantage' | 'desavantage';
 
@@ -37,7 +38,7 @@ export function lancerD20(libelle: string, mod: number, mode: ModeD20, h: Hasard
   const premier = garde === a;
   return {
     libelle,
-    formule: `d20 ${mode === 'avantage' ? '(Avantage)' : '(Désavantage)'}${mod ? ` ${signe(mod)}` : ''}`,
+    formule: `d20 ${mode === 'avantage' ? t('jet.avantage') : t('jet.desavantage')}${mod ? ` ${signe(mod)}` : ''}`,
     des: [
       { faces: 20, valeur: a, garde: premier },
       { faces: 20, valeur: b, garde: !premier },
@@ -60,7 +61,7 @@ export function lancerFormule(libelle: string, formule: string, h: Hasard, criti
   const mod = m[4] ? (m[3] === '+' ? 1 : -1) * Number(m[4]) : 0;
   const des = Array.from({ length: n }, () => ({ faces, valeur: de(faces, h), garde: true }));
   return {
-    libelle: critique ? `${libelle} (critique)` : libelle,
+    libelle: critique ? t('jet.critique', { libelle }) : libelle,
     formule: `${n}d${faces}${mod ? ` ${signe(mod)}` : ''}`,
     des,
     mod,
@@ -86,7 +87,7 @@ export function lancerDegats(
   }));
   const total = parts.reduce((s, p) => s + p.l.total, 0);
   return {
-    libelle: critique ? `${libelle} (critique)` : libelle,
+    libelle: critique ? t('jet.critique', { libelle }) : libelle,
     formule: parts.map((p) => `${p.l.formule}${p.type ? ` ${p.type}` : ''}`).join(' + '),
     des: parts.flatMap((p) => p.l.des),
     mod: parts.reduce((s, p) => s + p.l.mod, 0),
@@ -117,7 +118,7 @@ export function formuleComposition(lignes: LigneDes[], bonus: number): string {
 export function lancerComposition(lignes: LigneDes[], bonus: number, mode: ModeD20, h: Hasard, maintenant = Date.now()): Lancer {
   const utiles = lignes.filter((l) => l.nombre > 0);
   if (utiles.length === 1 && utiles[0]!.nombre === 1 && utiles[0]!.faces === 20) {
-    return lancerD20('Dés libres : d20', bonus, mode, h, maintenant);
+    return lancerD20(t('jet.libresD20'), bonus, mode, h, maintenant);
   }
   const parLigne = utiles.map((l) => {
     const valeurs = Array.from({ length: l.nombre }, () => de(l.faces, h));
@@ -126,7 +127,7 @@ export function lancerComposition(lignes: LigneDes[], bonus: number, mode: ModeD
   const des = utiles.flatMap((l, i) => parLigne[i]!.valeurs.map((valeur) => ({ faces: l.faces, valeur, garde: true })));
   const formule = formuleComposition(utiles, bonus);
   return {
-    libelle: 'Dés libres',
+    libelle: t('jet.libres'),
     formule,
     des,
     mod: bonus,

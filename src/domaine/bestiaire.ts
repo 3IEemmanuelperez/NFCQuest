@@ -4,6 +4,7 @@ import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Moment } from './types';
 import type { Terrain } from './voyage';
+import { table } from '../i18n';
 
 export type Carac = 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha';
 export const CARACS: Carac[] = ['for', 'dex', 'con', 'int', 'sag', 'cha'];
@@ -67,13 +68,13 @@ export function chargerBestiaire(): Promise<Bestiaire> {
 
 /** La catégorie d'un monstre, comme la rareté d'une carte : sa couleur sur la fiche. */
 export type Categorie = 'commun' | 'peu-commun' | 'rare' | 'tres-rare' | 'legendaire';
-export const CATEGORIES: Record<Categorie, string> = {
-  commun: 'commun',
-  'peu-commun': 'peu commun',
-  rare: 'rare',
-  'tres-rare': 'très rare',
-  legendaire: 'légendaire',
-};
+export const CATEGORIES = table<Categorie>({
+  commun: 'categorie.commun',
+  'peu-commun': 'categorie.peu-commun',
+  rare: 'categorie.rare',
+  'tres-rare': 'categorie.tres-rare',
+  legendaire: 'categorie.legendaire',
+});
 /** Gris FP 0 à 1, vert 2 à 4, bleu 5 à 10, violet 11 à 16, or FP 17+ ou actions légendaires. */
 export function categorieCreature(c: Pick<Creature, 'fp' | 'sections'>): Categorie {
   const fp = valeurFp(c.fp);

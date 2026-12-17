@@ -89,6 +89,16 @@ export function table<K extends string>(cles: Record<K, Cle>): Record<K, string>
 }
 
 /**
+ * Une liste de choix dont le nom se traduit à la lecture : `[{ id, cle, … }]` devient `[{ id, nom, … }]`,
+ * le nom étant lu dans la langue courante à chaque fois.
+ */
+export function nommes<T extends { cle: Cle }>(liste: T[]): (Omit<T, 'cle'> & { readonly nom: string })[] {
+  return liste.map(({ cle, ...reste }) =>
+    Object.defineProperty({ ...reste }, 'nom', { get: () => t(cle), enumerable: true }),
+  ) as (Omit<T, 'cle'> & { readonly nom: string })[];
+}
+
+/**
  * Le libellé français d'un texte affiché dans la langue courante (« Back » → « Retour ») : pour les tables
  * rangées par libellé français, comme les icônes posées d'office sur les boutons courants.
  */

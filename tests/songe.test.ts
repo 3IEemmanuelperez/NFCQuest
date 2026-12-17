@@ -24,7 +24,7 @@ const figures = (n: number, univers = 'srd'): Figure[] =>
 describe('le Songe', () => {
   it('ne se lance qu’à partir de 25 portraits', () => {
     expect(MIN_PORTRAITS).toBe(25);
-    expect(pret(SONGE_QUESTARIA, figures(24))).toEqual({ ok: false, n: 24, raison: 'Il faut au moins 25 photos : 24 pour l’instant.' });
+    expect(pret(SONGE_QUESTARIA, figures(24))).toEqual({ ok: false, n: 24, raison: 'Il faut au moins 25 photos\u00a0: 24 pour l’instant.' });
     expect(pret(SONGE_QUESTARIA, figures(25)).ok).toBe(true);
   });
 
@@ -45,7 +45,7 @@ describe('le Songe', () => {
     expect(pret(SONGE_QUESTARIA, l)).toMatchObject({ ok: true, n: 27 });
     // Un filtre de catégorie ne retient que des créatures légendaires, mais garde les héros et les lieux.
     expect(retenues({ ...SONGE_QUESTARIA, categories: ['legendaire'] }, l)).toHaveLength(2 + 15);
-    expect(pret({ ...SONGE_QUESTARIA, familles: ['heros', 'lieu'] }, l)).toMatchObject({ ok: false, n: 15, raison: 'Il faut au moins 25 photos (avec ses choix) : 15 pour l’instant.' });
+    expect(pret({ ...SONGE_QUESTARIA, familles: ['heros', 'lieu'] }, l)).toMatchObject({ ok: false, n: 15, raison: 'Il faut au moins 25 photos (avec ses choix)\u00a0: 15 pour l’instant.' });
     // Un songe d'avant la 4.0 (sans familles) reste celui des créatures.
     const ancien = { ...SONGE_QUESTARIA } as Partial<typeof SONGE_QUESTARIA>;
     delete ancien.familles;

@@ -6,21 +6,22 @@ import type { Heros } from '../domaine/heros';
 import { assignerHeros, lireEtat, ouvrirJournee, queteAReprendre, quetesOuvertes, reprendreQuete, toutesLesQuetes, type EtatJeu } from '../domaine/jeu';
 import { estOuverte, NOMS_ISSUES, NOMS_LIENS, type IssueQuete, type NatureLien, type Quete } from '../domaine/types';
 import { base } from '../donnees/base';
-import { Bouton } from './commun';
+import { Bouton, Gras } from './commun';
 import { allerA, useNavigation } from './navigation';
 import { signalerHeros } from './compagnie';
 import { Ico } from './icones';
 import { PortraitDe } from './portrait';
+import { t } from '../i18n';
 
 export const libelleLien = (q: Quete, toutes: Quete[]) => {
   if (!q.lien) return undefined;
   const source = toutes.find((x) => x.id === q.lien!.queteId);
   if (!source) return undefined;
-  return q.lien.nature === 'suite' ? `suite de « ${source.titre} »` : `${NOMS_LIENS[q.lien.nature]} : « ${source.titre} »`;
+  return q.lien.nature === 'suite' ? t('quetes.suiteDe', { titre: source.titre }) : t('quetes.lien', { nature: NOMS_LIENS[q.lien.nature], titre: source.titre });
 };
 
 export const statutLisible = (q: Quete) =>
-  q.statut === 'active' ? 'suivie' : q.statut === 'pause' ? 'en pause' : NOMS_ISSUES[q.statut as IssueQuete];
+  q.statut === 'active' ? t('quetes.suivie') : q.statut === 'pause' ? t('quetes.enPause') : NOMS_ISSUES[q.statut as IssueQuete];
 
 /** À l'accueil : les quêtes ouvertes, la reprise d'une quête en pause, une nouvelle quête en parallèle. */
 export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNouvelle: () => void; onChange: () => void }) {
@@ -35,14 +36,14 @@ export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNou
   const journeeOuverte = etat.etat === 'E2';
   return (
     <div class="carte mes-quetes">
-      <h2>Mes quêtes</h2>
+      <h2>{t('quetes.titre')}</h2>
       {ouvertes.map((q) => (
         <div key={q.id} class="quete-ligne">
           <PortraitDe famille="quete" cibleId={q.id} nom={q.titre} petit />
           <div class="quete-ligne-texte">
             <p>
               <span class={q.statut === 'active' ? 'pastille-quete suivie' : 'pastille-quete'} aria-hidden="true" />
-              <strong>{q.titre}</strong> <span class="contexte">· jour {q.jourCourant} · {statutLisible(q)}</span>
+              <strong>{q.titre}</strong> <span class="contexte">{t('quetes.jourStatut', { n: q.jourCourant, statut: statutLisible(q) })}</span>
             </p>
             {libelleLien(q, toutes) && <p class="contexte lien-quete">{libelleLien(q, toutes)}</p>}
           </div>
@@ -57,17 +58,17 @@ export function MesQuetes({ etat, onNouvelle, onChange }: { etat: EtatJeu; onNou
               }}
             >
               <Ico n="reprendre" />
-              Reprendre
+              {t('quetes.reprendre')}
             </button>
           )}
         </div>
       ))}
       {journeeOuverte ? (
-        <p class="contexte">Pour changer de quête ou en ouvrir une autre, clos d'abord la journée au Crépuscule.</p>
+        <p class="contexte">{t('quetes.closDabord')}</p>
       ) : (
         etat.quete && (
           <Bouton discret icone="quete" onClick={onNouvelle}>
-            Nouvelle quête · celle-ci en pause
+            {t('quetes.nouvellePause')}
           </Bouton>
         )
       )}
@@ -114,7 +115,7 @@ export function LienEtCompagnie({
     <>
       {quetes.length > 0 && (
         <>
-          <p class="champ-titre">Liée à une autre quête ?</p>
+          <p class="champ-titre">{t('quetes.liee')}</p>
           <select
             class="saisie"
             value={lien?.queteId ?? ''}
@@ -126,7 +127,7 @@ export function LienEtCompagnie({
               if (id && nature === 'separation' && lien?.nature !== 'separation') setHerosIds([]);
             }}
           >
-            <option value="">non, une quête indépendante</option>
+            <option value="">{t('quetes.independante')}</option>
             {quetes.map((q) => (
               <option key={q.id} value={q.id}>
                 {q.titre} ({statutLisible(q)})
@@ -146,7 +147,7 @@ export function LienEtCompagnie({
                     if (n === 'separation' && lien.nature !== 'separation') setHerosIds([]);
                   }}
                 >
-                  {{ separation: 'Le groupe se sépare', rencontre: 'Née d’une rencontre', suite: 'La suite' }[n]}
+                  {t(({ separation: 'quetes.separation', rencontre: 'quetes.rencontre', suite: 'quetes.laSuite' } as const)[n])}
                 </button>
               ))}
             </div>
@@ -157,26 +158,26 @@ export function LienEtCompagnie({
         <div class="carte personne-pour-partir">
           <p class="meteo-titre">
             <Ico n="pnj" />
-            Personne pour partir
+            {t('quetes.personne')}
           </p>
           <p class="contexte">
             {auRepos
-              ? 'Tes héros sont tous au repos. Réveille-en un dans la Compagnie, ou crée un nouveau héros : tu reviendras ici ensuite.'
-              : 'Une quête part toujours avec au moins un héros. Crée le tien : une fois accueilli dans la Compagnie, tu reviendras ici pour partir.'}
+              ? t('quetes.auRepos')
+              : t('quetes.creeLeTien')}
           </p>
           <Bouton icone="ajouter" onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', nouveauHeros: true })}>
-            Créer un héros
+            {t('quetes.creerHeros')}
           </Bouton>
           {auRepos > 0 && (
             <Bouton discret onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie' })}>
-              Ouvrir la Compagnie
+              {t('quetes.ouvrirCompagnie')}
             </Bouton>
           )}
         </div>
       )}
       {heros && heros.length > 0 && (
         <>
-          <p class="champ-titre">Qui part ?</p>
+          <p class="champ-titre">{t('quetes.quiPart')}</p>
           <div class="grille-choix">
             {heros.map((h) => (
               <button key={h.id} type="button" class={(herosIds ?? []).includes(h.id) ? 'choix actif' : 'choix'} onClick={() => basculer(h.id)}>
@@ -184,8 +185,8 @@ export function LienEtCompagnie({
               </button>
             ))}
           </div>
-          {!(herosIds ?? []).length && <p class="contexte">Coche au moins un héros pour partir.</p>}
-          {suivie && <p class="contexte">Ceux qui partent quittent « {suivie.titre} », qui passe en pause.</p>}
+          {!(herosIds ?? []).length && <p class="contexte">{t('quetes.cocheUn')}</p>}
+          {suivie && <p class="contexte">{t('quetes.quittent', { titre: suivie.titre })}</p>}
         </>
       )}
     </>
@@ -213,7 +214,7 @@ export function QuiTAccompagne() {
   return (
     <div class="carte qui">
       <p>
-        <strong>Qui t'accompagne aujourd'hui ?</strong>
+        <strong>{t('quetes.quiTAccompagne')}</strong>
       </p>
       <div class="grille-choix">
         {heros.map((h) => (
@@ -231,7 +232,7 @@ export function QuiTAccompagne() {
           </button>
         ))}
       </div>
-      <p class="contexte">Décocher un héros le sépare du groupe ; il pourra vivre une autre quête.</p>
+      <p class="contexte">{t('quetes.decocher')}</p>
     </div>
   );
 }
@@ -249,7 +250,7 @@ export function ProposerReprise({ close, onFini }: { close: Quete; onFini: () =>
   return (
     <div class="carte reprise">
       <p>
-        « {close.titre} » est close. Reprendre <strong>« {cible.titre} »</strong>, en pause au jour {cible.jourCourant} ?
+        <Gras texte={t('quetes.close', { close: close.titre, cible: cible.titre, n: cible.jourCourant })} />
       </p>
       <Bouton
         onClick={async () => {
@@ -259,10 +260,10 @@ export function ProposerReprise({ close, onFini }: { close: Quete; onFini: () =>
         }}
       >
         <Ico n="reprendre" />
-        Reprendre « {cible.titre} »
+        {t('quetes.reprendreTitre', { titre: cible.titre })}
       </Bouton>
       <Bouton discret onClick={onFini}>
-        Plus tard
+        {t('quetes.plusTard')}
       </Bouton>
     </div>
   );
@@ -290,7 +291,7 @@ export function Chronique() {
   );
   return (
     <div class="bloc">
-      <h2>Chronique</h2>
+      <h2>{t('quetes.chronique')}</h2>
       {racines.map((q) => branche(q, 0))}
     </div>
   );
@@ -321,25 +322,25 @@ export function EcranMatin({
   };
   return (
     <section class="ecran">
-      <h1>Aube : que fais-tu ce matin ?</h1>
+      <h1>{t('quetes.aube')}</h1>
       {suivie && (
         <Bouton desactive={envoi} icone="suivant" onClick={() => partir(suivie)}>
-          « {suivie.titre} » · jour {suivie.jourCourant + 1}
+          {t('quetes.titreJour', { titre: suivie.titre, n: suivie.jourCourant + 1 })}
         </Bouton>
       )}
       {pauses.map((q) => (
         <Bouton key={q.id} discret desactive={envoi} icone="reprendre" onClick={() => partir(q)}>
-          « {q.titre} » · jour {q.jourCourant + 1}
+          {t('quetes.titreJour', { titre: q.titre, n: q.jourCourant + 1 })}
         </Bouton>
       ))}
       <Bouton discret desactive={envoi} onClick={onNouvelle}>
-        Nouvelle quête
+        {t('quetes.nouvelle')}
       </Bouton>
       <p class="contexte">
-        {suivie ? `Changer de quête met « ${suivie.titre} » en pause.` : 'Tes quêtes en pause t’attendent là où tu les as laissées.'}
+        {suivie ? t('quetes.changer', { titre: suivie.titre }) : t('quetes.attendent')}
       </p>
       <Bouton discret onClick={onAnnuler}>
-        Plus tard
+        {t('quetes.plusTard')}
       </Bouton>
     </section>
   );

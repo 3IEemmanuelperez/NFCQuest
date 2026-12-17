@@ -1,6 +1,7 @@
 // Combat : journal des combats joués (adversaires, issue, XP, PV) et progression du héros.
 import donnees from '../../data/progression.json';
 import type { Id } from './types';
+import { locale } from '../i18n';
 
 export type Fp = keyof typeof donnees.xpParFp;
 export type Issue = keyof typeof donnees.issues;
@@ -92,5 +93,5 @@ export function libelleAdversaires(groupes: GroupeAdversaires[]): string {
 }
 
 export function formatXp(n: number): string {
-  return n.toLocaleString('fr-FR');
+  return n.toLocaleString(locale());
 }

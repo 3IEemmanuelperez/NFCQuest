@@ -17,6 +17,7 @@ import { OngletSonge } from './songe';
 import { abonnerReglages, changerReglage, reglages } from '../domaine/reglages';
 import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
+import { t } from '../i18n';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -143,16 +144,26 @@ export function touches(l: Lancer, cibles: Cible[]): Cible[] {
  * et le plateau dit lesquelles : au joueur de savoir qui est engagé avec le monstre.
  */
 export function jeterAttaque(libelle: string, mod: number, lignes: { formule: string; type: string }[], cibles?: Cible[]) {
-  const l = lancerD20(`${libelle} : attaque`, mod, etat.mode, Math.random);
+  const l = lancerD20(t('jet.attaque', { libelle }), mod, etat.mode, Math.random);
   let verdict: EtatDes['verdict'];
   let proposer = lignes.length > 0;
   if (cibles?.length) {
-    const t = touches(l, cibles);
-    const liste = (cs: Cible[]) => cs.map((c) => `${c.nom} (CA ${c.ca})`).join(', ');
-    verdict = t.length
-      ? { touche: true, texte: `Touche ${liste(t)}${t.length < cibles.length ? ` — pas ${liste(cibles.filter((c) => !t.includes(c)))}` : ''}` }
-      : { touche: false, texte: `Manqué : ${l.critique === 'echec' ? 'un 1 naturel' : `${l.total} n’atteint pas ${liste(cibles)}`}` };
-    proposer = proposer && t.length > 0;
+    const tc = touches(l, cibles);
+    const liste = (cs: Cible[]) => cs.map((c) => t('jet.cible', { nom: c.nom, ca: c.ca })).join(', ');
+    verdict = tc.length
+      ? {
+          touche: true,
+          texte:
+            t('jet.touche', { cibles: liste(tc) }) +
+            (tc.length < cibles.length ? t('jet.pas', { cibles: liste(cibles.filter((c) => !tc.includes(c))) }) : ''),
+        }
+      : {
+          touche: false,
+          texte: t('jet.manque', {
+            raison: l.critique === 'echec' ? t('jet.unNaturel') : t('jet.natteintPas', { total: l.total, cibles: liste(cibles) }),
+          }),
+        };
+    proposer = proposer && tc.length > 0;
   }
   jouer(l, undefined, proposer ? { libelle, lignes, critique: l.critique === 'reussite' } : undefined, verdict);
   if (etat.mode !== 'normal') publier({ mode: 'normal' });
@@ -160,21 +171,21 @@ export function jeterAttaque(libelle: string, mod: number, lignes: { formule: st
 
 /** Des dégâts de plusieurs types d'un coup (sans passer par l'attaque). */
 export function jeterDegats(libelle: string, lignes: { formule: string; type: string }[], critique = false) {
-  jouer(lancerDegats(`${libelle} : dégâts`, lignes, Math.random, critique));
+  jouer(lancerDegats(t('jet.degats', { libelle }), lignes, Math.random, critique));
 }
 
 /** Une caractéristique tirée à l'ancienne : 4d6, le plus faible est écarté. Renvoie le total. */
 export function jeter4d6(libelle: string): number {
-  const t = tirer4d6(Math.random);
+  const q = tirer4d6(Math.random);
   jouer({
-    libelle: `${libelle} : 4d6, on garde les 3 meilleurs`,
-    formule: '4d6 (3 meilleurs)',
-    des: t.des.map((valeur, i) => ({ faces: 6, valeur, garde: i !== t.ecarte })),
+    libelle: t('jet.quatreD6', { libelle }),
+    formule: t('jet.quatreD6Formule'),
+    des: q.des.map((valeur, i) => ({ faces: 6, valeur, garde: i !== q.ecarte })),
     mod: 0,
-    total: t.total,
+    total: q.total,
     le: Date.now(),
   });
-  return t.total;
+  return q.total;
 }
 
 /** Ouvre le plateau sans lancer : les dés libres. */
@@ -192,7 +203,7 @@ function jeterCompo(enLigne: boolean) {
 }
 
 export function jeterRecharge(libelle: string, min: number) {
-  const l = lancerFormule(`${libelle} : recharge ${min}–6`, '1d6', Math.random);
+  const l = lancerFormule(t('jet.recharge', { libelle, min }), '1d6', Math.random);
   jouer({ ...l, ...(l.total >= min ? { critique: 'reussite' as const } : {}) });
 }
 
@@ -270,27 +281,27 @@ function DesLibres({ e, enLigne = false }: { e: EtatDes; enLigne?: boolean }) {
               </span>
               <span class="compo-nom">d{l.faces}</span>
               <span class="compteur">
-                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, -1), bonus)} aria-label={`Un d${l.faces} de moins`}>
+                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, -1), bonus)} aria-label={t('des.moins', { f: l.faces })}>
                   −
                 </button>
                 <strong aria-label={`${l.nombre} d${l.faces}`}>{l.nombre}</strong>
-                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, 1), bonus)} aria-label={`Un d${l.faces} de plus`}>
+                <button class="choix" onClick={() => changerCompo(changerNombre(compo, i, 1), bonus)} aria-label={t('des.plus', { f: l.faces })}>
                   +
                 </button>
               </span>
-              <button class="compo-x" onClick={() => changerCompo(compo.filter((_, j) => j !== i), bonus)} aria-label={`Retirer les d${l.faces}`}>
+              <button class="compo-x" onClick={() => changerCompo(compo.filter((_, j) => j !== i), bonus)} aria-label={t('des.retirer', { f: l.faces })}>
                 ×
               </button>
             </li>
           ))}
           <li class="compo-ligne compo-bonus">
-            <span class="compo-nom">Bonus</span>
+            <span class="compo-nom">{t('des.bonus')}</span>
             <span class="compteur">
-              <button class="choix" onClick={() => changerCompo(compo, Math.max(-99, bonus - 1))} aria-label="Bonus moins un">
+              <button class="choix" onClick={() => changerCompo(compo, Math.max(-99, bonus - 1))} aria-label={t('des.bonusMoins')}>
                 −
               </button>
               <strong>{bonus > 0 ? `+${bonus}` : bonus < 0 ? `−${-bonus}` : '0'}</strong>
-              <button class="choix" onClick={() => changerCompo(compo, Math.min(99, bonus + 1))} aria-label="Bonus plus un">
+              <button class="choix" onClick={() => changerCompo(compo, Math.min(99, bonus + 1))} aria-label={t('des.bonusPlus')}>
                 +
               </button>
             </span>
@@ -298,11 +309,11 @@ function DesLibres({ e, enLigne = false }: { e: EtatDes; enLigne?: boolean }) {
           </li>
         </ul>
       ) : (
-        <p class="compo-vide">Touche un dé pour l’ajouter. Touche-le encore pour en ajouter un autre.</p>
+        <p class="compo-vide">{t('des.vide')}</p>
       )}
       <div class="des-ajout">
         {FACES_LIBRES.map((f) => (
-          <button key={f} class="choix de-libre" onClick={() => changerCompo(ajouterDe(compo, f), bonus)} aria-label={`Ajouter un d${f}`}>
+          <button key={f} class="choix de-libre" onClick={() => changerCompo(ajouterDe(compo, f), bonus)} aria-label={t('des.ajouter', { f })}>
             d{f}
           </button>
         ))}
@@ -310,9 +321,9 @@ function DesLibres({ e, enLigne = false }: { e: EtatDes; enLigne?: boolean }) {
       {compo.length > 0 && (
         <div class="compo-actions">
           <button class="choix actif compo-lancer" onClick={() => jeterCompo(enLigne)}>
-            Lancer {formule}
+            {t('des.lancer', { formule })}
           </button>
-          <button class="choix compo-vider" onClick={() => changerCompo([], 0)} aria-label="Vider les dés">
+          <button class="choix compo-vider" onClick={() => changerCompo([], 0)} aria-label={t('des.vider')}>
             ×
           </button>
         </div>
@@ -327,22 +338,22 @@ function Historique({ e }: { e: EtatDes }) {
   if (e.historique.length < 2) return null;
   return (
     <>
-      <button class="sablier" onClick={() => setOuvert(true)} aria-label="Historique des jets" title="Historique des jets">
+      <button class="sablier" onClick={() => setOuvert(true)} aria-label={t('des.historique')} title={t('des.historique')}>
         ⧗
       </button>
       {ouvert && (
         <div class="historique-voile" onClick={() => setOuvert(false)}>
-          <div class="historique-panneau" role="dialog" aria-label="Historique des jets" onClick={(ev) => ev.stopPropagation()}>
+          <div class="historique-panneau" role="dialog" aria-label={t('des.historique')} onClick={(ev) => ev.stopPropagation()}>
             <div class="plateau-tete">
               <span class="plateau-libelle">⧗</span>
-              <button class="plateau-x" onClick={() => setOuvert(false)} aria-label="Fermer l’historique">
+              <button class="plateau-x" onClick={() => setOuvert(false)} aria-label={t('des.fermerHistorique')}>
                 ×
               </button>
             </div>
             <ul class="plateau-historique">
               {e.historique.map((l) => (
                 <li key={l.le}>
-                  <span>{l.libelle === 'Dés libres' ? `${l.libelle} · ${l.formule}` : l.libelle}</span>
+                  <span>{l.libelle === t('jet.libres') ? `${l.libelle} · ${l.formule}` : l.libelle}</span>
                   <strong class={l.critique ? `crit-${l.critique}` : ''}>{l.total}</strong>
                 </li>
               ))}
@@ -386,7 +397,7 @@ function Modes({ mode }: { mode: ModeD20 }) {
     <div class="plateau-actions">
       {(['desavantage', 'normal', 'avantage'] as const).map((m) => (
         <button key={m} class={mode === m ? 'choix actif' : 'choix'} onClick={() => choisirMode(m)}>
-          {{ desavantage: 'Désavantage', normal: 'Normal', avantage: 'Avantage' }[m]}
+          {t(`des.${m}`)}
         </button>
       ))}
     </div>
@@ -401,13 +412,13 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
   const choixVue = (
     <div class="onglets-haut des-oracle" role="tablist">
       <button role="tab" aria-selected={vue === 'des'} class={vue === 'des' ? 'choix actif' : 'choix'} onClick={() => setVue('des')}>
-        ⚄︎ Dés
+        {t('des.ongletDes')}
       </button>
       <button role="tab" aria-selected={vue === 'oracle'} class={vue === 'oracle' ? 'choix actif' : 'choix'} onClick={() => setVue('oracle')}>
-        ☉ Oracle
+        {t('des.ongletOracle')}
       </button>
       <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
-        ✦ Songe
+        {t('des.ongletSonge')}
       </button>
     </div>
   );
@@ -423,7 +434,7 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
     return (
       <section class="ecran">
         {choixVue}
-        <h1>Oracle</h1>
+        <h1>{t('des.oracle')}</h1>
         <Oracle />
       </section>
     );
@@ -431,8 +442,8 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
   return (
     <section class="ecran">
       {choixVue}
-      <h1>Dés</h1>
-      <p class="contexte">Ajoute tes dés ligne par ligne, un bonus si besoin, puis lance. Le d20 seul suit le mode Avantage ou Désavantage.</p>
+      <h1>{t('des.titre')}</h1>
+      <p class="contexte">{t('des.intro')}</p>
       <div class="plateau en-ligne">
         {dernier && <Resultat e={e} dernier={dernier} />}
         <DesLibres e={e} enLigne />
@@ -446,7 +457,7 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
             changerReglage('son', (ev.target as HTMLInputElement).checked);
           }}
         />
-        Bruit des dés
+        {t('des.bruit')}
       </label>
       </div>
     </section>
@@ -466,8 +477,8 @@ function Resultat({ e, dernier }: { e: EtatDes; dernier: Lancer }) {
           <p class="plateau-formule">{dernier.formule}</p>
           <DetailDes l={dernier} />
           {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
-          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
-          {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
+          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">{t('des.coupCritique')}</p>}
+          {dernier.critique === 'echec' && <p class="crit-texte echec">{t('des.echecCritique')}</p>}
         </div>
       </div>
     </>
@@ -479,10 +490,10 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
   const dernier = e.historique[0];
   if (e.ouvert && !dernier) {
     return (
-      <div class="plateau" role="dialog" aria-label="Plateau de dés">
+      <div class="plateau" role="dialog" aria-label={t('des.plateau')}>
         <div class="plateau-tete">
-          <span class="plateau-libelle">Dés libres</span>
-          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
+          <span class="plateau-libelle">{t('jet.libres')}</span>
+          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label={t('des.fermerPlateau')}>
             ×
           </button>
         </div>
@@ -494,12 +505,12 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
   // Plateau refermé : le dernier résultat reste lisible sur l'onglet Dés, en bas.
   if (!e.ouvert || !dernier) return null;
   return (
-    <div class="plateau" role="dialog" aria-label="Plateau de dés">
+    <div class="plateau" role="dialog" aria-label={t('des.plateau')}>
       <div class="plateau-tete">
         <span class="plateau-libelle">{dernier.libelle}</span>
         <span class="plateau-tete-droite">
           <Historique e={e} />
-          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label="Fermer le plateau">
+          <button class="plateau-x" onClick={() => publier({ ouvert: false })} aria-label={t('des.fermerPlateau')}>
             ×
           </button>
         </span>
@@ -510,16 +521,16 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
           <p class="plateau-formule">{dernier.formule}</p>
           <DetailDes l={dernier} />
           {dernier.detail && <p class="plateau-formule">{dernier.detail}</p>}
-          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">Coup critique !</p>}
-          {dernier.critique === 'echec' && <p class="crit-texte echec">Échec critique…</p>}
-          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 6 && <p class="crit-texte reussite">Rechargé !</p>}
+          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 20 && <p class="crit-texte reussite">{t('des.coupCritique')}</p>}
+          {dernier.critique === 'echec' && <p class="crit-texte echec">{t('des.echecCritique')}</p>}
+          {dernier.critique === 'reussite' && dernier.des[0]?.faces === 6 && <p class="crit-texte reussite">{t('des.recharge')}</p>}
         </div>
       </div>
       {e.critiquePossible && (
         <div class="plateau-actions">
           {e.critiquePossible.formules.map((f) => (
-            <button key={f} class="choix crit" onClick={() => jeterFormule(`${e.critiquePossible!.libelle} : dégâts`, f, true)}>
-              Dégâts critiques {f}
+            <button key={f} class="choix crit" onClick={() => jeterFormule(t('jet.degats', { libelle: e.critiquePossible!.libelle }), f, true)}>
+              {t('des.degatsCritiques', { f })}
             </button>
           ))}
         </div>
@@ -532,7 +543,7 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
             class={e.suite.critique ? 'choix crit' : 'choix actif'}
             onClick={() => jeterDegats(e.suite!.libelle, e.suite!.lignes, e.suite!.critique)}
           >
-            {e.suite.critique ? 'Dégâts critiques' : 'Dégâts'}
+            {e.suite.critique ? t('des.degatsCritiquesSeuls') : t('des.degats')}
           </button>
         </div>
       )}

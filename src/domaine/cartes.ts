@@ -5,43 +5,50 @@ import type { BaseQuete } from '../donnees/base';
 import type { Lieu } from './lieux';
 import type { Id } from './types';
 import { lireEtat } from './jeu';
+import { nommes, t, type Cle } from '../i18n';
 
 /** Les familles de l'Atlas (4.6) : chaque carte d'un univers se range dans l'une d'elles. */
 export type FamilleCarte = 'monde' | 'region' | 'cite' | 'donjon' | 'plan' | 'autre';
 
-export const FAMILLES_CARTES: { id: FamilleCarte; nom: string; signe: string }[] = [
-  { id: 'monde', nom: 'Monde', signe: '◍' },
-  { id: 'region', nom: 'Régions', signe: '▲' },
-  { id: 'cite', nom: 'Cités', signe: '♜' },
-  { id: 'donjon', nom: 'Donjons', signe: '▣' },
-  { id: 'plan', nom: 'Plans', signe: '✶' },
-  { id: 'autre', nom: 'Autres', signe: '◇' },
-];
+export const FAMILLES_CARTES = nommes<{ id: FamilleCarte; cle: Cle; signe: string }>([
+  { id: 'monde', cle: 'carte.famille.monde', signe: '◍' },
+  { id: 'region', cle: 'carte.famille.region', signe: '▲' },
+  { id: 'cite', cle: 'carte.famille.cite', signe: '♜' },
+  { id: 'donjon', cle: 'carte.famille.donjon', signe: '▣' },
+  { id: 'plan', cle: 'carte.famille.plan', signe: '✶' },
+  { id: 'autre', cle: 'carte.famille.autre', signe: '◇' },
+]);
 
 /**
  * Les battlemaps (5.4.0) : des cartes tactiques, rangées à part des univers derrière leur propre porte
  * de l'Atlas. On y pose des pions qu'on déplace au fil du combat ; rien n'y est relié au combat de l'app.
  */
-export const BATAILLE = { id: 'battlemaps', nom: 'Battlemaps', couleur: '#8a5a44' } as const;
+export const BATAILLE = {
+  id: 'battlemaps',
+  get nom(): string {
+    return t('carte.bataille');
+  },
+  couleur: '#8a5a44',
+} as const;
 
 export const estBataille = (c: Pick<Carte, 'universId'>) => c.universId === BATAILLE.id;
 
 /** Les terrains des battlemaps, comme les familles des cartes d'un univers. */
 export type Terrain = 'neige' | 'foret' | 'plaine' | 'desert' | 'montagne' | 'marais' | 'mer' | 'ville' | 'donjon' | 'souterrain' | 'autre';
 
-export const TERRAINS: { id: Terrain; nom: string; signe: string }[] = [
-  { id: 'neige', nom: 'Neige', signe: '❄' },
-  { id: 'foret', nom: 'Forêt', signe: '♣' },
-  { id: 'plaine', nom: 'Plaine', signe: '≋' },
-  { id: 'desert', nom: 'Désert', signe: '☀' },
-  { id: 'montagne', nom: 'Montagne', signe: '▲' },
-  { id: 'marais', nom: 'Marais', signe: '≈' },
-  { id: 'mer', nom: 'Mer & côte', signe: '⚓' },
-  { id: 'ville', nom: 'Ville', signe: '♜' },
-  { id: 'donjon', nom: 'Donjon', signe: '▣' },
-  { id: 'souterrain', nom: 'Souterrain', signe: '◒' },
-  { id: 'autre', nom: 'Autres', signe: '◇' },
-];
+export const TERRAINS = nommes<{ id: Terrain; cle: Cle; signe: string }>([
+  { id: 'neige', cle: 'carte.terrain.neige', signe: '❄' },
+  { id: 'foret', cle: 'carte.terrain.foret', signe: '♣' },
+  { id: 'plaine', cle: 'carte.terrain.plaine', signe: '≋' },
+  { id: 'desert', cle: 'carte.terrain.desert', signe: '☀' },
+  { id: 'montagne', cle: 'carte.terrain.montagne', signe: '▲' },
+  { id: 'marais', cle: 'carte.terrain.marais', signe: '≈' },
+  { id: 'mer', cle: 'carte.terrain.mer', signe: '⚓' },
+  { id: 'ville', cle: 'carte.terrain.ville', signe: '♜' },
+  { id: 'donjon', cle: 'carte.terrain.donjon', signe: '▣' },
+  { id: 'souterrain', cle: 'carte.terrain.souterrain', signe: '◒' },
+  { id: 'autre', cle: 'carte.terrain.autre', signe: '◇' },
+]);
 
 export const terrainDe = (c: Pick<Carte, 'terrain'>): Terrain => (c.terrain && TERRAINS.some((t) => t.id === c.terrain) ? c.terrain : 'autre');
 
@@ -55,23 +62,23 @@ export function parTerrain(cartes: Carte[]): { terrain: (typeof TERRAINS)[number
 
 export type Camp = 'heros' | 'allie' | 'ennemi' | 'neutre';
 
-export const CAMPS: { id: Camp; nom: string }[] = [
-  { id: 'heros', nom: 'Héros' },
-  { id: 'allie', nom: 'Allié' },
-  { id: 'ennemi', nom: 'Ennemi' },
-  { id: 'neutre', nom: 'Neutre' },
-];
+export const CAMPS = nommes<{ id: Camp; cle: Cle }>([
+  { id: 'heros', cle: 'carte.camp.heros' },
+  { id: 'allie', cle: 'carte.camp.allie' },
+  { id: 'ennemi', cle: 'carte.camp.ennemi' },
+  { id: 'neutre', cle: 'carte.camp.neutre' },
+]);
 
 /** Les tailles de créature, et les cases qu'elles occupent de côté. */
 export type TaillePion = 'P' | 'M' | 'G' | 'TG' | 'Gig';
 
-export const TAILLES_PION: { id: TaillePion; nom: string; cases: number }[] = [
-  { id: 'P', nom: 'Petit', cases: 1 },
-  { id: 'M', nom: 'Moyen', cases: 1 },
-  { id: 'G', nom: 'Grand', cases: 2 },
-  { id: 'TG', nom: 'Très grand', cases: 3 },
-  { id: 'Gig', nom: 'Gigantesque', cases: 4 },
-];
+export const TAILLES_PION = nommes<{ id: TaillePion; cle: Cle; cases: number }>([
+  { id: 'P', cle: 'carte.taille.P', cases: 1 },
+  { id: 'M', cle: 'carte.taille.M', cases: 1 },
+  { id: 'G', cle: 'carte.taille.G', cases: 2 },
+  { id: 'TG', cle: 'carte.taille.TG', cases: 3 },
+  { id: 'Gig', cle: 'carte.taille.Gig', cases: 4 },
+]);
 
 /** Un pion sur une battlemap : son centre, en fraction de la carte. */
 export interface Pion {

@@ -25,10 +25,12 @@ import {
   type Plan,
   type Songe,
   type Tableau,
+  NOMS_TABLEAUX,
 } from "../domaine/songe";
 import { chargerBestiaireComplet, SRD } from "../domaine/univers";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
+import { locale, t, tp } from "../i18n";
 import { surImages } from "./portrait";
 
 /** Toutes les photos du Questadex, avec leurs légendes. */
@@ -76,18 +78,16 @@ export function OngletSonge() {
   const n = figures?.length ?? 0;
   return (
     <>
-      <h1>Le Songe</h1>
+      <h1>{t("songe.titre")}</h1>
       <p class="contexte">
-        L’économiseur d’écran de Questaria, à l’ancienne : les photos de ton
-        Questadex défilent en tableaux animés. Mets ta musique, lance-le, et
-        laisse-toi emporter. Touche l’écran pour te réveiller.
+        {t("songe.intro")}
       </p>
       {figures === undefined ? (
-        <p class="contexte">Les photos arrivent…</p>
+        <p class="contexte">{t("songe.arrivent")}</p>
       ) : n < MIN_PORTRAITS ? (
         <div class="carte songe-attente">
           <p class="meteo-titre">
-            {n} photo{n > 1 ? "s" : ""} sur {MIN_PORTRAITS}
+            {tp("songe.surMin", n, { min: MIN_PORTRAITS })}
           </p>
           <div
             class="jauge-songe"
@@ -99,9 +99,7 @@ export function OngletSonge() {
             <span style={{ width: `${(100 * n) / MIN_PORTRAITS}%` }} />
           </div>
           <p class="presage">
-            Le Songe s’éveille à {MIN_PORTRAITS} photos. Chaque image ajoutée à
-            ton Questadex, quand et comme tu le veux, le rapproche de son
-            réveil.
+            {t("songe.eveil", { min: MIN_PORTRAITS })}
           </p>
         </div>
       ) : null}
@@ -114,13 +112,13 @@ export function OngletSonge() {
               <span class="ligne-texte">
                 <span class="ligne-resume">{s.nom}</span>
                 <span class="ligne-joueur">
-                  {p.n} photo{p.n > 1 ? "s" : ""} ·{" "}
+                  {tp("songe.photos", p.n)} ·{" "}
                   {s.tableaux.length === TABLEAUX.length
-                    ? "tous les tableaux"
+                    ? t("songe.tousTableaux")
                     : s.tableaux
-                        .map((t) => TABLEAUX.find((x) => x.t === t)?.nom)
+                        .map((x) => NOMS_TABLEAUX[x])
                         .join(", ")}{" "}
-                  · {s.duree} s
+                  · {t("songe.secondes", { n: s.duree })}
                 </span>
               </span>
               <span class="rangee">
@@ -129,32 +127,32 @@ export function OngletSonge() {
                   desactive={!p.ok}
                   onClick={() => setReve(s)}
                 >
-                  Lancer
+                  {t("songe.lancer")}
                 </Bouton>
                 {s.id === SONGE_QUESTARIA.id ? (
                   <Bouton
                     discret
                     onClick={() =>
-                      setEdite({ ...nouveauSonge(), nom: "Mon songe" })
+                      setEdite(nouveauSonge())
                     }
                   >
-                    Nouveau
+                    {t("songe.nouveau")}
                   </Bouton>
                 ) : (
                   <>
                     <Bouton discret onClick={() => setEdite(s)}>
-                      Modifier
+                      {t("songe.modifier")}
                     </Bouton>
                     <Bouton
                       discret
                       icone="effacer"
                       onClick={async () => {
-                        if (!confirm(`Effacer « ${s.nom} » ?`)) return;
+                        if (!confirm(t("songe.effacerQ", { nom: s.nom }))) return;
                         await effacerSonge(base, s.id);
                         relire();
                       }}
                     >
-                      Effacer
+                      {t("songe.effacer")}
                     </Bouton>
                   </>
                 )}
@@ -200,36 +198,36 @@ function EditeurSonge({
     l.includes(x) ? l.filter((y) => y !== x) : [...l, x];
   return (
     <section class="editeur-songe">
-      <h1>Un songe</h1>
+      <h1>{t("songe.unSonge")}</h1>
       <input
         class="saisie"
-        aria-label="Nom du songe"
+        aria-label={t("songe.nomAria")}
         value={s.nom}
         onInput={(e) => set({ nom: (e.target as HTMLInputElement).value })}
       />
 
-      <p class="champ-titre">Les tableaux</p>
+      <p class="champ-titre">{t("songe.tableaux")}</p>
       <div class="tableaux-songe">
-        {TABLEAUX.map((t) => (
+        {TABLEAUX.map((x) => (
           <button
-            key={t.t}
+            key={x.t}
             class={
-              s.tableaux.includes(t.t) ? "tableau-choix actif" : "tableau-choix"
+              s.tableaux.includes(x.t) ? "tableau-choix actif" : "tableau-choix"
             }
-            aria-pressed={s.tableaux.includes(t.t)}
+            aria-pressed={s.tableaux.includes(x.t)}
             onClick={() => {
-              const l = bascule(s.tableaux, t.t);
+              const l = bascule(s.tableaux, x.t);
               if (l.length) set({ tableaux: l });
             }}
           >
-            <span class={`apercu-tableau apercu-${t.t}`} aria-hidden="true" />
-            <strong>{t.nom}</strong>
-            <span>{t.texte}</span>
+            <span class={`apercu-tableau apercu-${x.t}`} aria-hidden="true" />
+            <strong>{x.nom}</strong>
+            <span>{x.texte}</span>
           </button>
         ))}
       </div>
 
-      <p class="champ-titre">Chaque portrait reste</p>
+      <p class="champ-titre">{t("songe.reste")}</p>
       <div class="univers-filtre">
         {DUREES.map((d) => (
           <button
@@ -237,12 +235,12 @@ function EditeurSonge({
             class={s.duree === d ? "puce actif" : "puce"}
             onClick={() => set({ duree: d })}
           >
-            {d} s
+            {t("songe.secondes", { n: d })}
           </button>
         ))}
       </div>
 
-      <p class="champ-titre">L’ordre</p>
+      <p class="champ-titre">{t("songe.ordre")}</p>
       <div class="univers-filtre">
         {(Object.keys(NOMS_ORDRES) as Ordre[]).map((o) => (
           <button
@@ -255,7 +253,7 @@ function EditeurSonge({
         ))}
       </div>
 
-      <p class="champ-titre">La légende</p>
+      <p class="champ-titre">{t("songe.legende")}</p>
       <div class="univers-filtre">
         {(Object.keys(NOMS_LEGENDES) as Legende[]).map((l) => (
           <button
@@ -268,15 +266,15 @@ function EditeurSonge({
         ))}
       </div>
 
-      <p class="champ-titre">Poussière, braises, étoiles</p>
+      <p class="champ-titre">{t("songe.particules")}</p>
       <div class="univers-filtre">
-        {(["Aucune", "Un peu", "Normal", "Beaucoup"] as const).map((nom, k) => (
+        {([0, 1, 2, 3] as const).map((k) => (
           <button
-            key={nom}
+            key={k}
             class={s.particules === k ? "puce actif" : "puce"}
-            onClick={() => set({ particules: k as Songe["particules"] })}
+            onClick={() => set({ particules: k })}
           >
-            {nom}
+            {t(`songe.particules.${k}`)}
           </button>
         ))}
       </div>
@@ -289,10 +287,10 @@ function EditeurSonge({
             set({ horloge: (e.target as HTMLInputElement).checked })
           }
         />
-        L’heure, discrète, dans un coin
+        {t("songe.heure")}
       </label>
 
-      <p class="champ-titre">Les familles de photos</p>
+      <p class="champ-titre">{t("songe.familles")}</p>
       <div class="univers-filtre">
         {FAMILLES.map((f) => (
           <button
@@ -311,7 +309,7 @@ function EditeurSonge({
       {fam.includes("creature") && (
         <>
           <p class="champ-titre">
-            Créatures : seulement ces univers (aucun choisi : tous)
+            {t("songe.filtreUnivers")}
           </p>
           <div class="univers-filtre">
             {univers.map(([id, nom]) => (
@@ -326,7 +324,7 @@ function EditeurSonge({
           </div>
 
           <p class="champ-titre">
-            Créatures : seulement ces catégories (aucune choisie : toutes)
+            {t("songe.filtreCategories")}
           </p>
           <div class="univers-filtre">
             {(Object.keys(CATEGORIES) as Categorie[]).map((c) => (
@@ -343,20 +341,20 @@ function EditeurSonge({
       )}
 
       <p class={n >= MIN_PORTRAITS ? "contexte" : "contexte alerte-texte"}>
-        {n} photo{n > 1 ? "s" : ""} retenue{n > 1 ? "s" : ""}
+        {tp("songe.retenues", n)}
         {n < MIN_PORTRAITS
-          ? ` : il en faut au moins ${MIN_PORTRAITS} pour le lancer.`
+          ? t("songe.ilEnFaut", { min: MIN_PORTRAITS })
           : "."}
       </p>
 
       <div class="rangee">
         <Bouton
-          onClick={() => onFini({ ...s, nom: s.nom.trim() || "Mon songe" })}
+          onClick={() => onFini({ ...s, nom: s.nom.trim() || t("songe.monSonge") })}
         >
-          Enregistrer
+          {t("songe.enregistrer")}
         </Bouton>
         <Bouton discret onClick={() => onFini()}>
-          Annuler
+          {t("commun.annuler")}
         </Bouton>
       </div>
     </section>
@@ -638,14 +636,13 @@ function Reverie({
           <p class="songe-orne">✦</p>
           <p class="songe-titre">{songe.nom}</p>
           <p class="songe-sous-titre">
-            {retenues(songe, figures).length} photos · touche l’écran pour te
-            réveiller
+            {t("songe.ouverture", { n: retenues(songe, figures).length })}
           </p>
         </div>
       )}
       {songe.horloge && (
         <p class="songe-heure">
-          {heure.toLocaleTimeString("fr-FR", {
+          {heure.toLocaleTimeString(locale(), {
             hour: "2-digit",
             minute: "2-digit",
           })}
@@ -654,7 +651,7 @@ function Reverie({
       {commandes && (
         <div class="songe-commandes" onClick={(e) => e.stopPropagation()}>
           <button onClick={() => setPause((p) => !p)}>
-            {pause ? "▶ Reprendre" : "❚❚ Pause"}
+            {pause ? t("songe.reprendre") : t("songe.pause")}
           </button>
           <button
             onClick={() => {
@@ -662,9 +659,9 @@ function Reverie({
               montrer();
             }}
           >
-            ⏭ Suivant
+            {t("songe.suivant")}
           </button>
-          <button onClick={quitter}>✕ Se réveiller</button>
+          <button onClick={quitter}>{t("songe.reveiller")}</button>
         </div>
       )}
     </div>

@@ -12,6 +12,7 @@ import { chargerRegles } from './regles';
 import type { Figure } from './songe';
 import { SRD, universDe, type Univers } from './univers';
 import { cleNom } from './lieux';
+import { locale, t } from '../i18n';
 
 /** Une photo du Questadex, avec ce qu'il faut pour sa légende. */
 export interface Photo extends Figure {
@@ -45,7 +46,7 @@ export function numeroter(b: Pick<Bestiaire, 'creatures'>, vues: Set<string>): M
 }
 
 /** « N° 007 » */
-export const numero = (n: number) => `N° ${String(n).padStart(3, '0')}`;
+export const numero = (n: number) => t('questadex.numero', { n: String(n).padStart(3, '0') });
 
 /** Combien de vues sur combien : en tout, puis par catégorie. */
 export function compter(l: Entree[]): { vues: number; total: number; parCategorie: Record<Categorie, { vues: number; total: number }> } {
@@ -72,14 +73,14 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
   const nomsUnivers = new Map(b.univers.map((u) => [u.id, u.nom]));
   const l: Photo[] = [];
   const pousser = (famille: Famille, cibleId: string, nom: string, detail: string, extra: Partial<Photo> = {}) =>
-    l.push({ famille, cibleId, nom: nom || 'Sans nom', detail, ...extra });
+    l.push({ famille, cibleId, nom: nom || t('questadex.sansNom'), detail, ...extra });
 
   for (const id of imgs.creature) {
     const c = b.parId.get(id);
     if (!c) continue;
     const u = universDe(c);
     const universNom = u === SRD.id ? '' : (nomsUnivers.get(u) ?? '');
-    pousser('creature', id, c.nom, `FP ${libelleFp(c.fp as Fp)} · ${c.type}${universNom ? ` · ${universNom}` : ''}`, {
+    pousser('creature', id, c.nom, `${t('questadex.fp', { fp: libelleFp(c.fp as Fp) })} · ${c.type}${universNom ? ` · ${universNom}` : ''}`, {
       universId: u,
       categorie: categorieCreature(c),
       universNom,
@@ -90,19 +91,19 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
     if (!ids.length) return;
     for (const x of await table.bulkGet(ids)) if (x) pousser(f, x.id, ...fiche(x));
   };
-  await lire('heros', db.heros, (h) => [h.nom, [h.espece, `${nomClasse(h)} niveau ${h.niveau}`].filter(Boolean).join(' · ')]);
-  await lire('pnj', db.pnjs, (p) => [p.nom, p.role || 'PNJ']);
+  await lire('heros', db.heros, (h) => [h.nom, [h.espece, t('questadex.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(' · ')]);
+  await lire('pnj', db.pnjs, (p) => [p.nom, p.role || t('questadex.pnj')]);
   await lire('lieu', db.lieux, (x) => [x.nom, nomTypeLieu(x.type)]);
-  await lire('moment', db.entrees, (e) => [e.resume, new Date(e.creeLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })]);
-  await lire('donjon', db.donjons, (d) => [d.nom, 'Donjon']);
-  await lire('aventure', db.aventures, (a) => [a.titre || 'Aventure', a.auteur ? `de ${a.auteur}` : 'Aventure']);
-  await lire('quete', db.quetes, (q) => [q.titre, 'Quête']);
+  await lire('moment', db.entrees, (e) => [e.resume, new Date(e.creeLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })]);
+  await lire('donjon', db.donjons, (d) => [d.nom, t('questadex.donjon')]);
+  await lire('aventure', db.aventures, (a) => [a.titre || t('questadex.aventure'), a.auteur ? t('questadex.de', { auteur: a.auteur }) : t('questadex.aventure')]);
+  await lire('quete', db.quetes, (q) => [q.titre, t('questadex.quete')]);
   // Les objets magiques se reconnaissent à leur nom : celui des Règles, ou celui de l'Inventaire.
   if (imgs.objet.size) {
     const noms = new Map<string, string>();
     for (const o of (await chargerRegles()).objets) noms.set(cleObjet(o.nom), o.nom);
     for (const o of await db.objets.toArray()) if (!noms.has(cleObjet(o.nom))) noms.set(cleObjet(o.nom), o.nom);
-    for (const k of imgs.objet) if (noms.has(k)) pousser('objet', k, noms.get(k)!, 'Objet magique');
+    for (const k of imgs.objet) if (noms.has(k)) pousser('objet', k, noms.get(k)!, t('questadex.objet'));
   }
   return l;
 }

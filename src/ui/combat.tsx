@@ -38,6 +38,7 @@ import { libelleBourse } from '../domaine/trouvailles';
 import { Bouton } from './commun';
 import { EcranEntree } from './EcranEntree';
 import { RencontreDuCombat } from './aventureJeu';
+import { t } from '../i18n';
 
 export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
   const [resultat, setResultat] = useState<ResultatCombat>();
@@ -47,7 +48,7 @@ export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: 
     <EcranEntree
       entreeId={entreeId}
       rafraichir={version}
-      invite="Le récit du combat (facultatif)"
+      invite={t('combat.invite')}
       avant={
         edition ? (
           <>
@@ -93,7 +94,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
       const { journee } = await lireEtat(base);
       const entree = await base.entrees.get(entreeId);
       const morceaux = [
-        ctx.lieu ? `À ${ctx.lieu.nom}` : ctx.terrain ? `En chemin (${nomTerrain(ctx.terrain)})` : undefined,
+        ctx.lieu ? t('combat.a', { nom: ctx.lieu.nom }) : ctx.terrain ? t('rencontre.enChemin', { terrain: nomTerrain(ctx.terrain) }) : undefined,
         entree ? NOMS_MOMENTS[entree.contexte.moment] : journee ? NOMS_MOMENTS[journee.moment] : undefined,
         journee?.meteo ? libelleMeteo(journee.meteo) : undefined,
       ];
@@ -131,15 +132,15 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
   return (
     <div class="carte combat">
       {ou && <p class="contexte">{ou}</p>}
-      <h2>Adversaires</h2>
+      <h2>{t('combat.adversaires')}</h2>
       {groupes.map((g, i) => (
         <div class="groupe" key={i}>
           <div class="compteur">
-            <button class="choix" onClick={() => maj(i, { nombre: Math.max(0, g.nombre - 1) })} aria-label="Un de moins">
+            <button class="choix" onClick={() => maj(i, { nombre: Math.max(0, g.nombre - 1) })} aria-label={t('combat.unDeMoins')}>
               −
             </button>
             <span>{g.nombre}</span>
-            <button class="choix" onClick={() => maj(i, { nombre: g.nombre + 1 })} aria-label="Un de plus">
+            <button class="choix" onClick={() => maj(i, { nombre: g.nombre + 1 })} aria-label={t('combat.unDePlus')}>
               +
             </button>
           </div>
@@ -169,18 +170,18 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
           >
             {FPS.map((f) => (
               <option key={f} value={f}>
-                FP {libelleFp(f)}
+                {t('combat.fp', { fp: libelleFp(f) })}
               </option>
             ))}
           </select>
         </div>
       ))}
       <Bouton discret icone="ajouter" onClick={() => setGroupes((gs) => [...gs, { nom: '', fp: '1/4', nombre: 1 }])}>
-        Un autre groupe
+        {t('combat.autreGroupe')}
       </Bouton>
       {groupes.some((g) => g.fp === '0') && <p class="contexte">{NOTE_FP0}</p>}
 
-      <h2>Issue</h2>
+      <h2>{t('combat.issue')}</h2>
       <div class="grille-choix">
         {ISSUES.map((i) => (
           <button key={i} class={i === issue ? 'choix actif' : 'choix'} onClick={() => setIssue(i)}>
@@ -190,7 +191,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
       </div>
 
       <label class="champ">
-        XP gagnés {xpManuel === undefined ? `(calculés : ${formatXp(calcules)})` : '(ajustés à la main)'}
+        {t('combat.xpGagnes')} {xpManuel === undefined ? t('combat.calcules', { xp: formatXp(calcules) }) : t('combat.ajustes')}
         <input
           class="saisie"
           inputMode="numeric"
@@ -199,11 +200,11 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
         />
       </label>
       {!issueDonneXp(issue) && xpManuel === undefined && (
-        <p class="contexte">Pas d'XP quand les adversaires ne sont pas vaincus ; tu peux en accorder quand même.</p>
+        <p class="contexte">{t('combat.pasXp')}</p>
       )}
       {compagnie.length > 0 && (
         <>
-          <h2>Qui a combattu ?</h2>
+          <h2>{t('combat.quiACombattu')}</h2>
           <div class="grille-choix">
             {compagnie.map((h) => (
               <button
@@ -216,13 +217,15 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
             ))}
           </div>
           <p class="contexte">
-            Les XP se partagent entre eux : {presents.length ? `${formatXp(Math.floor(xp / presents.length))} chacun` : 'personne'}.
+            {t('combat.partage', {
+              part: presents.length ? t('combat.chacun', { xp: formatXp(Math.floor(xp / presents.length)) }) : t('combat.personne'),
+            })}
           </p>
         </>
       )}
       <div class="rangee">
         <label class="champ">
-          PV perdus
+          {t('combat.pvPerdus')}
           <input
             class="saisie"
             inputMode="numeric"
@@ -233,11 +236,11 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
       </div>
       <input
         class="saisie"
-        placeholder="Ressources dépensées (sorts, potions, flèches…)"
+        placeholder={t('combat.ressources')}
         value={ressources}
         onInput={(e) => setRessources((e.target as HTMLInputElement).value)}
       />
-      <Bouton onClick={noter}>Noter le combat</Bouton>
+      <Bouton onClick={noter}>{t('combat.noter')}</Bouton>
     </div>
   );
 }
@@ -278,7 +281,7 @@ function ChoixAdversaire({
     <div class="choix-adversaire">
       <input
         class="saisie"
-        placeholder="Qui ? Tape un nom : loup, gobelin…"
+        placeholder={t('combat.qui')}
         value={groupe.nom}
         onFocus={() => setOuvert(true)}
         onInput={(e) => {
@@ -286,8 +289,8 @@ function ChoixAdversaire({
           onNom((e.target as HTMLInputElement).value);
         }}
       />
-      {groupe.creatureId && <span class="srd-marque">fiche du Bestiaire</span>}
-      {groupe.antagonisteId && <span class="srd-marque">⚜︎ antagoniste du Bestiaire</span>}
+      {groupe.creatureId && <span class="srd-marque">{t('combat.ficheBestiaire')}</span>}
+      {groupe.antagonisteId && <span class="srd-marque">{t('combat.antagoniste')}</span>}
       {leurs.length + suggestions.length > 0 && (
         <div class="suggestions">
           {leurs.map((h) => (
@@ -303,7 +306,7 @@ function ChoixAdversaire({
               <span class="ligne-texte">
                 <span class="ligne-resume">⚜︎ {h.nom}</span>
               </span>
-              <span class="ligne-heure">FP {libelleFp(h.antagoniste!.fp)}</span>
+              <span class="ligne-heure">{t('combat.fp', { fp: libelleFp(h.antagoniste!.fp) })}</span>
             </button>
           ))}
           {suggestions.map((c) => (
@@ -319,7 +322,7 @@ function ChoixAdversaire({
               <span class="ligne-texte">
                 <span class="ligne-resume">{c.nom}</span>
               </span>
-              <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+              <span class="ligne-heure">{t('combat.fp', { fp: libelleFp(c.fp as Fp) })}</span>
             </button>
           ))}
         </div>
@@ -335,18 +338,18 @@ function BilanCombat({ resultat, onCorriger }: { resultat: ResultatCombat; onCor
     <div class="carte combat">
       <p class="meteo-titre">{nomIssue(combat.issue)[0]!.toUpperCase() + nomIssue(combat.issue).slice(1)}</p>
       <p class="contexte">
-        {formatXp(combat.xp)} XP
-        {combat.pvPerdus ? ` · ${combat.pvPerdus} PV perdus` : ''}
+        {t('combat.xp', { xp: formatXp(combat.xp) })}
+        {combat.pvPerdus ? t('combat.pvPerdusN', { n: combat.pvPerdus }) : ''}
         {combat.ressources ? ` · ${combat.ressources}` : ''}
       </p>
       <XpCompagnie combat={combat} repli={
         <>
-          {monte && <p class="niveau">Niveau {apres.niveau} atteint !</p>}
+          {monte && <p class="niveau">{t('combat.niveauAtteint', { n: apres.niveau })}</p>}
           <JaugeXp p={apres} />
         </>
       } />
       <Bouton discret onClick={onCorriger}>
-        Corriger
+        {t('combat.corriger')}
       </Bouton>
     </div>
   );
@@ -369,14 +372,14 @@ function XpCompagnie({ combat, repli }: { combat: Combat; repli: preact.Componen
   return (
     <>
       <p class="contexte">
-        {lignes.length > 1 ? `${formatXp(part)} XP chacun` : `${formatXp(part)} XP pour ${lignes[0]!.h.nom}`}
+        {lignes.length > 1 ? t('combat.xpChacun', { xp: formatXp(part) }) : t('combat.xpPour', { xp: formatXp(part), nom: lignes[0]!.h.nom })}
       </p>
       {lignes.map(({ h, xp }) => {
         const p = progressionDuHeros(h, xp);
         return (
           <div key={h.id}>
             <p class="heros-nom">{h.nom}</p>
-            {p.peutMonter && <p class="niveau">Niveau {h.niveau + 1} atteint ! À valider sur sa fiche.</p>}
+            {p.peutMonter && <p class="niveau">{t('combat.aValider', { n: h.niveau + 1 })}</p>}
             <JaugeXp p={p} />
           </div>
         );
@@ -392,8 +395,8 @@ export function JaugeXp({ p }: { p: Progression }) {
   return (
     <div class="jauge-xp">
       <p>
-        <strong>Niveau {p.niveau}</strong> · {formatXp(p.xp)} XP
-        {p.manque !== undefined ? ` · encore ${formatXp(p.manque)} avant le niveau ${p.niveau + 1}` : ' · niveau maximal'}
+        <strong>{t('combat.niveau', { n: p.niveau })}</strong> · {t('combat.xp', { xp: formatXp(p.xp) })}
+        {p.manque !== undefined ? t('combat.encore', { xp: formatXp(p.manque), n: p.niveau + 1 }) : t('combat.maximal')}
       </p>
       <div class="barre" role="progressbar" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div class="barre-pleine" style={{ width: `${Math.round(ratio * 100)}%` }} />
@@ -428,8 +431,8 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
           return (
             <div key={h.id} class="heros-accueil">
               <p>
-                <strong>{h.nom}</strong> · niv. {h.niveau} · {h.pv.actuels}/{v.pvMax} PV
-                {pr.peutMonter && <span class="niveau-dispo"> · niveau {h.niveau + 1} !</span>}
+                <strong>{h.nom}</strong> {t('combat.nivPv', { n: h.niveau, pv: h.pv.actuels, max: v.pvMax })}
+                {pr.peutMonter && <span class="niveau-dispo">{t('combat.niveauDispo', { n: h.niveau + 1 })}</span>}
               </p>
               <div class="barre fine">
                 <div
@@ -443,20 +446,20 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
       ) : (
         <JaugeXp p={p} />
       )}
-      <p class="contexte">Bourse : {bourse}</p>
+      <p class="contexte">{t('combat.bourse', { bourse })}</p>
       {bonus ? (
         <>
           <div class="rangee">
             <input
               class="saisie"
               inputMode="numeric"
-              placeholder="XP"
+              placeholder={t('combat.xpCourt')}
               value={montant}
               onInput={(e) => setMontant((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
             />
             <input
               class="saisie"
-              placeholder="Pour quel exploit ?"
+              placeholder={t('combat.exploit')}
               value={raison}
               onInput={(e) => setRaison((e.target as HTMLInputElement).value)}
             />
@@ -472,12 +475,12 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
               onChange?.();
             }}
           >
-            Accorder
+            {t('combat.accorder')}
           </Bouton>
         </>
       ) : (
         <Bouton discret onClick={() => setBonus(true)}>
-          + XP bonus
+          {t('combat.xpBonus')}
         </Bouton>
       )}
     </div>

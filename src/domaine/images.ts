@@ -6,21 +6,32 @@ import type { BaseQuete } from '../donnees/base';
 import { cleNom } from './lieux';
 import { creaturesAvecPortrait, enregistrerPortrait, lirePortrait, retirerPortrait } from './portraits';
 import { depuisBase64, versBase64 } from './photos';
+import { nommes, table, type Cle } from '../i18n';
 
 export type Famille = 'creature' | 'heros' | 'pnj' | 'lieu' | 'objet' | 'moment' | 'donjon' | 'aventure' | 'quete';
 
-export const FAMILLES: { f: Famille; nom: string; une: string }[] = [
-  { f: 'creature', nom: 'Créatures', une: 'une créature' },
-  { f: 'heros', nom: 'Héros', une: 'un héros' },
-  { f: 'pnj', nom: 'PNJ', une: 'un PNJ' },
-  { f: 'lieu', nom: 'Lieux', une: 'un lieu' },
-  { f: 'objet', nom: 'Objets magiques', une: 'un objet magique' },
-  { f: 'moment', nom: 'Haltes et événements', une: 'une halte ou un événement' },
-  { f: 'donjon', nom: 'Donjons', une: 'un donjon' },
-  { f: 'aventure', nom: 'Aventures', une: 'une aventure' },
-  { f: 'quete', nom: 'Quêtes', une: 'une quête' },
-];
-export const NOMS_FAMILLES = Object.fromEntries(FAMILLES.map((x) => [x.f, x.nom])) as Record<Famille, string>;
+export const FAMILLES = nommes<{ f: Famille; cle: Cle }>([
+  { f: 'creature', cle: 'famille.creature' },
+  { f: 'heros', cle: 'famille.heros' },
+  { f: 'pnj', cle: 'famille.pnj' },
+  { f: 'lieu', cle: 'famille.lieu' },
+  { f: 'objet', cle: 'famille.objet' },
+  { f: 'moment', cle: 'famille.moment' },
+  { f: 'donjon', cle: 'famille.donjon' },
+  { f: 'aventure', cle: 'famille.aventure' },
+  { f: 'quete', cle: 'famille.quete' },
+]);
+export const NOMS_FAMILLES = table<Famille>({
+  creature: 'famille.creature',
+  heros: 'famille.heros',
+  pnj: 'famille.pnj',
+  lieu: 'famille.lieu',
+  objet: 'famille.objet',
+  moment: 'famille.moment',
+  donjon: 'famille.donjon',
+  aventure: 'famille.aventure',
+  quete: 'famille.quete',
+});
 
 /** Une image d'une autre famille que les créatures. */
 export interface ImageFiche {

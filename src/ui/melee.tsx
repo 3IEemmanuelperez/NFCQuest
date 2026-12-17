@@ -16,7 +16,8 @@ import { combatDepuisBestiaire, lireEtat } from "../domaine/jeu";
 import type { Id } from "../domaine/types";
 import { base } from "../donnees/base";
 import { FicheCreature, surModifBestiaire } from "./bestiaire";
-import { Bouton } from "./commun";
+import { Bouton, Gras } from "./commun";
+import { locale, t, table, tp } from "../i18n";
 import { FicheHeros, signalerHeros, surModifHeros } from "./compagnie";
 import { allerA } from "./navigation";
 import { ddConcentration, finirConcentration } from "../domaine/sorts";
@@ -65,11 +66,11 @@ export function libelleAgonie(h: Heros): string | undefined {
   if (h.pv.actuels > 0) return undefined;
   switch (h.agonie?.etat) {
     case "mort":
-      return "Mort";
+      return t("melee.mort");
     case "stabilise":
-      return "Stabilisé, inconscient";
+      return t("melee.stabilise");
     default:
-      return "À terre : jets contre la mort";
+      return t("melee.aTerre");
   }
 }
 
@@ -87,7 +88,7 @@ export function AgonieHeros({
   if (h.antagoniste) {
     return (
       <div class="agonie">
-        <p class="alerte">Vaincu</p>
+        <p class="alerte">{t("melee.vaincu")}</p>
       </div>
     );
   }
@@ -105,14 +106,14 @@ export function AgonieHeros({
         {libelleAgonie(h)}
       </p>
       <p class="agonie-ligne">
-        <span>réussites</span> {pastilles(a.succes, "reussie")}
-        <span>échecs</span> {pastilles(a.echecs, "ratee")}
+        <span>{t("melee.reussites")}</span> {pastilles(a.succes, "reussie")}
+        <span>{t("melee.echecs")}</span> {pastilles(a.echecs, "ratee")}
       </p>
       {a.etat === "en-peril" && (
         <button
           class="choix actif"
           onClick={async () => {
-            const l = jeterD20(`${h.nom} : jet contre la mort`, 0);
+            const l = jeterD20(t("melee.jetMortLibelle", { nom: h.nom }), 0);
             const d = l.des.find((x) => x.garde)!.valeur;
             const r = await jeterContreLaMort(base, h.id, d);
             setTexte(r?.texte ?? "");
@@ -120,7 +121,7 @@ export function AgonieHeros({
             onChange();
           }}
         >
-          Jet contre la mort
+          {t("melee.jetMort")}
         </button>
       )}
       {texte && <p class="contexte">{texte}</p>}
@@ -156,10 +157,10 @@ export function AppliquerJet() {
   }, [l?.le, cs.length]);
   useEffect(() => {
     setMode("degats");
-    if (l && !l.libelle.includes("Concentration")) setRappel(undefined);
+    if (l && !l.libelle.includes(t("melee.motConcentration"))) setRappel(undefined);
   }, [l?.le]);
   // Le jet de Constitution d'un héros concentré se lance sous le jet de dés qui l'a touché.
-  if (rappel && l?.libelle.includes("Concentration")) {
+  if (rappel && l?.libelle.includes(t("melee.motConcentration"))) {
     return (
       <div class="appliquer">
         <p class="contexte">{rappel.texte}</p>
@@ -177,7 +178,7 @@ export function AppliquerJet() {
         base,
         c.herosId!,
         delta,
-        l.libelle.includes("critique"),
+        l.libelle.includes(t("melee.motCritique")),
       );
       signalerHeros();
       setHeros(new Map((await fichesDuCombat()).map((x) => [x.id, x])));
@@ -205,7 +206,7 @@ export function AppliquerJet() {
           onClick={async () => {
             const r = rappel;
             const jet = jeterD20(
-              `${r.h.nom} : Concentration (JS Con, DD ${r.dd})`,
+              t("melee.concentrationLibelle", { nom: r.h.nom, dd: r.dd }),
               calculer(r.h).js.con,
             );
             if (jet.total < r.dd) {
@@ -213,16 +214,16 @@ export function AppliquerJet() {
               signalerHeros();
               setRappel({
                 ...r,
-                texte: `${jet.total} : raté, ${r.h.nom} perd sa concentration.`,
+                texte: t("melee.concentrationRate", { total: jet.total, nom: r.h.nom }),
               });
             } else
               setRappel({
                 ...r,
-                texte: `${jet.total} : réussi, ${r.h.nom} garde sa concentration.`,
+                texte: t("melee.concentrationReussi", { total: jet.total, nom: r.h.nom }),
               });
           }}
         >
-          {rappel.h.nom} se concentre : JS de Constitution, DD {rappel.dd}
+          {t("melee.seConcentre", { nom: rappel.h.nom, dd: rappel.dd })}
         </button>
       )}
       <div class="grille-choix trois">
@@ -234,9 +235,9 @@ export function AppliquerJet() {
           >
             {
               {
-                degats: `−${l.total} PV`,
-                moitie: `moitié (−${Math.floor(l.total / 2)})`,
-                soins: `soins (+${l.total})`,
+                degats: t("melee.degatsPv", { n: l.total }),
+                moitie: t("melee.moitie", { n: Math.floor(l.total / 2) }),
+                soins: t("melee.soins", { n: l.total }),
               }[m]
             }
           </button>
@@ -266,22 +267,25 @@ export function AppliquerJet() {
   );
 }
 
-const ETATS = [
-  "À terre",
-  "Agrippé",
-  "Assourdi",
-  "Aveuglé",
-  "Charmé",
-  "Effrayé",
-  "Empoisonné",
-  "Entravé",
-  "Étourdi",
-  "Inconscient",
-  "Invisible",
-  "Neutralisé",
-  "Paralysé",
-  "Pétrifié",
-];
+const ETATS = ["aTerre", "agrippe", "assourdi", "aveugle", "charme", "effraye", "empoisonne", "entrave", "etourdi", "inconscient", "invisible", "neutralise", "paralyse", "petrifie"] as const;
+const NOMS_ETATS = table<(typeof ETATS)[number]>({
+  aTerre: "etat.aTerre",
+  agrippe: "etat.agrippe",
+  assourdi: "etat.assourdi",
+  aveugle: "etat.aveugle",
+  charme: "etat.charme",
+  effraye: "etat.effraye",
+  empoisonne: "etat.empoisonne",
+  entrave: "etat.entrave",
+  etourdi: "etat.etourdi",
+  inconscient: "etat.inconscient",
+  invisible: "etat.invisible",
+  neutralise: "etat.neutralise",
+  paralyse: "etat.paralyse",
+  petrifie: "etat.petrifie",
+});
+/** Le nom d’un état ; un état noté avant la 5.21 garde son libellé d’origine. */
+const nomEtat = (e: string): string => (NOMS_ETATS as Record<string, string | undefined>)[e] ?? e;
 const CLE_COMBAT = "nfcquest.combatEnCours";
 
 // ---------------------------------------------------------------- le magasin du combat
@@ -571,7 +575,7 @@ export function OngletCombat({
     fichesDuCombat().then(setHeros);
   }, [rev, vue.type, cs.length]);
   useEffect(() => surModifHeros(() => setRev((r) => r + 1)), []);
-  if (!b) return <p class="contexte">Ouverture du bestiaire…</p>;
+  if (!b) return <p class="contexte">{t("melee.ouverture")}</p>;
 
   const parHeros = new Map(heros.map((h) => [h.id, h]));
 
@@ -582,7 +586,7 @@ export function OngletCombat({
         class={vue.type === "suivi" ? "puce actif" : "puce"}
         onClick={() => setVue({ type: "suivi" })}
       >
-        Combat
+        {t("melee.combat")}
       </button>
       {cs.map((c) => {
         const actif =
@@ -613,7 +617,7 @@ export function OngletCombat({
         <FicheCreature
           c={vue.c}
           onRetour={() => setVue({ type: "suivi" })}
-          retour="Retour au combat"
+          retour={t("melee.retour")}
         />
       </>
     );
@@ -666,14 +670,14 @@ function BandeauCombattant({ cle, ca }: { cle: string; ca: string }) {
       <div class="combattant-tete">
         <span class="ligne-resume">{c.nom}</span>
         <span class="pv">
-          {c.pv} / {c.pvMax} pv · CA {ca}
+          {t("melee.pvCa", { pv: c.pv, max: c.pvMax, ca })}
         </span>
       </div>
       <div class="barre">
         <div class="barre-pleine pv-barre" style={{ width: `${c.pvMax ? Math.max(0, (c.pv / c.pvMax) * 100) : 0}%` }} />
       </div>
-      {ko && <p class="hors-combat">☠ Hors de combat</p>}
-      {c.etats.length > 0 && <p class="contexte">{c.etats.join(", ")}</p>}
+      {ko && <p class="hors-combat">{t("melee.horsCombat")}</p>}
+      {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
       <div class="rangee pv-boutons">
         {[-5, -1, 1, 5].map((d) => (
           <button key={d} class="choix" onClick={() => changer(d)}>
@@ -706,7 +710,7 @@ function Suivi({
   const [quantite, setQuantite] = useState(5);
   const [quete, setQuete] = useState(false);
   const libre = useCombatLibre();
-  const t = useTour();
+  const tour = useTour();
   useEffect(() => {
     lireEtat(base).then((e) => setQuete(e.etat !== "E0"));
   }, []);
@@ -726,18 +730,16 @@ function Suivi({
             }
           />
           <span>
-            <strong>Combat libre</strong> : pour s'entraîner ou opposer des
-            monstres. Rien ne compte : pas de journal, pas d'XP, et à la fin les
-            fiches reviennent comme avant.
+            <Gras texte={t("melee.libre")} />
           </span>
         </label>
         <p class="contexte">
           {libre
-            ? "Depuis le Bestiaire, touche « Combattre » sur chaque créature ou antagoniste ; la Compagnie n’entre pas d’office : ajoute qui tu veux."
-            : "Aucun combat en cours. Depuis une fiche ou une rencontre du Bestiaire, touche « Combattre » : la Compagnie entre en lice avec les créatures."}
+            ? t("melee.libreAide")
+            : t("melee.aucun")}
         </p>
         <Bouton discret onClick={() => allerA({ haut: "bestiaire" })}>
-          Aller au Bestiaire
+          {t("melee.allerBestiaire")}
         </Bouton>
       </>
     );
@@ -783,7 +785,7 @@ function Suivi({
     const premier = cs.find((c) => !horsCombat(c));
     if (premier) publierTour({ round: 1, cle: premier.cle });
   };
-  const suivant = () => t && publierTour(tourSuivant(cs, t, horsCombat));
+  const suivant = () => tour && publierTour(tourSuivant(cs, tour, horsCombat));
   const initiatives = () =>
     publier(
       cs
@@ -846,7 +848,7 @@ function Suivi({
     const herosIds = cs.flatMap((c) =>
       estHeros(c) && avecToi(c) && c.herosId ? [c.herosId] : [],
     );
-    const rounds = t?.round;
+    const rounds = tour?.round;
     publier([]); // en combat libre, c'est ici que les fiches sont remises
     if (libre || !noter || !groupes.length) return;
     const id = await combatDepuisBestiaire(base, groupes, new Date(), {
@@ -856,7 +858,7 @@ function Suivi({
         : {}),
       ...(pertes.length > 1
         ? {
-            ressources: `PV perdus : ${pertes.map((p) => `${p.nom} ${p.perdu}`).join(", ")}`,
+            ressources: t("melee.pvPerdus", { liste: pertes.map((p) => `${p.nom} ${p.perdu}`).join(", ") }),
           }
         : {}),
       ...(rounds ? { rounds } : {}),
@@ -869,28 +871,27 @@ function Suivi({
       {libre && (
         <p class="combat-libre-bandeau">
           <Ico n="combat" />
-          Combat libre : rien ne compte. À la fin, les fiches reviennent comme
-          avant.
+          {t("melee.bandeauLibre")}
         </p>
       )}
       <div class="rangee">
         <Bouton discret onClick={initiatives}>
-          Initiative de tous
+          {t("melee.initiative")}
         </Bouton>
       </div>
-      {t ? (
+      {tour ? (
         <div class="carte tour-combat" aria-live="polite">
-          <p class="tour-round">Round {t.round}</p>
+          <p class="tour-round">{t("melee.round", { n: tour.round })}</p>
           <p class="tour-qui">
-            Au tour de <strong>{cs.find((c) => c.cle === t.cle)?.nom ?? "…"}</strong>
+            <Gras texte={t("melee.auTourDe", { nom: cs.find((c) => c.cle === tour.cle)?.nom ?? "…" })} />
           </p>
-          <Bouton onClick={suivant}>Tour suivant</Bouton>
+          <Bouton onClick={suivant}>{t("melee.tourSuivant")}</Bouton>
           <button class="lien-discret" onClick={() => publierTour(undefined)}>
-            Remettre le compteur à zéro
+            {t("melee.remettre")}
           </button>
         </div>
       ) : (
-        <Bouton onClick={commencer}>Commencer le round 1</Bouton>
+        <Bouton onClick={commencer}>{t("melee.commencer")}</Bouton>
       )}
       {cs.map((c) => {
         const { pv, max, ca, tmp } = pvDe(c);
@@ -903,7 +904,7 @@ function Suivi({
         return (
           <div
             key={c.cle}
-            class={`carte combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""} ${t?.cle === c.cle ? "a-son-tour" : ""}`}
+            class={`carte combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""} ${tour?.cle === c.cle ? "a-son-tour" : ""}`}
           >
             <div
               class="combattant-tete"
@@ -916,7 +917,7 @@ function Suivi({
                 {libre ? (
                   <span
                     class={avecToi(c) ? "camp-marque nous" : "camp-marque"}
-                    aria-label={avecToi(c) ? "camp ◆" : "camp ◇"}
+                    aria-label={t("melee.campAria", { signe: avecToi(c) ? "◆" : "◇" })}
                   >
                     {avecToi(c) ? "◆" : "◇"}
                   </span>
@@ -927,12 +928,11 @@ function Suivi({
                 )}
                 {c.nom}
                 {!libre && avecToi(c) && !estHeros(c) && (
-                  <span class="camp-allie">allié</span>
+                  <span class="camp-allie">{t("melee.allie")}</span>
                 )}
               </span>
               <span class="pv">
-                {pv}
-                {tmp ? `+${tmp}` : ""} / {max} pv · CA {ca}
+                {t("melee.pvCa", { pv: `${pv}${tmp ? `+${tmp}` : ""}`, max, ca })}
               </span>
             </div>
             <div class="barre">
@@ -941,8 +941,8 @@ function Suivi({
                 style={{ width: `${max ? Math.max(0, (pv / max) * 100) : 0}%` }}
               />
             </div>
-            {ko && !c.herosId && <p class="hors-combat">☠ Hors de combat</p>}
-            {c.etats.length > 0 && <p class="contexte">{c.etats.join(", ")}</p>}
+            {ko && !c.herosId && <p class="hors-combat">{t("melee.horsCombat")}</p>}
+            {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
             {c.herosId && heros.get(c.herosId) && (
               <AgonieHeros h={heros.get(c.herosId)!} onChange={onRafraichir} />
             )}
@@ -966,7 +966,7 @@ function Suivi({
                         ) || 0,
                       )
                     }
-                    aria-label="Points de vie à retirer ou rendre"
+                    aria-label={t("melee.pvAide")}
                   />
                   <button class="choix" onClick={() => pvChanger(c, quantite)}>
                     + {quantite}
@@ -986,30 +986,30 @@ function Suivi({
                         }))
                       }
                     >
-                      {e}
+                      {nomEtat(e)}
                     </button>
                   ))}
                 </div>
                 <div class="rangee">
                   <Bouton discret onClick={() => onOuvrir(c)}>
-                    Fiche
+                    {t("melee.fiche")}
                   </Bouton>
                   {peutChangerDeCamp(c) && (
                     <Bouton discret onClick={() => changerDeCamp(c)}>
                       {libre
                         ? avecToi(c)
-                          ? "⇄ Camp ◇"
-                          : "⇄ Camp ◆"
+                          ? t("melee.campEux")
+                          : t("melee.campNous")
                         : avecToi(c)
-                          ? "⇄ Contre toi"
-                          : "⇄ Avec toi"}
+                          ? t("melee.contreToi")
+                          : t("melee.avecToi")}
                     </Bouton>
                   )}
                   <Bouton
                     discret
                     onClick={() => publier(cs.filter((x) => x.cle !== c.cle))}
                   >
-                    Retirer
+                    {t("melee.retirer")}
                   </Bouton>
                 </div>
               </>
@@ -1035,38 +1035,41 @@ function Suivi({
         icone="ajouter"
         onClick={() => allerA({ haut: "bestiaire" })}
       >
-        Des créatures
+        {t("melee.desCreatures")}
       </Bouton>
       {libre ? (
         <>
           <p class="contexte">
-            Camp ◆ : {cs.filter((c) => avecToi(c) && debout(c)).length} debout
-            sur {cs.filter(avecToi).length} · Camp ◇ :{" "}
-            {creatures.filter(debout).length} debout sur {creatures.length}
+            {t("melee.camps", {
+              a: cs.filter((c) => avecToi(c) && debout(c)).length,
+              na: cs.filter(avecToi).length,
+              b: creatures.filter(debout).length,
+              nb: creatures.length,
+            })}
           </p>
           <Bouton icone="relancer" onClick={() => fin(false)}>
-            Fin du combat libre · tout remis
+            {t("melee.finLibre")}
           </Bouton>
         </>
       ) : (
         <>
           <p class="contexte">
-            {creatures.filter(debout).length} adversaire(s) debout sur{" "}
-            {creatures.length} · total{" "}
-            {creatures.reduce((s, c) => s + xpDe(c), 0).toLocaleString("fr-FR")}{" "}
-            PX
-            {allies.length > 0 &&
-              ` · ${allies.length} allié${allies.length > 1 ? "s" : ""}, sans XP`}
+            {t("melee.debout", {
+              n: creatures.filter(debout).length,
+              total: creatures.length,
+              xp: creatures.reduce((s, c) => s + xpDe(c), 0).toLocaleString(locale()),
+            })}
+            {allies.length > 0 && tp("melee.allies", allies.length)}
           </p>
           {quete && creatures.length > 0 ? (
             <Bouton icone="noter" onClick={() => fin(true)}>
-              Fin du combat · au journal
+              {t("melee.finJournal")}
             </Bouton>
           ) : (
             <p class="contexte">
               {quete
-                ? "Aucun adversaire : rien à noter au journal."
-                : "Pas de quête en cours : le combat ne sera pas noté au journal."}
+                ? t("melee.aucunAdversaire")
+                : t("melee.pasDeQuete")}
             </p>
           )}
           <Bouton
@@ -1074,7 +1077,7 @@ function Suivi({
             icone={quete ? "annuler" : "valider"}
             onClick={() => fin(false)}
           >
-            {quete ? "Sans noter" : "Fin du combat"}
+            {quete ? t("melee.sansNoter") : t("melee.fin")}
           </Bouton>
         </>
       )}
