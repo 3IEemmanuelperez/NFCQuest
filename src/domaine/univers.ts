@@ -3,13 +3,14 @@
 import type { ObjetMagique } from './regles';
 import { objetValide } from './objetsPerso';
 import type { BaseQuete } from '../donnees/base';
-import { CARACS, chargerBestiaire, type Bestiaire, type Carac, type Creature } from './bestiaire';
+import { CARACS, chargerBestiaire, codeAlignement, type Bestiaire, type Carac, type Creature } from './bestiaire';
 import { xpDuFp, type Fp } from './combat';
-import { calculer, normaliserHeros, type Heros } from './heros';
+import { calculer, codeCompetence, nomCompetence, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
 import type { Sort } from './sorts';
 import type { Terrain } from './voyage';
-import { t } from '../i18n';
+import { langue, t, type Langue } from '../i18n';
+import { codeDuLibelle, distanceAffichee, distanceCode, grammaire, GRAMMAIRES, libelleCode, typeDuMot, type Grammaire } from './vocabulaire';
 
 // ---------------------------------------------------------------- univers
 
@@ -114,16 +115,11 @@ export const TAILLES_SAISIE = ['TP', 'P', 'M', 'G', 'TG', 'Gig'];
 /** Dé de vie selon la taille (règle des monstres). */
 export const DE_PAR_TAILLE: Record<string, number> = { TP: 4, P: 6, M: 8, G: 10, TG: 12, Gig: 20 };
 
-const ADJECTIFS: Record<string, string> = {
-  acide: "d'acide", contondant: 'contondants', feu: 'de feu', force: 'de force', foudre: 'de foudre', froid: 'de froid',
-  nécrotique: 'nécrotiques', perforant: 'perforants', poison: 'de poison', psychique: 'psychiques', radiant: 'radiants',
-  tonnerre: 'de tonnerre', tranchant: 'tranchants',
-};
 
 export const mod = (v: number) => Math.floor((v - 10) / 2);
 
 /** 5.30 : la Perception passive et « aucune langue », tels que les fiches du SRD les écrivent en français, en anglais ou en espagnol. */
-const PERCEPTION_PASSIVE = /^(?:Perception passive|Passive Perception|Percepción pasiva)\b/i;
+const PERCEPTION_PASSIVE = /^(?:Perception\s+passive|Passive\s+Perception|Percepción\s+pasiva)\b/i;
 const AUCUNE_LANGUE = /^(?:aucune|none|ninguno|ninguna)$/i;
 
 export const SENS = ['Vision aveugle', 'Vision dans le noir', 'Perception des vibrations', 'Vision véritable'];
@@ -167,26 +163,31 @@ export function toucherDe(a: AttaqueSaisie, s: SaisieCreature): number {
   return a.toucherForce ?? mod(s.carac[a.carac]) + bmDuFp(s.fp);
 }
 
-/** Le texte d'une attaque, à la façon du SRD : « Corps à corps : +6, allonge 1,50 m. Touché : 13 (2d8 + 4) dégâts contondants. » */
-export function texteAttaque(a: AttaqueSaisie, s: SaisieCreature): string {
+/**
+ * Le texte d'une attaque, à la façon du SRD de la langue de l'app (5.33) :
+ * « Corps à corps : +6, allonge 1,50 m. Touché : 13 (2d8 + 4) dégâts contondants. »
+ * « Melee Attack Roll: +6, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage. »
+ */
+export function texteAttaque(a: AttaqueSaisie, s: SaisieCreature, g: Grammaire = grammaire(), l: Langue = langue()): string {
   if (a.sorte === 'autre') return a.texte.trim();
   const m = mod(s.carac[a.carac]);
-  const tete = { cac: 'Corps à corps', dist: 'À distance', 'cac-dist': 'Corps à corps ou à distance' }[a.sorte];
+  const tete = g.attaque[a.sorte];
   const ou = [
-    a.sorte !== 'dist' ? `allonge ${a.allonge || '1,50 m'}` : '',
-    a.sorte !== 'cac' ? `portée ${a.portee || '24/96 m'}` : '',
-  ].filter(Boolean).join(' ou ');
-  const lignes = a.degats.map((l) => {
-    const bonus = (l.plusMod ? m : 0) + (l.bonus ?? 0);
-    const moyenne = Math.max(1, Math.floor((l.nombre * (l.faces + 1)) / 2 + bonus));
-    const formule = `${l.nombre}d${l.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`;
+    a.sorte !== 'dist' ? g.allonge(distanceAffichee(a.allonge || '1,50 m', l)) : '',
+    a.sorte === 'dist' ? g.portee(distanceAffichee(a.portee || '24/96 m', l)) : '',
+    a.sorte === 'cac-dist' ? g.porteeApresAllonge(distanceAffichee(a.portee || '24/96 m', l)) : '',
+  ].filter(Boolean).join(g.ou);
+  const lignes = a.degats.map((x) => {
+    const bonus = (x.plusMod ? m : 0) + (x.bonus ?? 0);
+    const moyenne = Math.max(1, Math.floor((x.nombre * (x.faces + 1)) / 2 + bonus));
+    const formule = `${x.nombre}d${x.faces}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`;
     // 5.5.1 : des dégâts fixes, sans dé (« 1 dégâts perforants »).
-    if (!l.nombre) return `${moyenne} dégâts ${ADJECTIFS[l.type] ?? l.type}`;
-    return `${moyenne} (${formule}) dégâts ${ADJECTIFS[l.type] ?? l.type}`;
+    return g.degats(moyenne, x.nombre ? formule : undefined, x.type);
   });
-  const touche = lignes.length ? ` Touché : ${lignes.join(' plus ')}.` : '';
+  const touche = lignes.length ? ` ${g.touche}${lignes.join(g.plus)}.` : '';
   const suite = a.texte.trim() ? ` ${a.texte.trim()}` : '';
-  return `${tete} : ${signe(toucherDe(a, s))}, ${ou}.${touche}${suite}`;
+  // « reach 5 ft. Hit: » : le point de « ft. » sert de point final.
+  return `${tete}${g.deuxPoints}${signe(toucherDe(a, s))}, ${ou}${ou.endsWith('.') ? '' : '.'}${touche}${suite}`;
 }
 
 /** De la saisie à la fiche : exactement la forme des créatures du SRD, pour les mêmes écrans et les mêmes dés. */
@@ -202,25 +203,30 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
   const entrees = (l: { nom: string; texte: string }[]) => l.filter((e) => e.nom.trim() || e.texte.trim());
   const sections = [
     { titre: 'Traits', entrees: entrees(s.traits) },
-    { titre: 'Actions', entrees: s.actions.map((a) => ({ nom: a.nom || 'Attaque', texte: texteAttaque(a, s) })) },
+    { titre: 'Actions', entrees: s.actions.map((a) => ({ nom: a.nom || t('crea.attaque'), texte: texteAttaque(a, s) })) },
     { titre: 'Actions Bonus', entrees: entrees(s.actionsBonus) },
     { titre: 'Réactions', entrees: entrees(s.reactions) },
     { titre: 'Actions Légendaires', entrees: entrees(s.legendaires) },
   ].filter((x) => x.entrees.length);
   const opt = (cle: keyof Creature, t: string) => (t.trim() ? { [cle]: t.trim() } : {});
   const sansVide = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
-  const competences = s.competences.filter((c) => c.nom.trim()).map((c) => `${c.nom.trim()} ${signe(c.bonus)}`).join(', ');
+  // 5.33 : la saisie garde des codes ; la fiche les écrit dans la langue de l'app.
+  const g = grammaire();
+  const competences = s.competences.filter((c) => c.nom.trim()).map((c) => `${nomCompetence(c.nom.trim())} ${signe(c.bonus)}`).join(', ');
   // Perception passive : 10 + Perception si elle est maîtrisée, sinon 10 + Sagesse.
   const perception = s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag);
-  const sens = [...s.sens.filter((x) => x.nom.trim()).map((x) => `${x.nom.trim()}${x.distance ? ` ${x.distance}` : ''}`), `Perception passive ${10 + perception}`].join(' ; ');
+  const sens = [
+    ...s.sens.filter((x) => x.nom.trim()).map((x) => `${libelleCode(x.nom.trim())}${x.distance ? ` ${distanceAffichee(x.distance)}` : ''}`),
+    g.perception(10 + perception),
+  ].join(g.separateurSens);
   const immu = sansVide(s.immunites);
-  const immuDegats = immu.filter((x) => !ETATS_IMMUNITE.includes(x));
-  const immuEtats = immu.filter((x) => ETATS_IMMUNITE.includes(x));
-  const immunites = [immuDegats.join(', '), immuEtats.join(', ')].filter(Boolean).join(' ; ');
-  const langues = sansVide(s.langues).join(', ') || 'aucune';
+  const immuDegats = immu.filter((x) => !ETATS_IMMUNITE.includes(x)).map(libelleCode);
+  const immuEtats = immu.filter((x) => ETATS_IMMUNITE.includes(x)).map(libelleCode);
+  const immunites = [immuDegats.join(', '), immuEtats.join(', ')].filter(Boolean).join(g.separateurSens);
+  const langues = sansVide(s.langues).map(libelleCode).join(', ') || g.aucuneLangue;
   return {
     id,
-    nom: s.nom.trim() || 'Créature sans nom',
+    nom: s.nom.trim() || t('crea.sansNom'),
     partie: s.type === 'Bête' ? 'animal' : 'monstre',
     type: s.type,
     taille: s.taille,
@@ -228,18 +234,18 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
     ca: s.caDetail.trim() ? `${s.ca} (${s.caDetail.trim()})` : String(s.ca),
     initiative: { mod: carac.dex.mod, score: 10 + carac.dex.mod },
     pv: pvDeSaisie(s),
-    vitesse: s.vitesse || '9 m',
+    vitesse: s.vitesse || t('crea.vitesseDefaut'),
     carac,
     ...opt('competences', competences),
-    ...opt('resistances', sansVide(s.resistances).join(', ')),
-    ...opt('vulnerabilites', sansVide(s.vulnerabilites).join(', ')),
+    ...opt('resistances', sansVide(s.resistances).map(libelleCode).join(', ')),
+    ...opt('vulnerabilites', sansVide(s.vulnerabilites).map(libelleCode).join(', ')),
     ...opt('immunites', immunites),
     sens,
     langues,
     fp: s.fp,
     xp,
     bm,
-    fpTexte: `${s.fp} (${xp.toLocaleString('fr-FR')} PX ; BM +${bm})`,
+    fpTexte: g.fp(s.fp, xp, bm),
     sections,
     page: 0,
     universId: s.universId,
@@ -258,7 +264,7 @@ export function nouvelleSaisie(universId: string): SaisieCreature {
     ca: 12,
     caDetail: '',
     pv: { nombre: 2, faces: 8 },
-    vitesse: '9 m',
+    vitesse: t('crea.vitesseDefaut'),
     carac: { for: 10, dex: 10, con: 10, int: 10, sag: 10, cha: 10 },
     jsMaitrise: [],
     fp: '1',
@@ -486,47 +492,72 @@ export async function importerUnivers(db: BaseQuete, f: FichierUnivers): Promise
 const TAILLES_CONNUES = new Set(TAILLES_SAISIE);
 const sansInsecables = (t: string) => t.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 const decouper = (t?: string) => (t ? t.split(/\s*[;,]\s*/).map((x) => x.trim()).filter(Boolean) : []);
-const ADJECTIF_VERS_TYPE = new Map(Object.entries(ADJECTIFS).map(([k, v]) => [v, k]));
+
+/** Les allonges et portées proposées par l'éditeur : des codes en mètres, affichés dans la langue de l'app. */
+export const ALLONGES = ['1,50 m', '3 m', '4,50 m', '6 m', '9 m'];
+export const PORTEES = ['6/18 m', '9/36 m', '18/72 m', '24/96 m', '30/120 m', '45/180 m', '9 m', '18 m', '36 m'];
+
+const echapper = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Une attaque du SRD, découpée en champs… seulement si le formulaire la réécrit à l'identique.
- * Sinon elle reste en texte libre : rien n'est jamais déformé.
+ * Sinon elle reste en texte libre : rien n'est jamais déformé. 5.33 : en français, en anglais ou en espagnol.
  */
 function attaqueDepuisTexte(nom: string, texte: string, s: SaisieCreature): AttaqueSaisie {
   const id = crypto.randomUUID();
   const brut = sansInsecables(texte);
   const libre: AttaqueSaisie = { id, nom, sorte: 'autre', carac: 'for', allonge: '', portee: '', degats: [], texte: texte.trim() };
-  const m = /^(Corps à corps ou à distance|Corps à corps|À distance) : ([+−-]\d+), (.+?)\. Touché : (.+)$/.exec(brut);
-  if (!m) return libre;
-  const sorte = m[1] === 'Corps à corps' ? 'cac' : m[1] === 'À distance' ? 'dist' : 'cac-dist';
-  const allonge = /allonge ([^ ]+ m)/.exec(m[3]!)?.[1] ?? '';
-  const portee = /portée ([^ ]+ m)/.exec(m[3]!)?.[1] ?? '';
-  const degats: LigneDegatsCreature[] = [];
-  let reste = m[4]!;
-  const re = /^(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) dégâts (.+?)(?=( plus \d)|\.)/;
-  for (;;) {
-    const d = re.exec(reste);
-    if (!d) break;
-    const type = ADJECTIF_VERS_TYPE.get(d[6]!) ?? d[6]!;
-    const bonus = d[4] ? (d[4] === '+' ? 1 : -1) * Number(d[5]) : 0;
-    degats.push({ nombre: Number(d[2]), faces: Number(d[3]), bonus, type, plusMod: false });
-    reste = reste.slice(d[0].length);
-    if (reste.startsWith(' plus ')) reste = reste.slice(6);
-    else break;
+  for (const l of ['fr', 'en', 'es'] as Langue[]) {
+    const g = GRAMMAIRES[l];
+    // La tête la plus longue d'abord : « Corps à corps ou à distance » avant « Corps à corps ».
+    // Le SRD anglais et espagnol colle parfois le bonus aux deux-points (« Roll:+6 ») : on l'accepte.
+    const sorte = (['cac-dist', 'cac', 'dist'] as const).find((k) => new RegExp(`^${echapper(g.attaque[k])}\\s*:`).test(brut));
+    if (!sorte) continue;
+    const touche = echapper(g.touche.replace(/\s*:\s*$/, '')).replace(/ /g, '\\s');
+    const m = new RegExp(`^${echapper(g.attaque[sorte])}\\s*:\\s*([+−-]\\d+), (.+?)\\. ${touche}\\s*:\\s*(.+)$`).exec(brut);
+    if (!m) continue;
+    const morceaux = m[2]!.split(g.ou);
+    // Ce qui entoure la distance dans une formule (« reach … », « … a distancia ») : on l'enlève.
+    const sans = (x: string | undefined, f: (d: string) => string) => {
+      const [avant, apres] = f('\u0000').split('\u0000') as [string, string];
+      return x && x.startsWith(avant) && x.endsWith(apres) ? x.slice(avant.length, x.length - apres.length) : '';
+    };
+    const allonge = sorte === 'dist' ? '' : distanceCode(sans(morceaux[0], g.allonge), ALLONGES);
+    const portee =
+      sorte === 'cac' ? '' : distanceCode(sans(morceaux[sorte === 'dist' ? 0 : 1], sorte === 'dist' ? g.portee : g.porteeApresAllonge), [...PORTEES, ...DISTANCES]);
+    const re = {
+      fr: /^(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) dégâts (.+?)(?=( plus \d)|\.)/,
+      en: /^(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) (\S+) damage(?=( plus \d)|\.)/,
+      es: /^(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) de daño (.+?)(?=( más \d)|\.)/,
+    }[l];
+    const degats: LigneDegatsCreature[] = [];
+    let reste = m[3]!;
+    for (;;) {
+      const d = re.exec(reste);
+      if (!d) break;
+      const bonus = d[4] ? (d[4] === '+' ? 1 : -1) * Number(d[5]) : 0;
+      degats.push({ nombre: Number(d[2]), faces: Number(d[3]), bonus, type: typeDuMot(d[6]!), plusMod: false });
+      reste = reste.slice(d[0].length);
+      if (reste.startsWith(g.plus)) reste = reste.slice(g.plus.length);
+      else break;
+    }
+    if (!degats.length || !reste.startsWith('.')) return libre;
+    const a: AttaqueSaisie = {
+      id,
+      nom,
+      sorte,
+      carac: sorte === 'dist' ? 'dex' : 'for',
+      allonge,
+      portee,
+      degats,
+      texte: reste.slice(1).trim(),
+      toucherForce: Number(m[1]!.replace('−', '-')),
+    };
+    // Réécrite à l'identique (aux espaces autour des deux-points près), ou laissée en texte libre.
+    const memes = (x: string) => sansInsecables(x).replace(/\s*:\s*/g, ': ');
+    return memes(texteAttaque(a, s, g, l)) === memes(brut) ? a : libre;
   }
-  if (!degats.length || !reste.startsWith('.')) return libre;
-  const a: AttaqueSaisie = {
-    id,
-    nom,
-    sorte,
-    carac: sorte === 'dist' ? 'dex' : 'for',
-    allonge,
-    portee,
-    degats,
-    texte: reste.slice(1).trim(),
-    toucherForce: Number(m[2]!.replace('−', '-')),
-  };
-  return sansInsecables(texteAttaque(a, s)) === brut ? a : libre;
+  return libre;
 }
 
 /** Le formulaire d'une créature existante (SRD ou maison), à reprendre : « Smaug, à partir du dragon rouge vénérable ». */
@@ -549,7 +580,7 @@ export function saisieDepuisCreature(c: Creature, universId: string): SaisieCrea
     nom: c.nom,
     taille: TAILLES_CONNUES.has(taille) ? taille : 'M',
     type,
-    alignement: c.alignement,
+    alignement: codeAlignement(c.alignement),
     ca: ca ? Number(ca[1]) : 10,
     caDetail: ca?.[2] ?? '',
     pv: pv
@@ -559,20 +590,21 @@ export function saisieDepuisCreature(c: Creature, universId: string): SaisieCrea
     carac,
     jsMaitrise: CARACS.filter((k) => c.carac[k].js !== c.carac[k].mod),
     fp: c.fp as Fp,
+    // 5.33 : une fiche du SRD de n'importe quelle langue redevient des codes (« Stealth » → « Discrétion »).
     competences: decouper(c.competences).map((t) => {
       const m = /^(.*?)\s*([+−-]\s?\d+)$/.exec(t);
-      return m ? { nom: m[1]!, bonus: Number(m[2]!.replace(/[−\s]/g, (x) => (x === '−' ? '-' : ''))) } : { nom: t, bonus: 0 };
+      return m ? { nom: codeCompetence(m[1]!), bonus: Number(m[2]!.replace(/[−\s]/g, (x) => (x === '−' ? '-' : ''))) } : { nom: codeCompetence(t), bonus: 0 };
     }),
-    resistances: decouper(c.resistances),
-    vulnerabilites: decouper(c.vulnerabilites),
-    immunites: decouper(c.immunites),
+    resistances: decouper(c.resistances).map(codeDuLibelle),
+    vulnerabilites: decouper(c.vulnerabilites).map(codeDuLibelle),
+    immunites: decouper(c.immunites).map(codeDuLibelle),
     sens: decouper(c.sens)
       .filter((t) => !PERCEPTION_PASSIVE.test(t))
       .map((t) => {
-        const m = /^(.*?)\s+(\d+(?:,\d+)?\s?m)$/.exec(sansInsecables(t));
-        return m ? { nom: m[1]!, distance: m[2]! } : { nom: t, distance: '' };
+        const m = /^(.*?)\s+(\d+(?:,\d+)?\s?(?:m|ft\.?))$/.exec(sansInsecables(t));
+        return m ? { nom: codeDuLibelle(m[1]!), distance: distanceCode(m[2]!, DISTANCES) } : { nom: codeDuLibelle(t), distance: '' };
       }),
-    langues: decouper(c.langues).filter((l) => !AUCUNE_LANGUE.test(l)),
+    langues: decouper(c.langues).filter((l) => !AUCUNE_LANGUE.test(l)).map(codeDuLibelle),
     traits: entrees('Traits'),
     actionsBonus: entrees('Actions Bonus'),
     reactions: entrees('Réactions'),

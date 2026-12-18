@@ -233,7 +233,11 @@ const NOMS_ALIGNEMENTS = table<string>({
 /** « Chaotique Mauvaise » → « Chaotic Evil » : le SRD accorde l'alignement en genre, le code non. */
 export function nomAlignement(a: string): string {
   if (langue() === 'fr') return a;
-  const net = a
+  return NOMS_ALIGNEMENTS[alignementNet(a)] ?? a;
+}
+
+const alignementNet = (a: string) =>
+  a
     .replace(/\u00a0/g, ' ')
     .replace(/^(Neutre|Loyal|Chaotique)(?=[A-Z])/, '$1 ')
     .replace(/\bLoyale\b/, 'Loyal')
@@ -241,7 +245,11 @@ export function nomAlignement(a: string): string {
     .replace(/\bMauvaise\b/, 'Mauvais')
     .replace(/^non alignée$/, 'non aligné')
     .trim();
-  return NOMS_ALIGNEMENTS[net] ?? a;
+
+/** 5.33 : l'alignement d'une fiche du SRD, tel que l'éditeur le propose (« Neutre Mauvaise » → « Neutre Mauvais »). */
+export function codeAlignement(a: string): string {
+  const net = alignementNet(a);
+  return net === 'non aligné' ? 'non alignée' : net;
 }
 
 const TAILLES_COURTES = table<string>({

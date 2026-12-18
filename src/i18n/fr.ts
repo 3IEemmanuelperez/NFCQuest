@@ -2684,6 +2684,41 @@ export const fr = {
   'regles.dansLesRegles': '§ Dans les Règles',
   'portrait.changer': 'Changer',
   'portrait.retirer': 'Retirer',
+
+  // ---------------------------------------------------------------- Éditeur de créatures et unités
+  'sensCrea.aveugle': 'Vision aveugle',
+  'sensCrea.noir': 'Vision dans le noir',
+  'sensCrea.vibrations': 'Perception des vibrations',
+  'sensCrea.veritable': 'Vision véritable',
+  'langueCrea.commun': 'commun',
+  'langueCrea.draconique': 'draconique',
+  'langueCrea.elfique': 'elfique',
+  'langueCrea.gigant': 'gigant',
+  'langueCrea.gnome': 'gnome',
+  'langueCrea.gobelin': 'gobelin',
+  'langueCrea.halfelin': 'halfelin',
+  'langueCrea.nain': 'nain',
+  'langueCrea.orc': 'orc',
+  'langueCrea.signes': 'langue multiverselle des signes',
+  'langueCrea.abyssal': 'abyssal',
+  'langueCrea.celeste': 'céleste',
+  'langueCrea.profondeurs': 'commun des profondeurs',
+  'langueCrea.druidique': 'druidique',
+  'langueCrea.infernal': 'infernal',
+  'langueCrea.primordial': 'primordial',
+  'langueCrea.profond': 'profond',
+  'langueCrea.sylvestre': 'sylvestre',
+  'langueCrea.voleurs': 'argot des voleurs',
+  'langueCrea.telepathie18': 'télépathie 18 m',
+  'langueCrea.telepathie36': 'télépathie 36 m',
+  'langueCrea.toutes': 'toutes',
+  'etat.epuisement': 'Épuisement',
+  'crea.sansNom': 'Créature sans nom',
+  'crea.attaque': 'Attaque',
+  'crea.vitesseDefaut': '9 m',
+
+  // ---------------------------------------------------------------- Éditeur de créatures et unités
+  'bestiaire.toucheNombreSeul': 'Touche un nombre souligné pour le lancer.',
 } as const;
 
 export type Cle = keyof typeof fr;

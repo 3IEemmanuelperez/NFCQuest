@@ -5,7 +5,7 @@ import type { BaseQuete } from '../donnees/base';
 import type { Lieu } from './lieux';
 import type { Id } from './types';
 import { lireEtat } from './jeu';
-import { t, type Cle, locale, nommes } from '../i18n';
+import { t, type Cle, langue, locale, nommes } from '../i18n';
 
 /** Les familles de l'Atlas (4.6) : chaque carte d'un univers se range dans l'une d'elles. */
 export type FamilleCarte = 'monde' | 'region' | 'cite' | 'donjon' | 'plan' | 'autre';
@@ -191,13 +191,32 @@ export function exploration(c: Pick<Carte, 'id' | 'reperes'>, lieux: Pick<Lieu, 
   };
 }
 
-/** Une longueur ronde pour la barre d'échelle (1, 2 ou 5 × 10ⁿ km) et sa taille à l'écran. */
+/** 5.33 : en anglais, les cartes se mesurent en miles (la largeur saisie, la barre d'échelle). */
+export const KM_PAR_MILE = 1.609344;
+export const enMiles = () => langue() === 'en';
+
+/**
+ * Une longueur ronde pour la barre d'échelle (1, 2 ou 5 × 10ⁿ) et sa taille à l'écran :
+ * en km et en m ; en anglais (5.33), en miles et en pieds.
+ */
 export function barreEchelle(kmParPixel: number, cible = 90): { km: number; pixels: number; texte: string } {
-  const brut = kmParPixel * cible;
-  const p = 10 ** Math.floor(Math.log10(brut));
-  const km = [5, 2, 1].map((k) => k * p).find((v) => v <= brut * 1.25) ?? p;
-  const texte = km >= 1 ? `${km.toLocaleString('fr-FR')} km` : `${Math.round(km * 1000).toLocaleString('fr-FR')} m`;
-  return { km, pixels: km / kmParPixel, texte };
+  const miles = enMiles();
+  // L'unité de la barre : km (ou mile) au-dessus de 1, m (ou pied) en dessous.
+  const parUnite = miles ? KM_PAR_MILE : 1;
+  const brut = (kmParPixel * cible) / parUnite;
+  const rond = (x: number) => {
+    const p = 10 ** Math.floor(Math.log10(x));
+    return [5, 2, 1].map((k) => k * p).find((v) => v <= x * 1.25) ?? p;
+  };
+  if (brut >= 1) {
+    const n = rond(brut);
+    return { km: n * parUnite, pixels: (n * parUnite) / kmParPixel, texte: `${n.toLocaleString(locale())} ${miles ? 'mi' : 'km'}` };
+  }
+  // En dessous d'une unité : des mètres, ou des pieds (5 280 au mile).
+  const petit = miles ? 5280 : 1000;
+  const n = rond(brut * petit);
+  const km = (n / petit) * parUnite;
+  return { km, pixels: km / kmParPixel, texte: `${n.toLocaleString(locale())} ${miles ? 'ft.' : 'm'}` };
 }
 
 /** La famille d'une carte (les cartes d'avant l'Atlas sont des cartes du monde). */

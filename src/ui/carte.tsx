@@ -1,51 +1,7 @@
 // La carte du monde : une fenêtre plein écran, ouverte depuis l'accueil, Lieu ou Route.
 // On la parcourt du doigt (glisser, pincer, toucher deux fois), on y épingle les lieux du carnet.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import {
-  ajouterCarte,
-  ajouterRepere,
-  barreEchelle,
-  devoiles,
-  exploration,
-  trajet,
-  modifierRepere,
-  carteAOuvrir,
-  choisirCarte,
-  dimensionsReduites,
-  effacerCarte,
-  lieuDuJour,
-  lieuxDeLaCarte,
-  lireImage,
-  listerCartes,
-  modifierCarte,
-  placerLieu,
-  remplacerImage,
-  FAMILLES_CARTES,
-  familleDe,
-  type Carte,
-  type FamilleCarte,
-  type ImagePrete,
-  type Position,
-  type Repere,
-  nomDepuisFichier,
-  ajouterPion,
-  BATAILLE,
-  CAMPS,
-  cotePion,
-  estBataille,
-  initialeDe,
-  modifierPion,
-  nomSuivant,
-  remettreEnPlace,
-  roundDe,
-  TAILLES_PION,
-  TERRAINS,
-  terrainDe,
-  type Camp,
-  type Pion,
-  type TaillePion,
-  type Terrain,
-} from '../domaine/cartes';
+import { ajouterCarte, ajouterPion, ajouterRepere, barreEchelle, BATAILLE, type Camp, CAMPS, type Carte, carteAOuvrir, choisirCarte, cotePion, devoiles, dimensionsReduites, type FamilleCarte, familleDe, FAMILLES_CARTES, effacerCarte, type ImagePrete, initialeDe, KM_PAR_MILE, placerLieu, lieuDuJour, lieuxDeLaCarte, lireImage, listerCartes, modifierCarte, modifierPion, modifierRepere, enMiles, nomDepuisFichier, nomSuivant, type Pion, type Position, trajet, remettreEnPlace, remplacerImage, type Repere, roundDe, terrainDe, estBataille, type TaillePion, TAILLES_PION, type Terrain, TERRAINS, exploration } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
@@ -1485,7 +1441,8 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
   const [universId, setUniversId] = useState(carte.universId);
   const [famille, setFamille] = useState<FamilleCarte>(familleDe(carte));
   const [notes, setNotes] = useState(carte.notes ?? '');
-  const [echelle, setEchelle] = useState(carte.echelleKm ? String(carte.echelleKm) : '');
+  // 5.33 : en anglais, la largeur se saisit en miles (gardée en km).
+  const [echelle, setEchelle] = useState(carte.echelleKm ? String(enMiles() ? Math.round((carte.echelleKm / KM_PAR_MILE) * 100) / 100 : carte.echelleKm) : '');
   const [brouillard, setBrouillard] = useState(Boolean(carte.brouillard));
   const [terrain, setTerrain] = useState<Terrain>(terrainDe(carte));
   const [cases, setCases] = useState(carte.cases ? String(carte.cases) : '');
@@ -1545,7 +1502,9 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
       <Bouton
         icone="valider"
         onClick={async () => {
-          const km = Number(echelle.replace(/\s/g, '').replace(',', '.'));
+          // En anglais, la virgule sépare les milliers (« 2,500 ») ; ailleurs, elle est décimale (« 1,5 »).
+          const saisi = enMiles() ? Number(echelle.replace(/[\s,]/g, '')) : Number(echelle.replace(/\s/g, '').replace(',', '.'));
+          const km = enMiles() ? saisi * KM_PAR_MILE : saisi;
           const nCases = Math.round(Number(cases.replace(/\s/g, '').replace(',', '.')));
           if (bataille) {
             await modifierCarte(base, carte.id, {

@@ -41,7 +41,7 @@ import { NOMS_MOMENTS } from "../domaine/types";
 import { nomTerrain } from "../domaine/voyage";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
-import { t, tp } from "../i18n";
+import { langue, t, tp } from "../i18n";
 import { jeterAttaque, jeterD20, jeterFormule, jeterRecharge, Jet } from "./des";
 import { choisirCombatLibre, engagerCreature, useCombat } from "./melee";
 import { tirerCreature } from "../domaine/tirage";
@@ -857,7 +857,8 @@ export function FicheCreature({
             {c.typeTexte ??
               t("bestiaire.typeTaille", {
                 type: nomTypeCreature(c.type),
-                taille: tailleCourte(c.taille),
+                // En français, la lettre de la taille, comme avant ; ailleurs, son nom (Large, Grande).
+                taille: langue() === "fr" ? c.taille : c.taille.split(/\s+ou\s+/).map((x) => NOMS_TAILLES[x] ?? x).join(t("bestiaire.ouTaille")),
                 alignement: nomAlignement(c.alignement),
               })}
           </p>
@@ -1011,7 +1012,8 @@ export function FicheCreature({
       ))}
       <p class="contexte">
         {/* 5.30 : la page est celle du SRD français ; une fiche traduite ne la cite pas. */}
-        {c.nomFr ? t("bestiaire.toucheNombreSrd") : t("bestiaire.toucheNombre", { page: c.page })}
+        {/* 5.33 : une créature du joueur n'a pas de page dans le SRD. */}
+        {c.nomFr ? t("bestiaire.toucheNombreSrd") : c.page ? t("bestiaire.toucheNombre", { page: c.page }) : t("bestiaire.toucheNombreSeul")}
       </p>
       {onCombattre && (
         <div class="combattre">

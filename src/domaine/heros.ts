@@ -59,6 +59,13 @@ const CLES_COMPETENCES: Record<string, Cle> = {
 /** Le nom d'une compétence dans la langue de l'app (la fiche la garde sous son nom français). */
 export const nomCompetence = (nom: string): string => (CLES_COMPETENCES[nom] ? t(CLES_COMPETENCES[nom]!) : nom);
 
+/** 5.33 : l'inverse, depuis n'importe quelle langue (« Stealth » → « Discrétion ») ; inconnue : telle quelle. */
+export function codeCompetence(nom: string): string {
+  const x = nom.trim().toLowerCase();
+  for (const [code, cle] of Object.entries(CLES_COMPETENCES)) if (code.toLowerCase() === x || dansToutes(cle).some((n) => n.toLowerCase() === x)) return code;
+  return nom;
+}
+
 export type Lanceur = 'complet' | 'demi' | 'pacte' | 'aucun';
 
 export interface InfoClasse {
@@ -442,7 +449,7 @@ export function nouveauHeros(id: string, maintenant: Date): Heros {
     jsMaitrise: [...CLASSES['guerrier']!.js],
     competences: {},
     possessions: [],
-    vitesse: '9 m',
+    vitesse: t('crea.vitesseDefaut'),
     pv: { actuels: 0, temporaires: 0 },
     inspiration: false,
     armes: [],

@@ -1,43 +1,10 @@
 // Le Bestiaire du joueur : ses univers, et la saisie pas à pas de ses créatures.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS, NOMS_TAILLES, type Carac, type Creature } from '../domaine/bestiaire';
+import { type Carac, CARACS, type Creature, nomAlignement, NOMS_CARACS, NOMS_CARACS_LONGS, NOMS_TAILLES, nomTypeCreature } from '../domaine/bestiaire';
 import { FPS, libelleFp, xpDuFp, type Fp } from '../domaine/combat';
 import { COMPETENCES, FACES, TYPES_DEGATS, nomCompetence } from '../domaine/heros';
 import { nomTypeLieu, type TypeLieu } from '../domaine/lieux';
-import {
-  ALIGNEMENTS,
-  bmDuFp,
-  bonusPvAuto,
-  COULEURS,
-  DEGATS_PROFIL,
-  DISTANCES,
-  ETATS_IMMUNITE,
-  LANGUES,
-  SENS,
-  DE_PAR_TAILLE,
-  effacerUnivers,
-  enregistrerCreature,
-  enregistrerUnivers,
-  exporterUnivers,
-  fabriquerCreature,
-  importerUnivers,
-  lireFichierUnivers,
-  listerUnivers,
-  mod,
-  nouvelleSaisie,
-  pvDeSaisie,
-  SRD,
-  TAILLES_SAISIE,
-  texteAttaque,
-  TYPES_CREATURES,
-  UniversInvalide,
-  type AttaqueSaisie,
-  type FichierUnivers,
-  type SaisieCreature,
-  type Univers,
-  chargerBestiaireComplet,
-  saisieDepuisCreature,
-} from '../domaine/univers';
+import { ALIGNEMENTS, ALLONGES, type AttaqueSaisie, bmDuFp, bonusPvAuto, chargerBestiaireComplet, COULEURS, DE_PAR_TAILLE, DEGATS_PROFIL, DISTANCES, ETATS_IMMUNITE, fabriquerCreature, effacerUnivers, type FichierUnivers, importerUnivers, LANGUES, lireFichierUnivers, listerUnivers, mod, nouvelleSaisie, enregistrerCreature, enregistrerUnivers, PORTEES, type SaisieCreature, saisieDepuisCreature, SENS, SRD, TAILLES_SAISIE, TYPES_CREATURES, type Univers, UniversInvalide, pvDeSaisie, exporterUnivers, texteAttaque } from '../domaine/univers';
 import { nomTerrain, TERRAINS, type Terrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import donneesLieux from '../../data/lieux.json';
@@ -48,6 +15,7 @@ import { Ico } from './icones';
 import { signalerSorts } from './sorts';
 import { locale, t, table, tp } from '../i18n';
 import { nomDegats } from '../domaine/sorts';
+import { distanceAffichee, libelleCode } from '../domaine/vocabulaire';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
@@ -265,7 +233,7 @@ function EtapeIdentite({
         <select class="saisie" value={s.type} onChange={(e) => setS({ ...s, type: (e.target as HTMLSelectElement).value })}>
           {TYPES_CREATURES.map((x) => (
             <option key={x} value={x}>
-              {x}
+              {nomTypeCreature(x)}
             </option>
           ))}
         </select>
@@ -275,7 +243,7 @@ function EtapeIdentite({
         <select class="saisie" value={s.alignement} onChange={(e) => setS({ ...s, alignement: (e.target as HTMLSelectElement).value })}>
           {ALIGNEMENTS.map((a) => (
             <option key={a} value={a}>
-              {a}
+              {nomAlignement(a)}
             </option>
           ))}
         </select>
@@ -464,7 +432,7 @@ function ListeOuAutre({ valeur, options, onChange, libelle, exemple }: { valeur:
       <option value="">{t('crea.choisir')}</option>
       {options.map((o) => (
         <option key={o} value={o}>
-          {o}
+          {libelleCode(o)}
         </option>
       ))}
       <option value="__autre">{t('crea.autre')}</option>
@@ -549,7 +517,9 @@ function EtapeDetails({ s, setS }: PropsEtape) {
             <select class="saisie" aria-label={t('crea.portee')} value={x.distance} onChange={(e) => maj({ ...x, distance: (e.target as HTMLSelectElement).value })}>
               <option value="">—</option>
               {DISTANCES.map((d) => (
-                <option key={d}>{d}</option>
+                <option key={d} value={d}>
+                  {distanceAffichee(d)}
+                </option>
               ))}
             </select>
           </div>
@@ -629,8 +599,6 @@ function Entrees({
   );
 }
 
-const ALLONGES = ['1,50 m', '3 m', '4,50 m', '6 m', '9 m'];
-const PORTEES = ['6/18 m', '9/36 m', '18/72 m', '24/96 m', '30/120 m', '45/180 m', '9 m', '18 m', '36 m'];
 
 function EtapeActions({ s, setS }: PropsEtape) {
   const [ouverte, setOuverte] = useState<string | undefined>(s.actions.at(-1)?.id);
@@ -717,7 +685,9 @@ function EditeurAttaque({
                 {t('crea.allonge')}
                 <select class="saisie" value={a.allonge} onChange={(e) => onChange({ ...a, allonge: (e.target as HTMLSelectElement).value })}>
                   {ALLONGES.map((x) => (
-                    <option key={x}>{x}</option>
+                    <option key={x} value={x}>
+                      {distanceAffichee(x)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -727,7 +697,9 @@ function EditeurAttaque({
                 {t('crea.portee')}
                 <select class="saisie" value={a.portee} onChange={(e) => onChange({ ...a, portee: (e.target as HTMLSelectElement).value })}>
                   {PORTEES.map((x) => (
-                    <option key={x}>{x}</option>
+                    <option key={x} value={x}>
+                      {distanceAffichee(x)}
+                    </option>
                   ))}
                 </select>
               </label>
