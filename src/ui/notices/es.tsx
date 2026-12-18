@@ -1,0 +1,1483 @@
+// El manual en español de España (5.35): los mismos capítulos que el francés, con las palabras españolas de la app.
+import type { BadgeId } from "../../badges";
+import { ICONES } from "../icones";
+import { Geste, ListeBadges, Recit, type Chapitre } from "./outils";
+
+const ROLE_BADGES: { b: BadgeId; role: string }[] = [
+  {
+    b: "aube",
+    role: "Abre la jornada: el tiempo, un recordatorio de la víspera, quién te acompaña. Sin gesta, declara una.",
+  },
+  {
+    b: "crepuscule",
+    role: "Cierra la jornada: el campamento, la ración (si las raciones están activadas en los Ajustes), la guardia de noche y «¿Y la gesta?».",
+  },
+  {
+    b: "memoire",
+    role: "«¿Dónde estoy?»: la gesta, los compañeros, los últimos hechos, los hilos abiertos.",
+  },
+  {
+    b: "route",
+    role: "Partir de viaje (destino, terreno, ritmo), o un alto en el camino. Más allá de 8 horas de camino en un día, la marcha forzada pide una tirada de salvación de Constitución cada hora (se puede desactivar).",
+  },
+  {
+    b: "lieu",
+    role: "Llegar a algún sitio (un lugar siempre tiene nombre), o el tiempo que pasa allí mismo. Bajo unas ruinas, un lugar subterráneo, una fortaleza o un santuario, o bajo cualquier lugar unido a una de tus mazmorras: bajas, en alambre.",
+  },
+  {
+    b: "rencontre",
+    role: "Un PNJ: elegido, propuesto o por sorpresa (a veces una cara conocida).",
+  },
+  {
+    b: "combat",
+    role: "La crónica de un combate: los adversarios, quién luchó, los PX repartidos.",
+  },
+  {
+    b: "trouvaille",
+    role: "Monedas, un objeto, una pista, rara vez un objeto mágico.",
+  },
+  {
+    b: "fil",
+    role: "Una intriga en curso: abrirla, hacerla avanzar, resolverla. Cada gesta ve sus propios hilos y los de las gestas unidas a ella (una continuación, un grupo dividido): las intrigas de una campaña se cruzan, las de una gesta de prueba quedan aparte.",
+  },
+  {
+    b: "bestiaire",
+    role: "Abre el generador de encuentros del Grimorio, listo para combatir.",
+  },
+  {
+    b: "evenement",
+    role: "Lo que ocurre y no encaja en ninguna otra insignia: una tormenta, una caída, un sueño, una decisión. Ideas si te atascas, ★ momento clave, un hilo que avanzar, la última respuesta del Oráculo. También sin insignia: el botón «Anotar un acontecimiento», encima del diario en la pantalla de inicio.",
+  },
+];
+
+export const CHAPITRES: Chapitre[] = [
+  {
+    id: "idee",
+    icone: "quete",
+    titre: "En dos palabras",
+    contenu: (
+      <>
+        <p>
+          Juegas en solitario, en tu cabeza, a un juego de rol compatible 5E
+          (reglas 2024). Cada vez que la historia avanza, tocas una insignia
+          con el móvil: la app anota una línea en el diario y luego te ayuda en
+          ese momento (reglas, ideas, dados).
+        </p>
+        <p>
+          Ella guarda la memoria por ti: dónde estás, con quién, qué ha
+          pasado. Tú cuentas la historia.
+        </p>
+        <p class="contexte">
+          Abajo, tres pestañas: <strong>❦ Grimorio</strong> (héroes,
+          monstruos, conjuros, combate), <strong>✦ Gesta</strong> (el diario y
+          las insignias), <strong>⬢ Dados</strong>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "installer",
+    icone: "importer",
+    titre: "Instalar la app",
+    contenu: (
+      <ol>
+        <li>Abre el sitio en Safari, una vez, con conexión.</li>
+        <li>
+          Toca <strong>Compartir</strong>, luego{" "}
+          <strong>Añadir a pantalla de inicio</strong> (desplaza el menú si no
+          lo ves), luego <strong>Añadir</strong>. El icono del sol Q aparece
+          en la pantalla de inicio.
+        </li>
+        <li>
+          <strong>Tus datos</strong>: en iPhone, la app instalada guarda sus
+          propios datos, separados de los de Safari. Si ya has jugado en
+          Safari, usa primero allí «Hacer la copia ahora» (pantalla Copia de
+          seguridad) y luego, en la app instalada, «Elegir un archivo de
+          copia…».
+        </li>
+        <li>
+          Abre la app desde su icono: abajo en la pantalla de inicio, «Sin
+          red» debe decir <em>lista</em>. A partir de entonces, la app
+          funciona sin conexión.
+        </li>
+        <li>
+          Las insignias abren la app solas: acerca la parte de arriba del
+          móvil a la insignia.
+        </li>
+        <li>
+          <strong>Programar una insignia</strong> (NTAG215, con una app como
+          NFC Tools): escribe en ella una dirección web, de la forma
+          <br />
+          <code>
+            https://3ieemmanuelperez.github.io/NFCQuest/?b=aube&amp;v=1
+          </code>
+          <br />
+          sustituyendo <code>aube</code> por el código de la insignia:{" "}
+          <code>aube</code> (Alba), <code>route</code> (Camino),{" "}
+          <code>lieu</code> (Lugar), <code>rencontre</code> (Encuentro),{" "}
+          <code>combat</code> (Combate), <code>trouvaille</code> (Hallazgo),{" "}
+          <code>fil</code> (Hilo), <code>crepuscule</code> (Ocaso),{" "}
+          <code>memoire</code> (Memoria), <code>bestiaire</code> (Bestiario),{" "}
+          <code>evenement</code> (Acontecimiento). Sin tildes ni mayúsculas:
+          los códigos son los mismos en todos los idiomas.
+        </li>
+        <li>
+          <strong>Jugar sin insignias</strong>: en los Ajustes (abajo del todo
+          en Gesta), «Simular una insignia» hace como si tocaras la que elijas.
+          Sin gesta en curso, «Gesta sin insignia» declara una.
+        </li>
+        <li>
+          La <strong>portada</strong> (Questaria, Gestas por todas partes, como
+          quieras) aparece al abrir la app y vuelve si la app no ha recibido
+          ninguna insignia en dos minutos. Tócala para entrar.
+        </li>
+      </ol>
+    ),
+  },
+  {
+    id: "journee",
+    icone: "route",
+    titre: "Una jornada de juego",
+    contenu: (
+      <>
+        <ol>
+          <li>
+            <strong>Alba</strong>: se abre la jornada. Lee el tiempo, marca a
+            quién te acompaña, anota el plan del día si quieres.
+          </li>
+          <li>
+            <strong>Los hechos del día</strong>: Camino, Lugar, Encuentro,
+            Combate, Hallazgo, Hilo… según avanza la historia.
+          </li>
+          <li>
+            <strong>Ocaso</strong>: el campamento, la noche y luego «¿Y la
+            gesta?»: seguir mañana, ponerla en pausa o cerrarla.
+          </li>
+          <li>
+            ¿Perdido? <strong>Memoria</strong> te lo resume todo.
+          </li>
+        </ol>
+        <h3>Las once insignias</h3>
+        <ListeBadges roles={ROLE_BADGES} />
+        <h3>Conviene saber</h3>
+        <ul>
+          <li>
+            La misma insignia tocada dos veces en menos de 10 segundos solo
+            cuenta una vez.
+          </li>
+          <li>
+            Una insignia tocada a destiempo (sin gesta, jornada cerrada) no se
+            pierde: la app propone empezar la gesta o abrir la jornada y luego
+            la vuelve a aplicar.
+          </li>
+          <li>
+            Tocar una línea del diario (pestaña Gesta) permite completarla o
+            corregirla.
+          </li>
+          <li>
+            <strong>Foto del día</strong> (opcional): en el Alba, o al partir
+            de noche, «Foto del día» saca o elige una foto. Adorna la jornada
+            con una banda: desliza el dedo para encuadrarla. La encuentras en la
+            pantalla de inicio, en el diario, en Memoria y en «Anteriormente…».
+            La copia de seguridad se la lleva.
+          </li>
+          <li>
+            El título <strong>Diario</strong> de la pantalla de inicio pliega
+            el diario; la app recuerda tu elección (ajuste «Diario abierto al
+            llegar»).
+          </li>
+          <li>
+            Cada gesta tiene su propio diario. La pantalla de inicio muestra el
+            de la gesta en curso; los botones encima del diario abren el de
+            otra gesta (✦ marca la gesta seguida).
+          </li>
+          <li>
+            Tocar una línea del diario también abre{" "}
+            <strong>En el diario</strong>: <strong>↑ Subir</strong> la coloca
+            más tarde en la jornada, <strong>↓ Bajar</strong> más temprano (las
+            más recientes están arriba). <strong>Borrar esta entrada</strong>{" "}
+            quita la línea y lo que creó (un lugar, un PNJ, un objeto, monedas,
+            un hilo, un combate y sus PX); la app muestra antes lo que se va a
+            ir. El Alba y el Ocaso no se borran.
+          </li>
+          <li>
+            ¿Una insignia tocada por error?{" "}
+            <strong>Anular esta insignia</strong>, abajo de su pantalla, quita la línea que acaba de escribir y lo
+            que creó, y la jornada vuelve a como estaba (en camino, allí mismo,
+            en el mismo lugar). En todas partes salvo en el Alba y el Ocaso.
+          </li>
+          <li>
+            <strong>Partir de noche</strong>: toca el Ocaso una segunda vez (al
+            menos 10 segundos después). La jornada se reabre en plena noche; se
+            pierde el Descanso largo. El siguiente Ocaso te devuelve al
+            campamento.
+          </li>
+          <li>
+            El tiempo se cuenta en jornadas y horas de viaje, nunca en
+            kilómetros.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "pratique",
+    icone: "noter",
+    titre: "Questaria en la práctica",
+    contenu: (
+      <>
+        <p>
+          Nada como una partida para entenderlo. Sigue a Aldric, un guerrero, y
+          a Ysolde, su compañera clériga, durante un día y una noche. En{" "}
+          <em>cursiva</em>, lo que ocurre en tu cabeza; junto a un punto, la
+          insignia que tocas y lo que responde la app.
+        </p>
+        <p class="contexte">Los nombres son inventados: pon los tuyos.</p>
+
+        <h3>0. Antes de la primera partida: tus héroes</h3>
+        <p>
+          Una gesta siempre parte con al menos un héroe. Antes de la primera
+          insignia, abre <strong>Grimorio › Comunidad</strong> y toca «Héroe
+          nuevo». La ficha se rellena paso a paso: identidad,
+          características, competencias, equipo, combate, armas, magia, notas.
+          Solo el nombre es obligatorio; lo demás puede esperar.
+        </p>
+        <Recit>
+          Aldric, guerrero humano, hijo de herrero. Ysolde, una clériga que
+          dejó su templo para seguirlo. Dos fichas, dos «Acoger», y la
+          Comunidad está lista.
+        </Recit>
+        <p class="contexte">
+          ¿Se te ha olvidado? No pasa nada: si declaras una gesta sin ningún
+          héroe, la app te detiene con «Nadie para partir». El botón «Crear un
+          héroe» te lleva a la creación y luego te devuelve a tu gesta, con el
+          título ya escrito y tu héroe ya marcado.
+        </p>
+
+        <h3>1. La mañana de la partida</h3>
+        <Recit>
+          Amanece sobre el valle. Aldric le prometió a maese Corvin, el
+          barquero, encontrar al mensajero que nunca volvió de Altabruma.
+        </Recit>
+        <Geste b="aube">
+          Todavía no hay gesta: la app te hace declarar una. La llamas «La
+          deuda del barquero». En «¿Quién parte?», tus héroes de la Comunidad:
+          Aldric e Ysolde, creados justo antes, ya están marcados. Partes.
+        </Geste>
+        <Geste b="aube">
+          Al día siguiente y los demás, el Alba abre la jornada: «Tres mañanas
+          posibles» para el tiempo (o <em>Sorpresa</em>), «¿Quién te acompaña
+          hoy?» y, si quieres, la foto del día.
+        </Geste>
+        <Recit>
+          Niebla fría, cielo bajo. Ysolde se sube la capucha: «Mal tiempo para
+          los senderos del bosque».
+        </Recit>
+
+        <h3>2. En camino</h3>
+        <Geste b="route">
+          «Parto hacia…» Altabruma. A pie, una jornada de marcha según tus
+          cuentas, terreno <em>bosque</em>, ritmo <em>normal</em>. La app te
+          recuerda la regla: Desventaja en Sigilo a este ritmo. «¡En camino!»
+        </Geste>
+        <Recit>
+          Cuatro horas de marcha. El sendero se estrecha. Mediodía: un alto.
+        </Recit>
+        <Geste b="route">
+          Tocar Camino durante el viaje es hacer un alto. «¿Cuántas horas
+          has viajado desde tu último alto?» Cuatro. Luego «¿Qué pasa?»: aparece un
+          indicio, unos cuervos que dan vueltas sobre el mismo sitio.{" "}
+          ¿<em>Acercarse</em>, <em>Evitar</em> o <em>Pasar de largo</em>?
+        </Geste>
+        <Recit>
+          Aldric se acerca. Apartado del sendero, un cuerpo. La capa gris de
+          los mensajeros del barquero.
+        </Recit>
+
+        <h3>3. Lo que se encuentra en un muerto</h3>
+        <Geste b="trouvaille">
+          «Tres hallazgos posibles», o una <em>Sorpresa</em>. Te quedas con una
+          pista: un sello de cera roto. Anotas de dónde viene. Se une a tus
+          pistas, lista para unirse a un hilo.
+        </Geste>
+        <Recit>
+          Al mensajero no lo robaron. No lo mataron por su bolsa.
+        </Recit>
+
+        <h3>4. El Oráculo responde, se abre un hilo</h3>
+        <Recit>
+          ¿Quién ha hecho esto? No tienes ni idea. Pregunta al destino.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.oracle}
+          </span>
+          <span>
+            <strong>Oráculo</strong> (pestaña Dados): «¿Sigue cerca el
+            asesino?», probabilidad <em>Probable</em>. Respuesta:{" "}
+            «<strong>Sí, pero…</strong>». Sí, pero ha huido: unas huellas
+            frescas llevan hacia el pueblo.
+          </span>
+        </p>
+        <Geste b="evenement">
+          Esta respuesta lo cambia todo: la anotas de un solo gesto («Anotar la
+          última respuesta del Oráculo») y la conviertes en{" "}
+          <strong>★ momento clave</strong>. Brillará en el diario.
+        </Geste>
+        <Geste b="fil">
+          Acaba de nacer una intriga. Abres un hilo: «El mensajero asesinado»,
+          naturaleza <em>misterio</em>, y le unes el sello. A partir de ahora
+          te seguirá día tras día, hasta que lo resuelvas.
+        </Geste>
+
+        <h3>5. Llegada al pueblo</h3>
+        <Geste b="lieu">
+          «Llego a…» Altabruma, <em>un lugar nuevo</em>. Las ideas te ayudan a
+          pintarlo: un olor, un sonido, un detalle extraño. Te quedas con:
+          postigos cerrados en pleno día.
+        </Geste>
+        <Geste b="rencontre">
+          «Tres caras posibles», o una <em>Sorpresa</em>. Eliges a una
+          posadera desconfiada, fijas su actitud, anotas lo que dice. Entra en
+          tu libro de PNJ.
+        </Geste>
+        <Recit>
+          «Anoche pasó un hombre de negro. Buscaba al mensajero del barquero».
+          Aldric aprieta el puño sobre el sello roto.
+        </Recit>
+        <Geste b="fil">
+          El hilo avanza. La app propone tres continuaciones: una
+          complicación, una ayuda, una revelación. Eliges la revelación, que
+          habla de tu posadera.
+        </Geste>
+
+        <h3>6. Las cosas se tuercen</h3>
+        <Recit>
+          A la salida del pueblo, unos gruñidos. ¿Las bestias del hombre de
+          negro?
+        </Recit>
+        <Geste b="bestiaire">
+          El generador de encuentros se abre en el Grimorio: una manada de
+          lobos, a la medida del grupo. «Combatir» empieza la refriega:
+          iniciativa, puntos de golpe, ataques, todo se lleva al día.
+        </Geste>
+        <Recit>
+          Ysolde cae Derribada, Aldric aguanta. El último lobo huye cojeando.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.combat}
+          </span>
+          <span>
+            <strong>Fin del combate · al diario</strong>: el combate queda
+            anotado y los PX se reparten entre quienes lucharon.
+          </span>
+        </p>
+        <Geste b="combat">
+          ¿Has jugado un combate en tu cabeza, sin la refriega? Toca Combate
+          después: los adversarios, quién luchó, los PX. El diario queda al
+          día.
+        </Geste>
+
+        <h3>7. La noche</h3>
+        <Geste b="crepuscule">
+          «¿Dónde duermes?» Esta vez en el campamento, bajo los abetos. La
+          guardia: «¿Qué pasa esta noche?» Un indicio: una rama cruje, muy
+          cerca. ¿<em>Acercarse</em> o <em>Quedarse escondido</em>? Si las
+          cosas se tuercen, «Se convierte en un combate».
+        </Geste>
+        <Recit>
+          Al final, la noche es tranquila. Descanso largo: vuelven las
+          fuerzas, Ysolde puede volver a rezar.
+        </Recit>
+        <Geste b="crepuscule">
+          Luego, el balance. «El caos del Oráculo»: la jornada se ha
+          descontrolado, +1. «Los hilos en suspenso»: el mensajero sigue
+          esperando. «Una línea para mañana»:{" "}
+          <em>El hombre de negro sabe que voy tras él.</em> ¿Y la gesta?
+          Seguimos mañana.
+        </Geste>
+
+        <h3>8. Al día siguiente</h3>
+        <Geste b="aube">
+          «Anteriormente…» te devuelve la víspera y tu línea para mañana. La
+          historia sigue exactamente donde la dejaste.
+        </Geste>
+        <Geste b="memoire">
+          ¿Una semana sin jugar? Memoria te lo cuenta todo: la gesta, tus
+          compañeros, los últimos hechos, los hilos abiertos. «¿Dónde estoy?»
+          es la pregunta a la que responde.
+        </Geste>
+
+        <h3>9. Una noche en vela</h3>
+        <Recit>
+          Medianoche. Aldric no duerme: una luz se mueve en la torre en
+          ruinas.
+        </Recit>
+        <Geste b="crepuscule">
+          Toca el Ocaso una segunda vez, al menos 10 segundos después. La
+          jornada se reabre en plena noche, sin Descanso largo. Todas las
+          insignias funcionan como de día. El siguiente Ocaso te devuelve al
+          campamento.
+        </Geste>
+
+        <h3>Cuando te atascas</h3>
+        <ul>
+          <li>
+            Casi todas las insignias ofrecen <em>Sorpresa</em> o{" "}
+            <em>3 propuestas</em>: toma, adapta o ignora.
+          </li>
+          <li>
+            ¿Una pregunta sin respuesta? El <strong>Oráculo</strong>. ¿Te
+            faltan las palabras? Sus botones de <strong>inspiración</strong>.
+          </li>
+          <li>
+            ¿Se te olvidó tocar una insignia? Tócala ahora: el orden exacto
+            importa menos que la historia. Una línea del diario se corrige
+            tocándola.
+          </li>
+          <li>
+            ¿Una regla? Grimorio, pestaña <strong>§ Reglas</strong>.
+          </li>
+        </ul>
+        <p>
+          La app propone, tú decides. Todo lo que saca no es más que una idea:
+          si no encaja con tu historia, cámbiala.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "aventures",
+    icone: "aventure",
+    titre: "Las aventuras",
+    contenu: (
+      <>
+        <p>
+          Una <strong>aventura</strong> es una gesta escrita de antemano:
+          capítulos que se suceden o se bifurcan, lugares, PNJ, hilos, pistas,
+          tesoros y encuentros preparados. La juegas en solitario con tus
+          insignias, la diriges como DJ en tu mesa o se la envías a otra
+          persona. Todo empieza en el botón <strong>Aventuras</strong> de la
+          pantalla de inicio.
+        </p>
+        <p class="contexte">
+          Para descubrirla, toca «Añadir la aventura de ejemplo»: La deuda del
+          barquero, cuatro capítulos y dos finales.
+        </p>
+
+        <h3>Jugar una aventura</h3>
+        <ol>
+          <li>
+            Toca <strong>Jugar</strong>, elige tus héroes (o los héroes
+            pregenerados del autor) y luego «Partir a la aventura».
+          </li>
+          <li>
+            Aparecen la introducción y el primer capítulo. Cada anuncio se
+            queda en pantalla hasta «Continuar».
+          </li>
+          <li>
+            Juega con tus insignias, como siempre. Cuando la aventura ha
+            preparado algo, la insignia lo propone en un marco naranja marcado
+            con ❖: sus lugares en la insignia Lugar, sus personajes en la
+            insignia Encuentro, lo que ha escondido en la insignia Hallazgo.
+          </li>
+          <li>
+            No se enseña nada por adelantado: un lugar, un PNJ o una pista
+            aparecen cuando llega su capítulo, y su texto se desvela cuando lo
+            tocas.
+          </li>
+          <li>
+            En la pantalla de inicio, la tarjeta de la aventura recuerda el
+            capítulo y su objetivo. También propone los encuentros listos aquí:{" "}
+            <strong>Combatir</strong> empieza la refriega.
+          </li>
+          <li>
+            Algunos capítulos se encadenan solos (llegar a un lugar, encontrar
+            una pista, ganar un combate). Si no, toca{" "}
+            <strong>Objetivo cumplido</strong> y elige lo que ha pasado.
+          </li>
+          <li>
+            En el último capítulo, «Terminar la aventura» da la última
+            recompensa y cierra la gesta.
+          </li>
+        </ol>
+        <p class="contexte">
+          Las recompensas de un capítulo (PX, monedas) llegan al salir de él.
+          La insignia Memoria te recuerda dónde estás.
+        </p>
+
+        <h3>Escribir una aventura</h3>
+        <p>
+          <strong>Escribir una aventura</strong> abre el Taller. Todo se
+          guarda a medida que escribes: nada que recordar, nada que perder.
+          Cinco pestañas:
+        </p>
+        <ul>
+          <li>
+            <strong>Presentación</strong>: título, gancho (visible antes de
+            jugar, sin desvelar nada), nivel, introducción, objetivo.
+          </li>
+          <li>
+            <strong>Capítulos</strong>: lo que pasa, el objetivo, las notas del
+            DJ, la recompensa. Luego las <strong>continuaciones</strong>:
+            «Cuando…», hacia qué capítulo y, si quieres, «Sola, si…» un
+            acontecimiento (llegar a un lugar, conocer a un PNJ, encontrar una
+            pista o un tesoro, ganar un encuentro). Un capítulo sin
+            continuación es un final. Varias continuaciones forman una
+            bifurcación.
+          </li>
+          <li>
+            <strong>Libros</strong>: lugares, PNJ, hilos, pistas, tesoros,
+            encuentros. Para cada uno, «Disponible»: desde el principio o a
+            partir de un capítulo, y a menudo «Dónde».
+          </li>
+          <li>
+            <strong>Extras</strong>: héroes pregenerados copiados de tu
+            Comunidad, y tus mapas del mundo, donde fijas los lugares de la
+            aventura.
+          </li>
+          <li>
+            <strong>Comprobar</strong>: la app señala un capítulo al que nada
+            lleva, una continuación que no lleva a ninguna parte, una aventura
+            sin final.
+          </li>
+        </ul>
+
+        <h3>Compartir</h3>
+        <p>
+          <strong>Compartir</strong> crea un archivo <em>.questaria</em> para
+          enviar por AirDrop, Mensajes o correo. Se lo lleva todo: capítulos,
+          libros, criaturas propias, mapas y héroes pregenerados. Al otro lado,{" "}
+          <strong>Recibir una aventura</strong> lo abre y lo añade a la
+          biblioteca.
+        </p>
+
+        <h3>Como DJ</h3>
+        <p>
+          <strong>Leer como DJ</strong> muestra toda la aventura: los
+          capítulos por venir, los secretos, las notas del DJ, los finales
+          posibles. Un aviso protege a quien quiera guardar la sorpresa.
+          Durante una partida, la tarjeta de la aventura en la pantalla de
+          inicio también lleva allí.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "quetes",
+    icone: "pause",
+    titre: "Varias gestas",
+    contenu: (
+      <>
+        <p>
+          Solo se sigue una gesta a la vez; las demás esperan en pausa.
+        </p>
+        <ol>
+          <li>
+            En el <strong>Ocaso</strong>, elige <strong>Pausa</strong> en «¿Y
+            la gesta?».
+          </li>
+          <li>
+            En el siguiente <strong>Alba</strong>, la app pregunta qué haces
+            esta mañana: retomar una gesta en pausa o empezar una nueva.
+          </li>
+          <li>
+            Una gesta nueva puede estar <em>unida</em> a otra: el grupo se
+            divide, un reencuentro, una continuación. Luego marca a quién
+            parte.
+          </li>
+        </ol>
+        <p>
+          Cada héroe está en una sola gesta. Marcarlo en el Alba lo trae y lo
+          saca de la otra. Cada gesta guarda su propio día, su estación y su
+          tiempo. La <strong>Crónica</strong> (insignia Memoria) muestra el
+          árbol de las gestas.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "grimoire",
+    icone: "fiche",
+    titre: "El Grimorio",
+    contenu: (
+      <>
+        <p>Seis pestañas arriba, en forma de iconos:</p>
+        <ul>
+          <li>
+            <strong>⚜︎ Comunidad</strong>: tus héroes. Creación en 8 pasos y
+            luego una ficha viva: cada número se puede tocar y tira los dados.
+            Los PG, los descansos, los PX y la subida de nivel se hacen allí.
+            <p>
+              <strong>Intercambiar héroes</strong>: bajo la lista, «Exportar»
+              te deja marcar los héroes que se van (los de la Comunidad ya
+              vienen marcados) y crea un archivo: la ficha entera, los PX
+              ganados y el retrato. El diario y las gestas se quedan aquí.
+              «Importar» añade los héroes de un archivo así, en reposo: abre una
+              ficha y «Volver a la Comunidad» para partir con ellos. Importar
+              dos veces el mismo archivo da dos héroes. Los conjuros de un
+              mundo viajan con el archivo de ese mundo.
+            </p>
+          </li>
+          <li>
+            <strong>♞︎ Bestiario</strong>: las criaturas del SRD y las tuyas,
+            ordenadas por mundo. El «+» junto al número de criaturas crea una;
+            el generador propone encuentros a la medida de tus héroes. El dado
+            ⚄ saca una criatura al azar para un VD, en los mundos marcados
+            (solo el SRD por defecto); en su ficha, «Combate de gesta» o
+            «Combate libre».
+            <p>
+              <strong>Mundos</strong>: el botón «Mundos» enumera los tuyos, con
+              sus criaturas, sus conjuros y sus objetos mágicos. Renómbralos,
+              compártelos en un archivo, bórralos o importa un mundo recibido:
+              QuestMonster, Heroes &amp; Dragons, Dragons… Un archivo sustituye
+              lo que trae (sus criaturas, sus conjuros, sus objetos mágicos) y
+              deja el resto del mundo en su sitio.
+            </p>
+            <p>
+              <strong>PG y daño fijos</strong>: al escribir una criatura, «—»
+              como número de dados da unos PG fijos (el bonificador solo: «40
+              PG») o una línea de daño fijo («1 de daño perforante»). Es el
+              caso de los espíritus invocados, cuyos valores dependen del nivel
+              del conjuro.
+            </p>
+            <p>
+              <strong>El retrato</strong>: arriba a la derecha de cada ficha, un
+              marco dorado espera su foto. Toca la cámara para poner una: tu
+              miniatura, un boceto, la mesa de juego, lo que quieras, cuando
+              quieras; la foto se recorta en cuadrado. Toca el retrato para
+              verlo en grande, cambiarlo o quitarlo. En la lista, una criatura
+              con retrato tiene el nombre en naranja. Los retratos van en tu
+              copia de seguridad.
+            </p>
+            <p>
+              <strong>Categorías</strong>: en la ficha, el color del nombre
+              indica la talla del monstruo, como la rareza de una carta. Gris
+              para uno común (VD 0 a 1), verde poco común (2 a 4), azul raro (5
+              a 10), morado muy raro (11 a 16), dorado legendario (VD 17 o más,
+              o con acciones legendarias).
+            </p>
+            <p>
+              <strong>La lista, por letras</strong>: las criaturas se ordenan
+              bajo grandes letras (A, B, C… y luego «#» para las cifras y los
+              signos). Todas están cerradas al principio; toca una letra para
+              abrirla y se queda abierta, incluso al reiniciar la app. Una
+              búsqueda por nombre, o una lista corta, se muestran enseguida. El
+              Bestiario recuerda el mundo elegido y se reabre en él; al volver
+              de una ficha, encuentras la lista donde la dejaste.
+            </p>
+            <p>
+              <strong>Ficha plegada</strong>: Rasgos, Acciones y las
+              secciones siguientes están cerradas al principio; toca un título
+              para abrirlo. El ajuste «Fichas plegadas» las deja abiertas si lo
+              prefieres.
+            </p>
+            <p>
+              <strong>Partir de…</strong>: al crear, bajo el mundo, «Partir de
+              una criatura existente» lo rellena todo a partir de una criatura
+              del bestiario (un Dragón rojo anciano para tu Smaug). Cambia el
+              nombre y lo que quieras: el original queda intacto. Tus criaturas
+              se escriben en el idioma de la app, como el SRD en ese idioma;
+              una criatura escrita en un idioma se lee en los demás.
+            </p>
+          </li>
+          <li>
+            <strong>❖ Questadex</strong>: la colección de tus fotos, criaturas
+            numeradas y álbumes (ver «El Questadex»).
+          </li>
+          <li>
+            <strong>✥ Atlas</strong>: todos tus mapas, una puerta por mundo
+            (ver «El Atlas y los mapas»).
+          </li>
+          <li>
+            <strong>⚜︎ Antagonistas</strong>: un enemigo único que vuelve
+            (Auril, Smaug…). El «+» del Bestiario y luego «Un antagonista»
+            proponen dos caminos: <em>Como un héroe</em> (el mismo mago, más su
+            mundo y su VD; «Combatir» lo lleva a la refriega) o{" "}
+            <em>Como una criatura</em> (un monstruo, con la casilla
+            «Antagonista» marcada). En la ficha de una criatura, «Convertirlo en
+            antagonista» crea una copia con tu nombre. Un antagonista monstruo
+            entra solo en un combate, nunca como «Smaug 2», y{" "}
+            <strong>conserva sus heridas</strong> de un combate a otro (salvo en
+            combate libre); su ficha muestra sus PG, y «Se ha recuperado» los
+            devuelve al máximo. El sorteo al azar nunca lo propone. Derrotado a
+            0 PG, aporta los PX de su VD.
+          </li>
+          <li>
+            <strong>✧ Conjuros</strong>: el compendio de conjuros. En la ficha
+            de un lanzador, elige tus conjuros y luego lánzalos: la app cuenta
+            los espacios y la concentración. Cuando un conjuro trae una
+            criatura (el corcel de Hallar corcel, el espíritu dracónico…), su
+            nombre subrayado en el texto abre su perfil de juego:
+            características, acciones, dados que tirar con un toque.
+            <p>
+              <strong>La lista, por letras</strong>: como en el Bestiario, los
+              conjuros se ordenan bajo grandes letras, todas cerradas al
+              principio; una letra abierta se queda abierta. Están todos los
+              conjuros, incluso los de un libro de mil. Una búsqueda por
+              nombre, o una lista corta, se muestran enseguida. El compendio
+              recuerda el mundo elegido y, al volver de una ficha, encuentras
+              la lista donde la dejaste.
+            </p>
+            <p>
+              <strong>Tus conjuros</strong>: «+» y luego «Un conjuro» crea uno,
+              guardado en un mundo («Dragons», «Heroes &amp; Dragons»…), como
+              las criaturas. «Partir de un conjuro existente» lo rellena todo a
+              partir de otro; en la ficha de un conjuro, «Crear un conjuro a
+              partir de este» hace lo mismo. Dale sus dados (8d6 de fuego, +1d6
+              por nivel de espacio, rayos, curación…): la vista previa los
+              muestra en cada nivel y los tira con un toque mientras escribes.
+              Los tuyos llevan el punto y el nombre de su mundo; las fichas de
+              mundo del compendio muestran solo los del SRD, o solo los de un
+              libro: ves de un vistazo lo que aporta.
+            </p>
+            <p>
+              <strong>Los dados de un conjuro lanzado</strong>: cuando un héroe
+              lanza un conjuro, su botón muestra los dados ya calculados para
+              él, según el espacio elegido y su nivel. Se pueden sumar dos
+              modificadores, si el conjuro lo dice: el de lanzamiento de
+              conjuros («1d8 + 3 de curación» para Curar heridas) o, para un
+              conjuro que se maneja como un arma (una hoja psíquica, por
+              ejemplo), el mejor entre su Fuerza y su Destreza. Este último
+              tiene también su botón Ataque: competencia + ese mismo
+              modificador. Se respetan los dados que suben «cada dos niveles»
+              (Hoja de fuego). Un conjuro sin dados conocidos se tira desde su
+              texto; añade tu bonificador en la bandeja, la regla de oro
+              siempre lo permite.
+            </p>
+            <p>
+              <strong>Los héroes</strong> solo aprenden los conjuros del SRD
+              por defecto; al elegir conjuros, toca la ficha de un mundo para
+              abrir sus conjuros a tus héroes. Un conjuro se modifica o se borra
+              desde su ficha; borrado, sale de los libros de conjuros.
+              Compartir un mundo se lleva sus conjuros con sus criaturas.
+            </p>
+            <p>
+              <strong>Como el Bestiario</strong>: las fichas de mundo filtran
+              el compendio, «Mundos» abre la misma pantalla que en el Bestiario
+              (renombrar, compartir, importar, borrar) y «+» propone «Un
+              conjuro» o «Un libro de conjuros (archivo)». Un libro añade sus
+              conjuros al mundo que nombra, sin tocar sus criaturas; un archivo
+              de criaturas, al revés, deja sus conjuros en su sitio. Así se
+              añaden libros de saber a Questaria.
+            </p>
+          </li>
+          <li>
+            <strong>⚔︎ Combate</strong>: iniciativa, turnos, los PG de cada
+            uno. El daño tirado se aplica con un toque; al final, el combate
+            queda anotado en el diario.
+            <p>
+              <strong>Asaltos</strong>: «Iniciativa de todos» ordena la lista y
+              luego «Empezar el asalto 1» enmarca al primero en actuar.{" "}
+              <strong>Siguiente turno</strong> pasa al siguiente (aunque no
+              pueda hacer nada), salta las criaturas caídas, mantiene a los
+              héroes caídos (sus tiradas de salvación contra la muerte) y
+              cuenta los asaltos. El combate anotado en el diario dice «en N
+              asaltos».
+            </p>
+            <p>
+              <strong>Ataques</strong>: héroe, monstruo o conjuro, cada tirada
+              de ataque propone su <strong>Daño</strong> justo debajo, doblado
+              en un crítico. El daño de un monstruo se lee en su texto, con su
+              tipo («1d4 + 2 perforante»), y se suma el daño que anuncia con
+              «más». En combate, el ataque de un monstruo se compara con la CA
+              de los héroes en juego: la bandeja dice a quién impacta («Impacta
+              a Lyra (CA 12) — no a Aldric (CA 17)») y el Daño solo llega si
+              impacta al menos a un héroe. Un 20 natural impacta a todos, un 1
+              natural a nadie. Te toca saber a qué héroe ataca el monstruo:
+              tiras el daño y luego lo aplicas al objetivo con un toque.
+            </p>
+            <p>
+              <strong>La ficha de un combatiente</strong>: la barra de arriba
+              abre ESE combatiente («Kobold 2», no los dos). Una banda al
+              principio de su ficha muestra sus PG del momento, que siguen cada
+              golpe, con − 5, − 1, + 1, + 5. A 0 PG, queda «☠ Fuera de
+              combate», en su ficha y en la lista.
+            </p>
+            <p>
+              <strong>Bandos</strong>: «⇄ Contigo» convierte a una criatura o
+              a un antagonista en aliado; no aporta PX ni se los lleva.{" "}
+              <strong>Combate libre</strong> (una casilla que marcar antes del
+              primer combatiente): para entrenar o enfrentar a dos monstruos,
+              bando ◆ contra bando ◇. No se anota nada y, al final, todas las
+              fichas vuelven a estar como antes (PG, conjuros, recursos,
+              concentración).
+            </p>
+          </li>
+          <li>
+            <strong>§ Reglas</strong>: el SRD en el bolsillo. Cómo jugar,
+            creación de personajes, orígenes del personaje, dotes, equipo,
+            conjuros, el glosario de reglas, la caja de herramientas de juego
+            (viajes, venenos, trampas, encuentros) y los objetos mágicos de la
+            A a la Z. Una búsqueda que ignora las tildes, marcadores (☆) y
+            dados que se tiran con un toque. Entre los objetos legendarios
+            duerme un objeto que el SRD no conoce, marcado ✦ Questaria: «El
+            cuaderno de Questaria».
+          </li>
+          <li>
+            <strong>Objetos mágicos por mundo</strong>: la lista se ordena como
+            el compendio de conjuros, por letras plegables, con la búsqueda y
+            la rareza. El SRD (y sus objetos ✦ Questaria) es la base; abajo,
+            «Añadir objetos mágicos (archivo)» importa los de un libro a su
+            mundo (el mismo que sus criaturas y sus conjuros), y aparece arriba
+            una ficha por mundo. Estos objetos se encuentran con la búsqueda
+            de las Reglas, admiten un marcador ☆, viajan en la copia de
+            seguridad y al compartir el mundo, y se van con él si se borra. En
+            la Comunidad, en el paso Equipo, «Añadir un objeto mágico» los
+            propone, ordenados por mundo: el objeto llega mágico, sintonizado
+            si lo requiere, con sus bonificadores a la CA y a las tiradas de
+            salvación para el Anillo de protección y la Capa de protección.
+          </li>
+          <li>
+            En toda la app (reglas, conjuros, rasgos, monstruos), los términos
+            subrayados con puntos (Agarrado, Descanso largo, Ventaja…) abren su
+            definición con un toque.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "carte",
+    icone: "carte",
+    titre: "El Atlas y los mapas",
+    contenu: (
+      <>
+        <p>
+          El <strong>Atlas</strong> (Grimorio, pestaña ✥, o el botón Atlas de
+          la pantalla de inicio) reúne todos tus mapas. Cada mundo es una
+          puerta: detrás, sus mapas, ordenados por familia: Mundo, Regiones,
+          Ciudades, Mazmorras, Planos, Otros. Como para los monstruos y los
+          conjuros, el mundo es la entrada a todo lo que le pertenece.
+        </p>
+        <ul>
+          <li>
+            <strong>Añadir un mapa</strong>: abre la puerta de un mundo y luego
+            «Añadir un mapa». Elige su nombre, su familia y la imagen desde
+            Archivos o Fotos; se queda en el móvil y se abre sin conexión.
+          </li>
+          <li>
+            <strong>Importar varios mapas</strong>: en la misma pantalla, elige
+            el mundo y la familia y luego selecciona todas las imágenes a la
+            vez. Cada una se convierte en un mapa con el nombre de su archivo
+            («03_la-torre_del-mago.jpg» da «03 la torre del mago»), en el orden
+            de los nombres. Un contador sigue la importación; una imagen
+            ilegible se señala sin detener las demás. Las renombras después si
+            hace falta, en la ficha ⚙︎.
+          </li>
+          <li>
+            <strong>Reanudar</strong> vuelve a abrir el mapa de la gesta seguida
+            (o el último consultado). Tocar un mapa del Atlas lo abre a
+            pantalla completa; el botón <strong>✥</strong> de arriba a la
+            izquierda te devuelve a la puerta de su mundo, y las fichas pasan de
+            un mapa a otro del mismo mundo.
+          </li>
+          <li>
+            La <strong>ficha</strong> de un mapa (⚙︎): nombre, mundo, familia,
+            notas y la imagen que sustituir. Borrar un mapa te deja en su
+            mundo: se abre el mapa siguiente o, si no queda ninguno, la puerta
+            del mundo en el Atlas.
+          </li>
+          <li>
+            Un dedo desplaza, dos dedos hacen zoom, dos toques rápidos acercan
+            un punto.
+          </li>
+          <li>
+            <strong>Ornamentos</strong>: la rosa de los vientos arriba a la
+            derecha, la cartela abajo a la izquierda (nombre, mundo y la cuenta
+            «3 / 5 descubiertos»), la escala abajo a la derecha si la ficha da
+            el ancho real del mapa en kilómetros. Tocar la cartela abre la
+            leyenda. El ajuste «Ornamentos» de los Ajustes los quita para ver el
+            mapa desnudo.
+          </li>
+          <li>
+            <strong>Un punto por descubrir</strong> (Fijar, arriba de la
+            lista): un lugar del que has oído hablar, todavía fuera de tu
+            libro. Aparece como un círculo dorado; tócalo y luego
+            «¡Descubierto!» cuando la Comunidad llegue allí. Un lugar nunca
+            visitado aparece en gris.
+          </li>
+          <li>
+            <strong>Exploración</strong>: cada mapa cuenta sus lugares visitados
+            y sus puntos descubiertos; el Atlas los suma por mapa y por mundo.
+          </li>
+          <li>
+            <strong>⟿ El trazado del viaje</strong>: una línea naranja une los
+            lugares del mapa en el orden en que los visitó la gesta seguida. El
+            botón ⟿, abajo a la izquierda, lo oculta o lo muestra.
+          </li>
+          <li>
+            <strong>Tierras desconocidas</strong> (ficha ⚙︎, desactivado por
+            defecto): un viejo pergamino cubre el mapa y se levanta alrededor de
+            los lugares visitados, los puntos descubiertos, el lugar del día y a
+            lo largo del trazado. Desmárcalo para disfrutar del mapa entero.
+          </li>
+          <li>
+            <strong>Fijar</strong>: elige un lugar de tu libro y luego toca el
+            mapa donde se encuentra. El botón <strong>En el mapa</strong> de la
+            insignia Lugar hace lo mismo con el lugar al que llegas.
+          </li>
+          <li>
+            <strong>⚔ Mapas de batalla</strong>: su puerta está aparte, bajo los
+            mundos. Son tus mapas tácticos de combate, ordenados por terreno
+            (Nieve, Bosque, Mazmorra…); importar varios mapas también funciona
+            allí. Aquí no hay lugares ni viajes: hay <strong>fichas</strong>.
+            «⬤ Ficha» crea una: su nombre (con un «Goblin» ya colocado, el
+            siguiente será «Goblin 2»), lo que se escribe en el disco («G2»,
+            propuesto solo), su bando (Héroe azul, Aliado verde, Enemigo rojo,
+            Neutral gris) y su tamaño; luego toca el mapa para colocarla.
+            Arrástrala con el dedo para moverla, el mapa no se mueve. Tocar una
+            ficha muestra su nombre y su ficha: Derribado (en gris y tachado),
+            De pie, Modificar, Quitar. En la ficha ⚙︎, el número de casillas a
+            lo ancho da a las fichas su tamaño real: Pequeño y Mediano una
+            casilla, Grande 2 × 2, Enorme 3 × 3, Gargantuesco 4 × 4; sin ese
+            número, son discos legibles con cualquier zoom. Abajo, el contador
+            de <strong>asaltos</strong> (− y +), y <strong>↺</strong> pone el
+            mapa a cero: todas las fichas quitadas, de vuelta al asalto 1, para
+            un nuevo combate. Todo queda guardado: el mapa de batalla
+            conserva tu combate donde lo dejaste. No está unido a nada: es un
+            tablero tuyo, no el combate de la app.
+          </li>
+          <li>
+            El lugar del día late en naranja: <strong>◎ Aquí</strong> te
+            devuelve a él. La insignia Camino tiene un botón{" "}
+            <strong>Ver el mapa</strong> para elegir tu destino.
+          </li>
+          <li>
+            La copia de seguridad guarda tus mapas, sus fichas, sus miniaturas y
+            tus chinchetas, no las imágenes grandes (demasiado pesadas). Tras
+            restaurar en otro móvil, la app te pide que vuelvas a elegir la
+            imagen.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "donjon",
+    icone: "donjon",
+    titre: "La Mazmorra",
+    contenu: (
+      <>
+        <p>
+          El botón <strong>Mazmorras</strong> de la pantalla de inicio abre un
+          dungeon crawler a la antigua, en alambre verde (o naranja, a elegir
+          en los Ajustes): el equivalente digital del tablero de Questaria. Te
+          mueves casilla a casilla por un laberinto, visto de frente, como en
+          los juegos de los años 80.
+        </p>
+        <ul>
+          <li>
+            <strong>Moverse</strong>: ▲ avanzar, ▼ retroceder, ↶ y ↷ girar, ⇤ y
+            ⇥ dar un paso lateral. O desliza el dedo sobre la vista (arriba,
+            abajo, izquierda, derecha). Con teclado: las flechas, o WASD.
+          </li>
+          <li>
+            <strong>La posición</strong> aparece justo encima de la vista: «Pos
+            12/07 · Dir Norte» (con «Niv 2» si hay varios niveles), la columna
+            y luego la fila, contadas desde 0 como en el editor y el CSV. El
+            ajuste «Mostrar la posición y la dirección» la oculta.
+          </li>
+          <li>
+            <strong>El mapa</strong> muestra las casillas ya vistas, los cofres
+            (dorado) y las escaleras (azul).
+          </li>
+          <li>
+            <strong>Tres maneras de tener una mazmorra</strong>: al azar
+            (pequeña, mediana o grande, con salas, cofres, trampas, escaleras
+            y, a menudo, un pasadizo secreto hacia una cámara); un archivo CSV
+            en el formato de la PicoCalc (0 pasillo, 1 muro, y también 2 cofre,
+            3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7
+            pasadizo secreto; una línea «---» entre dos niveles; hasta 100 ×
+            100); o dibujada en una cuadrícula, casilla a casilla. «CSV» la
+            exporta en ese mismo formato: solo la geometría, sin los
+            desencadenantes, los lugares ni la población (se quedan en la copia
+            de seguridad). Quien la importe la poblará.
+          </li>
+          <li>
+            <strong>Los monstruos</strong> aparecen sobre la marcha, cada vez
+            más probables a cada paso (ajuste: nunca, raros, normales,
+            frecuentes). Salen de los subterráneos del SRD o del mundo elegido,
+            a la medida de tu Comunidad. <strong>Poblar</strong> (en la lista o
+            en el editor) los elige de VD… a VD…: solo salen las criaturas de
+            ese intervalo. Si el intervalo supera a la Comunidad, solo aparece
+            una a la vez, y el encuentro es alto. Una mazmorra ya poblada lo
+            dice, y la app pregunta antes de sustituir su población. «Combatir»
+            los envía a la pestaña Combate del Grimorio; vuelve a la pestaña
+            Gesta para seguir caminando. Una criatura que tiene su retrato lo
+            muestra al fondo del pasillo.
+          </li>
+          <li>
+            <strong>Los cofres</strong>: tres hallazgos, te quedas con uno, que
+            se une al inventario. <strong>Las trampas</strong>: una tirada de
+            salvación y un daño que tirar, a la medida del héroe.{" "}
+            <strong>Las escaleras</strong>: el piso siguiente, más grande y más
+            retorcido (en una mazmorra dibujada, el nivel de abajo).
+          </li>
+          <li>
+            <strong>La Comunidad explora</strong>: los héroes de la gesta, con
+            sus fichas, su equipo y sus PG, mostrados bajo el título. Toca un
+            héroe para ponerlo en cabeza (★): es a él a quien apuntan las
+            trampas. La mazmorra se juega con las reglas 5E (SRD 5.2.1).
+          </li>
+          <li>
+            <strong>La luz</strong>: sin antorcha ni linterna (en la mochila o
+            en un héroe), y sin nadie que vea en la oscuridad (enano, elfo,
+            gnomo, orco, tiflin, dracónido), solo ves una casilla por delante.
+          </li>
+          <li>
+            La <strong>Percepción pasiva</strong> de la Comunidad (la mejor)
+            vigila a cada paso: detecta una trampa delante, o nota una
+            corriente de aire en un muro, contra la CD de los secretos (12 en el
+            primer piso, y luego más).
+          </li>
+          <li>
+            <strong>Una trampa detectada</strong> se puede desactivar (Destreza;
+            el Pícaro con herramientas de ladrón suma su competencia; sin
+            herramientas, Desventaja; fallada por 5 o más, salta) o se puede
+            saltar (Destreza (Acrobacias) CD 10).{" "}
+            <strong>Una trampa que salta</strong> apunta al héroe en cabeza: su
+            tirada de salvación y luego el daño, la mitad si la supera,
+            descontado de sus PG.
+          </li>
+          <li>
+            <strong>El botón Acción</strong>, como en las aventuras de antaño:
+            elige un verbo (Examinar, Registrar, Escuchar, Empujar, Tirar de,
+            Abrir, Usar, Subir, Bajar) y luego un objeto (la pared de enfrente,
+            el suelo, el techo, la escala de mano o un objeto de la mochila).
+            La frase se escribe en verde: «&gt; EMPUJAR LA PARED DE ENFRENTE».
+            Con teclado: Intro. Cada verbo tiene su habilidad, como la pediría
+            un DJ: Examinar, Investigación; Registrar y Escuchar, Percepción;
+            Empujar, Tirar de, Subir, Bajar, Atletismo; Abrir, Destreza; Usar,
+            Arcanos. Se propone el héroe con el mejor bonificador (★), pero
+            puedes nombrar a otro o probar otra habilidad. La palanca da
+            Ventaja para empujar o tirar, la cuerda para trepar o saltar.
+            Registrar el suelo detecta las trampas de delante; escuchar dice si
+            algo acecha, y de dónde viene el aire de las escaleras.
+          </li>
+          <li>
+            <strong>Los pasadizos secretos</strong> parecen muros. Examina o
+            registra la pared de enfrente (Sabiduría, Percepción), o empújala
+            (Fuerza, Atletismo): el d20 de la app con el modificador del héroe,
+            más un bonificador o un penalizador; o tus propios dados y luego
+            «Éxito» o «Fallo». Detrás, a menudo, una escala de mano.
+          </li>
+          <li>
+            <strong>Descansar</strong>: corto (1 hora, con los dados de golpe) o
+            largo (8 horas). El d6 dice si te molestan: 1 para un descanso
+            corto, 1 o 2 para un descanso largo, que entonces solo cuenta como
+            un descanso corto. Si te molestan, aparece un encuentro.
+          </li>
+          <li>
+            <strong>Escalas de mano y niveles</strong>: una mazmorra puede tener
+            varios niveles, uno debajo de otro. Una escala de mano une dos
+            niveles en el mismo sitio; sobre ella aparecen los botones Subir y
+            Bajar junto a Acción.
+          </li>
+          <li>
+            <strong>El editor</strong>: pestañas Nivel 1, Nivel 2… («+ Nivel»
+            añade uno debajo), los pinceles Escala de mano (⇅) y Pasadizo
+            secreto (?); un ⇅ pálido señala una escala de mano o una escalera
+            justo encima o debajo, para alinearlas. El pincel{" "}
+            <strong>! Desencadenante</strong>: toca la casilla donde debe estar
+            el héroe y luego describe la regla. Mirando hacia qué dirección (o
+            cualquiera), qué verbo, qué objeto; la prueba: ninguna, una tirada
+            (una característica o una habilidad, y su CD) o un objeto que tener
+            en la mochila; luego lo que ocurre en caso de éxito y en caso de
+            fallo: abrir un pasadizo secreto, dar un objeto, un tesoro, un
+            encuentro (una criatura concreta o una al azar), una trampa o nada,
+            con tu texto. «Una sola vez» lo quita tras un éxito. En la
+            cuadrícula, un «!» dorado marca las casillas que tienen uno.
+          </li>
+          <li>
+            Bajo un lugar de la gesta (insignia Lugar, allí mismo): «Explorar
+            sus profundidades» abre la mazmorra de ese lugar, la misma en cada
+            visita. La partida se guarda sola y va en la copia de seguridad.
+          </li>
+          <li>
+            <strong>Un lugar y su mazmorra</strong>: cualquier lugar (la bodega
+            de una posada, la cripta de un pueblo…) puede tener una de tus
+            mazmorras dibujadas o importadas. Únelos en la ficha del lugar
+            (libro de lugares, «Su mazmorra»), en el editor o al crear el lugar
+            a la llegada. Allí mismo, el botón pasa a ser «Bajar:» seguido del
+            nombre de la mazmorra. Un lugar subterráneo, unas ruinas, una
+            fortaleza o un santuario sin mazmorra unida proponen tus mazmorras
+            libres, o una mazmorra al azar. Un lugar lleva a una sola entrada.
+          </li>
+          <li>
+            <strong>Varias entradas</strong>: una mazmorra dibujada o importada
+            puede tener varias casillas Entrada, cada una unida a su lugar en
+            el editor («La entrada 2 lleva a…»), como la puerta de Durin y la
+            salida tras el puente de Khazad-dûm. Bajas por la entrada del lugar
+            donde estás; por la misma puerta que la última vez, sigues donde
+            estabas. Siempre es la misma partida: lo visto, abierto o
+            desencadenado sigue así. En una entrada unida a un lugar,{" "}
+            <strong>Salir en</strong> seguido del nombre del lugar lleva allí a
+            la Comunidad: una línea en el diario, una visita en el libro, y la
+            jornada sigue, allí mismo.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "des",
+    icone: "des",
+    titre: "Los dados",
+    contenu: (
+      <>
+        <p>
+          La pestaña <strong>Dados</strong>: toca un dado para añadirlo, tiene
+          su propia línea; vuelve a tocarlo para añadir otro. Cada línea tiene
+          su −, su + y su cruz, y la línea <strong>Bonificador</strong> suma un
+          bonificador o un penalizador al total: es la regla de oro de la app,
+          en cualquier sitio donde elijas dados. Luego{" "}
+          <strong>Tirar</strong>: «2d6 + 1d4 + 3» en un solo gesto, el total y
+          el detalle de cada línea.
+        </p>
+        <p>
+          La combinación se queda después de la tirada: vuelves a tirar de un
+          gesto, y la gran cruz la vacía. Un d20 solo también se puede tirar
+          con Ventaja o Desventaja. El reloj de arena <strong>⧗</strong>,
+          discreto junto al resultado, abre el historial de las últimas
+          tiradas.
+        </p>
+        <p>
+          Cada dado tiene su forma y su color: d4 verde, d6 marfil, d8 azul,
+          d10 morado, d12 rojo, d20 naranja, d100 turquesa. Un 20 natural
+          brilla en oro, un 1 natural tiembla en rojo.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "oracle",
+    icone: "oracle",
+    titre: "El Oráculo",
+    contenu: (
+      <>
+        <p>
+          Solo en la mesa, ¿quién responde a las preguntas? El Oráculo, arriba
+          de la pestaña <strong>Dados</strong>. Haz tu pregunta (o guárdala en
+          la cabeza), elige su probabilidad, de <em>Imposible</em> a{" "}
+          <em>Seguro</em>, y consulta. La respuesta: <strong>sí</strong> o{" "}
+          <strong>no</strong>, a veces con matices: «sí, pero…», «no, y…».
+        </p>
+        <p>
+          El <strong>caos</strong> (de 1 a 9, 5 al principio) inclina la
+          balanza hacia el sí a medida que sube, y hace surgir{" "}
+          <strong>golpes del destino</strong>: un doble en el d100 (11, 22,
+          33…) cuya cifra no supera el caos. El destino tira primero de tus
+          libros (un hilo abierto, un PNJ, un lugar, un héroe) y luego te da
+          dos palabras que interpretar.
+        </p>
+        <p>
+          Cada gesta tiene su propio caos. Ajústalo con − y +, o en el{" "}
+          <strong>Ocaso</strong>: una jornada bajo control, baja; descontrolada,
+          sube.
+        </p>
+        <p>
+          Los botones de <strong>inspiración</strong> sacan palabras cuando te
+          atascas: una acción y un tema, dos descriptores, un personaje, un
+          lugar y su ambiente. Las tablas son originales, escritas para
+          Questaria.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "questadex",
+    icone: "questadex",
+    titre: "El Questadex",
+    contenu: (
+      <>
+        <p>
+          La colección de Questaria: Grimorio, pestaña{" "}
+          <strong>❖ Questadex</strong>. La llenas a tu manera, cuando quieras:
+          nada exige una foto, en ningún momento.
+        </p>
+        <ul>
+          <li>
+            <strong>Las criaturas</strong>, numeradas mundo por mundo (N.º 001,
+            N.º 002…, en orden alfabético). Las que tienen su foto se muestran,
+            con el nombre del color de su categoría; las demás se quedan en
+            silueta «???». Un contador por mundo y por categoría («7 / 64
+            raras»), y Todas, Vistas o Por ver. Toca una casilla para abrir la
+            ficha, donde el marco dorado espera su foto.
+          </li>
+          <li>
+            <strong>Los álbumes</strong>: Héroes, PNJ, Lugares, Objetos
+            mágicos, Altos y acontecimientos, Mazmorras, Aventuras, Gestas.
+            Cada álbum dice dónde está su marco dorado.
+          </li>
+          <li>
+            <strong>Dónde están los marcos</strong>: en la ficha de un héroe
+            (Comunidad), de un PNJ (libro de PNJ), de un lugar (libro de
+            lugares, y allí mismo con la insignia Lugar), de un objeto mágico
+            (Inventario y Reglas: el mismo objeto conserva la misma foto), en
+            un alto de Camino o un acontecimiento (en el diario), y en las
+            listas de Mazmorras, Aventuras y gestas.
+          </li>
+          <li>
+            Todas estas fotos alimentan <strong>el Ensueño</strong> y van en tu
+            copia de seguridad.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "songe",
+    icone: "songe",
+    titre: "El Ensueño",
+    contenu: (
+      <>
+        <p>
+          El salvapantallas de Questaria, a la antigua: pestaña Dados y luego{" "}
+          <strong>✦ Ensueño</strong>. Las fotos de tu Questadex desfilan en
+          cuadros animados, a pantalla completa, y la pantalla se queda
+          encendida. Pon tu música, lánzalo y déjate llevar.
+        </p>
+        <ul>
+          <li>
+            <strong>Despierta con 25 fotos</strong>, sumando todas las familias
+            elegidas: un indicador las cuenta. Cada imagen añadida a tu
+            Questadex, cuando y como quieras, lo acerca a su despertar.
+          </li>
+          <li>
+            <strong>Once cuadros</strong>: Lenta deriva (el retrato se desliza
+            entre polvo de oro), Brasas (junto al fuego), Bruma (el monstruo
+            sale de la niebla), Vidriera (siete paneles verticales engastados
+            en oro), Fósforo (verde sobre negro, la pantalla de la Mazmorra),
+            Constelación (un medallón de oro bajo las estrellas, girado hacia
+            la parte de arriba del retrato, donde está la cara, y a veces una
+            estrella fugaz), Persianas (siete lamas horizontales que se
+            deslizan por turnos), Mosaico (36 teselas colocadas al azar),
+            Espiral (las teselas nacen en el centro y se enroscan), Tormenta
+            (bajo la lluvia, cada relámpago desvela al monstruo) y Pergamino
+            (una vitela que se desenrolla, el retrato en tinta sepia).
+          </li>
+          <li>
+            <strong>La leyenda</strong>: el nombre (para una criatura, del color
+            de su categoría: gris, verde, azul, morado, dorado) y luego su
+            detalle: el VD, el tipo y el mundo de una criatura, la especie y
+            la clase de un héroe, el tipo de un lugar…
+          </li>
+          <li>
+            <strong>Despertar</strong>: toca la pantalla y luego Pausa,
+            Siguiente o Despertar. Con teclado: Espacio para la pausa, flecha
+            derecha para el siguiente, Escape para salir.
+          </li>
+          <li>
+            <strong>El editor</strong>: «Nuevo» crea tu propio ensueño. Elige
+            sus cuadros, cuántos segundos por retrato (de 5 a 20), el orden (al
+            azar, de la A a la Z, de común a legendaria), la leyenda, el polvo,
+            las brasas y las estrellas (de ninguno a muchos), la hora en una
+            esquina, las familias de fotos de las que tira (criaturas, héroes,
+            PNJ, lugares, objetos mágicos, altos y acontecimientos, mazmorras,
+            aventuras, gestas) y, para las criaturas, solo ciertos mundos o
+            ciertas categorías. También necesita 25 fotos con esas elecciones.
+            «El Ensueño de Questaria» siempre está ahí, con todo.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "reglages",
+    icone: "reglages",
+    titre: "Los ajustes",
+    contenu: (
+      <>
+        <p>
+          El botón <strong>Ajustes</strong>, abajo del todo en la pestaña
+          Gesta, reúne los pequeños ajustes de la app. Se quedan en este
+          móvil.
+        </p>
+        <ul>
+          <li>
+            <strong>Idioma</strong>: Français, English o Español. Las reglas y
+            el bestiario del SRD siguen el idioma elegido; tus mundos, tu
+            diario y tus notas se quedan tal como los escribiste.
+          </li>
+          <li>
+            <strong>Sonido de los dados</strong> (también bajo los dados).
+          </li>
+          <li>
+            <strong>Diario abierto al llegar</strong>: el diario de la pantalla
+            de inicio desplegado o plegado.
+          </li>
+          <li>
+            <strong>Fichas plegadas</strong>: en la ficha de una criatura,
+            Rasgos, Acciones y lo demás cerrados al principio (por defecto).
+          </li>
+          <li>
+            <strong>Viaje</strong>: las <strong>raciones</strong> (una ración
+            por cada noche en el campamento) y la{" "}
+            <strong>marcha forzada</strong> (más allá de 8 h de camino, una
+            tirada de salvación de Constitución por hora o, si no, un nivel de
+            Cansancio). Las dos están activadas por defecto; desmárcalas si tu
+            mesa no las juega.
+          </li>
+          <li>
+            <strong>Mapas</strong>: los ornamentos (rosa de los vientos, cartela
+            y escala).
+          </li>
+          <li>
+            <strong>Mazmorra</strong>: la posición y la dirección mostradas, el
+            color del alambre (verde, o naranja como el Bull Micral) y la
+            frecuencia de los monstruos sobre la marcha.
+          </li>
+          <li>
+            <strong>Simular una insignia</strong>: para jugar o probar sin NFC.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "sauvegarde",
+    icone: "sauvegarde",
+    titre: "Copia de seguridad y limpieza",
+    contenu: (
+      <>
+        <p>
+          Tu partida solo vive en este móvil. El botón{" "}
+          <strong>Copia de seguridad</strong> de la pantalla de inicio crea un
+          archivo: guárdalo en Archivos o en iCloud. La app te lo recuerda en
+          el Ocaso cuando la última copia empieza a ser antigua.
+        </p>
+        <p>
+          <strong>Restaurar</strong> sustituye toda la partida por la del
+          archivo: la app pide confirmación antes.
+        </p>
+        <p>
+          <strong>Hacer limpieza</strong>, en la misma pantalla, borra una
+          gesta de prueba o una aventura que ya no quieres: su diario, sus
+          combates, sus fotos, sus hilos, pistas y objetos, y los lugares o PNJ
+          que solo aparecieron allí. <strong>Empezar de cero</strong> borra de
+          una vez todas las gestas, los libros y la bolsa.
+        </p>
+        <p>
+          En los dos casos, tus héroes se quedan como están: misma ficha, mismo
+          nivel, mismos PX. Tus mundos, criaturas, conjuros y mapas también. La
+          app muestra lo que se va a ir antes de borrar; es definitivo, así que
+          haz primero una copia.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "souci",
+    icone: "relancer",
+    titre: "Si algo falla",
+    contenu: (
+      <ul>
+        <li>
+          <strong>Pantalla negra con una insignia</strong>: cierra Safari del
+          todo (deslízalo hacia arriba en el selector de apps) y vuelve a tocar
+          la insignia. Casi siempre es una versión antigua que se quedó en
+          memoria.
+        </li>
+        <li>
+          <strong>Marco «¡Uy!»</strong>: haz una captura de pantalla del marco
+          y envíala, luego toca Reintentar.
+        </li>
+        <li>
+          <strong>«El archivo se había dormido»</strong>: Safari a veces corta
+          el enlace con tus datos cuando la app se queda dormida mucho tiempo.
+          No se pierde nada: Questaria vuelve a abrir el archivo sola (y en
+          cuanto vuelves a la app tras 30 segundos fuera); toca Reanudar para
+          recargar la pantalla.
+        </li>
+        <li>
+          <strong>«El registro de la insignia no termina»</strong>: cierra la
+          app y Safari, vuelve a abrir y toca de nuevo.
+        </li>
+        <li>
+          <strong>Insignia sin reacción</strong>: el modo avión corta la
+          lectura NFC en iPhone. Desactiva mejor la wifi y los datos móviles.
+        </li>
+        <li>
+          <strong>Banda «Nueva versión»</strong>: tócala, la app se recarga.
+          Luego cierra Safari.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: "publier",
+    icone: "partager",
+    titre: "Anexo · Publicar una actualización",
+    contenu: (
+      <>
+        <p>
+          Claude envía un archivo .patch. En la consola cmd, en la carpeta del
+          proyecto:
+        </p>
+        <pre class="notice-code">
+          {[
+            "git branch",
+            "git am %USERPROFILE%\\Downloads\\NOMBRE-DEL-PATCH.patch",
+            "git push",
+            "git switch main",
+            "git merge v1",
+            "git push",
+            "git switch v1",
+          ].join("\n")}
+        </pre>
+        <ol>
+          <li>
+            <code>git branch</code>: la estrella debe estar delante de{" "}
+            <strong>v1</strong>.
+          </li>
+          <li>
+            <code>git am</code> aplica el patch: «Applying: …» sin error.
+          </li>
+          <li>
+            Los dos push publican v1 y luego main; al final vuelves a v1.
+          </li>
+          <li>
+            En GitHub, pestaña <strong>Actions</strong>: espera la marca verde.
+          </li>
+          <li>
+            En el móvil: abre la app, toca «Nueva versión» y luego{" "}
+            <strong>cierra Safari del todo</strong>.
+          </li>
+        </ol>
+      </>
+    ),
+  },
+  {
+    id: "credits",
+    icone: "notice",
+    titre: "Créditos",
+    contenu: (
+      <>
+        <ul class="credits">
+          <li>
+            <strong>Concepto original</strong> - Emmanuel Perez
+          </li>
+          <li>
+            <strong>Diseño y dirección del proyecto</strong>: Emmanuel Perez
+          </li>
+          <li>
+            <strong>Código</strong>: Claude AI
+          </li>
+        </ul>
+        <p class="contexte">
+          Este trabajo incluye material del Documento de referencia del sistema
+          5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en
+          https://www.dndbeyond.com/srd. El SRD 5.2.1 se distribuye bajo la
+          licencia Creative Commons Atribución 4.0 Internacional, disponible en
+          https://creativecommons.org/licenses/by/4.0/legalcode.
+        </p>
+        <p class="contexte">
+          Tipografía de los títulos: Cinzel, de Natanael Gama (SIL Open Font
+          License 1.1).
+        </p>
+      </>
+    ),
+  },
+];

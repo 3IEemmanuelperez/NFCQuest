@@ -255,7 +255,7 @@ export const CHAPITRES: Chapitre[] = [
         <Recit>
           Day breaks over the valley. Aldric promised Master Corvin, the
           ferryman, to find the messenger who never came back from
-          High-Mists.
+          Highmist.
         </Recit>
         <Geste b="aube">
           No quest yet: the app has you declare one. You call it “The
@@ -275,7 +275,7 @@ export const CHAPITRES: Chapitre[] = [
 
         <h3>2. On the road</h3>
         <Geste b="route">
-          “I set out for…” High-Mists. On foot, a day’s walk by your
+          “I set out for…” Highmist. On foot, a day’s walk by your
           reckoning, terrain <em>forest</em>, pace <em>normal</em>. The app
           reminds you of the rule: Disadvantage on Stealth at this pace. “On
           the road!”
@@ -331,7 +331,7 @@ export const CHAPITRES: Chapitre[] = [
 
         <h3>5. Arriving at the village</h3>
         <Geste b="lieu">
-          “Arriving at…” High-Mists, <em>a new place</em>. The ideas help you
+          “Arriving at…” Highmist, <em>a new place</em>. The ideas help you
           paint it: a smell, a sound, a strange detail. You keep: shutters
           closed in broad daylight.
         </Geste>
@@ -903,7 +903,7 @@ export const CHAPITRES: Chapitre[] = [
             Place badge does the same for the place you are arriving at.
           </li>
           <li>
-            <strong>⚔ Battlemaps</strong>: their door stands apart, below the
+            <strong>⚔ Battle maps</strong>: their door stands apart, below the
             worlds. These are your tactical combat maps, sorted by terrain
             (Snow, Forest, Dungeon…); importing several maps works there too.
             Here, no places or journeys: <strong>tokens</strong>. “⬤ Token”
@@ -919,7 +919,7 @@ export const CHAPITRES: Chapitre[] = [
             number, they are discs readable at any zoom. At the bottom, the{" "}
             <strong>round</strong> counter (− and +), and <strong>↺</strong>{" "}
             resets the map: all tokens removed, back to round 1, for a new
-            fight. Everything stays saved: the battlemap finds your fight where
+            fight. Everything stays saved: the battle map finds your fight where
             you left it. It is linked to nothing: it is a board of your own,
             not the app’s combat.
           </li>

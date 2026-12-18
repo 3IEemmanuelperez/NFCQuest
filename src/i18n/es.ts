@@ -23,7 +23,7 @@ export const es: Dictionnaire = {
   'reglages.rations': 'Raciones: una ración por cada noche en el campamento',
   'reglages.marcheForcee': 'Marcha forzada: una tirada de Constitución por cada hora más allá de 8 h de viaje',
   'reglages.bestiaire': 'Bestiario',
-  'reglages.ficheRepliee': 'Fichas plegadas: Atributos, Acciones y lo demás cerrados al principio',
+  'reglages.ficheRepliee': 'Fichas plegadas: Rasgos, Acciones y lo demás cerrados al principio',
   'reglages.cartes': 'Mapas',
   'reglages.carteHabillage': 'Ornamentos: rosa de los vientos, cartela y escala',
   'reglages.donjon': 'Mazmorra',
