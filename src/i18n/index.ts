@@ -27,8 +27,8 @@ export interface InfoLangue {
 
 export const LANGUES: InfoLangue[] = [
   { code: 'fr', nom: 'Français', prete: true },
-  { code: 'en', nom: 'English', prete: false },
-  { code: 'es', nom: 'Español', prete: false },
+  { code: 'en', nom: 'English', prete: true },
+  { code: 'es', nom: 'Español', prete: true },
 ];
 
 export type Dictionnaire = Partial<Record<Cle, string>>;

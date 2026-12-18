@@ -6,8 +6,8 @@ import {
   ISSUES,
   issueDonneXp,
   libelleFp,
-  NOTE_FP0,
   nomIssue,
+  noteFp0,
   palierDuNiveau,
   xpCalcules,
   type Fp,
@@ -179,7 +179,7 @@ function FormCombat({ entreeId, onNote }: { entreeId: Id; onNote: (r: ResultatCo
       <Bouton discret icone="ajouter" onClick={() => setGroupes((gs) => [...gs, { nom: '', fp: '1/4', nombre: 1 }])}>
         {t('combat.autreGroupe')}
       </Bouton>
-      {groupes.some((g) => g.fp === '0') && <p class="contexte">{NOTE_FP0}</p>}
+      {groupes.some((g) => g.fp === '0') && <p class="contexte">{noteFp0()}</p>}
 
       <h2>{t('combat.issue')}</h2>
       <div class="grille-choix">

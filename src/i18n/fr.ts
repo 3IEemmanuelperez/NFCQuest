@@ -2723,6 +2723,29 @@ export const fr = {
   // ---------------------------------------------------------------- Notice
   'notice.titre': 'Notice',
   'notice.version': 'Version {v}. Touche un chapitre pour l’ouvrir.',
+
+  // ---------------------------------------------------------------- Issues de combat
+  'issueCombat.victoire': 'victoire',
+  'issueCombat.fuite-ennemis': 'ennemis en fuite ou soumis',
+  'issueCombat.fuite-heros': 'fuite du héros',
+  'issueCombat.defaite': 'défaite',
+  'combat.noteFp0': 'FP 0 : 10 XP si la créature a une attaque, 0 sinon.',
+
+  // ---------------------------------------------------------------- Derniers textes (6.0)
+  'piece.po': '{n} po',
+  'piece.pa': '{n} pa',
+  'piece.pc': '{n} pc',
+  'bourse.vide': 'bourse vide',
+  'aventure.recompensePo': 'Récompense : {po} (chapitre « {titre} »)',
+  'aventure.motifChapitre': 'chapitre « {titre} »',
+  'evenement.resume': 'Événement',
+  'evenement.resumeFil': 'Événement · fil « {titre} »',
+  'fils.quelquun': 'quelqu\'un',
+  'fils.lieuProche': 'un lieu proche',
+  'carte.repereDefaut': 'Repère',
+  'sortPerso.porteeDefaut': '18 m',
+  'sortPerso.dureeDefaut': 'instantanée',
+  'heros.sansNom': 'Héros',
 } as const;
 
 export type Cle = keyof typeof fr;

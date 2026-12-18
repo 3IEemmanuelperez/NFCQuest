@@ -361,7 +361,7 @@ export const roundDe = (c: Pick<Carte, 'round'>) => Math.max(1, c.round ?? 1);
 
 /** Poser un repère à découvrir. */
 export async function ajouterRepere(db: BaseQuete, carteId: Id, nom: string, p: Position): Promise<Repere> {
-  const r: Repere = { id: crypto.randomUUID(), nom: nom.trim() || 'Repère', x: borner(p.x), y: borner(p.y), decouvert: false };
+  const r: Repere = { id: crypto.randomUUID(), nom: nom.trim() || t('carte.repereDefaut'), x: borner(p.x), y: borner(p.y), decouvert: false };
   await db.cartes.where('id').equals(carteId).modify((c: Carte) => {
     c.reperes = [...(c.reperes ?? []), r];
   });

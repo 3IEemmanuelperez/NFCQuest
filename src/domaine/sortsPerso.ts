@@ -3,6 +3,7 @@
 import type { BaseQuete } from '../donnees/base';
 import { chargerSorts, effetBrut, type EffetSaisi, type Grimoire, type Sort } from './sorts';
 import { SRD } from './univers';
+import { t } from '../i18n';
 
 export interface SortPerso {
   id: string;
@@ -26,9 +27,9 @@ export function nouveauSort(universId: string): Sort {
     classes: [],
     incantation: 'action',
     rituel: false,
-    portee: '18 m',
+    portee: t('sortPerso.porteeDefaut'),
     composantes: 'V, S',
-    duree: 'instantanée',
+    duree: t('sortPerso.dureeDefaut'),
     concentration: false,
     texte: [''],
     universId,

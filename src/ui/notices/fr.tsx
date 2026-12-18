@@ -1285,6 +1285,11 @@ export const CHAPITRES: Chapitre[] = [
         </p>
         <ul>
           <li>
+            <strong>Langue</strong> : Français, English ou Español. Les règles
+            et le bestiaire du SRD suivent la langue choisie ; tes univers, ton
+            journal et tes notes restent tels que tu les as écrits.
+          </li>
+          <li>
             <strong>Bruit des dés</strong> (aussi sous les dés).
           </li>
           <li>

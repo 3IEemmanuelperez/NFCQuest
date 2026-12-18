@@ -4,7 +4,7 @@ import donneesEn from '../../data/en/fils.json';
 import donneesEs from '../../data/es/fils.json';
 import { choisirFrais, type Hasard } from './hasard';
 import type { Id } from './types';
-import { selonLangue } from '../i18n';
+import { t, selonLangue } from '../i18n';
 
 /** Le contenu dans la langue de l'app (5.28). */
 const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
@@ -55,7 +55,7 @@ export interface EvolutionProposee {
 /** Remplace {pnj} et {lieu} par des noms liés au fil, ou par des mots génériques. */
 export function remplir(gabarit: string, noms: { pnjs: string[]; lieux: string[] }, h: Hasard): string {
   const un = (l: string[], defaut: string) => (l.length ? l[Math.floor(h() * l.length)]! : defaut);
-  return gabarit.replaceAll('{pnj}', un(noms.pnjs, "quelqu'un")).replaceAll('{lieu}', un(noms.lieux, 'un lieu proche'));
+  return gabarit.replaceAll('{pnj}', un(noms.pnjs, t('fils.quelquun'))).replaceAll('{lieu}', un(noms.lieux, t('fils.lieuProche')));
 }
 
 /** 3 propositions : une complication, une aide, une révélation. */

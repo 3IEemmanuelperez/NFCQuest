@@ -389,10 +389,10 @@ async function noter(db: BaseQuete, quete: Quete, resume: string, maintenant: Da
 /** La récompense d'un chapitre : XP (partagé par la Compagnie) et pièces d'or. */
 async function recompenser(db: BaseQuete, quete: Quete, c: Chapitre, maintenant: Date) {
   const { accorderXpBonus, ajusterBourse } = await import('./jeu');
-  if (c.recompense?.xp) await accorderXpBonus(db, c.recompense.xp, `chapitre « ${c.titre} »`, maintenant, quete.herosIds);
+  if (c.recompense?.xp) await accorderXpBonus(db, c.recompense.xp, t('aventure.motifChapitre', { titre: c.titre }), maintenant, quete.herosIds);
   if (c.recompense?.po) {
     await ajusterBourse(db, { po: c.recompense.po, pa: 0, pc: 0 });
-    await noter(db, quete, `Récompense : ${c.recompense.po} po (chapitre « ${c.titre} »)`, maintenant);
+    await noter(db, quete, t('aventure.recompensePo', { po: t('piece.po', { n: c.recompense.po }), titre: c.titre }), maintenant);
   }
 }
 

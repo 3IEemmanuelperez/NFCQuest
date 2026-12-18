@@ -858,7 +858,7 @@ export function BlocMagie({
   const g = useSorts();
   const v = calculer(h);
   const l = limites(h);
-  const nom = h.nom || 'Héros';
+  const nom = h.nom || t('heros.sansNom');
   const conc = h.grimoire.concentration && g?.parId.get(h.grimoire.concentration);
   const prepares = (g ? h.grimoire.prepares.map((id) => g.parId.get(id)).filter(Boolean) : []) as Sort[];
   const mineurs = (g ? h.grimoire.mineurs.map((id) => g.parId.get(id)).filter(Boolean) : []) as Sort[];

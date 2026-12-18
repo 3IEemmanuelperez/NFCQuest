@@ -2725,4 +2725,27 @@ export const en: Dictionnaire = {
   // ---------------------------------------------------------------- Handbook
   'notice.titre': 'Handbook',
   'notice.version': 'Version {v}. Tap a chapter to open it.',
+
+  // ---------------------------------------------------------------- Combat outcomes
+  'issueCombat.victoire': 'victory',
+  'issueCombat.fuite-ennemis': 'enemies fled or surrendered',
+  'issueCombat.fuite-heros': 'the hero fled',
+  'issueCombat.defaite': 'defeat',
+  'combat.noteFp0': 'CR 0: 10 XP if the creature has an attack, 0 otherwise.',
+
+  // ---------------------------------------------------------------- Last strings (6.0)
+  'piece.po': '{n} gp',
+  'piece.pa': '{n} sp',
+  'piece.pc': '{n} cp',
+  'bourse.vide': 'empty purse',
+  'aventure.recompensePo': 'Reward: {po} (chapter “{titre}”)',
+  'aventure.motifChapitre': 'chapter “{titre}”',
+  'evenement.resume': 'Event',
+  'evenement.resumeFil': 'Event · thread “{titre}”',
+  'fils.quelquun': 'someone',
+  'fils.lieuProche': 'a nearby place',
+  'carte.repereDefaut': 'Landmark',
+  'sortPerso.porteeDefaut': '60 feet',
+  'sortPerso.dureeDefaut': 'Instantaneous',
+  'heros.sansNom': 'Hero',
 };

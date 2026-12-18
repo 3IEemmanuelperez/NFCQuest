@@ -2725,4 +2725,27 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Manual
   'notice.titre': 'Manual',
   'notice.version': 'Versión {v}. Toca un capítulo para abrirlo.',
+
+  // ---------------------------------------------------------------- Desenlaces del combate
+  'issueCombat.victoire': 'victoria',
+  'issueCombat.fuite-ennemis': 'enemigos huidos o sometidos',
+  'issueCombat.fuite-heros': 'huida del héroe',
+  'issueCombat.defaite': 'derrota',
+  'combat.noteFp0': 'VD 0: 10 PX si la criatura tiene un ataque, 0 si no.',
+
+  // ---------------------------------------------------------------- Últimos textos (6.0)
+  'piece.po': '{n} po',
+  'piece.pa': '{n} pp',
+  'piece.pc': '{n} pc',
+  'bourse.vide': 'bolsa vacía',
+  'aventure.recompensePo': 'Recompensa: {po} (capítulo «{titre}»)',
+  'aventure.motifChapitre': 'capítulo «{titre}»',
+  'evenement.resume': 'Acontecimiento',
+  'evenement.resumeFil': 'Acontecimiento · hilo «{titre}»',
+  'fils.quelquun': 'alguien',
+  'fils.lieuProche': 'un lugar cercano',
+  'carte.repereDefaut': 'Punto',
+  'sortPerso.porteeDefaut': '18 m',
+  'sortPerso.dureeDefaut': 'Instantáneo',
+  'heros.sansNom': 'Héroe',
 };

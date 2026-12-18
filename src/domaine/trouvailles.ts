@@ -122,8 +122,8 @@ export function proposerTrouvailles(ctx: ContexteTrouvaille, niveau: number, h: 
 
 /** « 12 po, 5 pa » ; « bourse vide » */
 export function libelleBourse(b: Bourse): string {
-  const m = [b.po && `${b.po} po`, b.pa && `${b.pa} pa`, b.pc && `${b.pc} pc`].filter(Boolean);
-  return m.length ? m.join(', ') : 'bourse vide';
+  const m = [b.po && t('piece.po', { n: b.po }), b.pa && t('piece.pa', { n: b.pa }), b.pc && t('piece.pc', { n: b.pc })].filter(Boolean);
+  return m.length ? m.join(', ') : t('bourse.vide');
 }
 
 export function ajouterPieces(a: Bourse, b: Bourse): Bourse {

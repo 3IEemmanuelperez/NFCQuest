@@ -1,15 +1,16 @@
 // Combat : journal des combats joués (adversaires, issue, XP, PV) et progression du héros.
 import donnees from '../../data/progression.json';
 import type { Id } from './types';
-import { locale } from '../i18n';
+import { locale, t, type Cle } from '../i18n';
 
 export type Fp = keyof typeof donnees.xpParFp;
 export type Issue = keyof typeof donnees.issues;
 
 export const FPS = Object.keys(donnees.xpParFp) as Fp[];
 export const ISSUES = Object.keys(donnees.issues) as Issue[];
-export const NOTE_FP0 = donnees.noteFp0;
-export const nomIssue = (i: Issue) => donnees.issues[i].nom;
+/** La note sur le FP 0, dans la langue de l'app (6.0). */
+export const noteFp0 = () => t('combat.noteFp0');
+export const nomIssue = (i: Issue) => t(`issueCombat.${i}` as Cle);
 export const issueDonneXp = (i: Issue) => donnees.issues[i].xp;
 export const xpDuFp = (fp: Fp): number => donnees.xpParFp[fp];
 

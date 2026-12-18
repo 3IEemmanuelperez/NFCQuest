@@ -7,7 +7,7 @@ import type { BaseQuete } from '../donnees/base';
 import { choisir, type Hasard } from './hasard';
 import { evoluerFil } from './jeu';
 import type { Id } from './types';
-import { selonLangue, vivant } from '../i18n';
+import { t, selonLangue, vivant } from '../i18n';
 
 /** Le contenu dans la langue de l'app (5.28). */
 const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
@@ -47,10 +47,10 @@ export interface Evenement {
 /** Note l'événement : le texte, l'étoile, et l'histoire du fil choisi. */
 export async function noterEvenement(db: BaseQuete, entreeId: Id, e: Evenement, maintenant = new Date()): Promise<void> {
   const texte = e.texte.trim();
-  let resume = 'Événement';
+  let resume = t('evenement.resume');
   if (e.filId) {
     const { fil } = await evoluerFil(db, entreeId, e.filId, 'note', texte, maintenant);
-    resume = `Événement · fil « ${fil.titre} »`;
+    resume = t('evenement.resumeFil', { titre: fil.titre });
   }
   await db.entrees
     .where('id')
