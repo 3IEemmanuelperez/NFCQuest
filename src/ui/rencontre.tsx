@@ -7,7 +7,7 @@ import {
   descriptionPnj,
   nomAttitude,
   proposerPnjs,
-  REGLE_INFLUENCER,
+  regleInfluencer,
   regleAttitude,
   surprisePnj,
   type Attitude,
@@ -218,7 +218,7 @@ function FichePnj({ pnj, entreeId, onChange }: { pnj: Pnj; entreeId: Id; onChang
       />
       <ul class="regles">
         {pnj.attitude && <li>{regleAttitude(pnj.attitude)}</li>}
-        <li>{REGLE_INFLUENCER}</li>
+        <li>{regleInfluencer()}</li>
       </ul>
     </div>
   );

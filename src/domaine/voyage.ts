@@ -1,9 +1,14 @@
 // Voyage : allures du PHB 2024, terrains du DMG 2024, heures, distance et incidents de halte.
-import donnees from '../../data/voyage.json';
+import donneesFr from '../../data/voyage.json';
+import donneesEn from '../../data/en/voyage.json';
+import donneesEs from '../../data/es/voyage.json';
 import { choisirFrais, type Hasard } from './hasard';
 import type { Meteo } from './meteo';
 import type { Moment } from './types';
-import { t, type Cle } from '../i18n';
+import { t, type Cle, selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type Allure = 'lente' | 'normale' | 'rapide';
 export type Terrain =

@@ -1,7 +1,13 @@
 // Fils narratifs : promesses, soupçons, dettes, menaces, mystères ; leurs évolutions et leur horloge.
-import donnees from '../../data/fils.json';
+import donneesFr from '../../data/fils.json';
+import donneesEn from '../../data/en/fils.json';
+import donneesEs from '../../data/es/fils.json';
 import { choisirFrais, type Hasard } from './hasard';
 import type { Id } from './types';
+import { selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type NatureFil = keyof typeof donnees.natures;
 export type SorteEvolution = keyof typeof donnees.sortes;

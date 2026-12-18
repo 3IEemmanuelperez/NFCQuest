@@ -1,8 +1,13 @@
 // Météo : un état qui dure (voir « Proposer sans décider » dans le document de game design).
 // Elle dépend du climat de la quête et de la saison, et reste souvent proche de la veille.
-import donnees from '../../data/meteo.json';
+import donneesFr from '../../data/meteo.json';
+import donneesEn from '../../data/en/meteo.json';
+import donneesEs from '../../data/es/meteo.json';
 import { choisirFrais, choisirPondere, type Hasard } from './hasard';
-import { table } from '../i18n';
+import { table, selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'canicule';
 export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';

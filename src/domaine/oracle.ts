@@ -1,11 +1,17 @@
 // L'Oracle : la question posée au destin quand on joue seul. Une probabilité, le chaos de la quête,
 // une réponse nuancée ; parfois un coup du destin, puisé d'abord dans les carnets (fils, PNJ, lieux,
 // héros) ; et des tables d'inspiration. Mécanique et tables propres à NFCQuest (data/oracle.json).
-import donnees from '../../data/oracle.json';
+import donneesFr from '../../data/oracle.json';
+import donneesEn from '../../data/en/oracle.json';
+import donneesEs from '../../data/es/oracle.json';
 import type { BaseQuete } from '../donnees/base';
 import { herosPresents } from './compagnie';
 import { choisir, choisirPondere, type Hasard } from './hasard';
 import { filsOuverts, lireEtat, listerLieux } from './jeu';
+import { selonLangue, vivant } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type Probabilite = (typeof donnees.probabilites)[number]['id'];
 export type Reponse = keyof typeof donnees.reponses;
@@ -13,9 +19,9 @@ export type Inspiration = keyof typeof donnees.inspirations;
 type Theme = keyof typeof donnees.evenements;
 type Table = keyof typeof donnees.tables;
 
-export const PROBABILITES = donnees.probabilites as { id: Probabilite; nom: string; chance: number }[];
-export const REPONSES = donnees.reponses;
-export const INSPIRATIONS = donnees.inspirations as Record<Inspiration, { nom: string; question: string; tables: Table[] }>;
+export const PROBABILITES = vivant(() => donnees.probabilites as { id: Probabilite; nom: string; chance: number }[]);
+export const REPONSES = vivant(() => donnees.reponses);
+export const INSPIRATIONS = vivant(() => donnees.inspirations as Record<Inspiration, { nom: string; question: string; tables: Table[] }>);
 
 export const CHAOS_MIN = 1;
 export const CHAOS_MAX = 9;

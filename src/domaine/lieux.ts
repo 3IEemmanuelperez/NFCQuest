@@ -1,13 +1,19 @@
 // Lieux : carnet des lieux visités et détails d'ambiance (badge Lieu).
-import donnees from '../../data/lieux.json';
+import donneesFr from '../../data/lieux.json';
+import donneesEn from '../../data/en/lieux.json';
+import donneesEs from '../../data/es/lieux.json';
 import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { Climat } from './meteo';
 import type { Id } from './types';
+import { selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type TypeLieu = keyof typeof donnees.types;
 export const TYPES_LIEU = Object.keys(donnees.types) as TypeLieu[];
 export const nomTypeLieu = (t: TypeLieu): string => donnees.types[t].nom;
-export const REGLE_REPOS_COURT = donnees.reposCourt;
+export const regleReposCourt = () => donnees.reposCourt;
 
 export interface Visite {
   queteId: Id;

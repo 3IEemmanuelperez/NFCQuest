@@ -1,7 +1,12 @@
 // Nuits : où l'on dort, la garde (calme, incident, visiteur), le repos long.
-import donnees from '../../data/nuits.json';
+import donneesFr from '../../data/nuits.json';
+import donneesEn from '../../data/en/nuits.json';
+import donneesEs from '../../data/es/nuits.json';
 import { choisirFrais, type Hasard } from './hasard';
-import { table } from '../i18n';
+import { table, selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type Couchage = 'camp' | 'abri';
 export type SorteNuit = 'calme' | 'incident' | 'visiteur';
@@ -12,9 +17,9 @@ export interface Nuit {
   texte: string; // nuit calme, ou amorce de l'événement
 }
 
-export const REGLE_REPOS_LONG = donnees.reposLong;
-export const REGLE_REPOS_INTERROMPU = donnees.reposInterrompu;
-export const SANS_RATION = donnees.sansRation;
+export const regleReposLong = () => donnees.reposLong;
+export const regleReposInterrompu = () => donnees.reposInterrompu;
+export const sansRation = () => donnees.sansRation;
 
 export const NOMS_NUIT = table<SorteNuit>({ calme: 'nuit.calme', incident: 'nuit.incident', visiteur: 'nuit.visiteur' });
 

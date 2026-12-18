@@ -1,10 +1,15 @@
 // Bestiaire : les 330 créatures du SRD 5.2.1 (français), la recherche et le générateur de rencontres.
-import habitats from '../../data/habitats.json';
+import habitatsFr from '../../data/habitats.json';
+import habitatsEn from '../../data/en/habitats.json';
+import habitatsEs from '../../data/es/habitats.json';
 import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Moment } from './types';
 import type { Terrain } from './voyage';
-import { table } from '../i18n';
+import { table, selonLangue } from '../i18n';
+
+/** Les habitats dans la langue de l'app (5.28) : les listes de créatures gardent les noms français du SRD. */
+const habitats = selonLangue(habitatsFr, habitatsEn, habitatsEs);
 
 export type Carac = 'for' | 'dex' | 'con' | 'int' | 'sag' | 'cha';
 export const CARACS: Carac[] = ['for', 'dex', 'con', 'int', 'sag', 'cha'];

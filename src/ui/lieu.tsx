@@ -5,7 +5,7 @@ import {
   cleNom,
   nomTypeLieu,
   proposerAmbiance,
-  REGLE_REPOS_COURT,
+  regleReposCourt,
   surpriseAmbiance,
   texteAmbiance,
   TYPES_LIEU,
@@ -333,7 +333,7 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (texte: string) => void; onD
       </div>
       {repos && (
         <ul class="regles">
-          <li>{REGLE_REPOS_COURT}</li>
+          <li>{regleReposCourt()}</li>
         </ul>
       )}
     </div>

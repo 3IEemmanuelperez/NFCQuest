@@ -1,13 +1,19 @@
 // Le badge Événement (2.1) : ce qui arrive et n'entre dans aucun autre badge.
 // Un orage, une cheville tordue, un rêve, une décision, une réponse de l'Oracle…
-import donnees from '../../data/evenements.json';
+import donneesFr from '../../data/evenements.json';
+import donneesEn from '../../data/en/evenements.json';
+import donneesEs from '../../data/es/evenements.json';
 import type { BaseQuete } from '../donnees/base';
 import { choisir, type Hasard } from './hasard';
 import { evoluerFil } from './jeu';
 import type { Id } from './types';
+import { selonLangue, vivant } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 type Themes = Record<string, { nom: string; idees: string[] }>;
-const THEMES = donnees.themes as Themes;
+const THEMES = vivant(() => donnees.themes as Themes);
 
 export interface IdeeEvenement {
   theme: string;

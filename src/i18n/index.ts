@@ -114,6 +114,31 @@ export function dansToutes(cle: Cle): string[] {
   return (['fr', 'en', 'es'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
 }
 
+/**
+ * Un objet relu à chaque accès : `vivant(() => x)` se comporte comme x, mais x est recalculé à chaque lecture.
+ * Pour une table de données gardée dans une constante de module, alors que la langue n'est choisie qu'ensuite.
+ */
+export function vivant<T extends object>(f: () => T): T {
+  return new Proxy(f(), {
+    get: (_c, k) => Reflect.get(f(), k),
+    has: (_c, k) => Reflect.has(f(), k),
+    ownKeys: () => Reflect.ownKeys(f()),
+    getOwnPropertyDescriptor: (_c, k) => {
+      const d = Reflect.getOwnPropertyDescriptor(f(), k);
+      return d ? { ...d, configurable: true } : undefined;
+    },
+  });
+}
+
+/**
+ * Un contenu de Questaria écrit dans chaque langue (data/x.json, data/en/x.json, data/es/x.json), de même forme :
+ * on lit toujours celui de la langue courante. Les clés, les nombres et les codes sont les mêmes partout.
+ */
+export function selonLangue<T extends object>(fr: T, en: unknown, es: unknown): T {
+  const versions = { fr, en: en as T, es: es as T };
+  return vivant(() => versions[courante]);
+}
+
 /** Pour les tests : les clés qu'une langue n'a pas encore traduites. */
 export function manquantes(l: Langue): Cle[] {
   return (Object.keys(fr) as Cle[]).filter((k) => !(k in DICTIONNAIRES[l]));

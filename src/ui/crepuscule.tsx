@@ -14,9 +14,9 @@ import type { Fil } from '../domaine/fils';
 import {
   NOMS_NUIT,
   proposerNuits,
-  REGLE_REPOS_INTERROMPU,
-  REGLE_REPOS_LONG,
-  SANS_RATION,
+  regleReposInterrompu,
+  regleReposLong,
+  sansRation,
   tirerNuit,
   type Couchage,
   type Nuit,
@@ -182,7 +182,7 @@ function Soir({
       {couchage === 'camp' && resultat?.ration && (
         <p class="contexte">
           {resultat.ration === 'aucune'
-            ? SANS_RATION
+            ? sansRation()
             : t('crepuscule.ration', { n: resultat.ration.reste })}
         </p>
       )}
@@ -245,8 +245,8 @@ function Soir({
 
       <h2>{t('crepuscule.reposLong')}</h2>
       <ul class="regles">
-        <li>{REGLE_REPOS_LONG}</li>
-        {interrompu && <li>{REGLE_REPOS_INTERROMPU}</li>}
+        <li>{regleReposLong()}</li>
+        {interrompu && <li>{regleReposInterrompu()}</li>}
       </ul>
       <label class="case">
         <input

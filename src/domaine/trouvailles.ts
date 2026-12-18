@@ -1,10 +1,15 @@
 // Trouvailles : inventaire, indices, bourse, et générateur adapté au lieu et au niveau.
-import donnees from '../../data/trouvailles.json';
+import donneesFr from '../../data/trouvailles.json';
+import donneesEn from '../../data/en/trouvailles.json';
+import donneesEs from '../../data/es/trouvailles.json';
 import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Id } from './types';
 import type { Terrain } from './voyage';
-import { t } from '../i18n';
+import { t, selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type SorteObjet = keyof typeof donnees.sortes;
 export const SORTES = Object.keys(donnees.sortes) as SorteObjet[];

@@ -1,9 +1,15 @@
 // PNJ : carnet des personnages rencontrés et générateur cohérent avec le lieu (badge Rencontre).
-import donnees from '../../data/pnj.json';
+import donneesFr from '../../data/pnj.json';
+import donneesEn from '../../data/en/pnj.json';
+import donneesEs from '../../data/es/pnj.json';
 import { choisir, choisirFrais, choisirPondere, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Id } from './types';
 import type { Terrain } from './voyage';
+import { selonLangue } from '../i18n';
+
+/** Le contenu dans la langue de l'app (5.28). */
+const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type Peuple = keyof typeof donnees.peuples;
 export type Attitude = keyof typeof donnees.attitudes;
@@ -11,7 +17,7 @@ export type Genre = 'f' | 'm';
 
 export const PEUPLES = Object.keys(donnees.peuples) as Peuple[];
 export const ATTITUDES = Object.keys(donnees.attitudes) as Attitude[];
-export const REGLE_INFLUENCER = donnees.influencer;
+export const regleInfluencer = () => donnees.influencer;
 export const nomAttitude = (a: Attitude) => donnees.attitudes[a].nom;
 export const regleAttitude = (a: Attitude) => donnees.attitudes[a].regle;
 export const nomPeuple = (p: Peuple, g?: Genre) =>

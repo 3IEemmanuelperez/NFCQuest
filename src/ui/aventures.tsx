@@ -18,7 +18,7 @@ import type { Heros } from '../domaine/heros';
 import type { ResultatOuverture } from '../domaine/jeu';
 import { nomTypeLieu } from '../domaine/lieux';
 import { nomNature } from '../domaine/fils';
-import { AventureInvalide, exporterAventure, importerAventure, lireFichierAventure, nomFichierAventure, type FichierAventure } from '../domaine/partageAventure';
+import { AventureInvalide, aventureExemple, exporterAventure, importerAventure, lireFichierAventure, nomFichierAventure, type FichierAventure } from '../domaine/partageAventure';
 import { base } from '../donnees/base';
 import { Atelier } from './atelier';
 import { Bouton, Ecran, Gras } from './commun';
@@ -199,7 +199,7 @@ export function EcranAventures({
           discret
           icone="aventure"
           onClick={async () => {
-            const brut = (await import('../../data/aventure-exemple.json')).default;
+            const brut = await aventureExemple();
             await importerAventure(base, lireFichierAventure(JSON.stringify(brut)));
             setMessage(t('avs.exemplePrete'));
             relire();
