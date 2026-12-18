@@ -328,7 +328,7 @@ function Depart({ id, onDemarree, onAnnuler }: { id: string; onDemarree: (r: Res
           try {
             onDemarree(await demarrerAventure(base, a.id, pretires ? { pretires: true } : { herosIds: choisis }));
           } catch (e) {
-            setErreur(e instanceof Error && e.message.includes('Clos') ? t('avs.journeeEnCours') : String(e));
+            setErreur(e instanceof Error && e.message === t('jeu.closDabord') ? t('avs.journeeEnCours') : String(e));
           }
         }}
       >

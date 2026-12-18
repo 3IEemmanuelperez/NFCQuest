@@ -13,6 +13,7 @@ import type { Heros } from '../domaine/heros';
 import { RE_FORMULE } from '../domaine/sorts';
 import { jeterFormule, Jet } from './des';
 import { Termes } from './regles';
+import { t } from '../i18n';
 
 export function useAptitudes(): Aptitudes | undefined {
   const [a, setA] = useState<Aptitudes>();
@@ -58,7 +59,7 @@ export function TexteVivant({ texte, libelle }: { texte: string; libelle: string
 
 export function BlocAptitudes({ h, garder }: { h: Heros; garder: (h: Heros) => void }) {
   const a = useAptitudes();
-  if (!a) return <p class="contexte">Ouverture des aptitudes…</p>;
+  if (!a) return <p class="contexte">{t('aptU.ouverture')}</p>;
   const ressources = ressourcesDuHeros(h, a);
   const des = desDeClasse(h, a);
   const liste = aptitudesDuHeros(h, a);

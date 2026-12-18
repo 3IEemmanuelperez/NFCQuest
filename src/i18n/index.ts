@@ -109,6 +109,11 @@ export function enFrancais(texte: string): string {
   return cle ? (fr as Record<string, string>)[cle]! : texte;
 }
 
+/** Le texte d'une clé dans chaque langue : pour reconnaître un résumé du journal écrit dans une autre langue. */
+export function dansToutes(cle: Cle): string[] {
+  return (['fr', 'en', 'es'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
+}
+
 /** Pour les tests : les clés qu'une langue n'a pas encore traduites. */
 export function manquantes(l: Langue): Cle[] {
   return (Object.keys(fr) as Cle[]).filter((k) => !(k in DICTIONNAIRES[l]));

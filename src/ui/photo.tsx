@@ -8,6 +8,7 @@ import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
 import { preparerImage } from './carte';
 import { Ico } from './icones';
+import { t } from '../i18n';
 
 // Les autres écrans (accueil, journal) se relisent quand une photo change.
 const ecouteurs = new Set<() => void>();
@@ -46,13 +47,13 @@ export function BandeauJour({ journeeId, modifiable = false, petit = false }: { 
   }, [journeeId]);
   const lien = useLien(photo ?? undefined);
   if (!journeeId || photo === undefined) return null;
-  if (!photo) return modifiable ? <ChoixPhoto journeeId={journeeId} libelle="Photo du jour (facultatif)" /> : null;
+  if (!photo) return modifiable ? <ChoixPhoto journeeId={journeeId} libelle={t('photoU.facultatif')} /> : null;
   return (
     <>
       {lien && <Cadre photo={photo} lien={lien} modifiable={modifiable} petit={petit} />}
       {modifiable && (
         <div class="rangee bandeau-actions">
-          <ChoixPhoto journeeId={journeeId} libelle="Changer" />
+          <ChoixPhoto journeeId={journeeId} libelle={t('photoU.changer')} />
           <button
             class="choix"
             onClick={async () => {
@@ -61,7 +62,7 @@ export function BandeauJour({ journeeId, modifiable = false, petit = false }: { 
             }}
           >
             <Ico n="annuler" />
-            Retirer
+            {t('photoU.retirer')}
           </button>
         </div>
       )}
@@ -76,7 +77,7 @@ function ChoixPhoto({ journeeId, libelle }: { journeeId: Id; libelle: string }) 
     <>
       <label class="choix choix-image choix-photo">
         <Ico n="photo" />
-        {attente ? 'Préparation…' : libelle}
+        {attente ? t('photoU.preparation') : libelle}
         <input
           type="file"
           accept="image/*"
@@ -93,7 +94,7 @@ function ChoixPhoto({ journeeId, libelle }: { journeeId: Id; libelle: string }) 
               await enregistrerPhoto(base, journeeId, await preparerImage(f, COTE_PHOTO));
               signaler();
             } catch {
-              setErreur('Cette photo ne se lit pas. Essaie une autre image.');
+              setErreur(t('photoU.erreur'));
             } finally {
               setAttente(false);
             }
@@ -150,11 +151,11 @@ function Cadre({ photo, lien, modifiable, petit }: { photo: PhotoJour; lien: str
     >
       <img
         src={lien}
-        alt="Photo du jour"
+        alt={t('photoU.alt')}
         draggable={false}
         style={{ objectPosition: `${cadrage.x * 100}% ${cadrage.y * 100}%` }}
       />
-      {modifiable && <span class="bandeau-aide">glisse pour cadrer</span>}
+      {modifiable && <span class="bandeau-aide">{t('photoU.cadrer')}</span>}
     </div>
   );
 }

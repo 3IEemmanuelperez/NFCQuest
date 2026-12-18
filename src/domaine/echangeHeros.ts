@@ -4,6 +4,7 @@ import type { BaseQuete } from '../donnees/base';
 import { listerHeros, xpDesHeros } from './compagnie';
 import { normaliserHeros, type Heros } from './heros';
 import { depuisBase64, versBase64 } from './photos';
+import { t } from '../i18n';
 
 export interface HerosExporte {
   fiche: Heros;
@@ -38,13 +39,13 @@ export function lireFichierHeros(texte: string): FichierHeros {
   try {
     f = JSON.parse(texte);
   } catch {
-    throw new Error('Ce fichier n’est pas un fichier de héros Questaria.');
+    throw new Error(t('echange.pasHeros'));
   }
   const x = f as Partial<FichierHeros>;
-  if (x?.format !== 'nfcquest-heros' || !Array.isArray(x.heros)) throw new Error('Ce fichier n’est pas un fichier de héros Questaria.');
-  if (x.version !== 1) throw new Error('Ce fichier de héros vient d’une version plus récente de Questaria.');
+  if (x?.format !== 'nfcquest-heros' || !Array.isArray(x.heros)) throw new Error(t('echange.pasHeros'));
+  if (x.version !== 1) throw new Error(t('echange.tropRecent'));
   const bons = x.heros.filter((h) => h && typeof h.fiche === 'object' && typeof h.fiche.nom === 'string' && typeof h.fiche.classe === 'string');
-  if (!bons.length) throw new Error('Ce fichier ne contient aucun héros.');
+  if (!bons.length) throw new Error(t('echange.aucun'));
   return { ...(x as FichierHeros), heros: bons };
 }
 
@@ -71,8 +72,10 @@ export async function importerHeros(db: BaseQuete, f: FichierHeros, maintenant =
 
 /** Le nom du fichier : « Questaria - héros - Aldric, Mira.json ». */
 export const nomFichierHeros = (f: FichierHeros) =>
-  `Questaria - héros - ${f.heros
-    .map((h) => h.fiche.nom.trim() || 'Sans nom')
-    .join(', ')
-    .replace(/[\\/:*?"<>|]+/g, '-')
-    .slice(0, 80)}.json`;
+  `${t('echange.fichier', {
+    noms: f.heros
+      .map((h) => h.fiche.nom.trim() || t('echange.sansNom'))
+      .join(', ')
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .slice(0, 80),
+  })}.json`;

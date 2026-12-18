@@ -4,6 +4,7 @@ import type { BaseQuete } from '../donnees/base';
 import type { Aventure } from './aventure';
 import { normaliserHeros } from './heros';
 import { SRD } from './univers';
+import { t } from '../i18n';
 
 export const FORMAT_AVENTURE = 'questaria-aventure';
 export const EXTENSION_AVENTURE = '.questaria';
@@ -33,7 +34,7 @@ export async function completerAventure(db: BaseQuete, a: Aventure): Promise<Ave
 
 export async function exporterAventure(db: BaseQuete, id: string): Promise<FichierAventure> {
   const a = await db.aventures.get(id);
-  if (!a) throw new Error('Aventure introuvable.');
+  if (!a) throw new Error(t('partage.introuvable'));
   const { importeeLe: _, ...propre } = await completerAventure(db, a);
   return { format: FORMAT_AVENTURE, version: 1, aventure: propre as Aventure };
 }
@@ -57,18 +58,18 @@ export function lireFichierAventure(brut: string): FichierAventure {
   try {
     d = JSON.parse(brut);
   } catch {
-    throw new AventureInvalide('Ce fichier n’est pas une aventure Questaria.');
+    throw new AventureInvalide(t('partage.pasAventure'));
   }
   const f = d as Partial<FichierAventure>;
   const a = f.aventure as Partial<Aventure> | undefined;
   if (f.format !== FORMAT_AVENTURE || !a || typeof a.id !== 'string' || !Array.isArray(a.chapitres) || !a.chapitres.length) {
-    throw new AventureInvalide('Ce fichier n’est pas une aventure Questaria.');
+    throw new AventureInvalide(t('partage.pasAventure'));
   }
-  if (f.version !== 1) throw new AventureInvalide('Cette aventure vient d’une version plus récente de Questaria : mets l’app à jour.');
+  if (f.version !== 1) throw new AventureInvalide(t('partage.tropRecente'));
   // Tout ce qui manque est remis à vide : un fichier écrit à la main reste lisible.
   const aventure: Aventure = {
     id: a.id,
-    titre: texte(a.titre) || 'Aventure sans titre',
+    titre: texte(a.titre) || t('avs.sansTitre'),
     auteur: texte(a.auteur),
     accroche: texte(a.accroche),
     ...(a.niveau ? { niveau: texte(a.niveau) } : {}),

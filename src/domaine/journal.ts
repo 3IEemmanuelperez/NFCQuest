@@ -1,6 +1,7 @@
 // Manipuler le journal (2.2) : effacer une entrée et ce qu'elle a créé, la faire monter ou descendre.
 import type { BaseQuete } from '../donnees/base';
 import type { Entree, Id, Trace } from './types';
+import { t } from '../i18n';
 
 /** Aube et Crépuscule bornent la journée : ils ne s'effacent ni ne se déplacent. */
 const BORNES = new Set<string>(['aube', 'crepuscule']);
@@ -19,10 +20,10 @@ export interface BilanEffacementEntree {
 
 export async function bilanEffacementEntree(db: BaseQuete, id: Id): Promise<BilanEffacementEntree> {
   const e = await db.entrees.get(id);
-  if (!e) return { interdit: 'Cette entrée n’existe plus.', lignes: [], avis: [] };
+  if (!e) return { interdit: t('journalE.nExistePlus'), lignes: [], avis: [] };
   if (estBorne(e)) {
     return {
-      interdit: `${e.badge === 'aube' ? 'L’Aube' : 'Le Crépuscule'} ouvre ou ferme une journée : cette ligne ne s’efface pas. Tu peux en corriger le texte.`,
+      interdit: e.badge === 'aube' ? t('journalE.borneAube') : t('journalE.borneCrepuscule'),
       lignes: [],
       avis: [],
     };
@@ -30,52 +31,52 @@ export async function bilanEffacementEntree(db: BaseQuete, id: Id): Promise<Bila
   const lignes: string[] = [];
   const avis: string[] = [];
   const combats = await db.combats.where('entreeId').equals(id).toArray();
-  for (const c of combats) lignes.push(`le combat${c.xp ? `, et ses ${c.xp} XP` : ''}`);
-  for (const t of e.traces ?? []) {
-    switch (t.sorte) {
+  for (const c of combats) lignes.push(c.xp ? t('journalE.combatXp', { xp: c.xp }) : t('journalE.combat'));
+  for (const tr of e.traces ?? []) {
+    switch (tr.sorte) {
       case 'lieu': {
-        const l = await db.lieux.get(t.id);
+        const l = await db.lieux.get(tr.id);
         if (!l) break;
-        if (t.cree && l.visites.length <= 1) lignes.push(`le lieu « ${l.nom} »`);
-        else if (t.le) lignes.push(`la visite à « ${l.nom} »`);
+        if (tr.cree && l.visites.length <= 1) lignes.push(t('journalE.lieu', { nom: l.nom }));
+        else if (tr.le) lignes.push(t('journalE.visite', { nom: l.nom }));
         break;
       }
       case 'pnj': {
-        const p = await db.pnjs.get(t.id);
+        const p = await db.pnjs.get(tr.id);
         if (!p) break;
-        lignes.push(t.cree && p.rencontres.length <= 1 ? `le PNJ « ${p.nom} »` : `la rencontre avec « ${p.nom} »`);
+        lignes.push(tr.cree && p.rencontres.length <= 1 ? t('journalE.pnj', { nom: p.nom }) : t('journalE.rencontre', { nom: p.nom }));
         break;
       }
       case 'objet': {
-        const o = await db.objets.get(t.id);
-        if (o) lignes.push(t.cree ? `l’objet « ${o.nom} »` : `${t.quantite} × « ${o.nom} » de l’inventaire`);
+        const o = await db.objets.get(tr.id);
+        if (o) lignes.push(tr.cree ? t('journalE.objet', { nom: o.nom }) : t('journalE.objets', { n: tr.quantite, nom: o.nom }));
         break;
       }
       case 'indice': {
-        const i = await db.indices.get(t.id);
-        if (i) lignes.push(`l’indice « ${i.texte} »`);
+        const i = await db.indices.get(tr.id);
+        if (i) lignes.push(t('journalE.indice', { texte: i.texte }));
         break;
       }
       case 'pieces':
-        lignes.push(`${[t.po && `${t.po} po`, t.pa && `${t.pa} pa`, t.pc && `${t.pc} pc`].filter(Boolean).join(', ')} de la bourse`);
+        lignes.push(t('journalE.bourse', { pieces: [tr.po && t('avs.po', { n: tr.po }), tr.pa && t('journalE.pa', { n: tr.pa }), tr.pc && t('journalE.pc', { n: tr.pc })].filter(Boolean).join(', ') }));
         break;
       case 'fil': {
-        const f = await db.fils.get(t.id);
-        if (f) lignes.push(`le fil « ${f.titre} » et son histoire`);
+        const f = await db.fils.get(tr.id);
+        if (f) lignes.push(t('journalE.fil', { titre: f.titre }));
         break;
       }
       case 'evolution': {
-        const f = await db.fils.get(t.filId);
-        if (f) lignes.push(`une étape du fil « ${f.titre} »`);
+        const f = await db.fils.get(tr.filId);
+        if (f) lignes.push(t('journalE.etape', { titre: f.titre }));
         break;
       }
     }
   }
   if (!e.traces && ['lieu', 'rencontre', 'trouvaille', 'fil'].includes(e.badge)) {
-    avis.push('Cette entrée date d’avant la 2.2 : ce qu’elle a mis dans les carnets y reste. Efface-le là si besoin.');
+    avis.push(t('journalE.avant22'));
   }
-  if (e.badge === 'route' && /départ|reprise|halte/.test(e.resume)) {
-    avis.push('Le voyage en cours n’est pas modifié : seule la ligne disparaît.');
+  if (e.badge === 'route' && /départ|reprise|halte|setting out|resuming|halt|salida|reanuda|alto/.test(e.resume)) {
+    avis.push(t('journalE.voyage'));
   }
   return { lignes, avis };
 }
@@ -168,7 +169,7 @@ export async function effacerEntree(db: BaseQuete, id: Id): Promise<void> {
   await db.transaction('rw', [db.entrees, db.combats, db.lieux, db.pnjs, db.objets, db.indices, db.fils, db.meta, db.journees, db.donjons], async () => {
     const e = await db.entrees.get(id);
     if (!e) return;
-    if (estBorne(e)) throw new Error('L’Aube et le Crépuscule ne s’effacent pas.');
+    if (estBorne(e)) throw new Error(t('journalE.bornes'));
     await db.combats.where('entreeId').equals(id).delete();
     for (const t of [...(e.traces ?? [])].reverse()) await defaire(db, t);
     await db.entrees.delete(id);

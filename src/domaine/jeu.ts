@@ -61,6 +61,7 @@ import {
   type Mode,
   type Moment,
   type Quete, estOuverte, type NatureLien, type Trace } from './types';
+import { dansToutes, t, tp } from '../i18n';
 
 export const DELAI_DOUBLON_MS = 10_000;
 
@@ -173,7 +174,7 @@ export async function traiterTap(
         entreeId = await jalonInterne(db, action.badge, maintenant, action.mode);
         if (badge === 'lieu' && journee?.mode === 'sur-place' && journee.lieuId) {
           const lieu = await db.lieux.get(journee.lieuId);
-          if (lieu) await db.entrees.update(entreeId, { resume: `Lieu : toujours à ${lieu.nom}` });
+          if (lieu) await db.entrees.update(entreeId, { resume: t('jeu.toujoursA', { nom: lieu.nom }) });
         }
         break;
       case 'declarer-quete':
@@ -223,10 +224,10 @@ export async function declarerQuete(
 ): Promise<ResultatOuverture> {
   return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.meta, db.heros], async () => {
     const avant = await lireEtat(db);
-    if (avant.etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    if (avant.etat === 'E2') throw new Error(t('jeu.closDabord'));
     // Une quête en cours (journée fermée) passe en pause : on y reviendra.
     if (avant.quete) await db.quetes.update(avant.quete.id, { statut: 'pause' });
-    const titreNet = titre.trim() || 'Quête sans nom';
+    const titreNet = titre.trim() || t('jeu.queteSansNom');
     const quete: Quete = {
       id: nouvelId(),
       titre: titreNet,
@@ -246,7 +247,7 @@ export async function declarerQuete(
       db,
       maintenant,
       options.hasard ?? Math.random,
-      `début de la quête « ${titreNet} »`,
+      t('jeu.debutQuete', { titre: titreNet }),
     );
     const rejoueeId = await rejouerAttente(db, maintenant);
     return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
@@ -259,7 +260,7 @@ export async function ouvrirJournee(
   h: Hasard = Math.random,
 ): Promise<ResultatOuverture> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
-    if ((await lireEtat(db)).etat !== 'E1') throw new Error('Aucune journée à ouvrir.');
+    if ((await lireEtat(db)).etat !== 'E1') throw new Error(t('jeu.aucuneJourneeAOuvrir'));
     const entreeId = await ouvrirJourneeInterne(db, maintenant, h);
     const rejoueeId = await rejouerAttente(db, maintenant);
     return rejoueeId ? { entreeId, rejoueeId } : { entreeId };
@@ -270,7 +271,7 @@ export async function ouvrirJournee(
 export async function cloreQuete(db: BaseQuete, issue: IssueQuete, maintenant = new Date()): Promise<Id> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, db.meta, async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete) throw new Error('Aucune quête en cours.');
+    if (!quete) throw new Error(t('jeu.aucuneQuete'));
     if (journee?.ouverte) await fermerJourneeInterne(db, maintenant);
     // Une milliseconde après la fin de journée, pour garder l'ordre du journal.
     const fin = new Date(maintenant.getTime() + 1).toISOString();
@@ -279,7 +280,7 @@ export async function cloreQuete(db: BaseQuete, issue: IssueQuete, maintenant = 
       ...(journee ? { journeeId: journee.id } : {}),
       badge: 'crepuscule',
       contexte: { jour: quete.jourCourant, moment: 'soir', mode: journee?.mode ?? 'indetermine' },
-      resume: `Quête close : ${NOMS_ISSUES[issue]}`,
+      resume: t('jeu.queteClose', { issue: NOMS_ISSUES[issue] }),
       creeLe: fin,
     });
     await db.quetes.update(quete.id, { statut: issue, fin });
@@ -305,7 +306,7 @@ export async function mettreEnPause(db: BaseQuete): Promise<void> {
   await db.transaction('rw', db.quetes, db.journees, async () => {
     const { etat, quete } = await lireEtat(db);
     if (!quete) return;
-    if (etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    if (etat === 'E2') throw new Error(t('jeu.closDabord'));
     await db.quetes.update(quete.id, { statut: 'pause' });
   });
 }
@@ -314,9 +315,9 @@ export async function mettreEnPause(db: BaseQuete): Promise<void> {
 export async function reprendreQuete(db: BaseQuete, queteId: Id): Promise<void> {
   await db.transaction('rw', db.quetes, db.journees, async () => {
     const { etat, quete } = await lireEtat(db);
-    if (etat === 'E2') throw new Error('Clos d’abord la journée en cours.');
+    if (etat === 'E2') throw new Error(t('jeu.closDabord'));
     const cible = await db.quetes.get(queteId);
-    if (!cible || cible.statut !== 'pause') throw new Error('Cette quête n’est pas en pause.');
+    if (!cible || cible.statut !== 'pause') throw new Error(t('jeu.pasEnPause'));
     if (quete) await db.quetes.update(quete.id, { statut: 'pause' });
     await db.quetes.update(queteId, { statut: 'active' });
   });
@@ -353,7 +354,7 @@ export async function noterHorsQuete(db: BaseQuete, badge: BadgeId, maintenant =
     return ajouterEntree(db, {
       badge,
       contexte: { jour: 0, moment: momentReel(maintenant), mode: 'indetermine' },
-      resume: `${NOMS_BADGES[badge]} (hors quête)`,
+      resume: t('jeu.horsQuete', { badge: NOMS_BADGES[badge] }),
       creeLe: maintenant.toISOString(),
     });
   });
@@ -375,7 +376,7 @@ export async function completerEntree(db: BaseQuete, id: Id, texte: string): Pro
 /** Le joueur fixe lui-même la météo du jour, ou garde une proposition. */
 export async function changerMeteo(db: BaseQuete, meteo: Meteo): Promise<void> {
   const { journee } = await lireEtat(db);
-  if (!journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  if (!journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
   await db.journees.update(journee.id, { meteo });
 }
 
@@ -394,8 +395,8 @@ export interface ChoixTrajet {
 export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): Promise<Trajet> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
-    const destination = choix.destination.trim() || 'une destination inconnue';
+    if (!quete || !journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
+    const destination = choix.destination.trim() || t('jeu.destinationInconnue');
     const ancien = quete.trajet;
     const memeVoyage = ancien && ancien.destination === destination;
     const trajet: Trajet = {
@@ -418,7 +419,7 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       ? dureeFloue(trajet.distanceKm - trajet.parcouruKm, trajet.moyen)
       : dureeTotale(trajet.distanceKm, trajet.moyen);
     await db.entrees.update(entreeId, {
-      resume: `Route : ${memeVoyage ? 'reprise' : 'départ'} vers ${destination}, ${nomMoyen(trajet.moyen ?? 'pied')} (${nomTerrain(trajet.terrain)}, allure ${allure}) ; ${duree}`,
+      resume: t(memeVoyage ? 'jeu.routeReprise' : 'jeu.routeDepart', { destination, moyen: nomMoyen(trajet.moyen ?? 'pied'), terrain: nomTerrain(trajet.terrain), allure, duree }),
     });
     return trajet;
   });
@@ -439,7 +440,7 @@ export interface ResultatHalte {
 export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number, avecMarcheForcee = reglages().marcheForcee): Promise<ResultatHalte> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete?.trajet || !journee?.ouverte) throw new Error('Aucun voyage en cours.');
+    if (!quete?.trajet || !journee?.ouverte) throw new Error(t('jeu.aucunVoyage'));
     const avant = journee.heuresMarche ?? 0;
     const heure = (journee.heure ?? HEURE_AUBE) + heures;
     const moment = momentDeLHeure(heure);
@@ -447,8 +448,8 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number, av
     await db.quetes.update(quete.id, { trajet: m.trajet });
     await db.journees.update(journee.id, { heure, heuresMarche: avant + heures, moment });
     const resume = m.arrive
-      ? `Route : halte après ${heures} h ; arrivée en vue de ${m.trajet.destination}`
-      : `Route : halte après ${heures} h ; ${dureeFloue(m.reste, m.trajet.moyen)} jusqu'à ${m.trajet.destination}`;
+      ? t('jeu.halteArrivee', { h: heures, destination: m.trajet.destination })
+      : t('jeu.halte', { h: heures, reste: dureeFloue(m.reste, m.trajet.moyen), destination: m.trajet.destination });
     await db.entrees.where('id').equals(entreeId).modify((e) => {
       e.resume = resume;
       e.contexte.moment = moment;
@@ -500,7 +501,7 @@ export async function arriver(
 ): Promise<Lieu> {
   const lieu = await db.transaction('rw', db.quetes, db.journees, db.entrees, db.lieux, async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+    if (!quete || !journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
 
     let lieu: Lieu | undefined;
     let cree = false;
@@ -514,7 +515,7 @@ export async function arriver(
         cree = true;
         lieu = {
           id: crypto.randomUUID(),
-          nom: choix.nouveau.nom.trim() || 'Lieu sans nom',
+          nom: choix.nouveau.nom.trim() || t('jeu.lieuSansNom'),
           type: choix.nouveau.type,
           eau: choix.nouveau.eau,
           ...(choix.nouveau.climat ? { climat: choix.nouveau.climat } : {}),
@@ -523,7 +524,7 @@ export async function arriver(
         };
       }
     }
-    if (!lieu) throw new Error('Lieu introuvable.');
+    if (!lieu) throw new Error(t('jeu.lieuIntrouvable'));
 
     const dejaVenu = lieu.visites.length > 0;
     const memeJour = lieu.visites.some((v) => v.queteId === quete.id && v.jour === journee.numero);
@@ -541,12 +542,12 @@ export async function arriver(
     const quoi = `${lieu.nom} (${nomTypeLieu(lieu.type)})`;
     const resume =
       finDuVoyage && trajet
-        ? `Lieu : arrivée à ${quoi}`
+        ? t('jeu.lieuArrivee', { quoi })
         : trajet
-          ? `Lieu : ${quoi}, étape sur la route de ${trajet.destination}`
+          ? t('jeu.lieuEtape', { quoi, destination: trajet.destination })
           : dejaVenu
-            ? `Lieu : retour à ${quoi}`
-            : `Lieu : ${quoi}`;
+            ? t('jeu.lieuRetour', { quoi })
+            : t('jeu.lieu', { quoi });
     await db.entrees.update(entreeId, { resume });
     return lieu;
   });
@@ -558,7 +559,7 @@ export async function arriver(
 /** Sur place, le temps passe : l'heure et le moment avancent (pas les heures de marche). */
 export async function laisserPasserTemps(db: BaseQuete, heures: number): Promise<number> {
   const { journee } = await lireEtat(db);
-  if (!journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  if (!journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
   const heure = (journee.heure ?? HEURE_AUBE) + heures;
   await db.journees.update(journee.id, { heure, moment: momentDeLHeure(heure) });
   return heure;
@@ -594,8 +595,8 @@ export type NouveauPnj = Omit<Pnj, 'id' | 'rencontres' | 'creeLe' | 'lieuId'>;
 
 function resumeRencontre(p: Pnj, retour: boolean): string {
   const qui = descriptionPnj(p);
-  const attitude = p.attitude ? `, attitude ${nomAttitude(p.attitude)}` : '';
-  return `Rencontre : ${retour ? 'retrouvailles avec ' : ''}${p.nom}${qui ? ` (${qui})` : ''}${attitude}`;
+  const attitude = p.attitude ? t('jeu.attitude', { attitude: nomAttitude(p.attitude) }) : '';
+  return t('jeu.rencontre', { qui: `${retour ? t('jeu.retrouvailles') : ''}${p.nom}${qui ? ` (${qui})` : ''}${attitude}` });
 }
 
 /** Note la rencontre d'un PNJ connu ou nouveau ; un nouveau PNJ rencontré dans un lieu y habite. */
@@ -607,7 +608,7 @@ export async function rencontrer(
 ): Promise<Pnj> {
   const rencontre = await db.transaction('rw', db.quetes, db.journees, db.entrees, db.pnjs, async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+    if (!quete || !journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
     let pnj: Pnj | undefined;
     let retour = false;
     let cree = false;
@@ -620,7 +621,7 @@ export async function rencontrer(
       retour = !!pnj;
       if (!pnj) {
         cree = true;
-        const nom = choix.nouveau.nom.trim() || 'Inconnu';
+        const nom = choix.nouveau.nom.trim() || t('jeu.inconnu');
         pnj = {
           ...Object.fromEntries(Object.entries(choix.nouveau).filter(([, v]) => v !== undefined && v !== '')),
           nom,
@@ -631,7 +632,7 @@ export async function rencontrer(
         } as Pnj;
       }
     }
-    if (!pnj) throw new Error('PNJ introuvable.');
+    if (!pnj) throw new Error(t('jeu.pnjIntrouvable'));
     pnj.rencontres.push({
       queteId: quete.id,
       jour: journee.numero,
@@ -651,12 +652,12 @@ export async function rencontrer(
 export async function changerAttitude(db: BaseQuete, pnjId: Id, attitude: Attitude, entreeId?: Id): Promise<Pnj> {
   return db.transaction('rw', db.pnjs, db.entrees, async () => {
     const pnj = await db.pnjs.get(pnjId);
-    if (!pnj) throw new Error('PNJ introuvable.');
+    if (!pnj) throw new Error(t('jeu.pnjIntrouvable'));
     pnj.attitude = attitude;
     await db.pnjs.put(pnj);
     if (entreeId) {
       const e = await db.entrees.get(entreeId);
-      const retour = !!e?.resume.includes('retrouvailles');
+      const retour = dansToutes('jeu.retrouvailles').some((x) => e?.resume.includes(x));
       await db.entrees.update(entreeId, { resume: resumeRencontre(pnj, retour) });
     }
     return pnj;
@@ -710,7 +711,7 @@ export async function noterCombat(
 ): Promise<ResultatCombat> {
   const r = await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.combats, db.xpBonus], async () => {
     const { quete, journee } = await lireEtat(db);
-    if (!quete || !journee) throw new Error('Aucune quête en cours.');
+    if (!quete || !journee) throw new Error(t('jeu.aucuneQuete'));
     const avant = await progressionHeros(db);
     const existant = await db.combats.where('entreeId').equals(entreeId).first();
     const adversaires = saisie.adversaires.filter((g) => g.nombre > 0 && g.nom.trim());
@@ -731,12 +732,12 @@ export async function noterCombat(
       ...((saisie.herosIds ?? existant?.herosIds) ? { herosIds: saisie.herosIds ?? existant!.herosIds! } : {}),
     };
     await db.combats.put(combat);
-    const qui = libelleAdversaires(adversaires) || 'adversaires inconnus';
-    const morceaux = [`Combat : ${qui}`, nomIssue(combat.issue)];
-    if (combat.rounds) morceaux.push(`en ${combat.rounds} round${combat.rounds > 1 ? 's' : ''}`);
-    if (combat.xp > 0) morceaux.push(`${formatXp(combat.xp)} XP`);
-    if (combat.pvPerdus) morceaux.push(`${combat.pvPerdus} PV perdus`);
-    await db.entrees.update(entreeId, { resume: morceaux.join(' ; ') });
+    const qui = libelleAdversaires(adversaires) || t('jeu.adversairesInconnus');
+    const morceaux = [t('jeu.combat', { qui }), nomIssue(combat.issue)];
+    if (combat.rounds) morceaux.push(tp('jeu.rounds', combat.rounds));
+    if (combat.xp > 0) morceaux.push(t('jeu.xp', { xp: formatXp(combat.xp) }));
+    if (combat.pvPerdus) morceaux.push(t('jeu.pvPerdus', { n: combat.pvPerdus }));
+    await db.entrees.update(entreeId, { resume: morceaux.join(t('jeu.separateur')) });
     return { combat, avant, apres: await progressionHeros(db) };
   });
   // Aventure : la victoire sur une rencontre préparée compte.
@@ -775,7 +776,7 @@ export async function accorderXpBonus(
         moment: journee?.moment ?? momentReel(maintenant),
         mode: journee?.mode ?? 'indetermine',
       },
-      resume: `XP bonus : ${formatXp(m)}${raison.trim() ? ` (${raison.trim()})` : ''}`,
+      resume: t('jeu.xpBonus', { xp: `${formatXp(m)}${raison.trim() ? ` (${raison.trim()})` : ''}` }),
       creeLe: maintenant.toISOString(),
       ...(quete ? { queteId: quete.id } : {}),
       ...(journee ? { journeeId: journee.id } : {}),
@@ -802,7 +803,7 @@ export async function ajusterBourse(db: BaseQuete, delta: Bourse): Promise<Bours
 export async function ajouterTrouvaille(
   db: BaseQuete,
   entreeId: Id,
-  t: Trouvaille,
+  tr: Trouvaille,
   maintenant = new Date(),
 ): Promise<void> {
   await db.transaction('rw', [db.quetes, db.journees, db.entrees, db.objets, db.indices, db.meta], async () => {
@@ -812,39 +813,40 @@ export async function ajouterTrouvaille(
       ...(journee ? { jour: journee.numero } : {}),
       ...(journee?.lieuId ? { lieuId: journee.lieuId } : {}),
     };
-    if (t.type === 'objet') {
-      const nom = t.nom.trim() || 'objet sans nom';
+    if (tr.type === 'objet') {
+      const nom = tr.nom.trim() || t('jeu.objetSansNom');
       // Même nom, encore dans l'inventaire : on empile.
       const deja = (await db.objets.where('nom').equals(nom).toArray()).find((o) => !o.epuise);
       if (deja) {
-        await db.objets.update(deja.id, { quantite: deja.quantite + Math.max(1, t.quantite) });
-        await tracer(db, entreeId, { sorte: 'objet', id: deja.id, cree: false, quantite: Math.max(1, t.quantite) });
+        await db.objets.update(deja.id, { quantite: deja.quantite + Math.max(1, tr.quantite) });
+        await tracer(db, entreeId, { sorte: 'objet', id: deja.id, cree: false, quantite: Math.max(1, tr.quantite) });
       } else {
         const id = crypto.randomUUID();
-        await tracer(db, entreeId, { sorte: 'objet', id, cree: true, quantite: Math.max(1, t.quantite) });
+        await tracer(db, entreeId, { sorte: 'objet', id, cree: true, quantite: Math.max(1, tr.quantite) });
         await db.objets.add({
           id,
           nom,
-          quantite: Math.max(1, t.quantite),
-          sorte: t.sorte,
+          quantite: Math.max(1, tr.quantite),
+          sorte: tr.sorte,
           origine,
           creeLe: maintenant.toISOString(),
-          ...(t.valeurPo ? { valeurPo: t.valeurPo } : {}),
+          ...(tr.valeurPo ? { valeurPo: tr.valeurPo } : {}),
         });
       }
-    } else if (t.type === 'pieces') {
-      const b = ajouterPieces(await lireBourse(db), t.pieces);
+    } else if (tr.type === 'pieces') {
+      const b = ajouterPieces(await lireBourse(db), tr.pieces);
       await db.meta.put({ cle: 'bourse', valeur: b });
-      await tracer(db, entreeId, { sorte: 'pieces', ...t.pieces });
+      await tracer(db, entreeId, { sorte: 'pieces', ...tr.pieces });
     } else {
       const id = crypto.randomUUID();
-      await db.indices.add({ id, texte: t.texte.trim(), origine, creeLe: maintenant.toISOString() });
+      await db.indices.add({ id, texte: tr.texte.trim(), origine, creeLe: maintenant.toISOString() });
       await tracer(db, entreeId, { sorte: 'indice', id });
     }
     const e = await db.entrees.get(entreeId);
     if (e) {
-      const ajout = libelleTrouvaille(t);
-      const resume = e.resume.startsWith('Trouvaille : ') ? `${e.resume}, ${ajout}` : `Trouvaille : ${ajout}`;
+      const ajout = libelleTrouvaille(tr);
+      const deja = dansToutes('jeu.trouvaille').some((x) => e.resume.startsWith(x.split('{')[0]!));
+      const resume = deja ? `${e.resume}, ${ajout}` : t('jeu.trouvaille', { quoi: ajout });
       await db.entrees.update(entreeId, { resume });
     }
   });
@@ -934,7 +936,7 @@ export async function ouvrirFil(db: BaseQuete, entreeId: Id, n: NouveauFil, main
     const ctx = await contexteEvolution(db);
     const fil: Fil = {
       id: crypto.randomUUID(),
-      titre: n.titre.trim() || 'Fil sans nom',
+      titre: n.titre.trim() || t('jeu.filSansNom'),
       nature: n.nature,
       statut: 'ouvert',
       pnjIds: n.pnjIds,
@@ -947,7 +949,7 @@ export async function ouvrirFil(db: BaseQuete, entreeId: Id, n: NouveauFil, main
     };
     await db.fils.add(fil);
     for (const id of n.indiceIds) await db.indices.update(id, { filId: fil.id });
-    await db.entrees.update(entreeId, { resume: `Fil ouvert : ${fil.titre} (${nomNature(fil.nature)})` });
+    await db.entrees.update(entreeId, { resume: t('jeu.filOuvert', { titre: fil.titre, nature: nomNature(fil.nature) }) });
     await tracer(db, entreeId, { sorte: 'fil', id: fil.id });
     return fil;
   });
@@ -964,7 +966,7 @@ export async function evoluerFil(
 ): Promise<{ fil: Fil; eclate: boolean }> {
   return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.fils], async () => {
     const fil = await db.fils.get(filId);
-    if (!fil) throw new Error('Fil introuvable.');
+    if (!fil) throw new Error(t('jeu.filIntrouvable'));
     const etaitPleine = horlogePleine(fil);
     fil.evolutions.push({
       sorte,
@@ -979,10 +981,10 @@ export async function evoluerFil(
     const eclate = !etaitPleine && horlogePleine(fil);
     const quoi =
       sorte === 'resolution'
-        ? `Fil résolu : ${fil.titre}`
+        ? t('jeu.filResolu', { titre: fil.titre })
         : sorte === 'abandon'
-          ? `Fil abandonné : ${fil.titre}`
-          : `Fil « ${fil.titre} » : ${nomSorteEvolution(sorte)}${texte.trim() ? ` — ${texte.trim()}` : ''}`;
+          ? t('jeu.filAbandonne', { titre: fil.titre })
+          : t('jeu.filEvolution', { titre: fil.titre, sorte: `${nomSorteEvolution(sorte)}${texte.trim() ? ` — ${texte.trim()}` : ''}` });
     if (entreeId) await db.entrees.update(entreeId, { resume: quoi });
     await tracer(db, entreeId, { sorte: 'evolution', filId, le: maintenant.toISOString() });
     return { fil, eclate };
@@ -1011,7 +1013,7 @@ export interface ResultatCouchage {
 export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'abri', avecRations = reglages().rations): Promise<ResultatCouchage> {
   return db.transaction('rw', [db.quetes, db.journees, db.entrees, db.objets, db.lieux], async () => {
     const { journee } = await derniereJournee(db);
-    if (!journee) throw new Error('Aucune journée.');
+    if (!journee) throw new Error(t('jeu.aucuneJourneeCourt'));
     const rations = (await db.objets.toArray()).filter((o) => cleNom(o.nom).includes('ration'));
     // Annule l'effet d'un choix précédent sur la même nuit.
     if (journee.couchage === 'camp' && couchage !== 'camp' && (journee.rationId || avecRations)) {
@@ -1042,9 +1044,9 @@ export async function dormir(db: BaseQuete, entreeId: Id, couchage: 'camp' | 'ab
     });
     const lieu = journee.lieuId ? await db.lieux.get(journee.lieuId) : undefined;
     if (lieu) resultat.lieu = lieu.nom;
-    const ou = couchage === 'camp' ? 'au camp' : lieu ? `à l'abri, à ${lieu.nom}` : "à l'abri";
-    const debut = journee.sortieDeNuit ? `fin de la sortie de nuit, jour ${journee.numero}` : `fin du jour ${journee.numero}`;
-    await db.entrees.update(entreeId, { resume: `Crépuscule : ${debut}, nuit ${ou}` });
+    const ou = couchage === 'camp' ? t('jeu.auCamp') : lieu ? t('jeu.alAbriA', { lieu: lieu.nom }) : t('jeu.alAbri');
+    const debut = journee.sortieDeNuit ? t('jeu.finSortie', { n: journee.numero }) : t('jeu.finJour', { n: journee.numero });
+    await db.entrees.update(entreeId, { resume: t('jeu.crepusculeNuit', { debut, ou }) });
     return resultat;
   });
 }
@@ -1057,13 +1059,13 @@ export async function marquerReposInterrompu(db: BaseQuete, interrompu: boolean)
 /** Une entrée de journal pour la nuit (combat nocturne), journée déjà fermée. */
 export async function entreeDeNuit(db: BaseQuete, badge: 'combat', maintenant = new Date()): Promise<Id> {
   const { quete, journee } = await derniereJournee(db);
-  if (!quete || !journee) throw new Error('Aucune journée.');
+  if (!quete || !journee) throw new Error(t('jeu.aucuneJourneeCourt'));
   return ajouterEntree(db, {
     queteId: quete.id,
     journeeId: journee.id,
     badge,
     contexte: { jour: journee.numero, moment: 'nuit', mode: journee.mode },
-    resume: 'Combat de nuit',
+    resume: t('jeu.combatNuit'),
     creeLe: maintenant.toISOString(),
   });
 }
@@ -1119,7 +1121,7 @@ async function ouvrirJourneeInterne(
   precision?: string,
 ): Promise<Id> {
   const quete = await db.quetes.where('statut').equals('active').first();
-  if (!quete) throw new Error('Aucune quête en cours.');
+  if (!quete) throw new Error(t('jeu.aucuneQuete'));
   const numero = quete.jourCourant + 1;
   // La météo évolue depuis celle de la veille, selon le climat et la saison du jour.
   const veille = await db.journees.where('[queteId+numero]').equals([quete.id, quete.jourCourant]).first();
@@ -1146,14 +1148,14 @@ async function ouvrirJourneeInterne(
     journeeId: journee.id,
     badge: 'aube',
     contexte: { jour: numero, moment: 'matin', mode: 'indetermine' },
-    resume: precision ? `Aube : jour ${numero} — ${precision}` : `Aube : jour ${numero}`,
+    resume: precision ? t('jeu.aubePrecision', { n: numero, precision }) : t('jeu.aube', { n: numero }),
     creeLe: maintenant.toISOString(),
   });
 }
 
 async function fermerJourneeInterne(db: BaseQuete, maintenant: Date): Promise<Id> {
   const { quete, journee } = await lireEtat(db);
-  if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  if (!quete || !journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
   // Une sortie de nuit se termine en pleine nuit, pas au soir.
   const moment = journee.sortieDeNuit ? 'nuit' : 'soir';
   await db.journees.update(journee.id, { ouverte: false, moment, fermeeLe: maintenant.toISOString() });
@@ -1163,8 +1165,8 @@ async function fermerJourneeInterne(db: BaseQuete, maintenant: Date): Promise<Id
     badge: 'crepuscule',
     contexte: { jour: journee.numero, moment, mode: journee.mode },
     resume: journee.sortieDeNuit
-      ? `Crépuscule : fin de la sortie de nuit, jour ${journee.numero}`
-      : `Crépuscule : fin du jour ${journee.numero}`,
+      ? t('jeu.crepuscule', { debut: t('jeu.finSortie', { n: journee.numero }) })
+      : t('jeu.crepuscule', { debut: t('jeu.finJour', { n: journee.numero }) }),
     creeLe: maintenant.toISOString(),
   });
 }
@@ -1186,7 +1188,7 @@ export async function peutRepartirDeNuit(db: BaseQuete): Promise<boolean> {
 export async function repartirDeNuit(db: BaseQuete, maintenant = new Date()): Promise<Id> {
   return db.transaction('rw', db.quetes, db.journees, db.entrees, async () => {
     const { etat, quete, journee } = await lireEtat(db);
-    if (etat !== 'E1' || !quete || !journee) throw new Error('Aucune journée fermée à rouvrir.');
+    if (etat !== 'E1' || !quete || !journee) throw new Error(t('jeu.aucuneFermee'));
     const heure = Math.max(journee.heure ?? HEURE_NUIT, HEURE_NUIT);
     await db.journees.update(journee.id, {
       ouverte: true,
@@ -1201,7 +1203,7 @@ export async function repartirDeNuit(db: BaseQuete, maintenant = new Date()): Pr
       journeeId: journee.id,
       badge: 'crepuscule',
       contexte: { jour: journee.numero, moment: 'nuit', mode: journee.mode },
-      resume: `Crépuscule : on repart de nuit, jour ${journee.numero}`,
+      resume: t('jeu.repartNuit', { n: journee.numero }),
       creeLe: maintenant.toISOString(),
     });
   });
@@ -1209,7 +1211,7 @@ export async function repartirDeNuit(db: BaseQuete, maintenant = new Date()): Pr
 
 async function jalonInterne(db: BaseQuete, badge: BadgeId, maintenant: Date, mode?: Mode): Promise<Id> {
   const { quete, journee } = await lireEtat(db);
-  if (!quete || !journee?.ouverte) throw new Error('Aucune journée ouverte.');
+  if (!quete || !journee?.ouverte) throw new Error(t('jeu.aucuneJournee'));
   const modeFinal = mode ?? journee.mode;
   if (mode && mode !== journee.mode) await db.journees.update(journee.id, { mode });
   return ajouterEntree(db, {
@@ -1217,7 +1219,7 @@ async function jalonInterne(db: BaseQuete, badge: BadgeId, maintenant: Date, mod
     journeeId: journee.id,
     badge,
     contexte: { jour: journee.numero, moment: journee.moment, mode: modeFinal },
-    resume: mode ? `${NOMS_BADGES[badge]} : ${NOMS_MODES[mode]}` : NOMS_BADGES[badge],
+    resume: mode ? t('jeu.badgeMode', { badge: NOMS_BADGES[badge], mode: NOMS_MODES[mode] }) : NOMS_BADGES[badge],
     creeLe: maintenant.toISOString(),
     avant: { mode: journee.mode, ...(journee.lieuId ? { lieuId: journee.lieuId } : {}) },
   });

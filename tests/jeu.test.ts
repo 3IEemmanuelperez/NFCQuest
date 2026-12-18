@@ -31,7 +31,7 @@ function horloge(debut = '2026-12-01T08:00:00Z') {
 }
 
 describe('une quête de deux jours', () => {
-  it('Aube, quête, Crépuscule, Aube : jour 2 avec le résumé de la veille', async () => {
+  it('Aube, quête, Crépuscule, Aube\u00a0: jour 2 avec le résumé de la veille', async () => {
     const h = horloge();
     expect((await lireEtat(db)).etat).toBe('E0');
 
@@ -58,13 +58,13 @@ describe('une quête de deux jours', () => {
 
     const veille = (await precedemment(db)).map((e) => e.resume);
     expect(veille).toEqual([
-      'Aube : jour 1 — début de la quête « Le phare noir »',
+      'Aube\u00a0: jour 1 — début de la quête «\u00a0Le phare noir\u00a0»',
       'Rencontre',
-      'Crépuscule : fin du jour 1',
+      'Crépuscule\u00a0: fin du jour 1',
     ]);
   });
 
-  it('Aube pendant une journée ouverte : rien ne change', async () => {
+  it('Aube pendant une journée ouverte\u00a0: rien ne change', async () => {
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
     const avant = await toutesLesEntrees(db);
@@ -114,7 +114,7 @@ describe('aucun tap n’est perdu', () => {
     const r = await declarerQuete(db, 'Q', '', h());
     expect(r.rejoueeId).toBeDefined();
     const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
-    expect(resumes).toEqual(['Trouvaille', 'Aube : jour 1 — début de la quête « Q »']);
+    expect(resumes).toEqual(['Trouvaille', 'Aube\u00a0: jour 1 — début de la quête «\u00a0Q\u00a0»']);
   });
 
   it('un fait touché journée fermée est rejoué après l’ouverture', async () => {
@@ -159,12 +159,12 @@ describe('journal', () => {
     await traiterTap(db, 'combat', h());
     await traiterTap(db, 'lieu', h());
     const [lieu, combat, route] = await toutesLesEntrees(db);
-    expect(route?.resume).toBe('Route : en route');
+    expect(route?.resume).toBe('Route\u00a0: en route');
     expect(combat?.contexte.mode).toBe('en-route');
     expect(lieu?.contexte.mode).toBe('sur-place');
   });
 
-  it('Mémoire : les trois derniers faits', async () => {
+  it('Mémoire\u00a0: les trois derniers faits', async () => {
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
     for (const b of ['rencontre', 'combat', 'trouvaille', 'fil'] as const) await traiterTap(db, b, h());
@@ -175,14 +175,14 @@ describe('journal', () => {
 });
 
 describe('clôture de quête', () => {
-  it('clore pendant la journée : la journée est fermée, retour en E0', async () => {
+  it('clore pendant la journée\u00a0: la journée est fermée, retour en E0', async () => {
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
     await cloreQuete(db, 'heroique', h());
     expect((await lireEtat(db)).etat).toBe('E0');
     const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
-    expect(resumes[0]).toBe('Quête close : accomplie de façon héroïque');
-    expect(resumes[1]).toBe('Crépuscule : fin du jour 1');
+    expect(resumes[0]).toBe('Quête close\u00a0: accomplie de façon héroïque');
+    expect(resumes[1]).toBe('Crépuscule\u00a0: fin du jour 1');
     const q = await db.quetes.toArray();
     expect(q[0]?.statut).toBe('heroique');
   });
@@ -246,7 +246,7 @@ describe('badge Route (V1)', () => {
     expect(t1.etape).toBe('halte');
     const r1 = await faireHalte(db, t1.entreeId!, 4); // 6 h → 10 h
     expect(r1.km).toBe(18);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Route : halte après 4 h ; encore une demi-journée jusqu’à Gué-du-Loup'.replace('’', "'"));
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Route\u00a0: halte après 4 h\u00a0; encore une demi-journée jusqu’à Gué-du-Loup');
     expect(r1.reste).toBe(22);
     expect((await lireEtat(db)).journee?.moment).toBe('matin');
 
@@ -270,11 +270,11 @@ describe('badge Route (V1)', () => {
     expect(t.parcouruKm).toBe(45);
     expect(t.depuisJour).toBe(1);
     const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
-    expect(resumes[0]).toBe('Route : reprise vers Gué-du-Loup, à pied (forêt, allure normale) ; la destination est toute proche');
+    expect(resumes[0]).toBe('Route\u00a0: reprise vers Gué-du-Loup, à pied (forêt, allure normale)\u00a0; la destination est toute proche');
   });
 });
 
-it('Route après l’arrivée : un nouveau départ, plus une halte', async () => {
+it('Route après l’arrivée\u00a0: un nouveau départ, plus une halte', async () => {
   const { partir, faireHalte } = await import('../src/domaine/jeu');
   const h = horloge();
   await declarerQuete(db, 'Q', '', h());
@@ -287,7 +287,7 @@ it('Route après l’arrivée : un nouveau départ, plus une halte', async () =>
 });
 
 describe('badge Lieu (V1)', () => {
-  it('arrivée à destination : carnet, fin du voyage, climat du lieu, retour plus tard', async () => {
+  it('arrivée à destination\u00a0: carnet, fin du voyage, climat du lieu, retour plus tard', async () => {
     const { partir, faireHalte, arriver, listerLieux, laisserPasserTemps } = await import('../src/domaine/jeu');
     const { hasardAGraine } = await import('../src/domaine/hasard');
     const h = horloge();
@@ -304,7 +304,7 @@ describe('badge Lieu (V1)', () => {
     expect(etat.quete?.trajet).toBeUndefined();
     expect(etat.quete?.climatActuel).toBe('aride');
     expect(etat.journee?.lieuId).toBe(lieu.id);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : arrivée à Sable-Rouge (village)');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu\u00a0: arrivée à Sable-Rouge (village)');
 
     // Le temps passe sur place, sans compter comme de la marche.
     expect(await laisserPasserTemps(db, 2)).toBe(12);
@@ -312,7 +312,7 @@ describe('badge Lieu (V1)', () => {
 
     // Second tap Lieu : on y est déjà.
     expect((await traiterTap(db, 'lieu', new Date(h().getTime() + 60_000))).etapeLieu).toBe('present');
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : toujours à Sable-Rouge');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu\u00a0: toujours à Sable-Rouge');
 
     // Nuit sur place : on se réveille au même lieu, sous le climat du lieu.
     await traiterTap(db, 'crepuscule', h());
@@ -333,7 +333,7 @@ describe('badge Lieu (V1)', () => {
     const carnet = await listerLieux(db);
     expect(carnet).toHaveLength(1);
     expect(carnet[0]?.visites).toHaveLength(2);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu : Sable-Rouge (village), étape sur la route de Oasis');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Lieu\u00a0: Sable-Rouge (village), étape sur la route de Oasis');
   });
 
   it('un lieu en chemin ne termine pas le voyage', async () => {
@@ -364,7 +364,7 @@ describe('badge Rencontre (V1)', () => {
       nouveau: { nom: 'Rosie Bonbarril', genre: 'f', peuple: 'halfelin', role: 'aubergiste', attitude: 'amicale' },
     });
     expect(pnj.lieuId).toBe(lieu.id);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Rencontre : Rosie Bonbarril (aubergiste, halfeline), attitude amicale');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Rencontre\u00a0: Rosie Bonbarril (aubergiste, halfeline), attitude amicale');
 
     await changerAttitude(db, pnj.id, 'mefiante', r.entreeId);
     expect((await toutesLesEntrees(db))[0]?.resume).toMatch(/attitude méfiante$/);
@@ -374,7 +374,7 @@ describe('badge Rencontre (V1)', () => {
     const carnet = await listerPnjs(db);
     expect(carnet).toHaveLength(1);
     expect(carnet[0]?.rencontres).toHaveLength(2);
-    expect((await toutesLesEntrees(db))[0]?.resume).toMatch(/^Rencontre : retrouvailles avec Rosie Bonbarril/);
+    expect((await toutesLesEntrees(db))[0]?.resume).toMatch(/^Rencontre\u00a0: retrouvailles avec Rosie Bonbarril/);
   });
 
   it('en chemin, la rencontre se fait selon le terrain', async () => {
@@ -402,7 +402,7 @@ describe('badge Combat (V1)', () => {
     });
     expect(r.combat.lieuId).toBe(lieu.id);
     expect(r.combat.adversaires).toHaveLength(1); // le groupe sans nom est ignoré
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat : 3 gobelins (FP ¼) ; victoire ; 150 XP ; 7 PV perdus');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat\u00a0: 3 gobelins (FP ¼)\u00a0; victoire\u00a0; 150 XP\u00a0; 7 PV perdus');
     expect(r.avant.niveau).toBe(1);
 
     // Corriger le même combat ne le compte pas deux fois.
@@ -412,7 +412,7 @@ describe('badge Combat (V1)', () => {
 
     const p = await accorderXpBonus(db, 100, 'sauvetage audacieux');
     expect(p).toEqual({ xp: 300, niveau: 2, prochainPalier: 900, manque: 600 });
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('XP bonus : 100 (sauvetage audacieux)');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('XP bonus\u00a0: 100 (sauvetage audacieux)');
   });
 });
 
@@ -426,7 +426,7 @@ describe('badge Trouvaille (V1)', () => {
     await ajouterTrouvaille(db, t.entreeId!, { type: 'pieces', pieces: { po: 12, pa: 3, pc: 0 } });
     await ajouterTrouvaille(db, t.entreeId!, { type: 'indice', texte: 'un sceau aux armes inconnues' });
     expect((await toutesLesEntrees(db))[0]?.resume).toBe(
-      'Trouvaille : 2 × torche, 12 po, 3 pa, indice : un sceau aux armes inconnues',
+      'Trouvaille\u00a0: 2 × torche, 12 po, 3 pa, indice\u00a0: un sceau aux armes inconnues',
     );
     const t2 = await traiterTap(db, 'trouvaille', new Date(h().getTime() + 20_000));
     await ajouterTrouvaille(db, t2.entreeId!, { type: 'objet', nom: 'torche', sorte: 'consommable', quantite: 1 });
@@ -446,7 +446,7 @@ describe('badge Trouvaille (V1)', () => {
 });
 
 describe('badge Fil (V1)', () => {
-  it('ouvrir, lier un indice, compliquer jusqu’à l’éclat, résoudre ; le fil survit à la quête', async () => {
+  it('ouvrir, lier un indice, compliquer jusqu’à l’éclat, résoudre\u00a0; le fil survit à la quête', async () => {
     const { ouvrirFil, evoluerFil, filsOuverts, ajouterTrouvaille, cloreQuete, nomsDuFil, rencontrer } = await import('../src/domaine/jeu');
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
@@ -461,7 +461,7 @@ describe('badge Fil (V1)', () => {
       titre: 'Qui a scellé la lettre ?', nature: 'mystere', pnjIds: [pnj.id], lieuIds: [], indiceIds: [indice.id], horloge: 2,
     });
     expect((await db.indices.get(indice.id))?.filId).toBe(fil.id);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil ouvert : Qui a scellé la lettre ? (mystère)');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil ouvert\u00a0: Qui a scellé la lettre ? (mystère)');
     expect(await nomsDuFil(db, fil)).toEqual({ pnjs: ['Rosie'], lieux: [] });
 
     const e1 = await traiterTap(db, 'fil', new Date(h().getTime() + 20_000));
@@ -470,7 +470,7 @@ describe('badge Fil (V1)', () => {
     const r2 = await evoluerFil(db, e2.entreeId!, fil.id, 'complication', '');
     expect(r2.eclate).toBe(true);
     expect(r2.fil.horloge).toEqual({ segments: 2, remplis: 2 });
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil « Qui a scellé la lettre ? » : complication');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil «\u00a0Qui a scellé la lettre ?\u00a0»\u00a0: complication');
 
     // La quête se termine : le fil reste ouvert.
     await cloreQuete(db, 'accomplie', h());
@@ -480,12 +480,12 @@ describe('badge Fil (V1)', () => {
     const e3 = await traiterTap(db, 'fil', h());
     await evoluerFil(db, e3.entreeId!, fil.id, 'resolution', 'Le sceau était celui du bourgmestre.');
     expect(await filsOuverts(db)).toHaveLength(0);
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil résolu : Qui a scellé la lettre ?');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Fil résolu\u00a0: Qui a scellé la lettre ?');
   });
 });
 
 describe('Crépuscule V1', () => {
-  it('camp : une ration mangée ; changer d’avis la rend ; abri dans un lieu', async () => {
+  it('camp\u00a0: une ration mangée\u00a0; changer d’avis la rend\u00a0; abri dans un lieu', async () => {
     const { dormir, ajouterTrouvaille, listerObjets, arriver } = await import('../src/domaine/jeu');
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
@@ -493,7 +493,7 @@ describe('Crépuscule V1', () => {
     await ajouterTrouvaille(db, t.entreeId!, { type: 'objet', nom: 'ration de voyage', sorte: 'consommable', quantite: 2 });
     const c = await traiterTap(db, 'crepuscule', h());
     expect(await dormir(db, c.entreeId!, 'camp')).toEqual({ ration: { reste: 1 } });
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Crépuscule : fin du jour 1, nuit au camp');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Crépuscule\u00a0: fin du jour 1, nuit au camp');
     // Re-choisir le camp ne mange pas une seconde ration.
     await dormir(db, c.entreeId!, 'camp');
     expect((await listerObjets(db))[0]?.quantite).toBe(1);
@@ -507,7 +507,7 @@ describe('Crépuscule V1', () => {
     await arriver(db, l.entreeId!, { nouveau: { nom: "L'Oie Grise", type: 'auberge', eau: false } }, false);
     const c2 = await traiterTap(db, 'crepuscule', h());
     expect(await dormir(db, c2.entreeId!, 'abri')).toEqual({ lieu: "L'Oie Grise" });
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe("Crépuscule : fin du jour 2, nuit à l'abri, à L'Oie Grise");
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Crépuscule\u00a0: fin du jour 2, nuit à l’abri, à L\'Oie Grise');
     for (let j = 0; j < 2; j++) {
       await traiterTap(db, 'aube', h());
       const cx = await traiterTap(db, 'crepuscule', h());
@@ -531,8 +531,8 @@ describe('Crépuscule V1', () => {
     await noterCombat(db, id, { adversaires: [{ nom: 'loups', fp: '1/4', nombre: 2 }], issue: 'victoire', xp: 100 });
     await marquerReposInterrompu(db, true);
     const resumes = (await toutesLesEntrees(db)).map((e) => e.resume);
-    expect(resumes).toContain('Crépuscule : fin du jour 1, nuit au camp');
-    expect(resumes[0]).toBe('Combat : 2 loups (FP ¼) ; victoire ; 100 XP');
+    expect(resumes).toContain('Crépuscule\u00a0: fin du jour 1, nuit au camp');
+    expect(resumes[0]).toBe('Combat\u00a0: 2 loups (FP ¼)\u00a0; victoire\u00a0; 100 XP');
     expect((await toutesLesEntrees(db))[0]?.contexte.moment).toBe('nuit');
     expect((await lireEtat(db)).journee?.reposInterrompu).toBe(true);
     expect((await lireEtat(db)).etat).toBe('E1');
@@ -540,7 +540,7 @@ describe('Crépuscule V1', () => {
 });
 
 describe('Bestiaire (V1)', () => {
-  it('le badge ne note rien ; un combat mené depuis le Bestiaire remplit le journal de Combat', async () => {
+  it('le badge ne note rien\u00a0; un combat mené depuis le Bestiaire remplit le journal de Combat', async () => {
     const { combatDepuisBestiaire, combatDeLEntree, creaturesAffrontees } = await import('../src/domaine/jeu');
     const h = horloge();
     // Hors quête : rien n'est noté.
@@ -553,7 +553,7 @@ describe('Bestiaire (V1)', () => {
     const c = await combatDeLEntree(db, id!);
     expect(c?.xp).toBe(100);
     expect(c?.issue).toBe('victoire');
-    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat : 2 × Loup (FP ¼) ; victoire ; 100 XP');
+    expect((await toutesLesEntrees(db))[0]?.resume).toBe('Combat\u00a0: 2 × Loup (FP ¼)\u00a0; victoire\u00a0; 100 XP');
     expect(await creaturesAffrontees(db)).toEqual(new Set(['loup']));
     // De nuit (journée fermée), le combat est noté la nuit.
     await traiterTap(db, 'crepuscule', h());

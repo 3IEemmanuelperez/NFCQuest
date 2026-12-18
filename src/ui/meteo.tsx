@@ -21,6 +21,7 @@ import {
 import { base } from '../donnees/base';
 import { climatDe } from '../domaine/types';
 import { Bouton } from './commun';
+import { t } from '../i18n';
 
 /** Une ligne courte : « hiver · pluie, frais ». */
 export function LigneMeteo({ etat }: { etat: EtatJeu }) {
@@ -82,19 +83,19 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
     const m = mode.meteo;
     return (
       <div class="carte meteo">
-        <h2>Le temps qu'il fait</h2>
+        <h2>{t('meteoU.temps')}</h2>
         <div class="grille-choix">
-          {TYPES_METEO.map((t) => (
+          {TYPES_METEO.map((x) => (
             <button
-              key={t}
-              class={t === m.type ? 'choix actif' : 'choix'}
-              onClick={() => setMode({ type: 'choisir', meteo: { ...m, type: t } })}
+              key={x}
+              class={x === m.type ? 'choix actif' : 'choix'}
+              onClick={() => setMode({ type: 'choisir', meteo: { ...m, type: x } })}
             >
-              {nomType(t)}
+              {nomType(x)}
             </button>
           ))}
         </div>
-        <h2>Température</h2>
+        <h2>{t('meteoU.temperature')}</h2>
         <div class="grille-choix">
           {Array.from({ length: NB_TEMPERATURES }, (_, i) => (
             <button
@@ -107,9 +108,9 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           ))}
         </div>
         <p class="contexte">{plageTemperature(m.temperature)}</p>
-        <Bouton icone="valider" onClick={() => garder(m)}>Garder {libelleMeteo(m)}</Bouton>
+        <Bouton icone="valider" onClick={() => garder(m)}>{t('meteoU.garder', { meteo: libelleMeteo(m) })}</Bouton>
         <Bouton discret onClick={() => setMode({ type: 'vue' })}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </div>
     );
@@ -119,7 +120,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
   if (mode.type === 'propositions') {
     return (
       <div class="carte meteo">
-        <h2>Trois matins possibles</h2>
+        <h2>{t('meteoU.trois')}</h2>
         {mode.liste.map((p) => (
           <button key={p.meteo.type} class="proposition" onClick={() => garder(p.meteo, p.texte)}>
             <span class="proposition-titre">{libelleMeteo(p.meteo)}</span>
@@ -127,7 +128,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           </button>
         ))}
         <Bouton discret onClick={() => setMode({ type: 'vue' })}>
-          Aucune
+          {t('meteoU.aucune')}
         </Bouton>
       </div>
     );
@@ -138,10 +139,10 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
     const { tirage, relancee } = mode;
     return (
       <div class="carte meteo">
-        <h2>Surprise</h2>
+        <h2>{t('meteoU.surprise')}</h2>
         <p class="meteo-titre">{libelleMeteo(tirage.meteo)}</p>
         <p class="presage">{tirage.texte}</p>
-        <Bouton onClick={() => garder(tirage.meteo, tirage.texte)}>Garder</Bouton>
+        <Bouton onClick={() => garder(tirage.meteo, tirage.texte)}>{t('meteoU.garderCourt')}</Bouton>
         {!relancee && (
           <Bouton
             discret
@@ -153,11 +154,11 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
               })
             }
           >
-            Relancer (une seule fois)
+            {t('meteoU.relancer')}
           </Bouton>
         )}
         <Bouton discret onClick={() => setMode({ type: 'vue' })}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </div>
     );
@@ -168,7 +169,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
   return (
     <div class="carte meteo">
       <p class="contexte">
-        {NOMS_SAISONS[saison]} · climat {nomClimat(climatDe(quete))}
+        {t('meteoU.climat', { saison: NOMS_SAISONS[saison], climat: nomClimat(climatDe(quete)) })}
       </p>
       {meteo ? (
         <>
@@ -179,14 +180,14 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
           <Regles meteo={meteo} etat={etat} />
         </>
       ) : (
-        <p>Pas encore de météo pour ce jour.</p>
+        <p>{t('meteoU.pasEncore')}</p>
       )}
       <div class="rangee">
         <Bouton
           discret
           onClick={() => setMode({ type: 'choisir', meteo: meteo ?? { type: 'clair', temperature: 3 } })}
         >
-          Changer
+          {t('meteoU.changer')}
         </Bouton>
         <Bouton
           discret
@@ -194,7 +195,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
             setMode({ type: 'propositions', liste: proposerMeteos(climatDe(quete), saison, veille, Math.random) })
           }
         >
-          3 propositions
+          {t('meteoU.propositions')}
         </Bouton>
         <Bouton
           discret
@@ -206,7 +207,7 @@ export function CarteMeteo({ onTexte }: { onTexte: (texte: string) => void }) {
             })
           }
         >
-          Surprise
+          {t('meteoU.surprise')}
         </Bouton>
       </div>
     </div>

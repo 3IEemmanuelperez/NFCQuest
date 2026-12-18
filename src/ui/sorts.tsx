@@ -712,8 +712,8 @@ export function ChoixSorts({ h, onFini }: { h: Heros; onFini: (h: Heros) => void
   useEffect(() => {
     lireUniversSorts(base).then(setOuverts);
   }, []);
-  if (!g || !ouverts) return <p class="contexte">Ouverture du recueil de sorts…</p>;
-  if (lu) return <FicheSort s={lu} onRetour={() => setLu(undefined)} retour="Retour au choix des sorts" />;
+  if (!g || !ouverts) return <p class="contexte">{t('sortsU.ouverture')}</p>;
+  if (lu) return <FicheSort s={lu} onRetour={() => setLu(undefined)} retour={t('sortsU.retour')} />;
   const universAvecSorts = [...g.univers.values()].filter((u) => u.id !== SRD.id && g.sorts.some((y) => universDuSort(y) === u.id));
   const basculerUnivers = (id: string) => {
     const n = ouverts.includes(id) ? ouverts.filter((y) => y !== id) : [...ouverts, id];

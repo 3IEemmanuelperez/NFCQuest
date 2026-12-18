@@ -38,7 +38,7 @@ describe('effacer une entrée', () => {
     await expect(effacerEntree(db, aube)).rejects.toThrow();
   });
 
-  it('une Route vide : seule la ligne part', async () => {
+  it('une Route vide\u00a0: seule la ligne part', async () => {
     const { db } = await monde();
     const t = await traiterTap(db, 'route', plus(5));
     expect(await bilanEffacementEntree(db, t.entreeId!)).toEqual({ lignes: [], avis: [] });
@@ -46,11 +46,11 @@ describe('effacer une entrée', () => {
     expect(await db.entrees.get(t.entreeId!)).toBeUndefined();
   });
 
-  it('un lieu créé par l’entrée part avec elle ; un lieu déjà connu perd seulement la visite', async () => {
+  it('un lieu créé par l’entrée part avec elle\u00a0; un lieu déjà connu perd seulement la visite', async () => {
     const { db } = await monde();
     const t1 = await traiterTap(db, 'lieu', plus(5));
     const tour = await arriver(db, t1.entreeId!, { nouveau: { nom: 'La tour', type: 'ruines', eau: false } }, false, plus(5));
-    expect((await bilanEffacementEntree(db, t1.entreeId!)).lignes).toEqual(['le lieu « La tour »']);
+    expect((await bilanEffacementEntree(db, t1.entreeId!)).lignes).toEqual(['le lieu «\u00a0La tour\u00a0»']);
     await effacerEntree(db, t1.entreeId!);
     expect(await db.lieux.get(tour.id)).toBeUndefined();
 
@@ -77,7 +77,7 @@ describe('effacer une entrée', () => {
     await ajouterTrouvaille(db, t2.entreeId!, { type: 'objet', nom: 'Corde', quantite: 1, sorte: 'equipement' }, plus(20));
     expect((await db.objets.toArray())[0]!.quantite).toBe(3);
 
-    expect((await bilanEffacementEntree(db, t.entreeId!)).lignes).toEqual(['l’objet « Corde »', '7 po, 3 pc de la bourse', 'l’indice « Un sceau »']);
+    expect((await bilanEffacementEntree(db, t.entreeId!)).lignes).toEqual(['l’objet «\u00a0Corde\u00a0»', '7 po, 3 pc de la bourse', 'l’indice «\u00a0Un sceau\u00a0»']);
     await effacerEntree(db, t2.entreeId!);
     expect((await db.objets.toArray())[0]!.quantite).toBe(2);
     await effacerEntree(db, t.entreeId!);
@@ -88,7 +88,7 @@ describe('effacer une entrée', () => {
     expect(await db.pnjs.get(berthe.id)).toBeUndefined();
   });
 
-  it('un combat part avec son XP ; un fil ouvert, une étape de fil, un événement', async () => {
+  it('un combat part avec son XP\u00a0; un fil ouvert, une étape de fil, un événement', async () => {
     const { db } = await monde();
     const c = await traiterTap(db, 'combat', plus(5));
     await noterCombat(db, c.entreeId!, { adversaires: [{ nom: 'Loup', nombre: 1, fp: '1/4' }], issue: 'victoire', xp: 50 }, plus(5));

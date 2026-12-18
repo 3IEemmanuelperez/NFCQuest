@@ -7,6 +7,7 @@ import { avecImage, enregistrerImage, lireImage, retirerImage, type Famille, typ
 import { carreCentre } from '../domaine/portraits';
 import { base } from '../donnees/base';
 import { Ico } from './icones';
+import { t } from '../i18n';
 
 /** Garder le plus grand carré centré de la photo, réduit, en JPEG. */
 async function preparerPortrait(f: File): Promise<{ type: string; donnees: ArrayBuffer }> {
@@ -20,10 +21,10 @@ async function preparerPortrait(f: File): Promise<{ type: string; donnees: Array
     toile.width = sortie;
     toile.height = sortie;
     const ctx = toile.getContext('2d');
-    if (!ctx) throw new Error('Toile indisponible');
+    if (!ctx) throw new Error(t('carteM.toile'));
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, sx, sy, cote, cote, 0, 0, sortie, sortie);
-    const blob = await new Promise<Blob>((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error('Image illisible'))), 'image/jpeg', 0.86));
+    const blob = await new Promise<Blob>((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error(t('carteM.illisible')))), 'image/jpeg', 0.86));
     return { type: 'image/jpeg', donnees: await blob.arrayBuffer() };
   } finally {
     URL.revokeObjectURL(url);
@@ -169,18 +170,18 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
     <>
       <button
         class={petit ? 'portrait-bouton petit' : 'portrait-bouton'}
-        aria-label={`Voir la photo de ${nom}`}
+        aria-label={t('portrait.voir', { nom })}
         onClick={(e) => {
           e.stopPropagation();
           setGrand(true);
         }}
       >
-        <Cadre petit={petit}>{lien && <img src={lien} alt={`Photo de ${nom}`} />}</Cadre>
+        <Cadre petit={petit}>{lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
       </button>
       {grand && (
-        <div class="portrait-grand" role="dialog" aria-label={`Portrait de ${nom}`} onClick={() => setGrand(false)}>
+        <div class="portrait-grand" role="dialog" aria-label={t('portrait.portrait', { nom })} onClick={() => setGrand(false)}>
           <div class="portrait-grand-boite" onClick={(e) => e.stopPropagation()}>
-            <Cadre>{lien && <img src={lien} alt={`Photo de ${nom}`} />}</Cadre>
+            <Cadre>{lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
             <p class="portrait-legende">
               {nom}
               <span class="contexte"> · {new Date(p.priseLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>

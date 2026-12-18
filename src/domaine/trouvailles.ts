@@ -4,6 +4,7 @@ import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Id } from './types';
 import type { Terrain } from './voyage';
+import { t } from '../i18n';
 
 export type SorteObjet = keyof typeof donnees.sortes;
 export const SORTES = Object.keys(donnees.sortes) as SorteObjet[];
@@ -93,14 +94,14 @@ export function genererTrouvaille(ctx: ContexteTrouvaille, niveau: number, h: Ha
   return ordinaire(ctx, h);
 }
 
-export function libelleTrouvaille(t: Trouvaille): string {
-  switch (t.type) {
+export function libelleTrouvaille(x: Trouvaille): string {
+  switch (x.type) {
     case 'objet':
-      return `${t.quantite > 1 ? `${t.quantite} × ` : ''}${t.nom}${t.valeurPo ? ` (${t.valeurPo} po)` : ''}`;
+      return `${x.quantite > 1 ? `${x.quantite} × ` : ''}${x.nom}${x.valeurPo ? ` (${t('avs.po', { n: x.valeurPo })})` : ''}`;
     case 'pieces':
-      return libelleBourse(t.pieces);
+      return libelleBourse(x.pieces);
     case 'indice':
-      return `indice : ${t.texte}`;
+      return t('trouvaille.libelleIndice', { texte: x.texte });
   }
 }
 

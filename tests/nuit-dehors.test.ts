@@ -19,7 +19,7 @@ function horloge(debut = '2026-12-01T08:00:00Z') {
   return () => new Date((t += 60_000));
 }
 
-describe('Crépuscule touché une seconde fois : repartir de nuit', () => {
+describe('Crépuscule touché une seconde fois\u00a0: repartir de nuit', () => {
   it('rouvre la même journée en pleine nuit, sans repos long', async () => {
     const h = horloge();
     await declarerQuete(db, 'Le phare noir', '', h());
@@ -42,10 +42,10 @@ describe('Crépuscule touché une seconde fois : repartir de nuit', () => {
     expect(r.action.type).toBe('jalon');
     const entrees = await toutesLesEntrees(db);
     expect(entrees[0]!.contexte.moment).toBe('nuit');
-    expect(entrees[1]!.resume).toBe('Crépuscule : on repart de nuit, jour 1');
+    expect(entrees[1]!.resume).toBe('Crépuscule\u00a0: on repart de nuit, jour 1');
   });
 
-  it('le Crépuscule suivant clôt la sortie de nuit ; l’Aube ouvre le jour 2', async () => {
+  it('le Crépuscule suivant clôt la sortie de nuit\u00a0; l’Aube ouvre le jour 2', async () => {
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
     await traiterTap(db, 'crepuscule', h());
@@ -56,7 +56,7 @@ describe('Crépuscule touché une seconde fois : repartir de nuit', () => {
     let etat = await lireEtat(db);
     expect(etat.etat).toBe('E1');
     expect(etat.journee?.moment).toBe('nuit');
-    expect((await toutesLesEntrees(db))[0]!.resume).toBe('Crépuscule : fin de la sortie de nuit, jour 1');
+    expect((await toutesLesEntrees(db))[0]!.resume).toBe('Crépuscule\u00a0: fin de la sortie de nuit, jour 1');
 
     // On peut repartir encore, une nuit agitée.
     expect(await peutRepartirDeNuit(db)).toBe(true);
@@ -68,7 +68,7 @@ describe('Crépuscule touché une seconde fois : repartir de nuit', () => {
     expect(etat.journee?.sortieDeNuit).toBeFalsy();
   });
 
-  it('sans quête, ou journée ouverte : impossible', async () => {
+  it('sans quête, ou journée ouverte\u00a0: impossible', async () => {
     const h = horloge();
     expect(await peutRepartirDeNuit(db)).toBe(false);
     await declarerQuete(db, 'Q', '', h());
@@ -78,7 +78,7 @@ describe('Crépuscule touché une seconde fois : repartir de nuit', () => {
 });
 
 describe('la fin d’une sortie de nuit, au camp', () => {
-  it('le journal garde « fin de la sortie de nuit » et le repos reste interrompu', async () => {
+  it('le journal garde «\u00a0fin de la sortie de nuit\u00a0» et le repos reste interrompu', async () => {
     const { dormir } = await import('../src/domaine/jeu');
     const h = horloge();
     await declarerQuete(db, 'Q', '', h());
@@ -86,7 +86,7 @@ describe('la fin d’une sortie de nuit, au camp', () => {
     await repartirDeNuit(db, h());
     const fin = await traiterTap(db, 'crepuscule', h());
     await dormir(db, fin.entreeId!, 'camp');
-    expect((await toutesLesEntrees(db))[0]!.resume).toBe('Crépuscule : fin de la sortie de nuit, jour 1, nuit au camp');
+    expect((await toutesLesEntrees(db))[0]!.resume).toBe('Crépuscule\u00a0: fin de la sortie de nuit, jour 1, nuit au camp');
     expect((await lireEtat(db)).journee?.reposInterrompu).toBe(true);
   });
 });

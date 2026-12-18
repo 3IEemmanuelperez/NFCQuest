@@ -19,6 +19,7 @@ import type { Entree, Journee, Quete } from '../domaine/types';
 import type { BaseQuete } from './base';
 import { normaliserQuete } from './normaliser';
 import type { Aventure } from '../domaine/aventure';
+import { t } from '../i18n';
 
 export const FORMAT = 'nfcquest-sauvegarde';
 /** Version du format de fichier. À augmenter si sa structure change. */
@@ -132,31 +133,31 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
   try {
     brut = JSON.parse(texte);
   } catch {
-    throw new SauvegardeInvalide("Ce fichier n'est pas une sauvegarde : il n'est pas au format JSON.");
+    throw new SauvegardeInvalide(t('sauvegarde.pasJson'));
   }
   if (!estObjet(brut) || brut.format !== FORMAT) {
-    throw new SauvegardeInvalide("Ce fichier n'est pas une sauvegarde du gestionnaire de quête.");
+    throw new SauvegardeInvalide(t('sauvegarde.pasFormat'));
   }
   if (typeof brut.version !== 'number' || brut.version > VERSION_FORMAT) {
     throw new SauvegardeInvalide(
-      'Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour, puis réessaie.',
+      t('sauvegarde.tropRecente'),
     );
   }
   if (typeof brut.schema !== 'number' || brut.schema > schemaActuel) {
     throw new SauvegardeInvalide(
-      'Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour, puis réessaie.',
+      t('sauvegarde.tropRecente'),
     );
   }
   for (const table of ['quetes', 'journees', 'entrees'] as const) {
     const liste = brut[table];
     if (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string')) {
-      throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
+      throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: table }));
     }
   }
   for (const table of ['lieux', 'pnjs', 'combats', 'xpBonus', 'objets', 'indices', 'fils', 'heros', 'univers', 'creatures', 'sorts', 'donjons', 'songes'] as const) {
     const liste = brut[table];
     if (liste !== undefined && (!Array.isArray(liste) || !liste.every((x) => estObjet(x) && typeof x.id === 'string'))) {
-      throw new SauvegardeInvalide(`Cette sauvegarde est abîmée (partie « ${table} » illisible).`);
+      throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: table }));
     }
   }
   const portraits = brut.portraits;
@@ -164,32 +165,32 @@ export function lireSauvegarde(texte: string, schemaActuel: number): Sauvegarde 
     portraits !== undefined &&
     (!Array.isArray(portraits) || !portraits.every((x) => estObjet(x) && typeof x.creatureId === 'string' && typeof x.base64 === 'string'))
   ) {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « portraits » illisible).');
+    throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: 'portraits' }));
   }
   const images = brut.images;
   if (
     images !== undefined &&
     (!Array.isArray(images) || !images.every((x) => estObjet(x) && typeof x.id === 'string' && typeof x.famille === 'string' && typeof x.base64 === 'string'))
   ) {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « images » illisible).');
+    throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: 'images' }));
   }
   const photos = brut.photos;
   if (
     photos !== undefined &&
     (!Array.isArray(photos) || !photos.every((x) => estObjet(x) && typeof x.journeeId === 'string' && typeof x.base64 === 'string'))
   ) {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « photos » illisible).');
+    throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: 'photos' }));
   }
   const aventures = brut.aventures;
   if (aventures !== undefined && (!Array.isArray(aventures) || !aventures.every((x) => estObjet(x) && typeof x.id === 'string' && Array.isArray(x.chapitres)))) {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (partie « aventures » illisible).');
+    throw new SauvegardeInvalide(t('sauvegarde.abimee', { partie: 'aventures' }));
   }
   if (typeof brut.creeLe !== 'string') {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (date illisible).');
+    throw new SauvegardeInvalide(t('sauvegarde.dateIllisible'));
   }
   const actives = (brut.quetes as Quete[]).filter((q) => q.statut === 'active');
   if (actives.length > 1) {
-    throw new SauvegardeInvalide('Cette sauvegarde est abîmée (plusieurs quêtes en cours).');
+    throw new SauvegardeInvalide(t('sauvegarde.plusieursQuetes'));
   }
   return brut as unknown as Sauvegarde;
 }

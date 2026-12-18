@@ -8,6 +8,7 @@ import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { ChoixAttitude } from './rencontre';
 import { PortraitDe } from './portrait';
+import { t } from '../i18n';
 
 export function EcranCarnetPnj({ onTermine }: { onTermine: () => void }) {
   const [pnjs, setPnjs] = useState<Pnj[]>();
@@ -40,9 +41,9 @@ export function EcranCarnetPnj({ onTermine }: { onTermine: () => void }) {
   }
 
   return (
-    <Ecran titre="Carnet de PNJ">
+    <Ecran titre={t('carnetP.titre')}>
       {pnjs.length === 0 ? (
-        <p class="contexte">Personne pour l'instant. Chaque badge Rencontre ajoute quelqu'un.</p>
+        <p class="contexte">{t('carnetP.vide')}</p>
       ) : (
         <div class="bloc">
           {pnjs.map((p) => (
@@ -59,7 +60,7 @@ export function EcranCarnetPnj({ onTermine }: { onTermine: () => void }) {
         </div>
       )}
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );
@@ -105,30 +106,30 @@ function FichePnjCarnet({
 
   return (
     <Ecran titre={pnj.nom} photo={<PortraitDe famille="pnj" cibleId={pnj.id} nom={pnj.nom} />}>
-      {champ('Nom', nom, setNom)}
-      {champ('Rôle (aubergiste, garde…)', role, setRole)}
-      {champ('Trait', trait, setTrait)}
-      {champ('Ce qu’il ou elle veut', envie, setEnvie)}
+      {champ(t('carnetP.nom'), nom, setNom)}
+      {champ(t('carnetP.role'), role, setRole)}
+      {champ(t('carnetP.trait'), trait, setTrait)}
+      {champ(t('carnetP.envie'), envie, setEnvie)}
       <ChoixAttitude {...(attitude ? { valeur: attitude } : {})} onChoix={setAttitude} />
       <textarea
         class="saisie"
         rows={4}
-        placeholder="Notes : secrets, promesses, dettes…"
+        placeholder={t('carnetP.notes')}
         value={notes}
         onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)}
       />
-      <Bouton onClick={enregistrer}>Enregistrer</Bouton>
+      <Bouton onClick={enregistrer}>{t('carnetL.enregistrer')}</Bouton>
       <div class="bloc">
-        <h3>Rencontres</h3>
+        <h3>{t('carnetP.rencontres')}</h3>
         {pnj.rencontres.map((r) => (
           <p key={r.le} class="ligne-joueur">
-            « {quetes.get(r.queteId)?.titre ?? 'quête'} », jour {r.jour}
-            {r.lieuId && lieux.get(r.lieuId) ? `, à ${lieux.get(r.lieuId)!.nom}` : ''}
+            {t('carnetL.visite', { quete: quetes.get(r.queteId)?.titre ?? t('carnetL.quete'), jour: r.jour })}
+            {r.lieuId && lieux.get(r.lieuId) ? t('carnetP.a', { lieu: lieux.get(r.lieuId)!.nom }) : ''}
           </p>
         ))}
       </div>
       <Bouton discret onClick={onFermer}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );

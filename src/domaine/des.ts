@@ -55,7 +55,7 @@ const FORMULE = /^\s*(\d*)d(\d+)\s*(?:([+−–-])\s*(\d+))?\s*$/;
 /** « 2d6 + 3 » ; critique = dés doublés (règle des coups critiques). */
 export function lancerFormule(libelle: string, formule: string, h: Hasard, critique = false, maintenant = Date.now()): Lancer {
   const m = FORMULE.exec(formule.replace(/ /g, ' '));
-  if (!m) throw new Error(`Formule illisible : ${formule}`);
+  if (!m) throw new Error(t('des.formuleIllisible', { formule }));
   const n = (Number(m[1]) || 1) * (critique ? 2 : 1);
   const faces = Number(m[2]);
   const mod = m[4] ? (m[3] === '+' ? 1 : -1) * Number(m[4]) : 0;

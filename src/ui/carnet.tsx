@@ -8,6 +8,7 @@ import { base } from '../donnees/base';
 import { delierLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree } from '../domaine/donjon';
 import { Bouton, Ecran } from './commun';
 import { PortraitDe } from './portrait';
+import { t, tp } from '../i18n';
 
 export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
   const [lieux, setLieux] = useState<Lieu[]>();
@@ -38,9 +39,9 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
   }
 
   return (
-    <Ecran titre="Carnet de lieux">
+    <Ecran titre={t('carnetL.titre')}>
       {lieux.length === 0 ? (
-        <p class="contexte">Aucun lieu pour l'instant. Chaque badge Lieu en ajoute un.</p>
+        <p class="contexte">{t('carnetL.vide')}</p>
       ) : (
         <div class="bloc">
           {lieux.map((l) => (
@@ -49,7 +50,7 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
               <span class="ligne-texte">
                 <span class="ligne-resume">{l.nom}</span>
                 <span class="ligne-joueur">
-                  {nomTypeLieu(l.type)} · {l.visites.length} visite{l.visites.length > 1 ? 's' : ''}
+                  {tp('carnetL.visites', l.visites.length, { type: nomTypeLieu(l.type) })}
                 </span>
               </span>
             </button>
@@ -57,7 +58,7 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
         </div>
       )}
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );
@@ -111,24 +112,24 @@ function FicheLieu({
     <Ecran titre={lieu.nom} photo={<PortraitDe famille="lieu" cibleId={lieu.id} nom={lieu.nom} />}>
       <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
       <div class="grille-choix">
-        {TYPES_LIEU.map((t) => (
-          <button key={t} class={t === type ? 'choix actif' : 'choix'} onClick={() => setType(t)}>
-            {nomTypeLieu(t)}
+        {TYPES_LIEU.map((x) => (
+          <button key={x} class={x === type ? 'choix actif' : 'choix'} onClick={() => setType(x)}>
+            {nomTypeLieu(x)}
           </button>
         ))}
       </div>
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
-        Près de l'eau
+        {t('carnetL.eau')}
       </label>
       <label class="champ">
-        Climat de la région
+        {t('carnetL.climat')}
         <select
           class="saisie"
           value={climat}
           onChange={(e) => setClimat((e.target as HTMLSelectElement).value as Climat | '')}
         >
-          <option value="">celui de la quête</option>
+          <option value="">{t('carnetL.climatQuete')}</option>
           {CLIMATS.map((c) => (
             <option key={c} value={c}>
               {nomClimat(c)}
@@ -138,9 +139,9 @@ function FicheLieu({
       </label>
       {donjons.length > 0 && (
         <label class="champ">
-          Son donjon
+          {t('carnetL.donjon')}
           <select class="saisie" value={donjonId} onChange={(e) => setDonjonId((e.target as HTMLSelectElement).value)}>
-            <option value="">aucun</option>
+            <option value="">{t('carnetL.aucun')}</option>
             {donjons.map((c) => (
               <option key={`${c.d.id}|${c.porte.i}`} value={`${c.d.id}|${c.porte.i}`}>
                 {nomChoixEntree(c)}
@@ -152,27 +153,27 @@ function FicheLieu({
       <textarea
         class="saisie"
         rows={4}
-        placeholder="Notes : qui vit ici, ce qu'on y trouve, ce qui s'y est passé…"
+        placeholder={t('carnetL.notes')}
         value={notes}
         onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)}
       />
-      <Bouton onClick={enregistrer}>Enregistrer</Bouton>
+      <Bouton onClick={enregistrer}>{t('carnetL.enregistrer')}</Bouton>
       {habitants.length > 0 && (
         <div class="bloc">
-          <h3>Ils vivent ici</h3>
+          <h3>{t('carnetL.habitants')}</h3>
           <p class="ligne-joueur">{habitants.join(', ')}</p>
         </div>
       )}
       <div class="bloc">
-        <h3>Visites</h3>
+        <h3>{t('carnetL.visitesTitre')}</h3>
         {lieu.visites.map((v) => (
           <p key={v.le} class="ligne-joueur">
-            « {quetes.get(v.queteId)?.titre ?? 'quête'} », jour {v.jour}
+            {t('carnetL.visite', { quete: quetes.get(v.queteId)?.titre ?? t('carnetL.quete'), jour: v.jour })}
           </p>
         ))}
       </div>
       <Bouton discret onClick={onFermer}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );
