@@ -116,7 +116,7 @@ export const CHAPITRES: Chapitre[] = [
           <code>aube</code> (Alba), <code>route</code> (Camino),{" "}
           <code>lieu</code> (Lugar), <code>rencontre</code> (Encuentro),{" "}
           <code>combat</code> (Combate), <code>trouvaille</code> (Hallazgo),{" "}
-          <code>fil</code> (Hilo), <code>crepuscule</code> (Ocaso),{" "}
+          <code>fil</code> (Hilo), <code>crepuscule</code> (Crepúsculo),{" "}
           <code>memoire</code> (Memoria), <code>bestiaire</code> (Bestiario),{" "}
           <code>evenement</code> (Acontecimiento). Sin tildes ni mayúsculas:
           los códigos son los mismos en todos los idiomas.
@@ -150,7 +150,7 @@ export const CHAPITRES: Chapitre[] = [
             Combate, Hallazgo, Hilo… según avanza la historia.
           </li>
           <li>
-            <strong>Ocaso</strong>: el campamento, la noche y luego «¿Y la
+            <strong>Crepúsculo</strong>: el campamento, la noche y luego «¿Y la
             gesta?»: seguir mañana, ponerla en pausa o cerrarla.
           </li>
           <li>
@@ -198,18 +198,18 @@ export const CHAPITRES: Chapitre[] = [
             más recientes están arriba). <strong>Borrar esta entrada</strong>{" "}
             quita la línea y lo que creó (un lugar, un PNJ, un objeto, monedas,
             un hilo, un combate y sus PX); la app muestra antes lo que se va a
-            ir. El Alba y el Ocaso no se borran.
+            ir. El Alba y el Crepúsculo no se borran.
           </li>
           <li>
             ¿Una insignia tocada por error?{" "}
             <strong>Anular esta insignia</strong>, abajo de su pantalla, quita la línea que acaba de escribir y lo
             que creó, y la jornada vuelve a como estaba (en camino, allí mismo,
-            en el mismo lugar). En todas partes salvo en el Alba y el Ocaso.
+            en el mismo lugar). En todas partes salvo en el Alba y el Crepúsculo.
           </li>
           <li>
-            <strong>Partir de noche</strong>: toca el Ocaso una segunda vez (al
+            <strong>Partir de noche</strong>: toca el Crepúsculo una segunda vez (al
             menos 10 segundos después). La jornada se reabre en plena noche; se
-            pierde el Descanso largo. El siguiente Ocaso te devuelve al
+            pierde el Descanso largo. El siguiente Crepúsculo te devuelve al
             campamento.
           </li>
           <li>
@@ -415,9 +415,9 @@ export const CHAPITRES: Chapitre[] = [
           ruinas.
         </Recit>
         <Geste b="crepuscule">
-          Toca el Ocaso una segunda vez, al menos 10 segundos después. La
+          Toca el Crepúsculo una segunda vez, al menos 10 segundos después. La
           jornada se reabre en plena noche, sin Descanso largo. Todas las
-          insignias funcionan como de día. El siguiente Ocaso te devuelve al
+          insignias funcionan como de día. El siguiente Crepúsculo te devuelve al
           campamento.
         </Geste>
 
@@ -575,7 +575,7 @@ export const CHAPITRES: Chapitre[] = [
         </p>
         <ol>
           <li>
-            En el <strong>Ocaso</strong>, elige <strong>Pausa</strong> en «¿Y
+            En el <strong>Crepúsculo</strong>, elige <strong>Pausa</strong> en «¿Y
             la gesta?».
           </li>
           <li>
@@ -992,7 +992,7 @@ export const CHAPITRES: Chapitre[] = [
             pasadizo secreto; una línea «---» entre dos niveles; hasta 100 ×
             100); o dibujada en una cuadrícula, casilla a casilla. «CSV» la
             exporta en ese mismo formato: solo la geometría, sin los
-            desencadenantes, los lugares ni la población (se quedan en la copia
+            disparadores, los lugares ni la población (se quedan en la copia
             de seguridad). Quien la importe la poblará.
           </li>
           <li>
@@ -1080,7 +1080,7 @@ export const CHAPITRES: Chapitre[] = [
             añade uno debajo), los pinceles Escala de mano (⇅) y Pasadizo
             secreto (?); un ⇅ pálido señala una escala de mano o una escalera
             justo encima o debajo, para alinearlas. El pincel{" "}
-            <strong>! Desencadenante</strong>: toca la casilla donde debe estar
+            <strong>! Disparador</strong>: toca la casilla donde debe estar
             el héroe y luego describe la regla. Mirando hacia qué dirección (o
             cualquiera), qué verbo, qué objeto; la prueba: ninguna, una tirada
             (una característica o una habilidad, y su CD) o un objeto que tener
@@ -1174,7 +1174,7 @@ export const CHAPITRES: Chapitre[] = [
         </p>
         <p>
           Cada gesta tiene su propio caos. Ajústalo con − y +, o en el{" "}
-          <strong>Ocaso</strong>: una jornada bajo control, baja; descontrolada,
+          <strong>Crepúsculo</strong>: una jornada bajo control, baja; descontrolada,
           sube.
         </p>
         <p>
@@ -1346,7 +1346,7 @@ export const CHAPITRES: Chapitre[] = [
           Tu partida solo vive en este móvil. El botón{" "}
           <strong>Copia de seguridad</strong> de la pantalla de inicio crea un
           archivo: guárdalo en Archivos o en iCloud. La app te lo recuerda en
-          el Ocaso cuando la última copia empieza a ser antigua.
+          el Crepúsculo cuando la última copia empieza a ser antigua.
         </p>
         <p>
           <strong>Restaurar</strong> sustituye toda la partida por la del

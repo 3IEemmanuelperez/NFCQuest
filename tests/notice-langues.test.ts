@@ -29,9 +29,10 @@ describe('notice traduite', () => {
     expect(es).toContain('Creative Commons Atribución 4.0 Internacional');
   });
 
-  it('parle espagnol d’Espagne : Ocaso, jamais Crepúsculo, et des points d’ouverture', () => {
-    expect(es).toContain('Ocaso');
-    expect(es).not.toContain('Crepúsculo');
+  it('parle espagnol d’Espagne : Crepúsculo, jamais Ocaso, et des points d’ouverture', () => {
+    expect(es).toContain('Crepúsculo');
+    expect(es).not.toContain('Ocaso');
+    expect(es).not.toMatch(/[Dd]esencadenante/);
     const questions = es.replace(/<[^>]+>|\{" "\}/g, '').replace(/\s+/g, ' ').match(/[^.!?¡»«:;]*\?/g) ?? [];
     for (const q of questions) if (!q.includes('¿') && !q.includes('NFCQuest/') && !q.endsWith('(?') && q.trim() !== '?') throw new Error(`question sans ¿ : ${q}`);
   });

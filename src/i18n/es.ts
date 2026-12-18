@@ -1,5 +1,5 @@
 // El diccionario español (castellano): las mismas claves que fr.ts. Una clave que falte vuelve al francés.
-// Los términos siguen el léxico validado (Comunidad, Gesta, Alba, Ocaso…) y el SRD 5.2.1 en español.
+// Los términos siguen el léxico validado (Comunidad, Gesta, Alba, Crepúsculo…) y el SRD 5.2.1 en español.
 import type { Dictionnaire } from './index';
 
 export const es: Dictionnaire = {
@@ -125,7 +125,7 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- Las insignias
   'badge.aube': 'Alba',
-  'badge.crepuscule': 'Ocaso',
+  'badge.crepuscule': 'Crepúsculo',
   'badge.memoire': 'Memoria',
   'badge.route': 'Camino',
   'badge.lieu': 'Lugar',
@@ -151,7 +151,7 @@ export const es: Dictionnaire = {
   'app.ouvrirJournee': 'Abrir la jornada',
   'app.programme': 'El plan del día (opcional)',
   'app.pleineNuit': 'Plena noche',
-  'app.repartNuit': 'Vuelves a partir en plena noche, día {n}. Las insignias vuelven a anotar tus hazañas; el próximo Ocaso cierra esta salida y te devuelve al campamento.',
+  'app.repartNuit': 'Vuelves a partir en plena noche, día {n}. Las insignias vuelven a anotar tus hazañas; el próximo Crepúsculo cierra esta salida y te devuelve al campamento.',
   'app.dejaOuverte': 'La jornada ya está abierta: no ha cambiado nada.',
   'app.termine': 'Hecho',
   'app.dejaFermeeNuit': 'La jornada ya está cerrada. Puedes retomar tu gesta en plena noche (se pierde entonces el descanso largo), o cerrar la gesta.',
@@ -283,7 +283,7 @@ export const es: Dictionnaire = {
   'menage.toutEffacer': 'Borrarlo todo y empezar de cero',
   'menage.annuler': 'Cancelar',
 
-  // ---------------------------------------------------------------- Ocaso
+  // ---------------------------------------------------------------- Crepúsculo
   'crepuscule.invite': 'Una línea para mañana, un final en suspenso (opcional)',
   'crepuscule.etLaQuete': '¿Y la gesta?',
   'crepuscule.enPause': 'Está en pausa. Mañana, el Alba te propondrá retomarla, retomar otra o empezar una nueva.',
@@ -657,7 +657,7 @@ export const es: Dictionnaire = {
   'quetes.titre': 'Mis gestas',
   'quetes.jourStatut': '· día {n} · {statut}',
   'quetes.reprendre': 'Reanudar',
-  'quetes.closDabord': 'Para cambiar de gesta o abrir otra, cierra primero la jornada en el Ocaso.',
+  'quetes.closDabord': 'Para cambiar de gesta o abrir otra, cierra primero la jornada en el Crepúsculo.',
   'quetes.nouvellePause': 'Nueva gesta · esta en pausa',
   'quetes.liee': '¿Ligada a otra gesta?',
   'quetes.independante': 'no, una gesta independiente',
@@ -1273,7 +1273,7 @@ export const es: Dictionnaire = {
   'repos.courtFini': 'Descanso corto terminado.',
   'repos.court': 'Descanso corto',
   'repos.long': 'Descanso largo',
-  'repos.crepuscule': 'El Ocaso también se encarga: una noche sin interrupciones vale un descanso largo, al Alba.',
+  'repos.crepuscule': 'El Crepúsculo también se encarga: una noche sin interrupciones vale un descanso largo, al Alba.',
   'repos.courtAide': 'Descanso corto: una hora de alto. Cada dado de golpe gastado devuelve el dado + Constitución (al menos 1 PG).',
   'repos.etat': '· {pv}/{max} PG · dados de golpe {d}/{n}',
   'repos.deDeVieLibelle': '{nom}: dado de golpe',
@@ -1638,7 +1638,7 @@ export const es: Dictionnaire = {
   'donjon.origine.csv': 'importada',
   'donjon.origine.dessin': 'dibujada',
   'donjon.noms': 'La cripta olvidada|Las galerías del rey enano|La madriguera de las sombras|Las catacumbas|La mina abandonada|El templo sumergido|Las mazmorras del olvido|El laberinto de escarcha|La guarida del gusano|Las bodegas del barón',
-  'donjon.issueVers': 'Una salida: lleva a {lieu}.',
+  'donjon.issueVers': 'Una salida: llega a {lieu}.',
   'donjon.echelleMonteDescend': 'Una escala de mano sube y baja.',
   'donjon.echelleMonte': 'Una escala de mano sube.',
   'donjon.echelleDescend': 'Una escala de mano baja.',
@@ -1802,18 +1802,18 @@ export const es: Dictionnaire = {
   'editeur.plusNiveau': '+ Nivel',
   'editeur.moinsNiveau': '− Nivel {n}',
   'editeur.retirerNiveauQ': '¿Quitar el nivel {n} y todo lo que contiene?',
-  'editeur.declencheur': '! Desencadenante',
+  'editeur.declencheur': '! Disparador',
   'editeur.toucheCase': 'Toca la casilla donde deberá estar el héroe.',
   'editeur.aide': 'Toca o desliza sobre las casillas. Los bordes siguen siendo muros. Una o varias entradas, cada una puede llevar a un lugar. Una escala de mano une dos niveles en el mismo sitio: ponla en ambos.',
   'editeur.pos': 'Pos {x}/{y}',
   'editeur.niv': ' · Niv {n}',
-  'editeur.declencheursEn': 'Desencadenantes en {x}/{y}',
+  'editeur.declencheursEn': 'Disparadores en {x}/{y}',
   'editeur.virguleNiveau': ', nivel {n}',
   'editeur.guillemets': '«{texte}»',
   'editeur.aucunIci': 'Ninguno aquí.',
-  'editeur.nouveauDecl': 'Desencadenante nuevo',
-  'editeur.nDecl.un': '{n} desencadenante (marcados con «!» en la cuadrícula).',
-  'editeur.nDecl.plusieurs': '{n} desencadenantes (marcados con «!» en la cuadrícula).',
+  'editeur.nouveauDecl': 'Disparador nuevo',
+  'editeur.nDecl.un': '{n} disparador (marcados con «!» en la cuadrícula).',
+  'editeur.nDecl.plusieurs': '{n} disparadores (marcados con «!» en la cuadrícula).',
   'editeur.sansNom': 'Mazmorra sin nombre',
   'editeur.enregistrer': 'Guardar',
   'issue.ceQuiArrive': 'Lo que ocurre',
@@ -1825,7 +1825,7 @@ export const es: Dictionnaire = {
   'issue.creature': 'La criatura (vacío: al azar)',
   'issue.texte': 'El texto',
   'issue.texteAide': 'Lo que el héroe ve, oye, siente…',
-  'decl.titre': 'Un desencadenante',
+  'decl.titre': 'Un disparador',
   'decl.en': 'En {x}/{y}{niv}: si el héroe está ahí, dice esta frase y supera la prueba, entonces…',
   'decl.faceA': 'Mirando a',
   'decl.nimporte': 'Cualquier sitio',
@@ -1866,11 +1866,11 @@ export const es: Dictionnaire = {
   'liste.csvAide': 'El formato del PicoCalc: 0 pasillo, 1 muro; además, 2 cofre, 3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7 pasadizo secreto. Una línea «---» entre dos niveles. Hasta 100 × 100.',
   'liste.monDonjon': 'Mi mazmorra',
   'liste.dessiner': 'Dibujarla',
-  'liste.dessinerAide': 'Una cuadrícula de 15 × 15, en uno o varios niveles: muros, pasillos, cofres, trampas, escaleras, escalas de mano, pasadizos secretos, y desencadenantes para el botón Acción.',
+  'liste.dessinerAide': 'Una cuadrícula de 15 × 15, en uno o varios niveles: muros, pasillos, cofres, trampas, escaleras, escalas de mano, pasadizos secretos, y disparadores para el botón Acción.',
   'liste.niveaux': ' × {n} niveles',
   'liste.etage': ' · piso {n}',
-  'liste.declencheurs.un': ' · {n} desencadenante',
-  'liste.declencheurs.plusieurs': ' · {n} desencadenantes',
+  'liste.declencheurs.un': ' · {n} disparador',
+  'liste.declencheurs.plusieurs': ' · {n} disparadores',
   'liste.peuple': ' · poblada {p}',
   'liste.sousLieux': ' · bajo {lieux}',
   'liste.modifier': 'Modificar',
@@ -2223,7 +2223,7 @@ export const es: Dictionnaire = {
   'avs.personne': 'Nadie para partir: crea primero un héroe en la Comunidad.',
   'avs.creerHeros': 'Crear un héroe',
   'avs.cocher': 'Marca al menos un héroe para partir.',
-  'avs.journeeEnCours': 'Hay una jornada en curso: ciérrala primero en el Ocaso y vuelve para partir.',
+  'avs.journeeEnCours': 'Hay una jornada en curso: ciérrala primero en el Crepúsculo y vuelve para partir.',
   'avs.partir': 'Partir a la aventura',
   'avs.desChapitre': 'desde «{titre}»',
   'avs.a': ' · en {lieu}',
@@ -2427,13 +2427,13 @@ export const es: Dictionnaire = {
   'jeu.alAbri': 'a cubierto',
   'jeu.finSortie': 'fin de la salida nocturna, día {n}',
   'jeu.finJour': 'fin del día {n}',
-  'jeu.crepusculeNuit': 'Ocaso: {debut}, noche {ou}',
+  'jeu.crepusculeNuit': 'Crepúsculo: {debut}, noche {ou}',
   'jeu.combatNuit': 'Combate nocturno',
   'jeu.aubePrecision': 'Alba: día {n} — {precision}',
   'jeu.aube': 'Alba: día {n}',
-  'jeu.crepuscule': 'Ocaso: {debut}',
+  'jeu.crepuscule': 'Crepúsculo: {debut}',
   'jeu.aucuneFermee': 'No hay ninguna jornada cerrada que reabrir.',
-  'jeu.repartNuit': 'Ocaso: se vuelve a partir de noche, día {n}',
+  'jeu.repartNuit': 'Crepúsculo: se vuelve a partir de noche, día {n}',
   'jeu.badgeMode': '{badge}: {mode}',
 
   // ---------------------------------------------------------------- Motor de juego
@@ -2445,7 +2445,7 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Borrar una entrada del diario
   'journalE.nExistePlus': 'Esta entrada ya no existe.',
   'journalE.borneAube': 'El Alba abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
-  'journalE.borneCrepuscule': 'El Ocaso abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
+  'journalE.borneCrepuscule': 'El Crepúsculo abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
   'journalE.combat': 'el combate',
   'journalE.combatXp': 'el combate, y sus {xp} PX',
   'journalE.lieu': 'el lugar «{nom}»',
@@ -2462,7 +2462,7 @@ export const es: Dictionnaire = {
   'journalE.etape': 'una etapa del hilo «{titre}»',
   'journalE.avant22': 'Esta entrada es anterior a la 2.2: lo que puso en los libros se queda allí. Bórralo allí si hace falta.',
   'journalE.voyage': 'El viaje en curso no cambia: solo desaparece la línea.',
-  'journalE.bornes': 'El Alba y el Ocaso no se borran.',
+  'journalE.bornes': 'El Alba y el Crepúsculo no se borran.',
 
   // ---------------------------------------------------------------- Copias, archivos y libro de lugares
   'sauvegarde.pasJson': 'Este archivo no es una copia de seguridad: no está en formato JSON.',
