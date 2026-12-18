@@ -6,7 +6,7 @@ import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Moment } from './types';
 import type { Terrain } from './voyage';
-import { table, selonLangue } from '../i18n';
+import { t, table, langue, type Langue, locale, selonLangue } from '../i18n';
 
 /** Les habitats dans la langue de l'app (5.28) : les listes de créatures gardent les noms français du SRD. */
 const habitats = selonLangue(habitatsFr, habitatsEn, habitatsEs);
@@ -55,6 +55,10 @@ export interface Creature {
   fpTexte: string;
   sections: { titre: string; intro?: string; entrees: EntreeProfil[] }[];
   page: number;
+  /** 5.30 : le nom français du SRD, quand la fiche est traduite (les habitats nomment les créatures en français). */
+  nomFr?: string;
+  /** 5.30 : la ligne « Medium Beast, Unaligned » du SRD traduit ; type, taille et alignement restent des codes. */
+  typeTexte?: string;
 }
 
 export interface Bestiaire {
@@ -63,15 +67,66 @@ export interface Bestiaire {
   parId: Map<string, Creature>;
 }
 
-let cache: Promise<Bestiaire> | undefined;
+/** Ce que chaque langue traduit d'une créature du SRD (data/en/bestiaire.json, data/es/bestiaire.json). */
+interface Traduction {
+  nom: string;
+  groupe?: string;
+  type: string;
+  ca: string;
+  vitesse: string;
+  competences?: string;
+  resistances?: string;
+  vulnerabilites?: string;
+  immunites?: string;
+  sens?: string;
+  langues?: string;
+  equipement?: string;
+  fpTexte: string;
+  sections: { titre: string; intro?: string; entrees: EntreeProfil[] }[];
+}
+type Surcouche = { _attribution: string; creatures: Record<string, Traduction> };
 
-/** Chargé à la demande (fichier séparé, gardé hors ligne par l'app). */
-export function chargerBestiaire(): Promise<Bestiaire> {
-  cache ??= import('../../data/bestiaire.json').then((m) => {
-    const d = (m.default ?? m) as unknown as { _attribution: string; creatures: Creature[] };
-    return { attribution: d._attribution, creatures: d.creatures, parId: new Map(d.creatures.map((c) => [c.id, c])) };
+/** Les champs de texte qu'une traduction remplace entièrement (absents d'elle : absents de la fiche). */
+const TEXTES = ['groupe', 'competences', 'resistances', 'vulnerabilites', 'immunites', 'sens', 'langues', 'equipement'] as const;
+
+/**
+ * Le texte d'une langue posé sur la créature française (5.30). Restent les codes lus par le moteur :
+ * type, taille, alignement, caractéristiques, PV, FP, PX, titres des sections. Les sections ont la même
+ * forme d'une langue à l'autre (mêmes titres, autant d'entrées) : on les reprend une à une.
+ */
+export function traduireCreature(c: Creature, x: Traduction | undefined): Creature {
+  if (!x) return c;
+  const t: Creature = { ...c, nomFr: c.nom, nom: x.nom, typeTexte: x.type, ca: x.ca, vitesse: x.vitesse, fpTexte: x.fpTexte };
+  for (const k of TEXTES) {
+    if (x[k]) t[k] = x[k];
+    else delete t[k];
+  }
+  t.sections = c.sections.map((s, i) => {
+    const y = x.sections[i];
+    if (!y || y.titre !== s.titre || y.entrees.length !== s.entrees.length) return s;
+    return { titre: s.titre, ...(y.intro ? { intro: y.intro } : {}), entrees: y.entrees };
   });
-  return cache;
+  return t;
+}
+
+const caches: Partial<Record<Langue, Promise<Bestiaire>>> = {};
+
+/** Chargé à la demande (fichier séparé, gardé hors ligne par l'app), dans la langue de l'app (5.30). */
+export function chargerBestiaire(): Promise<Bestiaire> {
+  const l = langue();
+  caches[l] ??= (async () => {
+    const m = await import('../../data/bestiaire.json');
+    const d = (m.default ?? m) as unknown as { _attribution: string; creatures: Creature[] };
+    const sur: Surcouche | undefined =
+      l === 'en'
+        ? ((await import('../../data/en/bestiaire.json')).default as unknown as Surcouche)
+        : l === 'es'
+          ? ((await import('../../data/es/bestiaire.json')).default as unknown as Surcouche)
+          : undefined;
+    const creatures = sur ? d.creatures.map((c) => traduireCreature(c, sur.creatures[c.id])) : d.creatures;
+    return { attribution: sur?._attribution ?? d._attribution, creatures, parId: new Map(creatures.map((c) => [c.id, c])) };
+  })();
+  return caches[l]!;
 }
 
 // ---------------------------------------------------------------- catégories (2.10)
@@ -118,6 +173,104 @@ export function typePrincipal(type: string): string {
   return type.replace(/\s*\(.*\)$/, '');
 }
 
+// ---------------------------------------------------------------- les codes, affichés dans la langue de l'app (5.30)
+
+const NOMS_TYPES = table<string>({
+  Aberration: 'typeCrea.aberration',
+  Artificiel: 'typeCrea.artificiel',
+  'Bête': 'typeCrea.bete',
+  'Céleste': 'typeCrea.celeste',
+  Dragon: 'typeCrea.dragon',
+  'Fiélon': 'typeCrea.fielon',
+  'Fée': 'typeCrea.fee',
+  'Géant': 'typeCrea.geant',
+  'Humanoïde': 'typeCrea.humanoide',
+  'Monstruosité': 'typeCrea.monstruosite',
+  'Mort-vivant': 'typeCrea.mort-vivant',
+  Plante: 'typeCrea.plante',
+  Vase: 'typeCrea.vase',
+  'Élémentaire': 'typeCrea.elementaire',
+  'Nuée': 'typeCrea.nuee',
+  Dinosaure: 'typeCrea.dinosaure',
+  Ange: 'typeCrea.ange',
+  Chromatique: 'typeCrea.chromatique',
+  'Métallique': 'typeCrea.metallique',
+  Diable: 'typeCrea.diable',
+  'Démon': 'typeCrea.demon',
+  'Gobelinoïde': 'typeCrea.gobelinoide',
+  Clerc: 'typeCrea.clerc',
+  Druide: 'typeCrea.druide',
+  Magicien: 'typeCrea.magicien',
+  Lycanthrope: 'typeCrea.lycanthrope',
+  Titan: 'typeCrea.titan',
+  'Génie': 'typeCrea.genie',
+  'Nuée de Bêtes (TP)': 'typeCrea.nuee-betes',
+  'Nuée de Morts-vivants (TP)': 'typeCrea.nuee-morts',
+});
+
+/** « Fiélon (Diable) » → « Fiend (Devil) » ; un type inconnu (écrit par le joueur) reste tel quel. */
+export function nomTypeCreature(type: string): string {
+  const net = type.replace(/\u00a0/g, ' ').trim();
+  if (NOMS_TYPES[net]) return NOMS_TYPES[net]!;
+  const m = /^(.+?)\s*\((.+)\)$/.exec(net);
+  if (m) return `${NOMS_TYPES[m[1]!] ?? m[1]} (${NOMS_TYPES[m[2]!] ?? m[2]})`;
+  return net;
+}
+
+const NOMS_ALIGNEMENTS = table<string>({
+  'Loyal Bon': 'alignement.loyal-bon',
+  'Neutre Bon': 'alignement.neutre-bon',
+  'Chaotique Bon': 'alignement.chaotique-bon',
+  'Loyal Neutre': 'alignement.loyal-neutre',
+  Neutre: 'alignement.neutre',
+  'Chaotique Neutre': 'alignement.chaotique-neutre',
+  'Loyal Mauvais': 'alignement.loyal-mauvais',
+  'Neutre Mauvais': 'alignement.neutre-mauvais',
+  'Chaotique Mauvais': 'alignement.chaotique-mauvais',
+  'non aligné': 'alignement.non-aligne',
+});
+
+/** « Chaotique Mauvaise » → « Chaotic Evil » : le SRD accorde l'alignement en genre, le code non. */
+export function nomAlignement(a: string): string {
+  if (langue() === 'fr') return a;
+  const net = a
+    .replace(/\u00a0/g, ' ')
+    .replace(/^(Neutre|Loyal|Chaotique)(?=[A-Z])/, '$1 ')
+    .replace(/\bLoyale\b/, 'Loyal')
+    .replace(/\bBonne\b/, 'Bon')
+    .replace(/\bMauvaise\b/, 'Mauvais')
+    .replace(/^non alignée$/, 'non aligné')
+    .trim();
+  return NOMS_ALIGNEMENTS[net] ?? a;
+}
+
+const TAILLES_COURTES = table<string>({
+  TP: 'tailleCourte.TP',
+  P: 'tailleCourte.P',
+  M: 'tailleCourte.M',
+  G: 'tailleCourte.G',
+  TG: 'tailleCourte.TG',
+  Gig: 'tailleCourte.Gig',
+});
+
+/** « M ou P » → « M or S » (les lettres de chaque langue). */
+export const tailleCourte = (taille: string) =>
+  taille
+    .split(/\s+ou\s+/)
+    .map((x) => TAILLES_COURTES[x] ?? x)
+    .join(t('bestiaire.ouTaille'));
+
+const NOMS_SECTIONS = table<string>({
+  Traits: 'sectionCrea.traits',
+  Actions: 'sectionCrea.actions',
+  'Actions Bonus': 'sectionCrea.actionsBonus',
+  'Réactions': 'sectionCrea.reactions',
+  'Actions Légendaires': 'sectionCrea.legendaires',
+});
+
+/** « Actions Légendaires » (le code des sections) → « Legendary Actions ». */
+export const nomSection = (titre: string) => NOMS_SECTIONS[titre] ?? titre;
+
 export const TAILLES = ['TP', 'P', 'M', 'G', 'TG', 'Gig'] as const;
 export const NOMS_TAILLES: Record<string, string> = table<(typeof TAILLES)[number]>({
   TP: 'taille.TP',
@@ -146,7 +299,7 @@ export function chercher(creatures: Creature[], f: Filtres): Creature[] {
   const q = f.texte ? cle(f.texte) : '';
   return creatures
     .filter((c) => {
-      if (q && !cle(`${c.nom} ${c.groupe ?? ''} ${c.type}`).includes(q)) return false;
+      if (q && !cle(`${c.nom} ${c.groupe ?? ''} ${nomTypeCreature(c.type)}`).includes(q)) return false;
       const v = valeurFp(c.fp);
       if (f.fpMin !== undefined && v < f.fpMin) return false;
       if (f.fpMax !== undefined && v > f.fpMax) return false;
@@ -158,8 +311,9 @@ export function chercher(creatures: Creature[], f: Filtres): Creature[] {
     .sort((a, b) => cle(a.nom).localeCompare(cle(b.nom)));
 }
 
+/** Les types présents (des codes), rangés selon leur nom dans la langue de l'app. */
 export function typesPresents(creatures: Creature[]): string[] {
-  return [...new Set(creatures.map((c) => typePrincipal(c.type)))].sort((a, b) => a.localeCompare(b));
+  return [...new Set(creatures.map((c) => typePrincipal(c.type)))].sort((a, b) => nomTypeCreature(a).localeCompare(nomTypeCreature(b), locale()));
 }
 
 // ---------------------------------------------------------------- générateur de rencontres
@@ -208,7 +362,8 @@ export function candidates(b: Bestiaire, ctx: ContexteBestiaire): Creature[] {
     ...(ctx.terrain && !ctx.typeLieu ? (habitats.terrains as Record<string, string[]>)[ctx.terrain] ?? [] : []),
     ...(ctx.moment === 'nuit' ? habitats.nuit : []),
   ]);
-  const parNom = new Map(b.creatures.map((c) => [c.nom, c]));
+  // Les habitats nomment les créatures du SRD en français : une fiche traduite garde son nom français (5.30).
+  const parNom = new Map(b.creatures.map((c) => [c.nomFr ?? c.nom, c]));
   const liste = [...noms].flatMap((n) => (parNom.has(n) ? [parNom.get(n)!] : []));
   // Les créatures du joueur disent elles-mêmes où elles vivent (étape « Où la rencontrer »).
   const perso = b.creatures.filter((c) => {

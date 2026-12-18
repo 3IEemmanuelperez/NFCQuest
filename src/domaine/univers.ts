@@ -122,6 +122,10 @@ const ADJECTIFS: Record<string, string> = {
 
 export const mod = (v: number) => Math.floor((v - 10) / 2);
 
+/** 5.30 : la Perception passive et « aucune langue », tels que les fiches du SRD les écrivent en français, en anglais ou en espagnol. */
+const PERCEPTION_PASSIVE = /^(?:Perception passive|Passive Perception|Percepción pasiva)\b/i;
+const AUCUNE_LANGUE = /^(?:aucune|none|ninguno|ninguna)$/i;
+
 export const SENS = ['Vision aveugle', 'Vision dans le noir', 'Perception des vibrations', 'Vision véritable'];
 export const DISTANCES = ['3 m', '6 m', '9 m', '12 m', '18 m', '24 m', '27 m', '36 m', '45 m', '90 m'];
 export const LANGUES = [
@@ -295,7 +299,7 @@ export function normaliserSaisie(universId: string, brute: Partial<SaisieCreatur
     sens: Array.isArray(s.sens)
       ? s.sens
       : liste(s.sens)
-          .filter((t) => !t.startsWith('Perception passive'))
+          .filter((t) => !PERCEPTION_PASSIVE.test(t))
           .map((t) => {
             const m = /^(.*?)\s+(\d+(?:,\d+)?\s?m)$/.exec(t);
             return m ? { nom: m[1]!, distance: m[2]! } : { nom: t, distance: '' };
@@ -563,12 +567,12 @@ export function saisieDepuisCreature(c: Creature, universId: string): SaisieCrea
     vulnerabilites: decouper(c.vulnerabilites),
     immunites: decouper(c.immunites),
     sens: decouper(c.sens)
-      .filter((t) => !t.startsWith('Perception passive'))
+      .filter((t) => !PERCEPTION_PASSIVE.test(t))
       .map((t) => {
         const m = /^(.*?)\s+(\d+(?:,\d+)?\s?m)$/.exec(sansInsecables(t));
         return m ? { nom: m[1]!, distance: m[2]! } : { nom: t, distance: '' };
       }),
-    langues: decouper(c.langues).filter((l) => l !== 'aucune'),
+    langues: decouper(c.langues).filter((l) => !AUCUNE_LANGUE.test(l)),
     traits: entrees('Traits'),
     actionsBonus: entrees('Actions Bonus'),
     reactions: entrees('Réactions'),

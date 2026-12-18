@@ -18,6 +18,10 @@ import {
   type Rencontre,
   categorieCreature,
   CATEGORIES,
+  nomAlignement,
+  nomSection,
+  nomTypeCreature,
+  tailleCourte,
 } from "../domaine/bestiaire";
 import { libelleFp, type Fp } from "../domaine/combat";
 import { degatsDuTexte, segmenter } from "../domaine/des";
@@ -449,7 +453,7 @@ function Recherche({
           <option value="">{t("bestiaire.tousTypes")}</option>
           {types.map((x) => (
             <option key={x} value={x}>
-              {x}
+              {nomTypeCreature(x)}
             </option>
           ))}
         </select>
@@ -592,10 +596,10 @@ function Recherche({
                     {c.nom}
                   </span>
                   <span class="ligne-joueur">
-                    {c.type} · {c.taille}
+                    {nomTypeCreature(c.type)} · {tailleCourte(c.taille)}
                   </span>
                 </span>
-                <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+                <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(c.fp as Fp) })}</span>
               </button>
             ))}
             {leurs.map((h) => (
@@ -669,10 +673,10 @@ function Recherche({
                         {c.nom}
                       </span>
                       <span class="ligne-joueur">
-                        {c.type} · {c.taille}
+                        {nomTypeCreature(c.type)} · {tailleCourte(c.taille)}
                       </span>
                     </span>
-                    <span class="ligne-heure">FP {libelleFp(c.fp as Fp)}</span>
+                    <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(c.fp as Fp) })}</span>
                   </button>
                 ))}
               </div>
@@ -850,7 +854,12 @@ export function FicheCreature({
             {c.nom}
           </h1>
           <p class="fiche-type">
-            {t("bestiaire.typeTaille", { type: c.type, taille: c.taille, alignement: c.alignement })}
+            {c.typeTexte ??
+              t("bestiaire.typeTaille", {
+                type: nomTypeCreature(c.type),
+                taille: tailleCourte(c.taille),
+                alignement: nomAlignement(c.alignement),
+              })}
           </p>
           {ficheUnivers && (
             <p class="fiche-univers">
@@ -988,7 +997,7 @@ export function FicheCreature({
             (!/^(Actions légendaires|Legendary Actions|Acciones legendarias)$/i.test(s.titre) || c.sections.length < 4)
           }
         >
-          <summary>{s.titre}</summary>
+          <summary>{nomSection(s.titre)}</summary>
           {s.intro && <p class="fiche-intro">{s.intro}</p>}
           {s.entrees.map((e) => (
             <p key={e.nom} class="fiche-entree">
@@ -1001,7 +1010,8 @@ export function FicheCreature({
         </details>
       ))}
       <p class="contexte">
-        {t("bestiaire.toucheNombre", { page: c.page })}
+        {/* 5.30 : la page est celle du SRD français ; une fiche traduite ne la cite pas. */}
+        {c.nomFr ? t("bestiaire.toucheNombreSrd") : t("bestiaire.toucheNombre", { page: c.page })}
       </p>
       {onCombattre && (
         <div class="combattre">

@@ -65,7 +65,9 @@ MOTS_DU_LIVRE: set[str] = set()
 
 def propre(t: str) -> str:
     t = t.replace("\t", " ").replace(TIRET_DOUX, "")
-    return re.sub(r"[  ]+", lambda m: " " if " " in m.group() else " ", t)
+    t = re.sub(r"[  ]+", lambda m: " " if " " in m.group() else " ", t)
+    # 5.30 : « 30- foot », un trait d'union coupé en fin de ligne du PDF anglais.
+    return re.sub(r"(\d)- (foot|feet)", r"\1-\2", t)
 
 
 def joindre(a: str, b: str, coupe: bool, langue: str = "en") -> str:

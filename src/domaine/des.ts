@@ -165,7 +165,9 @@ export type Segment =
 const MOTIFS: { re: RegExp; fabriquer: (m: RegExpExecArray) => Segment }[] = [
   {
     // « Corps à corps : +9 » ; « À distance : +4 » ; « Corps à corps ou à distance : +9 »
-    re: /((?:Corps à corps|À distance)(?: ou à distance)?\s*:\s*)([+−–-]\s?\d+)/y,
+    // 5.30 : « Melee Attack Roll: +9 », « Melee or Ranged Attack Roll: +9 » ;
+    // « Tirada de ataque cuerpo a cuerpo: +9 », « … cuerpo a cuerpo o a distancia: +9 ».
+    re: /((?:Corps\s?à\s?corps|À\s?distance)(?:\s?ou\s?à\s?distance)?\s*:\s*|(?:Melee|Ranged)(?: or Ranged)?\s?Attack Roll\s*:\s*|Tirada\sde\s?ataque\s?(?:cuerpo\sa\scuerpo|a\sdistancia)(?:\so\sa\sdistancia)?\s*:\s*)([+−–-]\s?\d+)/y,
     fabriquer: (m) => ({ type: 'toucher', t: m[2]!, mod: nombre(m[2]!) }),
   },
   {
@@ -174,7 +176,7 @@ const MOTIFS: { re: RegExp; fabriquer: (m: RegExpExecArray) => Segment }[] = [
     fabriquer: (m) => ({ type: 'degats', t: m[1]!, formule: m[2]! }),
   },
   {
-    re: /(recharge (\d)(?:[–-]6)?)/y,
+    re: /((?:recharge|Recharge|recarga)\s?(\d)(?:[–-]6)?)/y,
     fabriquer: (m) => ({ type: 'recharge', t: m[1]!, min: Number(m[2]) }),
   },
 ];
@@ -195,18 +197,30 @@ export function degatsDuTexte(segs: Segment[]): { formule: string; type: string 
     // Après les premiers dégâts, seuls s'ajoutent ceux qu'on annonce par « plus » ou « et » ; une
     // variante (« ou … à deux mains »), des dégâts soumis à un jet de sauvegarde ou une malédiction
     // plus loin dans le texte se lancent à part, d'un toucher sur leur nombre.
-    if (l.length && !(avant?.type === 'texte' && /\b(?:plus|et)\s*$/i.test(avant.t))) return;
+    // 5.30 : en anglais « plus » ou « and », en espagnol « más » ou « y ».
+    if (l.length && !(avant?.type === 'texte' && /(?:^|[\s,—–])(?:plus|et|and|más|y)\s*$/i.test(avant.t))) return;
     const apres = segs[i + 1];
-    const m = apres?.type === 'texte' ? /^\s*(?:points de\s+)?dégâts\s+(?:de\s+|d[’'])?([a-zàâçéèêëîïôûù]+)/i.exec(apres.t) : null;
-    l.push({ formule: s.formule, type: m?.[1] ?? '' });
+    l.push({ formule: s.formule, type: apres?.type === 'texte' ? typeApres(apres.t) : '' });
   });
   // « Touché : 1 dégât perforant » : des dégâts fixes, sans dé.
   if (!l.length) {
     const t = segs.map((x) => x.t).join('');
-    const m = /Touché\s*:\s*(\d+)\s+dégâts?\s+(?:de\s+|d[’'])?([a-zàâçéèêëîïôûù]+)/i.exec(t);
+    const m =
+      /Touché\s*:\s*(\d+)\s+dégâts?\s+(?:de\s+|d[’'])?([a-zàâçéèêëîïôûù]+)/i.exec(t) ??
+      /Hit\s*:\s*(\d+)\s+(\p{L}+)\s+damage/iu.exec(t) ??
+      /Acierto\s*:\s*(\d+)\s+de\s+daño\s+(?:de\s+|del\s+)?(\p{L}+)/iu.exec(t);
     if (m) l.push({ formule: m[1]!, type: m[2]! });
   }
   return l;
+}
+
+/** Le type de dégâts qui suit une formule : « dégâts perforants », « Piercing damage », « de daño perforante ». */
+function typeApres(texte: string): string {
+  const m =
+    /^\s*(?:points de\s+)?dégâts\s+(?:de\s+|d[’'])?(?!du\b)([a-zàâçéèêëîïôûù]+)/i.exec(texte) ??
+    /^\s*(\p{L}+)\s+damage\b/iu.exec(texte) ??
+    /^\s*de\s+daño\s+(?:de\s+)?(?!del\b)(\p{L}+)/iu.exec(texte);
+  return m?.[1] ?? '';
 }
 
 /** Découpe un texte de profil en morceaux, dont certains se lancent d'un toucher. */

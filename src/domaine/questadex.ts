@@ -3,7 +3,7 @@
 // album par famille : héros, PNJ, lieux, objets magiques, haltes et événements, donjons,
 // aventures, quêtes. Chacun le remplit à sa façon, quand il veut.
 import type { BaseQuete } from '../donnees/base';
-import { categorieCreature, type Bestiaire, type Categorie } from './bestiaire';
+import { categorieCreature, nomTypeCreature, type Bestiaire, type Categorie } from './bestiaire';
 import { libelleFp, type Fp } from './combat';
 import { nomClasse } from './heros';
 import { cleObjet, FAMILLES, toutesLesImages, type Famille } from './images';
@@ -80,7 +80,7 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
     if (!c) continue;
     const u = universDe(c);
     const universNom = u === SRD.id ? '' : (nomsUnivers.get(u) ?? '');
-    pousser('creature', id, c.nom, `${t('questadex.fp', { fp: libelleFp(c.fp as Fp) })} · ${c.type}${universNom ? ` · ${universNom}` : ''}`, {
+    pousser('creature', id, c.nom, `${t('questadex.fp', { fp: libelleFp(c.fp as Fp) })} · ${nomTypeCreature(c.type)}${universNom ? ` · ${universNom}` : ''}`, {
       universId: u,
       categorie: categorieCreature(c),
       universNom,
