@@ -23,7 +23,7 @@ import {
 import { RE_FORMULE } from "../domaine/sorts";
 import { base } from "../donnees/base";
 import { Bouton } from "./commun";
-import { t, tp } from "../i18n";
+import { langue, t, tp, type Langue } from "../i18n";
 import { jeterFormule, Jet } from "./des";
 import { allerA, useNavigation } from "./navigation";
 import { PortraitDe } from "./portrait";
@@ -45,26 +45,27 @@ import { cleObjet } from "../domaine/images";
 
 // ---------------------------------------------------------------- le glossaire, partout
 
-let glossaire: TermeGlossaire[] | undefined;
+let glossaire: { langue: Langue; g: TermeGlossaire[] } | undefined;
 const attenteGlossaire = new Set<() => void>();
 
-/** Le glossaire, chargé une fois à la première demande ; undefined tant qu'il arrive. */
+/** Le glossaire, chargé une fois à la première demande (par langue, 5.32) ; undefined tant qu'il arrive. */
 export function useGlossaire(): TermeGlossaire[] | undefined {
   const [, setN] = useState(0);
+  const l = langue();
   useEffect(() => {
-    if (glossaire) return;
+    if (glossaire?.langue === l) return;
     const f = () => setN((n) => n + 1);
     attenteGlossaire.add(f);
     chargerGlossaire().then((g) => {
-      glossaire = g;
+      glossaire = { langue: l, g };
       attenteGlossaire.forEach((x) => x());
       attenteGlossaire.clear();
     });
     return () => {
       attenteGlossaire.delete(f);
     };
-  }, []);
-  return glossaire;
+  }, [l]);
+  return glossaire?.langue === l ? glossaire?.g : undefined;
 }
 
 // La définition ouverte par-dessus l'écran.
@@ -232,41 +233,41 @@ export function Blocs({ blocs, libelle }: { blocs: Bloc[]; libelle: string }) {
 /** La définition d'un terme, par-dessus l'écran (ouverte depuis n'importe quel texte). */
 export function FicheTerme({ id }: { id: string }) {
   const g = useGlossaire();
-  const t = g?.find((x) => x.id === id);
-  if (!t) return null;
+  const terme = g?.find((x) => x.id === id);
+  if (!terme) return null;
   return (
     <div class="feuille-fond" onClick={() => ouvrirTerme(undefined)}>
       <div
         class="feuille"
         role="dialog"
-        aria-label={nomDuTerme(t.terme)}
+        aria-label={nomDuTerme(terme.terme)}
         onClick={(e) => e.stopPropagation()}
       >
         <p class="feuille-titre">
           <span class="ico" aria-hidden="true">
             §
           </span>
-          {t.terme}
+          {terme.terme}
         </p>
         <div class="feuille-corps">
-          <Blocs blocs={t.blocs} libelle={nomDuTerme(t.terme)} />
+          <Blocs blocs={terme.blocs} libelle={nomDuTerme(terme.terme)} />
         </div>
         <div class="rangee">
           <Bouton
             discret
             onClick={() => {
               ouvrirTerme(undefined);
-              allerA({ onglet: "grimoire", haut: "regles", regle: t.id });
+              allerA({ onglet: "grimoire", haut: "regles", regle: terme.id });
             }}
           >
-            § Dans les Règles
+            {t("regles.dansLesRegles")}
           </Bouton>
           <Bouton
             discret
             icone="annuler"
             onClick={() => ouvrirTerme(undefined)}
           >
-            Fermer
+            {t("commun.fermer")}
           </Bouton>
         </div>
       </div>
@@ -831,7 +832,7 @@ function VueObjet({
         <Etoile marque={marque} onMarquer={onMarquer} />
         <PortraitDe
           famille="objet"
-          cibleId={cleObjet(o.nom)}
+          cibleId={cleObjet(o.nomFr ?? o.nom)}
           nom={o.nom}
           petit
         />

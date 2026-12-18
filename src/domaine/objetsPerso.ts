@@ -3,6 +3,7 @@
 import type { BaseQuete } from '../donnees/base';
 import type { ObjetMagique, Regles } from './regles';
 import { SRD } from './univers';
+import { locale } from '../i18n';
 
 export interface ObjetPerso {
   id: string;
@@ -20,7 +21,7 @@ export async function listerObjetsPerso(db: BaseQuete): Promise<ObjetMagique[]> 
 /** Les règles avec les objets des univers du joueur, rangés avec ceux du SRD par ordre alphabétique. */
 export function avecObjetsPerso(r: Regles, perso: ObjetMagique[]): Regles {
   if (!perso.length) return r;
-  const objets = [...r.objets, ...perso].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  const objets = [...r.objets, ...perso].sort((a, b) => a.nom.localeCompare(b.nom, locale()));
   return { ...r, objets };
 }
 

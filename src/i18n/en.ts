@@ -2681,4 +2681,9 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- Classes, features and equipment
   'heros.aventurier': 'Adventurer',
+
+  // ---------------------------------------------------------------- Small screens
+  'regles.dansLesRegles': '§ In the Rules',
+  'portrait.changer': 'Change',
+  'portrait.retirer': 'Remove',
 };

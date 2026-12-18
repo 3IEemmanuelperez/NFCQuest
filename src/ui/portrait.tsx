@@ -7,7 +7,7 @@ import { avecImage, enregistrerImage, lireImage, retirerImage, type Famille, typ
 import { carreCentre } from '../domaine/portraits';
 import { base } from '../donnees/base';
 import { Ico } from './icones';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 
 /** Garder le plus grand carré centré de la photo, réduit, en JPEG. */
 async function preparerPortrait(f: File): Promise<{ type: string; donnees: ArrayBuffer }> {
@@ -184,7 +184,7 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
             <Cadre>{lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
             <p class="portrait-legende">
               {nom}
-              <span class="contexte"> · {new Date(p.priseLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span class="contexte"> · {new Date(p.priseLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </p>
             <div class="rangee">
               <ChoixPortrait
@@ -197,7 +197,7 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
                   setGrand(false);
                 }}
               >
-                <AppareilPhoto /> Changer
+                <AppareilPhoto /> {t('portrait.changer')}
               </ChoixPortrait>
               <button
                 class="choix"
@@ -208,10 +208,10 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
                   relire();
                 }}
               >
-                <Ico n="annuler" /> Retirer
+                <Ico n="annuler" /> {t('portrait.retirer')}
               </button>
               <button class="choix" onClick={() => setGrand(false)}>
-                Fermer
+                {t('commun.fermer')}
               </button>
             </div>
           </div>

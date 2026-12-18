@@ -101,7 +101,8 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
   // Les objets magiques se reconnaissent à leur nom : celui des Règles, ou celui de l'Inventaire.
   if (imgs.objet.size) {
     const noms = new Map<string, string>();
-    for (const o of (await chargerRegles()).objets) noms.set(cleObjet(o.nom), o.nom);
+    // 5.32 : un objet traduit garde la photo prise sous son nom français.
+    for (const o of (await chargerRegles()).objets) noms.set(cleObjet(o.nomFr ?? o.nom), o.nom);
     for (const o of await db.objets.toArray()) if (!noms.has(cleObjet(o.nom))) noms.set(cleObjet(o.nom), o.nom);
     for (const k of imgs.objet) if (noms.has(k)) pousser('objet', k, noms.get(k)!, t('questadex.objet'));
   }

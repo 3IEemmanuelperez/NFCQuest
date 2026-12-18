@@ -5,7 +5,7 @@ import type { BaseQuete } from '../donnees/base';
 import type { Lieu } from './lieux';
 import type { Id } from './types';
 import { lireEtat } from './jeu';
-import { nommes, t, type Cle } from '../i18n';
+import { t, type Cle, locale, nommes } from '../i18n';
 
 /** Les familles de l'Atlas (4.6) : chaque carte d'un univers se range dans l'une d'elles. */
 export type FamilleCarte = 'monde' | 'region' | 'cite' | 'donjon' | 'plan' | 'autre';
@@ -56,7 +56,7 @@ export const terrainDe = (c: Pick<Carte, 'terrain'>): Terrain => (c.terrain && T
 export function parTerrain(cartes: Carte[]): { terrain: (typeof TERRAINS)[number]; cartes: Carte[] }[] {
   return TERRAINS.map((t) => ({
     terrain: t,
-    cartes: cartes.filter((c) => terrainDe(c) === t.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true })),
+    cartes: cartes.filter((c) => terrainDe(c) === t.id).sort((a, b) => a.nom.localeCompare(b.nom, locale(), { numeric: true })),
   })).filter((g) => g.cartes.length > 0);
 }
 
@@ -219,7 +219,7 @@ export function familleDe(c: Carte): FamilleCarte {
 export function parFamille(cartes: Carte[]): { famille: (typeof FAMILLES_CARTES)[number]; cartes: Carte[] }[] {
   return FAMILLES_CARTES.map((f) => ({
     famille: f,
-    cartes: cartes.filter((c) => familleDe(c) === f.id).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')),
+    cartes: cartes.filter((c) => familleDe(c) === f.id).sort((a, b) => a.nom.localeCompare(b.nom, locale())),
   })).filter((g) => g.cartes.length > 0);
 }
 

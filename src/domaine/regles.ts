@@ -2,7 +2,7 @@
 // et le glossaire dont les termes sont touchables partout dans l'app. Données : data/regles.json et
 // data/glossaire.json (scripts/extraire_regles.py), chargées à la demande.
 import type { BaseQuete } from "../donnees/base";
-import { t } from "../i18n";
+import { langue, locale, t, type Langue } from "../i18n";
 
 export type Bloc =
   { t: "p" | "n" | "li" | "ol" | "h"; x: string } | { t: "tab"; l: string[][] };
@@ -30,6 +30,8 @@ export interface ObjetMagique {
   questaria?: boolean;
   /** 5.5 : l'univers d'un objet venu d'un livre ajouté (absent : le SRD). */
   universId?: string;
+  /** 5.32 : le nom français d'un objet traduit, qui garde ainsi sa photo d'une langue à l'autre. */
+  nomFr?: string;
 }
 
 export interface Regles {
@@ -44,29 +46,91 @@ export interface TermeGlossaire {
   blocs: Bloc[];
 }
 
-let cacheRegles: Promise<Regles> | undefined;
-export function chargerRegles(): Promise<Regles> {
-  // Les objets propres à Questaria rejoignent ceux du SRD, rangés par ordre alphabétique.
-  cacheRegles ??= Promise.all([
-    import("../../data/regles.json"),
-    import("../../data/objets-questaria.json"),
-  ]).then(([m, q]) => {
-    const r = m.default as unknown as Regles;
-    const propres = (q.default as unknown as { objets: ObjetMagique[] }).objets;
-    const objets = [...r.objets, ...propres].sort((a, b) =>
-      a.nom.localeCompare(b.nom, "fr"),
-    );
-    return { ...r, objets };
+// 5.32 : chaque langue traduit les règles section par section, et les objets un à un (mêmes identifiants).
+type SurcoucheRegles = {
+  _attribution: string;
+  chapitres: Record<string, { titre: string; intro?: Bloc[]; sections: Record<string, { titre: string; blocs: Bloc[] }> }>;
+  objets: Record<string, { nom: string; sousTitre: string; blocs: Bloc[] }>;
+};
+type SurcoucheGlossaire = { _attribution: string; termes: Record<string, { terme: string; motif?: string; blocs: Bloc[] }> };
+
+/** Le texte d'une langue posé sur les règles françaises : les identifiants, l'ordre et les niveaux restent. */
+export function traduireRegles(r: Regles, x: SurcoucheRegles | undefined): Regles {
+  if (!x) return r;
+  const chapitres = r.chapitres.map((c) => {
+    const y = x.chapitres[c.id];
+    if (!y) return c;
+    return {
+      ...c,
+      titre: y.titre,
+      intro: y.intro?.length ? y.intro : c.intro,
+      sections: c.sections.map((s) => {
+        const z = y.sections[s.id];
+        return z ? { ...s, titre: z.titre, blocs: z.blocs } : s;
+      }),
+    };
   });
-  return cacheRegles;
+  const objets = r.objets.map((o) => {
+    const y = x.objets[o.id];
+    return y ? { ...o, nomFr: o.nom, nom: y.nom, sousTitre: y.sousTitre, blocs: y.blocs } : o;
+  });
+  return { chapitres, objets };
 }
 
-let cacheGlossaire: Promise<TermeGlossaire[]> | undefined;
+/** Les termes d'une langue : leur nom, leur texte et leur motif (sans motif, le terme ne se touche pas dans cette langue). */
+export function traduireGlossaire(g: TermeGlossaire[], x: SurcoucheGlossaire | undefined): TermeGlossaire[] {
+  if (!x) return g;
+  return g.map((t) => {
+    const y = x.termes[t.id];
+    if (!y) return t;
+    const { motif: _m, ...sans } = t;
+    return { ...sans, terme: y.terme, blocs: y.blocs, ...(y.motif ? { motif: y.motif } : {}) };
+  });
+}
+
+const cachesRegles: Partial<Record<Langue, Promise<Regles>>> = {};
+/** Les règles du SRD, chargées à la demande, dans la langue de l'app (5.32). */
+export function chargerRegles(): Promise<Regles> {
+  const l = langue();
+  cachesRegles[l] ??= (async () => {
+    const [m, q] = await Promise.all([
+      import("../../data/regles.json"),
+      l === "en"
+        ? import("../../data/en/objets-questaria.json")
+        : l === "es"
+          ? import("../../data/es/objets-questaria.json")
+          : import("../../data/objets-questaria.json"),
+    ]);
+    const sur =
+      l === "en"
+        ? ((await import("../../data/en/regles.json")).default as unknown as SurcoucheRegles)
+        : l === "es"
+          ? ((await import("../../data/es/regles.json")).default as unknown as SurcoucheRegles)
+          : undefined;
+    const r = traduireRegles(m.default as unknown as Regles, sur);
+    // Les objets propres à Questaria rejoignent ceux du SRD, rangés par ordre alphabétique.
+    const propres = (q.default as unknown as { objets: ObjetMagique[] }).objets;
+    const objets = [...r.objets, ...propres].sort((a, b) => a.nom.localeCompare(b.nom, locale()));
+    return { ...r, objets };
+  })();
+  return cachesRegles[l]!;
+}
+
+const cachesGlossaire: Partial<Record<Langue, Promise<TermeGlossaire[]>>> = {};
+/** Le glossaire des règles, dans la langue de l'app (5.32). */
 export function chargerGlossaire(): Promise<TermeGlossaire[]> {
-  cacheGlossaire ??= import("../../data/glossaire.json").then(
-    (m) => m.default as unknown as TermeGlossaire[],
-  );
-  return cacheGlossaire;
+  const l = langue();
+  cachesGlossaire[l] ??= (async () => {
+    const g = (await import("../../data/glossaire.json")).default as unknown as TermeGlossaire[];
+    const sur =
+      l === "en"
+        ? ((await import("../../data/en/glossaire.json")).default as unknown as SurcoucheGlossaire)
+        : l === "es"
+          ? ((await import("../../data/es/glossaire.json")).default as unknown as SurcoucheGlossaire)
+          : undefined;
+    return traduireGlossaire(g, sur);
+  })();
+  return cachesGlossaire[l]!;
 }
 
 /** Le nom d'un terme sans sa catégorie : « Agrippé [État] » → « Agrippé ». */
@@ -162,7 +226,7 @@ export function chercherRegles(
   for (const o of r.objets)
     examiner(o.id, o.nom, `${t('regles.objetMagique')} · ${o.sousTitre}`, o.blocs);
   return resultats
-    .sort((a, b) => a.rang - b.rang || a.titre.localeCompare(b.titre, "fr"))
+    .sort((a, b) => a.rang - b.rang || a.titre.localeCompare(b.titre, locale()))
     .slice(0, max);
 }
 
@@ -174,14 +238,15 @@ export interface Lien {
   id: string;
 }
 
-let motifCache: { re: RegExp; ids: string[] } | undefined;
+let motifCache: { g: TermeGlossaire[]; re: RegExp; ids: string[] } | undefined;
 
 /** Un seul motif pour tous les termes touchables, les plus longs d'abord (« Repos long » avant « Repos »). */
 export function motifGlossaire(g: TermeGlossaire[]): {
   re: RegExp;
   ids: string[];
 } {
-  if (motifCache) return motifCache;
+  // Un motif par glossaire : celui de la langue de l'app (5.32).
+  if (motifCache?.g === g) return motifCache;
   const termes = g
     .filter((t) => t.motif)
     .sort((a, b) => b.motif!.length - a.motif!.length);
@@ -189,7 +254,7 @@ export function motifGlossaire(g: TermeGlossaire[]): {
     `(?<![\\p{L}\\p{N}])(?:${termes.map((t) => `(${t.motif})`).join("|")})(?![\\p{L}\\p{N}])`,
     "gu",
   );
-  motifCache = { re, ids: termes.map((t) => t.id) };
+  motifCache = { g, re, ids: termes.map((t) => t.id) };
   return motifCache;
 }
 

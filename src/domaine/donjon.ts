@@ -10,7 +10,7 @@ import type { BadgeId } from '../badges';
 import type { Id, Moment } from './types';
 import type { Declencheur } from './actions';
 import type { Fp } from './combat';
-import { t, type Cle } from '../i18n';
+import { t, type Cle, locale } from '../i18n';
 import { type Carac } from './bestiaire';
 
 /**
@@ -750,7 +750,7 @@ export async function donjonsLiables(db: BaseQuete, lieuId?: Id): Promise<ChoixE
     const ps = portesDe(d);
     for (const porte of ps) if (!porte.lieuId || porte.lieuId === lieuId) out.push({ d, porte, total: ps.length });
   }
-  return out.sort((a, b) => a.d.nom.localeCompare(b.d.nom, 'fr') || a.porte.n - b.porte.n);
+  return out.sort((a, b) => a.d.nom.localeCompare(b.d.nom, locale()) || a.porte.n - b.porte.n);
 }
 
 /**

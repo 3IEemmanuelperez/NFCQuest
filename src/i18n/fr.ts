@@ -2679,6 +2679,11 @@ export const fr = {
 
   // ---------------------------------------------------------------- Classes, aptitudes et équipement
   'heros.aventurier': 'Aventurier',
+
+  // ---------------------------------------------------------------- Petits écrans
+  'regles.dansLesRegles': '§ Dans les Règles',
+  'portrait.changer': 'Changer',
+  'portrait.retirer': 'Retirer',
 } as const;
 
 export type Cle = keyof typeof fr;

@@ -15,6 +15,7 @@ import {
 } from './heros';
 import { lireEtat } from './jeu';
 import { chargerAptitudes, recupererRessources, ressourcesDuHeros } from './aptitudes';
+import { locale } from '../i18n';
 
 /** Les héros, ceux de la Compagnie d'abord, puis par ordre d'arrivée. Les antagonistes n'en sont pas. */
 export async function listerHeros(db: BaseQuete): Promise<Heros[]> {
@@ -27,7 +28,7 @@ export async function listerAntagonistes(db: BaseQuete, universId?: string): Pro
   const tous = (await db.heros.toArray())
     .filter((h) => h.antagoniste && (!universId || h.antagoniste.universId === universId))
     .map(normaliserHeros);
-  return tous.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  return tous.sort((a, b) => a.nom.localeCompare(b.nom, locale()));
 }
 
 /** Une fiche d'antagoniste toute neuve, rangée dans un univers. */
