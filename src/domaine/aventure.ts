@@ -226,10 +226,10 @@ export function elementPar(a: Aventure, sorte: SorteDeclencheur, id: string) {
     | undefined;
 }
 
-export const nomTresor = (t: TresorPrepare) =>
-  [t.nom.trim() && (t.quantite > 1 ? `${t.quantite} × ${t.nom.trim()}` : t.nom.trim()), t.pieces && libelleBourse(t.pieces)]
+export const nomTresor = (x: TresorPrepare) =>
+  [x.nom.trim() && (x.quantite > 1 ? `${x.quantite} × ${x.nom.trim()}` : x.nom.trim()), x.pieces && libelleBourse(x.pieces)]
     .filter(Boolean)
-    .join(' et ') || 'trésor';
+    .join(t('gu.et')) || t('aventure.tresor');
 
 // ---------------------------------------------------------------- vérifier une aventure (l'atelier)
 

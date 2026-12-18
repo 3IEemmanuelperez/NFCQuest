@@ -27,10 +27,11 @@ import {
 import { chargerBestiaireComplet } from '../domaine/univers';
 import type { Id } from '../domaine/types';
 import { base } from '../donnees/base';
-import { Bouton } from './commun';
+import { Bouton, Gras } from './commun';
 import { Ico } from './icones';
 import { engagerCreature } from './melee';
 import { useNavigation } from './navigation';
+import { t, table } from '../i18n';
 
 /** Relire quand l'aventure bouge (annonce, chapitre) ou qu'on change d'écran. */
 function useAventure(): [EnCours | undefined | null, () => void] {
@@ -46,16 +47,16 @@ function useAventure(): [EnCours | undefined | null, () => void] {
 
 // ---------------------------------------------------------------- les annonces
 
-const ENTETES: Record<Annonce['sorte'], string> = {
-  introduction: 'L’aventure commence',
-  chapitre: 'Nouveau chapitre',
-  fin: 'Le dernier chapitre',
-  lieu: 'Tu découvres un lieu',
-  pnj: 'Tu fais une rencontre',
-  indice: 'Tu trouves un indice',
-  tresor: 'Tu trouves un trésor',
-  fil: 'Un fil s’ouvre',
-};
+const ENTETES = table<Annonce['sorte']>({
+  introduction: 'annonce.introduction',
+  chapitre: 'annonce.chapitre',
+  fin: 'annonce.fin',
+  lieu: 'annonce.lieu',
+  pnj: 'annonce.pnj',
+  indice: 'annonce.indice',
+  tresor: 'annonce.tresor',
+  fil: 'annonce.fil',
+});
 
 /** Par-dessus tout l'écran, une annonce à la fois, jusqu'à « Continuer ». */
 export function AnnoncesAventure() {
@@ -82,17 +83,17 @@ export function AnnoncesAventure() {
         )}
         {a.objectif && (
           <p class="annonce-objectif">
-            <strong>Objectif :</strong> {a.objectif}
+            <Gras texte={t('avs.objectif', { objectif: a.objectif })} />
           </p>
         )}
-        {a.sorte === 'fin' && <p class="contexte">C’est la fin de l’aventure. Joue-la, puis touche « Terminer l’aventure » sur l’accueil.</p>}
+        {a.sorte === 'fin' && <p class="contexte">{t('avj.finAide')}</p>}
         <Bouton
           onClick={async () => {
             await retirerAnnonce(base);
             relire();
           }}
         >
-          {annonces.length > 1 ? `Continuer (${annonces.length - 1} de plus)` : 'Continuer'}
+          {annonces.length > 1 ? t('avj.continuerPlus', { n: annonces.length - 1 }) : t('avj.continuer')}
         </Bouton>
       </div>
     </div>
@@ -121,11 +122,11 @@ export function CarteAventure({ onLireMj }: { onLireMj: (id: Id) => void }) {
         {aventure.titre}
       </p>
       <h3 class="aventure-chapitre">
-        Chapitre {qa.parcours.length} : {chapitre.titre}
+        {t('avj.chapitre', { n: qa.parcours.length, titre: chapitre.titre })}
       </h3>
       {chapitre.objectif.trim() && (
         <p>
-          <strong>Objectif :</strong> {chapitre.objectif}
+          <Gras texte={t('avs.objectif', { objectif: chapitre.objectif })} />
         </p>
       )}
       {relue && chapitre.texte.trim() && (
@@ -136,20 +137,20 @@ export function CarteAventure({ onLireMj }: { onLireMj: (id: Id) => void }) {
         </div>
       )}
       <button class="lien-discret" onClick={() => setRelue(!relue)}>
-        {relue ? 'Replier le chapitre' : 'Relire le chapitre'}
+        {relue ? t('avj.replier') : t('avj.relire')}
       </button>
 
       {rencontres.length > 0 && (
         <div class="aventure-rencontres">
-          <p class="champ-titre">Ici, tu peux affronter</p>
+          <p class="champ-titre">{t('avj.ici')}</p>
           {rencontres.map((r) => (
             <div key={r.id} class="aventure-ligne">
               <span>
-                <strong>{r.nom || 'Une rencontre'}</strong>
+                <strong>{r.nom || t('avj.uneRencontre')}</strong>
                 <span class="contexte"> · {r.adversaires.map((x) => `${x.nombre} × ${x.nom}`).join(', ')}</span>
               </span>
               <button class="choix" onClick={() => combattre(r)}>
-                Combattre
+                {t('avj.combattre')}
               </button>
             </div>
           ))}
@@ -164,11 +165,11 @@ export function CarteAventure({ onLireMj }: { onLireMj: (id: Id) => void }) {
             relire();
           }}
         >
-          Terminer l’aventure
+          {t('avj.terminer')}
         </Bouton>
       ) : suites ? (
         <>
-          <p class="champ-titre">Que s’est-il passé ?</p>
+          <p class="champ-titre">{t('avj.quoi')}</p>
           {chapitre.suites.map((s) => (
             <button
               key={s.id}
@@ -178,20 +179,20 @@ export function CarteAventure({ onLireMj }: { onLireMj: (id: Id) => void }) {
                 relire();
               }}
             >
-              <span class="proposition-titre">{s.libelle.trim() || aventure.chapitres.find((c) => c.id === s.vers)?.titre || 'La suite'}</span>
+              <span class="proposition-titre">{s.libelle.trim() || aventure.chapitres.find((c) => c.id === s.vers)?.titre || t('avj.laSuite')}</span>
             </button>
           ))}
           <Bouton discret onClick={() => setSuites(false)}>
-            Pas encore
+            {t('avj.pasEncore')}
           </Bouton>
         </>
       ) : (
         <Bouton icone="valider" onClick={() => setSuites(true)}>
-          Objectif atteint
+          {t('avj.atteint')}
         </Bouton>
       )}
       <Bouton discret onClick={() => onLireMj(aventure.id)}>
-        Lire en MJ
+        {t('avs.lireMj')}
       </Bouton>
     </div>
   );
@@ -219,7 +220,7 @@ export function LieuxDeLAventure({ onChoisir }: { onChoisir: (lieuId: Id) => voi
   return (
     <div class="aventure-propose">
       <p class="champ-titre">
-        <Ico n="aventure" /> Lieux de l’aventure
+        <Ico n="aventure" /> {t('avj.lieux')}
       </p>
       <div class="grille-choix">
         {liste.map(({ el }) => (
@@ -249,7 +250,7 @@ export function PnjsDeLAventure({ onChoisir }: { onChoisir: (pnjId: Id) => void 
   return (
     <div class="aventure-propose">
       <p class="champ-titre">
-        <Ico n="aventure" /> Personnages de l’aventure
+        <Ico n="aventure" /> {t('avj.pnjs')}
       </p>
       <div class="grille-choix">
         {liste.map(({ el }) => (
@@ -269,7 +270,7 @@ export function PnjsDeLAventure({ onChoisir }: { onChoisir: (pnjId: Id) => void 
   );
 }
 
-const libelleTrouvaillePreparee = (t: TrouvaillePreparee) => (t.sorte === 'indice' ? t.el.texte : nomTresor(t.el));
+const libelleTrouvaillePreparee = (x: TrouvaillePreparee) => (x.sorte === 'indice' ? x.el.texte : nomTresor(x.el));
 
 /** Badge Trouvaille : ce que l'aventure a caché ici. */
 export function TrouvaillesDeLAventure({ entreeId, onTrouve }: { entreeId: Id; onTrouve: (libelle: string) => void }) {
@@ -280,23 +281,21 @@ export function TrouvaillesDeLAventure({ entreeId, onTrouve }: { entreeId: Id; o
   return (
     <div class="aventure-propose">
       <p class="champ-titre">
-        <Ico n="aventure" /> À trouver ici
+        <Ico n="aventure" /> {t('avj.aTrouver')}
       </p>
-      <p class="contexte">Ce que l’aventure a caché. Ne le prends que si tes héros le trouvent vraiment.</p>
-      {liste.map((t) => (
+      <p class="contexte">{t('avj.cache')}</p>
+      {liste.map((x) => (
         <button
-          key={t.el.id}
+          key={x.el.id}
           class="proposition"
           onClick={async () => {
-            await trouverPrepare(base, entreeId, t);
-            onTrouve(libelleTrouvaillePreparee(t));
+            await trouverPrepare(base, entreeId, x);
+            onTrouve(libelleTrouvaillePreparee(x));
             relire();
           }}
         >
-          <span class="proposition-titre">
-            {t.sorte === 'indice' ? 'Un indice' : 'Un trésor'}
-          </span>
-          <span class="proposition-texte">{t.sorte === 'indice' ? 'Quelque chose attire ton regard…' : 'Quelque chose brille…'}</span>
+          <span class="proposition-titre">{x.sorte === 'indice' ? t('avj.unIndice') : t('avj.unTresor')}</span>
+          <span class="proposition-texte">{x.sorte === 'indice' ? t('avj.regard') : t('avj.brille')}</span>
         </button>
       ))}
     </div>
@@ -320,16 +319,16 @@ export function RencontreDuCombat() {
   return (
     <div class="aventure-propose">
       <p class="champ-titre">
-        <Ico n="aventure" /> Une rencontre de l’aventure ?
+        <Ico n="aventure" /> {t('avj.rencontreQ')}
       </p>
       <div class="grille-choix">
         {liste.map((r) => (
           <button key={r.id} class={choisie === r.id ? 'choix actif' : 'choix'} onClick={() => choisir(choisie === r.id ? undefined : r.id)}>
-            {r.nom || 'Rencontre'}
+            {r.nom || t('avj.rencontre')}
           </button>
         ))}
       </div>
-      {choisie && <p class="contexte">Une victoire comptera pour l’aventure.</p>}
+      {choisie && <p class="contexte">{t('avj.victoire')}</p>}
     </div>
   );
 }
@@ -345,11 +344,11 @@ export function ResumeAventure() {
         {e.aventure.titre}
       </p>
       <h3 class="aventure-chapitre">
-        Chapitre {e.qa.parcours.length} : {e.chapitre.titre}
+        {t('avj.chapitre', { n: e.qa.parcours.length, titre: e.chapitre.titre })}
       </h3>
       {e.chapitre.objectif.trim() && (
         <p>
-          <strong>Objectif :</strong> {e.chapitre.objectif}
+          <Gras texte={t('avs.objectif', { objectif: e.chapitre.objectif })} />
         </p>
       )}
     </div>

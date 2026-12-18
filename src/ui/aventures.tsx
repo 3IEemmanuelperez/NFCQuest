@@ -21,10 +21,11 @@ import { nomNature } from '../domaine/fils';
 import { AventureInvalide, exporterAventure, importerAventure, lireFichierAventure, nomFichierAventure, type FichierAventure } from '../domaine/partageAventure';
 import { base } from '../donnees/base';
 import { Atelier } from './atelier';
-import { Bouton, Ecran } from './commun';
+import { Bouton, Ecran, Gras } from './commun';
 import { Ico } from './icones';
 import { allerA, useNavigation } from './navigation';
 import { PortraitDe } from './portrait';
+import { t, tp } from '../i18n';
 
 const ID_EXEMPLE = 'exemple-dette-du-passeur';
 
@@ -86,7 +87,7 @@ export function EcranAventures({
       setMessage('');
       setVue({ type: 'recevoir', f: lu, deja: !!(await base.aventures.get(lu.aventure.id)) });
     } catch (e) {
-      setMessage(e instanceof AventureInvalide ? e.message : 'Impossible de lire ce fichier.');
+      setMessage(e instanceof AventureInvalide ? e.message : t('avs.illisible'));
     }
   };
 
@@ -102,16 +103,16 @@ export function EcranAventures({
   }
   if (vue.type === 'avertir') {
     return (
-      <Ecran titre="Lire en MJ ?">
+      <Ecran titre={t('avs.lireMjQ')}>
         <div class="carte">
           <p>
-            Tu vas lire <strong>toute l’aventure</strong> : chapitres à venir, secrets, fins possibles.
+            <Gras texte={t('avs.toutLire')} />
           </p>
-          <p class="contexte">C’est fait pour le MJ, ou pour l’auteur. Si tu comptes la jouer toi-même, tu te gâcherais la surprise.</p>
+          <p class="contexte">{t('avs.pourMj')}</p>
         </div>
-        <Bouton onClick={() => setVue({ type: 'mj', id: vue.id })}>Je veux tout lire</Bouton>
+        <Bouton onClick={() => setVue({ type: 'mj', id: vue.id })}>{t('avs.jeVeux')}</Bouton>
         <Bouton discret onClick={() => (mj ? onTermine() : setVue({ type: 'liste' }))}>
-          Non, garder la surprise
+          {t('avs.surprise')}
         </Bouton>
       </Ecran>
     );
@@ -121,40 +122,40 @@ export function EcranAventures({
   if (vue.type === 'recevoir') {
     const a = vue.f.aventure;
     return (
-      <Ecran titre={`Recevoir « ${a.titre} » ?`}>
+      <Ecran titre={t('avs.recevoirQ', { titre: a.titre })}>
         <div class="carte">
-          <p class="contexte">{a.auteur ? `Une aventure de ${a.auteur}` : 'Une aventure'}</p>
+          <p class="contexte">{a.auteur ? t('avs.deAuteur', { auteur: a.auteur }) : t('avs.uneAventure')}</p>
           {a.accroche && <p>{a.accroche}</p>}
           <p class="contexte">
-            {a.chapitres.length} chapitre{a.chapitres.length > 1 ? 's' : ''}
-            {a.niveau ? ` · niveau ${a.niveau}` : ''}
+            {tp('avs.chapitres', a.chapitres.length)}
+            {a.niveau ? t('avs.niveau', { niveau: a.niveau }) : ''}
             {a.groupe ? ` · ${a.groupe}` : ''}
-            {a.pretires.length ? ` · ${a.pretires.length} prétiré${a.pretires.length > 1 ? 's' : ''}` : ''}
-            {a.cartes.length ? ` · ${a.cartes.length} carte${a.cartes.length > 1 ? 's' : ''}` : ''}
+            {a.pretires.length ? tp('avs.pretires', a.pretires.length) : ''}
+            {a.cartes.length ? tp('avs.cartes', a.cartes.length) : ''}
           </p>
         </div>
-        {vue.deja && <p>Tu as déjà cette aventure : la version reçue va la remplacer.</p>}
+        {vue.deja && <p>{t('avs.deja')}</p>}
         <Bouton
           icone="importer"
           onClick={async () => {
             await importerAventure(base, vue.f);
-            setMessage(`« ${a.titre} » a rejoint tes aventures.`);
+            setMessage(t('avs.rejoint', { titre: a.titre }));
             setVue({ type: 'liste' });
           }}
         >
-          Ajouter à mes aventures
+          {t('avs.ajouterMes')}
         </Bouton>
         <Bouton discret onClick={() => setVue({ type: 'liste' })}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </Ecran>
     );
   }
   if (vue.type === 'effacer') {
     return (
-      <Ecran titre={`Effacer « ${vue.a.titre || 'sans titre'} » ?`}>
-        <p>L’aventure quitte ta bibliothèque. Les quêtes déjà jouées gardent leur journal.</p>
-        <p class="contexte">Partage-la d’abord si tu veux en garder une copie.</p>
+      <Ecran titre={t('avs.effacerQ', { titre: vue.a.titre || t('aventure.sansTitre') })}>
+        <p>{t('avs.quitte')}</p>
+        <p class="contexte">{t('avs.partageDabord')}</p>
         <Bouton
           icone="effacer"
           onClick={async () => {
@@ -162,18 +163,18 @@ export function EcranAventures({
             setVue({ type: 'liste' });
           }}
         >
-          Effacer l’aventure
+          {t('avs.effacer')}
         </Bouton>
         <Bouton discret onClick={() => setVue({ type: 'liste' })}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </Ecran>
     );
   }
 
   return (
-    <Ecran titre="Aventures">
-      <p>Des quêtes écrites à l’avance, à jouer seul ou à mener en MJ. Écris les tiennes, partage-les, joue celles qu’on t’envoie.</p>
+    <Ecran titre={t('avs.titre')}>
+      <p>{t('avs.intro')}</p>
       {message && <p class="carte info">{message}</p>}
       <div class="rangee">
         <Bouton
@@ -183,16 +184,16 @@ export function EcranAventures({
             setVue({ type: 'atelier', a });
           }}
         >
-          Écrire une aventure
+          {t('avs.ecrire')}
         </Bouton>
         <Bouton discret icone="importer" onClick={() => choix.current?.click()}>
-          Recevoir une aventure
+          {t('avs.recevoir')}
         </Bouton>
       </div>
       {/* Sans filtre : sur iPhone, une extension inconnue serait grisée dans Fichiers. Le contenu est vérifié. */}
       <input ref={choix} type="file" hidden onChange={lire} />
 
-      {liste && liste.length === 0 && <p class="contexte">Aucune aventure pour l’instant.</p>}
+      {liste && liste.length === 0 && <p class="contexte">{t('avs.aucune')}</p>}
       {liste && !liste.some((a) => a.id === ID_EXEMPLE) && (
         <Bouton
           discret
@@ -200,50 +201,50 @@ export function EcranAventures({
           onClick={async () => {
             const brut = (await import('../../data/aventure-exemple.json')).default;
             await importerAventure(base, lireFichierAventure(JSON.stringify(brut)));
-            setMessage('«\u00a0La dette du passeur\u00a0» est prête : une petite aventure d’exemple pour découvrir.');
+            setMessage(t('avs.exemplePrete'));
             relire();
           }}
         >
-          Ajouter l’aventure d’exemple
+          {t('avs.ajouterExemple')}
         </Bouton>
       )}
       {liste?.map((a) => (
         <div key={a.id} class="carte aventure-fiche">
           <div class="fiche-tete">
             <p class="aventure-titre fiche-tete-texte">
-              <Ico n="aventure" /> {a.titre || 'Aventure sans titre'}
+              <Ico n="aventure" /> {a.titre || t('avs.sansTitre')}
             </p>
-            <PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || 'Aventure'} petit />
+            <PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || t('avs.aventure')} petit />
           </div>
           <p class="contexte">
-            {a.auteur ? `de ${a.auteur}` : 'auteur inconnu'}
-            {a.niveau ? ` · niveau ${a.niveau}` : ''}
+            {a.auteur ? t('avs.de', { auteur: a.auteur }) : t('avs.auteurInconnu')}
+            {a.niveau ? t('avs.niveau', { niveau: a.niveau }) : ''}
             {a.groupe ? ` · ${a.groupe}` : ''}
-            {a.importeeLe ? ' · reçue' : ''}
-            {enCours.has(a.id) ? ' · en cours' : ''}
+            {a.importeeLe ? t('avs.recue') : ''}
+            {enCours.has(a.id) ? t('avs.enCours') : ''}
           </p>
           {a.accroche && <p>{a.accroche}</p>}
           <div class="aventure-actions">
             <button class="choix" onClick={() => setVue({ type: 'depart', id: a.id })}>
-              <Ico n="reprendre" /> Jouer
+              <Ico n="reprendre" /> {t('avs.jouer')}
             </button>
             <button class="choix" onClick={() => setVue({ type: 'avertir', id: a.id })}>
-              <Ico n="fiche" /> Lire en MJ
+              <Ico n="fiche" /> {t('avs.lireMj')}
             </button>
             <button class="choix" onClick={() => setVue({ type: 'atelier', a })}>
-              <Ico n="modifier" /> Modifier
+              <Ico n="modifier" /> {t('avs.modifier')}
             </button>
             <button class="choix" onClick={() => partager(a)}>
-              <Ico n="partager" /> Partager
+              <Ico n="partager" /> {t('avs.partager')}
             </button>
             <button class="choix" onClick={() => setVue({ type: 'effacer', a })}>
-              <Ico n="effacer" /> Effacer
+              <Ico n="effacer" /> {t('avs.effacerCourt')}
             </button>
           </div>
         </div>
       ))}
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );
@@ -274,29 +275,29 @@ function Depart({ id, onDemarree, onAnnuler }: { id: string; onDemarree: (r: Res
   if (!a || !heros) return null;
   const pret = pretires ? a.pretires.length > 0 : choisis.length > 0;
   return (
-    <Ecran titre={a.titre || 'Aventure'}>
+    <Ecran titre={a.titre || t('avs.aventure')}>
       {a.accroche && <p>{a.accroche}</p>}
       <p class="contexte">
-        {a.niveau ? `Niveau conseillé : ${a.niveau}. ` : ''}
-        {a.groupe ? `Groupe : ${a.groupe}.` : ''}
+        {a.niveau ? t('avs.niveauConseille', { niveau: a.niveau }) : ''}
+        {a.groupe ? t('avs.groupe', { groupe: a.groupe }) : ''}
       </p>
-      {deja > 0 && <p class="contexte">Tu as déjà joué cette aventure {deja} fois : une nouvelle quête va commencer.</p>}
+      {deja > 0 && <p class="contexte">{tp('avs.dejaJoue', deja)}</p>}
 
-      <p class="champ-titre">Qui part ?</p>
+      <p class="champ-titre">{t('avs.quiPart')}</p>
       {a.pretires.length > 0 && (
         <div class="grille-choix">
           <button class={!pretires ? 'choix actif' : 'choix'} onClick={() => setPretires(false)}>
-            Mes héros
+            {t('avs.mesHeros')}
           </button>
           <button class={pretires ? 'choix actif' : 'choix'} onClick={() => setPretires(true)}>
-            Les prétirés
+            {t('avs.lesPretires')}
           </button>
         </div>
       )}
       {pretires ? (
         <>
           <p>{a.pretires.map((h) => h.nom).join(', ')}</p>
-          <p class="contexte">Les prétirés rejoignent ta Compagnie, comme neufs.</p>
+          <p class="contexte">{t('avs.pretiresRejoignent')}</p>
         </>
       ) : heros.length ? (
         <div class="grille-choix">
@@ -312,13 +313,13 @@ function Depart({ id, onDemarree, onAnnuler }: { id: string; onDemarree: (r: Res
         </div>
       ) : (
         <div class="carte">
-          <p>Personne pour partir : crée d’abord un héros dans la Compagnie.</p>
+          <p>{t('avs.personne')}</p>
           <Bouton icone="ajouter" onClick={() => allerA({ onglet: 'grimoire', haut: 'compagnie', nouveauHeros: true })}>
-            Créer un héros
+            {t('avs.creerHeros')}
           </Bouton>
         </div>
       )}
-      {!pretires && heros.length > 0 && !choisis.length && <p class="contexte">Coche au moins un héros pour partir.</p>}
+      {!pretires && heros.length > 0 && !choisis.length && <p class="contexte">{t('avs.cocher')}</p>}
       {erreur && <p class="carte info">{erreur}</p>}
       <Bouton
         icone="reprendre"
@@ -327,14 +328,14 @@ function Depart({ id, onDemarree, onAnnuler }: { id: string; onDemarree: (r: Res
           try {
             onDemarree(await demarrerAventure(base, a.id, pretires ? { pretires: true } : { herosIds: choisis }));
           } catch (e) {
-            setErreur(e instanceof Error && e.message.includes('Clos') ? 'Une journée est en cours : clos-la d’abord au Crépuscule, puis reviens partir.' : String(e));
+            setErreur(e instanceof Error && e.message.includes('Clos') ? t('avs.journeeEnCours') : String(e));
           }
         }}
       >
-        Partir à l’aventure
+        {t('avs.partir')}
       </Bouton>
       <Bouton discret onClick={onAnnuler}>
-        Annuler
+        {t('commun.annuler')}
       </Bouton>
     </Ecran>
   );
@@ -343,8 +344,8 @@ function Depart({ id, onDemarree, onAnnuler }: { id: string; onDemarree: (r: Res
 // ---------------------------------------------------------------- lire en MJ
 
 const dispo = (a: Aventure, chapitreId?: string) =>
-  chapitreId ? `dès « ${a.chapitres.find((c) => c.id === chapitreId)?.titre ?? '?'} »` : 'dès le début';
-const ou = (a: Aventure, lieuId?: string) => (lieuId ? ` · à ${a.lieux.find((l) => l.id === lieuId)?.nom ?? '?'}` : '');
+  chapitreId ? t('avs.desChapitre', { titre: a.chapitres.find((c) => c.id === chapitreId)?.titre ?? '?' }) : t('atelier.desLeDebut');
+const ou = (a: Aventure, lieuId?: string) => (lieuId ? t('avs.a', { lieu: a.lieux.find((l) => l.id === lieuId)?.nom ?? '?' }) : '');
 
 function LectureMj({ id, onTermine }: { id: string; onTermine: () => void }) {
   const [a, setA] = useState<Aventure>();
@@ -352,9 +353,9 @@ function LectureMj({ id, onTermine }: { id: string; onTermine: () => void }) {
     base.aventures.get(id).then(setA);
   }, []);
   if (!a) return null;
-  const Paragraphes = ({ t }: { t: string }) => (
+  const Paragraphes = ({ texte }: { texte: string }) => (
     <>
-      {t
+      {texte
         .split(/\n+/)
         .filter((p) => p.trim())
         .map((p, i) => (
@@ -363,75 +364,74 @@ function LectureMj({ id, onTermine }: { id: string; onTermine: () => void }) {
     </>
   );
   return (
-    <Ecran titre={`MJ · ${a.titre || 'Aventure'}`} photo={<PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || 'Aventure'} />}>
+    <Ecran titre={t('avs.mjTitre', { titre: a.titre || t('avs.aventure') })} photo={<PortraitDe famille="aventure" cibleId={a.id} nom={a.titre || t('avs.aventure')} />}>
       <div class="carte">
-        {a.auteur && <p class="contexte">de {a.auteur}</p>}
+        {a.auteur && <p class="contexte">{t('avs.de', { auteur: a.auteur })}</p>}
         {a.accroche && <p>{a.accroche}</p>}
         {a.introduction && (
           <>
-            <p class="champ-titre">Introduction</p>
-            <Paragraphes t={a.introduction} />
+            <p class="champ-titre">{t('avs.introduction')}</p>
+            <Paragraphes texte={a.introduction} />
           </>
         )}
         {a.objectif && (
           <p>
-            <strong>Objectif :</strong> {a.objectif}
+            <Gras texte={t('avs.objectif', { objectif: a.objectif })} />
           </p>
         )}
       </div>
 
-      <h2>Chapitres</h2>
+      <h2>{t('avs.chapitresTitre')}</h2>
       {a.chapitres.map((c, i) => (
         <div key={c.id} class="carte mj-chapitre">
           <h3>
-            {i + 1}. {c.titre || 'Sans titre'}
+            {i + 1}. {c.titre || t('atelier.sansTitre')}
           </h3>
-          <Paragraphes t={c.texte} />
+          <Paragraphes texte={c.texte} />
           {c.objectif && (
             <p>
-              <strong>Objectif :</strong> {c.objectif}
+              <Gras texte={t('avs.objectif', { objectif: c.objectif })} />
             </p>
           )}
           {c.notesMj && (
             <div class="mj-notes">
-              <Paragraphes t={c.notesMj} />
+              <Paragraphes texte={c.notesMj} />
             </div>
           )}
           {c.recompense && (c.recompense.xp || c.recompense.po) ? (
             <p class="contexte">
-              Récompense : {[c.recompense.xp && `${c.recompense.xp} XP`, c.recompense.po && `${c.recompense.po} po`].filter(Boolean).join(', ')}
+              {t('avs.recompense', { quoi: [c.recompense.xp && t('avs.xp', { n: c.recompense.xp }), c.recompense.po && t('avs.po', { n: c.recompense.po })].filter(Boolean).join(', ') })}
             </p>
           ) : null}
           {c.suites.length ? (
             <ul>
               {c.suites.map((s) => (
                 <li key={s.id}>
-                  {s.libelle || 'Suite'} → <strong>{a.chapitres.find((x) => x.id === s.vers)?.titre ?? '?'}</strong>
+                  {s.libelle || t('avs.suite')} → <strong>{a.chapitres.find((x) => x.id === s.vers)?.titre ?? '?'}</strong>
                   {s.declencheur && (
                     <span class="contexte">
-                      {' '}
-                      (tout seul : {NOMS_DECLENCHEURS[s.declencheur.sorte]} « {nomElement(a, s.declencheur)} »)
+                      {t('avs.toutSeul', { decl: NOMS_DECLENCHEURS[s.declencheur.sorte], nom: nomElement(a, s.declencheur) })}
                     </span>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p class="contexte">Fin de l’aventure.</p>
+            <p class="contexte">{t('avs.fin')}</p>
           )}
         </div>
       ))}
 
-      {a.lieux.length > 0 && <h2>Lieux</h2>}
+      {a.lieux.length > 0 && <h2>{t('avs.lieux')}</h2>}
       {a.lieux.map((l) => (
         <div key={l.id} class="carte">
           <p>
             <strong>{l.nom}</strong> <span class="contexte">· {nomTypeLieu(l.type)} · {dispo(a, l.chapitreId)}</span>
           </p>
-          <Paragraphes t={l.description} />
+          <Paragraphes texte={l.description} />
         </div>
       ))}
-      {a.pnjs.length > 0 && <h2>PNJ</h2>}
+      {a.pnjs.length > 0 && <h2>{t('avs.pnj')}</h2>}
       {a.pnjs.map((p) => (
         <div key={p.id} class="carte">
           <p>
@@ -441,53 +441,53 @@ function LectureMj({ id, onTermine }: { id: string; onTermine: () => void }) {
               {ou(a, p.lieuId)}
             </span>
           </p>
-          <Paragraphes t={p.description} />
+          <Paragraphes texte={p.description} />
         </div>
       ))}
-      {a.fils.length > 0 && <h2>Fils</h2>}
+      {a.fils.length > 0 && <h2>{t('avs.fils')}</h2>}
       {a.fils.map((f) => (
         <div key={f.id} class="carte">
           <p>
-            <strong>{f.titre}</strong> <span class="contexte">· {nomNature(f.nature)} · s’ouvre {dispo(a, f.chapitreId)}</span>
+            <strong>{f.titre}</strong> <span class="contexte">· {nomNature(f.nature)} · {t('avs.sOuvre', { quand: dispo(a, f.chapitreId) })}</span>
           </p>
-          {f.description && <Paragraphes t={f.description} />}
+          {f.description && <Paragraphes texte={f.description} />}
         </div>
       ))}
-      {a.indices.length + a.tresors.length > 0 && <h2>Indices et trésors</h2>}
+      {a.indices.length + a.tresors.length > 0 && <h2>{t('avs.indicesTresors')}</h2>}
       {a.indices.map((i) => (
         <div key={i.id} class="carte">
           <p>
-            <strong>{i.texte}</strong> <span class="contexte">· indice · {dispo(a, i.chapitreId)}{ou(a, i.lieuId)}</span>
+            <strong>{i.texte}</strong> <span class="contexte">· {t('avs.indice')} · {dispo(a, i.chapitreId)}{ou(a, i.lieuId)}</span>
           </p>
-          {i.description && <Paragraphes t={i.description} />}
+          {i.description && <Paragraphes texte={i.description} />}
         </div>
       ))}
-      {a.tresors.map((t) => (
-        <div key={t.id} class="carte">
+      {a.tresors.map((tr) => (
+        <div key={tr.id} class="carte">
           <p>
-            <strong>{nomTresor(t)}</strong> <span class="contexte">· trésor · {dispo(a, t.chapitreId)}{ou(a, t.lieuId)}</span>
+            <strong>{nomTresor(tr)}</strong> <span class="contexte">· {t('avs.tresor')} · {dispo(a, tr.chapitreId)}{ou(a, tr.lieuId)}</span>
           </p>
-          {t.description && <Paragraphes t={t.description} />}
+          {tr.description && <Paragraphes texte={tr.description} />}
         </div>
       ))}
-      {a.rencontres.length > 0 && <h2>Rencontres</h2>}
+      {a.rencontres.length > 0 && <h2>{t('avs.rencontres')}</h2>}
       {a.rencontres.map((r) => (
         <div key={r.id} class="carte">
           <p>
             <strong>{r.nom}</strong> <span class="contexte">· {dispo(a, r.chapitreId)}{ou(a, r.lieuId)}</span>
           </p>
           <p>{r.adversaires.map((x) => `${x.nombre} × ${x.nom}`).join(', ')}</p>
-          <Paragraphes t={r.description} />
+          <Paragraphes texte={r.description} />
         </div>
       ))}
       {a.pretires.length > 0 && (
         <>
-          <h2>Prétirés</h2>
+          <h2>{t('avs.pretiresTitre')}</h2>
           <p>{a.pretires.map((h) => h.nom).join(', ')}</p>
         </>
       )}
       <Bouton discret onClick={onTermine}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </Ecran>
   );

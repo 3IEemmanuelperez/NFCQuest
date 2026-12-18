@@ -50,10 +50,11 @@ import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
-import { Bouton } from './commun';
+import { Bouton, Gras } from './commun';
 import { Ico } from './icones';
 import { allerA } from './navigation';
 import { useReglages } from './reglages';
+import { locale, t, tp } from '../i18n';
 
 // ---------------------------------------------------------------- ouvrir et fermer, de partout
 
@@ -140,13 +141,13 @@ export async function preparerImage(f: File, cote?: number): Promise<ImagePrete>
     toile.width = largeur;
     toile.height = hauteur;
     const ctx = toile.getContext('2d');
-    if (!ctx) throw new Error('Toile indisponible');
+    if (!ctx) throw new Error(t('carteM.toile'));
     ctx.fillStyle = '#ffffff'; // une carte au fond transparent reste lisible
     ctx.fillRect(0, 0, largeur, hauteur);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, largeur, hauteur);
     const blob = await new Promise<Blob>((ok, ko) =>
-      toile.toBlob((b) => (b ? ok(b) : ko(new Error('Image illisible'))), 'image/jpeg', 0.85),
+      toile.toBlob((b) => (b ? ok(b) : ko(new Error(t('carteM.illisible')))), 'image/jpeg', 0.85),
     );
     return { type: 'image/jpeg', donnees: await blob.arrayBuffer(), largeur, hauteur };
   } finally {
@@ -162,7 +163,7 @@ function ChoixImage({ libelle, onImage, discret = false }: { libelle: string; on
     <>
       <label class={discret ? 'bouton discret choix-image' : 'bouton choix-image'}>
         <Ico n="importer" />
-        {attente ? 'Préparation de la carte…' : libelle}
+        {attente ? t('carteM.preparation') : libelle}
         <input
           type="file"
           accept="image/*"
@@ -178,7 +179,7 @@ function ChoixImage({ libelle, onImage, discret = false }: { libelle: string; on
             try {
               onImage(await preparerImage(f));
             } catch {
-              setErreur('Cette image ne se lit pas. Essaie un JPEG ou un PNG plus petit.');
+              setErreur(t('carteM.imageErreur'));
             } finally {
               setAttente(false);
             }
@@ -235,7 +236,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     const rang = Math.max(0, voisines.findIndex((c) => c.id === efface.id));
     const suivante = memes[Math.min(rang, memes.length - 1)];
     if (suivante) {
-      setMessage(`« ${efface.nom} » est effacée.`);
+      setMessage(t('carteM.effacee', { nom: efface.nom }));
       await relireCartes(suivante.id);
       return;
     }
@@ -300,7 +301,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     setLieuxTous(await listerLieux(base));
     setChoisi(lieu.id);
     setMode({ type: 'voir' });
-    setMessage(`${lieu.nom} est épinglé sur la carte.`);
+    setMessage(t('carteM.epingle', { nom: lieu.nom }));
     signalerCartes();
   };
   const poserRepere = async (nom: string, p: Position, rid?: string) => {
@@ -310,7 +311,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     setChoisi(undefined);
     setChoisiR(rid);
     setMode({ type: 'voir' });
-    setMessage(`${nom} attend d’être découvert.`);
+    setMessage(t('carteM.attend', { nom }));
     signalerCartes();
   };
 
@@ -329,7 +330,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     await relireCartes(id);
     setChoisiP(undefined);
     setMode({ type: 'voir' });
-    setMessage(`${n.nom} est sur la carte : fais-le glisser du doigt.`);
+    setMessage(t('carteM.pionPose', { nom: n.nom }));
   };
   const selection = epingles.find((e) => e.id === choisi);
   const reperes = carte?.reperes ?? [];
@@ -344,16 +345,16 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     universCourant === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === universCourant)?.nom ?? (universCourant === SRD.id ? SRD.nom : ''));
 
   return (
-    <div class="fenetre-carte" role="dialog" aria-label="Carte du monde">
+    <div class="fenetre-carte" role="dialog" aria-label={t('carteM.monde')}>
       <div class="carte-haut">
-        <button class="choix carte-fermer" aria-label="Fermer la carte" onClick={fermerCarte}>
+        <button class="choix carte-fermer" aria-label={t('carteM.fermer')} onClick={fermerCarte}>
           ✕
         </button>
         {universCourant && (
           <button
             class="choix carte-atlas"
-            aria-label={`Retour à l'Atlas : ${nomUnivers}`}
-            title="L'Atlas"
+            aria-label={t('carteM.retourAtlas', { nom: nomUnivers })}
+            title={t('carteM.atlas')}
             onClick={() => {
               fermerCarte();
               allerA({ onglet: 'grimoire', haut: 'atlas', atlasUnivers: universCourant });
@@ -375,7 +376,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         </div>
         <button
           class={mode.type === 'nouvelle' ? 'choix actif carte-plus' : 'choix carte-plus'}
-          aria-label="Ajouter une carte"
+          aria-label={t('carteM.ajouter')}
           onClick={() => setMode(mode.type === 'nouvelle' && carte ? { type: 'voir' } : { type: 'nouvelle' })}
         >
           +
@@ -397,12 +398,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         )
       ) : url === null ? (
         <div class="carte-manque">
-          <p>
-            L'image de « {carte.nom} » n'est pas dans ce téléphone (après une restauration, par exemple). Les épingles sont
-            gardées : choisis de nouveau l'image dans Fichiers.
-          </p>
+          <p>{t('carteM.manque', { nom: carte.nom })}</p>
           <ChoixImage
-            libelle="Choisir l'image"
+            libelle={t('carteM.choisirImage')}
             onImage={async (i) => {
               await remplacerImage(base, carte.id, i, await faireVignette(i));
               await relireCartes(carte.id);
@@ -440,7 +438,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           }}
         />
       ) : (
-        <p class="contexte carte-attente">Ouverture de la carte…</p>
+        <p class="contexte carte-attente">{t('carteM.ouverture')}</p>
       )}
 
       {carte && url && mode.type !== 'nouvelle' && bataille && (
@@ -450,16 +448,15 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           ) : mode.type === 'placer-pion' ? (
             <div class="carte-feuille">
               <p>
-                <span class={`pion-signe camp-${mode.pion.camp}`}>{mode.pion.initiale}</span> Touche la carte là où se tient{' '}
-                <strong>{mode.pion.nom}</strong>.
+                <span class={`pion-signe camp-${mode.pion.camp}`}>{mode.pion.initiale}</span> <Gras texte={t('carteM.toucheTient', { nom: mode.pion.nom })} />
               </p>
               <Bouton discret onClick={() => setMode({ type: 'voir' })}>
-                Annuler
+                {t('commun.annuler')}
               </Bouton>
             </div>
           ) : mode.type === 'remettre' ? (
             <div class="carte-feuille">
-              <p>Retirer les {pions.length} pions et revenir au round 1, pour un nouveau combat sur cette carte ?</p>
+              <p>{tp('carteM.remettreQ', pions.length)}</p>
               <Bouton
                 icone="effacer"
                 onClick={async () => {
@@ -467,13 +464,13 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                   setChoisiP(undefined);
                   setMode({ type: 'voir' });
                   await relireCartes(carte.id);
-                  setMessage('La carte est prête pour un nouveau combat.');
+                  setMessage(t('carteM.prete'));
                 }}
               >
-                Oui, remettre en place
+                {t('carteM.ouiRemettre')}
               </Bouton>
               <Bouton discret onClick={() => setMode({ type: 'voir' })}>
-                Annuler
+                {t('commun.annuler')}
               </Bouton>
             </div>
           ) : mode.type === 'reglages' ? (
@@ -492,39 +489,39 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
             <>
               {message && <p class="contexte carte-message">{message}</p>}
               <div class="carte-actions bataille">
-                <div class="round" aria-label={`Round ${roundDe(carte)}`}>
+                <div class="round" aria-label={t('carteM.roundN', { n: roundDe(carte) })}>
                   <button
                     class="choix"
-                    aria-label="Round précédent"
+                    aria-label={t('carteM.roundPrec')}
                     disabled={roundDe(carte) <= 1}
                     onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) - 1 }), await relireCartes(carte.id))}
                   >
                     −
                   </button>
                   <span class="round-n">
-                    <span class="contexte">Round</span> {roundDe(carte)}
+                    <span class="contexte">{t('carteM.round')}</span> {roundDe(carte)}
                   </span>
                   <button
                     class="choix"
-                    aria-label="Round suivant"
+                    aria-label={t('carteM.roundSuiv')}
                     onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) + 1 }), await relireCartes(carte.id))}
                   >
                     +
                   </button>
                 </div>
                 <button class="choix" onClick={() => setMode({ type: 'nommer-pion' })}>
-                  ⬤ Pion
+                  {t('carteM.pion')}
                 </button>
                 <button
                   class="choix"
-                  aria-label="Remettre en place"
-                  title="Remettre en place"
+                  aria-label={t('carteM.remettre')}
+                  title={t('carteM.remettre')}
                   disabled={!pions.length}
                   onClick={() => setMode({ type: 'remettre' })}
                 >
                   ↺
                 </button>
-                <button class="choix" aria-label="Réglages de la carte" onClick={() => setMode({ type: 'reglages' })}>
+                <button class="choix" aria-label={t('carteM.reglages')} onClick={() => setMode({ type: 'reglages' })}>
                   ⚙︎
                 </button>
               </div>
@@ -540,20 +537,20 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           ) : mode.type === 'placer-repere' ? (
             <div class="carte-feuille">
               <p>
-                <span class="repere-signe">◯</span> Touche la carte là où se trouve <strong>{mode.nom}</strong>.
+                <span class="repere-signe">◯</span> <Gras texte={t('carteM.toucheTrouve', { nom: mode.nom })} />
               </p>
               <Bouton discret onClick={() => setMode({ type: 'voir' })}>
-                Annuler
+                {t('commun.annuler')}
               </Bouton>
             </div>
           ) : mode.type === 'placer' ? (
             <div class="carte-feuille">
               <p>
                 <Ico n="lieu" />
-                Touche la carte là où se trouve <strong>{mode.lieu.nom}</strong>.
+                <Gras texte={t('carteM.toucheTrouve', { nom: mode.lieu.nom })} />
               </p>
               <Bouton discret onClick={() => setMode({ type: 'voir' })}>
-                Annuler
+                {t('commun.annuler')}
               </Bouton>
             </div>
           ) : mode.type === 'choisir-lieu' ? (
@@ -588,16 +585,16 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           ) : selection ? (
             <div class="carte-feuille">
               <p class="meteo-titre">
-                {selection.id === ici && <span class="carte-ici-mot">tu es ici · </span>}
+                {selection.id === ici && <span class="carte-ici-mot">{t('carteM.tuEsIci')}</span>}
                 {selection.nom}
               </p>
               <p class="contexte">
                 {nomTypeLieu(selection.type)}
-                {selection.visites.length ? ` · ${selection.visites.length} visite${selection.visites.length > 1 ? 's' : ''}` : ' · jamais visité'}
+                {selection.visites.length ? tp('carteM.visites', selection.visites.length) : t('carteM.jamais')}
               </p>
               <div class="rangee">
                 <Bouton discret icone="lieu" onClick={() => setMode({ type: 'placer', lieu: selection })}>
-                  Déplacer
+                  {t('carteM.deplacer')}
                 </Bouton>
                 <Bouton
                   discret
@@ -610,9 +607,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                     signalerCartes();
                   }}
                 >
-                  Retirer
+                  {t('carteM.retirer')}
                 </Bouton>
-                <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={() => setChoisi(undefined)}>
+                <button class="choix carte-fermer-feuille" aria-label={t('carteM.fermerFeuille')} onClick={() => setChoisi(undefined)}>
                   ✕
                 </button>
               </div>
@@ -625,15 +622,15 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                   class={voyages && chemin.length > 1 ? 'choix actif' : 'choix'}
                   aria-pressed={voyages}
                   disabled={chemin.length < 2}
-                  aria-label="Le tracé des voyages"
-                  title="Le tracé des voyages"
+                  aria-label={t('carteM.trace')}
+                  title={t('carteM.trace')}
                   onClick={() => setVoyages(!voyages)}
                 >
                   ⟿
                 </button>
                 <button class="choix" onClick={() => setMode({ type: 'choisir-lieu' })}>
                   <Ico n="lieu" />
-                  Épingler
+                  {t('carteM.epingler')}
                 </button>
                 <button
                   class="choix"
@@ -643,9 +640,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                     if (e) (setChoisi(e.id), setViser({ position: e.position, n: Date.now() }));
                   }}
                 >
-                  ◎ Ici
+                  {t('carteM.ici')}
                 </button>
-                <button class="choix" aria-label="Réglages de la carte" onClick={() => setMode({ type: 'reglages' })}>
+                <button class="choix" aria-label={t('carteM.reglages')} onClick={() => setMode({ type: 'reglages' })}>
                   ⚙︎
                 </button>
               </div>
@@ -951,32 +948,32 @@ function Visionneuse({
             style={{ '--porte': habillage.couleur }}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setLegende(!legende)}
-            aria-label="Le cartouche : la légende"
+            aria-label={t('carteM.cartouche')}
           >
             <span class="cartouche-nom">{carte.nom}</span>
             <span class="cartouche-univers">{habillage.univers}</span>
             {habillage.total > 0 && (
               <span class="cartouche-compte">
-                {habillage.decouverts} / {habillage.total} découvert{habillage.decouverts > 1 ? 's' : ''}
+                {tp('carteM.decouverts', habillage.decouverts, { d: habillage.decouverts, n: habillage.total })}
               </span>
             )}
           </button>
           {legende && (
             <div class="legende" onPointerDown={(e) => e.stopPropagation()}>
               <p>
-                <span class="legende-point ici" /> Tu es ici
+                <span class="legende-point ici" /> {t('carteM.legende.ici')}
               </p>
               <p>
-                <span class="legende-point" /> Lieu visité
+                <span class="legende-point" /> {t('carteM.legende.visite')}
               </p>
               <p>
-                <span class="legende-point jamais" /> Lieu jamais visité
+                <span class="legende-point jamais" /> {t('carteM.legende.jamais')}
               </p>
               <p>
-                <span class="legende-point repere" /> Repère à découvrir
+                <span class="legende-point repere" /> {t('carteM.legende.repere')}
               </p>
               <p>
-                <span class="legende-point repere decouvert" /> Repère découvert
+                <span class="legende-point repere decouvert" /> {t('carteM.legende.decouvert')}
               </p>
             </div>
           )}
@@ -1073,7 +1070,7 @@ function RoseDesVents() {
 function Echelle({ kmParPixel }: { kmParPixel: number }) {
   const b = barreEchelle(kmParPixel);
   return (
-    <div class="echelle" aria-label={`Échelle : ${b.texte}`}>
+    <div class="echelle" aria-label={t('carteM.echelle', { texte: b.texte })}>
       <span class="echelle-barre" style={{ width: `${b.pixels}px` }}>
         <span />
         <span />
@@ -1089,18 +1086,18 @@ function NommerRepere({ onNom, onAnnuler }: { onNom: (nom: string) => void; onAn
   const [nom, setNom] = useState('');
   return (
     <div class="carte-feuille">
-      <p class="meteo-titre">Un repère à découvrir</p>
-      <p class="contexte">Un endroit dont tu as entendu parler, que la Compagnie n’a pas encore vu.</p>
+      <p class="meteo-titre">{t('carteM.unRepere')}</p>
+      <p class="contexte">{t('carteM.repereAide')}</p>
       <label class="champ">
-        Nom
-        <input class="saisie" placeholder="La tour de Krowen, l’épave…" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+        {t('carteM.nom')}
+        <input class="saisie" placeholder={t('carteM.exempleRepere')} value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
       </label>
       <div class="rangee">
         <Bouton icone="lieu" onClick={() => nom.trim() && onNom(nom.trim())}>
-          Le poser sur la carte
+          {t('carteM.poser')}
         </Bouton>
         <Bouton discret onClick={onAnnuler}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       </div>
     </div>
@@ -1123,18 +1120,18 @@ function FeuilleRepere({
       <p class="meteo-titre">
         <span class={r.decouvert ? 'repere-signe decouvert' : 'repere-signe'}>{r.decouvert ? '●' : '◯'}</span> {r.nom}
       </p>
-      <p class="contexte">{r.decouvert ? 'Repère découvert' : 'Repère à découvrir'}</p>
+      <p class="contexte">{r.decouvert ? t('carteM.legende.decouvert') : t('carteM.legende.repere')}</p>
       <div class="rangee">
         <Bouton discret icone={r.decouvert ? 'annuler' : 'valider'} onClick={() => onChange({ decouvert: !r.decouvert })}>
-          {r.decouvert ? 'Pas encore' : 'Découvert !'}
+          {r.decouvert ? t('carteM.pasEncore') : t('carteM.decouvert')}
         </Bouton>
         <Bouton discret icone="lieu" onClick={onDeplacer}>
-          Déplacer
+          {t('carteM.deplacer')}
         </Bouton>
         <Bouton discret icone="annuler" onClick={() => onChange()}>
-          Retirer
+          {t('carteM.retirer')}
         </Bouton>
-        <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={onFermer}>
+        <button class="choix carte-fermer-feuille" aria-label={t('carteM.fermerFeuille')} onClick={onFermer}>
           ✕
         </button>
       </div>
@@ -1160,15 +1157,15 @@ function ChoixLieu({
   if (!lieux) return null;
   return (
     <div class="carte-feuille carte-liste">
-      <p class="meteo-titre">Quel lieu épingler ?</p>
+      <p class="meteo-titre">{t('carteM.quelLieu')}</p>
       <button class="ligne repere-ajout" onClick={onRepere}>
         <span class="ligne-texte">
-          <span class="ligne-resume">◯ Un repère à découvrir</span>
-          <span class="ligne-joueur">un endroit qui n’est pas encore dans ton carnet</span>
+          <span class="ligne-resume">{t('carteM.unRepereSigne')}</span>
+          <span class="ligne-joueur">{t('carteM.pasCarnet')}</span>
         </span>
       </button>
       {lieux.length === 0 ? (
-        <p class="contexte">Ton carnet de lieux est vide : touche le badge Lieu en arrivant quelque part.</p>
+        <p class="contexte">{t('carteM.carnetVide')}</p>
       ) : (
         <div class="bloc">
           {lieux.map((l) => (
@@ -1177,13 +1174,13 @@ function ChoixLieu({
                 <span class="ligne-resume">{l.nom}</span>
                 <span class="ligne-joueur">{nomTypeLieu(l.type)}</span>
               </span>
-              <span class="ligne-heure">{l.positions?.[carteId] ? 'épinglé' : ''}</span>
+              <span class="ligne-heure">{l.positions?.[carteId] ? t('carteM.epingleCourt') : ''}</span>
             </button>
           ))}
         </div>
       )}
       <Bouton discret onClick={onAnnuler}>
-        Annuler
+        {t('commun.annuler')}
       </Bouton>
     </div>
   );
@@ -1205,9 +1202,9 @@ function ChoixUnivers({ univers, valeur, onChange }: { univers: Univers[]; valeu
 function ChoixTerrain({ valeur, onChange }: { valeur: Terrain; onChange: (t: Terrain) => void }) {
   return (
     <div class="univers-filtre">
-      {TERRAINS.map((t) => (
-        <button key={t.id} class={valeur === t.id ? 'puce actif' : 'puce'} onClick={() => onChange(t.id)}>
-          <span aria-hidden="true">{t.signe}</span> {t.nom}
+      {TERRAINS.map((x) => (
+        <button key={x.id} class={valeur === x.id ? 'puce actif' : 'puce'} onClick={() => onChange(x.id)}>
+          <span aria-hidden="true">{x.signe}</span> {x.nom}
         </button>
       ))}
     </div>
@@ -1229,9 +1226,9 @@ function ChoixCamp({ valeur, onChange }: { valeur: Camp; onChange: (c: Camp) => 
 function ChoixTaille({ valeur, onChange }: { valeur: TaillePion; onChange: (t: TaillePion) => void }) {
   return (
     <div class="univers-filtre">
-      {TAILLES_PION.map((t) => (
-        <button key={t.id} class={valeur === t.id ? 'puce actif' : 'puce'} onClick={() => onChange(t.id)}>
-          {t.nom}
+      {TAILLES_PION.map((x) => (
+        <button key={x.id} class={valeur === x.id ? 'puce actif' : 'puce'} onClick={() => onChange(x.id)}>
+          {x.nom}
         </button>
       ))}
     </div>
@@ -1257,19 +1254,19 @@ function NouveauPion({
   return (
     <div class="carte-feuille carte-liste">
       <label class="champ">
-        Nom du pion
+        {t('carteM.nomPion')}
         <input
           class="saisie"
-          placeholder="Aldric, Gobelin, Loup géant…"
+          placeholder={t('carteM.exemplePion')}
           value={nom}
           autoFocus
           onInput={(e) => setNom((e.target as HTMLInputElement).value)}
           onKeyDown={(e) => e.key === 'Enter' && valider()}
         />
       </label>
-      {nomFinal && nomFinal !== nom.trim() && <p class="contexte">Il y en a déjà un : celui-ci sera « {nomFinal} ».</p>}
+      {nomFinal && nomFinal !== nom.trim() && <p class="contexte">{t('carteM.dejaUn', { nom: nomFinal })}</p>}
       <label class="champ en-ligne">
-        Dans la pastille
+        {t('carteM.pastille')}
         <input
           class="saisie nombre"
           maxLength={3}
@@ -1278,15 +1275,15 @@ function NouveauPion({
           onInput={(e) => setInitiale((e.target as HTMLInputElement).value)}
         />
       </label>
-      <p class="champ-titre">Camp</p>
+      <p class="champ-titre">{t('carteM.camp')}</p>
       <ChoixCamp valeur={camp} onChange={setCamp} />
-      <p class="champ-titre">Taille</p>
+      <p class="champ-titre">{t('carteM.taille')}</p>
       <ChoixTaille valeur={taille} onChange={setTaille} />
       <Bouton icone="valider" desactive={!nomFinal} onClick={valider}>
-        Le poser sur la carte
+        {t('carteM.poser')}
       </Bouton>
       <Bouton discret onClick={onAnnuler}>
-        Annuler
+        {t('commun.annuler')}
       </Bouton>
     </div>
   );
@@ -1304,22 +1301,22 @@ function FeuillePion({ p, onChange, onFermer }: { p: Pion; onChange: (champs?: P
         <span class={`pion-signe camp-${p.camp} ${p.aTerre ? 'a-terre' : ''}`}>{p.initiale}</span> {p.nom}
       </p>
       <p class="contexte">
-        {CAMPS.find((c) => c.id === p.camp)?.nom} · {TAILLES_PION.find((t) => t.id === p.taille)?.nom}
-        {p.aTerre ? ' · à terre' : ''}
+        {CAMPS.find((c) => c.id === p.camp)?.nom} · {TAILLES_PION.find((x) => x.id === p.taille)?.nom}
+        {p.aTerre ? t('carteM.aTerreCourt') : ''}
       </p>
       {modifier ? (
         <div class="carte-liste">
           <label class="champ">
-            Nom
+            {t('carteM.nom')}
             <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
           </label>
           <label class="champ en-ligne">
-            Dans la pastille
+            {t('carteM.pastille')}
             <input class="saisie nombre" maxLength={3} value={initiale} onInput={(e) => setInitiale((e.target as HTMLInputElement).value)} />
           </label>
-          <p class="champ-titre">Camp</p>
+          <p class="champ-titre">{t('carteM.camp')}</p>
           <ChoixCamp valeur={p.camp} onChange={(camp) => onChange({ camp })} />
-          <p class="champ-titre">Taille</p>
+          <p class="champ-titre">{t('carteM.taille')}</p>
           <ChoixTaille valeur={p.taille} onChange={(taille) => onChange({ taille })} />
           <Bouton
             icone="valider"
@@ -1329,21 +1326,21 @@ function FeuillePion({ p, onChange, onFermer }: { p: Pion; onChange: (champs?: P
               setModifier(false);
             }}
           >
-            Enregistrer
+            {t('carteM.enregistrer')}
           </Bouton>
         </div>
       ) : (
         <div class="rangee">
           <Bouton discret icone={p.aTerre ? 'valider' : 'annuler'} onClick={() => onChange({ aTerre: !p.aTerre })}>
-            {p.aTerre ? 'Debout' : 'À terre'}
+            {p.aTerre ? t('carteM.debout') : t('carteM.aTerre')}
           </Bouton>
           <Bouton discret onClick={() => setModifier(true)}>
-            Modifier
+            {t('carteM.modifier')}
           </Bouton>
           <Bouton discret icone="effacer" onClick={() => onChange()}>
-            Retirer
+            {t('carteM.retirer')}
           </Bouton>
-          <button class="choix carte-fermer-feuille" aria-label="Fermer" onClick={onFermer}>
+          <button class="choix carte-fermer-feuille" aria-label={t('carteM.fermerFeuille')} onClick={onFermer}>
             ✕
           </button>
         </div>
@@ -1383,7 +1380,7 @@ function ImportLot({
     <>
       <label class="bouton discret choix-image">
         <Ico n="importer" />
-        {avance ? `Carte ${Math.min(avance.fait + 1, avance.total)} / ${avance.total}…` : 'Importer plusieurs cartes'}
+        {avance ? t('carteM.lotEnCours', { i: Math.min(avance.fait + 1, avance.total), n: avance.total }) : t('carteM.lot')}
         <input
           type="file"
           accept="image/*"
@@ -1392,7 +1389,7 @@ function ImportLot({
           disabled={Boolean(avance)}
           onChange={async (e) => {
             const input = e.target as HTMLInputElement;
-            const fichiers = [...(input.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+            const fichiers = [...(input.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, locale(), { numeric: true }));
             input.value = '';
             if (!fichiers.length) return;
             setBilan('');
@@ -1414,14 +1411,12 @@ function ImportLot({
             setAvance(null);
             signalerCartes();
             const faites = fichiers.length - rates.length;
-            if (rates.length) setBilan(`${faites} carte${faites > 1 ? 's' : ''} ajoutée${faites > 1 ? 's' : ''}. Illisible : ${rates.join(', ')}.`);
+            if (rates.length) setBilan(tp('carteM.ajoutees', faites, { rates: rates.join(', ') }));
             if (derniere && !rates.length) onCree(derniere);
           }}
         />
       </label>
-      <p class="contexte">
-        Chaque image devient une carte, nommée d'après son fichier, dans l'univers et la {'famille' in options ? 'famille' : 'terrain'} choisis.
-      </p>
+      <p class="contexte">{'famille' in options ? t('carteM.lotAideFamille') : t('carteM.lotAideTerrain')}</p>
       {bilan && <p class="alerte">{bilan}</p>}
     </>
   );
@@ -1448,32 +1443,27 @@ function NouvelleCarte({
   const options = bataille ? { terrain } : { famille };
   return (
     <div class="carte-nouvelle">
-      <h1>{premiere ? 'Ta première carte' : 'Une nouvelle carte'}</h1>
-      {premiere && (
-        <p class="contexte">
-          Choisis une image de carte dans Fichiers ou Photos : Toril, Faerûn, une région, ou ta propre carte dessinée. Elle
-          reste dans ce téléphone et s'ouvre hors ligne.
-        </p>
-      )}
+      <h1>{premiere ? t('carteM.premiere') : t('carteM.nouvelle')}</h1>
+      {premiere && <p class="contexte">{t('carteM.premiereAide')}</p>}
       <label class="champ">
-        Nom
-        <input class="saisie" placeholder="Toril, Icewind Dale…" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+        {t('carteM.nom')}
+        <input class="saisie" placeholder={t('carteM.exempleNom')} value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
       </label>
-      <p class="champ-titre">Univers</p>
+      <p class="champ-titre">{t('carteM.univers')}</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
       {bataille ? (
         <>
-          <p class="champ-titre">Terrain</p>
+          <p class="champ-titre">{t('carteM.terrain')}</p>
           <ChoixTerrain valeur={terrain} onChange={setTerrain} />
         </>
       ) : (
         <>
-          <p class="champ-titre">Famille</p>
+          <p class="champ-titre">{t('carteM.famille')}</p>
           <ChoixFamille valeur={famille} onChange={setFamille} />
         </>
       )}
       <ChoixImage
-        libelle="Choisir l'image"
+        libelle={t('carteM.choisirImage')}
         onImage={async (i) => {
           const vignette = await faireVignette(i);
           onCree(await ajouterCarte(base, nom, universId, i, new Date(), { ...options, ...(vignette ? { vignette } : {}) }));
@@ -1483,7 +1473,7 @@ function NouvelleCarte({
       <ImportLot universId={universId} options={options} onCree={onCree} />
       {onAnnuler && (
         <Bouton discret onClick={onAnnuler}>
-          Annuler
+          {t('commun.annuler')}
         </Bouton>
       )}
     </div>
@@ -1504,21 +1494,21 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
   return (
     <div class="carte-feuille carte-liste">
       <label class="champ">
-        Nom
+        {t('carteM.nom')}
         <input class="saisie" value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
       </label>
-      <p class="champ-titre">Univers</p>
+      <p class="champ-titre">{t('carteM.univers')}</p>
       <ChoixUnivers univers={univers} valeur={universId} onChange={setUniversId} />
       {bataille ? (
         <>
-          <p class="champ-titre">Terrain</p>
+          <p class="champ-titre">{t('carteM.terrain')}</p>
           <ChoixTerrain valeur={terrain} onChange={setTerrain} />
           <label class="champ">
-            Nombre de cases en largeur, pour la taille des pions
+            {t('carteM.cases')}
             <input
               class="saisie"
               inputMode="numeric"
-              placeholder="20 ; vide : des pastilles de taille fixe"
+              placeholder={t('carteM.exempleCases')}
               value={cases}
               onInput={(e) => setCases((e.target as HTMLInputElement).value)}
             />
@@ -1526,29 +1516,29 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
         </>
       ) : (
         <>
-          <p class="champ-titre">Famille</p>
+          <p class="champ-titre">{t('carteM.famille')}</p>
           <ChoixFamille valeur={famille} onChange={setFamille} />
         </>
       )}
       <label class="champ">
-        Notes
-        <textarea class="saisie" rows={3} placeholder="Ce que raconte la carte, d'où elle vient…" value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
+        {t('carteM.notes')}
+        <textarea class="saisie" rows={3} placeholder={t('carteM.exempleNotes')} value={notes} onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)} />
       </label>
       {!bataille && (
         <>
           <label class="champ">
-            Largeur réelle de la carte (km), pour l’échelle
+            {t('carteM.largeur')}
             <input
               class="saisie"
               inputMode="decimal"
-              placeholder="Faerûn : 4 000 ; une cité : 3"
+              placeholder={t('carteM.exempleLargeur')}
               value={echelle}
               onInput={(e) => setEchelle((e.target as HTMLInputElement).value)}
             />
           </label>
           <label class="case">
             <input type="checkbox" checked={brouillard} onChange={(e) => setBrouillard((e.target as HTMLInputElement).checked)} />
-            Terres inconnues : la carte se dévoile là où la Compagnie passe
+            {t('carteM.brouillard')}
           </label>
         </>
       )}
@@ -1583,11 +1573,11 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
           onFini(false);
         }}
       >
-        Enregistrer
+        {t('carteM.enregistrer')}
       </Bouton>
       <ChoixImage
         discret
-        libelle="Remplacer l'image"
+        libelle={t('carteM.remplacer')}
         onImage={async (i) => {
           await remplacerImage(base, carte.id, i, await faireVignette(i));
           signalerCartes();
@@ -1603,15 +1593,15 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
             onFini(true);
           }}
         >
-          Oui, effacer « {carte.nom} » et ses épingles
+          {t('carteM.ouiEffacer', { nom: carte.nom })}
         </Bouton>
       ) : (
         <Bouton discret onClick={() => setEffacer(true)}>
-          Effacer la carte
+          {t('carteM.effacer')}
         </Bouton>
       )}
       <Bouton discret onClick={() => onFini(false)}>
-        Retour
+        {t('commun.retour')}
       </Bouton>
     </div>
   );
