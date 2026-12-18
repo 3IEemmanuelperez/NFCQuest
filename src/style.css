@@ -2667,6 +2667,11 @@ main {
   list-style: none;
 }
 
+/* The SRD attribution carries long addresses: they wrap instead of overflowing (5.34). */
+.credits ~ .contexte {
+  overflow-wrap: anywhere;
+}
+
 /* ------------------------------------------------ combat libre et camps (1.5) */
 
 .combat-libre-case {

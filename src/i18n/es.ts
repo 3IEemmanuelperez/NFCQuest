@@ -2223,7 +2223,7 @@ export const es: Dictionnaire = {
   'avs.personne': 'Nadie para partir: crea primero un héroe en la Comunidad.',
   'avs.creerHeros': 'Crear un héroe',
   'avs.cocher': 'Marca al menos un héroe para partir.',
-  'avs.journeeEnCours': 'Hay una jornada en curso: ciérrala primero en el Crepúsculo y vuelve para partir.',
+  'avs.journeeEnCours': 'Hay una jornada en curso: ciérrala primero en el Ocaso y vuelve para partir.',
   'avs.partir': 'Partir a la aventura',
   'avs.desChapitre': 'desde «{titre}»',
   'avs.a': ' · en {lieu}',
@@ -2427,13 +2427,13 @@ export const es: Dictionnaire = {
   'jeu.alAbri': 'a cubierto',
   'jeu.finSortie': 'fin de la salida nocturna, día {n}',
   'jeu.finJour': 'fin del día {n}',
-  'jeu.crepusculeNuit': 'Crepúsculo: {debut}, noche {ou}',
+  'jeu.crepusculeNuit': 'Ocaso: {debut}, noche {ou}',
   'jeu.combatNuit': 'Combate nocturno',
   'jeu.aubePrecision': 'Alba: día {n} — {precision}',
   'jeu.aube': 'Alba: día {n}',
-  'jeu.crepuscule': 'Crepúsculo: {debut}',
+  'jeu.crepuscule': 'Ocaso: {debut}',
   'jeu.aucuneFermee': 'No hay ninguna jornada cerrada que reabrir.',
-  'jeu.repartNuit': 'Crepúsculo: se vuelve a partir de noche, día {n}',
+  'jeu.repartNuit': 'Ocaso: se vuelve a partir de noche, día {n}',
   'jeu.badgeMode': '{badge}: {mode}',
 
   // ---------------------------------------------------------------- Motor de juego
@@ -2445,7 +2445,7 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Borrar una entrada del diario
   'journalE.nExistePlus': 'Esta entrada ya no existe.',
   'journalE.borneAube': 'El Alba abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
-  'journalE.borneCrepuscule': 'El Crepúsculo abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
+  'journalE.borneCrepuscule': 'El Ocaso abre o cierra una jornada: esta línea no se borra. Puedes corregir su texto.',
   'journalE.combat': 'el combate',
   'journalE.combatXp': 'el combate, y sus {xp} PX',
   'journalE.lieu': 'el lugar «{nom}»',
@@ -2462,7 +2462,7 @@ export const es: Dictionnaire = {
   'journalE.etape': 'una etapa del hilo «{titre}»',
   'journalE.avant22': 'Esta entrada es anterior a la 2.2: lo que puso en los libros se queda allí. Bórralo allí si hace falta.',
   'journalE.voyage': 'El viaje en curso no cambia: solo desaparece la línea.',
-  'journalE.bornes': 'El Alba y el Crepúsculo no se borran.',
+  'journalE.bornes': 'El Alba y el Ocaso no se borran.',
 
   // ---------------------------------------------------------------- Copias, archivos y libro de lugares
   'sauvegarde.pasJson': 'Este archivo no es una copia de seguridad: no está en formato JSON.',
@@ -2721,4 +2721,8 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- Editor de criaturas y unidades
   'bestiaire.toucheNombreSeul': 'Toca un número subrayado para tirarlo.',
+
+  // ---------------------------------------------------------------- Manual
+  'notice.titre': 'Manual',
+  'notice.version': 'Versión {v}. Toca un capítulo para abrirlo.',
 };

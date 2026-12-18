@@ -2721,4 +2721,8 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- Creature editor and units
   'bestiaire.toucheNombreSeul': 'Tap an underlined number to roll it.',
+
+  // ---------------------------------------------------------------- Handbook
+  'notice.titre': 'Handbook',
+  'notice.version': 'Version {v}. Tap a chapter to open it.',
 };

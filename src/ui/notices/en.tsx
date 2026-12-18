@@ -1,0 +1,1452 @@
+// The handbook in English (5.34): the same chapters as the French one, with the app's English words.
+import type { BadgeId } from "../../badges";
+import { ICONES } from "../icones";
+import { Geste, ListeBadges, Recit, type Chapitre } from "./outils";
+
+const ROLE_BADGES: { b: BadgeId; role: string }[] = [
+  {
+    b: "aube",
+    role: "Opens the day: weather, a reminder of the day before, who goes with you. Without a quest, declares one.",
+  },
+  {
+    b: "crepuscule",
+    role: "Closes the day: the camp, the ration (if rations are on in the Settings), the night watch, and “And the quest?”.",
+  },
+  {
+    b: "memoire",
+    role: "“Where am I?”: the quest, the companions, the latest facts, the open threads.",
+  },
+  {
+    b: "route",
+    role: "Setting out on a journey (destination, terrain, pace), or a halt on the way. Beyond 8 hours on the road in a day, the forced march calls for a Constitution saving throw each hour (can be turned off).",
+  },
+  {
+    b: "lieu",
+    role: "Arriving somewhere (a place always has a name), or time passing on the spot. Under ruins, an underground place, a fortress or a sanctuary, or under any place linked to one of your dungeons: you go down, in wireframe.",
+  },
+  {
+    b: "rencontre",
+    role: "An NPC: chosen, suggested, or a surprise (sometimes a familiar face).",
+  },
+  {
+    b: "combat",
+    role: "The record of a fight: opponents, who fought, the shared XP.",
+  },
+  {
+    b: "trouvaille",
+    role: "Coins, an item, a clue, rarely a magic item.",
+  },
+  {
+    b: "fil",
+    role: "A running plot: open it, move it forward, resolve it. Each quest sees its own threads, and those of the quests linked to it (a sequel, a split party): the plots of a campaign cross paths, those of a test quest stay apart.",
+  },
+  {
+    b: "bestiaire",
+    role: "Opens the Grimoire’s encounter generator, ready to fight.",
+  },
+  {
+    b: "evenement",
+    role: "What happens and fits no other badge: a storm, a fall, a dream, a decision. Ideas if you’re stuck, ★ highlight, a thread to move forward, the Oracle’s last answer. Also without a badge: the “Note an event” button, above the journal on the home screen.",
+  },
+];
+
+export const CHAPITRES: Chapitre[] = [
+  {
+    id: "idee",
+    icone: "quete",
+    titre: "In a nutshell",
+    contenu: (
+      <>
+        <p>
+          You play a 5E-compatible roleplaying game (2024 rules) solo, in your
+          head. Each time the story moves forward, you tap a badge with your
+          phone: the app writes a line in the journal, then helps you with that
+          moment (rules, ideas, dice).
+        </p>
+        <p>
+          It keeps the memory for you: where you are, with whom, what
+          happened. You tell the story.
+        </p>
+        <p class="contexte">
+          At the bottom, three tabs: <strong>❦ Grimoire</strong> (heroes,
+          monsters, spells, combat), <strong>✦ Quest</strong> (the journal and
+          the badges), <strong>⬢ Dice</strong>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "installer",
+    icone: "importer",
+    titre: "Installing the app",
+    contenu: (
+      <ol>
+        <li>Open the site in Safari, once, with a network connection.</li>
+        <li>
+          Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>{" "}
+          (scroll the menu if you don’t see it), then <strong>Add</strong>. The
+          Q-sun icon appears on the home screen.
+        </li>
+        <li>
+          <strong>Your data</strong>: on iPhone, the installed app keeps its own
+          data, separate from Safari. If you have already played in Safari,
+          first use “Back up now” there (Backup screen), then, in the installed
+          app, “Choose a backup file…”.
+        </li>
+        <li>
+          Open the app from its icon: at the bottom of the home screen,
+          “Without network” should say <em>ready</em>. The app then works
+          offline.
+        </li>
+        <li>
+          The badges open the app on their own: bring the top of the phone
+          close to the badge.
+        </li>
+        <li>
+          <strong>Programming a badge</strong> (NTAG215, with an app such as NFC
+          Tools): write a web address on it, in the form
+          <br />
+          <code>
+            https://3ieemmanuelperez.github.io/NFCQuest/?b=aube&amp;v=1
+          </code>
+          <br />
+          replacing <code>aube</code> with the badge’s code:{" "}
+          <code>aube</code> (Dawn), <code>route</code> (Road),{" "}
+          <code>lieu</code> (Place), <code>rencontre</code> (Encounter),{" "}
+          <code>combat</code> (Combat), <code>trouvaille</code> (Find),{" "}
+          <code>fil</code> (Thread), <code>crepuscule</code> (Dusk),{" "}
+          <code>memoire</code> (Memory), <code>bestiaire</code> (Bestiary),{" "}
+          <code>evenement</code> (Event). No accents, no capitals: the codes
+          are the same in every language.
+        </li>
+        <li>
+          <strong>Playing without badges</strong>: in the Settings (at the
+          bottom of Quest), “Simulate a badge” acts as if you tapped the one
+          you choose. With no quest in progress, “Quest without a badge”
+          declares one.
+        </li>
+        <li>
+          The <strong>title page</strong> (Questaria, Quest everywhere, as you
+          want) shows when the app opens, and comes back if the app has
+          received no badge for two minutes. Tap it to enter.
+        </li>
+      </ol>
+    ),
+  },
+  {
+    id: "journee",
+    icone: "route",
+    titre: "A day of play",
+    contenu: (
+      <>
+        <ol>
+          <li>
+            <strong>Dawn</strong>: the day opens. Read the weather, tick who
+            goes with you, note the day’s plan if you like.
+          </li>
+          <li>
+            <strong>The day’s facts</strong>: Road, Place, Encounter, Combat,
+            Find, Thread… as the story unfolds.
+          </li>
+          <li>
+            <strong>Dusk</strong>: the camp, the night, then “And the quest?”:
+            continue tomorrow, pause it, or close it.
+          </li>
+          <li>
+            Lost? <strong>Memory</strong> sums it all up for you.
+          </li>
+        </ol>
+        <h3>The eleven badges</h3>
+        <ListeBadges roles={ROLE_BADGES} />
+        <h3>Good to know</h3>
+        <ul>
+          <li>
+            The same badge tapped twice in less than 10 seconds only counts
+            once.
+          </li>
+          <li>
+            A badge tapped at the wrong moment (no quest, day closed) isn’t
+            lost: the app offers to start the quest or open the day, then
+            replays it.
+          </li>
+          <li>
+            Tapping a line of the journal (Quest tab) lets you complete or
+            correct it.
+          </li>
+          <li>
+            <strong>Photo of the day</strong> (optional): at Dawn, or when you
+            set out at night, “Photo of the day” takes or picks a photo. It
+            adorns the day with a banner: slide your finger to frame it. You
+            find it on the home screen, in the journal, in Memory and in
+            “Previously…”. The backup takes it along.
+          </li>
+          <li>
+            The <strong>Journal</strong> title on the home screen folds the
+            journal; the app remembers your choice (setting “Journal open on
+            arrival”).
+          </li>
+          <li>
+            Each quest has its own journal. The home screen shows the one of
+            the quest in progress; the buttons above the journal open another
+            quest’s (✦ marks the quest being followed).
+          </li>
+          <li>
+            Tapping a line of the journal also opens{" "}
+            <strong>In the journal</strong>: <strong>↑ Go up</strong> places it
+            later in the day, <strong>↓ Go down</strong> earlier (the most
+            recent are at the top). <strong>Erase this entry</strong> removes
+            the line and what it created (a place, an NPC, an item, coins, a
+            thread, a fight and its XP); the app first shows what will go. Dawn
+            and Dusk can’t be erased.
+          </li>
+          <li>
+            A badge tapped by mistake: <strong>Cancel this tap</strong>, at the
+            bottom of its screen, removes the line it just wrote and what it
+            created, and the day goes back to where it was (on the road, on
+            the spot, at the same place). Everywhere except Dawn and Dusk.
+          </li>
+          <li>
+            <strong>Setting out by night</strong>: tap Dusk a second time (at
+            least 10 seconds later). The day reopens in the dead of night; the
+            Long Rest is lost. The next Dusk brings you back to camp.
+          </li>
+          <li>
+            Time is counted in days and hours of travel, never in miles.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "pratique",
+    icone: "noter",
+    titre: "Questaria in practice",
+    contenu: (
+      <>
+        <p>
+          Nothing beats a game to understand. Follow Aldric, a fighter, and
+          Ysolde, his cleric companion, for a day and a night. In{" "}
+          <em>italics</em>, what happens in your head; next to a dot, the badge
+          you tap and what the app answers.
+        </p>
+        <p class="contexte">The names are made up: put your own in.</p>
+
+        <h3>0. Before the first game: your heroes</h3>
+        <p>
+          A quest always sets out with at least one hero. Before the first
+          badge, open <strong>Grimoire › Fellowship</strong> and tap “New
+          hero”. The sheet fills in step by step: identity, ability scores,
+          proficiencies, equipment, combat, weapons, magic, notes. Only the
+          name is required; the rest can wait.
+        </p>
+        <Recit>
+          Aldric, human fighter, a blacksmith’s son. Ysolde, a cleric who left
+          her temple to follow him. Two sheets, two “Welcome”, and the
+          Fellowship is ready.
+        </Recit>
+        <p class="contexte">
+          Forgot? No problem: if you declare a quest without any hero, the app
+          stops you with “No one to set out”. The “Create a hero” button takes
+          you to the creation, then brings you back to your quest, its title
+          already written and your hero already ticked.
+        </p>
+
+        <h3>1. The morning of departure</h3>
+        <Recit>
+          Day breaks over the valley. Aldric promised Master Corvin, the
+          ferryman, to find the messenger who never came back from
+          High-Mists.
+        </Recit>
+        <Geste b="aube">
+          No quest yet: the app has you declare one. You call it “The
+          Ferryman’s Debt”. Under “Who sets out?”, your heroes from the
+          Fellowship: Aldric and Ysolde, created just before, are already
+          ticked. You set out.
+        </Geste>
+        <Geste b="aube">
+          The next day and the days after, Dawn opens the day: “Three possible
+          mornings” for the weather (or <em>Surprise</em>), “Who goes with you
+          today?”, and if you like, the photo of the day.
+        </Geste>
+        <Recit>
+          Cold mist, low sky. Ysolde pulls up her hood: “Bad weather for the
+          forest paths.”
+        </Recit>
+
+        <h3>2. On the road</h3>
+        <Geste b="route">
+          “I set out for…” High-Mists. On foot, a day’s walk by your
+          reckoning, terrain <em>forest</em>, pace <em>normal</em>. The app
+          reminds you of the rule: Disadvantage on Stealth at this pace. “On
+          the road!”
+        </Geste>
+        <Recit>
+          Four hours of walking. The path narrows. Noon: a halt.
+        </Recit>
+        <Geste b="route">
+          Tapping Road on the way means a halt. “How many hours have you
+          traveled since your last halt?” Four. Then “What happens?”: a sign comes up — crows
+          circling above the same spot. <em>Draw near</em>, <em>Avoid</em> or{" "}
+          <em>Pass by</em>?
+        </Geste>
+        <Recit>
+          Aldric draws near. Away from the path, a body. The grey cloak of the
+          ferryman’s messengers.
+        </Recit>
+
+        <h3>3. What you find on a dead man</h3>
+        <Geste b="trouvaille">
+          “Three possible finds”, or a <em>Surprise</em>. You keep a clue: a
+          broken wax seal. You note where it comes from. It joins your clues,
+          ready to be tied to a thread.
+        </Geste>
+        <Recit>
+          The messenger wasn’t robbed. He wasn’t killed for his purse.
+        </Recit>
+
+        <h3>4. The Oracle answers, a thread opens</h3>
+        <Recit>
+          Who did this? You have no idea. Ask fate.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.oracle}
+          </span>
+          <span>
+            <strong>Oracle</strong> (Dice tab) — “Is the murderer still nearby?”,
+            likelihood <em>Likely</em>. Answer: “<strong>Yes, but</strong>”.
+            Yes, but he fled: fresh tracks lead towards the village.
+          </span>
+        </p>
+        <Geste b="evenement">
+          This answer changes everything: you note it with one gesture (“Note
+          the Oracle’s last answer”), and you make it a{" "}
+          <strong>★ highlight</strong>. It will shine in the journal.
+        </Geste>
+        <Geste b="fil">
+          A plot has just been born. You open a thread: “The murdered
+          messenger”, nature <em>mystery</em>, and you tie the seal to it.
+          From now on, it will follow you day after day until you resolve it.
+        </Geste>
+
+        <h3>5. Arriving at the village</h3>
+        <Geste b="lieu">
+          “Arriving at…” High-Mists, <em>a new place</em>. The ideas help you
+          paint it: a smell, a sound, a strange detail. You keep: shutters
+          closed in broad daylight.
+        </Geste>
+        <Geste b="rencontre">
+          “Three possible faces”, or a <em>Surprise</em>. You choose a wary
+          innkeeper, set her attitude, note what she says. She enters your
+          book of NPCs.
+        </Geste>
+        <Recit>
+          “A man in black came by last night. He was looking for the
+          ferryman’s messenger.” Aldric clenches his fist around the broken
+          seal.
+        </Recit>
+        <Geste b="fil">
+          The thread moves forward. The app suggests three next steps: a
+          complication, a help, a revelation. You take the revelation, which
+          speaks of your innkeeper.
+        </Geste>
+
+        <h3>6. Things go wrong</h3>
+        <Recit>
+          On the way out of the village, growls. The man in black’s beasts?
+        </Recit>
+        <Geste b="bestiaire">
+          The encounter generator opens in the Grimoire: a pack of wolves,
+          matched to the party. “Fight” starts the melee: initiative, hit
+          points, attacks, everything is tracked.
+        </Geste>
+        <Recit>
+          Ysolde falls Prone, Aldric holds firm. The last wolf limps away.
+        </Recit>
+        <p class="geste">
+          <span class="ico" aria-hidden="true">
+            {ICONES.combat}
+          </span>
+          <span>
+            <strong>End of the fight · to the journal</strong> — the fight is
+            recorded, the XP shared among those who fought.
+          </span>
+        </p>
+        <Geste b="combat">
+          You played a fight in your head, without the melee? Tap Combat
+          afterwards: the opponents, who fought, the XP. The journal is up to
+          date.
+        </Geste>
+
+        <h3>7. The evening</h3>
+        <Geste b="crepuscule">
+          “Where do you sleep?” In camp, this time, under the firs. The watch:
+          “What happens tonight?” A sign — a branch cracks, very close.{" "}
+          <em>Draw near</em> or <em>Stay hidden</em>? If things go wrong, “It
+          turns into a fight”.
+        </Geste>
+        <Recit>
+          The night stays calm, in the end. Long Rest: strength returns, Ysolde
+          can pray again.
+        </Recit>
+        <Geste b="crepuscule">
+          Then the review. “The Oracle’s chaos”: the day was out of control,
+          +1. “Threads left hanging”: the messenger is still waiting. “A line
+          for tomorrow”: <em>The man in black knows I’m after him.</em> And the
+          quest? We continue tomorrow.
+        </Geste>
+
+        <h3>8. The next day</h3>
+        <Geste b="aube">
+          “Previously…” gives you back the day before and your line for
+          tomorrow. The story picks up exactly where you left it.
+        </Geste>
+        <Geste b="memoire">
+          A week without playing? Memory tells you everything: the quest, your
+          companions, the latest facts, the open threads. “Where am I?” is the
+          question it answers.
+        </Geste>
+
+        <h3>9. A sleepless night</h3>
+        <Recit>
+          Midnight. Aldric isn’t sleeping: a light is moving in the ruined
+          tower.
+        </Recit>
+        <Geste b="crepuscule">
+          Tap Dusk a second time, at least 10 seconds later. The day reopens
+          in the dead of night, without a Long Rest. All the badges work as
+          they do by day. The next Dusk brings you back to camp.
+        </Geste>
+
+        <h3>When you’re stuck</h3>
+        <ul>
+          <li>
+            Almost every badge offers <em>Surprise</em> or{" "}
+            <em>3 suggestions</em>: take, adapt, or ignore.
+          </li>
+          <li>
+            A question with no answer? The <strong>Oracle</strong>. Out of
+            words? Its <strong>inspiration</strong> buttons.
+          </li>
+          <li>
+            Forgot to tap a badge? Tap it now: the exact order matters less
+            than the story. A line of the journal is corrected by tapping it.
+          </li>
+          <li>
+            A rule? Grimoire, <strong>§ Rules</strong> tab.
+          </li>
+        </ul>
+        <p>
+          The app suggests, you decide. Everything it draws is only an idea:
+          if it doesn’t fit your story, change it.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "aventures",
+    icone: "aventure",
+    titre: "Adventures",
+    contenu: (
+      <>
+        <p>
+          An <strong>adventure</strong> is a quest written in advance:
+          chapters that follow one another or branch off, places, NPCs,
+          threads, clues, treasures and encounters prepared beforehand. You
+          play it solo with your badges, run it as a GM at your table, or send
+          it to someone else. Everything starts from the{" "}
+          <strong>Adventures</strong> tile on the home screen.
+        </p>
+        <p class="contexte">
+          To discover it, tap “Add the sample adventure”: The Ferryman’s Debt,
+          four chapters and two endings.
+        </p>
+
+        <h3>Playing an adventure</h3>
+        <ol>
+          <li>
+            Tap <strong>Play</strong>, choose your heroes (or the author’s
+            pregenerated heroes), then “Set out on the adventure”.
+          </li>
+          <li>
+            The introduction and the first chapter appear. Each announcement
+            stays on screen until “Continue”.
+          </li>
+          <li>
+            Play with your badges, as usual. When the adventure has prepared
+            something, the badge offers it in an orange frame marked ❖: its
+            places on the Place badge, its characters on the Encounter badge,
+            what it has hidden on the Find badge.
+          </li>
+          <li>
+            Nothing is shown in advance: a place, an NPC or a clue appears when
+            its chapter comes, and its text is revealed when you tap it.
+          </li>
+          <li>
+            On the home screen, the adventure’s card recalls the chapter and
+            its objective. It also offers the encounters ready here:{" "}
+            <strong>Fight</strong> starts the melee.
+          </li>
+          <li>
+            Some chapters follow on their own (reaching a place, finding a
+            clue, winning a fight). Otherwise, tap{" "}
+            <strong>Objective reached</strong> and choose what happened.
+          </li>
+          <li>
+            In the last chapter, “End the adventure” gives the last reward and
+            closes the quest.
+          </li>
+        </ol>
+        <p class="contexte">
+          Chapter rewards (XP, coins) come when you leave it. The Memory badge
+          reminds you where you are.
+        </p>
+
+        <h3>Writing an adventure</h3>
+        <p>
+          <strong>Write an adventure</strong> opens the Workshop. Everything
+          is saved as you type: nothing to remember, nothing to lose. Five
+          tabs:
+        </p>
+        <ul>
+          <li>
+            <strong>Overview</strong>: title, hook (visible before playing,
+            without giving anything away), level, introduction, objective.
+          </li>
+          <li>
+            <strong>Chapters</strong>: what happens, the objective, the GM
+            notes, the reward. Then the <strong>follow-ups</strong>: “When…”,
+            towards which chapter, and, if you like, “On its own, if…” an event
+            (reaching a place, meeting an NPC, finding a clue or a treasure,
+            winning an encounter). A chapter without follow-ups is an ending.
+            Several follow-ups make a branch.
+          </li>
+          <li>
+            <strong>Books</strong>: places, NPCs, threads, clues, treasures,
+            encounters. For each, “Available”: from the start or from a
+            chapter on, and often “Where”.
+          </li>
+          <li>
+            <strong>Extras</strong>: pregenerated heroes copied from your
+            Fellowship, and your world maps, where you pin the adventure’s
+            places.
+          </li>
+          <li>
+            <strong>Check</strong>: the app points out a chapter nothing
+            reaches, a follow-up that leads nowhere, an adventure without an
+            ending.
+          </li>
+        </ul>
+
+        <h3>Sharing</h3>
+        <p>
+          <strong>Share</strong> creates a <em>.questaria</em> file to send by
+          AirDrop, Messages or email. It takes everything along: chapters,
+          books, homebrew creatures, maps and pregenerated heroes. On the
+          other side, <strong>Receive an adventure</strong> opens it and adds
+          it to the library.
+        </p>
+
+        <h3>As a GM</h3>
+        <p>
+          <strong>Read as GM</strong> shows the whole adventure: chapters to
+          come, secrets, GM notes, possible endings. A warning protects those
+          who want to keep the surprise. During a game, the adventure’s card
+          on the home screen leads there too.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "quetes",
+    icone: "pause",
+    titre: "Several quests",
+    contenu: (
+      <>
+        <p>
+          Only one quest is followed at a time; the others wait on pause.
+        </p>
+        <ol>
+          <li>
+            At <strong>Dusk</strong>, choose <strong>Pause</strong> in “And
+            the quest?”.
+          </li>
+          <li>
+            At the next <strong>Dawn</strong>, the app asks what you are doing
+            this morning: resume a paused quest, or start a new one.
+          </li>
+          <li>
+            A new quest can be <em>linked</em> to another one: the party
+            splits, a meeting, a sequel. Then tick who sets out.
+          </li>
+        </ol>
+        <p>
+          Each hero is in only one quest. Ticking them at Dawn brings them
+          along and takes them out of the other one. Each quest keeps its own
+          day, season and weather. The <strong>Chronicle</strong> (Memory
+          badge) shows the tree of quests.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "grimoire",
+    icone: "fiche",
+    titre: "The Grimoire",
+    contenu: (
+      <>
+        <p>Six tabs at the top, as icons:</p>
+        <ul>
+          <li>
+            <strong>⚜︎ Fellowship</strong>: your heroes. Creation in 8 steps,
+            then a living sheet: every number can be tapped and rolls the
+            dice. HP, rests, XP and leveling up happen there.
+            <p>
+              <strong>Exchanging heroes</strong>: under the list, “Export”
+              lets you tick the heroes who leave (those of the Fellowship are
+              ticked in advance) and makes a file: the whole sheet, the XP
+              earned and the portrait. The journal and the quests stay here.
+              “Import” adds the heroes of such a file, at rest: open a sheet
+              and “Recall to the Fellowship” to set out with them. Importing
+              the same file twice gives two heroes. A world’s spells travel
+              with that world’s file.
+            </p>
+          </li>
+          <li>
+            <strong>♞︎ Bestiary</strong>: the SRD creatures and your own,
+            sorted by world. The “+” next to the number of creatures creates
+            one; the generator suggests encounters matched to your heroes. The
+            ⚄ die draws a random creature for a CR, in the ticked worlds (the
+            SRD alone by default); on its sheet, “Quest fight” or “Free
+            fight”.
+            <p>
+              <strong>Worlds</strong>: the “Worlds” button lists yours, with
+              their creatures, their spells and their magic items. Rename
+              them, share them as a file, erase them, or import a world you
+              received: QuestMonster, Heroes &amp; Dragons, Dragons… A file
+              replaces what it brings (its creatures, its spells, its magic
+              items) and leaves the rest of the world in place.
+            </p>
+            <p>
+              <strong>Fixed HP and damage</strong>: when entering a creature,
+              “—” as the number of dice gives fixed HP (the bonus alone: “40
+              HP”) or a line of fixed damage (“1 Piercing damage”). That is the
+              case for summoned spirits, whose values come from the spell’s
+              level.
+            </p>
+            <p>
+              <strong>The portrait</strong>: at the top right of every sheet, a
+              golden frame awaits its photo. Tap the camera to put a photo in
+              it: your miniature, a sketch, the game table, whatever you like,
+              whenever you like; the photo is cropped square. Tap the portrait
+              to see it large, change it or remove it. In the list, a creature
+              with a portrait has its name in orange. Portraits go into your
+              backup.
+            </p>
+            <p>
+              <strong>Categories</strong>: on the sheet, the color of the name
+              tells the monster’s stature, like a card’s rarity. Grey for a
+              common one (CR 0 to 1), green uncommon (2 to 4), blue rare (5 to
+              10), purple very rare (11 to 16), gold legendary (CR 17 and up,
+              or with legendary actions).
+            </p>
+            <p>
+              <strong>The list, by letter</strong>: creatures are sorted under
+              big letters (A, B, C… then “#” for numbers and signs). All are
+              closed at first; tap a letter to open it, and it stays open, even
+              after restarting the app. A search by name, or a short list,
+              shows at once. The Bestiary remembers the chosen world and
+              reopens on it; coming back from a sheet, you find the list where
+              you left it.
+            </p>
+            <p>
+              <strong>Folded sheet</strong>: Traits, Actions and the following
+              sections are closed at first; tap a title to open it. The
+              “Folded sheets” setting keeps them open if you prefer.
+            </p>
+            <p>
+              <strong>Starting from…</strong>: when creating, under the world,
+              “Start from an existing creature” fills everything in from a
+              creature of the bestiary (an Ancient Red Dragon for your Smaug).
+              Change the name and whatever you like: the original stays
+              intact. Your creatures are written in the app’s language, like
+              the SRD in that language; a creature written in one language
+              reads in the others.
+            </p>
+          </li>
+          <li>
+            <strong>❖ Questadex</strong>: the collection of your photos,
+            numbered creatures and albums (see “The Questadex”).
+          </li>
+          <li>
+            <strong>✥ Atlas</strong>: all your maps, one door per world (see
+            “The Atlas and the maps”).
+          </li>
+          <li>
+            <strong>⚜︎ Antagonists</strong>: a unique enemy who comes back
+            (Auril, Smaug…). The Bestiary’s “+”, then “An antagonist”, offers
+            two ways: <em>Like a hero</em> (the same wizard, plus their world
+            and their CR; “Fight” brings them into the fray) or{" "}
+            <em>Like a creature</em> (a monster, with the “Antagonist” box
+            ticked). On a creature’s sheet, “Make it an antagonist” creates a
+            copy under your name. A monster antagonist enters a fight alone,
+            never as “Smaug 2”, and <strong>keeps its wounds</strong> from one
+            fight to the next (except in a free fight); its sheet shows its HP,
+            and “It has recovered” brings them back to maximum. The random
+            draw never offers it. Defeated at 0 HP, it brings the XP of its CR.
+          </li>
+          <li>
+            <strong>✧ Spells</strong>: the spell compendium. On a
+            spellcaster’s sheet, choose your spells then cast them: the app
+            counts the slots and the concentration. When a spell brings a
+            creature (the otherworldly steed of Find Steed, the draconic
+            spirit…), its name underlined in the text opens its game profile:
+            ability scores, actions, dice to roll with a tap.
+            <p>
+              <strong>The list, by letter</strong>: as in the Bestiary, the
+              spells are sorted under big letters, all closed at first; an
+              opened letter stays open. All the spells are there, even a
+              spellbook of a thousand. A search by name, or a short list, shows
+              at once. The compendium remembers the chosen world, and coming
+              back from a sheet you find the list where you left it.
+            </p>
+            <p>
+              <strong>Your spells</strong>: “+” then “A spell” creates one,
+              stored in a world (“Dragons”, “Heroes &amp; Dragons”…), like the
+              creatures. “Start from an existing spell” fills everything in
+              from another one; on a spell’s sheet, “Create a spell from this
+              one” does the same. Give it its dice (8d6 fire, +1d6 per slot
+              level, rays, healing…): the preview shows them at each level and
+              rolls them with a tap while you write. Yours carry the dot and
+              the name of their world; the compendium’s world chips show only
+              the SRD’s, or only a book’s: you see at a glance what it adds.
+            </p>
+            <p>
+              <strong>The dice of a cast spell</strong>: when a hero casts a
+              spell, its button shows the dice already worked out for them,
+              according to the chosen slot and their level. Two modifiers can
+              be added, if the spell says so: the spellcasting one (“1d8 + 3
+              healing” for Cure Wounds), or, for a spell wielded like a weapon
+              (a psychic blade, say), the better of their Strength or
+              Dexterity. The latter also has its Attack button: proficiency +
+              that same modifier. Dice that go up “every two levels” (Flame
+              Blade) are respected. A spell without known dice is rolled from
+              its text; add your bonus on the tray, the golden rule always
+              allows it.
+            </p>
+            <p>
+              <strong>Heroes</strong> learn the SRD spells alone by default;
+              when choosing spells, tap a world’s chip to open its spells to
+              your heroes. A spell is edited or erased from its sheet; erased,
+              it leaves the spellbooks. Sharing a world takes its spells along
+              with its creatures.
+            </p>
+            <p>
+              <strong>Like the Bestiary</strong>: the world chips filter the
+              compendium, “Worlds” opens the same screen as in the Bestiary
+              (rename, share, import, erase), and “+” offers “A spell” or “A
+              spell book (file)”. A book adds its spells to the world it names,
+              without touching its creatures; a creature file, the other way
+              round, leaves its spells in place. This is how knowledge books
+              are added to Questaria.
+            </p>
+          </li>
+          <li>
+            <strong>⚔︎ Combat</strong>: initiative, turns, everyone’s HP. The
+            rolled damage is applied with a tap; at the end, the fight is
+            recorded in the journal.
+            <p>
+              <strong>Rounds</strong>: “Everyone’s initiative” sorts the list,
+              then “Start round 1” frames the first to act.{" "}
+              <strong>Next turn</strong> moves to the next one (even if they
+              can do nothing), skips the creatures that are down, keeps the
+              heroes who are down (their death saving throws) and counts the
+              rounds. The fight recorded in the journal says “in N rounds”.
+            </p>
+            <p>
+              <strong>Attacks</strong>: hero, monster or spell, every attack
+              roll offers its <strong>Damage</strong> just below, doubled on a
+              critical hit. A monster’s damage is read in its text, with its
+              type (“1d4 + 2 Piercing”), and the damage it announces with
+              “plus” is added. In a fight, a monster’s attack is compared with
+              the AC of the heroes engaged: the tray says who is hit (“Hits
+              Lyra (AC 12) — not Aldric (AC 17)”) and the Damage only comes if
+              at least one hero is. A natural 20 hits everyone, a natural 1 no
+              one. It’s up to you to know which hero the monster attacks: you
+              roll the damage, then apply it to the target with a tap.
+            </p>
+            <p>
+              <strong>A combatant’s sheet</strong>: the bar at the top opens
+              THAT combatant (“Kobold 2”, not both). A banner at the head of
+              its sheet shows its HP of the moment, which follow every blow,
+              with − 5, − 1, + 1, + 5. Down to 0 HP, it is “☠ Out of the fight”,
+              on its sheet as in the list.
+            </p>
+            <p>
+              <strong>Sides</strong>: “⇄ With you” makes a creature or an
+              antagonist an ally; it brings no XP and takes none.{" "}
+              <strong>Free fight</strong> (a box to tick before the first
+              combatant): to practice or to pit two monsters against each
+              other, side ◆ against side ◇. Nothing is recorded, and at the end
+              all the sheets go back to how they were (HP, spells, resources,
+              concentration).
+            </p>
+          </li>
+          <li>
+            <strong>§ Rules</strong>: the SRD in your pocket. Playing the game,
+            character creation, character origins, feats, equipment, spells,
+            the rules glossary, the gameplay toolbox (travel, poisons, traps,
+            encounters) and the magic items from A to Z. A search that ignores
+            accents, bookmarks (☆) and dice that roll with a tap. Among the
+            legendary items sleeps an item the SRD doesn’t know, marked ✦
+            Questaria: “The Questaria Journal”.
+          </li>
+          <li>
+            <strong>Magic items by world</strong>: the list is sorted like the
+            spell compendium, by foldable letters, with the search and the
+            rarity. The SRD (and its ✦ Questaria items) is the base; at the
+            bottom, “Add magic items (file)” imports those of a book into its
+            world (the same as its creatures and spells), and a chip per world
+            appears at the top. These items can be found with the Rules
+            search, take a ☆ bookmark, travel in the backup and in the world’s
+            sharing, and go with it if it is erased. In the Fellowship, at the
+            Equipment step, “Add a magic item” offers them, sorted by world:
+            the item arrives magic, attuned if it requires it, with its AC and
+            saving throw bonuses for the Ring of Protection and the Cloak of
+            Protection.
+          </li>
+          <li>
+            Everywhere in the app (rules, spells, features, monsters), the
+            terms underlined with dots (Grappled, Long Rest, Advantage…) open
+            their definition with a tap.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "carte",
+    icone: "carte",
+    titre: "The Atlas and the maps",
+    contenu: (
+      <>
+        <p>
+          The <strong>Atlas</strong> (Grimoire, ✥ tab, or the Atlas tile on
+          the home screen) holds all your maps. Each world is a door: behind
+          it, its maps, sorted by family — World, Regions, Cities, Dungeons,
+          Plans, Others. As for monsters and spells, the world is the way in to
+          everything that belongs to it.
+        </p>
+        <ul>
+          <li>
+            <strong>Add a map</strong>: open a world’s door, then “Add a map”.
+            Choose its name, its family and the image from Files or Photos; it
+            stays in the phone and opens offline.
+          </li>
+          <li>
+            <strong>Import several maps</strong>: on the same screen, choose
+            the world and the family, then select all the images at once. Each
+            becomes a map named after its file (“03_the-tower_of-the-mage.jpg”
+            gives “03 the tower of the mage”), in the order of the names. A
+            counter follows the import; an unreadable image is reported without
+            stopping the others. You rename them afterwards if need be, in the
+            ⚙︎ sheet.
+          </li>
+          <li>
+            <strong>Resume</strong> reopens the map of the quest being followed
+            (or the last one viewed). Tapping a map in the Atlas opens it full
+            screen; the <strong>✥</strong> button at the top left takes you
+            back to its world’s door, and the chips move from one map to
+            another of the same world.
+          </li>
+          <li>
+            A map’s <strong>sheet</strong> (⚙︎): name, world, family, notes, and
+            the image to replace. Erasing a map leaves you in its world: the
+            next map opens, or, if none is left, the world’s door in the Atlas.
+          </li>
+          <li>
+            One finger pans, two fingers zoom, two quick taps zoom on a point.
+          </li>
+          <li>
+            <strong>Map dressing</strong>: the compass rose at the top right,
+            the cartouche at the bottom left (name, world, and the count “3 / 5
+            discovered”), the scale at the bottom right if the sheet gives the
+            map’s real width in miles. Tapping the cartouche opens the legend.
+            The “Map dressing” setting in the Settings removes it to see the
+            bare map.
+          </li>
+          <li>
+            <strong>A landmark to discover</strong> (Pin, at the top of the
+            list): a place you have heard of, not yet in your book. It appears
+            as a golden circle; tap it then “Discovered!” when the Fellowship
+            gets there. A place never visited is greyed out.
+          </li>
+          <li>
+            <strong>Exploration</strong>: each map counts its visited places
+            and its discovered landmarks; the Atlas adds them up per map and
+            per world.
+          </li>
+          <li>
+            <strong>⟿ The travel route</strong>: an orange line links the
+            map’s places in the order the quest being followed visited them.
+            The ⟿ button, at the bottom left, hides or shows it.
+          </li>
+          <li>
+            <strong>Unknown lands</strong> (⚙︎ sheet, off by default): an old
+            parchment covers the map and lifts around the visited places, the
+            discovered landmarks, the place of the day and along the route.
+            Untick them to enjoy the whole map.
+          </li>
+          <li>
+            <strong>Pin</strong>: choose a place from your book, then tap the
+            map where it lies. The <strong>On the map</strong> button of the
+            Place badge does the same for the place you are arriving at.
+          </li>
+          <li>
+            <strong>⚔ Battlemaps</strong>: their door stands apart, below the
+            worlds. These are your tactical combat maps, sorted by terrain
+            (Snow, Forest, Dungeon…); importing several maps works there too.
+            Here, no places or journeys: <strong>tokens</strong>. “⬤ Token”
+            creates one: its name (with “Goblin” already placed, the next one
+            becomes “Goblin 2”), what is written on the disc (“G2”, suggested
+            on its own), its side (Hero blue, Ally green, Enemy red, Neutral
+            grey) and its size; then tap the map to place it. Drag it with your
+            finger to move it, the map doesn’t move. Tapping a token shows its
+            name and its sheet: Prone (greyed out and struck through),
+            Standing, Edit, Remove. In the ⚙︎ sheet, the number of squares
+            across gives the tokens their true size: Small and Medium one
+            square, Large 2 × 2, Huge 3 × 3, Gargantuan 4 × 4; without that
+            number, they are discs readable at any zoom. At the bottom, the{" "}
+            <strong>round</strong> counter (− and +), and <strong>↺</strong>{" "}
+            resets the map: all tokens removed, back to round 1, for a new
+            fight. Everything stays saved: the battlemap finds your fight where
+            you left it. It is linked to nothing: it is a board of your own,
+            not the app’s combat.
+          </li>
+          <li>
+            The place of the day pulses in orange: <strong>◎ Here</strong>{" "}
+            brings you back to it. The Road badge has a{" "}
+            <strong>See the map</strong> button to choose your destination.
+          </li>
+          <li>
+            The backup keeps your maps, their sheets, their thumbnails and your
+            pins, not the large images (too heavy). After restoring on another
+            phone, the app asks you to choose the image again.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "donjon",
+    icone: "donjon",
+    titre: "The Dungeon",
+    contenu: (
+      <>
+        <p>
+          The <strong>Dungeons</strong> tile on the home screen opens an
+          old-school dungeon crawler, in green wireframe (or orange, your
+          choice in the Settings): the digital counterpart of the Questaria
+          board. You move square by square through a maze, seen head-on, like
+          in the games of the 80s.
+        </p>
+        <ul>
+          <li>
+            <strong>Moving</strong>: ▲ forward, ▼ back, ↶ and ↷ turn, ⇤ and ⇥
+            step sideways. Or swipe on the view (up, down, left, right). On a
+            keyboard: the arrows, or WASD.
+          </li>
+          <li>
+            <strong>The position</strong> shows just above the view: “Pos 12/07
+            · Dir North” (with “Lvl 2” if there are several levels), the column
+            then the row, counted from 0 as in the editor and the CSV. The
+            “Show position and direction” setting hides it.
+          </li>
+          <li>
+            <strong>The map</strong> shows the squares already seen, the chests
+            (gold) and the stairs (blue).
+          </li>
+          <li>
+            <strong>Three ways to get a dungeon</strong>: random (small, medium
+            or large, with rooms, chests, traps, stairs and, often, a secret
+            passage to a vault); a CSV file in the PicoCalc format (0 corridor,
+            1 wall, and also 2 chest, 3 trap, 4 stairs, 5 entrance (one or
+            several), 6 ladder, 7 secret passage; a “---” line between two
+            levels; up to 100 × 100); or drawn on a grid, square by square.
+            “CSV” exports it in that same format: the geometry alone, without
+            the triggers, the places or the population (they stay in the
+            backup). Whoever imports it populates it.
+          </li>
+          <li>
+            <strong>Monsters</strong> show up as you walk, more and more likely
+            with each step (setting: never, rare, normal, frequent). They come
+            from the SRD’s underground or from the chosen world, matched to
+            your Fellowship. <strong>Populate</strong> (in the list or in the
+            editor) picks them from CR… to CR…: only creatures in that range
+            come out. If the range is beyond the Fellowship, only one shows up
+            at a time, and the encounter is high. A dungeon already populated
+            says so, and the app asks before replacing its population. “Fight”
+            sends them to the Grimoire’s Combat tab; go back to the Quest tab
+            to resume walking. A creature that has its portrait shows it at the
+            end of the corridor.
+          </li>
+          <li>
+            <strong>Chests</strong>: three finds, you keep one, which joins the
+            inventory. <strong>Traps</strong>: a saving throw and damage to
+            roll, matched to the hero. <strong>Stairs</strong>: the next floor,
+            larger and trickier (in a drawn dungeon, the level below).
+          </li>
+          <li>
+            <strong>The Fellowship explores</strong>: the heroes of the quest,
+            with their sheets, their equipment and their HP, shown under the
+            title. Tap a hero to put them in the lead (★): that is who the traps
+            target. The dungeon is played by the 5E rules (SRD 5.2.1).
+          </li>
+          <li>
+            <strong>Light</strong>: without a torch or a lantern (in the pack or
+            on a hero), and without anyone who sees in the dark (dwarf, elf,
+            gnome, orc, tiefling, dragonborn), you only see one square ahead.
+          </li>
+          <li>
+            The Fellowship’s <strong>Passive Perception</strong> (the best one)
+            keeps watch at every step: it spots a trap ahead, or feels a draft
+            in a wall, against the DC of the secrets (12 on the first floor,
+            then more).
+          </li>
+          <li>
+            <strong>A spotted trap</strong> can be disarmed (Dexterity; the
+            Rogue with thieves’ tools adds their proficiency; without tools,
+            Disadvantage; failed by 5 or more, it goes off) or stepped over
+            (Dexterity (Acrobatics) DC 10). <strong>A triggered trap</strong>{" "}
+            targets the lead hero: their saving throw, then the damage, half on
+            a success, taken from their HP.
+          </li>
+          <li>
+            <strong>The Action button</strong>, like in the adventure games of
+            old: choose a verb (Examine, Search, Listen to, Push, Pull, Open,
+            Use, Go up, Go down), then an object (the wall ahead, the floor, the
+            ceiling, the ladder, or an item from your pack). The sentence is
+            written in green: “&gt; PUSH THE WALL AHEAD”. On a keyboard: Enter.
+            Each verb has its skill, as a GM would ask for it: Examine,
+            Investigation; Search and Listen to, Perception; Push, Pull, Go up,
+            Go down, Athletics; Open, Dexterity; Use, Arcana. The hero with the
+            best bonus is suggested (★), but you can name another one, or try
+            another skill. The crowbar gives Advantage to push or pull, the
+            rope to climb or step over. Searching the floor spots the traps
+            ahead; listening tells whether something is lurking, and where the
+            air from the stairs comes from.
+          </li>
+          <li>
+            <strong>Secret passages</strong> look like walls. Examine or search
+            the wall ahead (Wisdom, Perception), or push it (Strength,
+            Athletics): the app’s d20 with the hero’s modifier, plus a bonus or
+            a malus; or your own dice, then “Success” or “Failure”. Behind it,
+            often, a ladder.
+          </li>
+          <li>
+            <strong>Rest</strong>: short (1 hour, with the Hit Dice) or long (8
+            hours). The d6 says whether you are disturbed: 1 for a short rest,
+            1 or 2 for a long rest, which then only counts as a short rest.
+            Disturbed, an encounter shows up.
+          </li>
+          <li>
+            <strong>Ladders and levels</strong>: a dungeon can have several
+            levels, one below the other. A ladder links two levels at the same
+            spot; on it, the Go up and Go down buttons appear next to Action.
+          </li>
+          <li>
+            <strong>The editor</strong>: tabs Level 1, Level 2… (“+ Level” adds
+            one below), the Ladder (⇅) and Secret passage (?) brushes; a pale ⇅
+            shows a ladder or stairs just above or below, to line them up. The{" "}
+            <strong>! Trigger</strong> brush: tap the square where the hero
+            must stand, then describe the rule. Facing which direction (or
+            any), which verb, which object; the test: none, a die roll (an
+            ability or a skill, and its DC), or an item to have in the pack;
+            then what happens on a success, and on a failure: open a secret
+            passage, give an item, a treasure, an encounter (a specific
+            creature, or a random one), a trap, or nothing, with your text.
+            “Only once” removes it after a success. On the grid, a golden “!”
+            marks the squares that have one.
+          </li>
+          <li>
+            Under a place of the quest (Place badge, on the spot): “Explore its
+            depths” opens that place’s dungeon, the same at each visit. The
+            game saves itself, and goes into the backup.
+          </li>
+          <li>
+            <strong>A place and its dungeon</strong>: any place (the cellar of
+            an inn, the crypt of a village…) can have one of your drawn or
+            imported dungeons. Link them in the place’s sheet (book of places,
+            “Its dungeon”), in the editor, or when creating the place on
+            arrival. On the spot, the button becomes “Go down:” followed by the
+            dungeon’s name. An underground place, ruins, a fortress or a
+            sanctuary with no linked dungeon offer your free dungeons, or a
+            random dungeon. A place leads to only one entrance.
+          </li>
+          <li>
+            <strong>Several entrances</strong>: a drawn or imported dungeon can
+            have several Entrance squares, each linked to its place in the
+            editor (“Entrance 2 leads to…”), like Durin’s door and the way out
+            after the bridge of Khazad-dûm. You go down by the entrance of the
+            place where you are; through the same door as last time, you pick
+            up where you were. It is always the same game: what has been seen,
+            opened or triggered stays so. On an entrance linked to a place,{" "}
+            <strong>Come out at</strong> followed by the place’s name brings
+            the Fellowship there: a line in the journal, a visit in the book,
+            and the day goes on, on the spot.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "des",
+    icone: "des",
+    titre: "The dice",
+    contenu: (
+      <>
+        <p>
+          The <strong>Dice</strong> tab: tap a die to add it, it gets its own
+          line; tap it again to add another. Each line has its −, its + and its
+          cross, and the <strong>Bonus</strong> line adds a bonus or a malus to
+          the total: that is the app’s golden rule, wherever you choose dice.
+          Then <strong>Roll</strong>: “2d6 + 1d4 + 3” in a single gesture, the
+          total and the detail of each line.
+        </p>
+        <p>
+          The combination stays after the roll: you reroll with one gesture,
+          and the big cross empties it. A single d20 can also be rolled with
+          Advantage or Disadvantage. The hourglass <strong>⧗</strong>, discreet
+          next to the result, opens the history of the latest rolls.
+        </p>
+        <p>
+          Each die has its shape and its color: d4 green, d6 ivory, d8 blue,
+          d10 purple, d12 red, d20 orange, d100 turquoise. A natural 20 shines
+          gold, a natural 1 trembles in red.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "oracle",
+    icone: "oracle",
+    titre: "The Oracle",
+    contenu: (
+      <>
+        <p>
+          Alone at the table, who answers the questions? The Oracle, at the top
+          of the <strong>Dice</strong> tab. Ask your question (or keep it in
+          mind), choose its likelihood, from <em>Impossible</em> to{" "}
+          <em>Certain</em>, then consult. The answer: <strong>yes</strong> or{" "}
+          <strong>no</strong>, sometimes nuanced — “yes, but”, “no, and”…
+        </p>
+        <p>
+          <strong>Chaos</strong> (from 1 to 9, 5 at the start) tips the scales
+          towards yes as it rises, and brings up{" "}
+          <strong>twists of fate</strong>: a double on the d100 (11, 22, 33…)
+          whose digit doesn’t exceed the chaos. Fate first draws on your books
+          — an open thread, an NPC, a place, a hero — then gives you two words
+          to interpret.
+        </p>
+        <p>
+          Each quest has its own chaos. Set it with − and +, or at{" "}
+          <strong>Dusk</strong>: a day under control, it goes down; out of
+          control, it goes up.
+        </p>
+        <p>
+          The <strong>inspiration</strong> buttons draw words when you’re
+          stuck: an action and a subject, two descriptors, a character, a place
+          and its mood. The tables are original, written for Questaria.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "questadex",
+    icone: "questadex",
+    titre: "The Questadex",
+    contenu: (
+      <>
+        <p>
+          Questaria’s collection: Grimoire, <strong>❖ Questadex</strong> tab.
+          You fill it your own way, whenever you like: nothing requires a
+          photo, at any moment.
+        </p>
+        <ul>
+          <li>
+            <strong>Creatures</strong>, numbered world by world (No. 001, No.
+            002…, in alphabetical order). Those that have their photo are
+            shown, their name in the color of their category; the others stay
+            as a “???” silhouette. A counter per world and per category (“7 /
+            64 rare”), and All, Seen or To see. Tap a square to open the sheet,
+            where the golden frame awaits its photo.
+          </li>
+          <li>
+            <strong>The albums</strong>: Heroes, NPCs, Places, Magic items,
+            Halts and events, Dungeons, Adventures, Quests. Each album says
+            where its golden frame is.
+          </li>
+          <li>
+            <strong>Where the frames are</strong>: on the sheet of a hero
+            (Fellowship), of an NPC (book of NPCs), of a place (book of places,
+            and on the spot with the Place badge), of a magic item (Inventory
+            and Rules: the same item keeps the same photo), on a Road halt or
+            an event (in the journal), and in the lists of Dungeons, Adventures
+            and quests.
+          </li>
+          <li>
+            All these photos feed <strong>the Reverie</strong> and go into your
+            backup.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "songe",
+    icone: "songe",
+    titre: "The Reverie",
+    contenu: (
+      <>
+        <p>
+          Questaria’s screensaver, the old-fashioned way: Dice tab, then{" "}
+          <strong>✦ Reverie</strong>. The photos of your Questadex scroll by
+          as animated tableaux, full screen, and the screen stays on. Put on
+          your music, start it, and let yourself be carried away.
+        </p>
+        <ul>
+          <li>
+            <strong>It awakens at 25 photos</strong>, all chosen families
+            together: a gauge counts them. Each image added to your Questadex,
+            whenever and however you like, brings it closer to waking up.
+          </li>
+          <li>
+            <strong>Eleven tableaux</strong>: Slow drift (the portrait glides
+            through gold dust), Embers (by the fireside), Mist (the monster
+            comes out of the fog), Stained glass (seven vertical panes set in
+            gold), Phosphor (green on black, the Dungeon’s screen),
+            Constellation (a gold medallion under the stars, turned towards the
+            top of the portrait, where the face is, and sometimes a shooting
+            star), Shutters (seven horizontal slats that slide in turn), Mosaic
+            (36 tesserae laid at random), Spiral (the tesserae are born in the
+            center and coil up), Storm (in the rain, each lightning flash
+            reveals the monster) and Parchment (a vellum that unrolls, the
+            portrait in sepia ink).
+          </li>
+          <li>
+            <strong>The caption</strong>: the name (for a creature, in the color
+            of its category: grey, green, blue, purple, gold), then its detail:
+            a creature’s CR, type and world, a hero’s species and class, a
+            place’s type…
+          </li>
+          <li>
+            <strong>Waking up</strong>: tap the screen, then Pause, Next or
+            Wake up. On a keyboard: Space to pause, right arrow for the next,
+            Escape to leave.
+          </li>
+          <li>
+            <strong>The editor</strong>: “New” creates your own reverie. Choose
+            its tableaux, how many seconds per portrait (5 to 20), the order
+            (random, A to Z, from common to legendary), the caption, the dust,
+            embers and stars (none to many), the time in a corner, the photo
+            families it draws on (creatures, heroes, NPCs, places, magic items,
+            halts and events, dungeons, adventures, quests) and, for creatures,
+            only certain worlds or certain categories. It also needs 25 photos
+            with those choices. “The Questaria Reverie” is always there, with
+            everything.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "reglages",
+    icone: "reglages",
+    titre: "Settings",
+    contenu: (
+      <>
+        <p>
+          The <strong>Settings</strong> button, at the very bottom of the Quest
+          tab, gathers the app’s small settings. They stay in this phone.
+        </p>
+        <ul>
+          <li>
+            <strong>Language</strong>: Français, English or Español. The SRD
+            rules and bestiary follow the chosen language; your worlds, your
+            journal and your notes stay as you wrote them.
+          </li>
+          <li>
+            <strong>Dice sound</strong> (also under the dice).
+          </li>
+          <li>
+            <strong>Journal open on arrival</strong>: the home screen’s journal
+            unfolded or folded.
+          </li>
+          <li>
+            <strong>Folded sheets</strong>: on a creature’s sheet, Traits,
+            Actions and the rest closed at first (by default).
+          </li>
+          <li>
+            <strong>Journey</strong>: <strong>rations</strong> (one ration
+            eaten each night in camp) and the <strong>forced march</strong>{" "}
+            (beyond 8 hours on the road, a Constitution saving throw per hour,
+            or a level of Exhaustion). Both are on by default; untick them if
+            your table doesn’t play them.
+          </li>
+          <li>
+            <strong>Maps</strong>: map dressing (compass rose, cartouche and
+            scale).
+          </li>
+          <li>
+            <strong>Dungeon</strong>: the position and direction shown, the
+            wireframe color (green, or orange like the Bull Micral), and how
+            often monsters show up as you walk.
+          </li>
+          <li>
+            <strong>Simulate a badge</strong>: to play or try without NFC.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "sauvegarde",
+    icone: "sauvegarde",
+    titre: "Backing up and tidying up",
+    contenu: (
+      <>
+        <p>
+          Your game lives only in this phone. The <strong>Backup</strong> tile
+          on the home screen creates a file: keep it in Files or iCloud. The
+          app reminds you at Dusk when the last one is getting old.
+        </p>
+        <p>
+          <strong>Restore</strong> replaces the whole game with the one in the
+          file: the app asks for confirmation first.
+        </p>
+        <p>
+          <strong>Tidy up</strong>, on the same screen, erases a test quest or
+          an adventure you no longer want: its journal, its fights, its photos,
+          its threads, clues and items, and the places or NPCs met only there.{" "}
+          <strong>Start afresh</strong> erases all the quests, the books and the
+          purse at once.
+        </p>
+        <p>
+          In both cases, your heroes stay as they are: same sheet, same level,
+          same XP. Your worlds, creatures, spells and maps too. The app shows
+          what will go before erasing; it is final, so back up first.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "souci",
+    icone: "relancer",
+    titre: "If something goes wrong",
+    contenu: (
+      <ul>
+        <li>
+          <strong>Black screen on a badge</strong>: close Safari completely
+          (swipe it up in the app switcher), then tap the badge again. It is
+          most often an old version left in memory.
+        </li>
+        <li>
+          <strong>“Oops” frame</strong>: take a screenshot of the frame and
+          send it, then tap Try again.
+        </li>
+        <li>
+          <strong>“The archive had fallen asleep”</strong>: Safari sometimes
+          cuts the link with your data when the app stays asleep for a long
+          time. Nothing is lost: Questaria reopens the archive on its own (and
+          as soon as you come back to the app after 30 seconds away); tap
+          Resume to reload the screen.
+        </li>
+        <li>
+          <strong>“Recording the badge isn’t finishing”</strong>: close the app
+          and Safari, reopen, tap again.
+        </li>
+        <li>
+          <strong>Badge with no reaction</strong>: airplane mode cuts NFC
+          reading on iPhone. Turn off Wi-Fi and mobile data instead.
+        </li>
+        <li>
+          <strong>“New version” banner</strong>: tap it, the app reloads. Then
+          close Safari.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: "publier",
+    icone: "partager",
+    titre: "Appendix · Publishing an update",
+    contenu: (
+      <>
+        <p>
+          Claude sends a .patch file. In the cmd console, in the project
+          folder:
+        </p>
+        <pre class="notice-code">
+          {[
+            "git branch",
+            "git am %USERPROFILE%\\Downloads\\PATCH-NAME.patch",
+            "git push",
+            "git switch main",
+            "git merge v1",
+            "git push",
+            "git switch v1",
+          ].join("\n")}
+        </pre>
+        <ol>
+          <li>
+            <code>git branch</code>: the star must be in front of{" "}
+            <strong>v1</strong>.
+          </li>
+          <li>
+            <code>git am</code> applies the patch: “Applying: …” with no error.
+          </li>
+          <li>
+            The two pushes publish v1 then main; you go back to v1 at the end.
+          </li>
+          <li>
+            On GitHub, <strong>Actions</strong> tab: wait for the green tick.
+          </li>
+          <li>
+            On the phone: open the app, tap “New version”, then{" "}
+            <strong>close Safari completely</strong>.
+          </li>
+        </ol>
+      </>
+    ),
+  },
+  {
+    id: "credits",
+    icone: "notice",
+    titre: "Credits",
+    contenu: (
+      <>
+        <ul class="credits">
+          <li>
+            <strong>Original concept</strong> - Emmanuel Perez
+          </li>
+          <li>
+            <strong>Design and project managing</strong>: Emmanuel Perez
+          </li>
+          <li>
+            <strong>Code</strong>: Claude AI
+          </li>
+        </ul>
+        <p class="contexte">
+          This work includes material from the System Reference Document 5.2.1
+          (“SRD 5.2.1”) by Wizards of the Coast LLC, available at
+          https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the
+          Creative Commons Attribution 4.0 International License, available at
+          https://creativecommons.org/licenses/by/4.0/legalcode.
+        </p>
+        <p class="contexte">
+          Title font: Cinzel, by Natanael Gama (SIL Open Font License 1.1).
+        </p>
+      </>
+    ),
+  },
+];

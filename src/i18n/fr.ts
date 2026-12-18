@@ -2719,6 +2719,10 @@ export const fr = {
 
   // ---------------------------------------------------------------- Éditeur de créatures et unités
   'bestiaire.toucheNombreSeul': 'Touche un nombre souligné pour le lancer.',
+
+  // ---------------------------------------------------------------- Notice
+  'notice.titre': 'Notice',
+  'notice.version': 'Version {v}. Touche un chapitre pour l’ouvrir.',
 } as const;
 
 export type Cle = keyof typeof fr;
