@@ -127,7 +127,8 @@ export interface Equipement {
 }
 
 /** Les espèces du SRD 5.2.1 qui voient dans le noir. */
-const VISION_NOIR = /drak|elfe|gnome|nain|orc|tieffelin|tiefling/;
+// 5.31 : les espèces à vision dans le noir, écrites en français, en anglais ou en espagnol.
+const VISION_NOIR = /drak|dracon|dragonborn|elf|gnom|nain|dwarf|enano|orc|tieffelin|tiefling|tiflin/;
 
 /** Ce que la Compagnie a sur elle : le sac de la quête, et les possessions des héros. */
 export function equipement(sac: string[], heros: { nom: string; espece: string; possessions: { nom: string }[]; pv: { actuels: number } }[]): Equipement {

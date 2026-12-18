@@ -35,7 +35,7 @@ import {
   listerAntagonistes,
   niveauxCompagnie,
 } from "../domaine/compagnie";
-import { calculer, nomClasse, type Heros } from "../domaine/heros";
+import { calculer, type Heros, nomClasse, nomEspece } from "../domaine/heros";
 import { nomTypeLieu } from "../domaine/lieux";
 import { NOMS_MOMENTS } from "../domaine/types";
 import { nomTerrain } from "../domaine/voyage";
@@ -621,7 +621,7 @@ function Recherche({
                     {h.nom}
                   </span>
                   <span class="ligne-joueur">
-                    {[h.espece, `${nomClasse(h)} ${h.niveau}`]
+                    {[nomEspece(h.espece), `${nomClasse(h)} ${h.niveau}`]
                       .filter(Boolean)
                       .join(" · ")}{" "}
                     {t("bestiaire.ca", { ca: calculer(h).ca })}

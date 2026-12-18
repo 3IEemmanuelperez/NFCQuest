@@ -3,7 +3,9 @@
 // chacun peut être corrigé à la main (corrections[clé]), et la correction l'emporte.
 import { CARACS, type Carac } from './bestiaire';
 import { palierDuNiveau, progression, type Fp, type Progression } from './combat';
-import { t, table, type Cle } from '../i18n';
+import equipementEn from '../../data/en/equipement.json';
+import equipementEs from '../../data/es/equipement.json';
+import { dansToutes, langue, t, table, type Cle } from '../i18n';
 
 export type { Carac };
 
@@ -84,8 +86,47 @@ export const CLASSES: Record<string, InfoClasse> = {
 };
 export const ORDRE_CLASSES = Object.keys(CLASSES);
 
+// 5.31 : le nom de la classe et celui de sa sous-classe du SRD se lisent dans la langue de l'app.
+// La fiche garde la classe sous son code (« clerc ») ; la sous-classe, telle qu'elle a été choisie.
+for (const [k, info] of Object.entries(CLASSES)) {
+  Object.defineProperty(info, 'nom', { get: () => t(`classe.nom.${k}` as Cle), enumerable: true });
+  Object.defineProperty(info, 'sousClasseSrd', { get: () => t(`sousClasse.${k}` as Cle), enumerable: true });
+}
+
+const sansAccents = (x: string) => x.replace(/\u00a0/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+/** La sous-classe du SRD de cette classe, écrite dans n'importe quelle langue (« Life Domain » = « Domaine de la Vie »). */
+export function estSousClasseSrd(classe: string, sousClasse: string | undefined): boolean {
+  if (!sousClasse || !CLASSES[classe]) return false;
+  const x = sansAccents(sousClasse);
+  return dansToutes(`sousClasse.${classe}` as Cle).some((n) => sansAccents(n) === x);
+}
+
+/** Le nom de la sous-classe à afficher : celle du SRD dans la langue de l'app, une autre telle qu'écrite. */
+export const nomSousClasse = (classe: string, sousClasse: string | undefined): string =>
+  sousClasse && estSousClasseSrd(classe, sousClasse) ? CLASSES[classe]!.sousClasseSrd : (sousClasse ?? '');
+
 /** Les espèces du SRD 5.2.1 ; on peut en saisir une autre. */
 export const ESPECES_SRD = ['Drakéide', 'Elfe', 'Gnome', 'Goliath', 'Halfelin', 'Humain', 'Nain', 'Orc', 'Tieffelin'];
+const CLES_ESPECES: Record<string, Cle> = {
+  Drakéide: 'espece.drakeide',
+  Elfe: 'espece.elfe',
+  Gnome: 'espece.gnome',
+  Goliath: 'espece.goliath',
+  Halfelin: 'espece.halfelin',
+  Humain: 'espece.humain',
+  Nain: 'espece.nain',
+  Orc: 'espece.orc',
+  Tieffelin: 'espece.tieffelin',
+};
+/** Les espèces du SRD dans la langue de l'app (5.31). */
+export const especesSrd = () => ESPECES_SRD.map((e) => t(CLES_ESPECES[e]!));
+/** Une espèce du SRD écrite dans n'importe quelle langue s'affiche dans celle de l'app ; une autre, telle qu'écrite. */
+export function nomEspece(espece: string): string {
+  const x = sansAccents(espece);
+  const cle = Object.values(CLES_ESPECES).find((c) => dansToutes(c).some((n) => sansAccents(n) === x));
+  return cle ? t(cle) : espece;
+}
 
 /** Emplacements de sorts d'un lanceur complet, par niveau de personnage (niveaux de sort 1 à 9). */
 const TABLE_COMPLET: number[][] = [
@@ -360,11 +401,11 @@ function classeArmure(h: Heros, mod: Record<Carac, number>, portees: Possession[
 
 /** Une armure du SRD devient une possession, portée d'office. */
 export function possessionArmure(a: ArmureSrd, id: string): Possession {
-  return { id, nom: a.nom, sorte: 'armure', equipe: true, quantite: 1, armure: { ...a }, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
+  return { id, nom: nomArmureSrd(a.nom), sorte: 'armure', equipe: true, quantite: 1, armure: { ...a }, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
 }
 
 export function possessionBouclier(id: string): Possession {
-  return { id, nom: 'Bouclier', sorte: 'bouclier', equipe: true, quantite: 1, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
+  return { id, nom: t('equip.nomBouclier'), sorte: 'bouclier', equipe: true, quantite: 1, bonusCa: 0, bonusJs: 0, magique: false, harmonisation: false };
 }
 
 export function possessionObjet(id: string): Possession {
@@ -433,8 +474,8 @@ export function appliquerClasse(h: Heros, classe: string): Heros {
 }
 
 export function nomClasse(h: Heros): string {
-  const base = CLASSES[h.classe]?.nom ?? 'Aventurier';
-  return h.sousClasse ? `${base} (${h.sousClasse})` : base;
+  const base = CLASSES[h.classe]?.nom ?? t('heros.aventurier');
+  return h.sousClasse ? `${base} (${nomSousClasse(h.classe, h.sousClasse)})` : base;
 }
 
 // ---------------------------------------------------------------- points de vie
@@ -570,6 +611,18 @@ export interface ArmeSrd {
   portee: 'cac' | 'dist';
 }
 
+// 5.31 : les noms, propriétés et bottes des armes et armures du SRD dans la langue de l'app.
+// Les tables françaises restent la référence du moteur (Finesse, Lancer, catégories, CA).
+type TraductionArme = { nom: string; type: string; proprietes: string; botte: string };
+type Equipement = { armes: Record<string, TraductionArme>; armures: Record<string, { nom: string }>; bouclier: { nom: string } };
+const equipement = (): Equipement | undefined =>
+  langue() === 'en' ? (equipementEn as Equipement) : langue() === 'es' ? (equipementEs as Equipement) : undefined;
+
+/** Le nom d'une arme du SRD, rangée sous son nom français. */
+export const nomArmeSrd = (nomFr: string) => equipement()?.armes[nomFr]?.nom ?? nomFr;
+/** Le nom d'une armure du SRD, rangée sous son nom français. */
+export const nomArmureSrd = (nomFr: string) => equipement()?.armures[nomFr]?.nom ?? nomFr;
+
 /** Une arme du SRD devient une arme de la fiche : dés, type, caractéristique, propriétés. */
 export function armeDepuisSrd(a: ArmeSrd, h: Heros, id: string): Arme {
   const m = /^(\d+)d(\d+)$/.exec(a.des);
@@ -578,7 +631,7 @@ export function armeDepuisSrd(a: ArmeSrd, h: Heros, id: string): Arme {
     a.portee === 'dist' && !a.proprietes.includes('Lancer') ? 'dex' : finesse && h.carac.dex > h.carac.for ? 'dex' : 'for';
   return {
     id,
-    nom: a.nom,
+    nom: nomArmeSrd(a.nom),
     carac,
     maitrise: true,
     magique: 0,
@@ -591,7 +644,12 @@ export function armeDepuisSrd(a: ArmeSrd, h: Heros, id: string): Arme {
         plusMod: true,
       },
     ],
-    notes: [a.proprietes !== '—' ? a.proprietes : '', a.botte ? `botte : ${a.botte}` : ''].filter(Boolean).join(' · '),
+    notes: [
+      a.proprietes !== '—' ? (equipement()?.armes[a.nom]?.proprietes ?? a.proprietes) : '',
+      a.botte ? t('arme.botte', { botte: equipement()?.armes[a.nom]?.botte ?? a.botte }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
   };
 }
 

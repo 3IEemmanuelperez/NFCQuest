@@ -23,7 +23,11 @@ import {
   depenserDeVie,
   COMPETENCES,
   armeDepuisSrd,
-  ESPECES_SRD,
+  especesSrd,
+  nomArmeSrd,
+  nomArmureSrd,
+  nomEspece,
+  nomSousClasse,
   FACES,
   libelleDegats,
   nomClasse,
@@ -455,7 +459,7 @@ export function FicheHeros({
         <div class="fiche-tete-texte">
           <h1>{nom}</h1>
           <p class="fiche-type">
-            {[h.espece, t('fiche.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(', ')}
+            {[nomEspece(h.espece), t('fiche.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(', ')}
             {h.antagoniste &&
               t('fiche.antagoniste', { fp: libelleFp(h.antagoniste.fp), xp: xpDuFp(h.antagoniste.fp).toLocaleString(locale()) })}{' '}
             {lien('identite')}
@@ -979,8 +983,8 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
       </label>
       <ChoixOuAutre
         titre={t('edition.espece')}
-        options={ESPECES_SRD}
-        valeur={h.espece}
+        options={especesSrd()}
+        valeur={nomEspece(h.espece)}
         exemple={t('edition.exempleEspece')}
         onChange={(espece) => setH({ ...h, espece })}
       />
@@ -995,7 +999,7 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
       <ChoixOuAutre
         titre={t('edition.sousClasse')}
         options={CLASSES[h.classe] ? [CLASSES[h.classe]!.sousClasseSrd] : []}
-        valeur={h.sousClasse ?? ''}
+        valeur={nomSousClasse(h.classe, h.sousClasse)}
         exemple={t('edition.exempleSousClasse')}
         aucune
         onChange={(x) => {
@@ -1288,7 +1292,7 @@ function EditeurArme({
             <optgroup key={cat} label={cat === 'courante' ? t('arme.courantes') : t('arme.guerre')}>
               {ARMES_SRD.filter((x) => x.categorie === cat).map((x) => (
                 <option key={x.nom} value={x.nom}>
-                  {x.nom} ({x.des} {x.type})
+                  {nomArmeSrd(x.nom)} ({x.des} {nomDegats(x.type)})
                 </option>
               ))}
             </optgroup>
@@ -1606,7 +1610,7 @@ function EtapeEquipement({ h, setH }: PropsEtape) {
             <optgroup key={cat} label={t(`armure.groupe.${cat}`)}>
               {ARMURES_SRD.filter((a) => a.categorie === cat).map((a) => (
                 <option key={a.nom} value={a.nom}>
-                  {a.nom} ({t('equip.caArmure', { ca: a.base, dex: cat === 'legere' ? t('equip.dex') : cat === 'intermediaire' ? t('equip.dexMax') : '' })})
+                  {nomArmureSrd(a.nom)} ({t('equip.caArmure', { ca: a.base, dex: cat === 'legere' ? t('equip.dex') : cat === 'intermediaire' ? t('equip.dexMax') : '' })})
                 </option>
               ))}
             </optgroup>

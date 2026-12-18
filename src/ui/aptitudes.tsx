@@ -37,7 +37,7 @@ export function TexteVivant({ texte, libelle }: { texte: string; libelle: string
     } else {
       const f = m[0];
       morceaux.push(
-        <Jet key={m.index} titre={`Lancer ${f}`} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
+        <Jet key={m.index} titre={t('aptU.lancer', { f })} onJet={() => jeterFormule(libelle, f.replace(/\s+/g, ' '))}>
           {f}
         </Jet>,
       );
@@ -63,7 +63,7 @@ export function BlocAptitudes({ h, garder }: { h: Heros; garder: (h: Heros) => v
   const ressources = ressourcesDuHeros(h, a);
   const des = desDeClasse(h, a);
   const liste = aptitudesDuHeros(h, a);
-  const nom = h.nom || 'Héros';
+  const nom = h.nom || t('aptU.heros');
   const utiliser = (cle: string, delta: number, max: number) => {
     const u = Math.max(0, Math.min(max, (h.ressourcesUtilisees[cle] ?? 0) + delta));
     const { [cle]: _, ...reste } = h.ressourcesUtilisees;
@@ -81,14 +81,14 @@ export function BlocAptitudes({ h, garder }: { h: Heros; garder: (h: Heros) => v
               <span class="contexte"> · {LIBELLES_RECUP[r.recup]}</span>
             </span>
             <div class="compteur">
-              <button class="choix" aria-label={`Utiliser ${r.nom}`} onClick={() => utiliser(r.cle, pas, r.max)}>
+              <button class="choix" aria-label={t('aptU.utiliser', { nom: r.nom })} onClick={() => utiliser(r.cle, pas, r.max)}>
                 −
               </button>
               <span>
                 {restant}/{r.max}
                 {r.unite ? ` ${r.unite}` : ''}
               </span>
-              <button class="choix" aria-label={`Récupérer ${r.nom}`} onClick={() => utiliser(r.cle, -pas, r.max)}>
+              <button class="choix" aria-label={t('aptU.recuperer', { nom: r.nom })} onClick={() => utiliser(r.cle, -pas, r.max)}>
                 +
               </button>
             </div>
@@ -112,21 +112,19 @@ export function BlocAptitudes({ h, garder }: { h: Heros; garder: (h: Heros) => v
         </p>
       )}
       {h.sousClasse && !sousClasseConnue(h, a) && (
-        <p class="contexte">
-          Les aptitudes de « {h.sousClasse} » ne sont pas dans le SRD : saisis-les dans les capacités.
-        </p>
+        <p class="contexte">{t('aptU.horsSrd', { nom: h.sousClasse })}</p>
       )}
       {liste.map((x) => (
         <details key={`${x.source}-${x.nom}-${x.niveau}`} class="aptitude">
           <summary>
             <span>{x.nom}</span>
             <span class="contexte">
-              niv. {x.niveau}
-              {x.source === 'sous-classe' ? ' · sous-classe' : ''}
+              {t('aptU.niveau', { n: x.niveau })}
+              {x.source === 'sous-classe' ? t('aptU.sousClasse') : ''}
             </span>
           </summary>
-          {x.texte.map((t, i) => (
-            <TexteVivant key={i} texte={t} libelle={`${nom} · ${x.nom}`} />
+          {x.texte.map((p, i) => (
+            <TexteVivant key={i} texte={p} libelle={`${nom} · ${x.nom}`} />
           ))}
         </details>
       ))}
