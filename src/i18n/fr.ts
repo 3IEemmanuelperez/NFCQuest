@@ -2529,6 +2529,30 @@ export const fr = {
   'sortsU.retour': 'Retour au choix des sorts',
   'aptU.ouverture': 'Ouverture des aptitudes…',
   'des.formuleIllisible': 'Formule illisible : {formule}',
+
+  // ---------------------------------------------------------------- Sorts : écoles et types de dégâts
+  'ecole.abjuration': 'Abjuration',
+  'ecole.divination': 'Divination',
+  'ecole.enchantement': 'Enchantement',
+  'ecole.evocation': 'Évocation',
+  'ecole.illusion': 'Illusion',
+  'ecole.invocation': 'Invocation',
+  'ecole.necromancie': 'Nécromancie',
+  'ecole.transmutation': 'Transmutation',
+  'degats.acide': 'acide',
+  'degats.contondant': 'contondant',
+  'degats.feu': 'feu',
+  'degats.force': 'force',
+  'degats.foudre': 'foudre',
+  'degats.froid': 'froid',
+  'degats.necrotique': 'nécrotique',
+  'degats.perforant': 'perforant',
+  'degats.poison': 'poison',
+  'degats.psychique': 'psychique',
+  'degats.radiant': 'radiant',
+  'degats.tonnerre': 'tonnerre',
+  'degats.tranchant': 'tranchant',
+  'degats.soins': 'soins',
 } as const;
 
 export type Cle = keyof typeof fr;

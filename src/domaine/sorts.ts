@@ -1,9 +1,12 @@
 // Les sorts du SRD 5.2.1 et les règles d'incantation des classes (D&D 2024).
 import tables from '../../data/classes.json';
 import effetsJson from '../../data/sorts-effets.json';
-import profilsJson from '../../data/sorts-profils.json';
+import profilsFr from '../../data/sorts-profils.json';
+import profilsEn from '../../data/en/sorts-profils.json';
+import profilsEs from '../../data/es/sorts-profils.json';
 import { calculer, CLASSES, type Heros } from './heros';
-import { t, table } from '../i18n';
+import { langue, locale, selonLangue, t, table, type Langue } from '../i18n';
+import type { Carac } from './bestiaire';
 
 export interface Sort {
   id: string;
@@ -42,14 +45,19 @@ export interface ProfilSort {
 }
 
 type ProfilBrut = ProfilSort & { debut: string };
-const PROFILS = (profilsJson as unknown as { profils: Record<string, ProfilBrut> }).profils;
+/** Les profils dans la langue de l'app (5.29) : leur début colle au texte du sort de la même langue. */
+const PROFILS = selonLangue(
+  profilsFr as unknown as { profils: Record<string, ProfilBrut> },
+  profilsEn,
+  profilsEs,
+);
 
 /**
  * L'extraction du SRD a collé quelques profils de jeu à la fin du paragraphe « Emplacement de niveau supérieur ».
  * On les détache ici, d'après une table recopiée à la main (data/sorts-profils.json).
  */
 export function avecProfil(s: Sort): Sort {
-  const p = PROFILS[s.id];
+  const p = PROFILS.profils[s.id];
   if (!p) return s;
   const { debut, ...profil } = p;
   const i = s.superieur?.indexOf(debut) ?? -1;
@@ -63,19 +71,69 @@ export interface Grimoire {
   attribution: string;
 }
 
-let cache: Promise<Grimoire> | undefined;
+/** Ce que chaque langue traduit d'un sort du SRD ; le reste (niveau, école, classes, rituel, concentration) vient du français. */
+type Traduction = Partial<Pick<Sort, 'nom' | 'incantation' | 'portee' | 'composantes' | 'duree' | 'texte' | 'superieur'>> & { ecole?: string };
+type Surcouche = { _attribution: string; sorts: Record<string, Traduction> };
 
-/** Les 339 sorts, chargés à la demande (fichier à part, comme le Bestiaire). */
-export function chargerSorts(): Promise<Grimoire> {
-  cache ??= import('../../data/sorts.json').then((m) => {
-    const d = m.default as { sorts: Sort[]; _attribution: string };
-    const sorts = d.sorts.map(avecProfil);
-    return { sorts, parId: new Map(sorts.map((s) => [s.id, s])), attribution: d._attribution };
-  });
-  return cache;
+const caches: Partial<Record<Langue, Promise<Grimoire>>> = {};
+
+/** Le texte d'une langue posé sur le sort français : les codes lus par le moteur ne changent pas. */
+export function traduireSort(s: Sort, x: Traduction | undefined): Sort {
+  if (!x) return s;
+  // « Level 3 Evocation (Sorcerer, Wizard) » : l'école reste un code, affiché par nomEcole().
+  const { ecole: _e, ...texte } = x;
+  return { ...s, ...texte };
 }
 
+/** Les 339 sorts, chargés à la demande (fichier à part, comme le Bestiaire), dans la langue de l'app (5.29). */
+export function chargerSorts(): Promise<Grimoire> {
+  const l = langue();
+  caches[l] ??= (async () => {
+    const d = (await import('../../data/sorts.json')).default as { sorts: Sort[]; _attribution: string };
+    const sur: Surcouche | undefined =
+      l === 'en'
+        ? ((await import('../../data/en/sorts.json')).default as Surcouche)
+        : l === 'es'
+          ? ((await import('../../data/es/sorts.json')).default as Surcouche)
+          : undefined;
+    const sorts = d.sorts.map((s) => avecProfil(traduireSort(s, sur?.sorts[s.id])));
+    return { sorts, parId: new Map(sorts.map((s) => [s.id, s])), attribution: sur?._attribution ?? d._attribution };
+  })();
+  return caches[l]!;
+}
+
+/** Les écoles de magie : des codes (en français), affichés dans la langue de l'app par nomEcole(). */
 export const ECOLES = ['Abjuration', 'Divination', 'Enchantement', 'Évocation', 'Illusion', 'Invocation', 'Nécromancie', 'Transmutation'];
+const NOMS_ECOLES = table<string>({
+  Abjuration: 'ecole.abjuration',
+  Divination: 'ecole.divination',
+  Enchantement: 'ecole.enchantement',
+  "Évocation": 'ecole.evocation',
+  Illusion: 'ecole.illusion',
+  Invocation: 'ecole.invocation',
+  "Nécromancie": 'ecole.necromancie',
+  Transmutation: 'ecole.transmutation',
+});
+export const nomEcole = (e: string) => NOMS_ECOLES[e] ?? e;
+
+/** Les types de dégâts : des codes (en français), affichés dans la langue de l'app (5.29). */
+const NOMS_DEGATS = table<string>({
+  acide: 'degats.acide',
+  contondant: 'degats.contondant',
+  feu: 'degats.feu',
+  force: 'degats.force',
+  foudre: 'degats.foudre',
+  froid: 'degats.froid',
+  "nécrotique": 'degats.necrotique',
+  perforant: 'degats.perforant',
+  poison: 'degats.poison',
+  psychique: 'degats.psychique',
+  radiant: 'degats.radiant',
+  tonnerre: 'degats.tonnerre',
+  tranchant: 'degats.tranchant',
+  soins: 'degats.soins',
+});
+export const nomDegats = (d: string) => NOMS_DEGATS[d.toLowerCase()] ?? d;
 export const CLASSES_LANCEURS = ['barde', 'clerc', 'druide', 'ensorceleur', 'magicien', 'occultiste', 'paladin', 'rodeur'];
 
 export const libelleNiveau = (n: number) => (n === 0 ? t('sort.mineur') : t('sort.niveauN', { n }));
@@ -103,7 +161,7 @@ export function chercherSorts(sorts: Sort[], f: FiltreSorts): Sort[] {
         (!f.concentration || s.concentration) &&
         (!f.rituel || s.rituel),
     )
-    .sort((a, b) => a.niveau - b.niveau || a.nom.localeCompare(b.nom, 'fr'));
+    .sort((a, b) => a.niveau - b.niveau || a.nom.localeCompare(b.nom, locale()));
 }
 
 // ---------------------------------------------------------------- les règles de chaque classe
@@ -267,7 +325,7 @@ export function effetDuSort(
     const bonus = l.bonus + (i === 0 ? (e.mod === 'arme' ? modArme : e.mod ? modIncantation : 0) : 0);
     return {
       formule: `${nombre}d${f}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`,
-      type: e.soins ? 'soins' : l.type,
+      type: nomDegats(e.soins ? 'soins' : l.type),
     };
   });
   const fois = e.foisPaliers ? e.foisPaliers[p]! : (e.fois ?? 1) + (e.foisParNiveau ?? 0) * au;
@@ -286,10 +344,23 @@ export const modArmeDe = (mod: Record<'for' | 'dex', number>) => Math.max(mod.fo
 /** Un sort qui se manie comme une arme (Arme psychique) : on attaque avec la maîtrise et ce modificateur. */
 export const sortArme = (s: Sort) => effetBrut(s)?.mod === 'arme';
 
-export const demandeAttaque = (s: Sort) => /attaque de sort/i.test(s.texte.join(' '));
-export function sauvegardeDemandee(s: Sort): string | undefined {
-  const m = /jet de sauvegarde de (Force|Dextérité|Constitution|Intelligence|Sagesse|Charisme)/.exec(s.texte.join(' '));
-  return m?.[1];
+export const demandeAttaque = (s: Sort) => /attaque de sort|spell attack|ataque de conjuro/i.test(s.texte.join(' '));
+
+/** Les caractéristiques, telles que le texte d'un sort les nomme dans chaque langue. */
+const CARACS_DU_TEXTE: Record<string, Carac> = {
+  Force: 'for', Dextérité: 'dex', Constitution: 'con', Intelligence: 'int', Sagesse: 'sag', Charisme: 'cha',
+  Strength: 'for', Dexterity: 'dex', Wisdom: 'sag', Charisma: 'cha',
+  Fuerza: 'for', Destreza: 'dex', Constitución: 'con', Inteligencia: 'int', Sabiduría: 'sag', Carisma: 'cha',
+};
+
+/** La caractéristique du jet de sauvegarde que le sort demande, lue dans son texte (français, anglais ou espagnol). */
+export function sauvegardeDemandee(s: Sort): Carac | undefined {
+  const texte = s.texte.join(' ');
+  const m =
+    /jet de sauvegarde de (Force|Dextérité|Constitution|Intelligence|Sagesse|Charisme)/.exec(texte) ??
+    /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(texte) ??
+    /tirada de salvación de (Fuerza|Destreza|Constitución|Inteligencia|Sabiduría|Carisma)/.exec(texte);
+  return m ? CARACS_DU_TEXTE[m[1]!] : undefined;
 }
 
 /** Les niveaux d'emplacement avec lesquels on peut lancer ce sort maintenant. */

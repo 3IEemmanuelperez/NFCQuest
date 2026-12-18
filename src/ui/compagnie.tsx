@@ -12,7 +12,7 @@ import { AgonieHeros, engagerAntagoniste } from './melee';
 import { BlocMagie, ChoixSorts, FicheSort } from './sorts';
 import { BlocAptitudes } from './aptitudes';
 import { chargerAptitudes, nouvellesAptitudes } from '../domaine/aptitudes';
-import { CHANGEMENT, lanceDesSorts, nouveautesDuNiveau, type Sort } from '../domaine/sorts';
+import { CHANGEMENT, lanceDesSorts, nomDegats, nouveautesDuNiveau, type Sort } from '../domaine/sorts';
 import { allerA, useNavigation } from './navigation';
 import {
   appliquerClasse,
@@ -1373,7 +1373,7 @@ function EditeurArme({
           <select class="saisie type" value={l.type} aria-label={t('editSort.typeDegats')} onChange={(e) => ligne(i, { type: (e.target as HTMLSelectElement).value })}>
             {TYPES_DEGATS.map((x) => (
               <option key={x} value={x}>
-                {x}
+                {nomDegats(x)}
               </option>
             ))}
           </select>

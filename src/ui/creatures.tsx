@@ -47,6 +47,7 @@ import { FicheCreature } from './bestiaire';
 import { Ico } from './icones';
 import { signalerSorts } from './sorts';
 import { locale, t, table, tp } from '../i18n';
+import { nomDegats } from '../domaine/sorts';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 const BONUS_PV = Array.from({ length: 261 }, (_, i) => i - 60);
@@ -758,7 +759,9 @@ function EditeurAttaque({
               </select>
               <select class="saisie type" aria-label={t('editSort.typeDegats')} value={l.type} onChange={(e) => ligne(k, { type: (e.target as HTMLSelectElement).value })}>
                 {TYPES_DEGATS.map((x) => (
-                  <option key={x}>{x}</option>
+                  <option key={x} value={x}>
+                    {nomDegats(x)}
+                  </option>
                 ))}
               </select>
               <label class="case petite">

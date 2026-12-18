@@ -2,7 +2,7 @@
 // avec un aperçu vivant qui se lance d'un toucher pendant qu'on écrit.
 import { useEffect, useState } from 'preact/hooks';
 import { CLASSES, FACES, TYPES_DEGATS } from '../domaine/heros';
-import { CLASSES_LANCEURS, ECOLES, effetDuSort, libelleNiveau, type EffetSaisi, type LigneEffet, type Sort } from '../domaine/sorts';
+import { CLASSES_LANCEURS, ECOLES, effetDuSort, libelleNiveau, nomDegats, nomEcole, type EffetSaisi, type LigneEffet, type Sort } from '../domaine/sorts';
 import { enregistrerSort, nouveauSort, sortDepuis, universDuSort } from '../domaine/sortsPerso';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
@@ -101,7 +101,7 @@ export function EditionSort({
       <div class="grille-choix">
         {ECOLES.map((e) => (
           <button key={e} class={s.ecole === e ? 'choix actif' : 'choix'} onClick={() => maj({ ecole: e })}>
-            {e}
+            {nomEcole(e)}
           </button>
         ))}
       </div>
@@ -269,7 +269,7 @@ function EditeurDes({ s, onChange }: { s: Sort; onChange: (e: EffetSaisi) => voi
               <select class="saisie" aria-label={t('editSort.typeDegats')} value={l.type} onChange={(ev) => ligne(i, { type: (ev.target as HTMLSelectElement).value })}>
                 {TYPES_DEGATS.map((x) => (
                   <option key={x} value={x}>
-                    {x}
+                    {nomDegats(x)}
                   </option>
                 ))}
               </select>
@@ -381,7 +381,7 @@ function Apercu({ s }: { s: Sort }) {
       <p>
         <strong>{nom}</strong>{' '}
         <span class="contexte">
-          · {libelleNiveau(s.niveau)} · {s.ecole}
+          · {libelleNiveau(s.niveau)} · {nomEcole(s.ecole)}
           {s.concentration ? t('editSort.concentration') : ''}
           {s.rituel ? t('editSort.rituel') : ''}
         </span>

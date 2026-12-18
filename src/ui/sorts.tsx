@@ -9,6 +9,7 @@ import {
   CLASSES_LANCEURS,
   demandeAttaque,
   ECOLES,
+  nomEcole,
   emplacementsPossibles,
   finirConcentration,
   effetDuSort,
@@ -277,7 +278,7 @@ export function FicheSort({
     <section class="ecran fiche fiche-sort">
       <h1>{s.nom}</h1>
       <p class="fiche-type">
-        {libelleNiveau(s.niveau)} · {s.ecole} <Marques s={s} />
+        {libelleNiveau(s.niveau)} · {nomEcole(s.ecole)} <Marques s={s} />
       </p>
       {u && (
         <p class="fiche-univers">
@@ -399,7 +400,7 @@ export function FicheSort({
               {!effet && <p class="contexte">{t('sort.desDuTexte')}</p>}
               {sauvegarde && (
                 <p class="contexte">
-                  {t('sort.sauvegarde', { carac: sauvegarde, dd: v.ddSorts })}
+                  {t('sort.sauvegarde', { carac: NOMS_CARACS_LONGS[sauvegarde], dd: v.ddSorts })}
                 </p>
               )}
               <Bouton discret onClick={() => setLance(undefined)}>
@@ -581,7 +582,9 @@ export function RecueilSorts() {
           <select class="saisie" value={ecole} onChange={(e) => setEcole((e.target as HTMLSelectElement).value)} aria-label={t('sort.ecole')}>
             <option value="">{t('sort.toutesEcoles')}</option>
             {ECOLES.map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>
+                {nomEcole(x)}
+              </option>
             ))}
           </select>
         </div>
@@ -688,7 +691,7 @@ function LigneSort({ s, u, onClick, droite }: { s: Sort; u?: Univers | undefined
           {s.nom} <Marques s={s} />
         </span>
         <span class="ligne-joueur">
-          {s.niveau === 0 ? t('sort.mineurCourt') : t('sort.niv', { n: s.niveau })} · {s.ecole}
+          {s.niveau === 0 ? t('sort.mineurCourt') : t('sort.niv', { n: s.niveau })} · {nomEcole(s.ecole)}
           {u && <span class="origine-sort"> · {u.nom}</span>}
         </span>
       </span>
