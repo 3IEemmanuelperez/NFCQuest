@@ -18,6 +18,7 @@ import { listerCartes, lireImage, type Carte } from '../domaine/cartes';
 import { listerHeros } from '../domaine/compagnie';
 import type { Creature } from '../domaine/bestiaire';
 import { NATURES, nomNature, type NatureFil } from '../domaine/fils';
+import { genreValide, GENRES, nomGenre } from '../domaine/genre';
 import type { Heros } from '../domaine/heros';
 import { nomTypeLieu, TYPES_LIEU, type TypeLieu } from '../domaine/lieux';
 import { completerAventure } from '../domaine/partageAventure';
@@ -426,7 +427,8 @@ function EditeurElement({ a, sorte, e, maj }: { a: Aventure; sorte: SorteElement
         <>
           <Champ titre={t('atelier.nom')} valeur={val('nom')} onChange={mettre('nom')} />
           <Champ titre={t('atelier.role')} valeur={val('role')} placeholder={t('atelier.exempleRole')} onChange={mettre('role')} />
-          <Liste titre={t('atelier.peuple')} valeur={e.peuple as Peuple | undefined} options={PEUPLES.map((p) => [p, nomPeuple(p)])} vide="—" onChange={mettre('peuple')} />
+          <Liste titre={t('genre.titre')} valeur={genreValide(e.genre)} options={GENRES.map((g) => [g, nomGenre(g)])} vide={nomGenre(undefined)} onChange={mettre('genre')} />
+          <Liste titre={t('atelier.peuple')} valeur={e.peuple as Peuple | undefined} options={PEUPLES.map((p) => [p, nomPeuple(p, genreValide(e.genre))])} vide="—" onChange={mettre('peuple')} />
           <Liste titre={t('atelier.attitude')} valeur={e.attitude as Attitude | undefined} options={ATTITUDES.map((x) => [x, nomAttitude(x)])} vide="—" onChange={mettre('attitude')} />
           <Champ titre={t('atelier.trait')} valeur={val('trait')} onChange={mettre('trait')} />
           <Champ titre={t('atelier.envie')} valeur={val('envie')} onChange={mettre('envie')} />

@@ -383,7 +383,7 @@ export const CHAPITRES: Chapitre[] = [
         <Geste b="crepuscule">
           « Où dors-tu ? » Au camp, cette fois, sous les sapins. La garde :
           « Que se passe-t-il cette nuit ? » Un signe — une branche craque, tout
-          près. <em>S’approcher</em> ou <em>Rester caché</em> ? Si ça tourne
+          près. <em>S’approcher</em> ou <em>Rester à couvert</em> ? Si ça tourne
           mal, « Ça tourne au combat ».
         </Geste>
         <Recit>
@@ -454,7 +454,7 @@ export const CHAPITRES: Chapitre[] = [
         <p>
           Une <strong>aventure</strong>, c’est une quête écrite à l’avance : des
           chapitres qui se suivent ou bifurquent, des lieux, des PNJ, des fils,
-          des indices, des trésors et des rencontres préparés. Tu la joues seul
+          des indices, des trésors et des rencontres préparés. Tu la joues en solitaire
           avec tes badges, tu la mènes en MJ à ta table, ou tu l’envoies à
           quelqu’un d’autre. Tout part de la tuile 
           <strong>Aventures</strong> de l’accueil.
@@ -604,6 +604,12 @@ export const CHAPITRES: Chapitre[] = [
             une fiche vivante : tout chiffre se touche et lance les dés. PV,
             repos, XP et passage de niveau s’y font.
             <p>
+              <strong>Le genre</strong> : à l’étape « Qui est-ce ? », Féminin, Masculin
+              ou Non précisé. La classe et l’espèce s’accordent (une Naine
+              Magicienne, une Elfe Paladine) ; non précisé, elles gardent leur
+              nom officiel. Les PNJ ont le même choix, sur leur fiche du carnet.
+            </p>
+            <p>
               <strong>Échanger des héros</strong> : sous la liste, « Exporter »
               propose de cocher les héros qui partent (ceux de la Compagnie le
               sont d’avance) et fait un fichier : la fiche entière, les XP
@@ -693,7 +699,7 @@ export const CHAPITRES: Chapitre[] = [
             combat, jamais en « Smaug 2 », et{" "}
             <strong>garde ses blessures</strong>
             d’un combat à l’autre (sauf en combat libre) ; sa fiche montre ses
-            PV, et « Il s’est remis » les rend au maximum. Le tirage au hasard
+            PV, et « Rétablissement complet » les rend au maximum. Le tirage au hasard
             ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP.
           </li>
           <li>

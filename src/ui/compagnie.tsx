@@ -31,7 +31,9 @@ import {
   FACES,
   libelleDegats,
   nomClasse,
+  nomClasseSrd,
   ORDRE_CLASSES,
+  sousClasseSrdDe,
   sansCorrection,
   TYPES_DEGATS,
   type Arme,
@@ -55,6 +57,7 @@ import { Bouton, Ecran, Gras } from './commun';
 import { jeter4d6, jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Ico } from './icones';
 import { PortraitDe } from './portrait';
+import { ChoixGenre } from './ChoixGenre';
 import { chargerRegles, type ObjetMagique } from '../domaine/regles';
 import { listerObjetsPerso, possessionDepuisObjet, universDeLObjet } from '../domaine/objetsPerso';
 import { SRD } from '../domaine/univers';
@@ -459,7 +462,7 @@ export function FicheHeros({
         <div class="fiche-tete-texte">
           <h1>{nom}</h1>
           <p class="fiche-type">
-            {[nomEspece(h.espece), t('fiche.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(', ')}
+            {[nomEspece(h.espece, h.genre), t('fiche.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(', ')}
             {h.antagoniste &&
               t('fiche.antagoniste', { fp: libelleFp(h.antagoniste.fp), xp: xpDuFp(h.antagoniste.fp).toLocaleString(locale()) })}{' '}
             {lien('identite')}
@@ -981,10 +984,18 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
         {t('edition.nom')}
         <input class="saisie" value={h.nom} onInput={(e) => setH({ ...h, nom: (e.target as HTMLInputElement).value })} />
       </label>
+      <ChoixGenre
+        valeur={h.genre}
+        aide
+        onChoix={(genre) => {
+          const { genre: _, ...reste } = h;
+          setH(genre ? { ...reste, genre } : reste);
+        }}
+      />
       <ChoixOuAutre
         titre={t('edition.espece')}
-        options={especesSrd()}
-        valeur={nomEspece(h.espece)}
+        options={especesSrd(h.genre)}
+        valeur={nomEspece(h.espece, h.genre)}
         exemple={t('edition.exempleEspece')}
         onChange={(espece) => setH({ ...h, espece })}
       />
@@ -992,14 +1003,14 @@ function EtapeIdentite({ h, setH }: PropsEtape) {
       <div class="grille-choix trois">
         {ORDRE_CLASSES.map((c) => (
           <button key={c} class={h.classe === c ? 'choix actif' : 'choix'} onClick={() => setH(appliquerClasse(h, c))}>
-            {CLASSES[c]!.nom}
+            {nomClasseSrd(c, h.genre)}
           </button>
         ))}
       </div>
       <ChoixOuAutre
         titre={t('edition.sousClasse')}
-        options={CLASSES[h.classe] ? [CLASSES[h.classe]!.sousClasseSrd] : []}
-        valeur={nomSousClasse(h.classe, h.sousClasse)}
+        options={CLASSES[h.classe] ? [sousClasseSrdDe(h.classe, h.genre)] : []}
+        valeur={nomSousClasse(h.classe, h.sousClasse, h.genre)}
         exemple={t('edition.exempleSousClasse')}
         aucune
         onChange={(x) => {

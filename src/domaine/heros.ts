@@ -6,6 +6,7 @@ import { palierDuNiveau, progression, type Fp, type Progression } from './combat
 import equipementEn from '../../data/en/equipement.json';
 import equipementEs from '../../data/es/equipement.json';
 import { dansToutes, langue, t, table, type Cle } from '../i18n';
+import type { Genre } from './genre';
 
 export type { Carac };
 
@@ -102,16 +103,24 @@ for (const [k, info] of Object.entries(CLASSES)) {
 
 const sansAccents = (x: string) => x.replace(/\u00a0/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
-/** La sous-classe du SRD de cette classe, écrite dans n'importe quelle langue (« Life Domain » = « Domaine de la Vie »). */
+/** La sous-classe du SRD de cette classe, écrite dans n'importe quelle langue et à tout genre (« Thief » = « Voleur » = « Voleuse »). */
 export function estSousClasseSrd(classe: string, sousClasse: string | undefined): boolean {
   if (!sousClasse || !CLASSES[classe]) return false;
   const x = sansAccents(sousClasse);
-  return dansToutes(`sousClasse.${classe}` as Cle).some((n) => sansAccents(n) === x);
+  return [...dansToutes(`sousClasse.${classe}` as Cle), ...dansToutes(`sousClasseF.${classe}` as Cle)].some((n) => sansAccents(n) === x);
 }
 
-/** Le nom de la sous-classe à afficher : celle du SRD dans la langue de l'app, une autre telle qu'écrite. */
-export const nomSousClasse = (classe: string, sousClasse: string | undefined): string =>
-  sousClasse && estSousClasseSrd(classe, sousClasse) ? CLASSES[classe]!.sousClasseSrd : (sousClasse ?? '');
+/** 6.1 : le nom d'une classe du SRD accordé au genre du héros (Magicienne, Maga) ; non précisé, son nom officiel. */
+export const nomClasseSrd = (classe: string, g?: Genre): string =>
+  !CLASSES[classe] ? '' : g === 'f' ? t(`classeF.${classe}` as Cle) : CLASSES[classe]!.nom;
+
+/** 6.1 : la sous-classe du SRD de cette classe, accordée au genre (Championne, Voleuse). */
+export const sousClasseSrdDe = (classe: string, g?: Genre): string =>
+  !CLASSES[classe] ? '' : g === 'f' ? t(`sousClasseF.${classe}` as Cle) : CLASSES[classe]!.sousClasseSrd;
+
+/** Le nom de la sous-classe à afficher : celle du SRD dans la langue de l'app (et au genre du héros), une autre telle qu'écrite. */
+export const nomSousClasse = (classe: string, sousClasse: string | undefined, g?: Genre): string =>
+  sousClasse && estSousClasseSrd(classe, sousClasse) ? sousClasseSrdDe(classe, g) : (sousClasse ?? '');
 
 /** Les espèces du SRD 5.2.1 ; on peut en saisir une autre. */
 export const ESPECES_SRD = ['Drakéide', 'Elfe', 'Gnome', 'Goliath', 'Halfelin', 'Humain', 'Nain', 'Orc', 'Tieffelin'];
@@ -126,13 +135,18 @@ const CLES_ESPECES: Record<string, Cle> = {
   Orc: 'espece.orc',
   Tieffelin: 'espece.tieffelin',
 };
-/** Les espèces du SRD dans la langue de l'app (5.31). */
-export const especesSrd = () => ESPECES_SRD.map((e) => t(CLES_ESPECES[e]!));
-/** Une espèce du SRD écrite dans n'importe quelle langue s'affiche dans celle de l'app ; une autre, telle qu'écrite. */
-export function nomEspece(espece: string): string {
+/** 6.1 : la forme féminine d'une espèce (« espece.nain » → « especeF.nain »). */
+const feminin = (c: Cle) => c.replace(/^espece\./, 'especeF.') as Cle;
+/** Les espèces du SRD dans la langue de l'app (5.31), accordées au genre du héros (6.1). */
+export const especesSrd = (g?: Genre) => ESPECES_SRD.map((e) => t(g === 'f' ? feminin(CLES_ESPECES[e]!) : CLES_ESPECES[e]!));
+/**
+ * Une espèce du SRD écrite dans n'importe quelle langue et à tout genre s'affiche dans celle de l'app, au genre du héros ;
+ * une autre, telle qu'écrite.
+ */
+export function nomEspece(espece: string, g?: Genre): string {
   const x = sansAccents(espece);
-  const cle = Object.values(CLES_ESPECES).find((c) => dansToutes(c).some((n) => sansAccents(n) === x));
-  return cle ? t(cle) : espece;
+  const cle = Object.values(CLES_ESPECES).find((c) => [...dansToutes(c), ...dansToutes(feminin(c))].some((n) => sansAccents(n) === x));
+  return cle ? t(g === 'f' ? feminin(cle) : cle) : espece;
 }
 
 /** Emplacements de sorts d'un lanceur complet, par niveau de personnage (niveaux de sort 1 à 9). */
@@ -236,6 +250,8 @@ export interface Possession {
 export interface Heros {
   id: string;
   nom: string;
+  /** 6.1 : féminin, masculin ; absent = non précisé. Il accorde la classe et l'espèce. */
+  genre?: Genre;
   espece: string;
   classe: string; // clé de CLASSES, ou 'autre'
   sousClasse?: string;
@@ -480,9 +496,10 @@ export function appliquerClasse(h: Heros, classe: string): Heros {
   };
 }
 
+/** La classe du héros, et sa sous-classe, accordées à son genre (6.1). */
 export function nomClasse(h: Heros): string {
-  const base = CLASSES[h.classe]?.nom ?? t('heros.aventurier');
-  return h.sousClasse ? `${base} (${nomSousClasse(h.classe, h.sousClasse)})` : base;
+  const base = CLASSES[h.classe] ? nomClasseSrd(h.classe, h.genre) : t('heros.aventurier');
+  return h.sousClasse ? `${base} (${nomSousClasse(h.classe, h.sousClasse, h.genre)})` : base;
 }
 
 // ---------------------------------------------------------------- points de vie
@@ -675,6 +692,8 @@ export function normaliserHeros(h: Partial<Heros> & { id: string }): Heros {
   // L'agonie ne vaut qu'à 0 PV : au-dessus, une trace restée là (un « mort » remonté à 26 PV) bloquait
   // soins, dégâts et repos (5.21.1). On l'oublie.
   if (fiche.pv.actuels > 0 && fiche.agonie) delete fiche.agonie;
+  // 6.1 : un genre inconnu (fichier abîmé, version future) vaut non précisé.
+  if (fiche.genre !== undefined && fiche.genre !== 'f' && fiche.genre !== 'm') delete fiche.genre;
   // 0.13 : les dégâts étaient « des: '1d8' » et leur bonus une correction cachée ; ils ont maintenant leurs champs.
   const corrections = { ...fiche.corrections };
   const armes = fiche.armes.map((a) => ({

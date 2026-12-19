@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { listerPnjs, modifierPnj } from '../domaine/jeu';
 import type { Lieu } from '../domaine/lieux';
-import { descriptionPnj, type Attitude, type Pnj } from '../domaine/pnj';
+import { descriptionPnj, type Attitude, type Genre, type Pnj } from '../domaine/pnj';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
 import { Bouton, Ecran } from './commun';
 import { ChoixAttitude } from './rencontre';
+import { ChoixGenre } from './ChoixGenre';
 import { PortraitDe } from './portrait';
 import { t } from '../i18n';
 
@@ -82,11 +83,13 @@ function FichePnjCarnet({
   const [trait, setTrait] = useState(pnj.trait ?? '');
   const [envie, setEnvie] = useState(pnj.envie ?? '');
   const [attitude, setAttitude] = useState<Attitude | undefined>(pnj.attitude);
+  const [genre, setGenre] = useState<Genre | undefined>(pnj.genre);
   const [notes, setNotes] = useState(pnj.notes ?? '');
 
   const enregistrer = async () => {
     await modifierPnj(base, pnj.id, {
       nom: nom.trim() || pnj.nom,
+      genre,
       role: role.trim(),
       trait: trait.trim(),
       envie: envie.trim(),
@@ -107,6 +110,7 @@ function FichePnjCarnet({
   return (
     <Ecran titre={pnj.nom} photo={<PortraitDe famille="pnj" cibleId={pnj.id} nom={pnj.nom} />}>
       {champ(t('carnetP.nom'), nom, setNom)}
+      <ChoixGenre valeur={genre} onChoix={setGenre} />
       {champ(t('carnetP.role'), role, setRole)}
       {champ(t('carnetP.trait'), trait, setTrait)}
       {champ(t('carnetP.envie'), envie, setEnvie)}

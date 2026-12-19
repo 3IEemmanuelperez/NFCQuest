@@ -602,6 +602,12 @@ export const CHAPITRES: Chapitre[] = [
             then a living sheet: every number can be tapped and rolls the
             dice. HP, rests, XP and leveling up happen there.
             <p>
+              <strong>Gender</strong>: at the “Who is it?” step, Female, Male or
+              Unspecified. In French and Spanish, the class and species agree
+              with it (Magicienne, Maga); unspecified, they keep their official
+              name. NPCs have the same choice, on their sheet in the book.
+            </p>
+            <p>
               <strong>Exchanging heroes</strong>: under the list, “Export”
               lets you tick the heroes who leave (those of the Fellowship are
               ticked in advance) and makes a file: the whole sheet, the XP
@@ -692,7 +698,7 @@ export const CHAPITRES: Chapitre[] = [
             copy under your name. A monster antagonist enters a fight alone,
             never as “Smaug 2”, and <strong>keeps its wounds</strong> from one
             fight to the next (except in a free fight); its sheet shows its HP,
-            and “It has recovered” brings them back to maximum. The random
+            and “Full recovery” brings them back to maximum. The random
             draw never offers it. Defeated at 0 HP, it brings the XP of its CR.
           </li>
           <li>

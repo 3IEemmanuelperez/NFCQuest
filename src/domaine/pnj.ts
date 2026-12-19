@@ -13,7 +13,8 @@ const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
 export type Peuple = keyof typeof donnees.peuples;
 export type Attitude = keyof typeof donnees.attitudes;
-export type Genre = 'f' | 'm';
+export type { Genre } from './genre';
+import type { Genre } from './genre';
 
 export const PEUPLES = Object.keys(donnees.peuples) as Peuple[];
 export const ATTITUDES = Object.keys(donnees.attitudes) as Attitude[];

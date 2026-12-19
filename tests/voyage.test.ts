@@ -93,7 +93,7 @@ describe('incidents de halte', () => {
 describe('sans kilomètres : durées floues et moyens de voyage', () => {
   it('le reste du voyage se dit en durée, jamais en km', () => {
     const j = KM_PAR_JOUR_NORMAL;
-    expect(dureeFloue(0)).toBe('tu es arrivé');
+    expect(dureeFloue(0)).toBe('tu es à destination');
     expect(dureeFloue(j * 0.1)).toBe('la destination est toute proche');
     expect(dureeFloue(j * 0.25)).toBe('encore quelques heures');
     expect(dureeFloue(j * 0.5)).toBe('encore une demi-journée');

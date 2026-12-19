@@ -605,7 +605,7 @@ export async function pnjAuCarnet(db: BaseQuete, elId: string, maintenant = new 
   const { description: _, lieuId: __, chapitreId: ___, id: ____, ...fiche } = el;
   const pnj = {
     ...Object.fromEntries(Object.entries(fiche).filter(([, v]) => v !== undefined && v !== '')),
-    nom: el.nom.trim() || 'Inconnu',
+    nom: el.nom.trim() || t('jeu.inconnu'),
     id: crypto.randomUUID(),
     rencontres: [],
     creeLe: maintenant.toISOString(),

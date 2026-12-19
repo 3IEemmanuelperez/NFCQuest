@@ -621,7 +621,7 @@ function Recherche({
                     {h.nom}
                   </span>
                   <span class="ligne-joueur">
-                    {[nomEspece(h.espece), `${nomClasse(h)} ${h.niveau}`]
+                    {[nomEspece(h.espece, h.genre), `${nomClasse(h)} ${h.niveau}`]
                       .filter(Boolean)
                       .join(" · ")}{" "}
                     {t("bestiaire.ca", { ca: calculer(h).ca })}

@@ -91,7 +91,7 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
     if (!ids.length) return;
     for (const x of await table.bulkGet(ids)) if (x) pousser(f, x.id, ...fiche(x));
   };
-  await lire('heros', db.heros, (h) => [h.nom, [nomEspece(h.espece), t('questadex.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(' · ')]);
+  await lire('heros', db.heros, (h) => [h.nom, [nomEspece(h.espece, h.genre), t('questadex.classeNiveau', { classe: nomClasse(h), n: h.niveau })].filter(Boolean).join(' · ')]);
   await lire('pnj', db.pnjs, (p) => [p.nom, p.role || t('questadex.pnj')]);
   await lire('lieu', db.lieux, (x) => [x.nom, nomTypeLieu(x.type)]);
   await lire('moment', db.entrees, (e) => [e.resume, new Date(e.creeLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })]);

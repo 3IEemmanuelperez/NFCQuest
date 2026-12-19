@@ -383,7 +383,7 @@ export const CHAPITRES: Chapitre[] = [
         <Geste b="crepuscule">
           «¿Dónde duermes?» Esta vez en el campamento, bajo los abetos. La
           guardia: «¿Qué pasa esta noche?» Un indicio: una rama cruje, muy
-          cerca. ¿<em>Acercarse</em> o <em>Quedarse escondido</em>? Si las
+          cerca. ¿<em>Acercarse</em> o <em>Quedarse a cubierto</em>? Si las
           cosas se tuercen, «Se convierte en un combate».
         </Geste>
         <Recit>
@@ -610,6 +610,13 @@ export const CHAPITRES: Chapitre[] = [
             luego una ficha viva: cada número se puede tocar y tira los dados.
             Los PG, los descansos, los PX y la subida de nivel se hacen allí.
             <p>
+              <strong>El género</strong>: en el paso «¿Quién es?», Femenino,
+              Masculino o Sin especificar. La clase y la especie concuerdan
+              (una Enana Maga, una Elfa Paladina); sin especificar, conservan su
+              nombre oficial. Los PNJ tienen la misma elección, en su ficha del
+              libro.
+            </p>
+            <p>
               <strong>Intercambiar héroes</strong>: bajo la lista, «Exportar»
               te deja marcar los héroes que se van (los de la Comunidad ya
               vienen marcados) y crea un archivo: la ficha entera, los PX
@@ -700,7 +707,7 @@ export const CHAPITRES: Chapitre[] = [
             antagonista» crea una copia con tu nombre. Un antagonista monstruo
             entra solo en un combate, nunca como «Smaug 2», y{" "}
             <strong>conserva sus heridas</strong> de un combate a otro (salvo en
-            combate libre); su ficha muestra sus PG, y «Se ha recuperado» los
+            combate libre); su ficha muestra sus PG, y «Recuperación completa» los
             devuelve al máximo. El sorteo al azar nunca lo propone. Derrotado a
             0 PG, aporta los PX de su VD.
           </li>
