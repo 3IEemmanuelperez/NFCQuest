@@ -2838,4 +2838,14 @@ export const en: Dictionnaire = {
   'crea.description': 'Description',
   'crea.descriptionAide': 'Who it is, where it comes from, how to play it. A blank line separates two paragraphs.',
   'bestiaire.description': 'Description',
+
+  // ---------------------------------------------------------------- Dungeon weather (6.5)
+  'donjon.glace': 'Ice bars the way.',
+  'donjon.glaceRive': 'The water is frozen over; the far bank is only a few slippery steps away.',
+  'donjon.glaceLoin': 'The ice stretches as far as the eye can see; better not to risk it.',
+  'donjon.traverserGlace': 'Cross',
+  'donjon.surLaGlace': 'Cross the ice',
+  'donjon.glisse': 'A foot slips, the ice cracks: back on the bank, heart pounding.',
+  'donjon.surLAutreRive': 'Step by step, without a false move: the far bank is reached.',
+  'reglages.meteos': 'Weather in open-sky dungeons: that of the quest day. Untick the ones you don’t want to see.',
 };

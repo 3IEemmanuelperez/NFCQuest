@@ -9,6 +9,10 @@ export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes'
 export type FuitesDonjon = 0 | 1 | 3 | 5;
 export const FUITES: FuitesDonjon[] = [0, 1, 3, 5];
 
+/** 6.5 : les météos qui peuvent toucher un donjon à ciel ouvert (chacune se décoche). */
+export type MeteoDonjon = 'pluie' | 'orage' | 'vent' | 'neige' | 'brouillard' | 'canicule';
+export const METEOS_DONJON: MeteoDonjon[] = ['pluie', 'orage', 'vent', 'neige', 'brouillard', 'canicule'];
+
 /** La couleur du phosphore du Donjon : vert comme un vieux moniteur, ou orange comme le Bull Micral. */
 export type CouleurDonjon = 'vert' | 'orange';
 
@@ -27,6 +31,8 @@ export interface Reglages {
   donjonCouleur: CouleurDonjon;
   /** 6.3 : dans le Donjon, les fuites permises par descente (0 = sans limite). */
   donjonFuites: FuitesDonjon;
+  /** 6.5 : les météos permises dans les donjons à ciel ouvert (toutes par défaut). */
+  donjonMeteos: MeteoDonjon[];
   /** Sur les cartes : la rose des vents, le cartouche et l'échelle. */
   carteHabillage: boolean;
   /** 5.8 : une ration mangée à chaque nuit au camp. */
@@ -45,6 +51,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonRencontres: 'normales',
   donjonCouleur: 'vert',
   donjonFuites: 0,
+  donjonMeteos: [...METEOS_DONJON],
   carteHabillage: true,
   rations: true,
   marcheForcee: true,
@@ -79,6 +86,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonRencontres: 'nfcquest.donjonRencontres',
   donjonCouleur: 'nfcquest.donjonCouleur',
   donjonFuites: 'nfcquest.donjonFuites',
+  donjonMeteos: 'nfcquest.donjonMeteos',
   carteHabillage: 'nfcquest.carteHabillage',
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
@@ -117,6 +125,7 @@ export function lireReglages(): Reglages {
       else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
       else if (k === 'donjonFuites' && FUITES.includes(Number(v) as FuitesDonjon)) r.donjonFuites = Number(v) as FuitesDonjon;
+      else if (k === 'donjonMeteos') r.donjonMeteos = METEOS_DONJON.filter((m) => v.split(',').includes(m));
       else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
     }
   } catch {

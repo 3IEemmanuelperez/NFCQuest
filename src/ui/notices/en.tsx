@@ -993,6 +993,17 @@ export const CHAPITRES: Chapitre[] = [
             brushes; on the map, colors of their own.
           </li>
           <li>
+            <strong>Weather</strong>: under the open sky, the weather is that of
+            your quest day (with no quest, that of the season). Rain falls,
+            the storm flashes and rumbles (if sound is on), the wind carries
+            leaves away, snow whitens the ground with turquoise bumps, fog
+            swallows the distance, a heatwave makes the air shimmer. It veils
+            the view: 4 squares in rain or storm, 3 in snow, 2 in fog. Under
+            snow, water freezes: Cross the ice calls for an Acrobatics check,
+            DC 10; on a failure, you go back to the bank. Each weather can be
+            unticked in the Settings.
+          </li>
+          <li>
             <strong>Three ways to get a dungeon</strong>: random (small, medium
             or large, underground, in a forest, in a hedge maze or as ruins in
             the woods, with rooms, chests, traps, stairs and, often, a secret
@@ -1331,7 +1342,8 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Dungeon</strong>: the position and direction shown, the
             wireframe color (green, or orange like the Bull Micral), how often
             monsters show up as you walk, and the escapes allowed per descent
-            (no limit by default, or 1, 3, 5).
+            (no limit by default, or 1, 3, 5), and the weathers allowed under
+            the open sky (all ticked by default).
           </li>
           <li>
             <strong>Simulate a badge</strong>: to play or try without NFC.

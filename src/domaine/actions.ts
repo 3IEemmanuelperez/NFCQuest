@@ -150,7 +150,7 @@ export const porteeVue = (e: Equipement) => (e.lumiere || e.visionNoir.length ? 
 export type Mode = 'normal' | 'avantage' | 'desavantage';
 
 /** L'avantage (ou le désavantage) que donne l'équipement, avec sa raison. */
-export function modeDuJet(quoi: string, verbe: Verbe | 'desamorcer' | 'enjamber' | 'nager', e: Equipement): { mode: Mode; raison?: string } {
+export function modeDuJet(quoi: string, verbe: Verbe | 'desamorcer' | 'enjamber' | 'nager' | 'glace', e: Equipement): { mode: Mode; raison?: string } {
   if ((verbe === 'pousser' || verbe === 'tirer') && quoi === 'Athlétisme' && e.levier) return { mode: 'avantage', raison: t('action.piedDeBiche') };
   if ((verbe === 'monter' || verbe === 'descendre' || verbe === 'enjamber') && e.corde) return { mode: 'avantage', raison: t('action.corde') };
   if ((verbe === 'desamorcer' || verbe === 'ouvrir') && quoi === 'dex' && !e.outils) return { mode: 'desavantage', raison: t('action.sansOutils') };

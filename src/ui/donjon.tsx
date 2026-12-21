@@ -101,7 +101,7 @@ import { rencontreDuDonjon, textePeuplement } from '../domaine/peuplement';
 import { FPS } from '../domaine/combat';
 import { niveauxCompagnie } from '../domaine/compagnie';
 import { proposerTrouvailles, libelleTrouvaille, type Trouvaille } from '../domaine/trouvailles';
-import { ajouterTrouvaille, listerLieux, listerObjets } from '../domaine/jeu';
+import { ajouterTrouvaille, lireEtat, listerLieux, listerObjets } from '../domaine/jeu';
 import type { Lieu } from '../domaine/lieux';
 import { libelleFp, type Fp } from '../domaine/combat';
 import { choisir } from '../domaine/hasard';
@@ -118,6 +118,9 @@ import { useReglages } from './reglages';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
 import { locale, nommes, t, table, tp, type Cle } from '../i18n';
+import { eauGelee, type MeteoDonjon, meteoDuDonjon, porteeDehors } from '../domaine/intemperies';
+import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
+import { Intemperies } from './intemperies';
 
 // ---------------------------------------------------------------- la vue en fil de fer
 
@@ -139,9 +142,9 @@ const milieu = (k: number): Rect => {
 
 type Ligne = [number, number, number, number, number?, Trait?]; // x1 y1 x2 y2 opacité, et sa sorte de trait
 /** 6.4.1 : un trait de couleur dans le fil de fer : la ride blanche de l'eau, le joint de ses dalles. */
-type Trait = 'ride' | 'joint';
+type Trait = 'ride' | 'joint' | 'asperite' | 'fissure';
 /** 6.4.1 : une surface pleine, posée sous les traits : une dalle d'eau. */
-export type Dalle = { pts: [number, number][]; o: number; sorte?: 'masque' };
+export type Dalle = { pts: [number, number][]; o: number; sorte?: 'masque' | 'neige' | 'glace' };
 /** La hauteur d'une haie, en part de la hauteur d'un mur : jamais plus de la moitié du cadre. */
 const HAIE = 0.45;
 
@@ -190,13 +193,30 @@ function haieFace(L: Ligne[], D: Dalle[], l: number, r: number, haut: number, ba
 }
 
 /** 6.4.1 : une dalle d'eau au sol, entre deux bords (proche et lointain) : sa surface bleue, ses joints, ses rides. */
-function eau(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number], ya: number, qa: [number, number], qb: [number, number], yb: number, o: number) {
+function eau(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number], ya: number, qa: [number, number], qb: [number, number], yb: number, o: number, gel = false, graine = 0) {
   // Un point de la case : u en travers (0 à 1), v en profondeur (0 proche, 1 loin).
   const pt = (u: number, v: number): [number, number] => {
     const x0 = pa[0] + (pb[0] - pa[0]) * u;
     const x1 = qa[0] + (qb[0] - qa[0]) * u;
     return [x0 + (x1 - x0) * v, ya + (yb - ya) * v];
   };
+  if (gel) {
+    // 6.5 : sous la neige, l'eau est prise : une glace blanc bleuté, fendue de turquoise.
+    D.push({ pts: [pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], o, sorte: 'glace' });
+    const r = (n: number) => melange(graine * 31 + 1, n);
+    for (let j = 0; j < 3; j++) {
+      let u = 0.15 + r(j) * 0.7;
+      let v = 0.1 + r(j + 9) * 0.3;
+      for (let s = 0; s < 3; s++) {
+        const u2 = Math.min(0.95, Math.max(0.05, u + (r(j * 5 + s) - 0.5) * 0.35));
+        const v2 = Math.min(0.95, v + 0.12 + r(j * 7 + s) * 0.15);
+        L.push([...pt(u, v), ...pt(u2, v2), o * 0.9, 'fissure']);
+        u = u2;
+        v = v2;
+      }
+    }
+    return;
+  }
   D.push({ pts: [pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], o });
   // Les joints des dalles, deux sur deux.
   for (const u of [0.5]) L.push([...pt(u, 0), ...pt(u, 1), o * 0.6, 'joint']);
@@ -208,6 +228,32 @@ function eau(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number],
     const dr = pt(u + 0.11, v);
     L.push([...g, ...c, o * 0.85, 'ride']);
     L.push([...c, ...dr, o * 0.85, 'ride']);
+  }
+}
+
+/** 6.5 : un nombre entre 0 et 1, toujours le même pour une case et un rang, mais sans motif visible. */
+function melange(a: number, b: number): number {
+  let x = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+/** 6.5 : le sol enneigé d'une case, blanc, et ses aspérités en petits traits turquoise. */
+function neige(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number], ya: number, qa: [number, number], qb: [number, number], yb: number, o: number, graine: number) {
+  const pt = (u: number, v: number): [number, number] => {
+    const x0 = pa[0] + (pb[0] - pa[0]) * u;
+    const x1 = qa[0] + (qb[0] - qa[0]) * u;
+    return [x0 + (x1 - x0) * v, ya + (yb - ya) * v];
+  };
+  D.push({ pts: [pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], o, sorte: 'neige' });
+  const r = (n: number) => melange(graine * 31 + 7, n);
+  for (let j = 0; j < 6; j++) {
+    const u = 0.1 + r(j) * 0.8;
+    const v = 0.1 + r(j + 20) * 0.8;
+    const w = 0.05 + r(j + 40) * 0.05;
+    // Une petite bosse de neige : deux traits en accent.
+    L.push([...pt(u - w, v), ...pt(u, v - 0.06), o * 0.95, 'asperite']);
+    L.push([...pt(u, v - 0.06), ...pt(u + w * 0.7, v), o * 0.95, 'asperite']);
   }
 }
 
@@ -247,11 +293,15 @@ function etoiles(L: Ligne[], cap: number) {
   }
 }
 
-export function lignesVue(d: Donjon, D: Dalle[] = []): Ligne[] {
+export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Ligne[] {
   const L: Ligne[] = [];
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
   const loin = Math.min(PROFONDEUR, d.portee ?? PROFONDEUR);
+  // 6.5 : sous la neige, le sol du dehors blanchit et l'eau gèle.
+  const enneige = meteo === 'neige';
+  const gel = eauGelee(meteo);
+  const solDehors = (c: Case, p: { x: number; y: number }) => c !== 'W' && !bloqueVue(c) && (dehorsEn(d, p.x, p.y) || c === 'A' || c === 'R');
   // 6.2 : à ciel ouvert, pas de plafond, et les étoiles (6.3 : aussi sur un coffre, un piège, une entrée posés dehors).
   const dehors = (k: number) => {
     const p = devant(d, k, 0);
@@ -293,15 +343,18 @@ export function lignesVue(d: Donjon, D: Dalle[] = []): Ligne[] {
           seg(xa, b.t, xa, b.b, o);
           seg(xb, b.t, xb, b.b, o);
         }
-        // 6.4.1 : l'eau sur le côté, en dalles bleues.
-        if (c === 'W') {
+        // 6.4.1 : l'eau sur le côté, en dalles bleues ; 6.5 : gelée ou sous la neige.
+        const pc = devant(d, k, cote);
+        const ic = indice(d, pc.x, pc.y);
+        if (c === 'W' || (enneige && solDehors(c, pc))) {
           const la = a.r - a.l;
           const lb = b.r - b.l;
           const pa: [number, number] = cote < 0 ? [a.l - la, a.b] : [a.r, a.b];
           const pb: [number, number] = cote < 0 ? [a.l, a.b] : [a.r + la, a.b];
           const qa: [number, number] = cote < 0 ? [b.l - lb, b.b] : [b.r, b.b];
           const qb: [number, number] = cote < 0 ? [b.l, b.b] : [b.r + lb, b.b];
-          eau(L, D, pa, pb, a.b, qa, qb, b.b, o);
+          if (c === 'W') eau(L, D, pa, pb, a.b, qa, qb, b.b, o, gel, ic);
+          else neige(L, D, pa, pb, a.b, qa, qb, b.b, o, ic);
         }
         // Le sol du passage.
         seg(xa, a.b, xb, b.b, o * 0.45);
@@ -315,8 +368,11 @@ export function lignesVue(d: Donjon, D: Dalle[] = []): Ligne[] {
     // Le sol et le plafond, en lignes fines, pour la profondeur (pas de plafond à ciel ouvert).
     seg(b.l, b.b, b.r, b.b, o * 0.45);
     if (!dehors(k) && !dehors(k + 1)) seg(b.l, b.t, b.r, b.t, o * 0.3);
-    // 6.4.1 : l'eau devant, en dalles bleues.
-    if (k >= 1 && relative(d, k, 0) === 'W') eau(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o);
+    // 6.4.1 : l'eau devant, en dalles bleues ; 6.5 : gelée, ou le sol sous la neige.
+    const cf = relative(d, k, 0);
+    const pf = devant(d, k, 0);
+    if (k >= 1 && cf === 'W') eau(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, gel, indice(d, pf.x, pf.y));
+    else if (enneige && solDehors(cf, pf)) neige(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, indice(d, pf.x, pf.y));
     // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert, arbre, rocher, caverne).
     if (k >= 1 || relative(d, 0, 0) === 'E') objet(d, k, L, o);
     // La paroi d'en face.
@@ -474,28 +530,31 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
   } else obstacle(c, m, 0, L, o, arbreMort(i));
 }
 
-function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
+function VueFilDeFer({ d, alerte, meteo, ciel }: { d: Donjon; alerte?: boolean; meteo?: MeteoDonjon; ciel?: boolean }) {
   const [lignes, dalles] = useMemo(() => {
     const D: Dalle[] = [];
-    return [lignesVue(d, D), D] as const;
-  }, [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee]);
+    return [lignesVue(d, D, meteo), D] as const;
+  }, [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee, meteo]);
   return (
+    <div class="vue-fildefer">
     <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={t('donjon.vueAria', { cap: NOMS_CAPS[d.cap]! })}>
       <rect x="0.5" y="0.5" width={W - 1} height={W - 1} class="cadre" />
       {/* L'eau d'abord (dalles, joints, rides), puis le plein des haies qui la cachent, puis le fil de fer. */}
-      {dalles.filter((p) => !p.sorte).map((p, n) => (
-        <polygon key={`d${n}`} class="dalle-eau" points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} opacity={p.o} />
+      {dalles.filter((p) => p.sorte !== 'masque').map((p, n) => (
+        <polygon key={`d${n}`} class={p.sorte === 'neige' ? 'dalle-neige' : p.sorte === 'glace' ? 'dalle-glace' : 'dalle-eau'} points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} opacity={p.o} />
       ))}
       {lignes.filter((l) => l[5]).map(([x1, y1, x2, y2, o, sorte], n) => (
         <line key={`e${n}`} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} class={sorte} />
       ))}
-      {dalles.filter((p) => p.sorte).map((p, n) => (
+      {dalles.filter((p) => p.sorte === 'masque').map((p, n) => (
         <polygon key={`m${n}`} class="plein-haie" points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} />
       ))}
       {lignes.filter((l) => !l[5]).map(([x1, y1, x2, y2, o], n) => (
         <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} />
       ))}
     </svg>
+    {meteo && ciel && <Intemperies meteo={meteo} />}
+    </div>
   );
 }
 
@@ -549,7 +608,9 @@ type Etat =
   /** Une action qui demande un jet de dé. */
   | { type: 'test'; phrase: string; verbe: Verbe; jet: { quoi: string; dd: number }; reussite: Issue; echec: Issue; decl?: Declencheur }
   /** 6.3 : de l'eau devant : nager (un jet d'Athlétisme) ou rester sur la rive. */
-  | { type: 'eau'; jet?: boolean };
+  | { type: 'eau'; jet?: boolean }
+  /** 6.5 : sous la neige, l'eau est gelée : traverser la glace (un jet d'Acrobaties) ou rester sur la rive. */
+  | { type: 'glace'; jet?: boolean };
 
 function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
   const [d, setD] = useState(initial);
@@ -586,7 +647,14 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   // 6.2 : à ciel ouvert, on voit loin, avec ou sans torche.
   const eq = useMemo(() => equipement(sac, heros), [sac, heros]);
   const cielOuvert = dehorsEn(d, d.x, d.y);
-  const portee = cielOuvert ? 5 : porteeVue(eq);
+  // 6.5 : la météo du jour (sans quête, celle de la saison), si elle est permise dans les Réglages.
+  const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
+  useEffect(() => {
+    void lireEtat(base).then((e) => setTypeMeteo(e.etat === 'E0' ? undefined : e.journee?.meteo?.type));
+  }, []);
+  const [meteoHorsQuete] = useState(() => tirerMeteo('tempere', saisonReelle(new Date()), undefined, Math.random).type);
+  const meteo = meteoDuDonjon(typeMeteo ?? meteoHorsQuete, reg.donjonMeteos);
+  const portee = cielOuvert ? porteeDehors(meteo) : porteeVue(eq);
   useEffect(() => {
     if (d.portee !== portee) setD((v) => voir({ ...v, portee }));
   }, [portee]);
@@ -658,7 +726,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       // 6.2 : ce qui barre le passage, nommé (un mur, une haie, un arbre, un rocher, l'eau).
       const obstacle = relative(d, g === 'avancer' ? 1 : -1, 0);
       // 6.3 : de l'eau devant soi : on peut tenter la nage.
-      if (g === 'avancer' && obstacle === 'W') setEtat({ type: 'eau' });
+      if (g === 'avancer' && obstacle === 'W') setEtat({ type: eauGelee(meteo) ? 'glace' : 'eau' });
       else setMessage(t(OBSTACLES[obstacle] ?? 'donjon.unMur'));
     }
     if (vu) setMessage(vu);
@@ -835,7 +903,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         {reg.donjonPosition ? '' : t('donjon.faceAu', { cap: NOMS_CAPS[d.cap]! })}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
         {' · '}
-        {cielOuvert ? t('donjon.cielOuvert') : eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? t('donjon.vision', { qui: eq.visionNoir.join(', ') }) : t('donjon.noir')}
+        {cielOuvert ? `${t('donjon.cielOuvert')}${meteo ? ` · ${nomType(meteo).toLowerCase()}` : ''}` : eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? t('donjon.vision', { qui: eq.visionNoir.join(', ') }) : t('donjon.noir')}
       </p>
       {heros.length > 0 && (
         <div class="compagnie-donjon" aria-label={t('donjon.compagnieAria')}>
@@ -852,7 +920,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       )}
       {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
-        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} />}
+        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} />}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
       </div>
@@ -1115,6 +1183,39 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           </div>
         </div>
       )}
+      {etat.type === 'glace' && !etat.jet && (
+        <div class="carte">
+          <p class="meteo-titre">{t('donjon.glace')}</p>
+          <p class="presage">{rivedEnFace(d) ? t('donjon.glaceRive') : t('donjon.glaceLoin')}</p>
+          <div class="rangee">
+            {rivedEnFace(d) && <Bouton onClick={() => setEtat({ type: 'glace', jet: true })}>{t('donjon.traverserGlace')}</Bouton>}
+            <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
+              {t('donjon.rive')}
+            </Bouton>
+          </div>
+        </div>
+      )}
+      {etat.type === 'glace' && etat.jet && (
+        <JetAction
+          phrase={t('donjon.surLaGlace')}
+          verbe="glace"
+          jet={{ quoi: 'Acrobaties', dd: 10 }}
+          heros={debout}
+          eq={eq}
+          onAnnuler={() => setEtat({ type: 'glace' })}
+          onResultat={(ok) => {
+            setEtat({ type: 'rien' });
+            if (!ok) {
+              setRecit({ phrase: t('donjon.surLaGlace'), texte: t('donjon.glisse') });
+              return;
+            }
+            const x = traverser(d);
+            setD(x);
+            setRecit({ phrase: t('donjon.surLaGlace'), texte: t('donjon.surLAutreRive') });
+            declencher(x, evenementSur(x, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
+          }}
+        />
+      )}
       {etat.type === 'eau' && etat.jet && (
         <JetAction
           phrase={t('donjon.nagerVers')}
@@ -1228,7 +1329,7 @@ function JetAction({
   onAnnuler,
 }: {
   phrase: string;
-  verbe: Verbe | 'desamorcer' | 'enjamber' | 'nager';
+  verbe: Verbe | 'desamorcer' | 'enjamber' | 'nager' | 'glace';
   jet: { quoi: string; dd: number };
   heros: Heros[];
   eq: Equipement;

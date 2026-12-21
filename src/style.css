@@ -3813,6 +3813,36 @@ main {
   fill: #1f5fa8;
   stroke: none;
 }
+/* 6.5 : la météo des donjons à ciel ouvert : la toile animée par-dessus la vue, le sol enneigé, la glace. */
+.vue-fildefer {
+  position: relative;
+}
+.intemperies {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.fildefer .dalle-neige {
+  fill: #eef6f4;
+  stroke: none;
+}
+.fildefer .dalle-glace {
+  fill: #cfe7f6;
+  stroke: none;
+}
+.fildefer line.asperite {
+  stroke: #12e0d0;
+  stroke-width: 1.3;
+  filter: none;
+}
+.fildefer line.fissure {
+  stroke: #10c8d8;
+  stroke-width: 1.2;
+  filter: none;
+}
 .fildefer .plein-haie {
   fill: var(--ph-noir);
   stroke: none;

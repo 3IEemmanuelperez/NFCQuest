@@ -1009,6 +1009,17 @@ export const CHAPITRES: Chapitre[] = [
             En el editor son seis pinceles más; en el mapa, colores propios.
           </li>
           <li>
+            <strong>El tiempo</strong>: bajo el cielo abierto hace el tiempo del
+            día de tu búsqueda (sin búsqueda, el de la estación). La lluvia
+            cae, la tormenta relampaguea y truena (si el sonido está activo),
+            el viento arrastra hojas, la nieve blanquea el suelo con relieves
+            turquesa, la niebla se traga la lejanía, la ola de calor hace
+            temblar el aire. Vela la vista: 4 casillas con lluvia o tormenta,
+            3 con nieve, 2 con niebla. Con nieve, el agua se hiela: Cruzar el
+            hielo pide una tirada de Acrobacias CD 10; si se falla, se vuelve a
+            la orilla. Cada tiempo se puede desmarcar en los Ajustes.
+          </li>
+          <li>
             <strong>Tres maneras de tener una mazmorra</strong>: al azar
             (pequeña, mediana o grande, bajo tierra, en un bosque, en un
             laberinto de setos o en ruinas en el bosque, con salas, cofres, trampas, escaleras
@@ -1358,7 +1369,8 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Mazmorra</strong>: la posición y la dirección mostradas, el
             color del alambre (verde, o naranja como el Bull Micral), la
             frecuencia de los monstruos sobre la marcha y las huidas permitidas
-            en cada descenso (sin límite por defecto, o 1, 3, 5).
+            en cada descenso (sin límite por defecto, o 1, 3, 5), y los tiempos
+            permitidos bajo el cielo abierto (todos marcados por defecto).
           </li>
           <li>
             <strong>Simular una insignia</strong>: para jugar o probar sin NFC.

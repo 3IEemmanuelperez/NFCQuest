@@ -1000,6 +1000,18 @@ export const CHAPITRES: Chapitre[] = [
             couleurs à part.
           </li>
           <li>
+            <strong>La météo</strong> : sous le ciel ouvert, il fait le temps
+            du jour de ta quête (sans quête, celui de la saison). La pluie
+            tombe, l’orage éclaire et gronde (si le son est activé), le vent
+            emporte des feuilles, la neige blanchit le sol aux aspérités
+            turquoise, le brouillard mange le lointain, la canicule fait
+            trembler l’air. Elle voile la vue : 4 cases sous la pluie ou
+            l’orage, 3 sous la neige, 2 dans le brouillard. Sous la neige,
+            l’eau gèle : Traverser la glace demande un jet d’Acrobaties DD 10 ;
+            raté, on revient sur la rive. Chaque météo se décoche dans les
+            Réglages.
+          </li>
+          <li>
             <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
             moyen ou grand, sous terre, en forêt, en labyrinthe de haies ou en
             ruines dans les bois, avec salles, coffres, pièges, escalier et, souvent,
@@ -1344,7 +1356,8 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Donjon</strong> : la position et la direction affichées, la
             couleur du fil de fer (vert, ou orange comme le Bull Micral), la
             fréquence des monstres en marchant, et les fuites permises à chaque
-            descente (sans limite par défaut, ou 1, 3, 5).
+            descente (sans limite par défaut, ou 1, 3, 5), et les météos
+            permises sous le ciel ouvert (toutes cochées par défaut).
           </li>
           <li>
             <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.

@@ -2838,4 +2838,14 @@ export const es: Dictionnaire = {
   'crea.description': 'Descripción',
   'crea.descriptionAide': 'Quién es, de dónde viene, cómo interpretarla. Una línea en blanco separa dos párrafos.',
   'bestiaire.description': 'Descripción',
+
+  // ---------------------------------------------------------------- El tiempo en las mazmorras (6.5)
+  'donjon.glace': 'El hielo corta el paso.',
+  'donjon.glaceRive': 'El agua está helada; la otra orilla está a unos pocos pasos resbaladizos.',
+  'donjon.glaceLoin': 'El hielo se extiende hasta donde alcanza la vista; mejor no arriesgarse.',
+  'donjon.traverserGlace': 'Cruzar',
+  'donjon.surLaGlace': 'Cruzar el hielo',
+  'donjon.glisse': 'El pie resbala, el hielo cruje: de vuelta a la orilla, con el corazón en un puño.',
+  'donjon.surLAutreRive': 'Paso a paso, sin un mal movimiento: se alcanza la otra orilla.',
+  'reglages.meteos': 'El tiempo en las mazmorras a cielo abierto: el del día de la búsqueda. Desmarca los que no quieras ver.',
 };

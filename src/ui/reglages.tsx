@@ -1,12 +1,13 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { useEffect, useState } from 'preact/hooks';
 import { BADGES, NOMS_BADGES } from '../badges';
-import { abonnerReglages, changerReglage, FUITES, NOMS_COULEURS, NOMS_FREQUENCES, reglages, type CouleurDonjon, type FrequenceRencontres, type Reglages } from '../domaine/reglages';
+import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
 
 const COULEURS = Object.keys(NOMS_COULEURS) as CouleurDonjon[];
 const FREQUENCES = Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[];
 import { Bouton, Ecran } from './commun';
+import { nomType } from '../domaine/meteo';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -102,6 +103,22 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
               {f ? String(f) : t('reglages.fuites.libre')}
             </button>
           ))}
+        </div>
+        <p class="contexte">{t('reglages.meteos')}</p>
+        <div class="grille-choix trois">
+          {METEOS_DONJON.map((m) => {
+            const coche = r.donjonMeteos.includes(m);
+            return (
+              <label key={m} class="case-option">
+                <input
+                  type="checkbox"
+                  checked={coche}
+                  onChange={() => changerReglage('donjonMeteos', coche ? r.donjonMeteos.filter((x) => x !== m) : METEOS_DONJON.filter((x) => x === m || r.donjonMeteos.includes(x)))}
+                />
+                <span>{nomType(m).charAt(0).toUpperCase() + nomType(m).slice(1)}</span>
+              </label>
+            );
+          })}
         </div>
 
         <h2>{t('reglages.essais')}</h2>

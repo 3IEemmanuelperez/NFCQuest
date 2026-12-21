@@ -2836,6 +2836,16 @@ export const fr = {
   'crea.description': 'Description',
   'crea.descriptionAide': 'Qui elle est, d’où elle vient, comment la jouer. Une ligne vide sépare deux paragraphes.',
   'bestiaire.description': 'Description',
+
+  // ---------------------------------------------------------------- La météo des donjons (6.5)
+  'donjon.glace': 'De la glace barre le passage.',
+  'donjon.glaceRive': 'L’eau est prise par le gel ; l’autre rive n’est qu’à quelques pas glissants.',
+  'donjon.glaceLoin': 'La glace s’étend à perte de vue ; mieux vaut ne pas s’y risquer.',
+  'donjon.traverserGlace': 'Traverser',
+  'donjon.surLaGlace': 'Traverser la glace',
+  'donjon.glisse': 'Le pied part, la glace craque : retour sur la rive, le cœur battant.',
+  'donjon.surLAutreRive': 'Pas à pas, sans un faux mouvement : l’autre rive est atteinte.',
+  'reglages.meteos': 'Météo des donjons à ciel ouvert : celle du jour de la quête. Décoche celles que tu ne veux pas voir.',
 } as const;
 
 export type Cle = keyof typeof fr;
