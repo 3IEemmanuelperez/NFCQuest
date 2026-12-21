@@ -121,6 +121,35 @@ export const bloqueVue = (c: Case) => c === '#' || c === 'H';
 /** Ce qui fait descendre : un escalier, une entrée de caverne (6.2). */
 export const descend = (c: Case) => c === 'S' || c === 'K';
 
+/**
+ * 6.3 : la case est-elle à ciel ouvert ? Le sol du dehors, oui. Un coffre, un piège, une entrée ou une caverne
+ * posés dehors (une case voisine est à ciel ouvert) aussi. Un couloir, un escalier, une échelle : jamais.
+ */
+export function dehorsEn(d: Grille & { ouverts?: number[] }, x: number, y: number, z = d.z ?? 0): boolean {
+  const c = caseEn(d, x, y, z);
+  if (c === 'O') return true;
+  if (c !== 'C' && c !== 'T' && c !== 'D' && c !== 'K') return false;
+  return [0, 1, 2, 3].some((k) => caseEn(d, x + DX[k as Cap], y + DY[k as Cap], z) === 'O');
+}
+
+/** 6.3 : nager devant soi : la rive d'en face, si l'on peut y prendre pied, après une ou plusieurs cases d'eau. */
+export function rivedEnFace(d: Donjon): { x: number; y: number } | undefined {
+  let k = 1;
+  while (caseEn(d, d.x + DX[d.cap] * k, d.y + DY[d.cap] * k) === 'W') k++;
+  if (k === 1) return undefined;
+  const x = d.x + DX[d.cap] * k;
+  const y = d.y + DY[d.cap] * k;
+  return estMur(caseEn(d, x, y)) ? undefined : { x, y };
+}
+
+/** 6.3 : traverser l'eau à la nage, jusqu'à la rive d'en face. */
+export function traverser(d: Donjon): Donjon {
+  const r = rivedEnFace(d);
+  if (!r) return d;
+  const pas = Math.abs(r.x - d.x) + Math.abs(r.y - d.y);
+  return voir({ ...d, ...r, pas: d.pas + pas });
+}
+
 /** La case à `avant` pas devant et `cote` pas sur le côté (négatif = gauche), vue depuis le héros. */
 export function relative(d: Grille & Pick<Donjon, 'x' | 'y' | 'cap'> & { ouverts?: number[] }, avant: number, cote: number): Case {
   const c = d.cap;
@@ -142,8 +171,12 @@ function remplacer(s: string, i: number, c: string): string {
 
 // ---------------------------------------------------------------- génération au hasard
 
-/** Un labyrinthe creusé (backtracker), avec quelques salles et boucles, puis peuplé. */
-export function genererDonjon(etage: number, h: Hasard, taille?: number): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
+/** 6.3 : l'allure d'un donjon au hasard : sous terre, en forêt, en labyrinthe de haies, ou mêlant ruines et forêt. */
+export type StyleDonjon = 'interieur' | 'foret' | 'haies' | 'mixte';
+export const STYLES_DONJON: StyleDonjon[] = ['interieur', 'foret', 'haies', 'mixte'];
+
+/** Un labyrinthe creusé (backtracker), avec quelques salles et boucles, puis peuplé ; 6.3 : puis habillé selon son style. */
+export function genererDonjon(etage: number, h: Hasard, taille?: number, style: StyleDonjon = 'interieur'): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
   // Toujours impair : les couloirs sont sur les cases impaires.
   const t = taille ?? Math.min(41, 15 + 4 * (etage - 1));
   const n = t % 2 ? t : t + 1;
@@ -186,7 +219,70 @@ export function genererDonjon(etage: number, h: Hasard, taille?: number): Pick<D
     if (horiz !== vert) pose(x, y, '.');
   }
   const d = { largeur: n, hauteur: n, cases: g.join('') };
-  return peupler(d, h);
+  const peuple = peupler(d, h);
+  return style === 'interieur' ? peuple : habiller(peuple, style, h);
+}
+
+/**
+ * 6.3 : habiller un donjon creusé pour le dehors. Les murs deviennent des haies, des arbres, des rochers ;
+ * les couloirs, du sol à ciel ouvert. Rien ne se ferme : seuls des murs s'ouvrent, et l'eau ne coupe jamais
+ * un chemin. En mixte, une ruine de pierre reste debout au milieu de la forêt. L'escalier du dehors devient
+ * une entrée de caverne.
+ */
+export function habiller(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, style: Exclude<StyleDonjon, 'interieur'>, h: Hasard): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
+  const { largeur: L, hauteur: H } = d;
+  const g = [...d.cases];
+  // La ruine de pierre du mixte : un rectangle qui garde ses murs et ses couloirs.
+  const rw = Math.max(5, Math.floor(L * 0.45)) | 1;
+  const rh = Math.max(5, Math.floor(H * 0.45)) | 1;
+  const rx = 1 + 2 * Math.floor(h() * Math.max(1, (L - 2 - rw) / 2));
+  const ry = 1 + 2 * Math.floor(h() * Math.max(1, (H - 2 - rh) / 2));
+  const ruine = (x: number, y: number) => style === 'mixte' && x >= rx && x < rx + rw && y >= ry && y < ry + rh;
+  const bord = (x: number, y: number) => x === 0 || y === 0 || x === L - 1 || y === H - 1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < L; x++) {
+      const i = y * L + x;
+      if (ruine(x, y)) continue;
+      const c = g[i]!;
+      if (c === '.') g[i] = 'O';
+      else if (c === '#') {
+        if (style === 'haies') g[i] = !bord(x, y) && h() < 0.06 ? 'A' : 'H';
+        else if (bord(x, y)) g[i] = h() < 0.75 ? 'A' : 'H';
+        // La forêt s'éclaircit : un tiers des murs s'ouvre en clairières.
+        else if (h() < 0.3) g[i] = 'O';
+        else {
+          const r = h();
+          g[i] = r < 0.62 ? 'A' : r < 0.85 ? 'H' : 'R';
+        }
+      }
+    }
+  let cases = g.join('');
+  // L'eau : une ou deux mares, posées case à case, sans jamais couper un chemin.
+  if (style !== 'haies') {
+    const total = (s: string) => [...s].filter((c) => !estMur(c as Case)).length;
+    const depart = premiereCaseLibre({ largeur: L, hauteur: H, cases });
+    const joignables = (s: string) => (depart ? distances({ largeur: L, hauteur: H, cases: s }, depart.x, depart.y).filter((v) => v >= 0).length : 0);
+    const mares = 1 + Math.floor(h() * 2);
+    for (let m = 0; m < mares; m++) {
+      const libres = [...cases].flatMap((c, i) => (c === 'O' && !ruine(i % L, Math.floor(i / L)) ? [i] : []));
+      if (!libres.length) break;
+      let file = [libres[Math.floor(h() * libres.length)]!];
+      for (let k = 0; k < 4 && file.length; k++) {
+        const i = file.shift()!;
+        if (cases[i] !== 'O') continue;
+        const essai = remplacer(cases, i, 'W');
+        if (joignables(essai) !== total(essai)) continue;
+        cases = essai;
+        const x = i % L;
+        const y = Math.floor(i / L);
+        file = [...file, ...[0, 1, 2, 3].map((q) => (y + DY[q as Cap]) * L + x + DX[q as Cap])];
+      }
+    }
+  }
+  // L'escalier du dehors : une entrée de caverne.
+  const s = cases.indexOf('S');
+  if (s >= 0 && !ruine(s % L, Math.floor(s / L))) cases = remplacer(cases, s, 'K');
+  return { largeur: L, hauteur: H, cases };
 }
 
 /** Les distances (en pas) depuis une case, pour placer l'escalier au plus loin. */

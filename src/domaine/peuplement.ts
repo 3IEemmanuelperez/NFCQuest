@@ -22,14 +22,16 @@ const avec = (b: Bestiaire, creatures: Creature[]): Bestiaire => ({ ...b, creatu
  * à la mesure de la Compagnie. Peuplé, seules celles de la plage de FP ; si la plage dépasse la Compagnie,
  * une seule créature de la plage, et c'est une rencontre élevée.
  */
-export function rencontreDuDonjon(b: Bestiaire, d: Pick<Donjon, 'universId' | 'peuplement'>, niveaux: number[], h: Hasard): Rencontre | undefined {
+export function rencontreDuDonjon(b: Bestiaire, d: Pick<Donjon, 'universId' | 'peuplement'>, niveaux: number[], h: Hasard, dehors = false): Rencontre | undefined {
   const deLUnivers = d.universId && d.universId !== SRD.id ? b.creatures.filter((c) => universDe(c) === d.universId) : [];
+  // 6.3 : à ciel ouvert, les habitants de la forêt ; dessous, ceux des souterrains.
+  const ou = dehors ? ({ terrain: 'foret' } as const) : ({ typeLieu: 'souterrain' } as const);
   if (!d.peuplement) {
     if (deLUnivers.length) return surpriseRencontre(avec(b, deLUnivers), { niveaux }, h);
-    return surpriseRencontre(b, { typeLieu: 'souterrain', niveaux }, h);
+    return surpriseRencontre(b, { ...ou, niveaux }, h);
   }
   const p = d.peuplement;
-  let vivier = (deLUnivers.length ? deLUnivers : candidates(b, { typeLieu: 'souterrain', niveaux })).filter((c) => dansPeuplement(p, c.fp));
+  let vivier = (deLUnivers.length ? deLUnivers : candidates(b, { ...ou, niveaux })).filter((c) => dansPeuplement(p, c.fp));
   // Les souterrains n'ont personne dans cette plage : tout le SRD.
   if (!vivier.length && !deLUnivers.length) vivier = b.creatures.filter((c) => universDe(c) === SRD.id && dansPeuplement(p, c.fp));
   if (!vivier.length) return undefined;

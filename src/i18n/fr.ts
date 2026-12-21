@@ -2803,6 +2803,34 @@ export const fr = {
   'donjon.unArbre': 'Un arbre.',
   'donjon.unRocher': 'Un rocher.',
   'donjon.deLEau': 'De l’eau barre le passage.',
+
+  // ---------------------------------------------------------------- Le dehors (6.3)
+  'reglages.fuites': 'Fuites permises à chaque descente',
+  'reglages.fuites.libre': 'Sans limite',
+  'donjon.fuitesRestantes': 'Fuites restantes : {n}',
+  'donjon.plusDeFuite': 'Plus de fuite possible : il faut se battre.',
+  'donjon.eau': 'De l’eau barre le passage.',
+  'donjon.eauRive': 'L’autre rive est à quelques brasses.',
+  'donjon.eauLoin': 'L’autre rive est hors d’atteinte : on ne peut pas y prendre pied.',
+  'donjon.nager': 'Nager',
+  'donjon.nagerVers': 'Nager vers l’autre rive',
+  'donjon.rive': 'Rester sur la rive',
+  'donjon.aLaNage': 'Quelques brasses, et vous prenez pied sur l’autre rive, l’eau ruisselant de vos vêtements.',
+  'donjon.courant': 'Le courant vous ramène sur la rive.',
+  'liste.style': 'L’allure',
+  'liste.style.interieur': 'Souterrain',
+  'liste.style.foret': 'Forêt',
+  'liste.style.haies': 'Labyrinthe de haies',
+  'liste.style.mixte': 'Ruines dans les bois',
+
+  // ---------------------------------------------------------------- Le dehors (6.3) · caverne
+  'donjon.uneCaverne': 'Une entrée de caverne',
+  'donjon.caverneSouffle': 'La roche s’ouvre sur l’obscurité. Un air froid et humide en monte.',
+
+  // ---------------------------------------------------------------- Le dehors (6.3) · noms
+  'donjon.nomsForet': 'Le bois des pendus|La forêt des murmures|Le sous-bois du loup|La sylve oubliée|Les futaies grises|Le bois de la sorcière',
+  'donjon.nomsHaies': 'Le labyrinthe du comte|Les jardins perdus|Le dédale d’if|Les haies de la duchesse|Le parc aux sortilèges',
+  'donjon.nomsMixte': 'Les ruines du prieuré|La tour éboulée|Le fort englouti par les bois|La chapelle sous les ronces|Les vestiges du roi',
 } as const;
 
 export type Cle = keyof typeof fr;

@@ -978,12 +978,15 @@ export const CHAPITRES: Chapitre[] = [
             boulders and water bar the way without hiding what lies behind;
             under the open sky you see far, even without a torch, and above
             you, no ceiling, but stars. A cave entrance goes
-            down to the level below, like stairs. In the editor, these are six
-            more brushes; on the map, colors of their own.
+            down to the level below, like stairs. Water is crossed by swimming:
+            Swim calls for an Athletics check, DC 10; on a failure, the current
+            carries you back to the bank. In the editor, these are six more
+            brushes; on the map, colors of their own.
           </li>
           <li>
             <strong>Three ways to get a dungeon</strong>: random (small, medium
-            or large, with rooms, chests, traps, stairs and, often, a secret
+            or large, underground, in a forest, in a hedge maze or as ruins in
+            the woods, with rooms, chests, traps, stairs and, often, a secret
             passage to a vault); a CSV file in the PicoCalc format (0 corridor,
             1 wall, and also 2 chest, 3 trap, 4 stairs, 5 entrance (one or
             several), 6 ladder, 7 secret passage, and outdoors 8 hedge, 9 tree, 10 boulder, 11 water, 12 open sky, 13 cave entrance; a “---” line between two
@@ -995,7 +998,8 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Monsters</strong> show up as you walk, more and more likely
             with each step (setting: never, rare, normal, frequent). They come
-            from the SRD’s underground or from the chosen world, matched to
+            from the SRD’s underground (from the forest, under the open sky) or
+            from the chosen world, matched to
             your Fellowship. <strong>Populate</strong> (in the list or in the
             editor) picks them from CR… to CR…: only creatures in that range
             come out. If the range is beyond the Fellowship, only one shows up
@@ -1003,7 +1007,9 @@ export const CHAPITRES: Chapitre[] = [
             says so, and the app asks before replacing its population. “Fight”
             sends them to the Grimoire’s Combat tab; go back to the Quest tab
             to resume walking. A creature that has its portrait shows it at the
-            end of the corridor.
+            end of the corridor. You can always <strong>Flee</strong>: the
+            fight is offered, never imposed. The “Escapes allowed” setting can
+            limit it to 1, 3 or 5 times per descent.
           </li>
           <li>
             <strong>Chests</strong>: three finds, you keep one, which joins the
@@ -1314,8 +1320,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Dungeon</strong>: the position and direction shown, the
-            wireframe color (green, or orange like the Bull Micral), and how
-            often monsters show up as you walk.
+            wireframe color (green, or orange like the Bull Micral), how often
+            monsters show up as you walk, and the escapes allowed per descent
+            (no limit by default, or 1, 3, 5).
           </li>
           <li>
             <strong>Simulate a badge</strong>: to play or try without NFC.

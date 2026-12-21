@@ -5,6 +5,10 @@ import { choisirLangue, LANGUES, langueDuTelephone, type Langue } from '../i18n'
 
 export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes';
 
+/** 6.3 : combien de fois on peut fuir un combat par descente dans un donjon (0 = sans limite, par défaut). */
+export type FuitesDonjon = 0 | 1 | 3 | 5;
+export const FUITES: FuitesDonjon[] = [0, 1, 3, 5];
+
 /** La couleur du phosphore du Donjon : vert comme un vieux moniteur, ou orange comme le Bull Micral. */
 export type CouleurDonjon = 'vert' | 'orange';
 
@@ -21,6 +25,8 @@ export interface Reglages {
   donjonRencontres: FrequenceRencontres;
   /** Dans le Donjon : le fil de fer en vert ou en orange. */
   donjonCouleur: CouleurDonjon;
+  /** 6.3 : dans le Donjon, les fuites permises par descente (0 = sans limite). */
+  donjonFuites: FuitesDonjon;
   /** Sur les cartes : la rose des vents, le cartouche et l'échelle. */
   carteHabillage: boolean;
   /** 5.8 : une ration mangée à chaque nuit au camp. */
@@ -38,6 +44,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonPosition: true,
   donjonRencontres: 'normales',
   donjonCouleur: 'vert',
+  donjonFuites: 0,
   carteHabillage: true,
   rations: true,
   marcheForcee: true,
@@ -71,6 +78,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonPosition: 'nfcquest.donjonPosition',
   donjonRencontres: 'nfcquest.donjonRencontres',
   donjonCouleur: 'nfcquest.donjonCouleur',
+  donjonFuites: 'nfcquest.donjonFuites',
   carteHabillage: 'nfcquest.carteHabillage',
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
@@ -108,6 +116,7 @@ export function lireReglages(): Reglages {
       if (vf) (r as unknown as Record<string, unknown>)[k] = v !== vf[1];
       else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
+      else if (k === 'donjonFuites' && FUITES.includes(Number(v) as FuitesDonjon)) r.donjonFuites = Number(v) as FuitesDonjon;
       else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
     }
   } catch {

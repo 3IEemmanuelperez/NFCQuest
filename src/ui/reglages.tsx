@@ -1,7 +1,7 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { useEffect, useState } from 'preact/hooks';
 import { BADGES, NOMS_BADGES } from '../badges';
-import { abonnerReglages, changerReglage, NOMS_COULEURS, NOMS_FREQUENCES, reglages, type CouleurDonjon, type FrequenceRencontres, type Reglages } from '../domaine/reglages';
+import { abonnerReglages, changerReglage, FUITES, NOMS_COULEURS, NOMS_FREQUENCES, reglages, type CouleurDonjon, type FrequenceRencontres, type Reglages } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
 
 const COULEURS = Object.keys(NOMS_COULEURS) as CouleurDonjon[];
@@ -92,6 +92,14 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
           {FREQUENCES.map((f) => (
             <button key={f} class={r.donjonRencontres === f ? 'choix actif' : 'choix'} onClick={() => changerReglage('donjonRencontres', f)}>
               {t(`reglages.rencontres.${f}`)}
+            </button>
+          ))}
+        </div>
+        <p class="contexte">{t('reglages.fuites')}</p>
+        <div class="rangee">
+          {FUITES.map((f) => (
+            <button key={f} class={r.donjonFuites === f ? 'choix actif' : 'choix'} onClick={() => changerReglage('donjonFuites', f)}>
+              {f ? String(f) : t('reglages.fuites.libre')}
             </button>
           ))}
         </div>

@@ -996,12 +996,14 @@ export const CHAPITRES: Chapitre[] = [
             muros de verdor; los árboles, las rocas y el agua cortan el paso
             sin ocultar lo que hay detrás; bajo el cielo abierto se ve lejos,
             incluso sin antorcha, y arriba no hay techo, sino estrellas. Una entrada de cueva baja al nivel de abajo, como
-            una escalera. En el editor son seis pinceles más; en el mapa,
-            colores propios.
+            una escalera. El agua se cruza a nado: Nadar pide una tirada de
+            Atletismo CD 10; si se falla, la corriente os devuelve a la orilla.
+            En el editor son seis pinceles más; en el mapa, colores propios.
           </li>
           <li>
             <strong>Tres maneras de tener una mazmorra</strong>: al azar
-            (pequeña, mediana o grande, con salas, cofres, trampas, escaleras
+            (pequeña, mediana o grande, bajo tierra, en un bosque, en un
+            laberinto de setos o en ruinas en el bosque, con salas, cofres, trampas, escaleras
             y, a menudo, un pasadizo secreto hacia una cámara); un archivo CSV
             en el formato de la PicoCalc (0 pasillo, 1 muro, y también 2 cofre,
             3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7
@@ -1014,7 +1016,8 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Los monstruos</strong> aparecen sobre la marcha, cada vez
             más probables a cada paso (ajuste: nunca, raros, normales,
-            frecuentes). Salen de los subterráneos del SRD o del mundo elegido,
+            frecuentes). Salen de los subterráneos del SRD (del bosque, bajo el
+            cielo abierto) o del mundo elegido,
             a la medida de tu Comunidad. <strong>Poblar</strong> (en la lista o
             en el editor) los elige de VD… a VD…: solo salen las criaturas de
             ese intervalo. Si el intervalo supera a la Comunidad, solo aparece
@@ -1022,7 +1025,10 @@ export const CHAPITRES: Chapitre[] = [
             dice, y la app pregunta antes de sustituir su población. «Combatir»
             los envía a la pestaña Combate del Grimorio; vuelve a la pestaña
             Gesta para seguir caminando. Una criatura que tiene su retrato lo
-            muestra al fondo del pasillo.
+            muestra al fondo del pasillo. Siempre se puede{" "}
+            <strong>Huir</strong>: el combate se propone, nunca se impone. El
+            ajuste «Huidas permitidas» puede limitarlo a 1, 3 o 5 veces por
+            descenso.
           </li>
           <li>
             <strong>Los cofres</strong>: tres hallazgos, te quedas con uno, que
@@ -1342,8 +1348,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Mazmorra</strong>: la posición y la dirección mostradas, el
-            color del alambre (verde, o naranja como el Bull Micral) y la
-            frecuencia de los monstruos sobre la marcha.
+            color del alambre (verde, o naranja como el Bull Micral), la
+            frecuencia de los monstruos sobre la marcha y las huidas permitidas
+            en cada descenso (sin límite por defecto, o 1, 3, 5).
           </li>
           <li>
             <strong>Simular una insignia</strong>: para jugar o probar sin NFC.

@@ -56,6 +56,12 @@ import {
   type Geste,
   type Piege,
   bloqueVue,
+  dehorsEn,
+  devant,
+  rivedEnFace,
+  traverser,
+  STYLES_DONJON,
+  type StyleDonjon,
 } from '../domaine/donjon';
 import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_CARACS_LONGS, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
@@ -197,8 +203,11 @@ export function lignesVue(d: Donjon): Ligne[] {
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
   const loin = Math.min(PROFONDEUR, d.portee ?? PROFONDEUR);
-  // 6.2 : à ciel ouvert, pas de plafond, et les étoiles.
-  const dehors = (k: number, cote = 0) => relative(d, k, cote) === 'O';
+  // 6.2 : à ciel ouvert, pas de plafond, et les étoiles (6.3 : aussi sur un coffre, un piège, une entrée posés dehors).
+  const dehors = (k: number) => {
+    const p = devant(d, k, 0);
+    return dehorsEn(d, p.x, p.y);
+  };
   if (dehors(0)) etoiles(L, d.cap);
   for (let k = 0; k < loin; k++) {
     const a = rect(k);
@@ -419,7 +428,7 @@ function Carte({ d }: { d: Donjon }) {
 // ---------------------------------------------------------------- la partie
 
 const NOMS_ORIGINES = table<'hasard' | 'csv' | 'dessin'>({ hasard: 'donjon.origine.hasard', csv: 'donjon.origine.csv', dessin: 'donjon.origine.dessin' });
-const nomsDonjons = () => t('donjon.noms').split('|');
+const nomsDonjons = (style: StyleDonjon = 'interieur') => t(style === 'foret' ? 'donjon.nomsForet' : style === 'haies' ? 'donjon.nomsHaies' : style === 'mixte' ? 'donjon.nomsMixte' : 'donjon.noms').split('|');
 
 type Etat =
   | { type: 'rien' }
@@ -434,12 +443,18 @@ type Etat =
   /** Le bouton Action : on choisit le verbe, puis le complément. */
   | { type: 'action'; verbe?: Verbe }
   /** Une action qui demande un jet de dé. */
-  | { type: 'test'; phrase: string; verbe: Verbe; jet: { quoi: string; dd: number }; reussite: Issue; echec: Issue; decl?: Declencheur };
+  | { type: 'test'; phrase: string; verbe: Verbe; jet: { quoi: string; dd: number }; reussite: Issue; echec: Issue; decl?: Declencheur }
+  /** 6.3 : de l'eau devant : nager (un jet d'Athlétisme) ou rester sur la rive. */
+  | { type: 'eau'; jet?: boolean };
 
 function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
   const [d, setD] = useState(initial);
   const reg = useReglages();
   const [etat, setEtat] = useState<Etat>({ type: 'rien' });
+  /** 6.3 : sur une entrée de caverne, la descente se raconte autrement qu'un escalier. */
+  const caverneIci = caseEn(d, d.x, d.y) === 'K';
+  /** 6.3 : les fuites de cette descente (le réglage peut les limiter). */
+  const [fuites, setFuites] = useState(0);
   const [carte, setCarte] = useState(false);
   const [fiche, setFiche] = useState<Creature>();
   const [message, setMessage] = useState<string>();
@@ -466,7 +481,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   // L'équipement de la Compagnie : la lumière (ou la vision dans le noir) règle jusqu'où l'on voit.
   // 6.2 : à ciel ouvert, on voit loin, avec ou sans torche.
   const eq = useMemo(() => equipement(sac, heros), [sac, heros]);
-  const cielOuvert = caseEn(d, d.x, d.y) === 'O';
+  const cielOuvert = dehorsEn(d, d.x, d.y);
   const portee = cielOuvert ? 5 : porteeVue(eq);
   useEffect(() => {
     if (d.portee !== portee) setD((v) => voir({ ...v, portee }));
@@ -538,7 +553,9 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     else if (g === 'avancer' || g === 'reculer') {
       // 6.2 : ce qui barre le passage, nommé (un mur, une haie, un arbre, un rocher, l'eau).
       const obstacle = relative(d, g === 'avancer' ? 1 : -1, 0);
-      setMessage(t(OBSTACLES[obstacle] ?? 'donjon.unMur'));
+      // 6.3 : de l'eau devant soi : on peut tenter la nage.
+      if (g === 'avancer' && obstacle === 'W') setEtat({ type: 'eau' });
+      else setMessage(t(OBSTACLES[obstacle] ?? 'donjon.unMur'));
     }
     if (vu) setMessage(vu);
   };
@@ -852,17 +869,25 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
             >
               {t('donjon.combattre')}
             </Bouton>
-            <Bouton
-              discret
-              onClick={() => {
-                setD(bouger(d, 'reculer').d);
-                setEtat({ type: 'rien' });
-                setMessage(t('donjon.recules'));
-              }}
-            >
-              {t('donjon.fuir')}
-            </Bouton>
+            {(!reg.donjonFuites || fuites < reg.donjonFuites) && (
+              <Bouton
+                discret
+                onClick={() => {
+                  setD(bouger(d, 'reculer').d);
+                  setEtat({ type: 'rien' });
+                  setMessage(t('donjon.recules'));
+                  setFuites((f) => f + 1);
+                }}
+              >
+                {t('donjon.fuir')}
+              </Bouton>
+            )}
           </div>
+          {reg.donjonFuites > 0 && (
+            <p class="contexte">
+              {fuites < reg.donjonFuites ? t('donjon.fuitesRestantes', { n: reg.donjonFuites - fuites }) : t('donjon.plusDeFuite')}
+            </p>
+          )}
         </div>
       )}
 
@@ -974,10 +999,44 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         />
       )}
 
+      {etat.type === 'eau' && !etat.jet && (
+        <div class="carte">
+          <p class="meteo-titre">{t('donjon.eau')}</p>
+          <p class="presage">{rivedEnFace(d) ? t('donjon.eauRive') : t('donjon.eauLoin')}</p>
+          <div class="rangee">
+            {rivedEnFace(d) && <Bouton onClick={() => setEtat({ type: 'eau', jet: true })}>{t('donjon.nager')}</Bouton>}
+            <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
+              {t('donjon.rive')}
+            </Bouton>
+          </div>
+        </div>
+      )}
+      {etat.type === 'eau' && etat.jet && (
+        <JetAction
+          phrase={t('donjon.nagerVers')}
+          verbe="nager"
+          jet={{ quoi: 'Athlétisme', dd: 10 }}
+          heros={debout}
+          eq={eq}
+          onAnnuler={() => setEtat({ type: 'eau' })}
+          onResultat={(ok) => {
+            setEtat({ type: 'rien' });
+            if (!ok) {
+              setRecit({ phrase: t('donjon.nagerVers'), texte: t('donjon.courant') });
+              return;
+            }
+            const x = traverser(d);
+            setD(x);
+            setRecit({ phrase: t('donjon.nagerVers'), texte: t('donjon.aLaNage') });
+            declencher(x, evenementSur(x, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
+          }}
+        />
+      )}
+
       {etat.type === 'escalier' && (
         <div class="carte">
-          <p class="meteo-titre">{t('donjon.unEscalier')}</p>
-          {pe.descendre ? <p class="presage">{t('donjon.marches')}</p> : <p class="presage">{t('action.escalierBas')}</p>}
+          <p class="meteo-titre">{caverneIci ? t('donjon.uneCaverne') : t('donjon.unEscalier')}</p>
+          {pe.descendre ? <p class="presage">{caverneIci ? t('donjon.caverneSouffle') : t('donjon.marches')}</p> : <p class="presage">{t('action.escalierBas')}</p>}
           <div class="rangee">
             {pe.descendre && (
               <Bouton onClick={descendre}>
@@ -1065,7 +1124,7 @@ function JetAction({
   onAnnuler,
 }: {
   phrase: string;
-  verbe: Verbe | 'desamorcer' | 'enjamber';
+  verbe: Verbe | 'desamorcer' | 'enjamber' | 'nager';
   jet: { quoi: string; dd: number };
   heros: Heros[];
   eq: Equipement;
@@ -1329,7 +1388,7 @@ function Adversaire({ r }: { r: Rencontre }) {
 
 /** Une rencontre à la mesure de la Compagnie : les habitants des souterrains, ou ceux d'un univers ; 5.9 : de la plage de FP du donjon. */
 function rencontre(b: Bestiaire & { univers: Univers[] }, d: Donjon, niveaux: number[]): Rencontre | undefined {
-  return rencontreDuDonjon(b, d, niveaux, Math.random);
+  return rencontreDuDonjon(b, d, niveaux, Math.random, dehorsEn(d, d.x, d.y));
 }
 
 /** 5.9 : la plage de FP des monstres errants (FP min, FP max), ou « à la mesure de la Compagnie ». */
@@ -1889,6 +1948,8 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
   const [taille, setTaille] = useState(1);
+  /** 6.3 : sous terre, en forêt, en labyrinthe de haies, ou des ruines dans les bois. */
+  const [style, setStyle] = useState<StyleDonjon>('interieur');
   const [plus, setPlus] = useState(false);
   const [erreur, setErreur] = useState<string>();
   const fichier = useRef<HTMLInputElement>(null);
@@ -1988,7 +2049,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
     );
 
   const creer = async () => {
-    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille]), Math.random), choisir(nomsDonjons(), Math.random), 'hasard', { universId: choixUnivers });
+    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille], style), Math.random), choisir(nomsDonjons(style), Math.random), 'hasard', { universId: choixUnivers });
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
@@ -2047,6 +2108,13 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                 .map((nom, i) => (
                 <button key={nom} class={taille === i ? 'puce actif' : 'puce'} onClick={() => setTaille(i)}>
                   {nom}
+                </button>
+              ))}
+            </div>
+            <div class="univers-filtre" role="group" aria-label={t('liste.style')}>
+              {STYLES_DONJON.map((s) => (
+                <button key={s} class={style === s ? 'puce actif' : 'puce'} onClick={() => setStyle(s)}>
+                  {t(`liste.style.${s}`)}
                 </button>
               ))}
             </div>

@@ -2805,4 +2805,32 @@ export const es: Dictionnaire = {
   'donjon.unArbre': 'Un árbol.',
   'donjon.unRocher': 'Una roca.',
   'donjon.deLEau': 'El agua corta el paso.',
+
+  // ---------------------------------------------------------------- El exterior (6.3)
+  'reglages.fuites': 'Huidas permitidas en cada descenso',
+  'reglages.fuites.libre': 'Sin límite',
+  'donjon.fuitesRestantes': 'Huidas restantes: {n}',
+  'donjon.plusDeFuite': 'No queda huida posible: hay que luchar.',
+  'donjon.eau': 'El agua corta el paso.',
+  'donjon.eauRive': 'La otra orilla está a unas brazadas.',
+  'donjon.eauLoin': 'La otra orilla está fuera de alcance: no se hace pie.',
+  'donjon.nager': 'Nadar',
+  'donjon.nagerVers': 'Nadar hasta la otra orilla',
+  'donjon.rive': 'Quedarse en la orilla',
+  'donjon.aLaNage': 'Unas brazadas, y ya pisáis la otra orilla, chorreando agua.',
+  'donjon.courant': 'La corriente os devuelve a la orilla.',
+  'liste.style': 'El aspecto',
+  'liste.style.interieur': 'Subterráneo',
+  'liste.style.foret': 'Bosque',
+  'liste.style.haies': 'Laberinto de setos',
+  'liste.style.mixte': 'Ruinas en el bosque',
+
+  // ---------------------------------------------------------------- El exterior (6.3) · cueva
+  'donjon.uneCaverne': 'La entrada de una cueva',
+  'donjon.caverneSouffle': 'La roca se abre a la oscuridad. Sube de ella un aire frío y húmedo.',
+
+  // ---------------------------------------------------------------- El exterior (6.3) · nombres
+  'donjon.nomsForet': 'El bosque de los ahorcados|El bosque de los susurros|La espesura del lobo|La floresta olvidada|Las arboledas grises|El bosque de la bruja',
+  'donjon.nomsHaies': 'El laberinto del conde|Los jardines perdidos|El dédalo de tejos|Los setos de la duquesa|El parque hechizado',
+  'donjon.nomsMixte': 'Las ruinas del priorato|La torre derruida|El fuerte devorado por el bosque|La capilla bajo las zarzas|Los vestigios del rey',
 };

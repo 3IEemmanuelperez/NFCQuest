@@ -986,12 +986,15 @@ export const CHAPITRES: Chapitre[] = [
             verdure ; les arbres, les rochers et l’eau barrent le passage sans
             cacher ce qui est derrière ; sous le ciel ouvert, on voit loin, même sans torche ; et là-haut, pas de plafond, mais des
             étoiles. Une entrée de caverne descend au niveau
-            d’en dessous, comme un escalier. Dans l’éditeur, ce sont six
-            pinceaux de plus ; sur la carte, des couleurs à part.
+            d’en dessous, comme un escalier. L’eau se traverse à la nage :
+            Nager demande un jet d’Athlétisme DD 10 ; raté, le courant vous ramène sur la rive. Dans
+            l’éditeur, ce sont six pinceaux de plus ; sur la carte, des
+            couleurs à part.
           </li>
           <li>
             <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
-            moyen ou grand, avec salles, coffres, pièges, escalier et, souvent,
+            moyen ou grand, sous terre, en forêt, en labyrinthe de haies ou en
+            ruines dans les bois, avec salles, coffres, pièges, escalier et, souvent,
             un passage secret vers un caveau) ; un fichier CSV au format du
             PicoCalc (0 couloir, 1 mur, et en plus 2 coffre, 3 piège, 4
             escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret, et dehors 8 haie, 9 arbre, 10 rocher, 11 eau, 12 ciel ouvert, 13 entrée de caverne ;
@@ -1004,15 +1007,18 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
             plus probables à chaque pas (réglage : jamais, rares, normales,
-            fréquentes). Ils viennent des souterrains du SRD ou de l’univers
-            choisi, à la mesure de ta Compagnie. <strong>Peupler</strong> (dans
+            fréquentes). Ils viennent des souterrains du SRD (de la forêt,
+            sous le ciel ouvert) ou de l’univers choisi, à la mesure de ta Compagnie. <strong>Peupler</strong> (dans
             la liste ou dans l’éditeur) les choisit de FP… à FP… : seules les
             créatures de cette plage sortent. Si la plage dépasse la Compagnie,
             une seule surgit à la fois, et la rencontre est élevée. Un donjon
             déjà peuplé le dit, et l’app demande avant de remplacer son
             peuplement. « Combattre » les engage dans l’onglet Combat du
             Grimoire ; reviens à l’onglet Quête pour reprendre la marche. Une
-            créature qui a son portrait l’affiche au fond du couloir.
+            créature qui a son portrait l’affiche au fond du couloir. On peut
+            toujours <strong>Fuir</strong> : le combat est proposé, jamais
+            imposé. Le réglage « Fuites permises » peut le limiter à 1, 3
+            ou 5 fois par descente.
           </li>
           <li>
             <strong>Coffres</strong> : trois trouvailles, tu en gardes une, qui
@@ -1328,8 +1334,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Donjon</strong> : la position et la direction affichées, la
-            couleur du fil de fer (vert, ou orange comme le Bull Micral), et la
-            fréquence des monstres en marchant.
+            couleur du fil de fer (vert, ou orange comme le Bull Micral), la
+            fréquence des monstres en marchant, et les fuites permises à chaque
+            descente (sans limite par défaut, ou 1, 3, 5).
           </li>
           <li>
             <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.

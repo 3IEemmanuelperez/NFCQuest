@@ -2805,4 +2805,32 @@ export const en: Dictionnaire = {
   'donjon.unArbre': 'A tree.',
   'donjon.unRocher': 'A boulder.',
   'donjon.deLEau': 'Water bars the way.',
+
+  // ---------------------------------------------------------------- Outdoors (6.3)
+  'reglages.fuites': 'Escapes allowed per descent',
+  'reglages.fuites.libre': 'No limit',
+  'donjon.fuitesRestantes': 'Escapes left: {n}',
+  'donjon.plusDeFuite': 'No more escape: you must fight.',
+  'donjon.eau': 'Water bars the way.',
+  'donjon.eauRive': 'The far bank is a few strokes away.',
+  'donjon.eauLoin': 'The far bank is out of reach: there is no footing there.',
+  'donjon.nager': 'Swim',
+  'donjon.nagerVers': 'Swim to the far bank',
+  'donjon.rive': 'Stay on the bank',
+  'donjon.aLaNage': 'A few strokes, and you reach the far bank, soaked.',
+  'donjon.courant': 'The current carries you back to the bank.',
+  'liste.style': 'The look',
+  'liste.style.interieur': 'Underground',
+  'liste.style.foret': 'Forest',
+  'liste.style.haies': 'Hedge maze',
+  'liste.style.mixte': 'Ruins in the woods',
+
+  // ---------------------------------------------------------------- Outdoors (6.3) · cave
+  'donjon.uneCaverne': 'A cave entrance',
+  'donjon.caverneSouffle': 'The rock opens onto darkness. A cold, damp air rises from it.',
+
+  // ---------------------------------------------------------------- Outdoors (6.3) · names
+  'donjon.nomsForet': 'The Hanged Men’s Wood|The Whispering Forest|The Wolf’s Undergrowth|The Forgotten Sylvan Wood|The Grey Groves|The Witch’s Wood',
+  'donjon.nomsHaies': 'The Count’s Maze|The Lost Gardens|The Yew Maze|The Duchess’s Hedges|The Spellbound Park',
+  'donjon.nomsMixte': 'The Priory Ruins|The Fallen Tower|The Fort Swallowed by the Woods|The Chapel under the Brambles|The King’s Remnants',
 };
