@@ -2862,4 +2862,7 @@ export const en: Dictionnaire = {
   'reglages.paysageStyle.couches': 'Layered hills',
   'reglages.paysageStyle.filDeFer': 'Wireframe',
   'reglages.paysage.aide': 'Tap the landscape to gaze at it full screen: the weather can be heard there if its sounds are ticked (Dungeon).',
+
+  // ---------------------------------------------------------------- 6.7.1: landscape sounds
+  'reglages.paysageSon': 'Landscape sounds on the home screen (in waves: the weather, or birds, crickets, the campfire)',
 };

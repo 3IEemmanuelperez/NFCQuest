@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { MeteoDonjon } from '../domaine/intemperies';
 import { reglages } from '../domaine/reglages';
+import type { SonPaysage } from '../domaine/paysage';
 
 interface Grain {
   x: number;
@@ -16,7 +17,7 @@ interface Grain {
 
 let audio: AudioContext | undefined;
 /** Le contexte sonore, réveillé au besoin (les téléphones l'endorment tant qu'on n'a pas touché l'écran). */
-function contexte(): AudioContext | undefined {
+export function contexte(): AudioContext | undefined {
   try {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume();
@@ -81,13 +82,16 @@ function tonnerre() {
  * l'orage qui roule, le vent qui souffle par rafales, la neige qui étouffe tout, le brouillard qui goutte,
  * la canicule et ses cigales. Rend la fonction qui l'éteint en douceur.
  */
-export function ambiance(m: MeteoDonjon): () => void {
+/** 6.7.1 : les sons du beau temps, pour le paysage de l'accueil : oiseaux, grillons, feu du camp. */
+export type Ambiance = SonPaysage;
+
+export function ambiance(m: Ambiance, fondu = 0.8, monte = 2): () => void {
   const a = contexte();
   if (!a) return () => {};
   const maitre = a.createGain();
   maitre.gain.value = 0;
   maitre.connect(a.destination);
-  maitre.gain.linearRampToValueAtTime(1, a.currentTime + 2);
+  maitre.gain.linearRampToValueAtTime(1, a.currentTime + monte);
   const sources: AudioScheduledSourceNode[] = [];
   const minuteries: ReturnType<typeof setInterval>[] = [];
   const boucle = (sorte: 'blanc' | 'brun', ...noeuds: AudioNode[]) => {
@@ -169,6 +173,58 @@ export function ambiance(m: MeteoDonjon): () => void {
         o.stop(t + 0.3);
       }
     }, 1500));
+  } else if (m === 'oiseaux') {
+    // Le jour : une brise à peine là, et des chants d'oiseaux, quelques notes qui glissent.
+    boucle('blanc', filtre('lowpass', 700), gain(0.012));
+    const chant = () => {
+      let t = a.currentTime + 0.05;
+      const base = 2200 + Math.random() * 2200;
+      const notes = 2 + Math.floor(Math.random() * 5);
+      for (let k = 0; k < notes; k++) {
+        const d = 0.06 + Math.random() * 0.12;
+        const o = a.createOscillator();
+        o.type = 'sine';
+        const f0 = base * (0.85 + Math.random() * 0.4);
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < 0.5 ? 1.35 : 0.75), t + d);
+        const g = gain(0);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(maitre);
+        o.start(t);
+        o.stop(t + d + 0.02);
+        t += d + 0.03 + Math.random() * 0.08;
+      }
+    };
+    minuteries.push(setInterval(() => Math.random() < 0.5 && chant(), 800));
+  } else if (m === 'grillons') {
+    // La nuit : les grillons chantent par trilles de trois, chacun à son rythme.
+    boucle('brun', filtre('lowpass', 200), gain(0.02));
+    const trille = (f: number, vol: number) => {
+      const t0 = a.currentTime + 0.02;
+      for (let k = 0; k < 3; k++) {
+        const t = t0 + k * 0.055;
+        const o = a.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f;
+        const g = gain(0);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.linearRampToValueAtTime(0, t + 0.035);
+        o.connect(g).connect(maitre);
+        o.start(t);
+        o.stop(t + 0.04);
+      }
+    };
+    const grillons = [0, 1, 2].map(() => ({ f: 4100 + Math.random() * 700, vol: 0.035 + Math.random() * 0.025 }));
+    for (const g of grillons) minuteries.push(setInterval(() => Math.random() < 0.85 && trille(g.f, g.vol), 650 + Math.random() * 500));
+  } else if (m === 'feu') {
+    // Le feu du camp : un ronflement sourd, et le bois qui craque.
+    boucle('brun', filtre('lowpass', 380), gain(0.1));
+    minuteries.push(setInterval(() => {
+      if (Math.random() < 0.3) goutte(0.05 + Math.random() * 0.05, Math.random() < 0.5);
+    }, 70));
   } else {
     // La canicule : un souffle chaud à peine audible, et les cigales qui chantent par phrases.
     boucle('blanc', filtre('lowpass', 900), gain(0.015));
@@ -205,7 +261,7 @@ export function ambiance(m: MeteoDonjon): () => void {
     const t = a.currentTime;
     maitre.gain.cancelScheduledValues(t);
     maitre.gain.setValueAtTime(maitre.gain.value, t);
-    maitre.gain.linearRampToValueAtTime(0, t + 0.8);
+    maitre.gain.linearRampToValueAtTime(0, t + fondu);
     setTimeout(() => {
       for (const x of sources)
         try {
@@ -214,7 +270,7 @@ export function ambiance(m: MeteoDonjon): () => void {
           /* déjà arrêtée */
         }
       maitre.disconnect();
-    }, 900);
+    }, fondu * 1000 + 100);
   };
 }
 

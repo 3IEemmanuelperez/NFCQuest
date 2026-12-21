@@ -183,7 +183,11 @@ export const CHAPITRES: Chapitre[] = [
             close, un feu brille au camp. Dessus : le jour, le moment et la
             météo, puis le lieu ou le terrain. Touche-le pour le contempler en
             grand, avec le résumé de la quête ; les sons de la météo s’y
-            entendent si tu les as cochés. Le ciel, sa course et les crêtes
+            entendent si tu les as cochés, et par beau temps les oiseaux le
+            jour, les grillons la nuit, le feu au camp. Sur l’accueil, la case
+            « Sons du paysage » (décochée au départ) les fait venir par
+            vagues : une demi-minute à une minute de son, puis une à trois
+            minutes de silence, et ils reviennent. Le ciel, sa course et les crêtes
             fractales viennent du moteur de paysages qu’Emmanuel avait écrit
             pour le PicoCalc.
           </li>
@@ -1359,8 +1363,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Le paysage du voyage</strong> : montré ou caché en tête
-            de la quête, et son dessin : collines en couches (par défaut) ou
-            fil de fer, dans la couleur du Donjon.
+            de la quête, ses sons par vagues sur l’accueil (décochés par
+            défaut), et son dessin : collines en couches (par défaut) ou fil
+            de fer, dans la couleur du Donjon.
           </li>
           <li>
             <strong>Fiches repliées</strong> : sur la fiche d’une créature,

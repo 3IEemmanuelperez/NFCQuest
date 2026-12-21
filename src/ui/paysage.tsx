@@ -16,11 +16,13 @@ import {
   lumiere,
   melanger,
   sceneDuVoyage,
+  sonsDuPaysage,
   teinteSoleil,
   type Arbre,
   type Couche,
   type Rgb,
   type Scene,
+  type SonPaysage,
 } from '../domaine/paysage';
 import type { StylePaysage } from '../domaine/reglages';
 import { NOMS_MOMENTS } from '../domaine/types';
@@ -29,7 +31,7 @@ import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { ResumeQuete } from './ecrans';
 import { Ico } from './icones';
-import { Intemperies } from './intemperies';
+import { ambiance, contexte, Intemperies } from './intemperies';
 import { useReglages } from './reglages';
 
 const css = (c: Rgb, a = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
@@ -861,6 +863,43 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
   );
 }
 
+// ---------------------------------------------------------------- les sons (6.7.1)
+
+/**
+ * Les sons du paysage. Par vagues sur l'accueil : une demi-minute à une minute de son qui monte doucement,
+ * puis une à trois minutes de silence, et ça revient. En continu en plein écran. Tout se tait quand on s'en va.
+ */
+function SonsPaysage({ sons, vagues }: { sons: SonPaysage[]; vagues: boolean }) {
+  const cle = sons.join(',');
+  useEffect(() => {
+    if (!sons.length) return;
+    let eteindre: (() => void)[] = [];
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    let fini = false;
+    const jouer = () => {
+      if (fini) return;
+      eteindre = sons.map((s) => ambiance(s, vagues ? 4 : 0.8, vagues ? 5 : 2));
+      if (vagues) minuterie = setTimeout(taire, (30 + Math.random() * 30) * 1000);
+    };
+    const taire = () => {
+      for (const f of eteindre) f();
+      eteindre = [];
+      if (!fini) minuterie = setTimeout(jouer, (60 + Math.random() * 120) * 1000);
+    };
+    // Les téléphones gardent le son endormi jusqu'au premier toucher : on le réveille à ce moment-là.
+    const reveil = () => contexte();
+    for (const e of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(e, reveil);
+    jouer();
+    return () => {
+      fini = true;
+      clearTimeout(minuterie);
+      for (const e of ['pointerdown', 'touchend', 'keydown']) window.removeEventListener(e, reveil);
+      for (const f of eteindre) f();
+    };
+  }, [cle, vagues]);
+  return null;
+}
+
 // ---------------------------------------------------------------- le bandeau de l'accueil
 
 /** Les deux lignes écrites sur le paysage : le jour, le moment et la météo ; le lieu, ou le terrain et la route. */
@@ -905,6 +944,9 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   void minute;
   const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined);
   const [ligne1, ligne2] = legendePaysage(etat, lieu);
+  const sons = sonsDuPaysage(scene);
+  // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.
+  const sonsPlein = sons.filter((s) => s === 'oiseaux' || s === 'grillons' || s === 'feu');
   const legende = (
     <div class="paysage-texte">
       <p>{ligne1}</p>
@@ -915,12 +957,14 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     <>
       <button class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
         {!ouvert && <Paysage scene={scene} style={reg.paysageStyle} />}
+        {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues />}
         {legende}
       </button>
       {ouvert && (
         <div class="paysage-plein" role="dialog" aria-modal="true" aria-label={t('paysage.ouvrir')}>
           <div class="paysage-cadre">
             <Paysage scene={scene} style={reg.paysageStyle} plein />
+            {reg.donjonMeteoSon && <SonsPaysage sons={sonsPlein} vagues={false} />}
             {legende}
             <button class="paysage-fermer" onClick={() => setOuvert(false)} aria-label={t('paysage.fermer')}>
               <Ico n="annuler" />

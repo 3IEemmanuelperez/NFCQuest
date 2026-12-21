@@ -16,7 +16,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -67,6 +67,7 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <Case k="paysage" />
         {r.paysage && (
           <>
+            <Case k="paysageSon" />
             <p class="contexte">{t('reglages.paysageStyle')}</p>
             <div class="rangee">
               {STYLES_PAYSAGE.map((s) => (

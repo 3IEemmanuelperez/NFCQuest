@@ -186,7 +186,11 @@ export const CHAPITRES: Chapitre[] = [
             at camp. On it: the day, the time of day and the weather, then the
             place or the terrain. Tap it to gaze at it full screen, with the
             quest summary; the weather sounds can be heard there if you ticked
-            them. The sky, its course and the fractal ridges come from the
+            them, and in fair weather birds by day, crickets at night, the fire
+            at camp. On the home screen, the “Landscape sounds” box (unticked
+            at first) brings them in waves: half a minute to a minute of
+            sound, then one to three minutes of silence, and back they come.
+            The sky, its course and the fractal ridges come from the
             landscape engine Emmanuel wrote for the PicoCalc.
           </li>
           <li>
@@ -1344,7 +1348,8 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>The journey landscape</strong>: shown or hidden at the top
-            of the quest, and its drawing: layered hills (by default) or
+            of the quest, its sounds in waves on the home screen (unticked by
+            default), and its drawing: layered hills (by default) or
             wireframe, in the Dungeon’s color.
           </li>
           <li>

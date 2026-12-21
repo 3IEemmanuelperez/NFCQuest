@@ -47,6 +47,8 @@ export interface Reglages {
   marcheForcee: boolean;
   /** 6.7 : le paysage du voyage, en bandeau en tête de la quête. */
   paysage: boolean;
+  /** 6.7.1 : les sons du paysage sur l'accueil, par vagues (décochés par défaut). */
+  paysageSon: boolean;
   /** 6.7 : son dessin. */
   paysageStyle: StylePaysage;
   /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
@@ -69,6 +71,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   rations: true,
   marcheForcee: true,
   paysage: true,
+  paysageSon: false,
   paysageStyle: 'couches',
   paysageHeureReelle: false,
   langue: 'fr',
@@ -108,6 +111,7 @@ const CLES: Record<keyof Reglages, string> = {
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
   paysage: 'nfcquest.paysage',
+  paysageSon: 'nfcquest.paysageSon',
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
   langue: 'nfcquest.langue',
@@ -124,6 +128,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   rations: ['oui', 'non'],
   marcheForcee: ['oui', 'non'],
   paysage: ['oui', 'non'],
+  paysageSon: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
 };
 

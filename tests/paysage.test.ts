@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { declarerQuete, faireHalte, lireEtat, partir, traiterTap } from '../src/domaine/jeu';
-import { astre, couches, couleursCiel, crete, densiteEtoiles, lumiere, sceneDuVoyage, terrainParDefaut } from '../src/domaine/paysage';
+import { astre, couches, couleursCiel, crete, densiteEtoiles, lumiere, sceneDuVoyage, sonsDuPaysage, terrainParDefaut } from '../src/domaine/paysage';
 import { changerReglage, REGLAGES_DEFAUT, reglages, relireReglages } from '../src/domaine/reglages';
 import type { Journee, Quete } from '../src/domaine/types';
 import { BaseQuete } from '../src/donnees/base';
@@ -144,5 +144,24 @@ describe('Le paysage du voyage (6.7)', () => {
     relireReglages();
     expect(reglages().paysageStyle).toBe('couches');
     delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+});
+
+describe('Les sons du paysage (6.7.1)', () => {
+  const s = sceneDuVoyage(quete(), journee({ heure: 13 }), undefined);
+  it('par beau temps : les oiseaux le jour, les grillons la nuit, le feu au camp', () => {
+    expect(sonsDuPaysage(s)).toEqual(['oiseaux']);
+    expect(sonsDuPaysage({ ...s, heure: 23 })).toEqual(['grillons']);
+    expect(sonsDuPaysage({ ...s, heure: 23, camp: true })).toEqual(['feu', 'grillons']);
+    // Pas de grillons dans le froid.
+    expect(sonsDuPaysage({ ...s, heure: 23, saison: 'hiver' })).toEqual([]);
+  });
+  it('la météo a sa propre voix, et le feu brûle toujours au camp', () => {
+    expect(sonsDuPaysage({ ...s, meteo: 'pluie' })).toEqual(['pluie']);
+    expect(sonsDuPaysage({ ...s, meteo: 'orage', camp: true })).toEqual(['orage', 'feu']);
+    expect(sonsDuPaysage({ ...s, meteo: 'couvert' })).toEqual(['oiseaux']);
+  });
+  it('les sons de l’accueil sont décochés par défaut', () => {
+    expect(REGLAGES_DEFAUT.paysageSon).toBe(false);
   });
 });

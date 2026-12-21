@@ -2860,6 +2860,9 @@ export const fr = {
   'reglages.paysageStyle.couches': 'Collines en couches',
   'reglages.paysageStyle.filDeFer': 'Fil de fer',
   'reglages.paysage.aide': 'Touchez le paysage pour le contempler en grand : la météo s\'y entend si ses sons sont cochés (Donjon).',
+
+  // ---------------------------------------------------------------- 6.7.1 : les sons du paysage
+  'reglages.paysageSon': 'Sons du paysage sur l\'accueil (par vagues : la météo, ou les oiseaux, les grillons, le feu du camp)',
 } as const;
 
 export type Cle = keyof typeof fr;

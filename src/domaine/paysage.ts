@@ -4,6 +4,7 @@
 // Tout ici est pur et reproductible : même journée, même halte, même paysage.
 import { hasardAGraine, type Hasard } from './hasard';
 import { saisonDuJour, type Climat, type Saison, type TypeMeteo } from './meteo';
+import { METEOS_DONJON, type MeteoDonjon } from './reglages';
 import type { TypeLieu } from './lieux';
 import { HEURE_AUBE, type Terrain } from './voyage';
 import type { Journee, Moment, Quete } from './types';
@@ -308,4 +309,20 @@ export function couches(scene: Scene, segments = 128): Couche[] {
     resultat.push(c);
   }
   return resultat;
+}
+
+// ---------------------------------------------------------------- les sons (6.7.1)
+
+/** Ce qu'on entend dans le paysage : la météo, ou par beau temps les oiseaux, les grillons, le feu du camp. */
+export type SonPaysage = MeteoDonjon | 'oiseaux' | 'grillons' | 'feu';
+
+export function sonsDuPaysage(scene: Scene): SonPaysage[] {
+  const sons: SonPaysage[] = [];
+  if (scene.camp) sons.push('feu');
+  if (scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo)) return [scene.meteo as MeteoDonjon, ...sons];
+  const froid = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige';
+  if (lumiere(scene.heure) < 0.5) {
+    if (!froid) sons.push('grillons');
+  } else sons.push('oiseaux');
+  return sons;
 }

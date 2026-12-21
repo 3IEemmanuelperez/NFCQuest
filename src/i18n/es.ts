@@ -2862,4 +2862,7 @@ export const es: Dictionnaire = {
   'reglages.paysageStyle.couches': 'Colinas en capas',
   'reglages.paysageStyle.filDeFer': 'Alambre',
   'reglages.paysage.aide': 'Toca el paisaje para contemplarlo en grande: el tiempo se oye si sus sonidos están marcados (Mazmorra).',
+
+  // ---------------------------------------------------------------- 6.7.1: sonidos del paisaje
+  'reglages.paysageSon': 'Sonidos del paisaje en el inicio (por oleadas: el tiempo, o pájaros, grillos, la hoguera)',
 };

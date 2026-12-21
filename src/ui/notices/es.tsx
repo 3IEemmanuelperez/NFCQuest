@@ -187,7 +187,11 @@ export const CHAPITRES: Chapitre[] = [
             jornada cerrada, una hoguera brilla en el campamento. Encima: el
             día, el momento y el tiempo, luego el lugar o el terreno. Tócalo
             para contemplarlo en grande, con el resumen de la gesta; los
-            sonidos del tiempo se oyen si los marcaste. El cielo, su curso y
+            sonidos del tiempo se oyen si los marcaste, y con buen tiempo los
+            pájaros de día, los grillos de noche, la hoguera en el campamento.
+            En el inicio, la casilla «Sonidos del paisaje» (desmarcada al
+            principio) los trae por oleadas: de medio minuto a un minuto de
+            sonido, luego de uno a tres minutos de silencio, y vuelven. El cielo, su curso y
             las crestas fractales vienen del motor de paisajes que Emmanuel
             escribió para la PicoCalc.
           </li>
@@ -1372,7 +1376,8 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>El paisaje del viaje</strong>: mostrado u oculto en lo alto
-            de la gesta, y su dibujo: colinas en capas (por defecto) o alambre,
+            de la gesta, sus sonidos por oleadas en el inicio (desmarcados por
+            defecto), y su dibujo: colinas en capas (por defecto) o alambre,
             con el color de la Mazmorra.
           </li>
           <li>
