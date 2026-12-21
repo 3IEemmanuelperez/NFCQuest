@@ -5852,6 +5852,7 @@ main {
   margin: 0.8rem 0;
 }
 .auto-combattant {
+  min-width: 0;
   background: var(--carte);
   border-radius: 10px;
   padding: 0.45rem 0.6rem;

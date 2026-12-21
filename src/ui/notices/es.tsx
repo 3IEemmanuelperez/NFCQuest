@@ -861,7 +861,10 @@ export const CHAPITRES: Chapitre[] = [
               cae un héroe (continuar, retomar el control o huir) y en tu turno
               si juegas a un héroe. Todo cuenta como si se jugara a mano: PG en
               las fichas, luego «Terminar y anotar el combate» (PX al final); en
-              combate libre, no queda nada.
+              combate libre, no queda nada. El combate libre también sirve para
+              un duelo (dos dragones, una apuesta): pasa a uno de ellos al bando
+              ◆ con «⇄», lanza, y el final anuncia el bando ganador y quién sigue
+              en pie.
             </p>
           </li>
           <li>

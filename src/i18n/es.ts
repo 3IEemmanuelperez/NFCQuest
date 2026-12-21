@@ -2989,4 +2989,13 @@ export const es: Dictionnaire = {
   'auto.j.rate': '{qui} falla contra {cible} ({arme}): {total} contra CA {ca}.',
   'auto.j.soin': '{qui} cura a {cible}: +{n} PG.',
   'auto.j.mort': '{qui}, tirada de muerte: {de} (éxitos {s}, fallos {e}).',
+
+  // ---------------------------------------------------------------- 6.9.1: el Questamático en combate libre
+  'auto.campGagne': 'Gana el bando {camp}: {noms}',
+  'auto.campLibre': 'Bando {camp}',
+  'auto.terminerLibre': 'Terminar el combate (las fichas vuelven)',
+  'auto.introLibre': 'Combate libre: bando ◆ contra bando ◇, una acción por pantalla, los dados rodando. ¡Haz tu apuesta! No se anota nada y, al final, todas las fichas vuelven a estar como antes.',
+
+  // ---------------------------------------------------------------- 6.9.1: un bando a cada lado
+  'auto.unSeulCamp': 'Hace falta al menos un combatiente en cada bando. En el seguimiento, abre un combatiente y toca «⇄» para pasarlo al otro bando.',
 };

@@ -2987,6 +2987,15 @@ export const fr = {
   'auto.j.rate': '{qui} manque {cible} ({arme}) : {total} contre CA {ca}.',
   'auto.j.soin': '{qui} soigne {cible} : +{n} PV.',
   'auto.j.mort': '{qui}, jet contre la mort : {de} (réussites {s}, échecs {e}).',
+
+  // ---------------------------------------------------------------- 6.9.1 : le Questamatique en combat libre
+  'auto.campGagne': 'Le camp {camp} l’emporte : {noms}',
+  'auto.campLibre': 'Camp {camp}',
+  'auto.terminerLibre': 'Terminer le combat (les fiches reviennent)',
+  'auto.introLibre': 'Combat libre : camp ◆ contre camp ◇, une action par écran, les dés qui roulent. Fais ton pari ! Rien n’est noté, et à la fin toutes les fiches reviennent comme avant.',
+
+  // ---------------------------------------------------------------- 6.9.1 : un camp de chaque côté
+  'auto.unSeulCamp': 'Il faut au moins un combattant dans chaque camp. Dans le suivi, ouvre un combattant et touche « ⇄ » pour le passer dans l’autre camp.',
 } as const;
 
 export type Cle = keyof typeof fr;

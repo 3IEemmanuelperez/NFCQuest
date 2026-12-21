@@ -844,7 +844,10 @@ export const CHAPITRES: Chapitre[] = [
               tracker. The fight stops when a hero falls (carry on, take back
               control or flee) and on your turn if you play a hero. Everything
               counts as if played by hand: HP on the sheets, then “End and log
-              the fight” (XP at the end); in a free fight, nothing stays.
+              the fight” (XP at the end); in a free fight, nothing stays. A
+              free fight also suits a duel (two dragons, a bet): move one of
+              them to side ◆ with “⇄”, start, and the end announces the winning
+              side and who is still standing.
             </p>
           </li>
           <li>

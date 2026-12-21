@@ -2989,4 +2989,13 @@ export const en: Dictionnaire = {
   'auto.j.rate': '{qui} misses {cible} ({arme}): {total} against AC {ca}.',
   'auto.j.soin': '{qui} heals {cible}: +{n} HP.',
   'auto.j.mort': '{qui}, death save: {de} (successes {s}, failures {e}).',
+
+  // ---------------------------------------------------------------- 6.9.1: the Questamatic in a free fight
+  'auto.campGagne': 'Side {camp} wins: {noms}',
+  'auto.campLibre': 'Side {camp}',
+  'auto.terminerLibre': 'End the fight (sheets go back)',
+  'auto.introLibre': 'Free fight: side ◆ against side ◇, one action per screen, the dice rolling. Place your bet! Nothing is recorded, and at the end all the sheets go back to how they were.',
+
+  // ---------------------------------------------------------------- 6.9.1: one side each
+  'auto.unSeulCamp': 'There must be at least one combatant on each side. In the tracker, open a combatant and tap “⇄” to move them to the other side.',
 };

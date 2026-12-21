@@ -887,6 +887,7 @@ function Suivi({
         cs={cs}
         b={b}
         fiches={heros}
+        libre={libre}
         onFermer={() => {
           setAuto(false);
           onRafraichir();

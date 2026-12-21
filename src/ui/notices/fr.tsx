@@ -851,7 +851,10 @@ export const CHAPITRES: Chapitre[] = [
               (continuer, reprendre la main ou fuir) et à ton tour si tu joues
               un héros. Tout compte comme à la main : PV sur les fiches, puis
               « Terminer et noter le combat » (XP au bilan) ; en combat
-              libre, rien ne reste.
+              libre, rien ne reste. Le combat libre s’y prête aussi pour un
+              duel (deux dragons, un pari) : passe l’un des deux dans le camp ◆
+              avec « ⇄ », lance, et la fin annonce le camp gagnant et qui
+              tient encore debout.
             </p>
           </li>
           <li>

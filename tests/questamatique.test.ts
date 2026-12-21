@@ -149,3 +149,13 @@ describe('le combat automatique', () => {
     expect(vainqueur(jusquauBout(nouvelEtat([acteurHeros(fragile, 1), ...ogres])).e)).toBe('eux');
   });
 });
+
+describe('le Questamatique en combat libre (6.9.1)', async () => {
+  const { texteFin } = await import('../src/ui/questamatique');
+  it('pas de Compagnie : on annonce le camp gagnant et qui tient debout', () => {
+    expect(texteFin('nous', true, ['Dragon rouge adulte'])).toContain('◆');
+    expect(texteFin('nous', true, ['Dragon rouge adulte'])).toContain('Dragon rouge adulte');
+    expect(texteFin('eux', true, ['Dragon bleu'])).toContain('◇');
+    expect(texteFin('nous', false, [])).not.toContain('◆');
+  });
+});

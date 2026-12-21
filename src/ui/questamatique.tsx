@@ -78,7 +78,14 @@ const signe = (n: number) => (n >= 0 ? `+ ${n}` : `− ${-n}`);
 /** Le nom d'une arme ou d'un sort tel qu'on le lit (le coup à mains nues, les soins). */
 const nomAction = (n: string) => (n === 'mainsNues' ? t('auto.mainsNues') : n === 'soins' ? t('auto.sort.soins') : n === 'mot-de-guerison' ? t('auto.sort.motDeGuerison') : n);
 
-function Recit({ ev, nom, cle }: { ev: Evenement; nom: (cle: string) => string; cle: number }) {
+/** 6.9.1 : l'annonce de la fin. En combat libre, pas de Compagnie : le camp gagnant, et qui tient debout. */
+export function texteFin(v: Camp | 'personne', libre: boolean, debouts: string[]): string {
+  if (v === 'personne') return t('auto.personne');
+  if (!libre) return v === 'nous' ? t('auto.victoire') : t('auto.defaite');
+  return t('auto.campGagne', { camp: v === 'nous' ? '◆' : '◇', noms: debouts.join(', ') });
+}
+
+function Recit({ ev, nom, cle, fin }: { ev: Evenement; nom: (cle: string) => string; cle: number; fin: (v: Camp | 'personne') => string }) {
   const de = (l: Lancer, nat?: number): Lancer => ({ ...l, total: nat ?? l.total, le: cle });
   switch (ev.type) {
     case 'attaque':
@@ -160,14 +167,14 @@ function Recit({ ev, nom, cle }: { ev: Evenement; nom: (cle: string) => string; 
     case 'fin':
       return (
         <div class={`auto-scene fin ${ev.vainqueur}`}>
-          <p class="auto-round">{ev.vainqueur === 'nous' ? t('auto.victoire') : ev.vainqueur === 'eux' ? t('auto.defaite') : t('auto.personne')}</p>
+          <p class="auto-round">{fin(ev.vainqueur)}</p>
         </div>
       );
   }
 }
 
 /** Une ligne du journal du combat automatique. */
-function ligneJournal(ev: Evenement, nom: (cle: string) => string): string | undefined {
+function ligneJournal(ev: Evenement, nom: (cle: string) => string, fin: (v: Camp | 'personne') => string): string | undefined {
   switch (ev.type) {
     case 'attaque':
       return ev.touche
@@ -182,7 +189,7 @@ function ligneJournal(ev: Evenement, nom: (cle: string) => string): string | und
     case 'round':
       return t('auto.round', { n: ev.round });
     case 'fin':
-      return ev.vainqueur === 'nous' ? t('auto.victoire') : ev.vainqueur === 'eux' ? t('auto.defaite') : t('auto.personne');
+      return fin(ev.vainqueur);
     default:
       return undefined;
   }
@@ -192,12 +199,15 @@ export function Questamatique({
   cs,
   b,
   fiches,
+  libre = false,
   onFermer,
   onTerminer,
 }: {
   cs: Combattant[];
   b: Bestiaire;
   fiches: Map<string, Heros>;
+  /** 6.9.1 : un combat libre (camp ◆ contre camp ◇) : pas de Compagnie, rien n'est noté. */
+  libre?: boolean;
   onFermer: () => void;
   onTerminer: (noter: boolean) => void;
 }) {
@@ -216,6 +226,8 @@ export function Questamatique({
   const noms = useRef(new Map<string, string>());
 
   const nom = (cle: string) => noms.current.get(cle) ?? '…';
+  const fin = (v: Camp | 'personne') =>
+    texteFin(v, libre, (etat?.acteurs ?? []).filter((a) => a.camp === v && debout(a)).map((a) => a.nom));
 
   const lancer = () => {
     // L'initiative : celle du suivi, sinon on la lance ici.
@@ -273,7 +285,7 @@ export function Questamatique({
     if (!ev) return;
     compteur.current++;
     setScene({ ev, n: compteur.current });
-    const ligne = ligneJournal(ev, nom);
+    const ligne = ligneJournal(ev, nom, (v) => texteFin(v, libre, e.acteurs.filter((a) => a.camp === v && debout(a)).map((a) => a.nom)));
     if (ligne) setJournal((j) => [ligne, ...j].slice(0, 80));
     if ((ev.type === 'attaque' || ev.type === 'mort') && des.son) bruitDeDes(ev.type === 'attaque' && ev.degats ? 1 + ev.degats.reduce((s, l) => s + l.des.length, 0) : 1);
     if (ev.type === 'tombe' && ev.compagnie) setArret('tombe');
@@ -303,13 +315,15 @@ export function Questamatique({
   // ---------------------------------------------------------------- avant le combat
   if (!etat) {
     const vivants = cs.filter((c) => (c.herosId ? fiches.has(c.herosId) : c.pv > 0));
+    // Il faut quelqu'un de chaque côté : en combat libre, « ⇄ » passe un combattant dans l'autre camp.
+    const deuxCamps = vivants.some((c) => campDe(c) === 'nous') && vivants.some((c) => campDe(c) === 'eux');
     return (
       <div class="questamatique" role="dialog" aria-modal="true" aria-label={t('auto.titre')}>
         <div class="auto-cadre">
           <h1>
             <Ico n="combat" /> {t('auto.titre')}
           </h1>
-          <p class="contexte">{t('auto.intro')}</p>
+          <p class="contexte">{t(libre ? 'auto.introLibre' : 'auto.intro')}</p>
           <p class="champ-titre">{t('auto.quiJoue')}</p>
           {vivants.map((c) => {
             const auto = !manuels.has(c.cle);
@@ -332,7 +346,7 @@ export function Questamatique({
           <p class="champ-titre">{t('auto.bonus')}</p>
           {(['nous', 'eux'] as Camp[]).map((camp) => (
             <div key={camp} class="auto-bonus-ligne">
-              <span class="auto-bonus-camp">{camp === 'nous' ? t('auto.campNous') : t('auto.campEux')}</span>
+              <span class="auto-bonus-camp">{libre ? t('auto.campLibre', { camp: camp === 'nous' ? '◆' : '◇' }) : camp === 'nous' ? t('auto.campNous') : t('auto.campEux')}</span>
               <button class="choix" onClick={() => setBonus({ ...bonus, [camp]: Math.max(-5, bonus[camp] - 1) })} aria-label={t('auto.moins')}>
                 −
               </button>
@@ -350,8 +364,9 @@ export function Questamatique({
               </button>
             ))}
           </div>
+          {!deuxCamps && <p class="carte info">{t('auto.unSeulCamp')}</p>}
           <div class="rangee">
-            <Bouton icone="combat" onClick={lancer}>
+            <Bouton icone="combat" onClick={lancer} desactive={!deuxCamps}>
               {t('auto.lancer')}
             </Bouton>
             <Bouton discret icone="retour" onClick={onFermer}>
@@ -372,7 +387,7 @@ export function Questamatique({
           {(bonus.nous || bonus.eux) ? <span class="auto-bonus">◆ {signe(bonus.nous)} · ◇ {signe(bonus.eux)}</span> : null}
         </p>
         <div class="auto-ecran" aria-live="polite">
-          {scene ? <Recit ev={scene.ev} nom={nom} cle={scene.n} /> : <p class="contexte">…</p>}
+          {scene ? <Recit ev={scene.ev} nom={nom} cle={scene.n} fin={fin} /> : <p class="contexte">…</p>}
         </div>
 
         {arret === 'tombe' && (
@@ -395,7 +410,7 @@ export function Questamatique({
         )}
         {arret === 'fin' && (
           <div class="rangee">
-            <Bouton icone="valider" onClick={() => onTerminer(true)}>{t('auto.noter')}</Bouton>
+            <Bouton icone="valider" onClick={() => onTerminer(true)}>{libre ? t('auto.terminerLibre') : t('auto.noter')}</Bouton>
             <Bouton discret onClick={onFermer}>{t('auto.fermer')}</Bouton>
           </div>
         )}
