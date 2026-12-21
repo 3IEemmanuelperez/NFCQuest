@@ -326,3 +326,12 @@ export function sonsDuPaysage(scene: Scene): SonPaysage[] {
   } else sons.push('oiseaux');
   return sons;
 }
+
+/**
+ * 6.7.2 : le volume selon ce qu'on voit du paysage en faisant défiler l'accueil. Bandeau entier à l'écran :
+ * plein son ; on s'en éloigne, le son se fait discret sans jamais tout à fait se taire.
+ */
+export function volumeSelonVue(partVisible: number): number {
+  const v = Math.min(1, Math.max(0, partVisible));
+  return 0.12 + 0.88 * v * v;
+}

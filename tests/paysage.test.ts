@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { declarerQuete, faireHalte, lireEtat, partir, traiterTap } from '../src/domaine/jeu';
-import { astre, couches, couleursCiel, crete, densiteEtoiles, lumiere, sceneDuVoyage, sonsDuPaysage, terrainParDefaut } from '../src/domaine/paysage';
+import { astre, couches, couleursCiel, crete, densiteEtoiles, lumiere, sceneDuVoyage, sonsDuPaysage, terrainParDefaut, volumeSelonVue } from '../src/domaine/paysage';
 import { changerReglage, REGLAGES_DEFAUT, reglages, relireReglages } from '../src/domaine/reglages';
 import type { Journee, Quete } from '../src/domaine/types';
 import { BaseQuete } from '../src/donnees/base';
@@ -163,5 +163,15 @@ describe('Les sons du paysage (6.7.1)', () => {
   });
   it('les sons de l’accueil sont décochés par défaut', () => {
     expect(REGLAGES_DEFAUT.paysageSon).toBe(false);
+  });
+});
+
+describe('Le son suit le défilement (6.7.2)', () => {
+  it('plein son face au paysage, discret quand on s’en éloigne, jamais tout à fait muet', () => {
+    expect(volumeSelonVue(1)).toBe(1);
+    expect(volumeSelonVue(0)).toBeCloseTo(0.12);
+    expect(volumeSelonVue(0.5)).toBeLessThan(0.5);
+    expect(volumeSelonVue(0.5)).toBeGreaterThan(volumeSelonVue(0.2));
+    expect(volumeSelonVue(3)).toBe(1);
   });
 });

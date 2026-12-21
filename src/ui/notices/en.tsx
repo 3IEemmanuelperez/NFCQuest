@@ -190,7 +190,8 @@ export const CHAPITRES: Chapitre[] = [
             at camp. On the home screen, the “Landscape sounds” box (unticked
             at first) brings them in waves: half a minute to a minute of
             sound, then one to three minutes of silence, and back they come.
-            The sky, its course and the fractal ridges come from the
+            They grow quiet as you scroll away from the landscape, and come
+            back as you scroll up to it. The sky, its course and the fractal ridges come from the
             landscape engine Emmanuel wrote for the PicoCalc.
           </li>
           <li>

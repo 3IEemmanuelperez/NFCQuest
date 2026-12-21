@@ -85,12 +85,13 @@ function tonnerre() {
 /** 6.7.1 : les sons du beau temps, pour le paysage de l'accueil : oiseaux, grillons, feu du camp. */
 export type Ambiance = SonPaysage;
 
-export function ambiance(m: Ambiance, fondu = 0.8, monte = 2): () => void {
+/** `sortie` : où brancher le son (6.7.2 : un volume commun que l'accueil règle selon le défilement). */
+export function ambiance(m: Ambiance, fondu = 0.8, monte = 2, sortie?: AudioNode): () => void {
   const a = contexte();
   if (!a) return () => {};
   const maitre = a.createGain();
   maitre.gain.value = 0;
-  maitre.connect(a.destination);
+  maitre.connect(sortie ?? a.destination);
   maitre.gain.linearRampToValueAtTime(1, a.currentTime + monte);
   const sources: AudioScheduledSourceNode[] = [];
   const minuteries: ReturnType<typeof setInterval>[] = [];

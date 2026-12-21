@@ -17,6 +17,7 @@ import {
   melanger,
   sceneDuVoyage,
   sonsDuPaysage,
+  volumeSelonVue,
   teinteSoleil,
   type Arbre,
   type Couche,
@@ -869,16 +870,32 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
  * Les sons du paysage. Par vagues sur l'accueil : une demi-minute à une minute de son qui monte doucement,
  * puis une à trois minutes de silence, et ça revient. En continu en plein écran. Tout se tait quand on s'en va.
  */
-function SonsPaysage({ sons, vagues }: { sons: SonPaysage[]; vagues: boolean }) {
+function SonsPaysage({ sons, vagues, cible }: { sons: SonPaysage[]; vagues: boolean; /** 6.7.2 : le bandeau, dont la part visible règle le volume. */ cible?: { current: HTMLElement | null } }) {
   const cle = sons.join(',');
   useEffect(() => {
     if (!sons.length) return;
+    const a = contexte();
+    if (!a) return;
+    // Un volume commun : plein quand le paysage est à l'écran, discret quand on s'en éloigne.
+    const niveau = a.createGain();
+    niveau.connect(a.destination);
+    let observateur: IntersectionObserver | undefined;
+    const el = cible?.current;
+    if (el && typeof IntersectionObserver === 'function') {
+      observateur = new IntersectionObserver(
+        ([e]) => {
+          if (e) niveau.gain.setTargetAtTime(volumeSelonVue(e.intersectionRatio), a.currentTime, 0.25);
+        },
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+      );
+      observateur.observe(el);
+    }
     let eteindre: (() => void)[] = [];
     let minuterie: ReturnType<typeof setTimeout> | undefined;
     let fini = false;
     const jouer = () => {
       if (fini) return;
-      eteindre = sons.map((s) => ambiance(s, vagues ? 4 : 0.8, vagues ? 5 : 2));
+      eteindre = sons.map((s) => ambiance(s, vagues ? 4 : 0.8, vagues ? 5 : 2, niveau));
       if (vagues) minuterie = setTimeout(taire, (30 + Math.random() * 30) * 1000);
     };
     const taire = () => {
@@ -895,6 +912,8 @@ function SonsPaysage({ sons, vagues }: { sons: SonPaysage[]; vagues: boolean }) 
       clearTimeout(minuterie);
       for (const e of ['pointerdown', 'touchend', 'keydown']) window.removeEventListener(e, reveil);
       for (const f of eteindre) f();
+      observateur?.disconnect();
+      setTimeout(() => niveau.disconnect(), 5000);
     };
   }, [cle, vagues]);
   return null;
@@ -923,6 +942,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const [lieu, setLieu] = useState<Lieu>();
   const [ouvert, setOuvert] = useState(false);
   const [minute, setMinute] = useState(0);
+  const bandeau = useRef<HTMLButtonElement>(null);
   const lieuId = etat.journee?.lieuId;
   useEffect(() => {
     if (lieuId) base.lieux.get(lieuId).then(setLieu);
@@ -955,9 +975,9 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   );
   return (
     <>
-      <button class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
+      <button ref={bandeau} class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
         {!ouvert && <Paysage scene={scene} style={reg.paysageStyle} />}
-        {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues />}
+        {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues cible={bandeau} />}
         {legende}
       </button>
       {ouvert && (

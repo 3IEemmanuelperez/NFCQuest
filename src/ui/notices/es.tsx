@@ -191,7 +191,9 @@ export const CHAPITRES: Chapitre[] = [
             pájaros de día, los grillos de noche, la hoguera en el campamento.
             En el inicio, la casilla «Sonidos del paisaje» (desmarcada al
             principio) los trae por oleadas: de medio minuto a un minuto de
-            sonido, luego de uno a tres minutos de silencio, y vuelven. El cielo, su curso y
+            sonido, luego de uno a tres minutos de silencio, y vuelven. Se
+            vuelven discretos al desplazarte lejos del paisaje, y regresan al
+            subir hacia él. El cielo, su curso y
             las crestas fractales vienen del motor de paisajes que Emmanuel
             escribió para la PicoCalc.
           </li>

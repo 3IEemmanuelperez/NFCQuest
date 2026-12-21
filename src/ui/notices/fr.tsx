@@ -187,7 +187,9 @@ export const CHAPITRES: Chapitre[] = [
             jour, les grillons la nuit, le feu au camp. Sur l’accueil, la case
             « Sons du paysage » (décochée au départ) les fait venir par
             vagues : une demi-minute à une minute de son, puis une à trois
-            minutes de silence, et ils reviennent. Le ciel, sa course et les crêtes
+            minutes de silence, et ils reviennent. Ils se font discrets quand
+            tu fais défiler l’accueil loin du paysage, et reviennent en y
+            remontant. Le ciel, sa course et les crêtes
             fractales viennent du moteur de paysages qu’Emmanuel avait écrit
             pour le PicoCalc.
           </li>
