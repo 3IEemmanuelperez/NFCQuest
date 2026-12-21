@@ -4044,6 +4044,32 @@ main {
 .editeur-donjon .ed-secret {
   fill: #2a4a1d;
 }
+
+/* 6.2 : le dehors, dans l'éditeur et sur la carte. */
+.editeur-donjon .ed-dehors,
+.carte-donjon .dehors {
+  fill: #14261a;
+}
+.editeur-donjon .ed-haie,
+.carte-donjon .haie {
+  fill: #2f6b3a;
+}
+.editeur-donjon .ed-arbre,
+.carte-donjon .arbre {
+  fill: #3f8f4f;
+}
+.editeur-donjon .ed-rocher,
+.carte-donjon .rocher {
+  fill: #6e685c;
+}
+.editeur-donjon .ed-eau,
+.carte-donjon .eau {
+  fill: #2a5f8f;
+}
+.editeur-donjon .ed-caverne,
+.carte-donjon .caverne {
+  fill: #5a4632;
+}
 .editeur-donjon .ed-pointee {
   stroke: var(--ph);
   stroke-width: 1.5;

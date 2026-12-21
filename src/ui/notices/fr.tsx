@@ -981,11 +981,20 @@ export const CHAPITRES: Chapitre[] = [
             (or) et l’escalier (bleu).
           </li>
           <li>
+            <strong>Le dehors</strong> : un donjon peut aussi se jouer à ciel
+            ouvert, ou mêler pierre et nature. Les haies dessinent des murs de
+            verdure ; les arbres, les rochers et l’eau barrent le passage sans
+            cacher ce qui est derrière ; sous le ciel ouvert, on voit loin, même sans torche ; et là-haut, pas de plafond, mais des
+            étoiles. Une entrée de caverne descend au niveau
+            d’en dessous, comme un escalier. Dans l’éditeur, ce sont six
+            pinceaux de plus ; sur la carte, des couleurs à part.
+          </li>
+          <li>
             <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
             moyen ou grand, avec salles, coffres, pièges, escalier et, souvent,
             un passage secret vers un caveau) ; un fichier CSV au format du
             PicoCalc (0 couloir, 1 mur, et en plus 2 coffre, 3 piège, 4
-            escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret ;
+            escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret, et dehors 8 haie, 9 arbre, 10 rocher, 11 eau, 12 ciel ouvert, 13 entrée de caverne ;
             une ligne « --- » entre deux niveaux ; jusqu’à 100 × 100) ; ou
             dessiné sur une grille, case par case. « CSV » l’exporte dans ce
             même format : la géométrie seule, sans les déclencheurs, les lieux

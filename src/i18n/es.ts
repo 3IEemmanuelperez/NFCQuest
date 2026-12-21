@@ -1804,7 +1804,7 @@ export const es: Dictionnaire = {
   'editeur.retirerNiveauQ': '¿Quitar el nivel {n} y todo lo que contiene?',
   'editeur.declencheur': '! Disparador',
   'editeur.toucheCase': 'Toca la casilla donde deberá estar el héroe.',
-  'editeur.aide': 'Toca o desliza sobre las casillas. Los bordes siguen siendo muros. Una o varias entradas, cada una puede llevar a un lugar. Una escala de mano une dos niveles en el mismo sitio: ponla en ambos.',
+  'editeur.aide': 'Toca o desliza sobre las casillas. Los bordes siguen cerrados: muros, o setos, árboles, rocas, agua. Una o varias entradas, cada una puede llevar a un lugar. Una escala de mano une dos niveles en el mismo sitio: ponla en ambos.',
   'editeur.pos': 'Pos {x}/{y}',
   'editeur.niv': ' · Niv {n}',
   'editeur.declencheursEn': 'Disparadores en {x}/{y}',
@@ -1863,10 +1863,10 @@ export const es: Dictionnaire = {
   'liste.tailles': 'Pequeña|Mediana|Grande',
   'liste.descendre': 'Bajar',
   'liste.csv': 'Un archivo CSV',
-  'liste.csvAide': 'El formato del PicoCalc: 0 pasillo, 1 muro; además, 2 cofre, 3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7 pasadizo secreto. Una línea «---» entre dos niveles. Hasta 100 × 100.',
+  'liste.csvAide': 'El formato del PicoCalc: 0 pasillo, 1 muro; además, 2 cofre, 3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7 pasadizo secreto; fuera, 8 seto, 9 árbol, 10 roca, 11 agua, 12 cielo abierto, 13 entrada de cueva. Una línea «---» entre dos niveles. Hasta 100 × 100.',
   'liste.monDonjon': 'Mi mazmorra',
   'liste.dessiner': 'Dibujarla',
-  'liste.dessinerAide': 'Una cuadrícula de 15 × 15, en uno o varios niveles: muros, pasillos, cofres, trampas, escaleras, escalas de mano, pasadizos secretos, y disparadores para el botón Acción.',
+  'liste.dessinerAide': 'Una cuadrícula de 15 × 15, en uno o varios niveles: muros, pasillos, cofres, trampas, escaleras, escalas de mano, pasadizos secretos, el exterior (setos, árboles, rocas, agua, cielo abierto, cuevas), y disparadores para el botón Acción.',
   'liste.niveaux': ' × {n} niveles',
   'liste.etage': ' · piso {n}',
   'liste.declencheurs.un': ' · {n} disparador',
@@ -2788,4 +2788,21 @@ export const es: Dictionnaire = {
   'especeF.nain': 'Enana',
   'especeF.orc': 'Orca',
   'especeF.tieffelin': 'Tiflin',
+
+  // ---------------------------------------------------------------- El exterior (6.2)
+  'case.dehors': 'Cielo abierto',
+  'case.haie': 'Seto',
+  'case.arbre': 'Árbol',
+  'case.rocher': 'Roca',
+  'case.eau': 'Agua',
+  'case.caverne': 'Cueva',
+
+  // ---------------------------------------------------------------- El exterior (6.2) · luz
+  'donjon.cielOuvert': 'a cielo abierto',
+
+  // ---------------------------------------------------------------- El exterior (6.2) · obstáculos
+  'donjon.uneHaie': 'Un seto espeso.',
+  'donjon.unArbre': 'Un árbol.',
+  'donjon.unRocher': 'Una roca.',
+  'donjon.deLEau': 'El agua corta el paso.',
 };

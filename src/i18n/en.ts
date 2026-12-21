@@ -1804,7 +1804,7 @@ export const en: Dictionnaire = {
   'editeur.retirerNiveauQ': 'Remove level {n} and everything in it?',
   'editeur.declencheur': '! Trigger',
   'editeur.toucheCase': 'Tap the square where the hero must stand.',
-  'editeur.aide': 'Tap or swipe over the squares. The edges stay walls. One or more entrances, each can lead to a place. A ladder links two levels at the same spot: place it on both.',
+  'editeur.aide': 'Tap or swipe over the squares. The edges stay closed: walls, or hedges, trees, boulders, water. One or more entrances, each can lead to a place. A ladder links two levels at the same spot: place it on both.',
   'editeur.pos': 'Pos {x}/{y}',
   'editeur.niv': ' · Lvl {n}',
   'editeur.declencheursEn': 'Triggers at {x}/{y}',
@@ -1863,10 +1863,10 @@ export const en: Dictionnaire = {
   'liste.tailles': 'Small|Medium|Large',
   'liste.descendre': 'Go down',
   'liste.csv': 'A CSV file',
-  'liste.csvAide': 'The PicoCalc format: 0 corridor, 1 wall; plus 2 chest, 3 trap, 4 stairs, 5 entrance (one or more), 6 ladder, 7 secret passage. A “---” line between two levels. Up to 100 × 100.',
+  'liste.csvAide': 'The PicoCalc format: 0 corridor, 1 wall; plus 2 chest, 3 trap, 4 stairs, 5 entrance (one or more), 6 ladder, 7 secret passage; outdoors, 8 hedge, 9 tree, 10 boulder, 11 water, 12 open sky, 13 cave entrance. A “---” line between two levels. Up to 100 × 100.',
   'liste.monDonjon': 'My dungeon',
   'liste.dessiner': 'Draw it',
-  'liste.dessinerAide': 'A 15 × 15 grid, on one or more levels: walls, corridors, chests, traps, stairs, ladders, secret passages, and triggers for the Action button.',
+  'liste.dessinerAide': 'A 15 × 15 grid, on one or more levels: walls, corridors, chests, traps, stairs, ladders, secret passages, the outdoors (hedges, trees, boulders, water, open sky, caves), and triggers for the Action button.',
   'liste.niveaux': ' × {n} levels',
   'liste.etage': ' · floor {n}',
   'liste.declencheurs.un': ' · {n} trigger',
@@ -2788,4 +2788,21 @@ export const en: Dictionnaire = {
   'especeF.nain': 'Dwarf',
   'especeF.orc': 'Orc',
   'especeF.tieffelin': 'Tiefling',
+
+  // ---------------------------------------------------------------- Outdoors (6.2)
+  'case.dehors': 'Open sky',
+  'case.haie': 'Hedge',
+  'case.arbre': 'Tree',
+  'case.rocher': 'Boulder',
+  'case.eau': 'Water',
+  'case.caverne': 'Cave',
+
+  // ---------------------------------------------------------------- Outdoors (6.2) · light
+  'donjon.cielOuvert': 'under the open sky',
+
+  // ---------------------------------------------------------------- Outdoors (6.2) · obstacles
+  'donjon.uneHaie': 'A thick hedge.',
+  'donjon.unArbre': 'A tree.',
+  'donjon.unRocher': 'A boulder.',
+  'donjon.deLEau': 'Water bars the way.',
 };

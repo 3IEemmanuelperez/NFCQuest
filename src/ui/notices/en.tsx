@@ -973,11 +973,20 @@ export const CHAPITRES: Chapitre[] = [
             (gold) and the stairs (blue).
           </li>
           <li>
+            <strong>Outdoors</strong>: a dungeon can also be played under the
+            open sky, or mix stone and nature. Hedges draw green walls; trees,
+            boulders and water bar the way without hiding what lies behind;
+            under the open sky you see far, even without a torch, and above
+            you, no ceiling, but stars. A cave entrance goes
+            down to the level below, like stairs. In the editor, these are six
+            more brushes; on the map, colors of their own.
+          </li>
+          <li>
             <strong>Three ways to get a dungeon</strong>: random (small, medium
             or large, with rooms, chests, traps, stairs and, often, a secret
             passage to a vault); a CSV file in the PicoCalc format (0 corridor,
             1 wall, and also 2 chest, 3 trap, 4 stairs, 5 entrance (one or
-            several), 6 ladder, 7 secret passage; a “---” line between two
+            several), 6 ladder, 7 secret passage, and outdoors 8 hedge, 9 tree, 10 boulder, 11 water, 12 open sky, 13 cave entrance; a “---” line between two
             levels; up to 100 × 100); or drawn on a grid, square by square.
             “CSV” exports it in that same format: the geometry alone, without
             the triggers, the places or the population (they stay in the

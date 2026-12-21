@@ -4,7 +4,7 @@
 // puis ce qui arrive en cas de réussite ou d'échec. Sinon, le donjon répond de lui-même : on
 // peut toujours chercher un passage secret, monter une échelle, ouvrir un coffre, écouter.
 import { CARACS, NOMS_CARACS_LONGS, type Carac } from './bestiaire';
-import { caseBrute, ddSecret, devant, directionDe, indice, passages, relative, type Cap, type Donjon } from './donjon';
+import { caseBrute, ddSecret, descend, devant, directionDe, indice, passages, relative, type Cap, type Donjon } from './donjon';
 import { choisir, type Hasard } from './hasard';
 import { COMPETENCES, nomCompetence } from './heros';
 import { cleNom } from './lieux';
@@ -213,7 +213,7 @@ export function complementsIci(d: Donjon, sac: string[]): ChoixComplement[] {
   const z = d.z ?? 0;
   if (ici === 'C') pose('coffre');
   if (ici === 'E') pose('echelle');
-  if (ici === 'S' || (z > 0 && caseBrute(d, d.x, d.y, z - 1) === 'S')) pose('escalier');
+  if (descend(ici) || (z > 0 && descend(caseBrute(d, d.x, d.y, z - 1)))) pose('escalier');
   for (const o of [...new Set(sac)]) l.push({ cle: 'objet', nom: o, objet: o });
   return l;
 }

@@ -16,8 +16,10 @@ import { type Carac } from './bestiaire';
 /**
  * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' entrée (5.7 : il peut y en avoir plusieurs),
  * 'E' échelle (relie deux niveaux, à la même place), 'P' passage secret (un mur tant qu'il n'est pas ouvert).
+ * 6.2, le dehors : 'H' haie (un mur végétal), 'A' arbre, 'R' rocher, 'W' eau (on les voit mais on ne les traverse pas),
+ * 'O' sol à ciel ouvert, 'K' entrée de caverne (elle descend, comme un escalier).
  */
-export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P';
+export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P' | 'H' | 'A' | 'R' | 'W' | 'O' | 'K';
 export type Cap = 0 | 1 | 2 | 3; // 0 Nord, 1 Est, 2 Sud, 3 Ouest
 export type OrigineDonjon = 'hasard' | 'csv' | 'dessin';
 
@@ -112,7 +114,12 @@ export function caseBrute(d: Grille, x: number, y: number, z = d.z ?? 0): Case {
   return d.cases[indice(d, x, y, z)] as Case;
 }
 
-export const estMur = (c: Case) => c === '#';
+/** Une case qu'on ne traverse pas : un mur, une haie, un arbre, un rocher, l'eau (6.2). */
+export const estMur = (c: Case) => c === '#' || c === 'H' || c === 'A' || c === 'R' || c === 'W';
+/** Une paroi : elle arrête le regard (un mur, une haie). Un arbre, un rocher ou l'eau laissent voir derrière. */
+export const bloqueVue = (c: Case) => c === '#' || c === 'H';
+/** Ce qui fait descendre : un escalier, une entrée de caverne (6.2). */
+export const descend = (c: Case) => c === 'S' || c === 'K';
 
 /** La case à `avant` pas devant et `cote` pas sur le côté (négatif = gauche), vue depuis le héros. */
 export function relative(d: Grille & Pick<Donjon, 'x' | 'y' | 'cap'> & { ouverts?: number[] }, avant: number, cote: number): Case {
@@ -236,9 +243,15 @@ function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | und
 
 /**
  * 0 = couloir, 1 = mur, comme le DC06c du PicoCalc ; en plus, 2 = coffre, 3 = piège, 4 = escalier,
- * 5 = entrée (une ou plusieurs), 6 = échelle, 7 = passage secret. Plusieurs niveaux : une ligne « --- » entre deux.
- * Les bords sont remis en mur. Séparateurs acceptés : virgule, point-virgule, tabulation, espace.
+ * 5 = entrée (une ou plusieurs), 6 = échelle, 7 = passage secret ; 6.2, le dehors : 8 = haie, 9 = arbre,
+ * 10 = rocher, 11 = eau, 12 = sol à ciel ouvert, 13 = entrée de caverne. Plusieurs niveaux : une ligne « --- » entre deux.
+ * Les bords sont remis en mur, sauf s'ils sont déjà un obstacle (une haie, des arbres…).
+ * Séparateurs acceptés : virgule, point-virgule, tabulation, espace.
  */
+const CODES_CSV: Record<string, Case> = {
+  '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P',
+  '8': 'H', '9': 'A', '10': 'R', '11': 'W', '12': 'O', '13': 'K',
+};
 export function lireCsv(texte: string): Grille {
   const blocs: string[][] = [[]];
   for (const brut of texte.replace(/\r/g, '').split('\n')) {
@@ -256,14 +269,15 @@ export function lireCsv(texte: string): Grille {
   const hauteur = Math.max(...couches.map((c) => c.length));
   if (largeur < 3 || hauteur < 3) throw new Error(t('donjon.erreur.petit'));
   if (largeur > 100 || hauteur > 100) throw new Error(t('donjon.erreur.grand'));
-  const code: Record<string, Case> = { '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P' };
+  const code = CODES_CSV;
   let cases = '';
   for (const rangs of couches)
     for (let y = 0; y < hauteur; y++)
       for (let x = 0; x < largeur; x++) {
         const bord = x === 0 || y === 0 || x === largeur - 1 || y === hauteur - 1;
         const v = rangs[y]?.[x];
-        cases += bord ? '#' : (v !== undefined && code[v]) || '#';
+        const c = (v !== undefined && code[v]) || '#';
+        cases += bord && !estMur(c) ? '#' : c;
       }
   const d = { largeur, hauteur, cases };
   if (!premiereCaseLibre(d)) throw new Error(t('donjon.erreur.couloir'));
@@ -271,7 +285,7 @@ export function lireCsv(texte: string): Grille {
 }
 
 export function versCsv(d: Grille): string {
-  const code: Record<Case, string> = { '.': '0', '#': '1', C: '2', T: '3', S: '4', D: '5', E: '6', P: '7' };
+  const code = Object.fromEntries(Object.entries(CODES_CSV).map(([k, c]) => [c, k])) as Record<Case, string>;
   const out: string[] = [];
   const plan = d.largeur * d.hauteur;
   for (let z = 0; z < nbNiveaux(d); z++) {
@@ -292,7 +306,9 @@ export function grilleVide(largeur: number, hauteur: number): Pick<Donjon, 'larg
 }
 
 export function poserCase(d: Grille, x: number, y: number, c: Case, z = 0): string {
-  if (x <= 0 || y <= 0 || x >= d.largeur - 1 || y >= d.hauteur - 1) return d.cases;
+  // Les bords restent fermés : un mur, ou un obstacle du dehors (une haie, des arbres…).
+  if ((x <= 0 || y <= 0 || x >= d.largeur - 1 || y >= d.hauteur - 1) && !estMur(c)) return d.cases;
+  if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur) return d.cases;
   let cases = d.cases;
   return remplacer(cases, indice(d, x, y, z), c);
 }
@@ -359,7 +375,7 @@ export function voir(d: Donjon): Donjon {
     const droite = ((d.cap + 1) % 4) as Cap;
     marque(x + DX[droite], y + DY[droite]);
     marque(x - DX[droite], y - DY[droite]);
-    if (estMur(caseEn(d, x, y))) break;
+    if (bloqueVue(caseEn(d, x, y))) break;
   }
   return { ...d, vues };
 }
@@ -397,7 +413,7 @@ export function evenementSur(d: Donjon, h: Hasard, facteur = 1): Evenement | und
   const c = d.cases[i] as Case;
   if (c === 'C' && !d.faits.includes(i)) return { type: 'coffre', i };
   if (c === 'T' && !d.faits.includes(i)) return d.reperes?.includes(i) ? { type: 'piege-repere', i } : { type: 'piege', i };
-  if (c === 'S') return { type: 'escalier' };
+  if (descend(c)) return { type: 'escalier' };
   if (facteur > 0 && d.pas >= 4 && h() < Math.min(0.35 * facteur, 0.03 * d.pas * facteur)) return { type: 'rencontre' };
   return undefined;
 }
@@ -418,10 +434,10 @@ export function passages(d: Donjon): { monter: boolean; descendre: 'niveau' | 'e
   const ici = caseBrute(d, d.x, d.y);
   const dessus = z > 0 ? caseBrute(d, d.x, d.y, z - 1) : '#';
   const dessous = z + 1 < n ? caseBrute(d, d.x, d.y, z + 1) : '#';
-  const monter = (ici === 'E' && dessus === 'E') || dessus === 'S';
+  const monter = (ici === 'E' && dessus === 'E') || descend(dessus);
   let descendre: 'niveau' | 'etage' | false = false;
   if (ici === 'E' && dessous === 'E') descendre = 'niveau';
-  else if (ici === 'S') descendre = d.origine === 'hasard' ? 'etage' : z + 1 < n ? 'niveau' : false;
+  else if (descend(ici)) descendre = d.origine === 'hasard' ? 'etage' : z + 1 < n ? 'niveau' : false;
   return { monter, descendre };
 }
 

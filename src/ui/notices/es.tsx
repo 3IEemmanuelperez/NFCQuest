@@ -991,12 +991,21 @@ export const CHAPITRES: Chapitre[] = [
             (dorado) y las escaleras (azul).
           </li>
           <li>
+            <strong>El exterior</strong>: una mazmorra también puede jugarse a
+            cielo abierto, o mezclar piedra y naturaleza. Los setos dibujan
+            muros de verdor; los árboles, las rocas y el agua cortan el paso
+            sin ocultar lo que hay detrás; bajo el cielo abierto se ve lejos,
+            incluso sin antorcha, y arriba no hay techo, sino estrellas. Una entrada de cueva baja al nivel de abajo, como
+            una escalera. En el editor son seis pinceles más; en el mapa,
+            colores propios.
+          </li>
+          <li>
             <strong>Tres maneras de tener una mazmorra</strong>: al azar
             (pequeña, mediana o grande, con salas, cofres, trampas, escaleras
             y, a menudo, un pasadizo secreto hacia una cámara); un archivo CSV
             en el formato de la PicoCalc (0 pasillo, 1 muro, y también 2 cofre,
             3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7
-            pasadizo secreto; una línea «---» entre dos niveles; hasta 100 ×
+            pasadizo secreto, y fuera 8 seto, 9 árbol, 10 roca, 11 agua, 12 cielo abierto, 13 entrada de cueva; una línea «---» entre dos niveles; hasta 100 ×
             100); o dibujada en una cuadrícula, casilla a casilla. «CSV» la
             exporta en ese mismo formato: solo la geometría, sin los
             disparadores, los lugares ni la población (se quedan en la copia

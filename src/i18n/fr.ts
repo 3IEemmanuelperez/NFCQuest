@@ -1802,7 +1802,7 @@ export const fr = {
   'editeur.retirerNiveauQ': 'Retirer le niveau {n} et tout ce qu’il contient ?',
   'editeur.declencheur': '! Déclencheur',
   'editeur.toucheCase': 'Touche la case où le héros devra se tenir.',
-  'editeur.aide': 'Touche ou glisse sur les cases. Les bords restent des murs. Une ou plusieurs entrées, chacune peut mener à un lieu. Une échelle relie deux niveaux à la même place : pose-la sur les deux.',
+  'editeur.aide': 'Touche ou glisse sur les cases. Les bords restent fermés : murs, ou haies, arbres, rochers, eau. Une ou plusieurs entrées, chacune peut mener à un lieu. Une échelle relie deux niveaux à la même place : pose-la sur les deux.',
   'editeur.pos': 'Pos {x}/{y}',
   'editeur.niv': ' · Niv {n}',
   'editeur.declencheursEn': 'Déclencheurs en {x}/{y}',
@@ -1861,10 +1861,10 @@ export const fr = {
   'liste.tailles': 'Petit|Moyen|Grand',
   'liste.descendre': 'Descendre',
   'liste.csv': 'Un fichier CSV',
-  'liste.csvAide': 'Le format du PicoCalc : 0 couloir, 1 mur ; en plus, 2 coffre, 3 piège, 4 escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret. Une ligne « --- » entre deux niveaux. Jusqu’à 100 × 100.',
+  'liste.csvAide': 'Le format du PicoCalc : 0 couloir, 1 mur ; en plus, 2 coffre, 3 piège, 4 escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret ; dehors, 8 haie, 9 arbre, 10 rocher, 11 eau, 12 ciel ouvert, 13 entrée de caverne. Une ligne « --- » entre deux niveaux. Jusqu’à 100 × 100.',
   'liste.monDonjon': 'Mon donjon',
   'liste.dessiner': 'Le dessiner',
-  'liste.dessinerAide': 'Une grille de 15 × 15, sur un ou plusieurs niveaux : murs, couloirs, coffres, pièges, escaliers, échelles, passages secrets, et des déclencheurs pour le bouton Action.',
+  'liste.dessinerAide': 'Une grille de 15 × 15, sur un ou plusieurs niveaux : murs, couloirs, coffres, pièges, escaliers, échelles, passages secrets, le dehors (haies, arbres, rochers, eau, ciel ouvert, caverne), et des déclencheurs pour le bouton Action.',
   'liste.niveaux': ' × {n} niveaux',
   'liste.etage': ' · étage {n}',
   'liste.declencheurs.un': ' · {n} déclencheur',
@@ -2786,6 +2786,23 @@ export const fr = {
   'especeF.nain': 'Naine',
   'especeF.orc': 'Orc',
   'especeF.tieffelin': 'Tieffeline',
+
+  // ---------------------------------------------------------------- Le dehors (6.2)
+  'case.dehors': 'Ciel ouvert',
+  'case.haie': 'Haie',
+  'case.arbre': 'Arbre',
+  'case.rocher': 'Rocher',
+  'case.eau': 'Eau',
+  'case.caverne': 'Caverne',
+
+  // ---------------------------------------------------------------- Le dehors (6.2) · lumière
+  'donjon.cielOuvert': 'à ciel ouvert',
+
+  // ---------------------------------------------------------------- Le dehors (6.2) · obstacles
+  'donjon.uneHaie': 'Une haie épaisse.',
+  'donjon.unArbre': 'Un arbre.',
+  'donjon.unRocher': 'Un rocher.',
+  'donjon.deLEau': 'De l’eau barre le passage.',
 } as const;
 
 export type Cle = keyof typeof fr;

@@ -55,6 +55,7 @@ import {
   type Evenement,
   type Geste,
   type Piege,
+  bloqueVue,
 } from '../domaine/donjon';
 import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_CARACS_LONGS, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
@@ -132,11 +133,73 @@ const milieu = (k: number): Rect => {
 
 type Ligne = [number, number, number, number, number?]; // x1 y1 x2 y2 opacité
 
+/** 6.2 : un bord de haie, ondulé, entre deux points (le feuillage déborde vers le haut). */
+function feuillage(L: Ligne[], x1: number, y1: number, x2: number, y2: number, o: number, n = 6) {
+  const amp = Math.max(1.5, Math.hypot(x2 - x1, y2 - y1) / (n * 2.2));
+  let px = x1;
+  let py = y1;
+  for (let j = 1; j <= n * 2; j++) {
+    const f = j / (n * 2);
+    const x = x1 + (x2 - x1) * f;
+    const y = y1 + (y2 - y1) * f - (j % 2 ? amp : 0);
+    L.push([px, py, x, y, o]);
+    px = x;
+    py = y;
+  }
+}
+
+/** Une paroi de face (mur ou haie) : le rectangle r, ses pierres ou ses feuilles. */
+function paroiFace(L: Ligne[], c: Case, r: Rect, o: number, proche: boolean) {
+  const seg = (x1: number, y1: number, x2: number, y2: number, oo = o) => L.push([x1, y1, x2, y2, oo]);
+  seg(r.l, r.b, r.r, r.b);
+  seg(r.l, r.t, r.l, r.b);
+  seg(r.r, r.t, r.r, r.b);
+  if (c === 'H') {
+    feuillage(L, r.l, r.t, r.r, r.t, o, 7);
+    if (proche) {
+      // Quelques feuilles, en petits chevrons.
+      const w = r.r - r.l;
+      const h = r.b - r.t;
+      for (const [fx, fy] of [[0.2, 0.3], [0.55, 0.22], [0.8, 0.45], [0.35, 0.62], [0.68, 0.75], [0.15, 0.82]] as const) {
+        const x = r.l + w * fx;
+        const y = r.t + h * fy;
+        const s = w * 0.035;
+        seg(x - s, y - s, x, y, o * 0.4);
+        seg(x, y, x + s, y - s, o * 0.4);
+      }
+    }
+    return;
+  }
+  seg(r.l, r.t, r.r, r.t);
+  // Quelques pierres, pour le mur d'à côté.
+  if (proche) {
+    const h = (r.b - r.t) / 4;
+    for (let j = 1; j < 4; j++) seg(r.l, r.t + j * h, r.r, r.t + j * h, o * 0.35);
+  }
+}
+
+/** 6.2 : quelques étoiles au-dessus de l'horizon, quand on est à ciel ouvert ; elles tournent avec le regard. */
+function etoiles(L: Ligne[], cap: number) {
+  const haut = rect(1).t;
+  const pos = [[0.12, 0.3], [0.27, 0.55], [0.41, 0.2], [0.58, 0.45], [0.72, 0.15], [0.86, 0.5], [0.95, 0.28]];
+  for (let j = 0; j < pos.length; j++) {
+    const [fx, fy] = pos[(j + cap * 2) % pos.length]!;
+    const x = W * ((fx + cap * 0.23) % 1);
+    const y = haut * fy;
+    const s = j % 3 === 0 ? 2.4 : 1.5;
+    L.push([x - s, y, x + s, y, 0.7]);
+    L.push([x, y - s, x, y + s, 0.7]);
+  }
+}
+
 export function lignesVue(d: Donjon): Ligne[] {
   const L: Ligne[] = [];
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
   const loin = Math.min(PROFONDEUR, d.portee ?? PROFONDEUR);
+  // 6.2 : à ciel ouvert, pas de plafond, et les étoiles.
+  const dehors = (k: number, cote = 0) => relative(d, k, cote) === 'O';
+  if (dehors(0)) etoiles(L, d.cap);
   for (let k = 0; k < loin; k++) {
     const a = rect(k);
     const b = rect(k + 1);
@@ -145,43 +208,100 @@ export function lignesVue(d: Donjon): Ligne[] {
     for (const cote of [-1, 1] as const) {
       const xa = cote < 0 ? a.l : a.r;
       const xb = cote < 0 ? b.l : b.r;
-      if (relative(d, k, cote) === '#') {
-        seg(xa, a.t, xb, b.t, o);
+      const c = relative(d, k, cote);
+      if (bloqueVue(c)) {
+        if (c === 'H') feuillage(L, xa, a.t, xb, b.t, o, Math.max(2, 5 - k));
+        else seg(xa, a.t, xb, b.t, o);
         seg(xa, a.b, xb, b.b, o);
         seg(xb, b.t, xb, b.b, o);
         if (k === 0) seg(xa, a.t, xa, a.b, o);
       } else {
-        // Un passage : on voit le mur du fond du couloir de côté, s'il y en a un.
-        if (relative(d, k + 1, cote) === '#' || relative(d, k, cote * 2) === '#') {
-          seg(xa, b.t, xb, b.t, o);
+        // Un passage : on voit la paroi du fond du couloir de côté, s'il y en a une.
+        const fond = bloqueVue(relative(d, k + 1, cote)) ? relative(d, k + 1, cote) : bloqueVue(relative(d, k, cote * 2)) ? relative(d, k, cote * 2) : undefined;
+        if (fond) {
+          if (fond === 'H') feuillage(L, xa, b.t, xb, b.t, o, 2);
+          else seg(xa, b.t, xb, b.t, o);
           seg(xa, b.b, xb, b.b, o);
           seg(xa, b.t, xa, b.b, o);
           seg(xb, b.t, xb, b.b, o);
         }
         // Le sol du passage.
         seg(xa, a.b, xb, b.b, o * 0.45);
+        // Un arbre, un rocher ou l'eau, sur le côté (6.2).
+        if (k >= 1) obstacle(c, milieu(k), cote, L, o);
       }
     }
-    // Le sol et le plafond, en lignes fines, pour la profondeur.
+    // Le sol et le plafond, en lignes fines, pour la profondeur (pas de plafond à ciel ouvert).
     seg(b.l, b.b, b.r, b.b, o * 0.45);
-    seg(b.l, b.t, b.r, b.t, o * 0.3);
-    // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert).
+    if (!dehors(k) && !dehors(k + 1)) seg(b.l, b.t, b.r, b.t, o * 0.3);
+    // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert, arbre, rocher, eau, caverne).
     if (k >= 1 || relative(d, 0, 0) === 'E') objet(d, k, L, o);
-    // Le mur d'en face.
-    if (relative(d, k + 1, 0) === '#') {
-      seg(b.l, b.t, b.r, b.t, o);
-      seg(b.l, b.b, b.r, b.b, o);
-      seg(b.l, b.t, b.l, b.b, o);
-      seg(b.r, b.t, b.r, b.b, o);
-      // Quelques pierres, pour le mur d'à côté.
-      if (k <= 1) {
-        const h = (b.b - b.t) / 4;
-        for (let j = 1; j < 4; j++) seg(b.l, b.t + j * h, b.r, b.t + j * h, o * 0.35);
-      }
+    // La paroi d'en face.
+    const face = relative(d, k + 1, 0);
+    if (bloqueVue(face)) {
+      paroiFace(L, face, b, o, k <= 1);
       return L;
     }
   }
   return L;
+}
+
+/** 6.2 : un arbre, un rocher ou l'eau, au centre m de sa case ; `cote` le décale d'une case (−1 gauche, 1 droite). */
+function obstacle(c: Case, m: Rect, cote: number, L: Ligne[], o: number) {
+  if (c !== 'A' && c !== 'R' && c !== 'W') return;
+  const larg = m.r - m.l;
+  const cx = (m.l + m.r) / 2 + cote * larg;
+  const w = larg * 0.28;
+  const sol = m.b;
+  const seg = (x1: number, y1: number, x2: number, y2: number, oo = o) => L.push([x1, y1, x2, y2, oo]);
+  if (c === 'A') {
+    // Un tronc, puis une couronne ronde qui monte presque au ciel.
+    const haut = m.t + (m.b - m.t) * 0.05;
+    const fut = sol - (sol - haut) * 0.42;
+    const t = w * 0.18;
+    seg(cx - t, sol, cx - t * 0.7, fut);
+    seg(cx + t, sol, cx + t * 0.7, fut);
+    seg(cx - t * 1.8, sol, cx - t, sol - t);
+    seg(cx + t * 1.8, sol, cx + t, sol - t);
+    const ry = (fut - haut) / 2;
+    const rx = w * 1.25;
+    const cy = haut + ry;
+    // Le bord du feuillage, festonné : des touffes de feuilles tout autour.
+    const n = 22;
+    const touffe = (j: number) => (j % 2 ? 1 : 0.84 + 0.06 * ((j * 7) % 3));
+    for (let j = 0; j < n; j++) {
+      const a1 = (j / n) * Math.PI * 2;
+      const a2 = ((j + 1) / n) * Math.PI * 2;
+      const r1 = touffe(j);
+      const r2 = touffe(j + 1);
+      seg(cx + Math.cos(a1) * rx * r1, cy + Math.sin(a1) * ry * r1, cx + Math.cos(a2) * rx * r2, cy + Math.sin(a2) * ry * r2);
+    }
+    // Deux branches dans le feuillage.
+    seg(cx, fut, cx - rx * 0.4, cy, o * 0.45);
+    seg(cx, fut, cx + rx * 0.35, cy - ry * 0.2, o * 0.45);
+  } else if (c === 'R') {
+    // Un bloc de pierre, irrégulier, et sa fissure.
+    const h = w * 1.1;
+    const p: [number, number][] = [
+      [cx - w * 1.3, sol],
+      [cx - w * 1.2, sol - h * 0.55],
+      [cx - w * 0.6, sol - h],
+      [cx + w * 0.4, sol - h * 0.92],
+      [cx + w * 1.15, sol - h * 0.5],
+      [cx + w * 1.3, sol],
+    ];
+    for (let j = 0; j < p.length - 1; j++) seg(p[j]![0], p[j]![1], p[j + 1]![0], p[j + 1]![1]);
+    seg(cx - w * 1.3, sol, cx + w * 1.3, sol);
+    seg(cx - w * 0.2, sol - h * 0.95, cx, sol - h * 0.5, o * 0.45);
+    seg(cx, sol - h * 0.5, cx - w * 0.15, sol - h * 0.2, o * 0.45);
+  } else {
+    // L'eau : des vagues au ras du sol.
+    for (let j = 0; j < 3; j++) {
+      const y = sol - w * 0.15 - j * w * 0.28;
+      const demi = w * (1.15 - j * 0.2);
+      feuillage(L, cx - demi, y, cx + demi, y, o * (0.9 - j * 0.2), 4);
+    }
+  }
 }
 
 /** Un coffre, un escalier ou un piège découvert, posé au sol de la case k. */
@@ -227,7 +347,31 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
   } else if (c === 'T' && (d.faits.includes(i) || d.reperes?.includes(i))) {
     seg(cx - w, sol - w * 0.2, cx + w, sol + w * 0.05);
     seg(cx + w, sol - w * 0.2, cx - w, sol + w * 0.05);
-  }
+  } else if (c === 'K') {
+    // 6.2 : une entrée de caverne, une arche sombre dans la roche.
+    const h = (m.b - m.t) * 0.62;
+    const r = w * 1.05;
+    seg(cx - r, sol, cx - r, sol - h + r);
+    seg(cx + r, sol, cx + r, sol - h + r);
+    const n = 8;
+    for (let j = 0; j < n; j++) {
+      const a1 = Math.PI + (j / n) * Math.PI;
+      const a2 = Math.PI + ((j + 1) / n) * Math.PI;
+      seg(cx + Math.cos(a1) * r, sol - h + r + Math.sin(a1) * r, cx + Math.cos(a2) * r, sol - h + r + Math.sin(a2) * r);
+    }
+    // La roche autour, en ligne brisée.
+    const R = r * 1.9;
+    const roche: [number, number][] = [
+      [cx - R, sol],
+      [cx - R * 0.95, sol - h * 0.6],
+      [cx - R * 0.55, sol - h * 1.12],
+      [cx, sol - h * 1.25],
+      [cx + R * 0.6, sol - h * 1.08],
+      [cx + R, sol - h * 0.55],
+      [cx + R * 1.02, sol],
+    ];
+    for (let j = 0; j < roche.length - 1; j++) seg(roche[j]![0], roche[j]![1], roche[j + 1]![0], roche[j + 1]![1]);
+  } else obstacle(c, m, 0, L, o);
 }
 
 function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
@@ -244,6 +388,11 @@ function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
 
 // ---------------------------------------------------------------- la carte (cases vues)
 
+/** 6.2 : ce qui barre le passage quand on s'y cogne. */
+const OBSTACLES: Partial<Record<Case, Cle>> = { H: 'donjon.uneHaie', A: 'donjon.unArbre', R: 'donjon.unRocher', W: 'donjon.deLEau' };
+/** 6.2 : la couleur du dehors sur la carte. */
+const CARTE_DEHORS: Partial<Record<Case, string>> = { O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne' };
+
 function Carte({ d }: { d: Donjon }) {
   const c = Math.max(4, Math.min(14, Math.floor(300 / Math.max(d.largeur, d.hauteur))));
   const fleche = ['▲', '▶', '▼', '◀'][d.cap];
@@ -254,7 +403,7 @@ function Carte({ d }: { d: Donjon }) {
       if (d.vues[i] !== '1') continue;
       const k = caseEn(d, x, y);
       const cls =
-        k === '#' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : k === 'T' && d.reperes?.includes(i) && !d.faits.includes(i) ? 'piege-vu' : 'sol';
+        k === '#' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : k === 'T' && d.reperes?.includes(i) && !d.faits.includes(i) ? 'piege-vu' : CARTE_DEHORS[k] ?? 'sol';
       cases.push(<rect key={i} x={x * c} y={y * c} width={c} height={c} class={cls} />);
     }
   return (
@@ -315,8 +464,10 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   }, []);
 
   // L'équipement de la Compagnie : la lumière (ou la vision dans le noir) règle jusqu'où l'on voit.
+  // 6.2 : à ciel ouvert, on voit loin, avec ou sans torche.
   const eq = useMemo(() => equipement(sac, heros), [sac, heros]);
-  const portee = porteeVue(eq);
+  const cielOuvert = caseEn(d, d.x, d.y) === 'O';
+  const portee = cielOuvert ? 5 : porteeVue(eq);
   useEffect(() => {
     if (d.portee !== portee) setD((v) => voir({ ...v, portee }));
   }, [portee]);
@@ -384,7 +535,11 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           : t('donjon.sensTu')
         : undefined;
     if (r.deplace) declencher(pa.d, evenementSur(pa.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
-    else if (g === 'avancer' || g === 'reculer') setMessage(t('donjon.unMur'));
+    else if (g === 'avancer' || g === 'reculer') {
+      // 6.2 : ce qui barre le passage, nommé (un mur, une haie, un arbre, un rocher, l'eau).
+      const obstacle = relative(d, g === 'avancer' ? 1 : -1, 0);
+      setMessage(t(OBSTACLES[obstacle] ?? 'donjon.unMur'));
+    }
     if (vu) setMessage(vu);
   };
 
@@ -559,7 +714,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
         {reg.donjonPosition ? '' : t('donjon.faceAu', { cap: NOMS_CAPS[d.cap]! })}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
         {' · '}
-        {eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? t('donjon.vision', { qui: eq.visionNoir.join(', ') }) : t('donjon.noir')}
+        {cielOuvert ? t('donjon.cielOuvert') : eq.lumiere ? `☼ ${eq.lumiere.toLowerCase()}` : eq.visionNoir.length ? t('donjon.vision', { qui: eq.visionNoir.join(', ') }) : t('donjon.noir')}
       </p>
       {heros.length > 0 && (
         <div class="compagnie-donjon" aria-label={t('donjon.compagnieAria')}>
@@ -1276,9 +1431,19 @@ const PINCEAUX = nommes<{ c: Case; cle: Cle }>([
   { c: 'E', cle: 'case.echelle' },
   { c: 'P', cle: 'case.secret' },
   { c: 'D', cle: 'case.entree' },
+  // 6.2 : le dehors.
+  { c: 'O', cle: 'case.dehors' },
+  { c: 'H', cle: 'case.haie' },
+  { c: 'A', cle: 'case.arbre' },
+  { c: 'R', cle: 'case.rocher' },
+  { c: 'W', cle: 'case.eau' },
+  { c: 'K', cle: 'case.caverne' },
 ]);
-const CLASSES_CASES: Record<Case, string> = { '#': 'mur', '.': 'sol', C: 'coffre', T: 'piege', S: 'escalier', D: 'depart', E: 'echelle', P: 'secret' };
-const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?' };
+const CLASSES_CASES: Record<Case, string> = {
+  '#': 'mur', '.': 'sol', C: 'coffre', T: 'piege', S: 'escalier', D: 'depart', E: 'echelle', P: 'secret',
+  O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne',
+};
+const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?', A: '♣', R: '●', W: '≈', K: '∩' };
 const deux = (n: number) => String(n).padStart(2, '0');
 
 function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) => void }) {
@@ -1430,7 +1595,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           const x = i % d.largeur;
           const y = Math.floor(i / d.largeur);
           // Ce qui est au-dessus ou dessous, à la même place : pour aligner échelles et escaliers.
-          const voisin = [z - 1, z + 1].some((zz) => zz >= 0 && zz < n && ['E', 'S'].includes(d.cases[zz * plan + i]!));
+          const voisin = [z - 1, z + 1].some((zz) => zz >= 0 && zz < n && ['E', 'S', 'K'].includes(d.cases[zz * plan + i]!));
           const marque = decls.some((dc) => dc.x === x && dc.y === y && dc.z === z);
           return (
             <g key={i}>
