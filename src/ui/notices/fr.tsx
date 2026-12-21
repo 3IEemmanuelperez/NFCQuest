@@ -171,6 +171,23 @@ export const CHAPITRES: Chapitre[] = [
             ou de la corriger.
           </li>
           <li>
+            <strong>Le paysage du voyage</strong> : en tête de l’accueil, un
+            bandeau peint l’état du voyage. Le terrain de la route (forêt,
+            montagne, plaine, marais, neige, côte…) dessine l’horizon, que le
+            climat et la saison repeignent (désert, jungle, automne roux,
+            hiver blanc). Le lieu où tu te trouves y pose ses bâtisses
+            (village, ville, forteresse, ruines, sanctuaire, port…). Le ciel
+            suit le moment de la journée : le soleil et la lune sur leur arc,
+            les étoiles la nuit, et la météo du jour. Chaque halte fait avancer
+            l’horizon ; tant que la Compagnie reste, il ne bouge pas. Journée
+            close, un feu brille au camp. Dessus : le jour, le moment et la
+            météo, puis le lieu ou le terrain. Touche-le pour le contempler en
+            grand, avec le résumé de la quête ; les sons de la météo s’y
+            entendent si tu les as cochés. Le ciel, sa course et les crêtes
+            fractales viennent du moteur de paysages qu’Emmanuel avait écrit
+            pour le PicoCalc.
+          </li>
+          <li>
             <strong>Photo du jour</strong> (facultatif) : à l’Aube, ou au départ
             d’une sortie de nuit, « Photo du jour » prend ou choisit une photo.
             Elle orne la journée d’un bandeau : glisse du doigt pour la cadrer.
@@ -1339,6 +1356,11 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Journal ouvert à l’arrivée</strong> : le journal de
             l’accueil déplié ou replié.
+          </li>
+          <li>
+            <strong>Le paysage du voyage</strong> : montré ou caché en tête
+            de la quête, et son dessin : collines en couches (par défaut) ou
+            fil de fer, dans la couleur du Donjon.
           </li>
           <li>
             <strong>Fiches repliées</strong> : sur la fiche d’une créature,

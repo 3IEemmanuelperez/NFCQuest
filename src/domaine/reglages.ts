@@ -13,6 +13,10 @@ export const FUITES: FuitesDonjon[] = [0, 1, 3, 5];
 export type MeteoDonjon = 'pluie' | 'orage' | 'vent' | 'neige' | 'brouillard' | 'canicule';
 export const METEOS_DONJON: MeteoDonjon[] = ['pluie', 'orage', 'vent', 'neige', 'brouillard', 'canicule'];
 
+/** 6.7 : le dessin du paysage en tête de la quête : collines en couches, ou fil de fer. */
+export type StylePaysage = 'couches' | 'filDeFer';
+export const STYLES_PAYSAGE: StylePaysage[] = ['couches', 'filDeFer'];
+
 /** La couleur du phosphore du Donjon : vert comme un vieux moniteur, ou orange comme le Bull Micral. */
 export type CouleurDonjon = 'vert' | 'orange';
 
@@ -41,6 +45,12 @@ export interface Reglages {
   rations: boolean;
   /** 5.8 : la marche forcée, au-delà de 8 heures de route. */
   marcheForcee: boolean;
+  /** 6.7 : le paysage du voyage, en bandeau en tête de la quête. */
+  paysage: boolean;
+  /** 6.7 : son dessin. */
+  paysageStyle: StylePaysage;
+  /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
+  paysageHeureReelle: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
   langue: Langue;
 }
@@ -58,6 +68,9 @@ export const REGLAGES_DEFAUT: Reglages = {
   carteHabillage: true,
   rations: true,
   marcheForcee: true,
+  paysage: true,
+  paysageStyle: 'couches',
+  paysageHeureReelle: false,
   langue: 'fr',
 };
 
@@ -94,6 +107,9 @@ const CLES: Record<keyof Reglages, string> = {
   carteHabillage: 'nfcquest.carteHabillage',
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
+  paysage: 'nfcquest.paysage',
+  paysageStyle: 'nfcquest.paysageStyle',
+  paysageHeureReelle: 'nfcquest.paysageHeureReelle',
   langue: 'nfcquest.langue',
 };
 
@@ -107,6 +123,8 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   carteHabillage: ['oui', 'non'],
   rations: ['oui', 'non'],
   marcheForcee: ['oui', 'non'],
+  paysage: ['oui', 'non'],
+  paysageHeureReelle: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {
@@ -131,6 +149,7 @@ export function lireReglages(): Reglages {
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
       else if (k === 'donjonFuites' && FUITES.includes(Number(v) as FuitesDonjon)) r.donjonFuites = Number(v) as FuitesDonjon;
       else if (k === 'donjonMeteos') r.donjonMeteos = METEOS_DONJON.filter((m) => v.split(',').includes(m));
+      else if (k === 'paysageStyle' && (STYLES_PAYSAGE as string[]).includes(v)) r.paysageStyle = v as StylePaysage;
       else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
     }
   } catch {

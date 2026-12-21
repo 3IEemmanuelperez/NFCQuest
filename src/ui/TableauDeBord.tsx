@@ -16,6 +16,7 @@ import { ICONES, type NomIcone } from "./icones";
 import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
 import { t } from "../i18n";
+import { BandeauVoyage } from "./paysage";
 
 interface GroupeJour {
   cle: string;
@@ -167,6 +168,7 @@ export function TableauDeBord({
         </div>
       ) : (
         <>
+          <BandeauVoyage etat={etat} />
           <BandeauJour journeeId={etat.journee?.id} />
           <ResumeQuete etat={etat} />
           <CarteAventure onLireMj={(id) => onAventures(id)} />

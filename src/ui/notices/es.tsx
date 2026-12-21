@@ -175,6 +175,23 @@ export const CHAPITRES: Chapitre[] = [
             corregirla.
           </li>
           <li>
+            <strong>El paisaje del viaje</strong>: en lo alto de la pantalla de
+            inicio, una franja pinta el estado del viaje. El terreno del camino
+            (bosque, montaña, llanura, pantano, nieve, costa…) dibuja el
+            horizonte, que el clima y la estación repintan (desierto, jungla,
+            otoño rojizo, invierno blanco). El lugar donde estás pone en él sus
+            edificios (aldea, ciudad, fortaleza, ruinas, santuario, puerto…).
+            El cielo sigue el momento del día: el sol y la luna en su arco, las
+            estrellas de noche y el tiempo del día. Cada alto hace avanzar el
+            horizonte; mientras la Compañía se queda, no se mueve. Con la
+            jornada cerrada, una hoguera brilla en el campamento. Encima: el
+            día, el momento y el tiempo, luego el lugar o el terreno. Tócalo
+            para contemplarlo en grande, con el resumen de la gesta; los
+            sonidos del tiempo se oyen si los marcaste. El cielo, su curso y
+            las crestas fractales vienen del motor de paisajes que Emmanuel
+            escribió para la PicoCalc.
+          </li>
+          <li>
             <strong>Foto del día</strong> (opcional): en el Alba, o al partir
             de noche, «Foto del día» saca o elige una foto. Adorna la jornada
             con una banda: desliza el dedo para encuadrarla. La encuentras en la
@@ -1352,6 +1369,11 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Diario abierto al llegar</strong>: el diario de la pantalla
             de inicio desplegado o plegado.
+          </li>
+          <li>
+            <strong>El paisaje del viaje</strong>: mostrado u oculto en lo alto
+            de la gesta, y su dibujo: colinas en capas (por defecto) o alambre,
+            con el color de la Mazmorra.
           </li>
           <li>
             <strong>Fichas plegadas</strong>: en la ficha de una criatura,

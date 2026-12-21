@@ -3,7 +3,7 @@
 // (personnage, fils, PNJ, lieux, objets) arriveront par migration en V1.
 import type { BadgeId } from '../badges';
 import type { Climat, Meteo, Saison } from './meteo';
-import type { Trajet } from './voyage';
+import type { Terrain, Trajet } from './voyage';
 import { table } from '../i18n';
 
 export type Id = string;
@@ -49,6 +49,8 @@ export interface Quete {
   climat: Climat; // climat de la région (par lieu plus tard, avec le Voyage)
   trajet?: Trajet; // voyage en cours, qui peut durer plusieurs jours
   climatActuel?: Climat; // climat du dernier lieu atteint (sinon, celui de la quête)
+  /** Depuis la 6.7 : le terrain du dernier trajet, gardé après l'arrivée (le paysage du bandeau). */
+  dernierTerrain?: Terrain;
 }
 
 export interface Journee {

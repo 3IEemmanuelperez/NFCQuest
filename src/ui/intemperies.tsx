@@ -218,8 +218,11 @@ export function ambiance(m: MeteoDonjon): () => void {
   };
 }
 
-export function Intemperies({ meteo, son }: { meteo: MeteoDonjon; son: boolean }) {
+export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; son: boolean; /** 6.7 : moins de grains dans un petit cadre. */ densite?: number }) {
   const toile = useRef<HTMLCanvasElement>(null);
+  // 6.7 : le tonnerre ne gronde que là où le son est permis (pas dans le bandeau muet de l'accueil).
+  const sonne = useRef(son);
+  sonne.current = son;
   // 6.6 : le fond sonore, s'il est permis ; un premier toucher le réveille sur téléphone.
   useEffect(() => {
     if (!son) return;
@@ -252,7 +255,7 @@ export function Intemperies({ meteo, son }: { meteo: MeteoDonjon; son: boolean }
     window.addEventListener('resize', taille);
     const r = Math.random;
     const m = meteo;
-    const nb = { pluie: 90, orage: 150, vent: 45, neige: 110, brouillard: 7, canicule: 6 }[m];
+    const nb = Math.max(3, Math.round({ pluie: 90, orage: 150, vent: 45, neige: 110, brouillard: 7, canicule: 6 }[m] * densite));
     const neuf = (partout: boolean): Grain => {
       if (m === 'pluie' || m === 'orage')
         return { x: r() * W * 1.3 - W * 0.15, y: partout ? r() * H : -20 - r() * H * 0.3, vx: m === 'orage' ? -3.2 : -1.6, vy: 10 + r() * 7, r: 8 + r() * 14, phase: r() };
@@ -351,7 +354,7 @@ export function Intemperies({ meteo, son }: { meteo: MeteoDonjon; son: boolean }
         else if (t > prochain) {
           eclair = 1;
           prochain = t + 6 + r() * 9;
-          setTimeout(tonnerre, 500 + r() * 1200);
+          setTimeout(() => sonne.current && tonnerre(), 500 + r() * 1200);
         }
       }
       dessine();
@@ -362,6 +365,6 @@ export function Intemperies({ meteo, son }: { meteo: MeteoDonjon; son: boolean }
       cancelAnimationFrame(image);
       window.removeEventListener('resize', taille);
     };
-  }, [meteo]);
+  }, [meteo, densite]);
   return <canvas ref={toile} class={`intemperies meteo-${meteo}`} aria-hidden="true" />;
 }

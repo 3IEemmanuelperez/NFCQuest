@@ -2849,6 +2849,17 @@ export const fr = {
 
   // ---------------------------------------------------------------- Les sons de la météo (6.6)
   'reglages.meteoSon': 'Sons de la météo (pluie, tonnerre, vent, cigales…)',
+
+  // ---------------------------------------------------------------- 6.7 : le paysage du voyage
+  'paysage.ouvrir': 'Contempler le paysage',
+  'paysage.fermer': 'Fermer',
+  'paysage.nuitAuCamp': 'Nuit au camp',
+  'paysage.vers': 'vers {destination}',
+  'reglages.paysage': 'Le paysage du voyage en tête de la quête',
+  'reglages.paysageStyle': 'Dessin du paysage',
+  'reglages.paysageStyle.couches': 'Collines en couches',
+  'reglages.paysageStyle.filDeFer': 'Fil de fer',
+  'reglages.paysage.aide': 'Touchez le paysage pour le contempler en grand : la météo s\'y entend si ses sons sont cochés (Donjon).',
 } as const;
 
 export type Cle = keyof typeof fr;

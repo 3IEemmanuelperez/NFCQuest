@@ -2851,4 +2851,15 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- Los sonidos del tiempo (6.6)
   'reglages.meteoSon': 'Sonidos del tiempo (lluvia, truenos, viento, cigarras…)',
+
+  // ---------------------------------------------------------------- 6.7: el paisaje del viaje
+  'paysage.ouvrir': 'Contemplar el paisaje',
+  'paysage.fermer': 'Cerrar',
+  'paysage.nuitAuCamp': 'Noche en el campamento',
+  'paysage.vers': 'hacia {destination}',
+  'reglages.paysage': 'El paisaje del viaje en lo alto de la gesta',
+  'reglages.paysageStyle': 'Dibujo del paisaje',
+  'reglages.paysageStyle.couches': 'Colinas en capas',
+  'reglages.paysageStyle.filDeFer': 'Alambre',
+  'reglages.paysage.aide': 'Toca el paisaje para contemplarlo en grande: el tiempo se oye si sus sonidos están marcados (Mazmorra).',
 };

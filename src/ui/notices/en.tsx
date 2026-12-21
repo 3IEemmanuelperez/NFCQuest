@@ -174,6 +174,22 @@ export const CHAPITRES: Chapitre[] = [
             correct it.
           </li>
           <li>
+            <strong>The journey landscape</strong>: at the top of the home
+            screen, a banner paints where the journey stands. The terrain of
+            the road (forest, mountains, plains, swamp, snow, coast…) draws the
+            horizon, repainted by climate and season (desert, jungle, russet
+            autumn, white winter). The place you are in sets its buildings on
+            it (village, town, fortress, ruins, shrine, port…). The sky follows
+            the time of day: the sun and moon on their arc, stars at night, and
+            the day’s weather. Each halt moves the horizon on; while the
+            Company stays, it holds still. Once the day is closed, a fire glows
+            at camp. On it: the day, the time of day and the weather, then the
+            place or the terrain. Tap it to gaze at it full screen, with the
+            quest summary; the weather sounds can be heard there if you ticked
+            them. The sky, its course and the fractal ridges come from the
+            landscape engine Emmanuel wrote for the PicoCalc.
+          </li>
+          <li>
             <strong>Photo of the day</strong> (optional): at Dawn, or when you
             set out at night, “Photo of the day” takes or picks a photo. It
             adorns the day with a banner: slide your finger to frame it. You
@@ -1325,6 +1341,11 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Journal open on arrival</strong>: the home screen’s journal
             unfolded or folded.
+          </li>
+          <li>
+            <strong>The journey landscape</strong>: shown or hidden at the top
+            of the quest, and its drawing: layered hills (by default) or
+            wireframe, in the Dungeon’s color.
           </li>
           <li>
             <strong>Folded sheets</strong>: on a creature’s sheet, Traits,

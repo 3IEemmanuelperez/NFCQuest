@@ -1,7 +1,7 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { useEffect, useState } from 'preact/hooks';
 import { BADGES, NOMS_BADGES } from '../badges';
-import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages } from '../domaine/reglages';
+import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages, STYLES_PAYSAGE } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
 
 const COULEURS = Object.keys(NOMS_COULEURS) as CouleurDonjon[];
@@ -16,7 +16,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -63,6 +63,21 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>{t('reglages.quete')}</h2>
         <Case k="journalOuvert" />
+        {/* 6.7 : le paysage du voyage, et son dessin. */}
+        <Case k="paysage" />
+        {r.paysage && (
+          <>
+            <p class="contexte">{t('reglages.paysageStyle')}</p>
+            <div class="rangee">
+              {STYLES_PAYSAGE.map((s) => (
+                <button key={s} class={r.paysageStyle === s ? 'choix actif' : 'choix'} onClick={() => changerReglage('paysageStyle', s)}>
+                  {t(`reglages.paysageStyle.${s}`)}
+                </button>
+              ))}
+            </div>
+            <p class="contexte">{t('reglages.paysage.aide')}</p>
+          </>
+        )}
 
         <h2>{t('reglages.voyage')}</h2>
         <Case k="rations" />

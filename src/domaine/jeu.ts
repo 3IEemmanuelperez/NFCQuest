@@ -409,7 +409,7 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       depuisJour: memeVoyage ? ancien.depuisJour : journee.numero,
       moyen: choix.moyen,
     };
-    await db.quetes.update(quete.id, { trajet });
+    await db.quetes.update(quete.id, { trajet, dernierTerrain: trajet.terrain });
     await db.journees.where('id').equals(journee.id).modify((j) => {
       j.mode = 'en-route';
       delete j.lieuId; // on quitte le lieu

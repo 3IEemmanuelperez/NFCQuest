@@ -2851,4 +2851,15 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- Weather sounds (6.6)
   'reglages.meteoSon': 'Weather sounds (rain, thunder, wind, cicadas…)',
+
+  // ---------------------------------------------------------------- 6.7: the journey landscape
+  'paysage.ouvrir': 'Gaze at the landscape',
+  'paysage.fermer': 'Close',
+  'paysage.nuitAuCamp': 'Night at camp',
+  'paysage.vers': 'toward {destination}',
+  'reglages.paysage': 'The journey landscape at the top of the quest',
+  'reglages.paysageStyle': 'Landscape drawing',
+  'reglages.paysageStyle.couches': 'Layered hills',
+  'reglages.paysageStyle.filDeFer': 'Wireframe',
+  'reglages.paysage.aide': 'Tap the landscape to gaze at it full screen: the weather can be heard there if its sounds are ticked (Dungeon).',
 };
