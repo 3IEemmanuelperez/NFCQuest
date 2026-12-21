@@ -679,6 +679,13 @@ export const CHAPITRES: Chapitre[] = [
               the SRD in that language; a creature written in one language
               reads in the others.
             </p>
+            <p>
+              <strong>The description</strong>: in the identity step, under the
+              alignment, a free field to say who the creature is, where it comes
+              from and how to play it (a blank line separates two paragraphs).
+              It shows at the top of the sheet, above the Traits, and travels
+              with the world in its file.
+            </p>
           </li>
           <li>
             <strong>❖ Questadex</strong>: the collection of your photos,

@@ -94,6 +94,8 @@ export interface SaisieCreature {
   ou: Ou;
   /** Depuis la 2.4 : une créature unique, qui garde ses PV d'un combat à l'autre. */
   antagoniste?: boolean;
+  /** 6.4 : qui elle est, d'où elle vient, comment la jouer ; des paragraphes séparés par une ligne vide. */
+  description?: string;
 }
 
 /** Une créature du joueur : la fiche (même forme que le SRD) et ce qui a servi à la saisir. */
@@ -240,6 +242,7 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
     ...opt('resistances', sansVide(s.resistances).map(libelleCode).join(', ')),
     ...opt('vulnerabilites', sansVide(s.vulnerabilites).map(libelleCode).join(', ')),
     ...opt('immunites', immunites),
+    ...opt('description', s.description ?? ''),
     sens,
     langues,
     fp: s.fp,

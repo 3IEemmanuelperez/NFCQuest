@@ -2833,4 +2833,9 @@ export const es: Dictionnaire = {
   'donjon.nomsForet': 'El bosque de los ahorcados|El bosque de los susurros|La espesura del lobo|La floresta olvidada|Las arboledas grises|El bosque de la bruja',
   'donjon.nomsHaies': 'El laberinto del conde|Los jardines perdidos|El dédalo de tejos|Los setos de la duquesa|El parque hechizado',
   'donjon.nomsMixte': 'Las ruinas del priorato|La torre derruida|El fuerte devorado por el bosque|La capilla bajo las zarzas|Los vestigios del rey',
+
+  // ---------------------------------------------------------------- La descripción de las criaturas (6.4)
+  'crea.description': 'Descripción',
+  'crea.descriptionAide': 'Quién es, de dónde viene, cómo interpretarla. Una línea en blanco separa dos párrafos.',
+  'bestiaire.description': 'Descripción',
 };

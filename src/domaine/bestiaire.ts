@@ -57,6 +57,8 @@ export interface Creature {
   page: number;
   /** 5.30 : le nom français du SRD, quand la fiche est traduite (les habitats nomment les créatures en français). */
   nomFr?: string;
+  /** 6.4 : la description d'une créature du joueur (le SRD n'en a pas). */
+  description?: string;
   /** 5.30 : la ligne « Medium Beast, Unaligned » du SRD traduit ; type, taille et alignement restent des codes. */
   typeTexte?: string;
 }

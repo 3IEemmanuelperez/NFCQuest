@@ -989,6 +989,20 @@ export function FicheCreature({
           <strong>{t("bestiaire.fp")}</strong> {c.fpTexte}
         </p>
       </div>
+      {c.description && (
+        <details class="fiche-section" open={!repliee}>
+          <summary>{t("bestiaire.description")}</summary>
+          {c.description
+            .split(/\n\s*\n/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+            .map((p, k) => (
+              <p key={k} class="fiche-entree">
+                {p}
+              </p>
+            ))}
+        </details>
+      )}
       {c.sections.map((s) => (
         <details
           key={s.titre}

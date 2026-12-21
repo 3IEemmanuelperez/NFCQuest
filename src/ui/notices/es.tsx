@@ -688,6 +688,13 @@ export const CHAPITRES: Chapitre[] = [
               se escriben en el idioma de la app, como el SRD en ese idioma;
               una criatura escrita en un idioma se lee en los demás.
             </p>
+            <p>
+              <strong>La descripción</strong>: en la identidad, bajo el
+              alineamiento, un campo libre para decir quién es la criatura, de
+              dónde viene y cómo interpretarla (una línea en blanco separa dos
+              párrafos). Aparece al principio de la ficha, encima de los Rasgos,
+              y viaja con el mundo en su archivo.
+            </p>
           </li>
           <li>
             <strong>❖ Questadex</strong>: la colección de tus fotos, criaturas

@@ -679,6 +679,13 @@ export const CHAPITRES: Chapitre[] = [
               créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).
               Change le nom et ce que tu veux : l’original reste intact.
             </p>
+            <p>
+              <strong>La description</strong> : à l’identité, sous l’alignement,
+              un champ libre pour dire qui est la créature, d’où elle vient et
+              comment la jouer (une ligne vide sépare deux paragraphes). Elle
+              s’affiche en tête de fiche, au-dessus des Traits, et voyage avec
+              l’univers dans son fichier.
+            </p>
           </li>
           <li>
             <strong>❖ Questadex</strong> : la collection de tes photos,

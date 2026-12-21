@@ -2831,6 +2831,11 @@ export const fr = {
   'donjon.nomsForet': 'Le bois des pendus|La forêt des murmures|Le sous-bois du loup|La sylve oubliée|Les futaies grises|Le bois de la sorcière',
   'donjon.nomsHaies': 'Le labyrinthe du comte|Les jardins perdus|Le dédale d’if|Les haies de la duchesse|Le parc aux sortilèges',
   'donjon.nomsMixte': 'Les ruines du prieuré|La tour éboulée|Le fort englouti par les bois|La chapelle sous les ronces|Les vestiges du roi',
+
+  // ---------------------------------------------------------------- La description des créatures (6.4)
+  'crea.description': 'Description',
+  'crea.descriptionAide': 'Qui elle est, d’où elle vient, comment la jouer. Une ligne vide sépare deux paragraphes.',
+  'bestiaire.description': 'Description',
 } as const;
 
 export type Cle = keyof typeof fr;

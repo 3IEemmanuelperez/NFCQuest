@@ -2833,4 +2833,9 @@ export const en: Dictionnaire = {
   'donjon.nomsForet': 'The Hanged Men’s Wood|The Whispering Forest|The Wolf’s Undergrowth|The Forgotten Sylvan Wood|The Grey Groves|The Witch’s Wood',
   'donjon.nomsHaies': 'The Count’s Maze|The Lost Gardens|The Yew Maze|The Duchess’s Hedges|The Spellbound Park',
   'donjon.nomsMixte': 'The Priory Ruins|The Fallen Tower|The Fort Swallowed by the Woods|The Chapel under the Brambles|The King’s Remnants',
+
+  // ---------------------------------------------------------------- Creature description (6.4)
+  'crea.description': 'Description',
+  'crea.descriptionAide': 'Who it is, where it comes from, how to play it. A blank line separates two paragraphs.',
+  'bestiaire.description': 'Description',
 };

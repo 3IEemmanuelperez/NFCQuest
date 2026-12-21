@@ -248,6 +248,19 @@ function EtapeIdentite({
           ))}
         </select>
       </label>
+      <label class="champ">
+        {t('crea.description')}
+        <textarea
+          class="saisie"
+          rows={6}
+          placeholder={t('crea.descriptionAide')}
+          value={s.description ?? ''}
+          onInput={(e) => {
+            const v = (e.target as HTMLTextAreaElement).value;
+            setS({ ...s, description: v.trim() ? v : undefined } as SaisieCreature);
+          }}
+        />
+      </label>
     </>
   );
 }
