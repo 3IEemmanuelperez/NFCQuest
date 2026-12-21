@@ -2846,6 +2846,9 @@ export const fr = {
   'donjon.glisse': 'Le pied part, la glace craque : retour sur la rive, le cœur battant.',
   'donjon.surLAutreRive': 'Pas à pas, sans un faux mouvement : l’autre rive est atteinte.',
   'reglages.meteos': 'Météo des donjons à ciel ouvert : celle du jour de la quête. Décoche celles que tu ne veux pas voir.',
+
+  // ---------------------------------------------------------------- Les sons de la météo (6.6)
+  'reglages.meteoSon': 'Sons de la météo (pluie, tonnerre, vent, cigales…)',
 } as const;
 
 export type Cle = keyof typeof fr;

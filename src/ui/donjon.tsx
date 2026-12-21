@@ -530,7 +530,7 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
   } else obstacle(c, m, 0, L, o, arbreMort(i));
 }
 
-function VueFilDeFer({ d, alerte, meteo, ciel }: { d: Donjon; alerte?: boolean; meteo?: MeteoDonjon; ciel?: boolean }) {
+function VueFilDeFer({ d, alerte, meteo, ciel, son }: { d: Donjon; alerte?: boolean; meteo?: MeteoDonjon; ciel?: boolean; son?: boolean }) {
   const [lignes, dalles] = useMemo(() => {
     const D: Dalle[] = [];
     return [lignesVue(d, D, meteo), D] as const;
@@ -553,7 +553,7 @@ function VueFilDeFer({ d, alerte, meteo, ciel }: { d: Donjon; alerte?: boolean; 
         <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} />
       ))}
     </svg>
-    {meteo && ciel && <Intemperies meteo={meteo} />}
+    {meteo && ciel && <Intemperies meteo={meteo} son={!!son} />}
     </div>
   );
 }
@@ -920,7 +920,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       )}
       {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
-        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} />}
+        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} />}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
       </div>

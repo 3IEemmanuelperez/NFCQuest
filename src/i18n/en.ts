@@ -2848,4 +2848,7 @@ export const en: Dictionnaire = {
   'donjon.glisse': 'A foot slips, the ice cracks: back on the bank, heart pounding.',
   'donjon.surLAutreRive': 'Step by step, without a false move: the far bank is reached.',
   'reglages.meteos': 'Weather in open-sky dungeons: that of the quest day. Untick the ones you don’t want to see.',
+
+  // ---------------------------------------------------------------- Weather sounds (6.6)
+  'reglages.meteoSon': 'Weather sounds (rain, thunder, wind, cicadas…)',
 };

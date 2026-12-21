@@ -1000,8 +1000,11 @@ export const CHAPITRES: Chapitre[] = [
             swallows the distance, a heatwave makes the air shimmer. It veils
             the view: 4 squares in rain or storm, 3 in snow, 2 in fog. Under
             snow, water freezes: Cross the ice calls for an Acrobatics check,
-            DC 10; on a failure, you go back to the bank. Each weather can be
-            unticked in the Settings.
+            DC 10; on a failure, you go back to the bank. Each weather also has
+            its own soundscape, made without any file: rain hissing and
+            pattering, rolling thunder, gusts of wind, snow muffling
+            everything, drops in the fog, the cicadas of a heatwave. Each
+            weather can be unticked in the Settings, and so can the sounds.
           </li>
           <li>
             <strong>Three ways to get a dungeon</strong>: random (small, medium
@@ -1343,7 +1346,7 @@ export const CHAPITRES: Chapitre[] = [
             wireframe color (green, or orange like the Bull Micral), how often
             monsters show up as you walk, and the escapes allowed per descent
             (no limit by default, or 1, 3, 5), and the weathers allowed under
-            the open sky (all ticked by default).
+            the open sky (all ticked by default), and their sounds.
           </li>
           <li>
             <strong>Simulate a badge</strong>: to play or try without NFC.

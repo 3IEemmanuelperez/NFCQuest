@@ -33,6 +33,8 @@ export interface Reglages {
   donjonFuites: FuitesDonjon;
   /** 6.5 : les météos permises dans les donjons à ciel ouvert (toutes par défaut). */
   donjonMeteos: MeteoDonjon[];
+  /** 6.6 : les sons de la météo (pluie, vent, tonnerre…), fabriqués sans fichier. */
+  donjonMeteoSon: boolean;
   /** Sur les cartes : la rose des vents, le cartouche et l'échelle. */
   carteHabillage: boolean;
   /** 5.8 : une ration mangée à chaque nuit au camp. */
@@ -52,6 +54,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonCouleur: 'vert',
   donjonFuites: 0,
   donjonMeteos: [...METEOS_DONJON],
+  donjonMeteoSon: true,
   carteHabillage: true,
   rations: true,
   marcheForcee: true,
@@ -87,6 +90,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonCouleur: 'nfcquest.donjonCouleur',
   donjonFuites: 'nfcquest.donjonFuites',
   donjonMeteos: 'nfcquest.donjonMeteos',
+  donjonMeteoSon: 'nfcquest.donjonMeteoSon',
   carteHabillage: 'nfcquest.carteHabillage',
   rations: 'nfcquest.rations',
   marcheForcee: 'nfcquest.marcheForcee',
@@ -99,6 +103,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   journalOuvert: ['ouvert', 'ferme'],
   ficheRepliee: ['oui', 'non'],
   donjonPosition: ['oui', 'non'],
+  donjonMeteoSon: ['oui', 'non'],
   carteHabillage: ['oui', 'non'],
   rations: ['oui', 'non'],
   marcheForcee: ['oui', 'non'],

@@ -2848,4 +2848,7 @@ export const es: Dictionnaire = {
   'donjon.glisse': 'El pie resbala, el hielo cruje: de vuelta a la orilla, con el corazón en un puño.',
   'donjon.surLAutreRive': 'Paso a paso, sin un mal movimiento: se alcanza la otra orilla.',
   'reglages.meteos': 'El tiempo en las mazmorras a cielo abierto: el del día de la búsqueda. Desmarca los que no quieras ver.',
+
+  // ---------------------------------------------------------------- Los sonidos del tiempo (6.6)
+  'reglages.meteoSon': 'Sonidos del tiempo (lluvia, truenos, viento, cigarras…)',
 };

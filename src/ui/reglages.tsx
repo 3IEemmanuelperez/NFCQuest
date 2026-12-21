@@ -120,6 +120,10 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             );
           })}
         </div>
+        <label class="case-option">
+          <input type="checkbox" checked={r.donjonMeteoSon} onChange={() => changerReglage('donjonMeteoSon', !r.donjonMeteoSon)} />
+          <span>{t('reglages.meteoSon')}</span>
+        </label>
 
         <h2>{t('reglages.essais')}</h2>
         <details class="test">

@@ -15,37 +15,224 @@ interface Grain {
 }
 
 let audio: AudioContext | undefined;
-/** Un grondement de tonnerre, sans fichier : un bruit sourd qui roule et s'éteint. */
-function tonnerre() {
-  if (!reglages().son) return;
+/** Le contexte sonore, réveillé au besoin (les téléphones l'endorment tant qu'on n'a pas touché l'écran). */
+function contexte(): AudioContext | undefined {
   try {
     audio ??= new AudioContext();
-    const duree = 2.2;
-    const tampon = audio.createBuffer(1, Math.floor(audio.sampleRate * duree), audio.sampleRate);
+    if (audio.state === 'suspended') void audio.resume();
+    return audio;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Un bruit en boucle : blanc (le chuintement) ou brun (le grondement sourd). */
+const tampons = new Map<string, AudioBuffer>();
+function bruit(a: AudioContext, sorte: 'blanc' | 'brun'): AudioBuffer {
+  const deja = tampons.get(sorte);
+  if (deja) return deja;
+  const n = Math.floor(a.sampleRate * 4);
+  const b = a.createBuffer(1, n, a.sampleRate);
+  const d = b.getChannelData(0);
+  let dernier = 0;
+  for (let k = 0; k < n; k++) {
+    const w = Math.random() * 2 - 1;
+    if (sorte === 'blanc') d[k] = w * 0.5;
+    else {
+      dernier = (dernier + 0.02 * w) / 1.02;
+      d[k] = dernier * 3.5;
+    }
+  }
+  tampons.set(sorte, b);
+  return b;
+}
+
+/** Un grondement de tonnerre, sans fichier : un bruit sourd qui roule et s'éteint. */
+function tonnerre() {
+  if (!reglages().donjonMeteoSon) return;
+  const a = contexte();
+  if (!a) return;
+  try {
+    const duree = 2.4;
+    const tampon = a.createBuffer(1, Math.floor(a.sampleRate * duree), a.sampleRate);
     const data = tampon.getChannelData(0);
     let dernier = 0;
     for (let k = 0; k < data.length; k++) {
-      // Un bruit brun : chaque échantillon dérive du précédent.
       dernier = (dernier + 0.04 * (Math.random() * 2 - 1)) / 1.02;
       const f = k / data.length;
       data[k] = dernier * 6 * Math.min(1, f * 12) * (1 - f) ** 1.6 * (0.7 + 0.3 * Math.sin(f * 40));
     }
-    const src = audio.createBufferSource();
+    const src = a.createBufferSource();
     src.buffer = tampon;
-    const filtre = audio.createBiquadFilter();
+    const filtre = a.createBiquadFilter();
     filtre.type = 'lowpass';
     filtre.frequency.value = 260;
-    const gain = audio.createGain();
-    gain.gain.value = 0.9;
-    src.connect(filtre).connect(gain).connect(audio.destination);
+    const gain = a.createGain();
+    gain.gain.value = 0.6;
+    src.connect(filtre).connect(gain).connect(a.destination);
     src.start();
   } catch {
     /* pas de son : tant pis */
   }
 }
 
-export function Intemperies({ meteo }: { meteo: MeteoDonjon }) {
+/**
+ * 6.6 : le fond sonore d'une météo, fabriqué en direct (aucun fichier) : la pluie qui chuinte et crépite,
+ * l'orage qui roule, le vent qui souffle par rafales, la neige qui étouffe tout, le brouillard qui goutte,
+ * la canicule et ses cigales. Rend la fonction qui l'éteint en douceur.
+ */
+export function ambiance(m: MeteoDonjon): () => void {
+  const a = contexte();
+  if (!a) return () => {};
+  const maitre = a.createGain();
+  maitre.gain.value = 0;
+  maitre.connect(a.destination);
+  maitre.gain.linearRampToValueAtTime(1, a.currentTime + 2);
+  const sources: AudioScheduledSourceNode[] = [];
+  const minuteries: ReturnType<typeof setInterval>[] = [];
+  const boucle = (sorte: 'blanc' | 'brun', ...noeuds: AudioNode[]) => {
+    const src = a.createBufferSource();
+    src.buffer = bruit(a, sorte);
+    src.loop = true;
+    src.loopStart = Math.random();
+    let n: AudioNode = src;
+    for (const x of noeuds) n = n.connect(x);
+    n.connect(maitre);
+    src.start(0, Math.random() * 3);
+    sources.push(src);
+  };
+  const filtre = (type: BiquadFilterType, f: number, q = 0.7) => {
+    const x = a.createBiquadFilter();
+    x.type = type;
+    x.frequency.value = f;
+    x.Q.value = q;
+    return x;
+  };
+  const gain = (v: number) => {
+    const g = a.createGain();
+    g.gain.value = v;
+    return g;
+  };
+  /** Une oscillation lente branchée sur un paramètre : rafales, souffle. */
+  const onde = (freq: number, profondeur: number, cible: AudioParam) => {
+    const o = a.createOscillator();
+    o.frequency.value = freq;
+    const g = gain(profondeur);
+    o.connect(g).connect(cible);
+    o.start();
+    sources.push(o);
+  };
+  /** Une goutte, un petit coup de bruit filtré. */
+  const goutte = (vol: number, grave = false) => {
+    const t = a.currentTime;
+    const src = a.createBufferSource();
+    src.buffer = bruit(a, 'blanc');
+    const f = filtre('bandpass', grave ? 900 + Math.random() * 600 : 2200 + Math.random() * 3500, 4);
+    const g = gain(0);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    src.connect(f).connect(g).connect(maitre);
+    src.start(t, Math.random() * 3, 0.06);
+  };
+  if (m === 'pluie' || m === 'orage') {
+    const fort = m === 'orage';
+    boucle('blanc', filtre('highpass', 700), filtre('lowpass', fort ? 5200 : 6500), gain(fort ? 0.2 : 0.11));
+    if (fort) boucle('brun', filtre('lowpass', 160), gain(0.12));
+    minuteries.push(setInterval(() => {
+      for (let k = 0; k < (fort ? 3 : 2); k++) if (Math.random() < 0.7) goutte(fort ? 0.07 : 0.05);
+    }, 90));
+  } else if (m === 'vent') {
+    const passe = filtre('bandpass', 420, 0.9);
+    const g = gain(0.1);
+    boucle('brun', passe, g);
+    boucle('blanc', filtre('bandpass', 1400, 1.4), gain(0.025));
+    onde(0.07, 260, passe.frequency);
+    onde(0.11, 0.08, g.gain);
+  } else if (m === 'neige') {
+    const g = gain(0.09);
+    boucle('blanc', filtre('lowpass', 520), g);
+    onde(0.05, 0.04, g.gain);
+  } else if (m === 'brouillard') {
+    boucle('brun', filtre('lowpass', 220), gain(0.07));
+    // Une goutte qui tombe, quelque part dans la brume.
+    minuteries.push(setInterval(() => {
+      if (Math.random() < 0.35) {
+        const t = a.currentTime;
+        const o = a.createOscillator();
+        o.frequency.setValueAtTime(1300, t);
+        o.frequency.exponentialRampToValueAtTime(520, t + 0.12);
+        const g = gain(0);
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        o.connect(g).connect(maitre);
+        o.start(t);
+        o.stop(t + 0.3);
+      }
+    }, 1500));
+  } else {
+    // La canicule : un souffle chaud à peine audible, et les cigales qui chantent par phrases.
+    boucle('blanc', filtre('lowpass', 900), gain(0.015));
+    const cigale = () => {
+      const t = a.currentTime;
+      const duree = 1.5 + Math.random() * 2.5;
+      const o = a.createOscillator();
+      o.type = 'square';
+      o.frequency.value = 4200 + Math.random() * 900;
+      const pulse = a.createOscillator();
+      pulse.frequency.value = 38 + Math.random() * 12;
+      const g = gain(0);
+      const enveloppe = gain(0);
+      pulse.connect(g.gain);
+      o.connect(filtre('bandpass', 4500, 3)).connect(g).connect(enveloppe).connect(maitre);
+      enveloppe.gain.setValueAtTime(0, t);
+      enveloppe.gain.linearRampToValueAtTime(0.03, t + 0.4);
+      enveloppe.gain.setValueAtTime(0.03, t + duree - 0.5);
+      enveloppe.gain.linearRampToValueAtTime(0, t + duree);
+      o.start(t);
+      pulse.start(t);
+      o.stop(t + duree);
+      pulse.stop(t + duree);
+    };
+    cigale();
+    minuteries.push(setInterval(() => Math.random() < 0.6 && cigale(), 2600));
+  }
+  // L'onglet caché : le son se tait, il reprend au retour.
+  const vis = () => (document.hidden ? void a.suspend() : void a.resume());
+  document.addEventListener('visibilitychange', vis);
+  return () => {
+    document.removeEventListener('visibilitychange', vis);
+    for (const x of minuteries) clearInterval(x);
+    const t = a.currentTime;
+    maitre.gain.cancelScheduledValues(t);
+    maitre.gain.setValueAtTime(maitre.gain.value, t);
+    maitre.gain.linearRampToValueAtTime(0, t + 0.8);
+    setTimeout(() => {
+      for (const x of sources)
+        try {
+          x.stop();
+        } catch {
+          /* déjà arrêtée */
+        }
+      maitre.disconnect();
+    }, 900);
+  };
+}
+
+export function Intemperies({ meteo, son }: { meteo: MeteoDonjon; son: boolean }) {
   const toile = useRef<HTMLCanvasElement>(null);
+  // 6.6 : le fond sonore, s'il est permis ; un premier toucher le réveille sur téléphone.
+  useEffect(() => {
+    if (!son) return;
+    const eteindre = ambiance(meteo);
+    const reveil = () => contexte();
+    window.addEventListener('pointerdown', reveil, { once: true });
+    window.addEventListener('keydown', reveil, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', reveil);
+      window.removeEventListener('keydown', reveil);
+      eteindre();
+    };
+  }, [meteo, son]);
   useEffect(() => {
     const cv = toile.current;
     const ctx = cv?.getContext('2d');

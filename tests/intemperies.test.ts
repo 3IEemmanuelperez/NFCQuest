@@ -76,3 +76,34 @@ describe('la neige et la glace dans la vue (6.5)', () => {
     }
   });
 });
+
+describe('les sons de la météo (6.6)', () => {
+  const memoire = new Map<string, string>();
+  beforeEach(() => {
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => memoire.get(k) ?? null,
+      setItem: (k: string, v: string) => memoire.set(k, v),
+    };
+    relireReglages();
+  });
+  afterEach(() => {
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+    memoire.clear();
+    relireReglages();
+  });
+  it('activés par défaut, et l’on peut les couper', () => {
+    expect(lireReglages().donjonMeteoSon).toBe(true);
+    changerReglage('donjonMeteoSon', false);
+    expect(memoire.get('nfcquest.donjonMeteoSon')).toBe('non');
+    relireReglages();
+    expect(lireReglages().donjonMeteoSon).toBe(false);
+  });
+  it('sans son possible (pas de Web Audio), l’ambiance ne casse rien', async () => {
+    const { ambiance } = await import('../src/ui/intemperies');
+    for (const m of METEOS_DONJON) {
+      const eteindre = ambiance(m);
+      expect(typeof eteindre).toBe('function');
+      expect(() => eteindre()).not.toThrow();
+    }
+  });
+});

@@ -1017,7 +1017,11 @@ export const CHAPITRES: Chapitre[] = [
             temblar el aire. Vela la vista: 4 casillas con lluvia o tormenta,
             3 con nieve, 2 con niebla. Con nieve, el agua se hiela: Cruzar el
             hielo pide una tirada de Acrobacias CD 10; si se falla, se vuelve a
-            la orilla. Cada tiempo se puede desmarcar en los Ajustes.
+            la orilla. Cada tiempo tiene además su fondo sonoro, creado sin
+            ningún archivo: la lluvia que susurra y repiquetea, el trueno que
+            retumba, el viento a ráfagas, la nieve que todo lo amortigua, las
+            gotas en la niebla, las cigarras de la ola de calor. Cada tiempo se
+            puede desmarcar en los Ajustes, y los sonidos también.
           </li>
           <li>
             <strong>Tres maneras de tener una mazmorra</strong>: al azar
@@ -1370,7 +1374,8 @@ export const CHAPITRES: Chapitre[] = [
             color del alambre (verde, o naranja como el Bull Micral), la
             frecuencia de los monstruos sobre la marcha y las huidas permitidas
             en cada descenso (sin límite por defecto, o 1, 3, 5), y los tiempos
-            permitidos bajo el cielo abierto (todos marcados por defecto).
+            permitidos bajo el cielo abierto (todos marcados por defecto), y sus
+            sonidos.
           </li>
           <li>
             <strong>Simular una insignia</strong>: para jugar o probar sin NFC.

@@ -1008,8 +1008,11 @@ export const CHAPITRES: Chapitre[] = [
             trembler l’air. Elle voile la vue : 4 cases sous la pluie ou
             l’orage, 3 sous la neige, 2 dans le brouillard. Sous la neige,
             l’eau gèle : Traverser la glace demande un jet d’Acrobaties DD 10 ;
-            raté, on revient sur la rive. Chaque météo se décoche dans les
-            Réglages.
+            raté, on revient sur la rive. Chaque météo a aussi son fond sonore,
+            fabriqué sans aucun fichier : la pluie qui chuinte et crépite,
+            l’orage qui roule, le vent par rafales, la neige qui étouffe tout,
+            les gouttes dans le brouillard, les cigales de la canicule. Chaque
+            météo se décoche dans les Réglages, et les sons aussi.
           </li>
           <li>
             <strong>Trois façons d’avoir un donjon</strong> : au hasard (petit,
@@ -1357,7 +1360,8 @@ export const CHAPITRES: Chapitre[] = [
             couleur du fil de fer (vert, ou orange comme le Bull Micral), la
             fréquence des monstres en marchant, et les fuites permises à chaque
             descente (sans limite par défaut, ou 1, 3, 5), et les météos
-            permises sous le ciel ouvert (toutes cochées par défaut).
+            permises sous le ciel ouvert (toutes cochées par défaut), et leurs
+            sons.
           </li>
           <li>
             <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.
