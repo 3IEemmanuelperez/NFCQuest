@@ -1043,12 +1043,33 @@ export const CHAPITRES: Chapitre[] = [
             ruines dans les bois, avec salles, coffres, pièges, escalier et, souvent,
             un passage secret vers un caveau) ; un fichier CSV au format du
             PicoCalc (0 couloir, 1 mur, et en plus 2 coffre, 3 piège, 4
-            escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret, et dehors 8 haie, 9 arbre, 10 rocher, 11 eau, 12 ciel ouvert, 13 entrée de caverne ;
+            escalier, 5 entrée (une ou plusieurs), 6 échelle, 7 passage secret, et dehors 8 haie, 9 arbre, 10 rocher, 11 eau, 12 ciel ouvert, 13 entrée de caverne, 14 mur libre ;
             une ligne « --- » entre deux niveaux ; jusqu’à 100 × 100) ; ou
             dessiné sur une grille, case par case. « CSV » l’exporte dans ce
             même format : la géométrie seule, sans les déclencheurs, les lieux
             ni le peuplement (ils restent dans la sauvegarde). À celui qui
             l’importe de le peupler.
+          </li>
+          <li>
+            <strong>Les sets de murs</strong> : tes propres murs, à dessiner
+            (« Sets de murs », en haut de la liste des donjons). Un set
+            réunit le mur, le sol, le plafond, la haie du dehors, le passage
+            secret et un mur libre que tu nommes (statue, tapisserie,
+            grille…). On dessine en traits sur une grille de 12 × 12 : touche
+            un point puis un autre, ou glisse de l’un à l’autre ; trait vif ou
+            trait sombre, gomme, annuler. Le Donjon met chaque dessin en
+            perspective, de face à toutes les distances et sur les côtés, en
+            vert ou en orange selon la couleur choisie. Pour les murs, tu peux
+            aussi redessiner toi-même le côté gauche ou le côté droit (le
+            dessin de face reste en pointillés comme guide, et un côté peut
+            partir de l’autre en miroir). Le cadre du fil de fer reste autour
+            du dessin, ou s’efface si tu préfères. Un aperçu montre le set dans
+            un couloir pendant que tu dessines. Le set par défaut se choisit
+            dans les Réglages ou dans la liste des sets ; chaque donjon peut
+            en prendre un autre (dans l’éditeur, ou en le tirant au hasard).
+            Sur le plan, la case « Mur libre » pose ton mur libre (sans
+            dessin, il porte un losange). Un set s’exporte et s’importe en
+            fichier, et un donjon exporté en CSV emporte son set avec lui.
           </li>
           <li>
             <strong>Les monstres</strong> surgissent en marchant, de plus en
@@ -1385,7 +1406,8 @@ export const CHAPITRES: Chapitre[] = [
             échelle).
           </li>
           <li>
-            <strong>Donjon</strong> : la position et la direction affichées, la
+            <strong>Donjon</strong> : la position et la direction affichées, le
+            set de murs par défaut (le Classique, ou un set dessiné), la
             couleur du fil de fer (vert, ou orange comme le Bull Micral), la
             fréquence des monstres en marchant, et les fuites permises à chaque
             descente (sans limite par défaut, ou 1, 3, 5), et les météos

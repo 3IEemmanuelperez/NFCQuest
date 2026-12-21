@@ -1033,11 +1033,31 @@ export const CHAPITRES: Chapitre[] = [
             the woods, with rooms, chests, traps, stairs and, often, a secret
             passage to a vault); a CSV file in the PicoCalc format (0 corridor,
             1 wall, and also 2 chest, 3 trap, 4 stairs, 5 entrance (one or
-            several), 6 ladder, 7 secret passage, and outdoors 8 hedge, 9 tree, 10 boulder, 11 water, 12 open sky, 13 cave entrance; a “---” line between two
+            several), 6 ladder, 7 secret passage, and outdoors 8 hedge, 9 tree, 10 boulder, 11 water, 12 open sky, 13 cave entrance, 14 free wall; a “---” line between two
             levels; up to 100 × 100); or drawn on a grid, square by square.
             “CSV” exports it in that same format: the geometry alone, without
             the triggers, the places or the population (they stay in the
             backup). Whoever imports it populates it.
+          </li>
+          <li>
+            <strong>Wall sets</strong>: your own walls, to draw (“Wall sets”, at
+            the top of the dungeon list). A set gathers the wall, the floor,
+            the ceiling, the outdoor hedge, the secret passage and a free wall
+            you name (statue, tapestry, grate…). You draw in strokes on a
+            12 × 12 grid: tap one point then another, or slide from one to the
+            other; bright or dim stroke, eraser, undo. The Dungeon puts each
+            drawing in perspective, face on at every distance and on the
+            sides, in green or orange depending on the chosen color. For walls,
+            you can also redraw the left or right side yourself (the face
+            drawing stays dotted as a guide, and one side can start from the
+            other, mirrored). The wireframe outline stays around the drawing,
+            or goes away if you prefer. A preview shows the set in a corridor
+            while you draw. The default set is chosen in Settings or in the
+            list of sets; each dungeon can take another one (in the editor, or
+            when rolling it at random). On the map, the “Free wall” square
+            places your free wall (with no drawing, it bears a diamond). A set
+            is exported and imported as a file, and a dungeon exported as CSV
+            takes its set along.
           </li>
           <li>
             <strong>Monsters</strong> show up as you walk, more and more likely
@@ -1370,7 +1390,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Dungeon</strong>: the position and direction shown, the
-            wireframe color (green, or orange like the Bull Micral), how often
+            default wall set (the Classic, or a drawn set), the wireframe color (green, or orange like the Bull Micral), how often
             monsters show up as you walk, and the escapes allowed per descent
             (no limit by default, or 1, 3, 5), and the weathers allowed under
             the open sky (all ticked by default), and their sounds.

@@ -18,8 +18,9 @@ import { type Carac } from './bestiaire';
  * 'E' échelle (relie deux niveaux, à la même place), 'P' passage secret (un mur tant qu'il n'est pas ouvert).
  * 6.2, le dehors : 'H' haie (un mur végétal), 'A' arbre, 'R' rocher, 'W' eau (on les voit mais on ne les traverse pas),
  * 'O' sol à ciel ouvert, 'K' entrée de caverne (elle descend, comme un escalier).
+ * 6.8 : 'L' mur libre (un mur dessiné par le joueur dans son set : statue, tapisserie, grille…).
  */
-export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P' | 'H' | 'A' | 'R' | 'W' | 'O' | 'K';
+export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P' | 'H' | 'A' | 'R' | 'W' | 'O' | 'K' | 'L';
 export type Cap = 0 | 1 | 2 | 3; // 0 Nord, 1 Est, 2 Sud, 3 Ouest
 export type OrigineDonjon = 'hasard' | 'csv' | 'dessin';
 
@@ -67,6 +68,8 @@ export interface Donjon {
   porteActuelle?: Id;
   /** 5.9 : les monstres qui surgissent en marchant, de FP min à FP max (sinon, à la mesure de la Compagnie). */
   peuplement?: Peuplement;
+  /** 6.8 : le set de murs de ce donjon (sinon, celui des Réglages). */
+  setId?: Id;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
@@ -115,9 +118,9 @@ export function caseBrute(d: Grille, x: number, y: number, z = d.z ?? 0): Case {
 }
 
 /** Une case qu'on ne traverse pas : un mur, une haie, un arbre, un rocher, l'eau (6.2). */
-export const estMur = (c: Case) => c === '#' || c === 'H' || c === 'A' || c === 'R' || c === 'W';
+export const estMur = (c: Case) => c === '#' || c === 'L' || c === 'H' || c === 'A' || c === 'R' || c === 'W';
 /** Une paroi : elle arrête le regard (un mur, une haie). Un arbre, un rocher ou l'eau laissent voir derrière. */
-export const bloqueVue = (c: Case) => c === '#' || c === 'H';
+export const bloqueVue = (c: Case) => c === '#' || c === 'H' || c === 'L';
 /** Ce qui fait descendre : un escalier, une entrée de caverne (6.2). */
 export const descend = (c: Case) => c === 'S' || c === 'K';
 
@@ -346,7 +349,7 @@ function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | und
  */
 const CODES_CSV: Record<string, Case> = {
   '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P',
-  '8': 'H', '9': 'A', '10': 'R', '11': 'W', '12': 'O', '13': 'K',
+  '8': 'H', '9': 'A', '10': 'R', '11': 'W', '12': 'O', '13': 'K', '14': 'L',
 };
 export function lireCsv(texte: string): Grille {
   const blocs: string[][] = [[]];

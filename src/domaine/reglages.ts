@@ -33,6 +33,8 @@ export interface Reglages {
   donjonRencontres: FrequenceRencontres;
   /** Dans le Donjon : le fil de fer en vert ou en orange. */
   donjonCouleur: CouleurDonjon;
+  /** 6.8 : le set de murs des donjons ('' : le Classique) ; chaque donjon peut en choisir un autre. */
+  donjonSet: string;
   /** 6.3 : dans le Donjon, les fuites permises par descente (0 = sans limite). */
   donjonFuites: FuitesDonjon;
   /** 6.5 : les météos permises dans les donjons à ciel ouvert (toutes par défaut). */
@@ -64,6 +66,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonPosition: true,
   donjonRencontres: 'normales',
   donjonCouleur: 'vert',
+  donjonSet: '',
   donjonFuites: 0,
   donjonMeteos: [...METEOS_DONJON],
   donjonMeteoSon: true,
@@ -104,6 +107,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonPosition: 'nfcquest.donjonPosition',
   donjonRencontres: 'nfcquest.donjonRencontres',
   donjonCouleur: 'nfcquest.donjonCouleur',
+  donjonSet: 'nfcquest.donjonSet',
   donjonFuites: 'nfcquest.donjonFuites',
   donjonMeteos: 'nfcquest.donjonMeteos',
   donjonMeteoSon: 'nfcquest.donjonMeteoSon',
@@ -152,6 +156,7 @@ export function lireReglages(): Reglages {
       if (vf) (r as unknown as Record<string, unknown>)[k] = v !== vf[1];
       else if (k === 'donjonRencontres' && v in FACTEUR_RENCONTRES) r.donjonRencontres = v as FrequenceRencontres;
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
+      else if (k === 'donjonSet') r.donjonSet = v.slice(0, 64);
       else if (k === 'donjonFuites' && FUITES.includes(Number(v) as FuitesDonjon)) r.donjonFuites = Number(v) as FuitesDonjon;
       else if (k === 'donjonMeteos') r.donjonMeteos = METEOS_DONJON.filter((m) => v.split(',').includes(m));
       else if (k === 'paysageStyle' && (STYLES_PAYSAGE as string[]).includes(v)) r.paysageStyle = v as StylePaysage;

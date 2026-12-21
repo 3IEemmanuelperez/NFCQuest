@@ -6,6 +6,7 @@ import type { SortPerso } from '../domaine/sortsPerso';
 import type { ObjetPerso } from '../domaine/objetsPerso';
 import type { Portrait } from '../domaine/portraits';
 import type { Donjon } from '../domaine/donjon';
+import type { SetMurs } from '../domaine/setsMurs';
 import type { Songe } from '../domaine/songe';
 import type { ImageFiche } from '../domaine/images';
 import type { Pnj } from '../domaine/pnj';
@@ -49,6 +50,7 @@ export class BaseQuete extends Dexie {
   declare aventures: Table<Aventure, string>;
   declare sorts: Table<SortPerso, string>;
   declare objetsMagiques: Table<ObjetPerso, string>;
+  declare setsMurs: Table<SetMurs, string>;
   declare portraits: Table<Portrait, string>;
 
   constructor(nom = 'nfcquest') {
@@ -103,6 +105,8 @@ export class BaseQuete extends Dexie {
     this.version(17).stores({ images: 'id, famille' });
     // 5.5 (objets magiques par univers) : les objets magiques des livres ajoutés.
     this.version(18).stores({ objetsMagiques: 'id, universId' });
+    // 6.8 (sets de murs) : les murs, sols et plafonds dessinés par le joueur pour le Donjon.
+    this.version(19).stores({ setsMurs: 'id' });
   }
 }
 

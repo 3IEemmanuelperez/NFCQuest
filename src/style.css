@@ -4093,6 +4093,10 @@ main {
 .editeur-donjon .ed-secret {
   fill: #2a4a1d;
 }
+/* 6.8 : le mur libre, dessiné dans le set. */
+.editeur-donjon .ed-libre {
+  fill: #3d2f5a;
+}
 
 /* 6.2 : le dehors, dans l'éditeur et sur la carte. */
 .editeur-donjon .ed-dehors,
@@ -5645,4 +5649,55 @@ main {
 }
 .paysage-resume {
   padding: 1rem;
+}
+
+/* 6.8 : l'éditeur des sets de murs. */
+.planche-cadre-ext {
+  max-width: 360px;
+  margin: 0.6rem auto;
+  background: var(--ph-noir);
+  border-radius: 10px;
+  border: 1px solid var(--ph-sombre);
+}
+.planche {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.planche-cadre {
+  fill: none;
+  stroke: var(--ph-sombre);
+  stroke-width: 1;
+}
+.planche-point {
+  fill: var(--ph);
+  opacity: 0.45;
+}
+.planche-depart {
+  fill: var(--ph);
+  filter: drop-shadow(0 0 4px var(--ph));
+}
+.planche-trait {
+  stroke: var(--ph);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px var(--ph));
+}
+.outils-planche {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.sets-murs .vue-fildefer {
+  max-width: 360px;
+  margin: 0 auto 1rem;
+}
+.planche-fantome {
+  stroke: var(--ph);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.35;
 }

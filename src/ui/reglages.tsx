@@ -8,6 +8,7 @@ const COULEURS = Object.keys(NOMS_COULEURS) as CouleurDonjon[];
 const FREQUENCES = Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[];
 import { Bouton, Ecran } from './commun';
 import { nomType } from '../domaine/meteo';
+import { ChoixSetDefaut } from './setsMurs';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -92,6 +93,8 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>{t('reglages.donjon')}</h2>
         <Case k="donjonPosition" />
+        {/* 6.8 : les murs dessinés. */}
+        <ChoixSetDefaut />
         <p class="contexte">{t('reglages.couleur')}</p>
         <div class="rangee">
           {COULEURS.map((c) => (

@@ -1053,11 +1053,32 @@ export const CHAPITRES: Chapitre[] = [
             y, a menudo, un pasadizo secreto hacia una cámara); un archivo CSV
             en el formato de la PicoCalc (0 pasillo, 1 muro, y también 2 cofre,
             3 trampa, 4 escalera, 5 entrada (una o varias), 6 escala de mano, 7
-            pasadizo secreto, y fuera 8 seto, 9 árbol, 10 roca, 11 agua, 12 cielo abierto, 13 entrada de cueva; una línea «---» entre dos niveles; hasta 100 ×
+            pasadizo secreto, y fuera 8 seto, 9 árbol, 10 roca, 11 agua, 12 cielo abierto, 13 entrada de cueva, 14 muro libre; una línea «---» entre dos niveles; hasta 100 ×
             100); o dibujada en una cuadrícula, casilla a casilla. «CSV» la
             exporta en ese mismo formato: solo la geometría, sin los
             disparadores, los lugares ni la población (se quedan en la copia
             de seguridad). Quien la importe la poblará.
+          </li>
+          <li>
+            <strong>Los juegos de muros</strong>: tus propios muros, para
+            dibujar («Juegos de muros», arriba de la lista de mazmorras). Un
+            juego reúne el muro, el suelo, el techo, el seto de fuera, el
+            pasadizo secreto y un muro libre al que pones nombre (estatua,
+            tapiz, reja…). Se dibuja en trazos sobre una cuadrícula de
+            12 × 12: toca un punto y luego otro, o desliza de uno a otro; trazo
+            vivo o trazo oscuro, goma, deshacer. La Mazmorra pone cada dibujo
+            en perspectiva, de frente a todas las distancias y en los lados,
+            en verde o en naranja según el color elegido. Para los muros,
+            también puedes volver a dibujar tú el lado izquierdo o el derecho
+            (el dibujo de frente queda punteado como guía, y un lado puede
+            partir del otro en espejo). El marco del alambre queda alrededor
+            del dibujo, o desaparece si lo prefieres. Una vista previa muestra
+            el juego en un pasillo mientras dibujas. El juego por defecto se
+            elige en los Ajustes o en la lista de juegos; cada mazmorra puede
+            tomar otro (en el editor, o al sacarla al azar). En el plano, la
+            casilla «Muro libre» coloca tu muro libre (sin dibujo, lleva un
+            rombo). Un juego se exporta y se importa en archivo, y una mazmorra
+            exportada en CSV se lleva su juego consigo.
           </li>
           <li>
             <strong>Los monstruos</strong> aparecen sobre la marcha, cada vez
@@ -1400,6 +1421,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Mazmorra</strong>: la posición y la dirección mostradas, el
+            juego de muros por defecto (el Clásico, o un juego dibujado), el
             color del alambre (verde, o naranja como el Bull Micral), la
             frecuencia de los monstruos sobre la marcha y las huidas permitidas
             en cada descenso (sin límite por defecto, o 1, 3, 5), y los tiempos

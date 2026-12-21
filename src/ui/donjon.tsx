@@ -121,6 +121,8 @@ import { locale, nommes, t, table, tp, type Cle } from '../i18n';
 import { eauGelee, type MeteoDonjon, meteoDuDonjon, porteeDehors } from '../domaine/intemperies';
 import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
 import { Intemperies } from './intemperies';
+import { type Dessin, homographie, enregistrerSet, type Piece, type Point, trapeze, projeter, setDepuisCsv, type SetMurs, setVersLigneCsv, SOMBRE, type Trait as TraitSet } from '../domaine/setsMurs';
+import { ChoixSet, EcranSets } from './setsMurs';
 
 // ---------------------------------------------------------------- la vue en fil de fer
 
@@ -261,8 +263,34 @@ function neige(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number
 export const arbreMort = (i: number) => ((i * 2654435761) >>> 0) % 100 < 26;
 
 /** Une paroi de face (mur ou haie) : le rectangle r, ses pierres ou ses feuilles. */
-function paroiFace(L: Ligne[], D: Dalle[], c: Case, r: Rect, o: number, proche: boolean) {
+/** 6.8 : poser les traits d'un dessin du set, projetés, vifs ou sombres. */
+function tracer(L: Ligne[], traits: TraitSet[], f: (u: number, v: number) => Point, o: number) {
+  for (const [x1, y1, x2, y2, i] of projeter(traits, f)) L.push([x1, y1, x2, y2, o * (i ? 1 : SOMBRE)]);
+}
+
+/** 6.8 : un mur libre sans dessin : le mur ordinaire, marqué d'un losange pour le reconnaître. */
+function losange(L: Ligne[], r: Rect, o: number) {
+  const cx = (r.l + r.r) / 2;
+  const cy = (r.t + r.b) / 2;
+  const s = (r.r - r.l) * 0.18;
+  L.push([cx, cy - s, cx + s, cy, o], [cx + s, cy, cx, cy + s, o], [cx, cy + s, cx - s, cy, o], [cx - s, cy, cx, cy - s, o]);
+}
+
+function paroiFace(L: Ligne[], D: Dalle[], c: Case, r: Rect, o: number, proche: boolean, des?: Dessin) {
   const seg = (x1: number, y1: number, x2: number, y2: number, oo = o) => L.push([x1, y1, x2, y2, oo]);
+  if (des) {
+    // 6.8 : le dessin du set, de face. La haie garde sa hauteur basse et cache ce qu'il y a derrière.
+    const haut = c === 'H' ? r.b - (r.b - r.t) * HAIE : r.t;
+    if (c === 'H') D.push({ pts: [[r.l, haut], [r.r, haut], [r.r, r.b], [r.l, r.b]], o: 1, sorte: 'masque' });
+    if (!des.sansContour) {
+      seg(r.l, r.b, r.r, r.b);
+      seg(r.l, haut, r.l, r.b);
+      seg(r.r, haut, r.r, r.b);
+      seg(r.l, haut, r.r, haut);
+    }
+    tracer(L, des.face, homographie([[r.l, haut], [r.r, haut], [r.r, r.b], [r.l, r.b]]), o);
+    return;
+  }
   if (c === 'H') {
     // 6.4.1 : une haie basse et taillée, le ciel au-dessus.
     haieFace(L, D, r.l, r.r, r.t, r.b, o, Math.max(3, Math.round((r.r - r.l) / 28)), proche);
@@ -277,6 +305,7 @@ function paroiFace(L: Ligne[], D: Dalle[], c: Case, r: Rect, o: number, proche: 
     const h = (r.b - r.t) / 4;
     for (let j = 1; j < 4; j++) seg(r.l, r.t + j * h, r.r, r.t + j * h, o * 0.35);
   }
+  if (c === 'L') losange(L, r, o);
 }
 
 /** 6.2 : quelques étoiles au-dessus de l'horizon, quand on est à ciel ouvert ; elles tournent avec le regard. */
@@ -293,8 +322,18 @@ function etoiles(L: Ligne[], cap: number) {
   }
 }
 
-export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Ligne[] {
+export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?: SetMurs): Ligne[] {
   const L: Ligne[] = [];
+  // 6.8 : le dessin du set pour une case dressée (mur, passage secret, haie, mur libre), s'il y en a un.
+  const dessinDe = (c: Case, p: { x: number; y: number }): Dessin | undefined => {
+    if (!set) return undefined;
+    const secret = c === '#' && caseBrute(d, p.x, p.y) === 'P';
+    const piece: Piece | undefined = c === 'L' ? 'libre' : c === 'H' ? 'haie' : c === '#' ? (secret && set.pieces.secret?.face.length ? 'secret' : 'mur') : undefined;
+    const des = piece ? set.pieces[piece] : undefined;
+    return des && (des.face.length || des.gauche?.length || des.droite?.length) ? des : undefined;
+  };
+  const sol = set?.pieces.sol?.face.length ? set.pieces.sol.face : undefined;
+  const plafond = set?.pieces.plafond?.face.length ? set.pieces.plafond.face : undefined;
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
   const loin = Math.min(PROFONDEUR, d.portee ?? PROFONDEUR);
@@ -318,7 +357,30 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Lign
       const xa = cote < 0 ? a.l : a.r;
       const xb = cote < 0 ? b.l : b.r;
       const c = relative(d, k, cote);
-      if (c === 'H') {
+      const pCote = devant(d, k, cote);
+      const desCote = bloqueVue(c) ? dessinDe(c, pCote) : undefined;
+      if (desCote) {
+        // 6.8 : le mur du set, de côté : le côté redessiné à la main, ou la face mise en perspective.
+        const haie = c === 'H';
+        const ya = haie ? a.b - (a.b - a.t) * HAIE : a.t;
+        const yb = haie ? b.b - (b.b - b.t) * HAIE : b.t;
+        if (haie) D.push({ pts: [[xa, ya], [xb, yb], [xb, b.b], [xa, a.b]], o: 1, sorte: 'masque' });
+        if (!desCote.sansContour) {
+          seg(xa, ya, xb, yb, o);
+          seg(xa, a.b, xb, b.b, o);
+          seg(xb, yb, xb, b.b, o);
+          if (k === 0) seg(xa, ya, xa, a.b, o);
+        }
+        const main = cote < 0 ? desCote.gauche : desCote.droite;
+        if (main?.length) tracer(L, main, cote < 0 ? trapeze(xa, xb, ya, yb, a.b, b.b) : trapeze(xb, xa, yb, ya, b.b, a.b), o);
+        else
+          tracer(
+            L,
+            desCote.face,
+            homographie(cote < 0 ? [[xa, ya], [xb, yb], [xb, b.b], [xa, a.b]] : [[xb, yb], [xa, ya], [xa, a.b], [xb, b.b]]),
+            o,
+          );
+      } else if (c === 'H') {
         // 6.4.1 : une haie basse sur le côté, au sommet arrondi, et ses stries.
         const ya = a.b - (a.b - a.t) * HAIE;
         const yb = b.b - (b.b - b.t) * HAIE;
@@ -333,10 +395,19 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Lign
         seg(xa, a.b, xb, b.b, o);
         seg(xb, b.t, xb, b.b, o);
         if (k === 0) seg(xa, a.t, xa, a.b, o);
+        // 6.8 : un mur libre sans dessin, de côté : un petit losange au milieu.
+        if (c === 'L') {
+          const m: Point = [(xa + xb) / 2, (a.t + a.b + b.t + b.b) / 4];
+          const s = Math.abs(xb - xa) * 0.25;
+          L.push([m[0], m[1] - s * 1.4, m[0] + s, m[1], o], [m[0] + s, m[1], m[0], m[1] + s * 1.4, o], [m[0], m[1] + s * 1.4, m[0] - s, m[1], o], [m[0] - s, m[1], m[0], m[1] - s * 1.4, o]);
+        }
       } else {
         // Un passage : on voit la paroi du fond du couloir de côté, s'il y en a une.
         const fond = bloqueVue(relative(d, k + 1, cote)) ? relative(d, k + 1, cote) : bloqueVue(relative(d, k, cote * 2)) ? relative(d, k, cote * 2) : undefined;
-        if (fond === 'H') haieFace(L, D, Math.min(xa, xb), Math.max(xa, xb), b.t, b.b, o, 2, false);
+        const pFond = bloqueVue(relative(d, k + 1, cote)) ? devant(d, k + 1, cote) : devant(d, k, cote * 2);
+        const desFond = fond ? dessinDe(fond, pFond) : undefined;
+        if (fond && desFond) paroiFace(L, D, fond, { l: Math.min(xa, xb), r: Math.max(xa, xb), t: b.t, b: b.b }, o, false, desFond);
+        else if (fond === 'H') haieFace(L, D, Math.min(xa, xb), Math.max(xa, xb), b.t, b.b, o, 2, false);
         else if (fond) {
           seg(xa, b.t, xb, b.t, o);
           seg(xa, b.b, xb, b.b, o);
@@ -358,6 +429,17 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Lign
         }
         // Le sol du passage.
         seg(xa, a.b, xb, b.b, o * 0.45);
+        // 6.8 : les dalles et la voûte du set, sur le côté (sous terre seulement).
+        if ((sol || plafond) && c !== 'W' && !dehorsEn(d, pc.x, pc.y)) {
+          const la = a.r - a.l;
+          const lb = b.r - b.l;
+          // Les bords gauche et droit de la case voisine, de près (n) et de loin (f).
+          const bords = (cc: Rect, l: number): [number, number] => (cote < 0 ? [cc.l - l, cc.l] : [cc.r, cc.r + l]);
+          const [na, nb] = bords(a, la);
+          const [fa, fb] = bords(b, lb);
+          if (sol) tracer(L, sol, homographie([[fa, b.b], [fb, b.b], [nb, a.b], [na, a.b]]), o * 0.8);
+          if (plafond && !dehors(k)) tracer(L, plafond, homographie([[na, a.t], [nb, a.t], [fb, b.t], [fa, b.t]]), o * 0.8);
+        }
         // Un arbre ou un rocher, sur le côté (6.2).
         if (k >= 1) {
           const p = devant(d, k, cote);
@@ -373,12 +455,17 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon): Lign
     const pf = devant(d, k, 0);
     if (k >= 1 && cf === 'W') eau(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, gel, indice(d, pf.x, pf.y));
     else if (enneige && solDehors(cf, pf)) neige(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, indice(d, pf.x, pf.y));
+    // 6.8 : les dalles du sol et la voûte du set, dans la case devant (sous terre seulement).
+    if ((sol || plafond) && cf !== 'W' && !bloqueVue(cf) && !dehorsEn(d, pf.x, pf.y)) {
+      if (sol) tracer(L, sol, homographie([[b.l, b.b], [b.r, b.b], [a.r, a.b], [a.l, a.b]]), o * 0.8);
+      if (plafond && !dehors(k)) tracer(L, plafond, homographie([[a.l, a.t], [a.r, a.t], [b.r, b.t], [b.l, b.t]]), o * 0.8);
+    }
     // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert, arbre, rocher, caverne).
     if (k >= 1 || relative(d, 0, 0) === 'E') objet(d, k, L, o);
     // La paroi d'en face.
     const face = relative(d, k + 1, 0);
     if (bloqueVue(face)) {
-      paroiFace(L, D, face, b, o, k <= 1);
+      paroiFace(L, D, face, b, o, k <= 1, dessinDe(face, devant(d, k + 1, 0)));
       return L;
     }
   }
@@ -530,11 +617,11 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
   } else obstacle(c, m, 0, L, o, arbreMort(i));
 }
 
-function VueFilDeFer({ d, alerte, meteo, ciel, son }: { d: Donjon; alerte?: boolean; meteo?: MeteoDonjon; ciel?: boolean; son?: boolean }) {
+export function VueFilDeFer({ d, alerte, meteo, ciel, son, set }: { d: Donjon; alerte?: boolean; meteo?: MeteoDonjon; ciel?: boolean; son?: boolean; set?: SetMurs }) {
   const [lignes, dalles] = useMemo(() => {
     const D: Dalle[] = [];
-    return [lignesVue(d, D, meteo), D] as const;
-  }, [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee, meteo]);
+    return [lignesVue(d, D, meteo, set), D] as const;
+  }, [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee, meteo, set]);
   return (
     <div class="vue-fildefer">
     <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={t('donjon.vueAria', { cap: NOMS_CAPS[d.cap]! })}>
@@ -558,6 +645,20 @@ function VueFilDeFer({ d, alerte, meteo, ciel, son }: { d: Donjon; alerte?: bool
   );
 }
 
+/** 6.8 : lire un set de murs ('' : le Classique, rien à lire). */
+export function useSetMurs(id: string | undefined): SetMurs | undefined {
+  const [set, setSet] = useState<SetMurs>();
+  useEffect(() => {
+    let vivant = true;
+    if (!id) setSet(undefined);
+    else void base.setsMurs.get(id).then((s) => vivant && setSet(s));
+    return () => {
+      vivant = false;
+    };
+  }, [id]);
+  return set;
+}
+
 // ---------------------------------------------------------------- la carte (cases vues)
 
 /** 6.2 : ce qui barre le passage quand on s'y cogne. */
@@ -575,7 +676,7 @@ function Carte({ d }: { d: Donjon }) {
       if (d.vues[i] !== '1') continue;
       const k = caseEn(d, x, y);
       const cls =
-        k === '#' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : k === 'T' && d.reperes?.includes(i) && !d.faits.includes(i) ? 'piege-vu' : CARTE_DEHORS[k] ?? 'sol';
+        k === '#' || k === 'L' ? 'mur' : k === 'S' ? 'escalier' : k === 'E' ? 'echelle' : k === 'C' && !d.faits.includes(i) ? 'coffre' : k === 'T' && d.reperes?.includes(i) && !d.faits.includes(i) ? 'piege-vu' : CARTE_DEHORS[k] ?? 'sol';
       cases.push(<rect key={i} x={x * c} y={y * c} width={c} height={c} class={cls} />);
     }
   return (
@@ -616,6 +717,8 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   const [d, setD] = useState(initial);
   const reg = useReglages();
   const [etat, setEtat] = useState<Etat>({ type: 'rien' });
+  /** 6.8 : le set de murs du donjon (ou celui des Réglages). */
+  const set = useSetMurs(d.setId ?? reg.donjonSet);
   /** 6.3 : sur une entrée de caverne, la descente se raconte autrement qu'un escalier. */
   const caverneIci = caseEn(d, d.x, d.y) === 'K';
   /** 6.3 : les fuites de cette descente (le réglage peut les limiter). */
@@ -920,7 +1023,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
       )}
       {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
-        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} />}
+        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} set={set} />}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
       </div>
@@ -1702,12 +1805,14 @@ const PINCEAUX = nommes<{ c: Case; cle: Cle }>([
   { c: 'R', cle: 'case.rocher' },
   { c: 'W', cle: 'case.eau' },
   { c: 'K', cle: 'case.caverne' },
+  // 6.8 : le mur libre, dessiné dans le set.
+  { c: 'L', cle: 'case.libre' },
 ]);
 const CLASSES_CASES: Record<Case, string> = {
   '#': 'mur', '.': 'sol', C: 'coffre', T: 'piege', S: 'escalier', D: 'depart', E: 'echelle', P: 'secret',
-  O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne',
+  O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne', L: 'libre',
 };
-const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?', A: '♣', R: '●', W: '≈', K: '∩' };
+const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?', A: '♣', R: '●', W: '≈', K: '∩', L: '◆' };
 const deux = (n: number) => String(n).padStart(2, '0');
 
 function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) => void }) {
@@ -1773,6 +1878,14 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     <section class="ecran donjon">
       <h1>{t('editeur.titre')}</h1>
       <input class="saisie" value={d.nom} aria-label={t('editeur.nomAria')} onInput={(e) => setD({ ...d, nom: (e.target as HTMLInputElement).value })} />
+      {/* 6.8 : les murs de ce donjon. */}
+      <ChoixSet
+        valeur={d.setId}
+        onChange={(id) => {
+          const { setId: _, ...reste } = d;
+          setD(id ? { ...reste, setId: id } : reste);
+        }}
+      />
       {initial.peuplement && <p class="contexte">{t('editeur.dejaPeuple', { p: textePeuplement(initial.peuplement) })}</p>}
       <ChoixPeuplement
         valeur={d.peuplement}
@@ -1933,7 +2046,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
               portes: Object.fromEntries(portes.flatMap((p) => (p.lieuId ? [[p.i, p.lieuId]] : []))),
               ...(decls.length ? { declencheurs: decls } : {}),
             });
-            onFini({ ...x, id: initial.id, creeLe: initial.creeLe, ...(d.peuplement ? { peuplement: d.peuplement } : {}) });
+            onFini({ ...x, id: initial.id, creeLe: initial.creeLe, ...(d.peuplement ? { peuplement: d.peuplement } : {}), ...(d.setId ? { setId: d.setId } : {}) });
           }}
         >
           {t('editeur.enregistrer')}
@@ -2145,7 +2258,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
 
 export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?: { id: string; nom: string } }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -2155,6 +2268,8 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   const [taille, setTaille] = useState(1);
   /** 6.3 : sous terre, en forêt, en labyrinthe de haies, ou des ruines dans les bois. */
   const [style, setStyle] = useState<StyleDonjon>('interieur');
+  /** 6.8 : les murs du donjon tiré au hasard (sinon, le set par défaut). */
+  const [setHasard, setSetHasard] = useState<string>();
   const [plus, setPlus] = useState(false);
   const [erreur, setErreur] = useState<string>();
   const fichier = useRef<HTMLInputElement>(null);
@@ -2237,6 +2352,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
         </Bouton>
       </section>
     );
+  if (vue.type === 'sets') return <EcranSets onFini={() => setVue({ type: 'liste' })} />;
   if (vue.type === 'editeur')
     return (
       <Editeur
@@ -2255,14 +2371,22 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
 
   const creer = async () => {
     const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille], style), Math.random), choisir(nomsDonjons(style), Math.random), 'hasard', { universId: choixUnivers });
+    if (setHasard) d.setId = setHasard;
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
   };
   const importer = async (f: File) => {
     try {
-      const g = lireCsv(await f.text());
+      const texte = await f.text();
+      const g = lireCsv(texte);
       const d = nouveauDonjon(g, f.name.replace(/\.[^.]+$/, ''), 'csv', { universId: choixUnivers });
+      // 6.8 : le set de murs voyage avec le donjon, sur une ligne de commentaire.
+      const set = setDepuisCsv(texte);
+      if (set) {
+        await enregistrerSet(base, set);
+        d.setId = set.id;
+      }
       await enregistrerDonjon(base, d);
       setErreur(undefined);
       await recharger();
@@ -2270,8 +2394,10 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
       setErreur(e instanceof Error ? e.message : String(e));
     }
   };
-  const exporter = (d: Donjon) => {
-    const url = URL.createObjectURL(new Blob([versCsv(d)], { type: 'text/csv' }));
+  const exporter = async (d: Donjon) => {
+    const set = d.setId && d.setId !== 'classique' ? await base.setsMurs.get(d.setId) : undefined;
+    const csv = set ? `${versCsv(d)}\n${setVersLigneCsv(set)}\n` : versCsv(d);
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `${d.nom}.csv`;
@@ -2296,6 +2422,11 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
         ))}
       </div>
 
+      <div class="rangee">
+        <Bouton discret icone="modifier" onClick={() => setVue({ type: 'sets' })}>
+          {t('liste.sets')}
+        </Bouton>
+      </div>
       <div class="compte-creatures">
         <span>{tp('liste.compte', liste?.length ?? 0)}</span>
         <button class={plus ? 'bouton discret actif' : 'bouton'} aria-label={t('liste.nouveau')} onClick={() => setPlus(!plus)}>
@@ -2323,6 +2454,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                 </button>
               ))}
             </div>
+            <ChoixSet valeur={setHasard} onChange={setSetHasard} />
             <Bouton onClick={() => void creer()}>{t('liste.descendre')}</Bouton>
           </div>
           <button class="proposition" onClick={() => fichier.current?.click()}>
@@ -2371,7 +2503,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
                   {t('liste.modifier')}
                 </Bouton>
               )}
-              <Bouton discret icone="partager" onClick={() => exporter(d)}>
+              <Bouton discret icone="partager" onClick={() => void exporter(d)}>
                 CSV
               </Bouton>
               <Bouton discret icone="combat" onClick={() => setPeupler(peupler === d.id ? undefined : d.id)}>
