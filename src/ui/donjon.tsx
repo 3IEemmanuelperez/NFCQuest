@@ -137,45 +137,94 @@ const milieu = (k: number): Rect => {
   return { l: (a.l + b.l) / 2, t: (a.t + b.t) / 2, r: (a.r + b.r) / 2, b: (a.b + b.b) / 2 };
 };
 
-type Ligne = [number, number, number, number, number?]; // x1 y1 x2 y2 opacité
+type Ligne = [number, number, number, number, number?, Trait?]; // x1 y1 x2 y2 opacité, et sa sorte de trait
+/** 6.4.1 : un trait de couleur dans le fil de fer : la ride blanche de l'eau, le joint de ses dalles. */
+type Trait = 'ride' | 'joint';
+/** 6.4.1 : une surface pleine, posée sous les traits : une dalle d'eau. */
+export type Dalle = { pts: [number, number][]; o: number; sorte?: 'masque' };
+/** La hauteur d'une haie, en part de la hauteur d'un mur : jamais plus de la moitié du cadre. */
+const HAIE = 0.45;
 
-/** 6.2 : un bord de haie, ondulé, entre deux points (le feuillage déborde vers le haut). */
-function feuillage(L: Ligne[], x1: number, y1: number, x2: number, y2: number, o: number, n = 6) {
-  const amp = Math.max(1.5, Math.hypot(x2 - x1, y2 - y1) / (n * 2.2));
+/** 6.4.1 : le haut d'une haie taillée, en bosses arrondies entre deux points ; les coins s'arrondissent aussi. */
+function bosses(L: Ligne[], x1: number, y1: number, x2: number, y2: number, o: number, n = 6) {
+  const amp = Math.max(1.2, Math.hypot(x2 - x1, y2 - y1) / (n * 3.2));
+  const pas = 6;
   let px = x1;
   let py = y1;
-  for (let j = 1; j <= n * 2; j++) {
-    const f = j / (n * 2);
-    const x = x1 + (x2 - x1) * f;
-    const y = y1 + (y2 - y1) * f - (j % 2 ? amp : 0);
-    L.push([px, py, x, y, o]);
-    px = x;
-    py = y;
+  for (let j = 0; j < n; j++) {
+    for (let s = 1; s <= pas; s++) {
+      const f = (j + s / pas) / n;
+      const x = x1 + (x2 - x1) * f;
+      const y = y1 + (y2 - y1) * f - amp * Math.sin((Math.PI * s) / pas);
+      L.push([px, py, x, y, o]);
+      px = x;
+      py = y;
+    }
   }
 }
 
+/** 6.4.1 : des stries discrètes sur une haie, parallèles à son pied, pour le volume. */
+function stries(L: Ligne[], p: { x: number; haut: number; bas: number }[], o: number, tirets = 5) {
+  const [a, b] = [p[0]!, p[1]!];
+  for (const h of [0.38, 0.72]) {
+    const ya = a.haut + (a.bas - a.haut) * h;
+    const yb = b.haut + (b.bas - b.haut) * h;
+    for (let j = 0; j < tirets; j++) {
+      const f1 = (j + 0.2 + (h > 0.5 ? 0.3 : 0)) / tirets;
+      const f2 = Math.min(1, f1 + 0.45 / tirets);
+      L.push([a.x + (b.x - a.x) * f1, ya + (yb - ya) * f1, a.x + (b.x - a.x) * f2, ya + (yb - ya) * f2, o * 0.3]);
+    }
+  }
+}
+
+/** 6.4.1 : une haie de face, basse, dans le rectangle r (son pied au bas de r). */
+function haieFace(L: Ligne[], D: Dalle[], l: number, r: number, haut: number, bas: number, o: number, n: number, proche: boolean) {
+  const y = bas - (bas - haut) * HAIE;
+  // La haie est pleine : elle cache l'eau qui se trouve derrière.
+  D.push({ pts: [[l, y], [r, y], [r, bas], [l, bas]], o: 1, sorte: 'masque' });
+  L.push([l, bas, r, bas, o]);
+  L.push([l, y, l, bas, o]);
+  L.push([r, y, r, bas, o]);
+  bosses(L, l, y, r, y, o, n);
+  stries(L, [{ x: l, haut: y, bas }, { x: r, haut: y, bas }], o, proche ? 6 : 3);
+}
+
+/** 6.4.1 : une dalle d'eau au sol, entre deux bords (proche et lointain) : sa surface bleue, ses joints, ses rides. */
+function eau(L: Ligne[], D: Dalle[], pa: [number, number], pb: [number, number], ya: number, qa: [number, number], qb: [number, number], yb: number, o: number) {
+  // Un point de la case : u en travers (0 à 1), v en profondeur (0 proche, 1 loin).
+  const pt = (u: number, v: number): [number, number] => {
+    const x0 = pa[0] + (pb[0] - pa[0]) * u;
+    const x1 = qa[0] + (qb[0] - qa[0]) * u;
+    return [x0 + (x1 - x0) * v, ya + (yb - ya) * v];
+  };
+  D.push({ pts: [pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], o });
+  // Les joints des dalles, deux sur deux.
+  for (const u of [0.5]) L.push([...pt(u, 0), ...pt(u, 1), o * 0.6, 'joint']);
+  for (const v of [0.5]) L.push([...pt(0, v), ...pt(1, v), o * 0.6, 'joint']);
+  // Quelques rides blanches, en petites vagues, pour le mouvement.
+  for (const [u, v] of [[0.27, 0.3], [0.7, 0.22], [0.5, 0.62], [0.18, 0.8], [0.8, 0.75]] as const) {
+    const g = pt(u - 0.11, v);
+    const c = pt(u, v - 0.07);
+    const dr = pt(u + 0.11, v);
+    L.push([...g, ...c, o * 0.85, 'ride']);
+    L.push([...c, ...dr, o * 0.85, 'ride']);
+  }
+}
+
+/** 6.4.1 : un arbre sur quatre est mort, toujours le même (d'après sa case). */
+export const arbreMort = (i: number) => ((i * 2654435761) >>> 0) % 100 < 26;
+
 /** Une paroi de face (mur ou haie) : le rectangle r, ses pierres ou ses feuilles. */
-function paroiFace(L: Ligne[], c: Case, r: Rect, o: number, proche: boolean) {
+function paroiFace(L: Ligne[], D: Dalle[], c: Case, r: Rect, o: number, proche: boolean) {
   const seg = (x1: number, y1: number, x2: number, y2: number, oo = o) => L.push([x1, y1, x2, y2, oo]);
+  if (c === 'H') {
+    // 6.4.1 : une haie basse et taillée, le ciel au-dessus.
+    haieFace(L, D, r.l, r.r, r.t, r.b, o, Math.max(3, Math.round((r.r - r.l) / 28)), proche);
+    return;
+  }
   seg(r.l, r.b, r.r, r.b);
   seg(r.l, r.t, r.l, r.b);
   seg(r.r, r.t, r.r, r.b);
-  if (c === 'H') {
-    feuillage(L, r.l, r.t, r.r, r.t, o, 7);
-    if (proche) {
-      // Quelques feuilles, en petits chevrons.
-      const w = r.r - r.l;
-      const h = r.b - r.t;
-      for (const [fx, fy] of [[0.2, 0.3], [0.55, 0.22], [0.8, 0.45], [0.35, 0.62], [0.68, 0.75], [0.15, 0.82]] as const) {
-        const x = r.l + w * fx;
-        const y = r.t + h * fy;
-        const s = w * 0.035;
-        seg(x - s, y - s, x, y, o * 0.4);
-        seg(x, y, x + s, y - s, o * 0.4);
-      }
-    }
-    return;
-  }
   seg(r.l, r.t, r.r, r.t);
   // Quelques pierres, pour le mur d'à côté.
   if (proche) {
@@ -198,7 +247,7 @@ function etoiles(L: Ligne[], cap: number) {
   }
 }
 
-export function lignesVue(d: Donjon): Ligne[] {
+export function lignesVue(d: Donjon, D: Dalle[] = []): Ligne[] {
   const L: Ligne[] = [];
   const seg = (x1: number, y1: number, x2: number, y2: number, o = 1) => L.push([x1, y1, x2, y2, o]);
   const fade = (k: number) => Math.max(0.35, 1 - k * 0.16);
@@ -206,7 +255,8 @@ export function lignesVue(d: Donjon): Ligne[] {
   // 6.2 : à ciel ouvert, pas de plafond, et les étoiles (6.3 : aussi sur un coffre, un piège, une entrée posés dehors).
   const dehors = (k: number) => {
     const p = devant(d, k, 0);
-    return dehorsEn(d, p.x, p.y);
+    // 6.4.1 : l'eau, les haies, les arbres et les rochers sont dehors aussi : pas de plafond au-dessus.
+    return dehorsEn(d, p.x, p.y) || 'WHAR'.includes(relative(d, k, 0));
   };
   if (dehors(0)) etoiles(L, d.cap);
   for (let k = 0; k < loin; k++) {
@@ -218,52 +268,100 @@ export function lignesVue(d: Donjon): Ligne[] {
       const xa = cote < 0 ? a.l : a.r;
       const xb = cote < 0 ? b.l : b.r;
       const c = relative(d, k, cote);
-      if (bloqueVue(c)) {
-        if (c === 'H') feuillage(L, xa, a.t, xb, b.t, o, Math.max(2, 5 - k));
-        else seg(xa, a.t, xb, b.t, o);
+      if (c === 'H') {
+        // 6.4.1 : une haie basse sur le côté, au sommet arrondi, et ses stries.
+        const ya = a.b - (a.b - a.t) * HAIE;
+        const yb = b.b - (b.b - b.t) * HAIE;
+        D.push({ pts: [[xa, ya], [xb, yb], [xb, b.b], [xa, a.b]], o: 1, sorte: 'masque' });
+        bosses(L, xa, ya, xb, yb, o, Math.max(2, 5 - k));
+        seg(xa, a.b, xb, b.b, o);
+        seg(xb, yb, xb, b.b, o);
+        if (k === 0) seg(xa, ya, xa, a.b, o);
+        stries(L, [{ x: xa, haut: ya, bas: a.b }, { x: xb, haut: yb, bas: b.b }], o, Math.max(2, 5 - k));
+      } else if (bloqueVue(c)) {
+        seg(xa, a.t, xb, b.t, o);
         seg(xa, a.b, xb, b.b, o);
         seg(xb, b.t, xb, b.b, o);
         if (k === 0) seg(xa, a.t, xa, a.b, o);
       } else {
         // Un passage : on voit la paroi du fond du couloir de côté, s'il y en a une.
         const fond = bloqueVue(relative(d, k + 1, cote)) ? relative(d, k + 1, cote) : bloqueVue(relative(d, k, cote * 2)) ? relative(d, k, cote * 2) : undefined;
-        if (fond) {
-          if (fond === 'H') feuillage(L, xa, b.t, xb, b.t, o, 2);
-          else seg(xa, b.t, xb, b.t, o);
+        if (fond === 'H') haieFace(L, D, Math.min(xa, xb), Math.max(xa, xb), b.t, b.b, o, 2, false);
+        else if (fond) {
+          seg(xa, b.t, xb, b.t, o);
           seg(xa, b.b, xb, b.b, o);
           seg(xa, b.t, xa, b.b, o);
           seg(xb, b.t, xb, b.b, o);
         }
+        // 6.4.1 : l'eau sur le côté, en dalles bleues.
+        if (c === 'W') {
+          const la = a.r - a.l;
+          const lb = b.r - b.l;
+          const pa: [number, number] = cote < 0 ? [a.l - la, a.b] : [a.r, a.b];
+          const pb: [number, number] = cote < 0 ? [a.l, a.b] : [a.r + la, a.b];
+          const qa: [number, number] = cote < 0 ? [b.l - lb, b.b] : [b.r, b.b];
+          const qb: [number, number] = cote < 0 ? [b.l, b.b] : [b.r + lb, b.b];
+          eau(L, D, pa, pb, a.b, qa, qb, b.b, o);
+        }
         // Le sol du passage.
         seg(xa, a.b, xb, b.b, o * 0.45);
-        // Un arbre, un rocher ou l'eau, sur le côté (6.2).
-        if (k >= 1) obstacle(c, milieu(k), cote, L, o);
+        // Un arbre ou un rocher, sur le côté (6.2).
+        if (k >= 1) {
+          const p = devant(d, k, cote);
+          obstacle(c, milieu(k), cote, L, o, arbreMort(indice(d, p.x, p.y)));
+        }
       }
     }
     // Le sol et le plafond, en lignes fines, pour la profondeur (pas de plafond à ciel ouvert).
     seg(b.l, b.b, b.r, b.b, o * 0.45);
     if (!dehors(k) && !dehors(k + 1)) seg(b.l, b.t, b.r, b.t, o * 0.3);
-    // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert, arbre, rocher, eau, caverne).
+    // 6.4.1 : l'eau devant, en dalles bleues.
+    if (k >= 1 && relative(d, k, 0) === 'W') eau(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o);
+    // Ce qui se trouve dans la case devant (coffre, escalier, échelle, piège découvert, arbre, rocher, caverne).
     if (k >= 1 || relative(d, 0, 0) === 'E') objet(d, k, L, o);
     // La paroi d'en face.
     const face = relative(d, k + 1, 0);
     if (bloqueVue(face)) {
-      paroiFace(L, face, b, o, k <= 1);
+      paroiFace(L, D, face, b, o, k <= 1);
       return L;
     }
   }
   return L;
 }
 
-/** 6.2 : un arbre, un rocher ou l'eau, au centre m de sa case ; `cote` le décale d'une case (−1 gauche, 1 droite). */
-function obstacle(c: Case, m: Rect, cote: number, L: Ligne[], o: number) {
-  if (c !== 'A' && c !== 'R' && c !== 'W') return;
+/** 6.2 : un arbre ou un rocher, au centre m de sa case ; `cote` le décale d'une case (−1 gauche, 1 droite). 6.4.1 : l'eau est au sol, en dalles. */
+function obstacle(c: Case, m: Rect, cote: number, L: Ligne[], o: number, mort = false) {
+  if (c !== 'A' && c !== 'R') return;
   const larg = m.r - m.l;
   const cx = (m.l + m.r) / 2 + cote * larg;
   const w = larg * 0.28;
   const sol = m.b;
   const seg = (x1: number, y1: number, x2: number, y2: number, oo = o) => L.push([x1, y1, x2, y2, oo]);
-  if (c === 'A') {
+  if (c === 'A' && mort) {
+    // 6.4.1 : un arbre mort, rien que des branches nues.
+    const haut = m.t + (m.b - m.t) * 0.08;
+    const fut = sol - (sol - haut) * 0.5;
+    const t = w * 0.16;
+    seg(cx - t, sol, cx - t * 0.55, fut);
+    seg(cx + t, sol, cx + t * 0.55, fut);
+    seg(cx - t * 1.9, sol, cx - t, sol - t);
+    seg(cx + t * 1.9, sol, cx + t, sol - t);
+    const H = fut - haut;
+    const branche = (x: number, y: number, ang: number, long: number, n: number, oo: number) => {
+      const x2 = x + Math.cos(ang) * long;
+      const y2 = y - Math.sin(ang) * long;
+      seg(x, y, x2, y2, oo);
+      if (n > 0) {
+        branche(x2, y2, ang + 0.5, long * 0.62, n - 1, oo * 0.85);
+        branche(x2, y2, ang - 0.42, long * 0.58, n - 1, oo * 0.85);
+      }
+    };
+    branche(cx, fut, Math.PI / 2 + 0.55, H * 0.42, 2, o);
+    branche(cx, fut, Math.PI / 2 - 0.5, H * 0.46, 2, o);
+    branche(cx, fut + H * 0.12, Math.PI / 2 - 0.05, H * 0.55, 1, o);
+    // Une branche cassée, plus bas.
+    seg(cx + t * 0.6, fut + H * 0.35, cx + w * 0.75, fut + H * 0.22, o * 0.8);
+  } else if (c === 'A') {
     // Un tronc, puis une couronne ronde qui monte presque au ciel.
     const haut = m.t + (m.b - m.t) * 0.05;
     const fut = sol - (sol - haut) * 0.42;
@@ -303,13 +401,6 @@ function obstacle(c: Case, m: Rect, cote: number, L: Ligne[], o: number) {
     seg(cx - w * 1.3, sol, cx + w * 1.3, sol);
     seg(cx - w * 0.2, sol - h * 0.95, cx, sol - h * 0.5, o * 0.45);
     seg(cx, sol - h * 0.5, cx - w * 0.15, sol - h * 0.2, o * 0.45);
-  } else {
-    // L'eau : des vagues au ras du sol.
-    for (let j = 0; j < 3; j++) {
-      const y = sol - w * 0.15 - j * w * 0.28;
-      const demi = w * (1.15 - j * 0.2);
-      feuillage(L, cx - demi, y, cx + demi, y, o * (0.9 - j * 0.2), 4);
-    }
   }
 }
 
@@ -380,15 +471,28 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
       [cx + R * 1.02, sol],
     ];
     for (let j = 0; j < roche.length - 1; j++) seg(roche[j]![0], roche[j]![1], roche[j + 1]![0], roche[j + 1]![1]);
-  } else obstacle(c, m, 0, L, o);
+  } else obstacle(c, m, 0, L, o, arbreMort(i));
 }
 
 function VueFilDeFer({ d, alerte }: { d: Donjon; alerte?: boolean }) {
-  const lignes = useMemo(() => lignesVue(d), [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee]);
+  const [lignes, dalles] = useMemo(() => {
+    const D: Dalle[] = [];
+    return [lignesVue(d, D), D] as const;
+  }, [d.x, d.y, d.z, d.cap, d.cases, d.faits.length, d.ouverts?.length, d.reperes?.length, d.portee]);
   return (
     <svg class={alerte ? 'fildefer alerte' : 'fildefer'} viewBox={`0 0 ${W} ${W}`} role="img" aria-label={t('donjon.vueAria', { cap: NOMS_CAPS[d.cap]! })}>
       <rect x="0.5" y="0.5" width={W - 1} height={W - 1} class="cadre" />
-      {lignes.map(([x1, y1, x2, y2, o], n) => (
+      {/* L'eau d'abord (dalles, joints, rides), puis le plein des haies qui la cachent, puis le fil de fer. */}
+      {dalles.filter((p) => !p.sorte).map((p, n) => (
+        <polygon key={`d${n}`} class="dalle-eau" points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} opacity={p.o} />
+      ))}
+      {lignes.filter((l) => l[5]).map(([x1, y1, x2, y2, o, sorte], n) => (
+        <line key={`e${n}`} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} class={sorte} />
+      ))}
+      {dalles.filter((p) => p.sorte).map((p, n) => (
+        <polygon key={`m${n}`} class="plein-haie" points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} />
+      ))}
+      {lignes.filter((l) => !l[5]).map(([x1, y1, x2, y2, o], n) => (
         <line key={n} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} />
       ))}
     </svg>

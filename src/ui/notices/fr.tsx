@@ -990,7 +990,8 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Le dehors</strong> : un donjon peut aussi se jouer à ciel
             ouvert, ou mêler pierre et nature. Les haies dessinent des murs de
-            verdure ; les arbres, les rochers et l’eau barrent le passage sans
+            verdure taillée, à mi-hauteur, au sommet arrondi ; les arbres (parfois morts, tout en
+            branches), les rochers et l’eau, en dalles bleues au sol, barrent le passage sans
             cacher ce qui est derrière ; sous le ciel ouvert, on voit loin, même sans torche ; et là-haut, pas de plafond, mais des
             étoiles. Une entrée de caverne descend au niveau
             d’en dessous, comme un escalier. L’eau se traverse à la nage :

@@ -981,8 +981,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Outdoors</strong>: a dungeon can also be played under the
-            open sky, or mix stone and nature. Hedges draw green walls; trees,
-            boulders and water bar the way without hiding what lies behind;
+            open sky, or mix stone and nature. Hedges draw trimmed green walls,
+            half height, with rounded tops; trees (sometimes dead, all bare
+            branches), boulders and water, in blue tiles on the ground, bar the
+            way without hiding what lies behind;
             under the open sky you see far, even without a torch, and above
             you, no ceiling, but stars. A cave entrance goes
             down to the level below, like stairs. Water is crossed by swimming:

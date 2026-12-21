@@ -3808,6 +3808,25 @@ main {
   fill: none;
   stroke: var(--ph-sombre);
 }
+/* 6.4.1 : l'eau du dehors, en dalles bleues au sol, leurs joints et des rides blanches. */
+.fildefer .dalle-eau {
+  fill: #1f5fa8;
+  stroke: none;
+}
+.fildefer .plein-haie {
+  fill: var(--ph-noir);
+  stroke: none;
+}
+.fildefer line.joint {
+  stroke: #5b9be0;
+  stroke-width: 1;
+  filter: none;
+}
+.fildefer line.ride {
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+}
 .fildefer.alerte line {
   stroke: #ff6a4a;
   filter: drop-shadow(0 0 3px rgba(255, 106, 74, 0.7));

@@ -1000,8 +1000,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>El exterior</strong>: una mazmorra también puede jugarse a
             cielo abierto, o mezclar piedra y naturaleza. Los setos dibujan
-            muros de verdor; los árboles, las rocas y el agua cortan el paso
-            sin ocultar lo que hay detrás; bajo el cielo abierto se ve lejos,
+            muros de verdor recortado, a media altura y de copa redondeada; los
+            árboles (a veces muertos, solo ramas), las rocas y el agua, en losas
+            azules en el suelo, cortan el paso sin ocultar lo que hay detrás; bajo el cielo abierto se ve lejos,
             incluso sin antorcha, y arriba no hay techo, sino estrellas. Una entrada de cueva baja al nivel de abajo, como
             una escalera. El agua se cruza a nado: Nadar pide una tirada de
             Atletismo CD 10; si se falla, la corriente os devuelve a la orilla.
