@@ -2998,4 +2998,14 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.9.1: un bando a cada lado
   'auto.unSeulCamp': 'Hace falta al menos un combatiente en cada bando. En el seguimiento, abre un combatiente y toca «⇄» para pasarlo al otro bando.',
+
+  // ---------------------------------------------------------------- 6.10: la altitud
+  'route.enneige': 'El terreno está nevado',
+  'voyage.enneigeRegle': 'Bajo la nieve: terreno difícil, sin ritmo rápido; sin protección, acecha el frío extremo (TS de Constitución CD 10 cada hora).',
+
+  // ---------------------------------------------------------------- 6.10: cielo en tiempo real
+  'reglages.paysageHeureReelle': 'El cielo del paisaje sigue la hora real (el sol, la luna y las estrellas de tu reloj)',
+
+  // ---------------------------------------------------------------- 6.10: leyenda nevada
+  'paysage.enneige': 'bajo la nieve',
 };

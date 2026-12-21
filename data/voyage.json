@@ -43,6 +43,34 @@
       "navigation": 15,
       "chanceIncident": 0.35
     },
+    "hauteMontagne": {
+      "nom": "haute montagne",
+      "allureMax": "lente",
+      "navigation": 20,
+      "chanceIncident": 0.35,
+      "note": "Altitude (plus de 3 000 m) : chaque heure de marche compte double pour l'épuisement ; on s'acclimate en 30 jours. Le froid extrême rôde."
+    },
+    "escarpe": {
+      "nom": "escarpé",
+      "allureMax": "lente",
+      "navigation": 15,
+      "chanceIncident": 0.4,
+      "note": "Falaises, éboulis, gorges : terrain difficile ; une paroi se franchit par un test d'Athlétisme (escalade)."
+    },
+    "col": {
+      "nom": "col de montagne",
+      "allureMax": "lente",
+      "navigation": 15,
+      "chanceIncident": 0.4,
+      "note": "Un col en altitude : chaque heure de marche compte double pour l'épuisement ; le vent et la neige y frappent fort."
+    },
+    "glacier": {
+      "nom": "glacier",
+      "allureMax": "lente",
+      "navigation": 15,
+      "chanceIncident": 0.4,
+      "note": "Glace et crevasses : terrain difficile, glace glissante (test d'Acrobaties DD 10 pour ne pas tomber) ; on s'encorde."
+    },
     "marais": {
       "nom": "marais",
       "allureMax": "lente",
@@ -516,6 +544,110 @@
       {
         "signe": "Des cris viennent de la rive.",
         "amorce": "Un enfant est tombé à l'eau, emporté par le courant."
+      }
+    ],
+    "hauteMontagne": [
+      {
+        "signe": "Le souffle te manque, le cœur cogne.",
+        "amorce": "L'air rare pèse sur la Compagnie : une halte plus longue s'impose."
+      },
+      {
+        "signe": "Un craquement sourd dans la pente au-dessus.",
+        "amorce": "Une plaque de neige se détache : avalanche !"
+      },
+      {
+        "signe": "Une mer de nuages s'ouvre sous tes pieds.",
+        "amorce": "Par une trouée, tu aperçois la vallée et ta route."
+      },
+      {
+        "signe": "Des traces énormes dans la neige fraîche.",
+        "amorce": "Quelque chose de grand rôde sur les crêtes."
+      },
+      {
+        "signe": "Une cordée figée dans la glace, plus haut.",
+        "amorce": "D'anciens voyageurs ; leurs affaires sont encore là."
+      },
+      {
+        "signe": "Le vent se lève et siffle sur l'arête.",
+        "amorce": "Une tempête de crête arrive : il faut s'abriter."
+      }
+    ],
+    "escarpe": [
+      {
+        "signe": "Des cailloux roulent sous tes bottes.",
+        "amorce": "L'éboulis se dérobe : une glissade dans la pente."
+      },
+      {
+        "signe": "Une corniche étroite au-dessus du vide.",
+        "amorce": "Le seul passage longe la falaise, pas à pas."
+      },
+      {
+        "signe": "Des cris aigus résonnent dans la gorge.",
+        "amorce": "Des harpies, ou des rapaces, nichent dans la paroi."
+      },
+      {
+        "signe": "Une fissure sombre dans la falaise.",
+        "amorce": "Une grotte s'ouvre à mi-paroi ; on y voit des marques."
+      },
+      {
+        "signe": "Un pont de corde ancien, à demi rompu.",
+        "amorce": "Il faudra le réparer ou trouver un autre chemin."
+      },
+      {
+        "signe": "La paroi se dresse, lisse et haute.",
+        "amorce": "Seule l'escalade mène plus loin."
+      }
+    ],
+    "col": [
+      {
+        "signe": "Un cairn de pierres au sommet du passage.",
+        "amorce": "Les voyageurs y laissent un mot, ou une offrande."
+      },
+      {
+        "signe": "Le vent hurle entre les deux pics.",
+        "amorce": "Une bourrasque glacée : la Compagnie doit se serrer."
+      },
+      {
+        "signe": "La neige tombe de plus en plus dru.",
+        "amorce": "Le col se ferme peut-être : avancer ou faire demi-tour ?"
+      },
+      {
+        "signe": "Une voix semble porter des pierres anciennes.",
+        "amorce": "Une malédiction, dit-on, garde ce passage."
+      },
+      {
+        "signe": "Des loups hurlent dans la tourmente.",
+        "amorce": "Une meute affamée suit la Compagnie dans la neige."
+      },
+      {
+        "signe": "Un abri de berger sous un surplomb.",
+        "amorce": "Un refuge pour la nuit, si personne ne l'occupe déjà."
+      }
+    ],
+    "glacier": [
+      {
+        "signe": "Un craquement bleu sous la glace.",
+        "amorce": "Une crevasse cachée sous un pont de neige."
+      },
+      {
+        "signe": "Des séracs penchés au-dessus du chemin.",
+        "amorce": "Un bloc de glace pourrait s'effondrer à tout moment."
+      },
+      {
+        "signe": "Une forme prise dans la glace transparente.",
+        "amorce": "Une créature, ou un trésor, figé depuis des siècles."
+      },
+      {
+        "signe": "Le soleil aveugle sur la neige.",
+        "amorce": "La réverbération brûle les yeux : il faut se protéger."
+      },
+      {
+        "signe": "Un chant d'eau sous la glace.",
+        "amorce": "Un torrent sous-glaciaire : la glace s'amincit."
+      },
+      {
+        "signe": "Des marques de griffes sur la glace.",
+        "amorce": "Un ver ou un dragon blanc chasse par ici."
       }
     ]
   },

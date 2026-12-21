@@ -16,6 +16,11 @@ export type Terrain =
   | 'foret'
   | 'colline'
   | 'montagne'
+  // 6.10 : l'altitude.
+  | 'hauteMontagne'
+  | 'escarpe'
+  | 'col'
+  | 'glacier'
   | 'marais'
   | 'neige'
   | 'route'
@@ -32,7 +37,17 @@ export interface Trajet {
   eau: boolean; // près de l'eau
   depuisJour: number;
   moyen?: Moyen; // absent = à pied (trajets d'avant ce réglage)
+  /** 6.10 : le terrain est sous la neige (coché au départ) : terrain difficile, allure plafonnée. */
+  enneige?: boolean;
 }
+
+/** 6.10 : les terrains toujours sous la neige ou la glace (pas de coche « Enneigé »). */
+export const TOUJOURS_ENNEIGES: Terrain[] = ['neige', 'hauteMontagne', 'glacier'];
+/** 6.10 : la haute altitude (SRD) : chaque heure de marche compte double pour l'épuisement. */
+export const EN_ALTITUDE: Terrain[] = ['hauteMontagne', 'col'];
+export const enAltitude = (t: Terrain) => EN_ALTITUDE.includes(t);
+/** 6.10 : peut-on cocher « Enneigé » pour ce terrain ? */
+export const peutEtreEnneige = (t: Terrain) => !TOUJOURS_ENNEIGES.includes(t) && t !== 'eau';
 
 export interface Incident {
   signe: string;
@@ -69,8 +84,10 @@ const plafond = (a: Allure, max: Allure | undefined): Allure =>
   max && ALLURES.indexOf(a) > ALLURES.indexOf(max) ? max : a;
 
 /** Le terrain (DMG 2024, Maximum Pace) et le moyen de voyage plafonnent l'allure. */
-export function allureEffective(allure: Allure, terrain: Terrain, moyen?: Moyen): Allure {
-  return plafond(plafond(allure, infosTerrain(terrain).allureMax), infosMoyen(moyen).allureMax);
+export function allureEffective(allure: Allure, terrain: Terrain, moyen?: Moyen, enneige = false): Allure {
+  // 6.10 : sous la neige, pas d'allure rapide (comme le terrain « neige »).
+  const neige = enneige && peutEtreEnneige(terrain) ? 'normale' : undefined;
+  return plafond(plafond(plafond(allure, infosTerrain(terrain).allureMax), infosMoyen(moyen).allureMax), neige);
 }
 
 export function kmParHeure(allure: Allure): number {
@@ -136,7 +153,7 @@ export interface Marche {
 }
 
 export function marcher(t: Trajet, heures: number): Marche {
-  const vitesse = kmParHeure(allureEffective(t.allure, t.terrain, t.moyen)) * infosMoyen(t.moyen).facteur;
+  const vitesse = kmParHeure(allureEffective(t.allure, t.terrain, t.moyen, t.enneige)) * infosMoyen(t.moyen).facteur;
   const km = Math.round(vitesse * heures * 10) / 10;
   const trajet = { ...t, parcouruKm: Math.round((t.parcouruKm + km) * 10) / 10 };
   const reste = resteKm(trajet);
@@ -162,10 +179,12 @@ export function libelleHeure(h: number): string {
  * JS de Constitution DD 10 + 1 par heure au-delà de 8, sinon 1 niveau d'Épuisement.
  * Renvoie le DD de chaque heure concernée.
  */
-export function marcheForcee(heuresAvant: number, heures: number, moyen?: Moyen): number[] {
+export function marcheForcee(heuresAvant: number, heures: number, moyen?: Moyen, terrain?: Terrain): number[] {
   const dd: number[] = [];
   if (sansMarcheForcee(moyen)) return dd;
-  for (let k = heuresAvant + 1; k <= heuresAvant + heures; k++) {
+  // 6.10 : en haute altitude, chaque heure de marche compte pour deux.
+  const f = terrain && enAltitude(terrain) ? 2 : 1;
+  for (let k = heuresAvant * f + 1; k <= (heuresAvant + heures) * f; k++) {
     if (k > HEURES_PAR_JOUR) dd.push(10 + (k - HEURES_PAR_JOUR));
   }
   return dd;
@@ -175,10 +194,10 @@ export const regleMarcheForcee = (): string => t('voyage.marcheForcee');
 
 /** Rappels de règles du trajet : allure, navigation, particularités du terrain. */
 export function reglesTrajet(tr: Trajet): string[] {
-  const effective = allureEffective(tr.allure, tr.terrain, tr.moyen);
+  const effective = allureEffective(tr.allure, tr.terrain, tr.moyen, tr.enneige);
   const regles: string[] = [];
   if (effective !== tr.allure) {
-    const parTerrain = allureEffective(tr.allure, tr.terrain) === effective;
+    const parTerrain = allureEffective(tr.allure, tr.terrain, undefined, tr.enneige) === effective;
     regles.push(
       parTerrain
         ? t('voyage.terrainImpose', { terrain: nomTerrain(tr.terrain), allure: nomAllure(effective) })
@@ -190,6 +209,7 @@ export function reglesTrajet(tr: Trajet): string[] {
   if (nav > 0) regles.push(t('voyage.navigation', { dd: nav }));
   const note = infosTerrain(tr.terrain).note;
   if (note) regles.push(note);
+  if (tr.enneige && peutEtreEnneige(tr.terrain)) regles.push(t('voyage.enneigeRegle'));
   const noteMoyen = infosMoyen(tr.moyen).note;
   if (noteMoyen) regles.push(noteMoyen);
   return regles;

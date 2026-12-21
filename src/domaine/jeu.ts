@@ -19,6 +19,7 @@ import {
   nomMoyen,
   nomTerrain,
   terrainImpose,
+  peutEtreEnneige,
   type Trajet,
 } from './voyage';
 import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
@@ -389,6 +390,8 @@ export interface ChoixTrajet {
   allure: Trajet['allure'];
   eau: boolean;
   moyen: NonNullable<Trajet['moyen']>;
+  /** 6.10 : le terrain est enneigé. */
+  enneige?: boolean;
 }
 
 /** Départ : fixe (ou reprend) le trajet et décrit le départ dans l'entrée de journal. */
@@ -408,13 +411,14 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       eau: choix.eau || choix.moyen === 'bateau',
       depuisJour: memeVoyage ? ancien.depuisJour : journee.numero,
       moyen: choix.moyen,
+      ...(choix.enneige && peutEtreEnneige(terrainImpose(choix.moyen) ?? choix.terrain) ? { enneige: true } : {}),
     };
     await db.quetes.update(quete.id, { trajet, dernierTerrain: trajet.terrain });
     await db.journees.where('id').equals(journee.id).modify((j) => {
       j.mode = 'en-route';
       delete j.lieuId; // on quitte le lieu
     });
-    const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain, trajet.moyen));
+    const allure = nomAllure(allureEffective(trajet.allure, trajet.terrain, trajet.moyen, trajet.enneige));
     const duree = memeVoyage
       ? dureeFloue(trajet.distanceKm - trajet.parcouruKm, trajet.moyen)
       : dureeTotale(trajet.distanceKm, trajet.moyen);
@@ -461,7 +465,7 @@ export async function faireHalte(db: BaseQuete, entreeId: Id, heures: number, av
       arrive: m.arrive,
       heure,
       // 5.8 : la marche forcée se règle (Réglages, Voyage).
-      marcheForcee: avecMarcheForcee ? marcheForcee(avant, heures, quete.trajet.moyen) : [],
+      marcheForcee: avecMarcheForcee ? marcheForcee(avant, heures, quete.trajet.moyen, quete.trajet.terrain) : [],
       trajet: m.trajet,
     };
   });

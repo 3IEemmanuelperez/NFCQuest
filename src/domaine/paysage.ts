@@ -6,7 +6,7 @@ import { hasardAGraine, type Hasard } from './hasard';
 import { saisonDuJour, type Climat, type Saison, type TypeMeteo } from './meteo';
 import { METEOS_DONJON, type MeteoDonjon } from './reglages';
 import type { TypeLieu } from './lieux';
-import { HEURE_AUBE, type Terrain } from './voyage';
+import { HEURE_AUBE, TOUJOURS_ENNEIGES, type Terrain } from './voyage';
 import type { Journee, Moment, Quete } from './types';
 
 export type Rgb = [number, number, number];
@@ -40,6 +40,8 @@ export interface Scene {
   decor?: Decor;
   /** La journée est close : la Compagnie dort au camp, un feu brille au premier plan. */
   camp: boolean;
+  /** 6.10 : le pays est sous la neige (coché sur la Route, ou il neige). */
+  enneige?: boolean;
 }
 
 /** L'heure de chaque moment, quand la journée n'en dit pas plus. */
@@ -76,6 +78,8 @@ export function sceneDuVoyage(
   const terrain: Terrain = enRoute ? quete.trajet!.terrain : lieu?.type === 'port' ? 'colline' : (quete.dernierTerrain ?? terrainParDefaut(climat));
   const eau = enRoute ? quete.trajet!.eau || terrain === 'eau' : !!lieu && (lieu.eau || lieu.type === 'port');
   const camp = !!journee && !journee.ouverte;
+  // 6.10 : la neige au sol : cochée sur la Route, toujours là en altitude et sur la glace, ou qui tombe.
+  const enneige = (enRoute && !!quete.trajet!.enneige) || TOUJOURS_ENNEIGES.includes(terrain) || journee?.meteo?.type === 'neige';
   const numero = journee?.numero ?? quete.jourCourant;
   let heure = camp ? 23 : (journee?.heure ?? (journee ? HEURE_DU_MOMENT[journee.moment] : HEURE_AUBE));
   if (heureReelle) heure = heureReelle.getHours() + heureReelle.getMinutes() / 60;
@@ -90,6 +94,7 @@ export function sceneDuVoyage(
     eau,
     ...(decor ? { decor } : {}),
     camp,
+    ...(enneige ? { enneige } : {}),
   };
 }
 
@@ -217,7 +222,22 @@ export interface Couche {
   arbres?: { sorte: Arbre; densite: number; couleur: Rgb };
   /** Au-dessus de cette hauteur (fraction du paysage), les sommets sont blancs. */
   neige?: number;
+  /** 6.10 : la couleur de la roche, vers les sommets (la couche passe du sol à la roche en montant). */
+  roche?: Rgb;
+  /** 6.10 : un relief ombré (le versant tourné loin du soleil). */
+  relief?: boolean;
+  /** 6.10 : des falaises en gradins, rayées de strates. */
+  falaises?: boolean;
+  /** 6.10 : une langue de glace, fendue de crevasses. */
+  glace?: boolean;
+  /** 6.10 : une mer de nuages s'étend juste devant cette couche (on est au-dessus des nuages). */
+  nuages?: boolean;
+  /** 6.10 : le creux d'un col (en part de la largeur), où passe le chemin. */
+  col?: number;
 }
+
+/** 6.10 : la forme des crêtes. */
+type Forme = 'pics' | 'falaises' | 'col' | 'glacier';
 
 interface Profil {
   couches: number;
@@ -229,12 +249,22 @@ interface Profil {
   arbres?: { sorte: Arbre; densite: number; couleur: Rgb };
   /** La part des sommets sous la neige (0 : aucune, 1 : tout). */
   neige?: number;
+  /** 6.10 : la roche des hauteurs, le relief ombré, la forme des crêtes, la mer de nuages (après la couche n). */
+  roche?: Rgb;
+  relief?: boolean;
+  forme?: Forme;
+  nuagesApres?: number;
 }
 
 const PROFILS: Record<Terrain, Profil> = {
   plaine: { couches: 4, loin: 0.6, pres: 0.88, amplitude: [0.05, 0.025], rugosite: 0.45, sol: [92, 140, 60], arbres: { sorte: 'feuillu', densite: 0.04, couleur: [46, 90, 40] } },
   colline: { couches: 5, loin: 0.5, pres: 0.86, amplitude: [0.14, 0.06], rugosite: 0.48, sol: [70, 125, 55], arbres: { sorte: 'feuillu', densite: 0.08, couleur: [40, 84, 38] } },
-  montagne: { couches: 5, loin: 0.46, pres: 0.88, amplitude: [0.3, 0.08], rugosite: 0.6, sol: [96, 100, 84], arbres: { sorte: 'conifere', densite: 0.12, couleur: [34, 62, 40] }, neige: 0.3 },
+  montagne: { couches: 5, loin: 0.46, pres: 0.88, amplitude: [0.3, 0.08], rugosite: 0.6, sol: [82, 108, 70], roche: [118, 116, 112], relief: true, forme: 'pics', arbres: { sorte: 'conifere', densite: 0.12, couleur: [34, 62, 40] }, neige: 0.3 },
+  // 6.10 : l'altitude. Des pics au-dessus d'une mer de nuages, des falaises en gradins, un col, un glacier.
+  hauteMontagne: { couches: 5, loin: 0.44, pres: 0.9, amplitude: [0.36, 0.09], rugosite: 0.62, sol: [116, 120, 128], roche: [138, 142, 152], relief: true, forme: 'pics', neige: 0.72, nuagesApres: 1 },
+  escarpe: { couches: 5, loin: 0.46, pres: 0.9, amplitude: [0.26, 0.12], rugosite: 0.55, sol: [120, 104, 84], roche: [150, 128, 102], relief: true, forme: 'falaises', arbres: { sorte: 'conifere', densite: 0.07, couleur: [38, 62, 42] } },
+  col: { couches: 5, loin: 0.42, pres: 0.9, amplitude: [0.36, 0.1], rugosite: 0.6, sol: [104, 108, 112], roche: [130, 134, 142], relief: true, forme: 'col', neige: 0.55, arbres: { sorte: 'conifere', densite: 0.05, couleur: [36, 58, 50] } },
+  glacier: { couches: 5, loin: 0.44, pres: 0.9, amplitude: [0.34, 0.03], rugosite: 0.6, sol: [196, 222, 238], roche: [128, 134, 146], relief: true, forme: 'glacier', neige: 0.7 },
   foret: { couches: 5, loin: 0.52, pres: 0.88, amplitude: [0.1, 0.05], rugosite: 0.5, sol: [44, 92, 44], arbres: { sorte: 'conifere', densite: 0.9, couleur: [26, 66, 34] } },
   marais: { couches: 4, loin: 0.6, pres: 0.9, amplitude: [0.04, 0.025], rugosite: 0.5, sol: [74, 92, 52], arbres: { sorte: 'mort', densite: 0.12, couleur: [52, 46, 36] } },
   neige: { couches: 5, loin: 0.5, pres: 0.88, amplitude: [0.2, 0.06], rugosite: 0.55, sol: [222, 230, 238], arbres: { sorte: 'conifere', densite: 0.14, couleur: [40, 66, 58] }, neige: 1 },
@@ -244,8 +274,18 @@ const PROFILS: Record<Terrain, Profil> = {
 };
 
 /** Le climat et la saison repeignent le profil : désert, jungle, automne roux, hiver blanc. */
-function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain): Profil {
+function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain, enneige = false): Profil {
   const q: Profil = { ...p, ...(p.arbres ? { arbres: { ...p.arbres } } : {}) };
+  const altitude = ['hauteMontagne', 'col', 'glacier'].includes(terrain);
+  if (enneige && !TOUJOURS_ENNEIGES.includes(terrain)) {
+    // 6.10 : la neige recouvre tout : sol blanc, sommets blancs, arbres nus (les conifères gardent leur neige).
+    q.sol = melanger(q.sol, [226, 232, 240], 0.82);
+    q.neige = Math.min(1, (q.neige ?? 0.3) + 0.45);
+    if (q.arbres?.sorte === 'feuillu' || q.arbres?.sorte === 'palmier' || q.arbres?.sorte === 'cactus') q.arbres = { sorte: 'mort', densite: q.arbres.densite, couleur: [58, 50, 44] };
+    if (q.arbres?.sorte === 'roseau') delete q.arbres;
+    return q;
+  }
+  if (altitude) return q;
   if (climat === 'aride' && terrain !== 'neige') {
     // Le désert : des dunes douces couleur de sable, quelques cactus.
     q.sol = terrain === 'montagne' ? [150, 110, 76] : [206, 168, 104];
@@ -273,7 +313,7 @@ function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain): P
 /** Le paysage en couches, du lointain au premier plan, avec la brume qui prend la couleur du bas du ciel. */
 export function couches(scene: Scene, segments = 128): Couche[] {
   const h = hasardAGraine(scene.graine);
-  const p = ajuster(PROFILS[scene.terrain], scene.climat, scene.saison, scene.terrain);
+  const p = ajuster(PROFILS[scene.terrain], scene.climat, scene.saison, scene.terrain, scene.enneige);
   const { bas } = couleursCiel(scene.heure, scene.meteo);
   const l = lumiere(scene.heure) * (scene.meteo === 'orage' ? 0.7 : 1);
   const n = p.couches;
@@ -289,7 +329,20 @@ export function couches(scene: Scene, segments = 128): Couche[] {
     // On ramène l'écart entre creux et sommets à l'amplitude voulue, la base restant au creux.
     const min = Math.min(...brut);
     const etendue = Math.max(1e-6, Math.max(...brut) - min);
-    const y = brut.map((v) => base - ((v - min) / etendue) * amp);
+    // 6.10 : la forme des crêtes : pics aiguisés, gradins de falaises, creux d'un col, langue de glace plate.
+    const forme = (tt: number, k: number): number => {
+      const x = k / segments;
+      if (p.forme === 'pics' && proche < 0.8) return tt ** 1.5;
+      if (p.forme === 'falaises' && proche > 0.2) {
+        const g = tt * 3;
+        const f = g - Math.floor(g);
+        return (Math.floor(g) + (f < 0.78 ? f * 0.12 : 0.09 + ((f - 0.78) / 0.22) * 0.91)) / 3;
+      }
+      if (p.forme === 'col' && proche < 0.8) return (0.04 + 0.96 * Math.abs(2 * x - 1) ** 0.75) * tt ** 1.2;
+      if (p.forme === 'glacier' && proche < 0.6) return tt ** 1.5;
+      return tt;
+    };
+    const y = brut.map((v, k) => base - forme((v - min) / etendue, k) * amp);
     // TerrainRGB : la couleur du sol, éteinte par la nuit, puis noyée dans la brume du lointain (jusqu'à 85 %).
     // La nuit, le paysage garde une lueur bleutée de lune plutôt que de sombrer dans le noir.
     const nocturne = (c: Rgb): Rgb => melanger([c[0] * l, c[1] * l, c[2] * l].map(Math.round) as Rgb, [26, 34, 62], (1 - l) * 0.55);
@@ -297,11 +350,25 @@ export function couches(scene: Scene, segments = 128): Couche[] {
     const brume = (1 - proche) * 0.75 + (scene.meteo === 'brouillard' ? 0.15 : 0);
     const couleur = melanger(eteint, bas, Math.min(0.85, brume));
     const c: Couche = { y, couleur, proche };
+    if (p.roche) c.roche = melanger(nocturne(p.roche), bas, Math.min(0.85, brume));
+    if (p.relief && proche < 0.95) c.relief = true;
+    if (p.forme === 'falaises' && proche >= 0.5) c.falaises = true;
+    if (p.forme === 'glacier' && proche >= 0.6) {
+      c.glace = true;
+      c.couleur = melanger(nocturne([196, 222, 238]), bas, Math.min(0.85, brume));
+    }
+    if (p.nuagesApres === i) c.nuages = true;
+    if (p.forme === 'col') {
+      // Le creux du col : le point le plus bas de la couche, au milieu.
+      let k = Math.round(segments / 2);
+      for (let j = Math.round(segments * 0.35); j <= Math.round(segments * 0.65); j++) if (y[j]! > y[k]!) k = j;
+      c.col = k / segments;
+    }
     if (p.arbres && i > 0) {
       const a = p.arbres;
       c.arbres = { sorte: a.sorte, densite: a.densite, couleur: melanger(nocturne(a.couleur), bas, Math.min(0.85, brume)) };
     }
-    if (p.neige !== undefined && (proche < 0.5 || p.neige >= 1)) {
+    if (p.neige !== undefined && (proche < 0.5 || (p.neige >= 0.7 && proche < 0.9) || p.neige >= 1)) {
       const haut = Math.min(...y);
       const creux = Math.max(...y);
       c.neige = haut + (creux - haut) * Math.min(1, p.neige);
@@ -320,7 +387,7 @@ export function sonsDuPaysage(scene: Scene): SonPaysage[] {
   const sons: SonPaysage[] = [];
   if (scene.camp) sons.push('feu');
   if (scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo)) return [scene.meteo as MeteoDonjon, ...sons];
-  const froid = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige';
+  const froid = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige' || !!scene.enneige || ['hauteMontagne', 'col', 'glacier'].includes(scene.terrain);
   if (lumiere(scene.heure) < 0.5) {
     if (!froid) sons.push('grillons');
   } else sons.push('oiseaux');

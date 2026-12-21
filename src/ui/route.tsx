@@ -1,29 +1,7 @@
 // Badge Route : départ (destination, distance, terrain, allure) ou halte (heures, distance, incidents).
 import { useEffect, useState } from 'preact/hooks';
 import { faireHalte, lireEtat, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
-import {
-  ALLURES,
-  distanceDepuisJours,
-  dureeFloue,
-  JOURS_PROPOSES,
-  libelleHeure,
-  libelleJours,
-  MOYENS,
-  nomAllure,
-  nomMoyen,
-  nomTerrain,
-  proposerIncidents,
-  regleMarcheForcee,
-  reglesTrajet,
-  resteKm,
-  TERRAINS,
-  tirerIncident,
-  type Allure,
-  type Incident,
-  type Moyen,
-  type Terrain,
-  type Trajet,
-} from '../domaine/voyage';
+import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
 import type { Id } from '../domaine/types';
 import { NOMS_MOMENTS } from '../domaine/types';
 import { base } from '../donnees/base';
@@ -75,6 +53,8 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const [terrain, setTerrain] = useState<Terrain>('chemin');
   const [allure, setAllure] = useState<Allure>('normale');
   const [eau, setEau] = useState(false);
+  /** 6.10 : le terrain enneigé. */
+  const [enneige, setEnneige] = useState(false);
   const [trajet, setTrajet] = useState<Trajet>();
 
   useEffect(() => {
@@ -88,6 +68,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         if (t.terrain !== 'eau') setTerrain(t.terrain);
         setAllure(t.allure);
         setEau(t.eau);
+        setEnneige(!!t.enneige);
       }
     });
   }, []);
@@ -124,6 +105,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         allure,
         eau,
         moyen,
+        enneige,
       }),
     );
     onParti();
@@ -194,6 +176,12 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         <label class="case">
           <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
           {t('route.eau')}
+        </label>
+      )}
+      {moyen !== 'bateau' && peutEtreEnneige(terrain) && (
+        <label class="case">
+          <input type="checkbox" checked={enneige} onChange={(e) => setEnneige((e.target as HTMLInputElement).checked)} />
+          {t('route.enneige')}
         </label>
       )}
       <Bouton onClick={valider}>{t('route.enRoute')}</Bouton>

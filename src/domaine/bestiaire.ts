@@ -365,11 +365,20 @@ export interface Rencontre {
   signe: string;
 }
 
+/** 6.10 : les terrains d'altitude puisent dans les habitats de la montagne et des neiges. */
+const HABITATS_PARENTS: Record<string, string[]> = {
+  hauteMontagne: ['montagne', 'neige'],
+  col: ['montagne', 'neige'],
+  escarpe: ['montagne', 'colline'],
+  glacier: ['neige'],
+};
+
 /** Les créatures qui vivent ici (nuit comprise) ; à défaut, tout le bestiaire. */
 export function candidates(b: Bestiaire, ctx: ContexteBestiaire): Creature[] {
+  const parTerrain = (x: string) => (HABITATS_PARENTS[x] ?? [x]).flatMap((k) => (habitats.terrains as Record<string, string[]>)[k] ?? []);
   const noms = new Set<string>([
     ...(ctx.typeLieu ? (habitats.lieux as Record<string, string[]>)[ctx.typeLieu] ?? [] : []),
-    ...(ctx.terrain && !ctx.typeLieu ? (habitats.terrains as Record<string, string[]>)[ctx.terrain] ?? [] : []),
+    ...(ctx.terrain && !ctx.typeLieu ? parTerrain(ctx.terrain) : []),
     ...(ctx.moment === 'nuit' ? habitats.nuit : []),
   ]);
   // Les habitats nomment les créatures du SRD en français : une fiche traduite garde son nom français (5.30).
@@ -381,7 +390,7 @@ export function candidates(b: Bestiaire, ctx: ContexteBestiaire): Creature[] {
     if (!ou) return false;
     if (ctx.moment === 'nuit' && ou.nuit) return true;
     if (ctx.typeLieu) return ou.lieux.includes(ctx.typeLieu);
-    return ctx.terrain ? ou.terrains.includes(ctx.terrain) : false;
+    return ctx.terrain ? ou.terrains.some((x) => x === ctx.terrain || HABITATS_PARENTS[ctx.terrain!]?.includes(x)) : false;
   });
   const toutes = [...liste, ...perso];
   return toutes.length ? toutes : b.creatures;

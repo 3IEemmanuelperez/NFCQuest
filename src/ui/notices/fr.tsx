@@ -18,7 +18,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "route",
-    role: "Départ en voyage (destination, terrain, allure), ou une halte en chemin. Au-delà de 8 h de route dans la journée, la marche forcée demande un jet de Constitution par heure (réglable).",
+    role: "Départ en voyage (destination, terrain, allure), ou une halte en chemin. Au-delà de 8 h de route dans la journée, la marche forcée demande un jet de Constitution par heure (réglable). Terrains d’altitude (haute montagne, escarpé, col de montagne, glacier) et case « Le terrain est enneigé » : sous la neige, pas d’allure rapide ; en haute montagne et au col, chaque heure de marche compte double pour l’épuisement ; les incidents de halte suivent le terrain (avalanche, corniche, cairn, crevasse…).",
   },
   {
     b: "lieu",
@@ -173,7 +173,10 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Le paysage du voyage</strong> : en tête de l’accueil, un
             bandeau peint l’état du voyage. Le terrain de la route (forêt,
-            montagne, plaine, marais, neige, côte…) dessine l’horizon, que le
+            montagne, haute montagne au-dessus d’une mer de nuages, falaises
+            escarpées, col et son cairn, glacier et ses crevasses, plaine,
+            marais, neige, côte…) dessine l’horizon, sous la neige si elle est
+            cochée ou si elle tombe, que le
             climat et la saison repeignent (désert, jungle, automne roux,
             hiver blanc). Le lieu où tu te trouves y pose ses bâtisses
             (village, ville, forteresse, ruines, sanctuaire, port…). Le ciel
@@ -1413,8 +1416,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Le paysage du voyage</strong> : montré ou caché en tête
             de la quête, ses sons par vagues sur l’accueil (décochés par
-            défaut), et son dessin : collines en couches (par défaut) ou fil
-            de fer, dans la couleur du Donjon.
+            défaut), son ciel en temps réel (le soleil, la lune et les étoiles
+            de ton horloge ; décoché par défaut), et son dessin : collines en
+            couches (par défaut) ou fil de fer, dans la couleur du Donjon.
           </li>
           <li>
             <strong>Fiches repliées</strong> : sur la fiche d’une créature,

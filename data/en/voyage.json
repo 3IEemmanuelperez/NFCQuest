@@ -43,6 +43,34 @@
    "navigation": 15,
    "chanceIncident": 0.35
   },
+  "hauteMontagne": {
+   "nom": "high mountains",
+   "allureMax": "lente",
+   "navigation": 20,
+   "chanceIncident": 0.35,
+   "note": "Altitude (over 10,000 feet): each hour of travel counts as two for exhaustion; acclimation takes 30 days. Extreme cold lurks."
+  },
+  "escarpe": {
+   "nom": "steep ground",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "Cliffs, scree, gorges: difficult terrain; a rock face is crossed with an Athletics check (climbing)."
+  },
+  "col": {
+   "nom": "mountain pass",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "A high pass: each hour of travel counts as two for exhaustion; wind and snow strike hard there."
+  },
+  "glacier": {
+   "nom": "glacier",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "Ice and crevasses: difficult terrain, slippery ice (DC 10 Acrobatics check not to fall); rope up."
+  },
   "marais": {
    "nom": "swamp",
    "allureMax": "lente",
@@ -516,6 +544,110 @@
    {
     "signe": "Cries come from the bank.",
     "amorce": "A child has fallen into the water, swept away by the current."
+   }
+  ],
+  "hauteMontagne": [
+   {
+    "signe": "You run short of breath, your heart pounds.",
+    "amorce": "The thin air weighs on the Company: a longer halt is needed."
+   },
+   {
+    "signe": "A dull crack in the slope above.",
+    "amorce": "A slab of snow breaks loose: avalanche!"
+   },
+   {
+    "signe": "A sea of clouds opens beneath your feet.",
+    "amorce": "Through a gap, you glimpse the valley and your road."
+   },
+   {
+    "signe": "Huge tracks in the fresh snow.",
+    "amorce": "Something large prowls the ridges."
+   },
+   {
+    "signe": "A roped party frozen in the ice, higher up.",
+    "amorce": "Travelers of old; their gear is still there."
+   },
+   {
+    "signe": "The wind rises and whistles on the ridge.",
+    "amorce": "A ridge storm is coming: find shelter."
+   }
+  ],
+  "escarpe": [
+   {
+    "signe": "Pebbles roll under your boots.",
+    "amorce": "The scree gives way: a slide down the slope."
+   },
+   {
+    "signe": "A narrow ledge above the void.",
+    "amorce": "The only way runs along the cliff, step by step."
+   },
+   {
+    "signe": "Shrill cries echo in the gorge.",
+    "amorce": "Harpies, or birds of prey, nest in the rock face."
+   },
+   {
+    "signe": "A dark crack in the cliff.",
+    "amorce": "A cave opens halfway up; there are marks inside."
+   },
+   {
+    "signe": "An old rope bridge, half broken.",
+    "amorce": "It must be mended, or another way found."
+   },
+   {
+    "signe": "The rock face rises, smooth and high.",
+    "amorce": "Only climbing leads on."
+   }
+  ],
+  "col": [
+   {
+    "signe": "A cairn of stones at the top of the pass.",
+    "amorce": "Travelers leave a note there, or an offering."
+   },
+   {
+    "signe": "The wind howls between the two peaks.",
+    "amorce": "An icy gust: the Company must huddle together."
+   },
+   {
+    "signe": "The snow falls thicker and thicker.",
+    "amorce": "The pass may close: press on or turn back?"
+   },
+   {
+    "signe": "A voice seems to carry through the old stones.",
+    "amorce": "A curse, they say, guards this pass."
+   },
+   {
+    "signe": "Wolves howl in the storm.",
+    "amorce": "A starving pack follows the Company through the snow."
+   },
+   {
+    "signe": "A shepherd's shelter under an overhang.",
+    "amorce": "A refuge for the night, if no one holds it already."
+   }
+  ],
+  "glacier": [
+   {
+    "signe": "A blue crack beneath the ice.",
+    "amorce": "A crevasse hidden under a snow bridge."
+   },
+   {
+    "signe": "Leaning seracs above the path.",
+    "amorce": "A block of ice could collapse at any moment."
+   },
+   {
+    "signe": "A shape caught in the clear ice.",
+    "amorce": "A creature, or a treasure, frozen for centuries."
+   },
+   {
+    "signe": "The sun blinds on the snow.",
+    "amorce": "The glare burns the eyes: protect them."
+   },
+   {
+    "signe": "A song of water under the ice.",
+    "amorce": "A stream beneath the glacier: the ice is thinning."
+   },
+   {
+    "signe": "Claw marks on the ice.",
+    "amorce": "A remorhaz or a white dragon hunts around here."
    }
   ]
  },

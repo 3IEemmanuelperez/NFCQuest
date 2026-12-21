@@ -2996,6 +2996,16 @@ export const fr = {
 
   // ---------------------------------------------------------------- 6.9.1 : un camp de chaque côté
   'auto.unSeulCamp': 'Il faut au moins un combattant dans chaque camp. Dans le suivi, ouvre un combattant et touche « ⇄ » pour le passer dans l’autre camp.',
+
+  // ---------------------------------------------------------------- 6.10 : l’altitude
+  'route.enneige': 'Le terrain est enneigé',
+  'voyage.enneigeRegle': 'Sous la neige : terrain difficile, pas d\'allure rapide ; sans protection, le froid extrême guette (JS de Constitution DD 10 chaque heure).',
+
+  // ---------------------------------------------------------------- 6.10 : le ciel en temps réel
+  'reglages.paysageHeureReelle': 'Le ciel du paysage suit l\'heure réelle (le soleil, la lune et les étoiles de ton horloge)',
+
+  // ---------------------------------------------------------------- 6.10 : la légende enneigée
+  'paysage.enneige': 'sous la neige',
 } as const;
 
 export type Cle = keyof typeof fr;

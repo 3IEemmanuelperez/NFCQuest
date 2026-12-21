@@ -43,6 +43,34 @@
    "navigation": 15,
    "chanceIncident": 0.35
   },
+  "hauteMontagne": {
+   "nom": "alta montaña",
+   "allureMax": "lente",
+   "navigation": 20,
+   "chanceIncident": 0.35,
+   "note": "Altitud (más de 3000 m): cada hora de marcha cuenta doble para el agotamiento; uno se aclimata en 30 días. Acecha el frío extremo."
+  },
+  "escarpe": {
+   "nom": "escarpado",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "Acantilados, pedregales, gargantas: terreno difícil; una pared se supera con una prueba de Atletismo (escalada)."
+  },
+  "col": {
+   "nom": "paso de montaña",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "Un paso en altitud: cada hora de marcha cuenta doble para el agotamiento; el viento y la nieve golpean fuerte."
+  },
+  "glacier": {
+   "nom": "glaciar",
+   "allureMax": "lente",
+   "navigation": 15,
+   "chanceIncident": 0.4,
+   "note": "Hielo y grietas: terreno difícil, hielo resbaladizo (prueba de Acrobacias CD 10 para no caer); hay que encordarse."
+  },
   "marais": {
    "nom": "pantano",
    "allureMax": "lente",
@@ -516,6 +544,110 @@
    {
     "signe": "Llegan gritos desde la orilla.",
     "amorce": "Un niño ha caído al agua y se lo lleva la corriente."
+   }
+  ],
+  "hauteMontagne": [
+   {
+    "signe": "Te falta el aliento, el corazón golpea.",
+    "amorce": "El aire enrarecido pesa sobre la Compañía: hace falta un alto más largo."
+   },
+   {
+    "signe": "Un crujido sordo en la ladera de arriba.",
+    "amorce": "Una placa de nieve se desprende: ¡alud!"
+   },
+   {
+    "signe": "Un mar de nubes se abre bajo tus pies.",
+    "amorce": "Por un claro, divisas el valle y tu camino."
+   },
+   {
+    "signe": "Huellas enormes en la nieve fresca.",
+    "amorce": "Algo grande ronda por las crestas."
+   },
+   {
+    "signe": "Una cordada atrapada en el hielo, más arriba.",
+    "amorce": "Viajeros de antaño; sus cosas siguen ahí."
+   },
+   {
+    "signe": "El viento se levanta y silba en la arista.",
+    "amorce": "Llega una tormenta de cresta: hay que resguardarse."
+   }
+  ],
+  "escarpe": [
+   {
+    "signe": "Las piedras ruedan bajo tus botas.",
+    "amorce": "El pedregal cede: un resbalón por la pendiente."
+   },
+   {
+    "signe": "Una cornisa estrecha sobre el vacío.",
+    "amorce": "El único paso bordea el acantilado, paso a paso."
+   },
+   {
+    "signe": "Gritos agudos resuenan en la garganta.",
+    "amorce": "Arpías, o rapaces, anidan en la pared."
+   },
+   {
+    "signe": "Una grieta oscura en el acantilado.",
+    "amorce": "Una cueva se abre a media pared; dentro hay marcas."
+   },
+   {
+    "signe": "Un viejo puente de cuerda, medio roto.",
+    "amorce": "Habrá que repararlo o buscar otro camino."
+   },
+   {
+    "signe": "La pared se alza, lisa y alta.",
+    "amorce": "Solo escalando se sigue adelante."
+   }
+  ],
+  "col": [
+   {
+    "signe": "Un mojón de piedras en lo alto del paso.",
+    "amorce": "Los viajeros dejan allí una nota, o una ofrenda."
+   },
+   {
+    "signe": "El viento aúlla entre los dos picos.",
+    "amorce": "Una ráfaga helada: la Compañía debe apiñarse."
+   },
+   {
+    "signe": "La nieve cae cada vez más espesa.",
+    "amorce": "Puede que el paso se cierre: ¿seguir o dar media vuelta?"
+   },
+   {
+    "signe": "Una voz parece salir de las piedras antiguas.",
+    "amorce": "Una maldición, dicen, guarda este paso."
+   },
+   {
+    "signe": "Los lobos aúllan en la ventisca.",
+    "amorce": "Una manada hambrienta sigue a la Compañía por la nieve."
+   },
+   {
+    "signe": "Un refugio de pastor bajo un saliente.",
+    "amorce": "Un abrigo para la noche, si nadie lo ocupa ya."
+   }
+  ],
+  "glacier": [
+   {
+    "signe": "Un crujido azul bajo el hielo.",
+    "amorce": "Una grieta oculta bajo un puente de nieve."
+   },
+   {
+    "signe": "Seracs inclinados sobre el camino.",
+    "amorce": "Un bloque de hielo podría derrumbarse en cualquier momento."
+   },
+   {
+    "signe": "Una forma atrapada en el hielo transparente.",
+    "amorce": "Una criatura, o un tesoro, congelado desde hace siglos."
+   },
+   {
+    "signe": "El sol ciega sobre la nieve.",
+    "amorce": "El reflejo quema los ojos: hay que protegerse."
+   },
+   {
+    "signe": "Un canto de agua bajo el hielo.",
+    "amorce": "Un torrente bajo el glaciar: el hielo se adelgaza."
+   },
+   {
+    "signe": "Marcas de garras en el hielo.",
+    "amorce": "Un gusano o un dragón blanco caza por aquí."
    }
   ]
  },

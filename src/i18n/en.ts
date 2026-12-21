@@ -2998,4 +2998,14 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.9.1: one side each
   'auto.unSeulCamp': 'There must be at least one combatant on each side. In the tracker, open a combatant and tap “⇄” to move them to the other side.',
+
+  // ---------------------------------------------------------------- 6.10: altitude
+  'route.enneige': 'The ground is snow-covered',
+  'voyage.enneigeRegle': 'Under snow: difficult terrain, no fast pace; without protection, extreme cold lurks (DC 10 Constitution save each hour).',
+
+  // ---------------------------------------------------------------- 6.10: real-time sky
+  'reglages.paysageHeureReelle': 'The landscape sky follows real time (the sun, moon and stars of your clock)',
+
+  // ---------------------------------------------------------------- 6.10: snowy legend
+  'paysage.enneige': 'under snow',
 };

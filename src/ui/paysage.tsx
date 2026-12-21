@@ -24,10 +24,11 @@ import {
   type Rgb,
   type Scene,
   type SonPaysage,
+  crete,
 } from '../domaine/paysage';
 import type { StylePaysage } from '../domaine/reglages';
 import { NOMS_MOMENTS } from '../domaine/types';
-import { nomTerrain } from '../domaine/voyage';
+import { momentDeLHeure, nomTerrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { ResumeQuete } from './ecrans';
@@ -519,7 +520,9 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     }
     ct.stroke();
   }
-  const hiver = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige';
+  const hiver = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige' || !!scene.enneige;
+  // 6.10 : le soleil (ou la lune) éclaire un versant ; l'autre reste dans l'ombre.
+  const versLeSoleil = (rep.astre?.x ?? W * 0.3) < W / 2 ? -1 : 1;
   const nuit = l < 0.5;
   const indiceEau = scene.terrain === 'eau' ? -1 : scene.eau ? Math.max(0, cs.length - 3) : -2;
   const eau = (yHaut: number, yVisible: number) => {
@@ -561,18 +564,125 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
       ct.lineWidth = 1.3;
       ct.stroke();
     } else {
-      ct.fillStyle = css(c.couleur);
+      if (c.roche) {
+        // 6.10 : la roche des hauteurs, qui se fond dans le sol vers le bas de la couche.
+        const haut = g.Y(Math.min(...c.y));
+        const bas2 = g.Y(Math.max(...c.y));
+        const gr = ct.createLinearGradient(0, haut, 0, bas2 + (bas2 - haut) * 0.3);
+        gr.addColorStop(0, css(c.roche));
+        gr.addColorStop(1, css(c.couleur));
+        ct.fillStyle = gr;
+      } else ct.fillStyle = css(c.couleur);
       ct.fill();
-      if (c.neige !== undefined) {
+      if (c.glace) {
+        // 6.10 : la langue de glace : des reflets clairs et des crevasses bleu sombre.
         ct.save();
+        cheminCrete(ct, c, g);
+        ct.clip();
+        const haut = g.Y(Math.min(...c.y));
+        const n = Math.round(W / 22);
+        for (let k = 0; k < n; k++) {
+          const x = h() * W;
+          const y = haut + h() * (H - haut);
+          const l2 = g.L * (0.03 + h() * 0.06) * (0.5 + c.proche);
+          ct.strokeStyle = h() < 0.6 ? `rgba(40, 92, 140, ${0.35 + 0.25 * l})` : `rgba(255, 255, 255, ${0.35 * l})`;
+          ct.lineWidth = Math.max(1, l2 * 0.06);
+          ct.beginPath();
+          ct.moveTo(x - l2, y + l2 * 0.08);
+          ct.quadraticCurveTo(x, y - l2 * 0.12, x + l2, y + l2 * 0.05);
+          ct.stroke();
+        }
+        ct.restore();
+      }
+      if (c.neige !== undefined) {
+        // La neige des sommets : sa limite basse n'est pas une règle droite, elle descend dans les couloirs
+        // et remonte sur les éperons (un tracé fractal, lui aussi).
+        ct.save();
+        cheminCrete(ct, c, g);
         ct.clip();
         const blanc = melanger(melanger([238, 243, 248], [0, 0, 0], 1 - l), bas, Math.min(0.8, (1 - c.proche) * 0.7));
-        const grad = ct.createLinearGradient(0, g.Y(c.neige) - g.L * 0.02, 0, g.Y(c.neige) + g.L * 0.02);
-        grad.addColorStop(0, css(blanc));
-        grad.addColorStop(1, css(blanc, 0));
-        ct.fillStyle = grad;
-        ct.fillRect(0, 0, W, g.Y(c.neige) + g.L * 0.02);
+        const n = c.y.length - 1;
+        const limite = crete(h, n, 0.55, 1);
+        ct.beginPath();
+        ct.moveTo(0, -H);
+        ct.lineTo(W, -H);
+        for (let k = n; k >= 0; k--) ct.lineTo((k / n) * W, g.Y(c.neige) + limite[k]! * g.L * 0.07);
+        ct.closePath();
+        ct.fillStyle = css(blanc);
+        ct.fill();
         ct.restore();
+      }
+      if (c.relief) {
+        // 6.10 : le versant à l'ombre. La crête décalée vers le soleil : là où la vraie crête la dépasse,
+        // la pente regarde ailleurs, et s'assombrit (moins la nuit, où tout est déjà dans la pénombre).
+        const d = versLeSoleil * W * 0.02 * (0.6 + c.proche);
+        const n = c.y.length - 1;
+        ct.save();
+        cheminCrete(ct, c, g);
+        ct.clip();
+        ct.beginPath();
+        ct.moveTo(-W, -H);
+        ct.lineTo(2 * W, -H);
+        for (let k = n; k >= 0; k--) ct.lineTo((k / n) * W + d, g.Y(c.y[k]!) + g.L * 0.004);
+        ct.closePath();
+        ct.fillStyle = `rgba(18, 22, 48, ${0.2 + 0.16 * l})`;
+        ct.fill();
+        ct.restore();
+      }
+    }
+    if (c.falaises) {
+      // 6.10 : les strates des falaises, et les éboulis à leur pied.
+      ct.save();
+      cheminCrete(ct, c, g);
+      ct.clip();
+      const haut = g.Y(Math.min(...c.y));
+      ct.strokeStyle = fil ? css(ph.ligne, 0.25) : `rgba(40, 28, 18, ${0.08 + 0.08 * l})`;
+      ct.lineWidth = 1;
+      ct.beginPath();
+      for (let y = haut + g.L * 0.012; y < H; y += g.L * (0.022 + 0.012 * c.proche)) {
+        const ondule = h() * 3;
+        ct.moveTo(0, y + ondule);
+        ct.lineTo(W, y - ondule);
+      }
+      ct.stroke();
+      ct.restore();
+    }
+    if (c.nuages) {
+      // 6.10 : la mer de nuages, qu'on domine depuis l'arête.
+      const yN = g.Y(Math.max(...c.y)) - g.L * 0.03;
+      const blanc = melanger([246, 248, 252], bas, 0.25);
+      const teinte = melanger([blanc[0] * l, blanc[1] * l, blanc[2] * l].map(Math.round) as Rgb, [40, 50, 86], (1 - l) * 0.5);
+      if (fil) {
+        ct.strokeStyle = css(ph.ligne, 0.5);
+        ct.beginPath();
+        for (let x = -10; x < W + 20; x += g.L * 0.07) ct.ellipse(x, yN, g.L * 0.045, g.L * 0.02, 0, Math.PI, 0);
+        ct.stroke();
+      } else {
+        ct.fillStyle = css(teinte, 0.94);
+        ct.beginPath();
+        for (let x = -10; x < W + 20; x += g.L * (0.05 + h() * 0.04)) {
+          const r = g.L * (0.03 + h() * 0.03);
+          ct.moveTo(x + r, yN);
+          ct.ellipse(x, yN, r, r * 0.5, 0, 0, 6.283);
+        }
+        ct.rect(-10, yN, W + 20, H - yN);
+        ct.fill();
+      }
+    }
+    // 6.10 : le cairn au creux du col.
+    if (c.col !== undefined && i === Math.max(0, cs.length - 2)) {
+      const x = c.col * W;
+      const y = g.Y(hauteurEn(c, x, W)) + 1;
+      const s = g.L * 0.035;
+      ct.fillStyle = fil ? css(ph.noir) : css(melanger(c.couleur, [20, 18, 22], 0.5));
+      ct.strokeStyle = css(ph.ligne);
+      for (const [dy, rx] of [[0, 1], [0.7, 0.8], [1.3, 0.6], [1.8, 0.4]] as const) {
+        ct.beginPath();
+        ct.ellipse(x, y - dy * s * 0.6, rx * s * 0.5, s * 0.32, 0, 0, 6.283);
+        if (fil) {
+          ct.fill();
+          ct.stroke();
+        } else ct.fill();
       }
     }
     // Les arbres, plus grands au premier plan.
@@ -595,10 +705,12 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     }
     if (i === indiceEau) eau(g.Y(Math.max(...c.y)) - 1, cs[i + 1] ? g.Y(Math.min(...cs[i + 1]!.y)) : H);
     // Le chemin ou la route, qui monte du premier plan vers la crête.
-    if (i === cs.length - 1 && (scene.terrain === 'route' || scene.terrain === 'chemin')) {
+    if (i === cs.length - 1 && (scene.terrain === 'route' || scene.terrain === 'chemin' || scene.terrain === 'col')) {
       const large = scene.terrain === 'route' ? 0.2 : 0.11;
       const x0 = W * (0.42 + h() * 0.16);
-      const x1 = W * (0.3 + h() * 0.4);
+      // 6.10 : au col, le sentier monte vers le creux du passage.
+      const creux = cs[Math.max(0, cs.length - 2)]?.col;
+      const x1 = creux !== undefined ? creux * W : W * (0.3 + h() * 0.4);
       const y1 = g.Y(hauteurEn(c, x1, W)) + 2;
       ct.save();
       cheminCrete(ct, c, g);
@@ -612,7 +724,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.strokeStyle = f.trait;
         ct.stroke();
       } else {
-        const teinte: Rgb = scene.terrain === 'route' ? [150, 140, 118] : [128, 100, 70];
+        const teinte: Rgb = scene.terrain === 'route' ? [150, 140, 118] : scene.enneige ? [180, 186, 196] : [128, 100, 70];
         ct.fillStyle = css(melanger([teinte[0] * l, teinte[1] * l, teinte[2] * l].map(Math.round) as Rgb, c.couleur, 0.25));
         ct.fill();
       }
@@ -922,16 +1034,19 @@ function SonsPaysage({ sons, vagues, cible }: { sons: SonPaysage[]; vagues: bool
 // ---------------------------------------------------------------- le bandeau de l'accueil
 
 /** Les deux lignes écrites sur le paysage : le jour, le moment et la météo ; le lieu, ou le terrain et la route. */
-export function legendePaysage(etat: EtatJeu, lieu: Pick<Lieu, 'nom' | 'type'> | undefined): [string, string] {
+export function legendePaysage(etat: EtatJeu, lieu: Pick<Lieu, 'nom' | 'type'> | undefined, heureReelle?: Date): [string, string] {
   const { quete, journee } = etat;
   if (!quete) return ['', ''];
   const parts = [t('accueil.jour', { n: journee?.numero ?? quete.jourCourant })];
-  if (journee && etat.etat === 'E2') parts.push(majuscule(NOMS_MOMENTS[journee.moment]));
+  // 6.10 : en temps réel, le moment est celui de ton horloge.
+  if (heureReelle) parts.push(majuscule(NOMS_MOMENTS[momentDeLHeure(heureReelle.getHours() + heureReelle.getMinutes() / 60)]));
+  else if (journee && etat.etat === 'E2') parts.push(majuscule(NOMS_MOMENTS[journee.moment]));
   else if (journee) parts.push(t('paysage.nuitAuCamp'));
   if (journee?.meteo) parts.push(majuscule(nomType(journee.meteo.type)));
   let ou = '';
   if (lieu) ou = `${lieu.nom} · ${nomTypeLieu(lieu.type)}`;
-  else if (journee?.mode === 'en-route' && quete.trajet) ou = `${majuscule(nomTerrain(quete.trajet.terrain))} · ${t('paysage.vers', { destination: quete.trajet.destination })}`;
+  else if (journee?.mode === 'en-route' && quete.trajet)
+    ou = `${majuscule(nomTerrain(quete.trajet.terrain))}${quete.trajet.enneige ? ` ${t('paysage.enneige')}` : ''} · ${t('paysage.vers', { destination: quete.trajet.destination })}`;
   else if (quete.dernierTerrain) ou = majuscule(nomTerrain(quete.dernierTerrain));
   return [parts.join(' · '), ou];
 }
@@ -963,7 +1078,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   if (!reg.paysage || !etat.quete) return null;
   void minute;
   const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined);
-  const [ligne1, ligne2] = legendePaysage(etat, lieu);
+  const [ligne1, ligne2] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
   const sons = sonsDuPaysage(scene);
   // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.
   const sonsPlein = sons.filter((s) => s === 'oiseaux' || s === 'grillons' || s === 'feu');

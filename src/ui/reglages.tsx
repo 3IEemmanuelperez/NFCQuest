@@ -17,7 +17,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -69,6 +69,8 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         {r.paysage && (
           <>
             <Case k="paysageSon" />
+            {/* 6.10 : le ciel en temps réel, enfin proposé. */}
+            <Case k="paysageHeureReelle" />
             <p class="contexte">{t('reglages.paysageStyle')}</p>
             <div class="rangee">
               {STYLES_PAYSAGE.map((s) => (

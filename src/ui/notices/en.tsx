@@ -18,7 +18,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "route",
-    role: "Setting out on a journey (destination, terrain, pace), or a halt on the way. Beyond 8 hours on the road in a day, the forced march calls for a Constitution saving throw each hour (can be turned off).",
+    role: "Setting out on a journey (destination, terrain, pace), or a halt on the way. Beyond 8 hours on the road in a day, the forced march calls for a Constitution saving throw each hour (can be turned off). Altitude terrains (high mountains, steep ground, mountain pass, glacier) and the “The ground is snow-covered” box: under snow, no fast pace; in high mountains and on a pass, each hour of travel counts as two for exhaustion; halt incidents follow the terrain (avalanche, ledge, cairn, crevasse…).",
   },
   {
     b: "lieu",
@@ -176,8 +176,10 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>The journey landscape</strong>: at the top of the home
             screen, a banner paints where the journey stands. The terrain of
-            the road (forest, mountains, plains, swamp, snow, coast…) draws the
-            horizon, repainted by climate and season (desert, jungle, russet
+            the road (forest, mountains, high mountains above a sea of clouds,
+            steep cliffs, a pass and its cairn, a glacier and its crevasses,
+            plains, swamp, snow, coast…) draws the horizon, under snow if it
+            is ticked or falling, repainted by climate and season (desert, jungle, russet
             autumn, white winter). The place you are in sets its buildings on
             it (village, town, fortress, ruins, shrine, port…). The sky follows
             the time of day: the sun and moon on their arc, stars at night, and
@@ -1394,8 +1396,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>The journey landscape</strong>: shown or hidden at the top
             of the quest, its sounds in waves on the home screen (unticked by
-            default), and its drawing: layered hills (by default) or
-            wireframe, in the Dungeon’s color.
+            default), its real-time sky (the sun, moon and stars of your clock;
+            unticked by default), and its drawing: layered hills (by default)
+            or wireframe, in the Dungeon’s color.
           </li>
           <li>
             <strong>Folded sheets</strong>: on a creature’s sheet, Traits,

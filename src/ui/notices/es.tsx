@@ -18,7 +18,7 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
   {
     b: "route",
-    role: "Partir de viaje (destino, terreno, ritmo), o un alto en el camino. Más allá de 8 horas de camino en un día, la marcha forzada pide una tirada de salvación de Constitución cada hora (se puede desactivar).",
+    role: "Partir de viaje (destino, terreno, ritmo), o un alto en el camino. Más allá de 8 horas de camino en un día, la marcha forzada pide una tirada de salvación de Constitución cada hora (se puede desactivar). Terrenos de altitud (alta montaña, escarpado, paso de montaña, glaciar) y casilla «El terreno está nevado»: bajo la nieve, sin ritmo rápido; en alta montaña y en el paso, cada hora de marcha cuenta doble para el agotamiento; los incidentes del alto siguen el terreno (alud, cornisa, mojón, grieta…).",
   },
   {
     b: "lieu",
@@ -177,8 +177,10 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>El paisaje del viaje</strong>: en lo alto de la pantalla de
             inicio, una franja pinta el estado del viaje. El terreno del camino
-            (bosque, montaña, llanura, pantano, nieve, costa…) dibuja el
-            horizonte, que el clima y la estación repintan (desierto, jungla,
+            (bosque, montaña, alta montaña sobre un mar de nubes, acantilados
+            escarpados, un paso y su mojón, un glaciar y sus grietas, llanura,
+            pantano, nieve, costa…) dibuja el horizonte, bajo la nieve si está
+            marcada o si cae, que el clima y la estación repintan (desierto, jungla,
             otoño rojizo, invierno blanco). El lugar donde estás pone en él sus
             edificios (aldea, ciudad, fortaleza, ruinas, santuario, puerto…).
             El cielo sigue el momento del día: el sol y la luna en su arco, las
@@ -1425,8 +1427,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>El paisaje del viaje</strong>: mostrado u oculto en lo alto
             de la gesta, sus sonidos por oleadas en el inicio (desmarcados por
-            defecto), y su dibujo: colinas en capas (por defecto) o alambre,
-            con el color de la Mazmorra.
+            defecto), su cielo en tiempo real (el sol, la luna y las estrellas
+            de tu reloj; desmarcado por defecto), y su dibujo: colinas en capas
+            (por defecto) o alambre, con el color de la Mazmorra.
           </li>
           <li>
             <strong>Fichas plegadas</strong>: en la ficha de una criatura,
