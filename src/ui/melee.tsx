@@ -30,6 +30,7 @@ import {
 } from "../domaine/arene";
 import { Ico } from "./icones";
 import { jeterD20, useDes } from "./des";
+import { Questamatique } from "./questamatique";
 
 export interface Combattant {
   cle: string;
@@ -442,6 +443,18 @@ function publier(c: Combattant[]) {
   for (const f of abonnes) f(c);
 }
 
+/** 6.9 : le Questamatique écrit les PV des créatures dans le combat, coup après coup. */
+export function ecrirePvCombat(pv: Record<string, number>) {
+  if (!Object.keys(pv).length) return;
+  publier(combat.map((c) => (c.cle in pv ? { ...c, pv: Math.max(0, Math.min(c.pvMax, pv[c.cle]!)) } : c)));
+}
+/** 6.9 : le combat tel qu'il est maintenant (après ce que tu as joué à la main). */
+export const combatActuel = () => combat;
+/** 6.9 : le round et le tour, pour que le suivi reprenne là où le Questamatique s'arrête. */
+export function ecrireTour(round: number, cle: string) {
+  publierTour({ round, cle });
+}
+
 /**
  * Les cibles d'un monstre (5.1.1) : les héros de la Compagnie engagés dans le combat, avec leur CA.
  * Hors combat (ou sans héros en lice), aucune : les dégâts sont toujours proposés.
@@ -709,6 +722,8 @@ function Suivi({
   const [ouvert, setOuvert] = useState<string>();
   const [quantite, setQuantite] = useState(5);
   const [quete, setQuete] = useState(false);
+  /** 6.9 : le Questamatique ouvert. */
+  const [auto, setAuto] = useState(false);
   const libre = useCombatLibre();
   const tour = useTour();
   useEffect(() => {
@@ -866,6 +881,23 @@ function Suivi({
     if (id) onCombatNote(id);
   };
 
+  if (auto)
+    return (
+      <Questamatique
+        cs={cs}
+        b={b}
+        fiches={heros}
+        onFermer={() => {
+          setAuto(false);
+          onRafraichir();
+        }}
+        onTerminer={(noter) => {
+          setAuto(false);
+          void fin(noter);
+        }}
+      />
+    );
+
   return (
     <>
       {libre && (
@@ -877,6 +909,10 @@ function Suivi({
       <div class="rangee">
         <Bouton discret onClick={initiatives}>
           {t("melee.initiative")}
+        </Bouton>
+        {/* 6.9 : le combat qui se joue tout seul. */}
+        <Bouton icone="combat" onClick={() => setAuto(true)}>
+          {t("auto.titre")}
         </Bouton>
       </div>
       {tour ? (

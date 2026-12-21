@@ -5701,3 +5701,188 @@ main {
   stroke-dasharray: 3 4;
   opacity: 0.35;
 }
+
+/* 6.9 : le Questamatique, le combat qui se joue tout seul. */
+.questamatique {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: var(--fond);
+  padding: max(1rem, env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.auto-cadre {
+  max-width: 520px;
+  margin: 0 auto;
+}
+.auto-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 0.6rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.auto-bonus {
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--texte-doux, #a9a3b8);
+}
+.auto-ecran {
+  min-height: 15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--carte);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-bottom: 0.8rem;
+  text-align: center;
+}
+.auto-scene {
+  width: 100%;
+  animation: auto-entree 0.35s ease-out;
+}
+@keyframes auto-entree {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auto-scene {
+    animation: none;
+  }
+}
+.auto-titre {
+  font-weight: 700;
+  font-size: 1.08rem;
+  margin: 0 0 0.6rem;
+}
+.auto-des {
+  display: flex;
+  justify-content: center;
+  margin: 0.4rem 0;
+}
+.auto-des .de-face {
+  width: 5.2rem;
+  height: 5.2rem;
+}
+.auto-calcul {
+  margin: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.auto-verdict {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin: 0.3rem 0;
+}
+.auto-scene.touche .auto-verdict {
+  color: var(--accent);
+}
+.auto-scene.critique .auto-verdict {
+  color: #e6b93c;
+}
+.auto-scene.rate .auto-verdict {
+  color: var(--texte-doux, #a9a3b8);
+}
+.auto-degats p {
+  margin: 0.2rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.auto-formule {
+  font-weight: 600;
+}
+.auto-pv {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+}
+.auto-round {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 0;
+}
+.auto-scene.fin.nous .auto-round {
+  color: #e6b93c;
+}
+.auto-scene.tombe .auto-titre,
+.auto-scene.mort .auto-titre {
+  color: #ff8a70;
+}
+.auto-commandes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.auto-vitesses {
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.auto-bonus-ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.3rem 0;
+}
+.auto-bonus-ligne .auto-bonus-camp {
+  flex: 1;
+}
+.auto-bonus-ligne .choix {
+  flex: none;
+  width: 2.8rem;
+  min-width: 0;
+}
+.auto-bonus-ligne strong {
+  min-width: 2.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.auto-equipes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+}
+.auto-combattant {
+  background: var(--carte);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+  border: 1px solid transparent;
+}
+.auto-combattant.a-son-tour {
+  border-color: var(--accent);
+}
+.auto-combattant.ko {
+  opacity: 0.45;
+}
+.auto-combattant.a-terre {
+  border-color: #ff8a70;
+}
+.auto-nom {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auto-main {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.auto-pvs {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.auto-journal ol {
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+}

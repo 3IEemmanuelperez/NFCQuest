@@ -830,6 +830,29 @@ export const CHAPITRES: Chapitre[] = [
               contre camp ◇. Rien n’est noté, et à la fin toutes les fiches
               reviennent comme avant (PV, sorts, ressources, concentration).
             </p>
+            <p>
+              <strong>Questamatique</strong> : le combat qui se joue tout
+              seul (bouton à côté de « Initiative de tous »). Avant de lancer : qui
+              joue tout seul (tout le monde par défaut ; décoche un héros pour
+              le jouer toi-même), la règle d’or (de −5 à +5 aux jets
+              d’attaque de chaque camp) et la vitesse. Puis une action par
+              écran : le d20 qui roule, « 14 + 4 = 18 contre CA 16 », touché
+              ou raté (20 naturel : critique, dés doublés ; 1 naturel : raté),
+              les dés de dégâts et les PV qui tombent. Chacun vise en tacticien :
+              il achève le plus blessé s’il le peut, sinon frappe au hasard
+              parmi ceux qui tiennent debout, jamais un héros déjà à terre. Les
+              créatures jouent les attaques de leur fiche (et leurs attaques
+              multiples), les héros leurs armes (et l’Attaque supplémentaire) ;
+              un héros qui a préparé Soins ou Mot de guérison relève d’abord un
+              allié à terre, en dépensant un emplacement. Un héros à terre lance
+              ses jets contre la mort. Lecture lente, normale ou rapide, pause,
+              « Suivant » pour avancer à ton rythme, « Reprendre la main »
+              pour revenir au suivi. Le combat s’arrête quand un héros tombe
+              (continuer, reprendre la main ou fuir) et à ton tour si tu joues
+              un héros. Tout compte comme à la main : PV sur les fiches, puis
+              « Terminer et noter le combat » (XP au bilan) ; en combat
+              libre, rien ne reste.
+            </p>
           </li>
           <li>
             <strong>§ Règles</strong> : le SRD dans la poche, PHB et DMG.

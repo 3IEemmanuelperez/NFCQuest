@@ -825,6 +825,27 @@ export const CHAPITRES: Chapitre[] = [
               all the sheets go back to how they were (HP, spells, resources,
               concentration).
             </p>
+            <p>
+              <strong>Questamatic</strong>: the fight that plays itself (button
+              next to “Everyone’s initiative”). Before starting: who plays by itself
+              (everyone by default; untick a hero to play them yourself), the
+              golden rule (−5 to +5 to each side’s attack rolls) and the speed.
+              Then one action per screen: the d20 rolling, “14 + 4 = 18 against
+              AC 16”, hit or miss (natural 20: critical, doubled dice; natural
+              1: miss), the damage dice and the hit points dropping. Everyone
+              aims like a tactician: they finish off the most wounded if they
+              can, otherwise strike at random among those still standing, never
+              at a hero already down. Creatures use the attacks on their sheet
+              (and their multiattacks), heroes their weapons (and Extra
+              Attack); a hero who prepared Cure Wounds or Healing Word first
+              gets a fallen ally back up, spending a slot. A hero who is down
+              makes death saves. Slow, normal or fast playback, pause, “Next”
+              to go at your own pace, “Take back control” to return to the
+              tracker. The fight stops when a hero falls (carry on, take back
+              control or flee) and on your turn if you play a hero. Everything
+              counts as if played by hand: HP on the sheets, then “End and log
+              the fight” (XP at the end); in a free fight, nothing stays.
+            </p>
           </li>
           <li>
             <strong>§ Rules</strong>: the SRD in your pocket. Playing the game,

@@ -841,6 +841,28 @@ export const CHAPITRES: Chapitre[] = [
               fichas vuelven a estar como antes (PG, conjuros, recursos,
               concentración).
             </p>
+            <p>
+              <strong>Questamático</strong>: el combate que se juega solo
+              (botón junto a «Iniciativa de todos»). Antes de lanzarlo: quién juega solo
+              (todos por defecto; desmarca a un héroe para jugarlo tú), la regla
+              de oro (de −5 a +5 a las tiradas de ataque de cada bando) y la
+              velocidad. Luego una acción por pantalla: el d20 que rueda, «14 +
+              4 = 18 contra CA 16», impacto o fallo (20 natural: crítico, dados
+              dobles; 1 natural: fallo), los dados de daño y los PG que bajan.
+              Cada uno apunta con táctica: remata al más herido si puede, si no
+              golpea al azar entre los que siguen en pie, nunca a un héroe ya
+              en el suelo. Las criaturas usan los ataques de su ficha (y sus
+              ataques múltiples), los héroes sus armas (y el Ataque adicional);
+              un héroe que ha preparado Curar heridas o Palabra de curación
+              levanta antes a un aliado caído, gastando un espacio. Un héroe en
+              el suelo hace sus tiradas de muerte. Reproducción lenta, normal o
+              rápida, pausa, «Siguiente» para avanzar a tu ritmo, «Retomar el
+              control» para volver al seguimiento. El combate se detiene cuando
+              cae un héroe (continuar, retomar el control o huir) y en tu turno
+              si juegas a un héroe. Todo cuenta como si se jugara a mano: PG en
+              las fichas, luego «Terminar y anotar el combate» (PX al final); en
+              combate libre, no queda nada.
+            </p>
           </li>
           <li>
             <strong>§ Reglas</strong>: el SRD en el bolsillo. Cómo jugar,

@@ -210,7 +210,7 @@ export function jeterRecharge(libelle: string, min: number) {
 // ---------------------------------------------------------------- un peu de bruit (Web Audio, sans fichier)
 
 let audio: AudioContext | undefined;
-function bruitDeDes(n: number) {
+export function bruitDeDes(n: number) {
   try {
     audio ??= new AudioContext();
     const t0 = audio.currentTime;
@@ -238,7 +238,7 @@ function bruitDeDes(n: number) {
 
 // ---------------------------------------------------------------- le plateau
 
-function Face({ l }: { l: Lancer }) {
+export function Face({ l }: { l: Lancer }) {
   const [roule, setRoule] = useState(true);
   const [affiche, setAffiche] = useState<number>(l.total);
   useEffect(() => {
