@@ -1770,6 +1770,8 @@ export const CHAPITRES: Chapitre[] = [
           "A mi hija mayor, por estar ahí desde siempre, por su amor y su apoyo inquebrantable.",
           "A mi hijo, por haber contrariado a su madre amando como se debe los videojuegos.",
           "A mi pequeña, por haber iniciado sin saberlo este bonito proyecto.",
+          "A mi hermano, mi cuñada y mis sobrinos, por su valiosa ayuda.",
+          "Al resto de mi familia, por aceptarme tal como soy.",
           "A todos, gracias, y no me olvido de deciros que os quiero.",
           <>
             Y por último, pero no por ello menos importante…

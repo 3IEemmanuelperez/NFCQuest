@@ -1720,6 +1720,8 @@ export const CHAPITRES: Chapitre[] = [
           "My eldest daughter, for always being there, for her love and her unwavering support.",
           "My son, for annoying his mother by loving video games as one should.",
           "My youngest, for starting this beautiful project without knowing it.",
+          "My brother, my sister-in-law and my nephews, for their precious help.",
+          "The rest of my family, for accepting me as I am.",
           "To all of you, thank you, and I don’t forget to tell you that I love you.",
           <>
             And finally, <em>last but not least</em>…
