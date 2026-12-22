@@ -738,6 +738,19 @@ export const CHAPITRES: Chapitre[] = [
               copia de seguridad.
             </p>
             <p>
+              <strong>Los vídeos</strong>: la misma cámara graba también un vídeo
+              corto, allí donde haya un marco (criaturas, héroes, PNJ, lugares,
+              objetos, altos, acontecimientos, Acciones, mazmorras, aventuras, gestas).
+              Elige de 1 a 4 segundos; queda mudo y cuadrado, y anima el marco:
+              un retrato vivo. Su primera imagen sirve de foto (Questadex,
+              Ensueño). En grande, sus ajustes: <em>Una vez</em>,{" "}
+              <em>En bucle</em> o <em>Bucle fundido</em>, donde las últimas
+              imágenes se funden con las primeras y la costura desaparece; el
+              cursor ajusta la duración del fundido (0,5 s por defecto). En el
+              Diario, un acontecimiento o una Acción con foto o vídeo muestra una
+              miniatura, animada; tócala para agrandarla.
+            </p>
+            <p>
               <strong>Mis notas</strong>: al pie de cada ficha, también las del
               SRD, te espera una zona plegada. Apunta lo que sabes de la
               criatura, dónde se la cruzó tu compañía, qué funcionó contra ella.

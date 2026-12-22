@@ -3,11 +3,13 @@
 // familles en ont un : créatures, héros, PNJ, lieux, objets magiques, haltes et événements,
 // donjons, aventures, quêtes. Le petit cadre se glisse dans une ligne de liste.
 import { useEffect, useState } from 'preact/hooks';
-import { avecImage, enregistrerImage, lireImage, retirerImage, type Famille, type ImageLue } from '../domaine/images';
+import { avecImage, enregistrerImage, lireImage, type Famille, type ImageLue } from '../domaine/images';
 import { carreCentre } from '../domaine/portraits';
 import { base } from '../donnees/base';
 import { Ico } from './icones';
 import { t, locale } from '../i18n';
+import { enregistrerVideo, lireVideo, oublierVideo, reglerVideo, retirerMedia, type VideoFiche } from '../domaine/videos';
+import { EditeurVideo, ReglagesVideo, VideoVivante } from './video';
 
 /** Garder le plus grand carré centré de la photo, réduit, en JPEG. */
 async function preparerPortrait(f: File): Promise<{ type: string; donnees: ArrayBuffer }> {
@@ -84,7 +86,7 @@ function AppareilPhoto() {
   );
 }
 
-/** Le choix d'une photo : l'appareil ou la photothèque, au choix du téléphone. */
+/** Le choix d'une photo ou d'une courte vidéo : l'appareil ou la photothèque, au choix du téléphone. */
 function ChoixPortrait({
   famille,
   cibleId,
@@ -101,32 +103,51 @@ function ChoixPortrait({
   onFait: () => void;
 }) {
   const [attente, setAttente] = useState(false);
+  // 6.31 : une vidéo passe d'abord par le choix de ses secondes.
+  const [prise, setPrise] = useState<File>();
   return (
-    <label class={`${classe}${attente ? ' attente' : ''}`} aria-label={`Photographier ${nom}`} title={`Photographier ${nom}`}>
-      {children}
-      <input
-        type="file"
-        accept="image/*"
-        hidden
-        disabled={attente}
-        onChange={async (e) => {
-          const input = e.target as HTMLInputElement;
-          const f = input.files?.[0];
-          input.value = '';
-          if (!f) return;
-          setAttente(true);
-          try {
-            await enregistrerImage(base, famille, cibleId, await preparerPortrait(f));
+    <>
+      <label class={`${classe}${attente ? ' attente' : ''}`} aria-label={t('portrait.prendre', { nom })} title={t('portrait.prendre', { nom })}>
+        {children}
+        <input
+          type="file"
+          accept="image/*,video/*"
+          hidden
+          disabled={attente}
+          onChange={async (e) => {
+            const input = e.target as HTMLInputElement;
+            const f = input.files?.[0];
+            input.value = '';
+            if (!f) return;
+            if (f.type.startsWith('video/')) return setPrise(f);
+            setAttente(true);
+            try {
+              await enregistrerImage(base, famille, cibleId, await preparerPortrait(f));
+              // Une photo remplace la vidéo qui animait le cadre.
+              await oublierVideo(base, famille, cibleId);
+              signalerImages();
+              onFait();
+            } catch {
+              // Une image illisible : rien ne change, le cadre reste tel quel.
+            } finally {
+              setAttente(false);
+            }
+          }}
+        />
+      </label>
+      {prise && (
+        <EditeurVideo
+          fichier={prise}
+          onAnnuler={() => setPrise(undefined)}
+          onGarder={async (v) => {
+            await enregistrerVideo(base, famille, cibleId, v);
+            setPrise(undefined);
             signalerImages();
             onFait();
-          } catch {
-            // Une image illisible : rien ne change, le cadre reste tel quel.
-          } finally {
-            setAttente(false);
-          }
-        }}
-      />
-    </label>
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -150,8 +171,13 @@ export function PortraitCreature({ creatureId, nom }: { creatureId: string; nom:
 /** Le cadre d'une fiche, de n'importe quelle famille ; `petit` pour une ligne de liste. */
 export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: Famille; cibleId: string; nom: string; petit?: boolean }) {
   const [p, setP] = useState<ImageLue | null>();
+  const [v, setV] = useState<VideoFiche>();
   const [grand, setGrand] = useState(false);
-  const relire = () => void lireImage(base, famille, cibleId).then((x) => setP(x ?? null));
+  const [jeton, setJeton] = useState(0);
+  const relire = () => {
+    void lireImage(base, famille, cibleId).then((x) => setP(x ?? null));
+    void lireVideo(base, famille, cibleId).then(setV);
+  };
   useEffect(() => {
     relire();
     setGrand(false);
@@ -176,12 +202,25 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
           setGrand(true);
         }}
       >
-        <Cadre petit={petit}>{lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
+        <Cadre petit={petit}>
+          {v ? <VideoVivante v={v} petit={petit} alt={t('portrait.video', { nom })} /> : lien && <img src={lien} alt={t('portrait.photo', { nom })} />}
+        </Cadre>
       </button>
       {grand && (
         <div class="portrait-grand" role="dialog" aria-label={t('portrait.portrait', { nom })} onClick={() => setGrand(false)}>
           <div class="portrait-grand-boite" onClick={(e) => e.stopPropagation()}>
-            <Cadre>{lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
+            <Cadre>{v ? <VideoVivante v={v} alt={t('portrait.video', { nom })} jeton={jeton} /> : lien && <img src={lien} alt={t('portrait.photo', { nom })} />}</Cadre>
+            {v && (
+              <ReglagesVideo
+                v={v}
+                onRejouer={() => setJeton((j) => j + 1)}
+                onChange={async (r) => {
+                  setV({ ...v, ...r });
+                  await reglerVideo(base, famille, cibleId, r);
+                  relire();
+                }}
+              />
+            )}
             <p class="portrait-legende">
               {nom}
               <span class="contexte"> · {new Date(p.priseLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>
@@ -202,7 +241,7 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
               <button
                 class="choix"
                 onClick={async () => {
-                  await retirerImage(base, famille, cibleId);
+                  await retirerMedia(base, famille, cibleId);
                   signalerImages();
                   setGrand(false);
                   relire();
@@ -210,6 +249,67 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
               >
                 <Ico n="annuler" /> {t('portrait.retirer')}
               </button>
+              <button class="choix" onClick={() => setGrand(false)}>
+                {t('commun.fermer')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * 6.31 : la vignette d'une entrée du Journal (événement, halte, Action) qui a sa photo ou sa vidéo.
+ * Elle vit dans la ligne (qui est un bouton) : un toucher l'agrandit sans ouvrir l'entrée.
+ */
+export function VignetteMoment({ cibleId, nom }: { cibleId: string; nom: string }) {
+  const [p, setP] = useState<ImageLue>();
+  const [v, setV] = useState<VideoFiche>();
+  const [grand, setGrand] = useState(false);
+  useEffect(() => {
+    const relire = () => {
+      void lireImage(base, 'moment', cibleId).then(setP);
+      void lireVideo(base, 'moment', cibleId).then(setV);
+    };
+    relire();
+    return surImages(relire);
+  }, [cibleId]);
+  const lien = useLien(p);
+  if (!p) return null;
+  const media = (petit: boolean) => (v ? <VideoVivante v={v} petit={petit} alt={t('portrait.video', { nom })} /> : lien && <img src={lien} alt={t('portrait.photo', { nom })} />);
+  const ouvrir = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setGrand(true);
+  };
+  return (
+    <>
+      <span
+        class="vignette-moment"
+        role="button"
+        tabIndex={0}
+        aria-label={t('portrait.voir', { nom })}
+        onClick={ouvrir}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && ouvrir(e)}
+      >
+        <Cadre petit>{media(true)}</Cadre>
+      </span>
+      {grand && (
+        <div
+          class="portrait-grand"
+          role="dialog"
+          aria-label={t('portrait.portrait', { nom })}
+          onClick={(e) => {
+            e.stopPropagation();
+            setGrand(false);
+          }}
+        >
+          <div class="portrait-grand-boite" onClick={(e) => e.stopPropagation()}>
+            <Cadre>{media(false)}</Cadre>
+            <p class="portrait-legende">{nom}</p>
+            <div class="rangee">
               <button class="choix" onClick={() => setGrand(false)}>
                 {t('commun.fermer')}
               </button>

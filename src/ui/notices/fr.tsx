@@ -729,6 +729,19 @@ export const CHAPITRES: Chapitre[] = [
               portraits partent dans ta sauvegarde.
             </p>
             <p>
+              <strong>Les vidéos</strong> : le même appareil prend aussi une courte
+              vidéo, partout où il y a un cadre (créatures, héros, PNJ, lieux,
+              objets, haltes, événements, Actions, donjons, aventures, quêtes).
+              Choisis-en de 1 à 4 secondes ; elle devient muette et carrée, et
+              anime le cadre : un portrait vivant. Sa première image sert de
+              photo (Questadex, Songe). En grand, ses réglages : <em>Une fois</em>,{" "}
+              <em>En boucle</em> ou <em>Boucle fondue</em>, où les dernières
+              images se fondent dans les premières et la couture disparaît ;
+              le curseur règle la durée du fondu (0,5 s d’office). Dans le
+              Journal, un événement ou une Action qui a sa photo ou sa vidéo
+              montre une vignette, animée ; touche-la pour l’agrandir.
+            </p>
+            <p>
               <strong>Mes notes</strong> : en bas de chaque fiche, celles du SRD
               comprises, une zone repliée t’attend. Note-y ce que tu sais de la
               créature, où ta compagnie l’a croisée, ce qui a marché contre elle.

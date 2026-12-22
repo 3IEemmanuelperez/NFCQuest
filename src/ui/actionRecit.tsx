@@ -24,6 +24,7 @@ import { choisirMode, jeterD20, useDes } from './des';
 import { derniereReponseOracle } from './oracle';
 import { signalerHeros } from './compagnie';
 import { effacerEntree } from '../domaine/journal';
+import { PortraitDe } from './portrait';
 
 type Quoi = { competence: string } | { carac: Carac };
 const cleQuoi = (q: Quoi) => ('competence' in q ? `c:${q.competence}` : `k:${q.carac}`);
@@ -121,7 +122,8 @@ function JouerAction({ a, setA, onTermine }: { a: ActionRecit; setA: (a: ActionR
   const close = Boolean(a.fermeeLe);
 
   return (
-    <Ecran titre={a.titre}>
+    // 6.31 : une Action a son cadre, comme un événement : une photo ou une courte vidéo.
+    <Ecran titre={a.titre} photo={<PortraitDe famille="moment" cibleId={a.entreeId} nom={a.titre} />}>
       {a.defi && (
         <div class="ar-defi" aria-label={t('ar.compteDefi', { r: b.reussites, rmax: a.defi.reussites, e: b.echecs, emax: a.defi.echecs })}>
           <span class="ar-pips">

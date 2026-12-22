@@ -11,6 +11,7 @@ import type { NotePerso } from '../domaine/notes';
 import type { ActionRecit } from '../domaine/actionRecit';
 import type { Songe } from '../domaine/songe';
 import type { ImageFiche } from '../domaine/images';
+import type { VideoFiche } from '../domaine/videos';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -47,6 +48,7 @@ export class BaseQuete extends Dexie {
   declare donjons: Table<Donjon, string>;
   declare songes: Table<Songe, string>;
   declare images: Table<ImageFiche, string>;
+  declare videos: Table<VideoFiche, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
@@ -115,6 +117,8 @@ export class BaseQuete extends Dexie {
     this.version(20).stores({ notes: 'id, famille' });
     // 6.19 (l'Action) : les morceaux de récit joués en étapes, une par entrée du journal.
     this.version(21).stores({ actionsRecit: 'id, queteId' });
+    // 6.31 (les vidéos) : une courte vidéo par fiche, qui anime son cadre.
+    this.version(22).stores({ videos: 'id, famille' });
   }
 }
 

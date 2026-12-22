@@ -3241,4 +3241,27 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- The journey song (6.30)
   'reglages.paysageMusique': 'The journey song: when you watch the landscape for 45 seconds without touching anything, music slowly rises; it fades when you scroll',
+
+  // ---------------------------------------------------------------- Videos (6.31)
+  'portrait.prendre': 'Photo or short video of {nom}',
+  'portrait.video': 'Video of {nom}',
+  'video.titre': 'The video',
+  'video.ouverture': 'Opening the video…',
+  'video.illisible': 'This video could not be read. Try another take.',
+  'video.longueur': 'Length: {s} s (1 to 4)',
+  'video.debut': 'Start: {s} s',
+  'video.muette': 'The video will be silent and square, like the photos.',
+  'video.garder': 'Keep these seconds',
+  'video.preparation': 'Preparing…',
+  'video.boucle': 'Playback',
+  'video.boucle.non': 'Once',
+  'video.boucle.simple': 'Loop',
+  'video.boucle.fondue': 'Blended loop',
+  'video.fondu': 'Blend: {s} s',
+  'video.virgule': '.',
+  'video.duree': '{s} s',
+  'video.aide.non': 'it plays once and stops on its last frame.',
+  'video.aide.simple': 'it starts again from the beginning, at once.',
+  'video.aide.fondue': 'its last frames blend into the first: the seam disappears.',
+  'video.rejouer': 'Play again',
 };

@@ -18,6 +18,7 @@ import { CarteAventure } from "./aventureJeu";
 import { t } from "../i18n";
 import { BandeauVoyage } from "./paysage";
 import { actionsOuvertes, resumeAction, type ActionRecit } from "../domaine/actionRecit";
+import { useAvecPortrait, VignetteMoment } from "./portrait";
 
 interface GroupeJour {
   cle: string;
@@ -294,6 +295,8 @@ function Journal({
   groupes: GroupeJour[];
   onModifier: (id: Id) => void;
 }) {
+  // 6.31 : les entrées qui ont leur photo ou leur vidéo montrent une vignette (animée pour une vidéo).
+  const avecMedia = useAvecPortrait("moment");
   const bloc = (g: GroupeJour) => (
     <div class="bloc" key={g.cle + g.entrees[0]!.id}>
       {g.journeeId && <BandeauJour journeeId={g.journeeId} petit />}
@@ -301,7 +304,12 @@ function Journal({
         <Separe texte={g.titre} />
       </h3>
       {g.entrees.map((e) => (
-        <LigneEntree key={e.id} e={e} onClick={() => onModifier(e.id)} />
+        <LigneEntree
+          key={e.id}
+          e={e}
+          onClick={() => onModifier(e.id)}
+          {...(avecMedia.has(e.id) ? { vignette: <VignetteMoment cibleId={e.id} nom={e.resume} /> } : {})}
+        />
       ))}
     </div>
   );

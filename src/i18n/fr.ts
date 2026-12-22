@@ -3239,6 +3239,29 @@ export const fr = {
 
   // ---------------------------------------------------------------- Le chant du voyage (6.30)
   'reglages.paysageMusique': 'Le chant du voyage : quand tu contemples le paysage 45 secondes sans rien toucher, une musique monte doucement ; elle s’éteint quand tu fais défiler',
+
+  // ---------------------------------------------------------------- Les vidéos (6.31)
+  'portrait.prendre': 'Photo ou courte vidéo de {nom}',
+  'portrait.video': 'Vidéo de {nom}',
+  'video.titre': 'La vidéo',
+  'video.ouverture': 'Ouverture de la vidéo…',
+  'video.illisible': 'Cette vidéo n’a pas pu être lue. Essaie une autre prise.',
+  'video.longueur': 'Durée : {s} s (de 1 à 4)',
+  'video.debut': 'Début : {s} s',
+  'video.muette': 'La vidéo sera muette, en carré, comme les photos.',
+  'video.garder': 'Garder ces secondes',
+  'video.preparation': 'Préparation…',
+  'video.boucle': 'Lecture',
+  'video.boucle.non': 'Une fois',
+  'video.boucle.simple': 'En boucle',
+  'video.boucle.fondue': 'Boucle fondue',
+  'video.fondu': 'Fondu : {s} s',
+  'video.virgule': ',',
+  'video.duree': '{s} s',
+  'video.aide.non': 'elle se joue une fois et s’arrête sur sa dernière image.',
+  'video.aide.simple': 'elle recommence au début, d’un coup.',
+  'video.aide.fondue': 'ses dernières images se fondent dans les premières : la couture disparaît.',
+  'video.rejouer': 'Rejouer',
 } as const;
 
 export type Cle = keyof typeof fr;

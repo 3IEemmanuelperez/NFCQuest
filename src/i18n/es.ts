@@ -3241,4 +3241,27 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- El canto del viaje (6.30)
   'reglages.paysageMusique': 'El canto del viaje: cuando contemplas el paisaje 45 segundos sin tocar nada, una música sube despacio; se apaga cuando te desplazas',
+
+  // ---------------------------------------------------------------- Los vídeos (6.31)
+  'portrait.prendre': 'Foto o vídeo corto de {nom}',
+  'portrait.video': 'Vídeo de {nom}',
+  'video.titre': 'El vídeo',
+  'video.ouverture': 'Abriendo el vídeo…',
+  'video.illisible': 'No se ha podido leer este vídeo. Prueba con otra toma.',
+  'video.longueur': 'Duración: {s} s (de 1 a 4)',
+  'video.debut': 'Inicio: {s} s',
+  'video.muette': 'El vídeo será mudo y cuadrado, como las fotos.',
+  'video.garder': 'Quedarse con estos segundos',
+  'video.preparation': 'Preparando…',
+  'video.boucle': 'Reproducción',
+  'video.boucle.non': 'Una vez',
+  'video.boucle.simple': 'En bucle',
+  'video.boucle.fondue': 'Bucle fundido',
+  'video.fondu': 'Fundido: {s} s',
+  'video.virgule': ',',
+  'video.duree': '{s} s',
+  'video.aide.non': 'se reproduce una vez y se detiene en su última imagen.',
+  'video.aide.simple': 'vuelve a empezar desde el principio, de golpe.',
+  'video.aide.fondue': 'sus últimas imágenes se funden con las primeras: la costura desaparece.',
+  'video.rejouer': 'Volver a reproducir',
 };

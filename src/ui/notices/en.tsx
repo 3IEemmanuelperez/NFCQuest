@@ -720,6 +720,19 @@ export const CHAPITRES: Chapitre[] = [
               backup.
             </p>
             <p>
+              <strong>Videos</strong>: the same camera also takes a short video,
+              wherever there is a frame (creatures, heroes, NPCs, places, items,
+              halts, events, Actions, dungeons, adventures, quests). Pick 1 to 4
+              seconds; it becomes silent and square, and brings the frame to
+              life: a living portrait. Its first frame serves as the photo
+              (Questadex, Reverie). Shown large, its settings: <em>Once</em>,{" "}
+              <em>Loop</em> or <em>Blended loop</em>, where the last frames melt
+              into the first and the seam disappears; the slider sets how long
+              the blend lasts (0.5 s by default). In the Journal, an event or an
+              Action with a photo or video shows a thumbnail, animated; tap it
+              to enlarge it.
+            </p>
+            <p>
               <strong>My notes</strong>: at the bottom of every sheet, SRD ones
               included, a folded area waits for you. Write what you know about
               the creature, where your company met it, what worked against it.

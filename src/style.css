@@ -6879,3 +6879,78 @@ main.grimoire-ouvert > [data-colonne='des'] {
     opacity: 1;
   }
 }
+
+/* 6.31 : les courtes vidéos, qui animent le cadre doré */
+.portrait-toile .video-vivante {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.vignette-moment {
+  flex: none;
+  align-self: center;
+  margin: 0 0.15rem 0 0.35rem;
+  cursor: zoom-in;
+}
+.video-reglages {
+  width: min(90vw, 26rem);
+  margin: 0.6rem auto 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.video-reglages .contexte {
+  margin: 0;
+  text-align: center;
+}
+.video-fondu {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.video-fondu input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.video-editeur {
+  width: min(92vw, 26rem);
+  display: grid;
+  gap: 0.6rem;
+}
+.video-editeur h2 {
+  margin: 0;
+  text-align: center;
+}
+.video-apercu {
+  width: min(72vw, 18rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+.video-apercu video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-progres {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--carte-2);
+  overflow: hidden;
+}
+.video-progres span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s linear;
+}
+.portrait-grand {
+  overflow-y: auto;
+}
+.portrait-grand-boite:has(.video-reglages) .portrait {
+  width: min(76vw, 340px);
+  margin: 0 auto;
+}

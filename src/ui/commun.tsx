@@ -102,9 +102,12 @@ export function heure(iso: string): string {
 export function LigneEntree({
   e,
   onClick,
+  vignette,
 }: {
   e: Entree;
   onClick?: () => void;
+  /** 6.31 : la photo ou la vidéo de l'entrée, en petit. */
+  vignette?: ComponentChildren;
 }) {
   const contenu = (
     <>
@@ -120,6 +123,7 @@ export function LigneEntree({
         </span>
         {e.texteJoueur && <span class="ligne-joueur">{e.texteJoueur}</span>}
       </span>
+      {vignette}
       <span class="ligne-heure">{heure(e.creeLe)}</span>
     </>
   );
