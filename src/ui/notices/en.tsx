@@ -808,6 +808,14 @@ export const CHAPITRES: Chapitre[] = [
             rolled damage is applied with a tap; at the end, the fight is
             recorded in the journal.
             <p>
+              <strong>Outside combat too</strong>: under a damage or healing
+              roll, “Outside combat: on whom?” offers your Fellowship’s active
+              heroes. The Paladin casts Cure Wounds from their sheet, you tap
+              Safa, and her HP go back up, even from 0. A healing spell arrives
+              already in “healing” mode. A trap or a fall: roll the dice and put
+              the damage on the victim.
+            </p>
+            <p>
               <strong>Rounds</strong>: “Everyone’s initiative” sorts the list,
               then “Start round 1” frames the first to act.{" "}
               <strong>Next turn</strong> moves to the next one (even if they

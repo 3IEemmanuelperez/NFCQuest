@@ -3084,4 +3084,8 @@ export const es: Dictionnaire = {
   'bienvenue.suivant': 'Siguiente',
   'bienvenue.precedent': 'Anterior',
   'reglages.revoirBienvenue': 'Volver a ver la bienvenida',
+
+  // ---------------------------------------------------------------- Tiradas fuera de combate (6.18)
+  'jet.soins': '{libelle}: curación',
+  'melee.surQui': 'Fuera de combate: ¿sobre quién?',
 };

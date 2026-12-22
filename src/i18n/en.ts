@@ -3084,4 +3084,8 @@ export const en: Dictionnaire = {
   'bienvenue.suivant': 'Next',
   'bienvenue.precedent': 'Back',
   'reglages.revoirBienvenue': 'See the welcome again',
+
+  // ---------------------------------------------------------------- Rolls outside combat (6.18)
+  'jet.soins': '{libelle}: healing',
+  'melee.surQui': 'Outside combat: on whom?',
 };

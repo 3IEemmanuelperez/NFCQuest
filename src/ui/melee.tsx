@@ -157,9 +157,14 @@ export function AppliquerJet() {
     fichesDuCombat().then((hs) => setHeros(new Map(hs.map((h) => [h.id, h]))));
   }, [l?.le, cs.length]);
   useEffect(() => {
-    setMode("degats");
+    setMode(l?.soins ? "soins" : "degats");
     if (l && !l.libelle.includes(t("melee.motConcentration"))) setRappel(undefined);
   }, [l?.le]);
+  // 6.18 : hors combat, les héros actifs de la Compagnie sont les cibles.
+  const [compagnie, setCompagnie] = useState<Heros[]>([]);
+  useEffect(() => {
+    if (!cs.length && l && l.aAppliquer !== false) void listerHeros(base).then((hs) => setCompagnie(hs.filter((h) => h.actif)));
+  }, [l?.le, cs.length]);
   // Le jet de Constitution d'un héros concentré se lance sous le jet de dés qui l'a touché.
   if (rappel && l?.libelle.includes(t("melee.motConcentration"))) {
     return (
@@ -168,10 +173,54 @@ export function AppliquerJet() {
       </div>
     );
   }
-  if (!l || !cs.length || l.des.some((d) => d.faces === 20)) return null;
+  if (!l || l.des.some((d) => d.faces === 20)) return null;
+  if (!cs.length && (l.aAppliquer === false || !compagnie.length)) return null;
 
   const montant = mode === "moitie" ? Math.floor(l.total / 2) : l.total;
   const deja = faits.le === l.le ? faits.cibles : {};
+  const choixDuMode = (
+    <div class="grille-choix trois">
+      {(["degats", "moitie", "soins"] as const).map((m) => (
+        <button key={m} class={mode === m ? "choix actif" : "choix"} onClick={() => setMode(m)}>
+          {
+            {
+              degats: t("melee.degatsPv", { n: l.total }),
+              moitie: t("melee.moitie", { n: Math.floor(l.total / 2) }),
+              soins: t("melee.soins", { n: l.total }),
+            }[m]
+          }
+        </button>
+      ))}
+    </div>
+  );
+  // 6.18 : hors combat, le jet se pose sur un héros de la Compagnie (Soins du Paladin sur Safa…).
+  if (!cs.length) {
+    const appliquerHeros = async (h: Heros) => {
+      const delta = mode === "soins" ? montant : -montant;
+      await changerPv(base, h.id, delta, l.libelle.includes(t("melee.motCritique")));
+      signalerHeros();
+      setCompagnie((await listerHeros(base)).filter((x) => x.actif));
+      setFaits({ le: l.le, cibles: { ...deja, [h.id]: `${mode === "soins" ? "+" : "−"}${montant}` } });
+    };
+    return (
+      <div class="appliquer">
+        <p class="contexte">{t("melee.surQui")}</p>
+        {choixDuMode}
+        <div class="cibles">
+          {compagnie.map((h) => (
+            <button
+              key={h.id}
+              class={`puce heros ${deja[h.id] ? "actif" : ""}`}
+              disabled={Boolean(deja[h.id]) || (estMort(h) && mode !== "soins")}
+              onClick={() => appliquerHeros(h)}
+            >
+              {h.nom} · {h.pv.actuels}/{calculer(h).pvMax} {deja[h.id] ? `✓ ${deja[h.id]}` : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const appliquer = async (c: Combattant) => {
     const delta = mode === "soins" ? montant : -montant;
     if (surFiche(c)) {
@@ -227,23 +276,7 @@ export function AppliquerJet() {
           {t("melee.seConcentre", { nom: rappel.h.nom, dd: rappel.dd })}
         </button>
       )}
-      <div class="grille-choix trois">
-        {(["degats", "moitie", "soins"] as const).map((m) => (
-          <button
-            key={m}
-            class={mode === m ? "choix actif" : "choix"}
-            onClick={() => setMode(m)}
-          >
-            {
-              {
-                degats: t("melee.degatsPv", { n: l.total }),
-                moitie: t("melee.moitie", { n: Math.floor(l.total / 2) }),
-                soins: t("melee.soins", { n: l.total }),
-              }[m]
-            }
-          </button>
-        ))}
-      </div>
+      {choixDuMode}
       <div class="cibles">
         {cs.map((c) => {
           const h = c.herosId ? heros.get(c.herosId) : undefined;
@@ -689,7 +722,7 @@ function BandeauCombattant({ cle, ca }: { cle: string; ca: string }) {
       <div class="barre">
         <div class="barre-pleine pv-barre" style={{ width: `${c.pvMax ? Math.max(0, (c.pv / c.pvMax) * 100) : 0}%` }} />
       </div>
-      {ko && <p class="hors-combat">{t("melee.horsCombat")}</p>}
+      {ko && <p class="hors-combat">{t("melee.surQui")}</p>}
       {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
       <div class="rangee pv-boutons">
         {[-5, -1, 1, 5].map((d) => (
@@ -978,7 +1011,7 @@ function Suivi({
                 style={{ width: `${max ? Math.max(0, (pv / max) * 100) : 0}%` }}
               />
             </div>
-            {ko && !c.herosId && <p class="hors-combat">{t("melee.horsCombat")}</p>}
+            {ko && !c.herosId && <p class="hors-combat">{t("melee.surQui")}</p>}
             {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
             {c.herosId && heros.get(c.herosId) && (
               <AgonieHeros h={heros.get(c.herosId)!} onChange={onRafraichir} />

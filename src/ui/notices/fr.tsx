@@ -814,6 +814,14 @@ export const CHAPITRES: Chapitre[] = [
             dégâts roulés s’appliquent d’un toucher ; à la fin, le combat se
             note au journal.
             <p>
+              <strong>Hors combat aussi</strong> : sous un jet de dégâts ou de
+              soins, « Hors combat : sur qui ? » propose les héros actifs
+              de ta Compagnie. Le Paladin lance Soins depuis sa fiche, tu
+              touches Safa, et ses PV remontent, même depuis 0. Un sort de soin
+              arrive déjà en mode « soins ». Un piège ou une chute : lance
+              les dés et pose les dégâts sur la victime.
+            </p>
+            <p>
               <strong>Les rounds</strong> : « Initiative de tous » trie la
               liste, puis « Commencer le round 1 » encadre le premier à jouer.{" "}
               <strong>Tour suivant</strong> passe au suivant (même s’il ne peut

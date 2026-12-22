@@ -15,6 +15,10 @@ export interface Lancer {
   /** Les dés libres lancés ligne par ligne : le détail de chaque ligne. */
   parLigne?: { formule: string; valeurs: number[]; somme: number }[];
   le: number;
+  /** 6.18 : hors combat, un jet se pose sur un héros ; false pour ceux qui ne s'appliquent à personne (4d6). */
+  aAppliquer?: boolean;
+  /** 6.18 : un sort de soin : la cible regagne des PV (le mode « Soins » est choisi d'office). */
+  soins?: boolean;
 }
 
 const signe = (n: number) => (n >= 0 ? `+ ${n}` : `− ${-n}`);

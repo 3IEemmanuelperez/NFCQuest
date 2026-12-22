@@ -824,6 +824,14 @@ export const CHAPITRES: Chapitre[] = [
             uno. El daño tirado se aplica con un toque; al final, el combate
             queda anotado en el diario.
             <p>
+              <strong>También fuera de combate</strong>: bajo una tirada de
+              daño o de curación, «Fuera de combate: ¿sobre quién?» propone los
+              héroes activos de tu Comunidad. El Paladín lanza Curar heridas
+              desde su ficha, tocas a Safa y sus PG vuelven a subir, incluso
+              desde 0. Un conjuro de curación llega ya en modo «curación». Una
+              trampa o una caída: tira los dados y pon el daño sobre la víctima.
+            </p>
+            <p>
               <strong>Asaltos</strong>: «Iniciativa de todos» ordena la lista y
               luego «Empezar el asalto 1» enmarca al primero en actuar.{" "}
               <strong>Siguiente turno</strong> pasa al siguiente (aunque no

@@ -387,6 +387,8 @@ export function FicheSort({
                           ? t('sort.libelleNiv', { nom: h.nom, sort: s.nom, n: lance })
                           : t('sort.libelle', { nom: h.nom, sort: s.nom }),
                         Array.from({ length: effet.fois }, () => effet.lignes).flat(),
+                        false,
+                        effet.soins,
                       )
                     }
                   >

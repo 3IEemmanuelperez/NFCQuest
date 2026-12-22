@@ -3082,6 +3082,10 @@ export const fr = {
   'bienvenue.suivant': 'Suivant',
   'bienvenue.precedent': 'Précédent',
   'reglages.revoirBienvenue': 'Revoir l’accueil',
+
+  // ---------------------------------------------------------------- Jets hors combat (6.18)
+  'jet.soins': '{libelle} : soins',
+  'melee.surQui': 'Hors combat : sur qui ?',
 } as const;
 
 export type Cle = keyof typeof fr;

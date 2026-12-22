@@ -171,8 +171,10 @@ export function jeterAttaque(libelle: string, mod: number, lignes: { formule: st
 }
 
 /** Des dégâts de plusieurs types d'un coup (sans passer par l'attaque). */
-export function jeterDegats(libelle: string, lignes: { formule: string; type: string }[], critique = false) {
-  jouer(lancerDegats(t('jet.degats', { libelle }), lignes, Math.random, critique));
+export function jeterDegats(libelle: string, lignes: { formule: string; type: string }[], critique = false, soins = false) {
+  // 6.18 : un sort de soin se dit « Soins », pas « Dégâts ».
+  const l = lancerDegats(soins ? t('jet.soins', { libelle }) : t('jet.degats', { libelle }), lignes, Math.random, critique);
+  jouer({ ...l, aAppliquer: true, ...(soins ? { soins: true } : {}) });
 }
 
 /** Une caractéristique tirée à l'ancienne : 4d6, le plus faible est écarté. Renvoie le total. */
@@ -185,6 +187,7 @@ export function jeter4d6(libelle: string): number {
     mod: 0,
     total: q.total,
     le: Date.now(),
+    aAppliquer: false,
   });
   return q.total;
 }
