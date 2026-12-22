@@ -9,12 +9,13 @@ import { CHAPITRES as CHAPITRES_FR } from "./notices/fr";
 import { CHAPITRES as CHAPITRES_EN } from "./notices/en";
 import { CHAPITRES as CHAPITRES_ES } from "./notices/es";
 import type { Chapitre } from "./notices/outils";
+import { defilerA } from "./grimoireOuvert";
 
 const NOTICES: Record<string, Chapitre[]> = { fr: CHAPITRES_FR, en: CHAPITRES_EN, es: CHAPITRES_ES };
 
 export function EcranNotice({ onTermine }: { onTermine: () => void }) {
   useEffect(() => {
-    window.scrollTo?.(0, 0);
+    defilerA("quete", 0);
   }, []);
   return (
     <section class="ecran notice">

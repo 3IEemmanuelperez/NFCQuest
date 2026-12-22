@@ -48,6 +48,7 @@ import { jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Termes } from './regles';
 import { t, tp } from '../i18n';
 import { NotesFiche } from './notes';
+import { defilerA, hauteurDefilee } from './grimoireOuvert';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -504,9 +505,9 @@ export function RecueilSorts() {
   const defile = useRef(0);
   const aRestaurer = useRef<number | undefined>(undefined);
   const ouvrir = (id: string) => {
-    defile.current = window.scrollY;
+    defile.current = hauteurDefilee('grimoire');
     setFicheId(id);
-    window.scrollTo(0, 0);
+    defilerA('grimoire', 0);
   };
   const fermer = () => {
     aRestaurer.current = defile.current;
@@ -516,8 +517,8 @@ export function RecueilSorts() {
     if (ficheId || aRestaurer.current === undefined) return;
     const y = aRestaurer.current;
     aRestaurer.current = undefined;
-    window.scrollTo(0, y);
-    requestAnimationFrame(() => window.scrollTo(0, y));
+    defilerA('grimoire', y);
+    requestAnimationFrame(() => defilerA('grimoire', y));
   }, [ficheId]);
   const [edition, setEdition] = useState<{ s?: Sort; depuis?: Sort }>();
   const [gerer, setGerer] = useState(false);

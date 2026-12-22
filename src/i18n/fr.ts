@@ -3013,6 +3013,11 @@ export const fr = {
   'notes.chezToi': 'Gardées sur cet appareil et dans ta sauvegarde, jamais partagées avec l’univers.',
   'notes.gardee': 'Note enregistrée.',
   'notes.effacee': 'Note effacée.',
+
+  // ---------------------------------------------------------------- Mode grimoire (6.12)
+  'reglages.ecran': 'Écran',
+  'reglages.grimoireOuvert': 'Mode grimoire sur grand écran : Grimoire, Quête et Dés côte à côte',
+  'reglages.grimoireOuvert.aide': 'Il s’ouvre de lui-même sur une tablette tenue à l’horizontale, ou un ordinateur, dès que l’écran est assez large. En portrait et sur téléphone, rien ne change.',
 } as const;
 
 export type Cle = keyof typeof fr;

@@ -1417,6 +1417,16 @@ export const CHAPITRES: Chapitre[] = [
             journal et tes notes restent tels que tu les as écrits.
           </li>
           <li>
+            <strong>Mode grimoire</strong> : sur une tablette tenue à
+            l’horizontale, ou sur un ordinateur, dès que l’écran est assez
+            large, les trois onglets s’ouvrent côte à côte comme un écran de
+            MJ : le Grimoire à gauche, la Quête au centre, les Dés à droite.
+            Chaque colonne défile pour elle-même, et un jet lancé d’une fiche
+            s’affiche aussitôt dans la colonne des Dés, avec ses dégâts à
+            lancer. Remets la tablette en portrait et tu retrouves les onglets
+            en bas. Coché par défaut ; décoche-le pour garder les onglets.
+          </li>
+          <li>
             <strong>Bruit des dés</strong> (aussi sous les dés).
           </li>
           <li>

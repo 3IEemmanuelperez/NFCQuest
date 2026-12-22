@@ -1397,6 +1397,16 @@ export const CHAPITRES: Chapitre[] = [
             journal and your notes stay as you wrote them.
           </li>
           <li>
+            <strong>Grimoire mode</strong>: on a tablet held sideways, or on a
+            computer, as soon as the screen is wide enough, the three tabs open
+            side by side like a GM screen: the Grimoire on the left, the Quest
+            in the middle, the Dice on the right. Each column scrolls on its
+            own, and a roll made from a sheet shows at once in the Dice column,
+            with its damage ready to roll. Turn the tablet back to portrait and
+            the tabs return at the bottom. On by default; untick it to keep the
+            tabs.
+          </li>
+          <li>
             <strong>Dice sound</strong> (also under the dice).
           </li>
           <li>

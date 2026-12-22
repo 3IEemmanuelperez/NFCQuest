@@ -66,6 +66,7 @@ import {
 import { Termes } from "./regles";
 import { useReglages } from "./reglages";
 import { NotesFiche } from "./notes";
+import { defilerA, hauteurDefilee } from "./grimoireOuvert";
 
 type Onglet = "chercher" | "rencontre";
 
@@ -99,10 +100,10 @@ export function EcranBestiaire({
   // on retrouve sa recherche, son univers, ses sections ouvertes et sa position.
   const defile = useRef(0);
   const ouvrir = (c: Creature) => {
-    defile.current = window.scrollY;
+    defile.current = hauteurDefilee('grimoire');
     setEffacer(false);
     setFiche(c);
-    window.scrollTo(0, 0);
+    defilerA('grimoire', 0);
   };
   const aRestaurer = useRef<number | undefined>(undefined);
   const fermer = () => {
@@ -114,8 +115,8 @@ export function EcranBestiaire({
     if (fiche || aRestaurer.current === undefined) return;
     const y = aRestaurer.current;
     aRestaurer.current = undefined;
-    window.scrollTo(0, y);
-    requestAnimationFrame(() => window.scrollTo(0, y));
+    defilerA('grimoire', y);
+    requestAnimationFrame(() => defilerA('grimoire', y));
   }, [fiche]);
 
   const relire = () => chargerBestiaireComplet(base).then(setB);

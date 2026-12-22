@@ -17,7 +17,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -58,6 +58,11 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             <p class="contexte">{t('reglages.langue.aide')}</p>
           </>
         )}
+
+        {/* 6.12 : le mode grimoire, sur les grands écrans tenus à l'horizontale. */}
+        <h2>{t('reglages.ecran')}</h2>
+        <Case k="grimoireOuvert" />
+        <p class="contexte">{t('reglages.grimoireOuvert.aide')}</p>
 
         <h2>{t('reglages.des')}</h2>
         <Case k="son" />

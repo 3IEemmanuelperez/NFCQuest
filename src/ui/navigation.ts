@@ -31,6 +31,11 @@ export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
   etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, nouveauHeros: undefined, atlasUnivers: undefined, ...modif, jeton: etat.jeton + 1 };
   for (const f of abonnes) f(etat);
   window.scrollTo?.(0, 0);
+  // 6.12 : en mode grimoire, c'est la colonne visée qui remonte.
+  if (typeof document !== 'undefined') {
+    const c = document.querySelector<HTMLElement>(`main.grimoire-ouvert > [data-colonne="${etat.onglet}"]`);
+    if (c) c.scrollTop = 0;
+  }
 }
 
 export function useNavigation(): EtatNavigation {

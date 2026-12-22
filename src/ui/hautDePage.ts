@@ -15,8 +15,22 @@ export function signaturePage(racine: ParentNode = document): string {
 export function surveillerHautDePage(racine: HTMLElement = document.body): () => void {
   let avant = signaturePage();
   let prevu = false;
+  // 6.12 : en mode grimoire, chaque colonne a sa page et remonte pour elle-même.
+  const parColonne = new Map<string, string>();
   const verifier = () => {
     prevu = false;
+    const colonnes = [...document.querySelectorAll<HTMLElement>('main.grimoire-ouvert > [data-colonne]')];
+    if (colonnes.length) {
+      for (const c of colonnes) {
+        const s = signaturePage(c);
+        const k = c.dataset.colonne ?? '';
+        if (parColonne.has(k) && parColonne.get(k) !== s) c.scrollTop = 0;
+        parColonne.set(k, s);
+      }
+      avant = signaturePage();
+      return;
+    }
+    parColonne.clear();
     const maintenant = signaturePage();
     if (maintenant !== avant) {
       avant = maintenant;

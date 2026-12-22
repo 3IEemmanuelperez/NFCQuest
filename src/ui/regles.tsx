@@ -43,6 +43,7 @@ import {
 } from "../domaine/univers";
 import { cleObjet } from "../domaine/images";
 import { NotesFiche } from "./notes";
+import { defilerA } from "./grimoireOuvert";
 
 // ---------------------------------------------------------------- le glossaire, partout
 
@@ -328,11 +329,11 @@ export function OngletRegles() {
 
   const aller = (v: Vue) => {
     setPile((p) => [...p, v]);
-    window.scrollTo?.(0, 0);
+    defilerA("grimoire", 0);
   };
   const retour = () => {
     setPile((p) => (p.length > 1 ? p.slice(0, -1) : p));
-    window.scrollTo?.(0, 0);
+    defilerA("grimoire", 0);
   };
   const ouvrir = (id: string) => {
     const o = r && trouver(r, id);

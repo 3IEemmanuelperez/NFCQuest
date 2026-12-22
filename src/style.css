@@ -5904,3 +5904,55 @@ main {
 .notes-etat {
   margin: 0 0 0.75rem;
 }
+
+/* ------------------------------------------------ 6.12 : le mode grimoire (tablette en paysage) */
+/* Les trois onglets côte à côte : Grimoire à gauche, Quête au centre, Dés à droite. Chaque colonne
+   défile pour elle-même ; plus de barre d'onglets en bas. */
+main.grimoire-ouvert {
+  --haut-barre: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+main.grimoire-ouvert > * {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+main.grimoire-ouvert > [data-colonne] {
+  grid-row: 2;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Pas de marge en haut de la boîte qui défile : les onglets du Grimoire collent tout en haut. */
+  padding: 0 1rem calc(env(safe-area-inset-bottom) + 2rem);
+}
+main.grimoire-ouvert > [data-colonne]::before {
+  content: '';
+  display: block;
+  height: calc(env(safe-area-inset-top) + 1.25rem);
+}
+/* Des colonnes plus étroites qu'un téléphone : les boutons d'une rangée prennent la place qu'il leur faut. */
+main.grimoire-ouvert .plateau-actions .choix {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 0.35rem;
+  font-size: 0.8rem;
+}
+main.grimoire-ouvert > [data-colonne='grimoire'] {
+  grid-column: 1;
+  padding-left: calc(env(safe-area-inset-left) + 1rem);
+}
+main.grimoire-ouvert > [data-colonne='quete'] {
+  grid-column: 2;
+  border-left: 1px solid var(--carte-2);
+  border-right: 1px solid var(--carte-2);
+}
+main.grimoire-ouvert > [data-colonne='des'] {
+  grid-column: 3;
+  padding-right: calc(env(safe-area-inset-right) + 1rem);
+}

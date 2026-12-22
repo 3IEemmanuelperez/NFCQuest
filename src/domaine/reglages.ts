@@ -55,6 +55,8 @@ export interface Reglages {
   paysageStyle: StylePaysage;
   /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
   paysageHeureReelle: boolean;
+  /** 6.12 : sur un grand écran en paysage (tablette), Grimoire, Quête et Dés côte à côte. */
+  grimoireOuvert: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
   langue: Langue;
 }
@@ -77,6 +79,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   paysageSon: false,
   paysageStyle: 'couches',
   paysageHeureReelle: false,
+  grimoireOuvert: true,
   langue: 'fr',
 };
 
@@ -118,6 +121,7 @@ const CLES: Record<keyof Reglages, string> = {
   paysageSon: 'nfcquest.paysageSon',
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
+  grimoireOuvert: 'nfcquest.grimoireOuvert',
   langue: 'nfcquest.langue',
 };
 
@@ -134,6 +138,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   paysage: ['oui', 'non'],
   paysageSon: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
+  grimoireOuvert: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

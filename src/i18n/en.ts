@@ -3015,4 +3015,9 @@ export const en: Dictionnaire = {
   'notes.chezToi': 'Kept on this device and in your backup, never shared with the world file.',
   'notes.gardee': 'Note saved.',
   'notes.effacee': 'Note cleared.',
+
+  // ---------------------------------------------------------------- Grimoire mode (6.12)
+  'reglages.ecran': 'Screen',
+  'reglages.grimoireOuvert': 'Grimoire mode on large screens: Grimoire, Quest and Dice side by side',
+  'reglages.grimoireOuvert.aide': 'It opens by itself on a tablet held sideways, or a computer, as soon as the screen is wide enough. In portrait and on a phone, nothing changes.',
 };

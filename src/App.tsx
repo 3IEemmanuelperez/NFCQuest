@@ -57,6 +57,7 @@ import { AnnoncesAventure } from './ui/aventureJeu';
 import { EcranAventures } from './ui/aventures';
 import { EcranEvenement } from './ui/evenement';
 import type { EtatJeu } from './domaine/jeu';
+import { useGrimoireOuvert } from './ui/grimoireOuvert';
 
 type Vue =
   | { type: 'chargement' }
@@ -148,10 +149,12 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   };
   const nav = useNavigation();
   useEffect(() => surveillerHautDePage(), []);
+  // 6.12 : le mode grimoire, les trois onglets côte à côte sur un grand écran en paysage.
+  const ouvert = useGrimoireOuvert();
   const [grimoireVu, setGrimoireVu] = useState(false);
   useEffect(() => {
-    if (nav.onglet === 'grimoire') setGrimoireVu(true);
-  }, [nav.onglet]);
+    if (nav.onglet === 'grimoire' || ouvert) setGrimoireVu(true);
+  }, [nav.onglet, ouvert]);
   const [doublon, setDoublon] = useState(false);
   const demandeCarte = useDemandeCarte();
   const terme = useTermeOuvert();
@@ -203,7 +206,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   };
 
   return (
-    <main>
+    <main class={ouvert ? 'grimoire-ouvert' : undefined}>
       <ErreursGlobales />
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
@@ -211,7 +214,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           {t('app.majDispo')}
         </button>
       )}
-      <div hidden={nav.onglet !== 'grimoire'}>
+      <div data-colonne="grimoire" hidden={!ouvert && nav.onglet !== 'grimoire'}>
         {grimoireVu && (
           <Garde>
           <Grimoire
@@ -223,18 +226,18 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           </Garde>
         )}
       </div>
-      <div hidden={nav.onglet !== 'quete'}>
+      <div data-colonne="quete" hidden={!ouvert && nav.onglet !== 'quete'}>
         {doublon && <p class="carte info">{t('app.doublon')}</p>}
         <Garde cle={vue}>
           <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
         </Garde>
       </div>
-      <div hidden={nav.onglet !== 'des'}>
-        <OngletDes>
+      <div data-colonne="des" hidden={!ouvert && nav.onglet !== 'des'}>
+        <OngletDes suites={ouvert}>
           <AppliquerJet />
         </OngletDes>
       </div>
-      {nav.onglet !== 'des' && (
+      {!ouvert && nav.onglet !== 'des' && (
         <PlateauDes>
           <AppliquerJet />
         </PlateauDes>
@@ -251,6 +254,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           <FenetreCarte d={demandeCarte} />
         </Garde>
       )}
+      {!ouvert && (
       <BarreOnglets
         actif={nav.onglet}
         onChoisir={(o) => {
@@ -259,6 +263,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
           allerA({ onglet: o });
         }}
       />
+      )}
     </main>
   );
 }

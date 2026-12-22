@@ -18,6 +18,7 @@ import { abonnerReglages, changerReglage, reglages } from '../domaine/reglages';
 import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
 import { t } from '../i18n';
+import { defilerA } from './grimoireOuvert';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -405,10 +406,17 @@ function Modes({ mode }: { mode: ModeD20 }) {
 }
 
 /** L'onglet Dés : le plateau posé dans la page, toujours ouvert. */
-export function OngletDes({ children }: { children?: preact.ComponentChildren }) {
+export function OngletDes({ children, suites = false }: { children?: preact.ComponentChildren; suites?: boolean }) {
   const e = useDes();
   const dernier = e.historique[0];
   const [vue, setVue] = useState<'des' | 'oracle' | 'songe'>('des');
+  // 6.12 : en mode grimoire, un jet lancé d'une fiche s'affiche ici : on revient aux dés, en haut.
+  const idJet = dernier?.le;
+  useEffect(() => {
+    if (!suites || idJet === undefined) return;
+    setVue('des');
+    defilerA('des', 0);
+  }, [idJet]);
   const choixVue = (
     <div class="onglets-haut des-oracle" role="tablist">
       <button role="tab" aria-selected={vue === 'des'} class={vue === 'des' ? 'choix actif' : 'choix'} onClick={() => setVue('des')}>
@@ -446,9 +454,11 @@ export function OngletDes({ children }: { children?: preact.ComponentChildren })
       <p class="contexte">{t('des.intro')}</p>
       <div class="plateau en-ligne">
         {dernier && <Resultat e={e} dernier={dernier} />}
+        {/* 6.12 : en mode grimoire, plus de plateau par-dessus : la suite du jet se joue ici. */}
+        {suites && dernier ? <SuitesDuJet e={e}>{children}</SuitesDuJet> : null}
         <DesLibres e={e} enLigne />
         <Modes mode={e.mode} />
-        {children}
+        {!(suites && dernier) && children}
         <label class="case petite">
         <input
           type="checkbox"
@@ -526,6 +536,16 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
           {dernier.critique === 'reussite' && dernier.des[0]?.faces === 6 && <p class="crit-texte reussite">{t('des.recharge')}</p>}
         </div>
       </div>
+      <SuitesDuJet e={e}>{children}</SuitesDuJet>
+      <Modes mode={e.mode} />
+    </div>
+  );
+}
+
+/** Après un jet : les dégâts critiques possibles, le verdict d'une attaque et ses dégâts à lancer. */
+function SuitesDuJet({ e, children }: { e: EtatDes; children?: preact.ComponentChildren }) {
+  return (
+    <>
       {e.critiquePossible && (
         <div class="plateau-actions">
           {e.critiquePossible.formules.map((f) => (
@@ -547,8 +567,7 @@ export function PlateauDes({ children }: { children?: preact.ComponentChildren }
           </button>
         </div>
       )}
-      <Modes mode={e.mode} />
-    </div>
+    </>
   );
 }
 

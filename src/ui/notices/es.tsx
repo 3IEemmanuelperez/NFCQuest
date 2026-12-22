@@ -1428,6 +1428,17 @@ export const CHAPITRES: Chapitre[] = [
             diario y tus notas se quedan tal como los escribiste.
           </li>
           <li>
+            <strong>Modo grimorio</strong>: en una tableta en horizontal, o en
+            un ordenador, en cuanto la pantalla es lo bastante ancha, las tres
+            pestañas se abren una al lado de la otra como una pantalla de DJ: el
+            Grimorio a la izquierda, la Gesta en el centro, los Dados a la
+            derecha. Cada columna se desplaza por su cuenta, y una tirada hecha
+            desde una ficha aparece enseguida en la columna de los Dados, con
+            sus daños listos para tirar. Vuelve a poner la tableta en vertical
+            y recuperas las pestañas abajo. Activado por defecto; desmárcalo
+            para conservar las pestañas.
+          </li>
+          <li>
             <strong>Sonido de los dados</strong> (también bajo los dados).
           </li>
           <li>

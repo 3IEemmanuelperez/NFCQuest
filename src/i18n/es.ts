@@ -3015,4 +3015,9 @@ export const es: Dictionnaire = {
   'notes.chezToi': 'Se guardan en este dispositivo y en tu copia de seguridad; nunca se comparten con el universo.',
   'notes.gardee': 'Nota guardada.',
   'notes.effacee': 'Nota borrada.',
+
+  // ---------------------------------------------------------------- Modo grimorio (6.12)
+  'reglages.ecran': 'Pantalla',
+  'reglages.grimoireOuvert': 'Modo grimorio en pantalla grande: Grimorio, Gesta y Dados uno al lado del otro',
+  'reglages.grimoireOuvert.aide': 'Se abre solo en una tableta en horizontal, o en un ordenador, en cuanto la pantalla es lo bastante ancha. En vertical y en el móvil, nada cambia.',
 };
