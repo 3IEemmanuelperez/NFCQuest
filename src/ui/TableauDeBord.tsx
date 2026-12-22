@@ -17,6 +17,7 @@ import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
 import { t } from "../i18n";
 import { BandeauVoyage } from "./paysage";
+import { actionsOuvertes, resumeAction, type ActionRecit } from "../domaine/actionRecit";
 
 interface GroupeJour {
   cle: string;
@@ -63,6 +64,7 @@ export function TableauDeBord({
   onReglages,
   onAventures,
   onEvenement,
+  onAction,
 }: {
   onModifier: (id: Id) => void;
   onDeclarer: () => void;
@@ -79,6 +81,8 @@ export function TableauDeBord({
   onAventures: (mj?: string) => void;
   /** Le badge Événement, sans le badge. */
   onEvenement: () => void;
+  /** 6.19 : ouvrir une Action (nouvelle, ou celle dont on donne l'id). */
+  onAction: (id?: Id) => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
   const [entrees, setEntrees] = useState<Entree[]>([]);
@@ -93,10 +97,13 @@ export function TableauDeBord({
     () => reglages().journalOuvert,
   );
   const [rev, setRev] = useState(0);
+  const [enCours, setEnCours] = useState<ActionRecit[]>([]);
 
   useEffect(() => {
     (async () => {
-      setEtat(await lireEtat(base));
+      const e = await lireEtat(base);
+      setEtat(e);
+      setEnCours(e.quete ? await actionsOuvertes(base, e.quete.id) : []);
       // Les quêtes qui ont un journal : la suivie d'abord, puis la plus récemment jouée.
       const toutes = await base.quetes.toArray();
       const recente = (q: Quete) => dernieres.get(q.id) ?? "";
@@ -195,11 +202,26 @@ export function TableauDeBord({
           <h2>{t("accueil.journal")}</h2>
         </summary>
         {etat.quete && (
-          <button class="choix journal-evenement" onClick={onEvenement}>
-            <span class="pastille b-evenement" aria-hidden="true" />{" "}
-            {t("accueil.noterEvenement")}
-          </button>
+          <div class="journal-boutons">
+            <button class="choix journal-evenement" onClick={onEvenement}>
+              <span class="pastille b-evenement" aria-hidden="true" />{" "}
+              {t("accueil.noterEvenement")}
+            </button>
+            {/* 6.19 : l'Action, un morceau de récit joué en étapes. */}
+            <button class="choix journal-action" onClick={() => onAction()}>
+              <span aria-hidden="true">⚑</span> {t("ar.bouton")}
+            </button>
+          </div>
         )}
+        {enCours.map((a) => (
+          <button key={a.id} class="ligne action-en-cours" onClick={() => onAction(a.id)}>
+            <span class="pastille b-note" aria-hidden="true" />
+            <span class="ligne-texte">
+              <span class="ligne-resume">⚑ {a.titre}</span>
+              <span class="ligne-joueur">{[t("ar.enCoursListe"), ...resumeAction(a).split(" · ").slice(2)].join(" · ")}</span>
+            </span>
+          </button>
+        ))}
         {choixJournal.length > 1 && (
           <div
             class="journal-quetes"

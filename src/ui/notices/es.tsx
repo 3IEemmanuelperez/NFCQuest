@@ -150,6 +150,17 @@ export const CHAPITRES: Chapitre[] = [
             Combate, Hallazgo, Hilo… según avanza la historia.
           </li>
           <li>
+            <strong>⚑ Acción</strong>: junto a «Anotar un acontecimiento», para jugar
+            un momento entero en lugar de una sola tirada. Escalar un
+            acantilado, vadear un río, registrar una cripta: encadenas pruebas
+            (un héroe, una habilidad, una CD si quieres, un bonificador o un
+            penalizador), relato, la respuesta del Oráculo, consecuencias (PG
+            perdidos o recuperados, el tiempo que pasa). Opcionalmente, un
+            desafío: tantos éxitos antes de tantos fallos. La Acción sigue
+            abierta de un día para otro y se escribe en el diario en cada paso;
+            la cierras como lograda, fallida o terminada.
+          </li>
+          <li>
             <strong>Crepúsculo</strong>: el campamento, la noche y luego «¿Y la
             gesta?»: seguir mañana, ponerla en pausa o cerrarla.
           </li>

@@ -146,6 +146,17 @@ export const CHAPITRES: Chapitre[] = [
             Trouvaille, Fil… au fil de l’histoire.
           </li>
           <li>
+            <strong>⚑ Action</strong> : à côté de « Noter un événement »,
+            pour jouer un moment en entier plutôt qu’en un jet. Escalader une
+            falaise, traverser un gué, fouiller une crypte : tu enchaînes les
+            tests (un héros, une compétence, un DD si tu veux, un bonus ou un
+            malus), le récit, la réponse de l’Oracle, les conséquences (des PV
+            perdus ou regagnés, le temps qui passe). En option, un défi : tant
+            de réussites avant tant d’échecs. L’Action reste ouverte d’un jour à
+            l’autre et s’écrit dans le journal à chaque étape ; tu la clos
+            réussie, ratée ou terminée.
+          </li>
+          <li>
             <strong>Crépuscule</strong> : le camp, la nuit, puis « Et la
             quête ? » : continuer demain, la mettre en pause, ou la clore.
           </li>

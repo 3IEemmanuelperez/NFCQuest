@@ -149,6 +149,16 @@ export const CHAPITRES: Chapitre[] = [
             Find, Thread… as the story unfolds.
           </li>
           <li>
+            <strong>⚑ Action</strong>: next to “Note an event”, to play a
+            moment in full rather than in one roll. Climbing a cliff, fording a
+            river, searching a crypt: you chain checks (a hero, a skill, a DC
+            if you like, a bonus or a penalty), story, the Oracle’s answer,
+            consequences (HP lost or regained, time going by). Optionally, a
+            challenge: so many successes before so many failures. The Action
+            stays open from one day to the next and is written into the journal
+            at every step; you close it as succeeded, failed or over.
+          </li>
+          <li>
             <strong>Dusk</strong>: the camp, the night, then “And the quest?”:
             continue tomorrow, pause it, or close it.
           </li>

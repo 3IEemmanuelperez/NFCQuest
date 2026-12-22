@@ -166,11 +166,13 @@ async function defaire(db: BaseQuete, t: Trace): Promise<void> {
 
 /** Efface l'entrée et défait ce qu'elle a créé. Aube et Crépuscule ne s'effacent pas. */
 export async function effacerEntree(db: BaseQuete, id: Id): Promise<void> {
-  await db.transaction('rw', [db.entrees, db.combats, db.lieux, db.pnjs, db.objets, db.indices, db.fils, db.meta, db.journees, db.donjons], async () => {
+  await db.transaction('rw', [db.entrees, db.combats, db.lieux, db.pnjs, db.objets, db.indices, db.fils, db.meta, db.journees, db.donjons, db.actionsRecit], async () => {
     const e = await db.entrees.get(id);
     if (!e) return;
     if (estBorne(e)) throw new Error(t('journalE.bornes'));
     await db.combats.where('entreeId').equals(id).delete();
+    // 6.19 : effacer l'entrée d'une Action efface l'Action.
+    await db.actionsRecit.filter((a) => a.entreeId === id).delete();
     for (const t of [...(e.traces ?? [])].reverse()) await defaire(db, t);
     await db.entrees.delete(id);
     // Un second tap du même badge ne doit pas rouvrir une entrée effacée (5.6).

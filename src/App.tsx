@@ -59,6 +59,8 @@ import { EcranEvenement } from './ui/evenement';
 import type { EtatJeu } from './domaine/jeu';
 import { useGrimoireOuvert } from './ui/grimoireOuvert';
 import { Bienvenue, bienvenueAVoir, useRevoirBienvenue } from './ui/bienvenue';
+import { EcranAction } from './ui/actionRecit';
+import { actionDeLEntree } from './domaine/actionRecit';
 
 type Vue =
   | { type: 'chargement' }
@@ -78,6 +80,7 @@ type Vue =
   | { type: 'inventaire' }
   | { type: 'fil'; entreeId: Id }
   | { type: 'evenement'; entreeId: Id }
+  | { type: 'action'; id?: Id }
   | { type: 'carnet-fils' }
   | { type: 'bestiaire' }
   | { type: 'modifier'; entreeId: Id }
@@ -340,6 +343,7 @@ function Contenu({
           onDonjons={() => setVue({ type: 'donjons' })}
           onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
+          onAction={(id) => setVue({ type: 'action', ...(id ? { id } : {}) })}
           onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />
       );
@@ -470,7 +474,8 @@ function Contenu({
     case 'jalon':
       return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
     case 'modifier':
-      return <EcranEntree key={vue.entreeId} entreeId={vue.entreeId} gerer onTermine={accueil} />;
+      // 6.19 : l'entrée d'une Action rouvre l'Action.
+      return <EntreeOuAction key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;
 
     case 'etat':
       return <EcranEtat nuit={Boolean(vue.nuit)} onTermine={accueil} />;
@@ -483,6 +488,9 @@ function Contenu({
 
     case 'notice':
       return <EcranNotice onTermine={accueil} />;
+
+    case 'action':
+      return <EcranAction {...(vue.id ? { id: vue.id } : {})} onTermine={accueil} />;
 
     case 'reglages':
       return <EcranReglages onTermine={accueil} />;
@@ -652,4 +660,14 @@ function CrepusculeDejaFerme({
       onTermine={onTermine}
     />
   );
+}
+
+/** 6.19 : une entrée du journal, ou l'Action qu'elle raconte. */
+function EntreeOuAction({ entreeId, onTermine }: { entreeId: Id; onTermine: () => void }) {
+  const [action, setAction] = useState<Id | null>();
+  useEffect(() => {
+    void actionDeLEntree(base, entreeId).then((a) => setAction(a?.id ?? null));
+  }, [entreeId]);
+  if (action === undefined) return null;
+  return action ? <EcranAction id={action} onTermine={onTermine} /> : <EcranEntree entreeId={entreeId} gerer onTermine={onTermine} />;
 }
