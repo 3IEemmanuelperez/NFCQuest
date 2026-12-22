@@ -887,6 +887,9 @@ interface Vol {
 export function Paysage({ scene, style, plein = false }: { scene: Scene; style: StylePaysage; plein?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reg = useReglages();
+  // 6.27.1 : l'horloge du ciel survit aux redessins (l'heure réelle redessine chaque minute) : les nuages
+  // poursuivent leur route et le souffle des astres ne repart pas de zéro, tant que c'est le même ciel.
+  const horloge = useRef({ cle: '', depart: 0 });
   useEffect(() => {
     const cv = ref.current;
     const ctx = cv?.getContext('2d');
@@ -944,11 +947,19 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
         dpr,
         fil ? ph.ligne : undefined,
       );
+      // Le même ciel qu'il y a un instant : chaque nuage reprend là où il en était.
+      const ecoule = (performance.now() - horloge.current.depart) / 1000;
+      for (const n of nuages) {
+        const tour = W + n.iw + n.l * 0.3;
+        n.x = ((((n.x + n.iw + n.v * ecoule) % tour) + tour) % tour) - n.iw;
+      }
     };
+    const cleCiel = `${scene.graine}|${scene.meteo ?? ''}|${plein}`;
+    if (horloge.current.cle !== cleCiel) horloge.current = { cle: cleCiel, depart: performance.now() };
     preparer();
     const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'brouillard'].includes(scene.meteo ?? '');
     let prochainVol = 2 + r() * 6;
-    let t = 0;
+    let t = (performance.now() - horloge.current.depart) / 1000;
     let image = 0;
     let dernier = 0;
     const dessine = () => {

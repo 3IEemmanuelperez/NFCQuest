@@ -3008,7 +3008,7 @@ export const en: Dictionnaire = {
   'voyage.enneigeRegle': 'Under snow: difficult terrain, no fast pace; without protection, extreme cold lurks (DC 10 Constitution save each hour).',
 
   // ---------------------------------------------------------------- 6.10: real-time sky
-  'reglages.paysageHeureReelle': 'The landscape sky follows real time (the sun, moon and stars of your clock)',
+  'reglages.paysageHeureReelle': 'The journey landscape lives in real time (the sun, moon and stars of your clock, and the snow falling and creeping down the mountains)',
 
   // ---------------------------------------------------------------- 6.10: snowy legend
   'paysage.enneige': 'under snow',

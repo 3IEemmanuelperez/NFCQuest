@@ -1540,8 +1540,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>El paisaje del viaje</strong>: mostrado u oculto en lo alto
             de la gesta, sus sonidos por oleadas en el inicio (desmarcados por
-            defecto), su cielo en tiempo real (el sol, la luna y las estrellas
-            de tu reloj; desmarcado por defecto), y su dibujo: colinas en capas
+            defecto), su vida en tiempo real (el sol, la luna y las estrellas
+            de tu reloj, la nieve que baja por las montañas hora tras hora:
+            deja el teléfono en el campamento y mira; desmarcado por defecto), y su dibujo: colinas en capas
             (por defecto) o alambre, con el color de la Mazmorra.
           </li>
           <li>

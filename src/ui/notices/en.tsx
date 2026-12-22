@@ -1501,8 +1501,9 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>The journey landscape</strong>: shown or hidden at the top
             of the quest, its sounds in waves on the home screen (unticked by
-            default), its real-time sky (the sun, moon and stars of your clock;
-            unticked by default), and its drawing: layered hills (by default)
+            default), its life in real time (the sun, moon and stars of your clock,
+            the snow creeping down the mountains hour after hour: set your
+            phone down at camp and watch; unticked by default), and its drawing: layered hills (by default)
             or wireframe, in the Dungeon’s color.
           </li>
           <li>

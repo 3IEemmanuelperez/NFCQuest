@@ -3006,7 +3006,7 @@ export const fr = {
   'voyage.enneigeRegle': 'Sous la neige : terrain difficile, pas d\'allure rapide ; sans protection, le froid extrême guette (JS de Constitution DD 10 chaque heure).',
 
   // ---------------------------------------------------------------- 6.10 : le ciel en temps réel
-  'reglages.paysageHeureReelle': 'Le ciel du paysage suit l\'heure réelle (le soleil, la lune et les étoiles de ton horloge)',
+  'reglages.paysageHeureReelle': 'Le paysage du voyage vit à l\'heure réelle (le soleil, la lune, les étoiles de ton horloge, et la neige qui tombe et descend sur les montagnes)',
 
   // ---------------------------------------------------------------- 6.10 : la légende enneigée
   'paysage.enneige': 'sous la neige',

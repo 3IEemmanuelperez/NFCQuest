@@ -3008,7 +3008,7 @@ export const es: Dictionnaire = {
   'voyage.enneigeRegle': 'Bajo la nieve: terreno difícil, sin ritmo rápido; sin protección, acecha el frío extremo (TS de Constitución CD 10 cada hora).',
 
   // ---------------------------------------------------------------- 6.10: cielo en tiempo real
-  'reglages.paysageHeureReelle': 'El cielo del paisaje sigue la hora real (el sol, la luna y las estrellas de tu reloj)',
+  'reglages.paysageHeureReelle': 'El paisaje del viaje vive a la hora real (el sol, la luna y las estrellas de tu reloj, y la nieve que cae y baja por las montañas)',
 
   // ---------------------------------------------------------------- 6.10: leyenda nevada
   'paysage.enneige': 'bajo la nieve',

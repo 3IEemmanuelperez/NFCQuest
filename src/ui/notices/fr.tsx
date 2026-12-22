@@ -1523,8 +1523,10 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Le paysage du voyage</strong> : montré ou caché en tête
             de la quête, ses sons par vagues sur l’accueil (décochés par
-            défaut), son ciel en temps réel (le soleil, la lune et les étoiles
-            de ton horloge ; décoché par défaut), et son dessin : collines en
+            défaut), sa vie en temps réel (le soleil, la lune et les étoiles
+            de ton horloge, la neige qui descend sur les montagnes heure après
+            heure : pose ton téléphone au campement et regarde ; décoché par
+            défaut), et son dessin : collines en
             couches (par défaut) ou fil de fer, dans la couleur du Donjon.
           </li>
           <li>
