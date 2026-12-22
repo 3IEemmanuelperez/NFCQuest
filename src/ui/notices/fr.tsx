@@ -227,7 +227,8 @@ export const CHAPITRES: Chapitre[] = [
             d’argent sous la lune. Ils passent lentement, du lointain au premier
             plan, le temps de les contempler (plus vite quand le vent souffle). Chaque halte fait avancer
             l’horizon ; tant que la Compagnie reste, il ne bouge pas. Journée
-            close, un feu brille au camp. Dessus : le jour, le moment et la
+            close, un feu brille au camp, et l’air chaud tremble au-dessus de ses
+            flammes. Dessus : le jour, le moment et la
             météo, puis le lieu ou le terrain. Touche-le pour le contempler en
             grand, avec le résumé de la quête ; les sons de la météo s’y
             entendent si tu les as cochés, et par beau temps les oiseaux le

@@ -233,7 +233,8 @@ export const CHAPITRES: Chapitre[] = [
             cerca, dando tiempo a contemplarlas (más deprisa cuando sopla el
             viento). Cada alto hace avanzar el
             horizonte; mientras la Compañía se queda, no se mueve. Con la
-            jornada cerrada, una hoguera brilla en el campamento. Encima: el
+            jornada cerrada, una hoguera brilla en el campamento, y el aire caliente
+            tiembla sobre sus llamas. Encima: el
             día, el momento y el tiempo, luego el lugar o el terreno. Tócalo
             para contemplarlo en grande, con el resumen de la gesta; los
             sonidos del tiempo se oyen si los marcaste, y con buen tiempo los

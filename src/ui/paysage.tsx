@@ -962,6 +962,74 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     let t = (performance.now() - horloge.current.depart) / 1000;
     let image = 0;
     let dernier = 0;
+    // 6.29 : l'air chaud au-dessus du feu. On reprend ce qui est déjà peint dans la colonne d'air, par fines
+    // bandes décalées d'une onde qui monte, un peu floutées, puis fondues sur les bords : l'air tremble.
+    const tampon = document.createElement('canvas');
+    const chaleur = (x: number, base: number, s: number) => {
+      const dpr = cv.width / Math.max(1, W);
+      const larg = s * 2.6;
+      const haut = s * 5;
+      const x0 = x - larg / 2;
+      const y0 = base - haut;
+      const pw = Math.max(1, Math.round(larg * dpr));
+      const phh = Math.max(1, Math.round(haut * dpr));
+      if (tampon.width !== pw || tampon.height !== phh) {
+        tampon.width = pw;
+        tampon.height = phh;
+      }
+      const tc = tampon.getContext('2d');
+      if (!tc) return;
+      tc.globalCompositeOperation = 'source-over';
+      tc.filter = 'none';
+      tc.clearRect(0, 0, pw, phh);
+      const bandes = Math.max(10, Math.round(phh / 3));
+      const hb = phh / bandes;
+      for (let i = 0; i < bandes; i++) {
+        // u : 0 en haut, 1 au ras des flammes ; l'onde monte (le temps soustrait à la hauteur).
+        const u = i / (bandes - 1);
+        const yy = i * hb;
+        const ampl = s * 0.16 * dpr * (0.25 + 0.75 * u);
+        const dx = Math.sin(yy * 0.22 / dpr + t * 7.5) * ampl + Math.sin(yy * 0.09 / dpr + t * 4.1) * ampl * 0.6;
+        tc.drawImage(cv, x0 * dpr, y0 * dpr + yy, pw, hb + 1, dx, yy, pw, hb + 1);
+      }
+      // Un voile flou, plus marqué près du feu.
+      tc.filter = `blur(${(0.8 * dpr).toFixed(2)}px)`;
+      tc.drawImage(tampon, 0, 0);
+      tc.filter = 'none';
+      // Les bords s'effacent : une colonne d'air ovale, plus large en bas, qui s'évanouit en montant.
+      tc.globalCompositeOperation = 'destination-in';
+      const g = tc.createRadialGradient(pw / 2, phh, 0, pw / 2, phh, phh);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+      g.addColorStop(0.55, 'rgba(0, 0, 0, 0.6)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      tc.save();
+      tc.scale(1, 1);
+      tc.fillStyle = g;
+      tc.beginPath();
+      tc.ellipse(pw / 2, phh, pw / 2, phh, 0, Math.PI, 2 * Math.PI);
+      tc.fill();
+      tc.restore();
+      tc.globalCompositeOperation = 'source-over';
+      ctx.drawImage(tampon, x0, y0, larg, haut);
+      // Et l'air chaud lui-même, à peine visible : des bouffées tièdes qui montent, s'élargissent et s'éteignent.
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 4; k++) {
+        const p = (t * 0.32 + k / 4) % 1;
+        const by = base + s * 0.4 - p * haut;
+        const bx = x + Math.sin(t * 2.1 + k * 1.7) * s * 0.35 * p;
+        const rr = s * (0.55 + 1.1 * p);
+        const a = 0.13 * Math.sin(Math.PI * Math.min(1, p * 1.15)) * (1 - p * 0.5);
+        const g2 = ctx.createRadialGradient(bx, by, 0, bx, by, rr);
+        g2.addColorStop(0, `rgba(255, 190, 120, ${a.toFixed(3)})`);
+        g2.addColorStop(1, 'rgba(255, 150, 80, 0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, rr * 0.8, rr, 0, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
     const dessine = () => {
       if (!fond) return;
       ctx.clearRect(0, 0, W, H);
@@ -1015,6 +1083,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
         } else {
           ctx.fillStyle = 'rgba(255, 190, 80, 0.95)';
           ctx.fill();
+          if (!calme) chaleur(x, y - s * 0.9, s);
         }
       }
       // Un vol d'oiseaux, de temps en temps, par beau temps.
