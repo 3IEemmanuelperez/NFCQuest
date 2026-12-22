@@ -3008,4 +3008,11 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.10: snowy legend
   'paysage.enneige': 'under snow',
+
+  // ---------------------------------------------------------------- Personal notes (6.11)
+  'notes.titre': 'My notes',
+  'notes.indice': 'What you know, where you met it, what you make of it…',
+  'notes.chezToi': 'Kept on this device and in your backup, never shared with the world file.',
+  'notes.gardee': 'Note saved.',
+  'notes.effacee': 'Note cleared.',
 };

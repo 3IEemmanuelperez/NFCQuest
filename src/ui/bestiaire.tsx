@@ -65,6 +65,7 @@ import {
 } from "../domaine/univers";
 import { Termes } from "./regles";
 import { useReglages } from "./reglages";
+import { NotesFiche } from "./notes";
 
 type Onglet = "chercher" | "rencontre";
 
@@ -1024,6 +1025,7 @@ export function FicheCreature({
           ))}
         </details>
       ))}
+      <NotesFiche famille="creature" cibleId={c.id} />
       <p class="contexte">
         {/* 5.30 : la page est celle du SRD français ; une fiche traduite ne la cite pas. */}
         {/* 5.33 : une créature du joueur n'a pas de page dans le SRD. */}

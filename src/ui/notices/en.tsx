@@ -673,6 +673,16 @@ export const CHAPITRES: Chapitre[] = [
               backup.
             </p>
             <p>
+              <strong>My notes</strong>: at the bottom of every sheet, SRD ones
+              included, a folded area waits for you. Write what you know about
+              the creature, where your company met it, what worked against it.
+              It saves on its own; clearing the field deletes the note. A sheet
+              with a note opens it by itself. Spell and magic item sheets have
+              the same notebook. Your notes stay on this device and go into your
+              backup, never into the worlds you share; they follow the sheet in
+              all three languages.
+            </p>
+            <p>
               <strong>Categories</strong>: on the sheet, the color of the name
               tells the monster’s stature, like a card’s rarity. Grey for a
               common one (CR 0 to 1), green uncommon (2 to 4), blue rare (5 to

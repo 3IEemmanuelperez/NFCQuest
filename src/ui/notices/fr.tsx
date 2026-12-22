@@ -678,6 +678,16 @@ export const CHAPITRES: Chapitre[] = [
               portraits partent dans ta sauvegarde.
             </p>
             <p>
+              <strong>Mes notes</strong> : en bas de chaque fiche, celles du SRD
+              comprises, une zone repliée t’attend. Note-y ce que tu sais de la
+              créature, où ta compagnie l’a croisée, ce qui a marché contre elle.
+              Ça s’enregistre tout seul ; vider le champ efface la note. Une
+              fiche annotée ouvre ses notes d’elle-même. Les fiches de sorts et
+              d’objets magiques ont le même carnet. Tes notes restent sur cet
+              appareil et partent dans ta sauvegarde, jamais dans les univers
+              que tu partages ; elles suivent la fiche dans les trois langues.
+            </p>
+            <p>
               <strong>Les catégories</strong> : sur la fiche, la couleur du nom
               dit la stature du monstre, comme la rareté d’une carte. Gris pour
               un commun (FP 0 à 1), vert peu commun (2 à 4), bleu rare (5 à 10),

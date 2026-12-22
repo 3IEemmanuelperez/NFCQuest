@@ -47,6 +47,7 @@ import { GestionUnivers, Pastille } from './creatures';
 import { jeterAttaque, jeterD20, jeterDegats, jeterFormule, Jet } from './des';
 import { Termes } from './regles';
 import { t, tp } from '../i18n';
+import { NotesFiche } from './notes';
 
 const signe = (x: number) => (x >= 0 ? `+${x}` : `−${-x}`);
 
@@ -415,6 +416,7 @@ export function FicheSort({
         <Paragraphe key={i} texte={x} libelle={s.nom} lien={lien} />
       ))}
       {s.superieur && <Paragraphe texte={s.superieur} libelle={s.nom} />}
+      <NotesFiche famille="sort" cibleId={s.id} />
       {s.profil && (
         <button class="ligne ligne-profil" onClick={() => setProfil(true)}>
           <span class="pastille b-bestiaire" aria-hidden="true" />

@@ -3006,6 +3006,13 @@ export const fr = {
 
   // ---------------------------------------------------------------- 6.10 : la légende enneigée
   'paysage.enneige': 'sous la neige',
+
+  // ---------------------------------------------------------------- Notes personnelles (6.11)
+  'notes.titre': 'Mes notes',
+  'notes.indice': 'Ce que tu en sais, où tu l’as croisé, ce que tu en penses…',
+  'notes.chezToi': 'Gardées sur cet appareil et dans ta sauvegarde, jamais partagées avec l’univers.',
+  'notes.gardee': 'Note enregistrée.',
+  'notes.effacee': 'Note effacée.',
 } as const;
 
 export type Cle = keyof typeof fr;

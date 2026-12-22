@@ -684,6 +684,16 @@ export const CHAPITRES: Chapitre[] = [
               copia de seguridad.
             </p>
             <p>
+              <strong>Mis notas</strong>: al pie de cada ficha, también las del
+              SRD, te espera una zona plegada. Apunta lo que sabes de la
+              criatura, dónde se la cruzó tu compañía, qué funcionó contra ella.
+              Se guarda sola; vaciar el campo borra la nota. Una ficha con nota
+              la abre por sí misma. Las fichas de conjuros y de objetos mágicos
+              tienen la misma libreta. Tus notas se quedan en este dispositivo y
+              van en tu copia de seguridad, nunca en los universos que compartes;
+              siguen a la ficha en los tres idiomas.
+            </p>
+            <p>
               <strong>Categorías</strong>: en la ficha, el color del nombre
               indica la talla del monstruo, como la rareza de una carta. Gris
               para uno común (VD 0 a 1), verde poco común (2 a 4), azul raro (5

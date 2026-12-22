@@ -42,6 +42,7 @@ import {
   type Univers,
 } from "../domaine/univers";
 import { cleObjet } from "../domaine/images";
+import { NotesFiche } from "./notes";
 
 // ---------------------------------------------------------------- le glossaire, partout
 
@@ -856,6 +857,7 @@ function VueObjet({
         )}
       </p>
       <Blocs blocs={o.blocs} libelle={o.nom} />
+      <NotesFiche famille="objet" cibleId={o.id} />
       <Bouton discret icone="retour" onClick={onRetour}>
         {t("regles.retour")}
       </Bouton>
