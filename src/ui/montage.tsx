@@ -31,6 +31,7 @@ const GENERIQUE_DEPART = ['montage.generique.presente', 'montage.generique.inter
 import { PALETTE_NEON } from '../domaine/filtres';
 import { cle, preparer, type Pret } from './montagePrets';
 import { ExportFilm } from './exportFilm';
+import { CoucheDemo } from './demoQuest';
 import { contexte } from './intemperies';
 import type { Photo } from '../domaine/questadex';
 import { TABLEAUX, type Tableau } from '../domaine/songe';
@@ -303,6 +304,24 @@ function EditeurMontage({
                 >
                   {t('montage.neon')}
                 </button>
+                {/* 6.35 : le Démo Quest effect, et son texte qui défile (on y revient quand on veut). */}
+                <button
+                  class={p.filtre === 'demo' ? 'choix mini mt-demo-bouton actif' : 'choix mini mt-demo-bouton'}
+                  aria-pressed={p.filtre === 'demo'}
+                  onClick={() => plan(p.id, { filtre: p.filtre === 'demo' ? 'aucun' : 'demo', ...(p.scroll === undefined ? { scroll: t('montage.demo.defaut') } : {}) })}
+                >
+                  {t('montage.demo')}
+                </button>
+                {p.filtre === 'demo' && (
+                  <textarea
+                    class="saisie mt-scroll"
+                    rows={2}
+                    aria-label={t('montage.demo.texte')}
+                    placeholder={t('montage.demo.texte')}
+                    value={p.scroll ?? ''}
+                    onInput={(e) => plan(p.id, { scroll: (e.target as HTMLTextAreaElement).value })}
+                  />
+                )}
               </div>
               <div class="mt-ordre">
                 <button class="choix mini" disabled={i === 0} aria-label={t('montage.avant')} onClick={() => setM({ ...m, plans: deplacer(m.plans, p.id, -1) })}>
@@ -660,14 +679,16 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
         ))}
       </div>
     );
+    const demo = v.plan.filtre === 'demo' && <CoucheDemo texte={(v.plan.scroll ?? '').replace(/\s+/g, ' ')} pause={pause} />;
     return neon ? (
       <div key={v.n} class={`mt-neon${sortie ? ' sortie' : ''}`} style={{ '--neon': `rgb(${PALETTE_NEON[couleurDuPlan(v.k) % PALETTE_NEON.length]!.join(',')})` }}>
         {corps}
         {carton}
       </div>
     ) : (
-      <div key={v.n} class="mt-plein">
+      <div key={v.n} class={`mt-plein${demo ? ' mt-plein-demo' : ''}`}>
         {corps}
+        {demo}
         {carton}
       </div>
     );

@@ -3343,4 +3343,9 @@ export const en: Dictionnaire = {
   'montage.export.telecharger': '⤓ Download',
   'montage.export.impossible': 'This browser can’t record video. Try an up-to-date Safari on iPhone, or Chrome.',
   'montage.export.rate': 'The film couldn’t be made. Try again with the screen on.',
+
+  // ---------------------------------------------------------------- The Démo Quest effect (6.35)
+  'montage.demo': '▤ Démo Quest',
+  'montage.demo.texte': 'The text scrolling at the bottom',
+  'montage.demo.defaut': 'QUESTARIA PRESENTS… AN OLD-SCHOOL DEMO. GREETINGS TO ALL ADVENTURERS!',
 };

@@ -741,6 +741,10 @@ export const CHAPITRES: Chapitre[] = [
               <strong>Los vídeos</strong>: la misma cámara graba también un vídeo
               corto, allí donde haya un marco (criaturas, héroes, PNJ, lugares,
               objetos, altos, acontecimientos, Acciones, mazmorras, aventuras, gestas).
+              También puedes importar uno desde tus fotos o tus archivos: MP4 o
+              MOV (los del iPhone, H.264 o HEVC) se leen en todas partes; en el
+              ordenador también vale WebM, y el MP4 en H.264 es lo más seguro.
+              Un vídeo largo sirve: eliges dónde empezar.
               Elige de 1 a 4 segundos; queda mudo y cuadrado, y anima el marco:
               un retrato vivo. Su primera imagen sirve de foto (Questadex,
               Ensueño). En grande, sus ajustes: <em>Una vez</em>,{" "}
@@ -1545,6 +1549,15 @@ export const CHAPITRES: Chapitre[] = [
             Questaria abierta. Luego «Guardar o compartir» (en iPhone, «Guardar
             vídeo» la guarda en Fotos) o «Descargar». En la película, las fotos
             solas se deslizan en lenta deriva, sea cual sea su cuadro.
+          </li>
+          <li>
+            <strong>Démo Quest</strong>: otro efecto, plano a plano, en homenaje a
+            las demos de los ordenadores de 8 bits. Arriba y abajo, dos bordes
+            donde ondulan barras de raster, un color por línea; en el de abajo,
+            tu texto se desplaza en píxeles gordos. Escríbelo bajo el botón;
+            puedes volver cuando quieras para cambiarlo o corregirlo. Un plano
+            lleva el efecto HUB o el Démo Quest, no los dos; la película los
+            conserva.
           </li>
         </ul>
       </>

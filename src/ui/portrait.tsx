@@ -111,7 +111,7 @@ function ChoixPortrait({
         {children}
         <input
           type="file"
-          accept="image/*,video/*"
+          accept="image/*,video/*,.mp4,.m4v,.mov,.webm"
           hidden
           disabled={attente}
           onChange={async (e) => {
@@ -119,7 +119,8 @@ function ChoixPortrait({
             const f = input.files?.[0];
             input.value = '';
             if (!f) return;
-            if (f.type.startsWith('video/')) return setPrise(f);
+            // 6.35 : une vidéo importée se reconnaît aussi à son extension (certains fichiers n'annoncent pas leur type).
+            if (f.type.startsWith('video/') || /\.(mp4|m4v|mov|webm)$/i.test(f.name)) return setPrise(f);
             setAttente(true);
             try {
               await enregistrerImage(base, famille, cibleId, await preparerPortrait(f));

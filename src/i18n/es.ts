@@ -3343,4 +3343,9 @@ export const es: Dictionnaire = {
   'montage.export.telecharger': '⤓ Descargar',
   'montage.export.impossible': 'Este navegador no sabe grabar vídeo. Prueba con Safari actualizado en el iPhone, o con Chrome.',
   'montage.export.rate': 'No se pudo rodar la película. Vuelve a intentarlo con la pantalla encendida.',
+
+  // ---------------------------------------------------------------- El efecto Démo Quest (6.35)
+  'montage.demo': '▤ Démo Quest',
+  'montage.demo.texte': 'El texto que se desplaza abajo',
+  'montage.demo.defaut': 'QUESTARIA PRESENTA… UNA DEMO A LA ANTIGUA. ¡SALUDOS A TODOS LOS AVENTUREROS!',
 };

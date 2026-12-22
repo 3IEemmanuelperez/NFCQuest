@@ -3341,6 +3341,11 @@ export const fr = {
   'montage.export.telecharger': '⤓ Télécharger',
   'montage.export.impossible': 'Ce navigateur ne sait pas enregistrer de vidéo. Essaie avec Safari à jour sur iPhone, ou Chrome.',
   'montage.export.rate': 'Le film n\'a pas pu être tourné. Réessaie, l\'écran allumé.',
+
+  // ---------------------------------------------------------------- Le Démo Quest effect (6.35)
+  'montage.demo': '▤ Démo Quest',
+  'montage.demo.texte': 'Le texte qui défile en bas',
+  'montage.demo.defaut': 'QUESTARIA PRÉSENTE… UNE DÉMO À L’ANCIENNE. SALUTATIONS À TOUS LES AVENTURIERS !',
 } as const;
 
 export type Cle = keyof typeof fr;

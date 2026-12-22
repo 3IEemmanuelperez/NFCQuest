@@ -722,7 +722,11 @@ export const CHAPITRES: Chapitre[] = [
             <p>
               <strong>Videos</strong>: the same camera also takes a short video,
               wherever there is a frame (creatures, heroes, NPCs, places, items,
-              halts, events, Actions, dungeons, adventures, quests). Pick 1 to 4
+              halts, events, Actions, dungeons, adventures, quests). You can also
+              import one from your photos or files: MP4 or MOV (the iPhone’s,
+              H.264 or HEVC) play everywhere; on a computer WebM works too, and
+              MP4 in H.264 is the safest. A long video is fine: you choose where
+              to start. Pick 1 to 4
               seconds; it becomes silent and square, and brings the frame to
               life: a living portrait. Its first frame serves as the photo
               (Questadex, Reverie). Shown large, its settings: <em>Once</em>,{" "}
@@ -1503,6 +1507,14 @@ export const CHAPITRES: Chapitre[] = [
             keep the screen on and Questaria open. Then “Save or share” (on
             iPhone, “Save Video” puts it in Photos) or “Download”. In the film,
             single photos glide in a slow drift, whatever their tableau.
+          </li>
+          <li>
+            <strong>Démo Quest</strong>: another effect, shot by shot, a tribute to
+            8-bit computer demos. Top and bottom, two borders where raster bars
+            ripple, one colour per line; in the bottom one, your text scrolls in
+            chunky pixels. Write it under the button; come back whenever you like
+            to change or fix it. A shot takes the HUB effect or Démo Quest, not
+            both; the film keeps them.
           </li>
         </ul>
       </>

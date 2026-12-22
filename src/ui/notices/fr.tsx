@@ -732,6 +732,10 @@ export const CHAPITRES: Chapitre[] = [
               <strong>Les vidéos</strong> : le même appareil prend aussi une courte
               vidéo, partout où il y a un cadre (créatures, héros, PNJ, lieux,
               objets, haltes, événements, Actions, donjons, aventures, quêtes).
+              Tu peux aussi en importer une depuis tes photos ou tes fichiers :
+              MP4 ou MOV (ceux de l’iPhone, H.264 ou HEVC) se lisent partout ;
+              sur ordinateur, le WebM passe aussi, et le MP4 en H.264 reste le
+              plus sûr. Une longue vidéo convient : tu choisis où commencer.
               Choisis-en de 1 à 4 secondes ; elle devient muette et carrée, et
               anime le cadre : un portrait vivant. Sa première image sert de
               photo (Questadex, Songe). En grand, ses réglages : <em>Une fois</em>,{" "}
@@ -1535,6 +1539,15 @@ export const CHAPITRES: Chapitre[] = [
             « Enregistrer la vidéo » la range dans Photos) ou « Télécharger ».
             Dans le film, les photos seules glissent en lente dérive, quel que
             soit leur tableau.
+          </li>
+          <li>
+            <strong>Démo Quest</strong> : un autre effet, plan par plan, en hommage
+            aux démos des ordinateurs 8 bits. En haut et en bas, deux bordures où
+            ondulent des barres de raster, une couleur par ligne ; dans celle du
+            bas, ton texte défile en gros pixels. Écris-le sous le bouton ; tu
+            peux y revenir quand tu veux pour le changer ou le corriger. Un plan
+            prend le HUB effect ou le Démo Quest, pas les deux ; le film les
+            garde.
           </li>
         </ul>
       </>

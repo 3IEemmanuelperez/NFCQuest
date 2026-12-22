@@ -39,7 +39,8 @@ export function masques(d: Decoupe): { a: string; b: string; ligne: [number, num
   }
 }
 
-export type Filtre = 'aucun' | 'neon';
+/** 'neon' : le HUB effect ; 'demo' (6.35) : le Démo Quest effect. */
+export type Filtre = 'aucun' | 'neon' | 'demo';
 
 /** La musique d'un montage : un MP3 (ou tout son que le téléphone sait lire). */
 export interface Musique {
@@ -64,6 +65,8 @@ export interface PlanMontage {
   decoupe?: Decoupe;
   /** 6.33 : le filtre « HUB effect » (nom voulu par Emmanuel ; pas d’explication à l’écran). */
   filtre?: Filtre;
+  /** 6.35 : le texte qui défile dans la bordure du Démo Quest effect. */
+  scroll?: string;
 }
 
 export interface Montage {

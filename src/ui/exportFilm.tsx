@@ -9,6 +9,7 @@ import { imageAuTemps, type VideoFiche } from '../domaine/videos';
 import { t } from '../i18n';
 import { Bouton } from './commun';
 import { contexte } from './intemperies';
+import { peindreDemo } from './demoQuest';
 import { cle, preparer, type Pret } from './montagePrets';
 
 const COTE = 720;
@@ -134,6 +135,8 @@ function peindrePlan(x: CanvasRenderingContext2D, p: PlanPeint, k: number, tl: n
     x.strokeRect(0, 0, COTE, COTE);
   }
   x.restore();
+  // 6.35 : le Démo Quest effect, ses bordures de rasters et son texte qui défile.
+  if (p.plan.filtre === 'demo') peindreDemo(x, COTE, COTE, tl, (p.plan.scroll ?? '').replace(/\s+/g, ' '));
   if (legendes) {
     x.save();
     x.font = `italic 28px ${SERIF}`;
