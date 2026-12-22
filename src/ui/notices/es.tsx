@@ -728,7 +728,10 @@ export const CHAPITRES: Chapitre[] = [
               alineamiento, un campo libre para decir quién es la criatura, de
               dónde viene y cómo interpretarla (una línea en blanco separa dos
               párrafos). Aparece al principio de la ficha, encima de los Rasgos,
-              y viaja con el mundo en su archivo.
+              y viaja con el mundo en su archivo. Las 330 criaturas del SRD
+              también tienen la suya: el SRD no la da, así que Questaria las ha
+              escrito, en los tres idiomas. Partir de una criatura conserva su
+              descripción.
             </p>
           </li>
           <li>

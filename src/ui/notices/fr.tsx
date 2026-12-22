@@ -720,7 +720,9 @@ export const CHAPITRES: Chapitre[] = [
               un champ libre pour dire qui est la créature, d’où elle vient et
               comment la jouer (une ligne vide sépare deux paragraphes). Elle
               s’affiche en tête de fiche, au-dessus des Traits, et voyage avec
-              l’univers dans son fichier.
+              l’univers dans son fichier. Les 330 créatures du SRD ont aussi la
+              leur : le SRD n’en donne pas, alors Questaria les a écrites, dans
+              les trois langues. Partir d’une créature garde sa description.
             </p>
           </li>
           <li>

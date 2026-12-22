@@ -584,6 +584,8 @@ export function saisieDepuisCreature(c: Creature, universId: string): SaisieCrea
     taille: TAILLES_CONNUES.has(taille) ? taille : 'M',
     type,
     alignement: codeAlignement(c.alignement),
+    // 6.14 : la description suit, celle du SRD comprise.
+    ...(c.description ? { description: c.description } : {}),
     ca: ca ? Number(ca[1]) : 10,
     caDetail: ca?.[2] ?? '',
     pv: pv

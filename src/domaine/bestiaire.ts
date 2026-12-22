@@ -57,7 +57,7 @@ export interface Creature {
   page: number;
   /** 5.30 : le nom français du SRD, quand la fiche est traduite (les habitats nomment les créatures en français). */
   nomFr?: string;
-  /** 6.4 : la description d'une créature du joueur (le SRD n'en a pas). */
+  /** 6.4 : la description d'une créature du joueur ; 6.14 : celles du SRD, écrites pour Questaria (data/descriptions-srd.json). */
   description?: string;
   /** 5.30 : la ligne « Medium Beast, Unaligned » du SRD traduit ; type, taille et alignement restent des codes. */
   typeTexte?: string;
@@ -125,7 +125,18 @@ export function chargerBestiaire(): Promise<Bestiaire> {
         : l === 'es'
           ? ((await import('../../data/es/bestiaire.json')).default as unknown as Surcouche)
           : undefined;
-    const creatures = sur ? d.creatures.map((c) => traduireCreature(c, sur.creatures[c.id])) : d.creatures;
+    // 6.14 : les descriptions des créatures du SRD, textes originaux de Questaria (le SRD n'en a pas).
+    const desc = (
+      (l === 'en'
+        ? await import('../../data/en/descriptions-srd.json')
+        : l === 'es'
+          ? await import('../../data/es/descriptions-srd.json')
+          : await import('../../data/descriptions-srd.json')
+      ).default as unknown as { descriptions: Record<string, string> }
+    ).descriptions;
+    const creatures = (sur ? d.creatures.map((c) => traduireCreature(c, sur.creatures[c.id])) : d.creatures).map((c) =>
+      desc[c.id] && !c.description ? { ...c, description: desc[c.id] } : c,
+    );
     return { attribution: sur?._attribution ?? d._attribution, creatures, parId: new Map(creatures.map((c) => [c.id, c])) };
   })();
   return caches[l]!;

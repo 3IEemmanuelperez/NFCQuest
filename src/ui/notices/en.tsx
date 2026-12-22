@@ -717,7 +717,9 @@ export const CHAPITRES: Chapitre[] = [
               alignment, a free field to say who the creature is, where it comes
               from and how to play it (a blank line separates two paragraphs).
               It shows at the top of the sheet, above the Traits, and travels
-              with the world in its file.
+              with the world in its file. The 330 SRD creatures have one too:
+              the SRD gives none, so Questaria wrote them, in all three
+              languages. Starting from a creature keeps its description.
             </p>
           </li>
           <li>
