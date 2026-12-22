@@ -2725,6 +2725,7 @@ export const en: Dictionnaire = {
   // ---------------------------------------------------------------- Handbook
   'notice.titre': 'Handbook',
   'notice.version': 'Version {v}. Tap a chapter to open it.',
+  'notice.sortirGenerique': 'Tap the screen to leave',
 
   // ---------------------------------------------------------------- Combat outcomes
   'issueCombat.victoire': 'victory',

@@ -50,6 +50,22 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
 ];
 
+// 6.24 : les mentions servent deux fois, aux crédits et au générique.
+const MentionSrd = () => (
+  <>
+    This work includes material from the System Reference Document 5.2.1
+    (“SRD 5.2.1”) by Wizards of the Coast LLC, available at
+    https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the
+    Creative Commons Attribution 4.0 International License, available at
+    https://creativecommons.org/licenses/by/4.0/legalcode.
+  </>
+);
+const MentionPolice = () => (
+  <>
+    Title font: Cinzel, by Natanael Gama (SIL Open Font License 1.1).
+  </>
+);
+
 export const CHAPITRES: Chapitre[] = [
   {
     id: "idee",
@@ -1641,14 +1657,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
         </ul>
         <p class="contexte">
-          This work includes material from the System Reference Document 5.2.1
-          (“SRD 5.2.1”) by Wizards of the Coast LLC, available at
-          https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the
-          Creative Commons Attribution 4.0 International License, available at
-          https://creativecommons.org/licenses/by/4.0/legalcode.
+          <MentionSrd />
         </p>
         <p class="contexte">
-          Title font: Cinzel, by Natanael Gama (SIL Open Font License 1.1).
+          <MentionPolice />
         </p>
       </>
     ),
@@ -1674,6 +1686,15 @@ export const CHAPITRES: Chapitre[] = [
         ]}
         envoi="To all of you, happy questing!"
         signature="Emmanuel"
+        credits={{
+          titre: "Credits",
+          roles: [
+            { role: "Original concept", noms: ["Emmanuel Perez"] },
+            { role: "Design and project managing", noms: ["Emmanuel Perez"] },
+            { role: "Code", noms: ["Claude AI", "Emmanuel Perez"] },
+          ],
+          mentions: [<MentionSrd />, <MentionPolice />],
+        }}
       />
     ),
   },

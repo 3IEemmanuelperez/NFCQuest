@@ -1,9 +1,10 @@
 // La notice : le mode d'emploi de l'app, lisible sur téléphone, disponible hors ligne
 // (elle fait partie de l'app elle-même). Ouverte depuis l'accueil, sous le numéro de version.
 // 5.34 : une notice par langue (notices/fr.tsx, en.tsx, es.tsx), mêmes chapitres, mêmes identifiants.
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { langue, t } from "../i18n";
 import { Bouton } from "./commun";
+import { Generique, mouvementReduit } from "./generique";
 import { ICONES } from "./icones";
 import { CHAPITRES as CHAPITRES_FR } from "./notices/fr";
 import { CHAPITRES as CHAPITRES_EN } from "./notices/en";
@@ -14,6 +15,8 @@ import { defilerA } from "./grimoireOuvert";
 const NOTICES: Record<string, Chapitre[]> = { fr: CHAPITRES_FR, en: CHAPITRES_EN, es: CHAPITRES_ES };
 
 export function EcranNotice({ onTermine }: { onTermine: () => void }) {
+  // 6.24 : les remerciements ne se déplient pas, ils partent en générique.
+  const [generique, setGenerique] = useState<Chapitre>();
   useEffect(() => {
     defilerA("quete", 0);
   }, []);
@@ -23,7 +26,13 @@ export function EcranNotice({ onTermine }: { onTermine: () => void }) {
       <p class="contexte">{t("notice.version", { v: __APP_VERSION__ })}</p>
       {(NOTICES[langue()] ?? CHAPITRES_FR).map((c) => (
         <details key={c.id} id={`notice-${c.id}`} class="notice-chapitre">
-          <summary>
+          <summary
+            onClick={(e) => {
+              if (c.id !== "merci" || mouvementReduit()) return;
+              e.preventDefault();
+              setGenerique(c);
+            }}
+          >
             <span class="ico" aria-hidden="true">
               {ICONES[c.icone]}
             </span>
@@ -33,6 +42,11 @@ export function EcranNotice({ onTermine }: { onTermine: () => void }) {
         </details>
       ))}
       <Bouton onClick={onTermine}>{t("commun.termine")}</Bouton>
+      {generique && (
+        <Generique titre={generique.titre} onSortir={() => setGenerique(undefined)}>
+          {generique.contenu}
+        </Generique>
+      )}
     </section>
   );
 }

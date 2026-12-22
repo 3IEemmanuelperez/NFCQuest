@@ -2723,6 +2723,7 @@ export const fr = {
   // ---------------------------------------------------------------- Notice
   'notice.titre': 'Notice',
   'notice.version': 'Version {v}. Touche un chapitre pour l’ouvrir.',
+  'notice.sortirGenerique': 'Touche l’écran pour sortir',
 
   // ---------------------------------------------------------------- Issues de combat
   'issueCombat.victoire': 'victoire',

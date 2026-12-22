@@ -2725,6 +2725,7 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Manual
   'notice.titre': 'Manual',
   'notice.version': 'Versión {v}. Toca un capítulo para abrirlo.',
+  'notice.sortirGenerique': 'Toca la pantalla para salir',
 
   // ---------------------------------------------------------------- Desenlaces del combate
   'issueCombat.victoire': 'victoria',

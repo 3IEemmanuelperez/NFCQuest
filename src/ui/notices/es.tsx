@@ -50,6 +50,23 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
 ];
 
+// 6.24 : les mentions servent deux fois, aux crédits et au générique.
+const MentionSrd = () => (
+  <>
+    Este trabajo incluye material del Documento de referencia del sistema
+    5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en
+    https://www.dndbeyond.com/srd. El SRD 5.2.1 se distribuye bajo la
+    licencia Creative Commons Atribución 4.0 Internacional, disponible en
+    https://creativecommons.org/licenses/by/4.0/legalcode.
+  </>
+);
+const MentionPolice = () => (
+  <>
+    Tipografía de los títulos: Cinzel, de Natanael Gama (SIL Open Font
+    License 1.1).
+  </>
+);
+
 export const CHAPITRES: Chapitre[] = [
   {
     id: "idee",
@@ -1684,15 +1701,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
         </ul>
         <p class="contexte">
-          Este trabajo incluye material del Documento de referencia del sistema
-          5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en
-          https://www.dndbeyond.com/srd. El SRD 5.2.1 se distribuye bajo la
-          licencia Creative Commons Atribución 4.0 Internacional, disponible en
-          https://creativecommons.org/licenses/by/4.0/legalcode.
+          <MentionSrd />
         </p>
         <p class="contexte">
-          Tipografía de los títulos: Cinzel, de Natanael Gama (SIL Open Font
-          License 1.1).
+          <MentionPolice />
         </p>
       </>
     ),
@@ -1718,6 +1730,15 @@ export const CHAPITRES: Chapitre[] = [
         ]}
         envoi="¡A todos, buena gesta!"
         signature="Emmanuel"
+        credits={{
+          titre: "Créditos",
+          roles: [
+            { role: "Concepto original", noms: ["Emmanuel Perez"] },
+            { role: "Diseño y dirección del proyecto", noms: ["Emmanuel Perez"] },
+            { role: "Código", noms: ["Claude AI", "Emmanuel Perez"] },
+          ],
+          mentions: [<MentionSrd />, <MentionPolice />],
+        }}
       />
     ),
   },

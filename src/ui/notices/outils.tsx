@@ -44,16 +44,36 @@ export function ListeBadges({ roles }: { roles: { b: BadgeId; role: string }[] }
   );
 }
 
+/** ❖, dessiné : quatre petits carrés sur la pointe, entre deux filets qui s'effacent. */
+export function Losanges() {
+  return (
+    <div class="losanges" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 1l5 5-5 5-5-5zM6 7l5 5-5 5-5-5zM18 7l5 5-5 5-5-5zM12 13l5 5-5 5-5-5z" />
+      </svg>
+    </div>
+  );
+}
+
+export interface CreditsMerci {
+  titre: string;
+  roles: { role: string; noms: string[] }[];
+  mentions: ComponentChildren[];
+}
+
 /**
  * 6.16 : la page des remerciements, après les crédits. Le logo en haut, le texte d'Emmanuel en orange
  * Questaria sur fond noir. Chaque paragraphe est une ligne du tableau ; le dernier est l'envoi.
+ * 6.24 : les crédits suivent la signature, séparés par nos quatre petits carrés (❖) ; au toucher du
+ * chapitre, la page défile en générique (generique.tsx). Immobile, elle se lit ici.
  * 6.23.1 : la dédicace à MJ ouvre la page (« MJ » ne se traduit pas), Emmanuel la signe.
  */
-export function PageMerci({ dedicace, paragraphes, envoi, signature }: {
+export function PageMerci({ dedicace, paragraphes, envoi, signature, credits }: {
   dedicace: ComponentChildren;
   paragraphes: ComponentChildren[];
   envoi: string;
   signature: string;
+  credits: CreditsMerci;
 }) {
   return (
     <div class="merci">
@@ -64,6 +84,28 @@ export function PageMerci({ dedicace, paragraphes, envoi, signature }: {
       ))}
       <p class="merci-envoi">{envoi}</p>
       <p class="merci-signature">{signature}</p>
+      <div class="merci-credits">
+        <Losanges />
+        <p class="merci-credits-titre">{credits.titre}</p>
+        {credits.roles.map((r) => (
+          <div key={r.role}>
+            <Losanges />
+            <p class="merci-role">{r.role}</p>
+            {r.noms.map((n) => (
+              <p key={n} class="merci-nom">
+                {n}
+              </p>
+            ))}
+          </div>
+        ))}
+        {credits.mentions.map((m, i) => (
+          <div key={i}>
+            <Losanges />
+            <p class="merci-mention">{m}</p>
+          </div>
+        ))}
+        <Losanges />
+      </div>
     </div>
   );
 }

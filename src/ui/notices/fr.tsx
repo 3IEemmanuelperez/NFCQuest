@@ -50,6 +50,22 @@ const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   },
 ];
 
+// 6.24 : les mentions servent deux fois, aux crédits et au générique.
+const MentionSrd = () => (
+  <>
+    Ce travail comprend des documents tirés du Document de Référence du
+    Système 5.2.1 (« SRD 5.2.1 ») par Wizards of the Coast LLC, disponible
+    à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est distribué
+    sous la licence Creative Commons Attribution 4.0 International.
+  </>
+);
+const MentionPolice = () => (
+  <>
+    Police du titre : Cinzel, de Natanael Gama (SIL Open Font License
+    1.1).
+  </>
+);
+
 export const CHAPITRES: Chapitre[] = [
   {
     id: "idee",
@@ -1668,14 +1684,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
         </ul>
         <p class="contexte">
-          Ce travail comprend des documents tirés du Document de Référence du
-          Système 5.2.1 (« SRD 5.2.1 ») par Wizards of the Coast LLC, disponible
-          à l’adresse https://www.dndbeyond.com/srd. Le SRD 5.2.1 est distribué
-          sous la licence Creative Commons Attribution 4.0 International.
+          <MentionSrd />
         </p>
         <p class="contexte">
-          Police du titre : Cinzel, de Natanael Gama (SIL Open Font License
-          1.1).
+          <MentionPolice />
         </p>
       </>
     ),
@@ -1701,6 +1713,15 @@ export const CHAPITRES: Chapitre[] = [
         ]}
         envoi="À tous, bonne quête !"
         signature="Emmanuel"
+        credits={{
+          titre: "Crédits",
+          roles: [
+            { role: "Original concept", noms: ["Emmanuel Perez"] },
+            { role: "Design and project managing", noms: ["Emmanuel Perez"] },
+            { role: "Code", noms: ["Claude AI", "Emmanuel Perez"] },
+          ],
+          mentions: [<MentionSrd />, <MentionPolice />],
+        }}
       />
     ),
   },
