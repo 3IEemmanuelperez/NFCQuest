@@ -1489,6 +1489,21 @@ export const CHAPITRES: Chapitre[] = [
             fades in, starts again if the montage loops, and fades out with
             “The End”. It goes into your backup with the montage.
           </li>
+          <li>
+            <strong>Opening card</strong>: “＋ Presented by, performed by…” offers
+            three lines; change the roles as you like, add or remove lines.
+            Only lines with a name are shown. When played, they fade in slowly
+            over the first shot, one after another, long enough to read; the
+            first shot lasts as long as needed.
+          </li>
+          <li>
+            <strong>The film</strong>: “⤓ Film”, in the list of montages, turns
+            the montage into a video, MP4 when the phone can write it, with the
+            card, splits, HUB effect, fades and music. It runs in real time:
+            keep the screen on and Questaria open. Then “Save or share” (on
+            iPhone, “Save Video” puts it in Photos) or “Download”. In the film,
+            single photos glide in a slow drift, whatever their tableau.
+          </li>
         </ul>
       </>
     ),

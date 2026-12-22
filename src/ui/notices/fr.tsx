@@ -1518,6 +1518,24 @@ export const CHAPITRES: Chapitre[] = [
             recommence, et s’éteint avec « Fin ». Elle part dans ta
             sauvegarde avec le montage.
           </li>
+          <li>
+            <strong>Le carton du début</strong> : « ＋ Présenté par, interprété
+            par… » propose trois lignes ; tu changes les rôles comme tu veux,
+            tu ajoutes ou retires des lignes. Seules celles qui ont un nom
+            s’affichent. À la projection, elles apparaissent lentement sur le
+            premier plan, l’une après l’autre, le temps de les lire ; le premier
+            plan dure ce qu’il faut.
+          </li>
+          <li>
+            <strong>Le film</strong> : « ⤓ Film », dans la liste des montages,
+            tourne le montage en vidéo, MP4 quand le téléphone sait l’écrire,
+            avec le carton, les découpes, le HUB effect, les fondus et la
+            musique. Il passe à vitesse réelle : garde l’écran allumé et
+            Questaria ouverte. Puis « Enregistrer ou partager » (sur iPhone,
+            « Enregistrer la vidéo » la range dans Photos) ou « Télécharger ».
+            Dans le film, les photos seules glissent en lente dérive, quel que
+            soit leur tableau.
+          </li>
         </ul>
       </>
     ),

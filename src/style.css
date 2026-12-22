@@ -7242,3 +7242,115 @@ main.grimoire-ouvert > [data-colonne='des'] {
   width: fit-content;
   cursor: pointer;
 }
+
+/* 6.34 : le carton du début, posé sur le premier plan ; chaque ligne apparaît lentement. */
+.mt-carton {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 0 1.5rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 20%, rgba(0, 0, 0, 0.55) 50%, transparent 80%);
+  animation: mt-carton-sort 1s ease forwards;
+  animation-delay: var(--fin-carton);
+}
+.mt-carton-ligne {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.85);
+  animation: mt-carton-ligne 1.6s ease forwards;
+  animation-delay: var(--retard);
+}
+.mt-carton-role {
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #e9dcc0;
+}
+.mt-carton-nom {
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: clamp(1.4rem, 6.5vw, 2.4rem);
+  color: #f0cd5e;
+}
+@keyframes mt-carton-ligne {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mt-carton-sort {
+  to {
+    opacity: 0;
+  }
+}
+.songe.en-pause .mt-carton,
+.songe.en-pause .mt-carton-ligne {
+  animation-play-state: paused;
+}
+.mt-generique-lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.mt-generique-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'role suppr' 'nom suppr';
+  gap: 0.3rem 0.4rem;
+  align-items: center;
+}
+.mt-generique-ligne .mt-role {
+  grid-area: role;
+  font-size: 0.9rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.mt-generique-ligne .mt-qui {
+  grid-area: nom;
+}
+.mt-generique-ligne > button {
+  grid-area: suppr;
+}
+.mt-musique > button {
+  flex: 0 0 auto;
+  width: auto;
+}
+.mt-generique-ligne .saisie {
+  min-width: 0;
+}
+.mt-role {
+  font-style: italic;
+}
+
+/* 6.34 : l'export en film. */
+.export-toile {
+  display: block;
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  margin: 0.8rem auto;
+  border-radius: 0.6rem;
+  background: #000;
+}
+.export-barre {
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.export-barre span {
+  display: block;
+  height: 100%;
+  background: var(--accent, #e8913a);
+  transition: width 0.3s linear;
+}

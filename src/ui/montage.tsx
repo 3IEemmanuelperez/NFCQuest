@@ -19,9 +19,18 @@ import {
   masques,
   couleurDuPlan,
   type Decoupe,
-  type MediaPlan,
+  dureeDansMontage,
+  lignesDuGenerique,
+  GENERIQUE,
+  dureeGenerique,
+  type LigneGenerique,
 } from '../domaine/montage';
-import { neonComics, PALETTE_NEON } from '../domaine/filtres';
+
+/** 6.34 : les rôles proposés pour un nouveau carton (on peut tous les changer). */
+const GENERIQUE_DEPART = ['montage.generique.presente', 'montage.generique.interprete', 'montage.generique.realise'] as const;
+import { PALETTE_NEON } from '../domaine/filtres';
+import { cle, preparer, type Pret } from './montagePrets';
+import { ExportFilm } from './exportFilm';
 import { contexte } from './intemperies';
 import type { Photo } from '../domaine/questadex';
 import { TABLEAUX, type Tableau } from '../domaine/songe';
@@ -32,7 +41,6 @@ import { Bouton } from './commun';
 import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoVivante } from './video';
 
-const cle = (p: { famille: Famille; cibleId: string }) => `${p.famille}:${p.cibleId}`;
 const duree = (s: number) => (s < 60 ? t('montage.secondes', { n: Math.round(s) }) : t('montage.minutes', { m: Math.floor(s / 60), s: String(Math.round(s % 60)).padStart(2, '0') }));
 
 /** Toutes les vidéos, par clé (`famille:cibleId`). */
@@ -93,8 +101,10 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
   const [montages, setMontages] = useState<Montage[]>([]);
   const [edite, setEdite] = useState<Montage>();
   const [joue, setJoue] = useState<Montage>();
+  // 6.34 : le montage qu'on exporte en film.
+  const [exporte, setExporte] = useState<Montage>();
   // 6.33 : l'établi et la projection prennent tout l'écran du Songe.
-  const ouvert = Boolean(edite || joue);
+  const ouvert = Boolean(edite || joue || exporte);
   useEffect(() => {
     onOuvert?.(ouvert);
     if (ouvert) window.scrollTo({ top: 0 });
@@ -102,6 +112,7 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
   const videos = useVideos();
   const relire = () => void listerMontages(base).then(setMontages);
   useEffect(relire, []);
+  if (exporte && videos) return <ExportFilm m={exporte} videos={videos} onFin={() => setExporte(undefined)} />;
   if (joue && videos) return <LecteurMontage m={joue} videos={videos} onFin={() => setJoue(undefined)} />;
   if (edite && videos)
     return (
@@ -136,6 +147,9 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
             </Bouton>
             <Bouton discret onClick={() => setEdite(m)}>
               {t('montage.monter')}
+            </Bouton>
+            <Bouton discret desactive={!m.plans.length || !videos} onClick={() => setExporte(m)}>
+              {t('montage.exporter')}
             </Bouton>
             <Bouton
               discret
@@ -177,6 +191,7 @@ function EditeurMontage({
   const [choisir, setChoisir] = useState(false);
   // 6.33 : le plan qui reçoit un second média.
   const [secondPour, setSecondPour] = useState<string>();
+  const ligne = (i: number, l: Partial<LigneGenerique>) => setM((x) => ({ ...x, generique: (x.generique ?? []).map((y, j) => (j === i ? { ...y, ...l } : y)) }));
   const plan = (id: string, p: Partial<PlanMontage>) => setM((x) => ({ ...x, plans: x.plans.map((y) => (y.id === id ? { ...y, ...p } : y)) }));
   if (secondPour)
     return (
@@ -308,6 +323,40 @@ function EditeurMontage({
       <Bouton icone="ajouter" onClick={() => setChoisir(true)}>
         {t('montage.ajouter')}
       </Bouton>
+      {/* 6.34 : le carton du début, posé sur le premier plan. */}
+      <p class="champ-titre">{t('montage.generique')}</p>
+      <p class="contexte">{t('montage.generique.aide')}</p>
+      <div class="mt-generique-lignes">
+        {(m.generique ?? []).map((l, i) => (
+          <div key={i} class="mt-generique-ligne">
+            <input
+              class="saisie mt-role"
+              aria-label={t('montage.generique.role')}
+              value={l.role}
+              onInput={(e) => ligne(i, { role: (e.target as HTMLInputElement).value })}
+            />
+            <input
+              class="saisie mt-qui"
+              aria-label={t('montage.generique.nom')}
+              placeholder={t('montage.generique.nomExemple')}
+              value={l.nom}
+              onInput={(e) => ligne(i, { nom: (e.target as HTMLInputElement).value })}
+            />
+            <button class="choix mini" aria-label={t('montage.generique.retirer')} onClick={() => setM((x) => ({ ...x, generique: (x.generique ?? []).filter((_, j) => j !== i) }))}>
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+      {!m.generique?.length ? (
+        <button class="choix mini" onClick={() => setM((x) => ({ ...x, generique: GENERIQUE_DEPART.map((k) => ({ role: t(k), nom: '' })) }))}>
+          {t('montage.generique.creer')}
+        </button>
+      ) : (
+        <button class="choix mini" onClick={() => setM((x) => ({ ...x, generique: [...(x.generique ?? []), { role: '', nom: '' }] }))}>
+          {t('montage.generique.ajouter')}
+        </button>
+      )}
       {/* 6.33 : la musique du montage. */}
       <p class="champ-titre">{t('montage.musique')}</p>
       {m.musique ? (
@@ -420,43 +469,6 @@ function ChoixPlans({ figures, videos, onFini, unique = false }: { figures: Phot
 
 // ---------------------------------------------------------------- la projection
 
-/** Ce qu'il faut pour montrer un média : l'adresse de sa photo, ou sa vidéo (filtrées s'il le faut). */
-interface Pret {
-  url?: string;
-  video?: VideoFiche;
-}
-
-/** 6.33 : passer une image (JPEG) au filtre HUB effect ; rendue en JPEG. */
-async function filtrer(donnees: ArrayBuffer, couleur: number): Promise<ArrayBuffer> {
-  const bmp = await createImageBitmap(new Blob([donnees], { type: 'image/jpeg' }));
-  const c = document.createElement('canvas');
-  c.width = bmp.width;
-  c.height = bmp.height;
-  const x = c.getContext('2d', { willReadFrequently: true })!;
-  x.drawImage(bmp, 0, 0);
-  bmp.close();
-  const img = x.getImageData(0, 0, c.width, c.height);
-  neonComics(img.data, c.width, c.height, PALETTE_NEON[couleur % PALETTE_NEON.length]!);
-  x.putImageData(img, 0, 0);
-  const b = await new Promise<Blob>((ok, ko) => c.toBlob((v) => (v ? ok(v) : ko(new Error('toile'))), 'image/jpeg', 0.88));
-  return b.arrayBuffer();
-}
-
-/** Préparer un média d'un plan : sa photo (adresse), ou sa vidéo ; le filtre passe sur chaque image. */
-async function preparer(f: MediaPlan, videos: Map<string, VideoFiche>, neon: number | undefined): Promise<Pret> {
-  const v = f.sorte === 'video' ? videos.get(cle(f)) : undefined;
-  if (v) {
-    if (neon === undefined) return { video: v };
-    const images: ArrayBuffer[] = [];
-    for (const im of v.images) images.push(await filtrer(im, neon));
-    return { video: { ...v, images, id: `${v.id}#neon${neon}` } };
-  }
-  const p = await lireImage(base, f.famille, f.cibleId);
-  if (!p) return {};
-  const donnees = neon === undefined ? p.donnees : await filtrer(p.donnees, neon);
-  return { url: URL.createObjectURL(new Blob([donnees], { type: neon === undefined ? p.type : 'image/jpeg' })) };
-}
-
 interface Projete {
   n: number;
   k: number;
@@ -464,6 +476,7 @@ interface Projete {
   a: Pret;
   b?: Pret;
   couche?: Couche;
+  carton?: boolean;
 }
 
 /** Un média qui remplit sa part du plan (une photo posée, ou une vidéo qui tourne). */
@@ -480,6 +493,7 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
   const [commandes, setCommandes] = useState(false);
   const [fin, setFin] = useState(false);
   const compteur = useRef(0);
+  const cartonVu = useRef(false);
   const masquer = useRef<number | undefined>(undefined);
   const son = useRef<{ source: AudioBufferSourceNode; gain: GainNode } | undefined>(undefined);
 
@@ -569,7 +583,10 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
       };
     }
     if (!a.url && !a.video) return montrer(k + 1);
-    const v: Projete = { n: ++compteur.current, k, plan, a, ...(b ? { b } : {}), ...(couche ? { couche } : {}) };
+    // 6.34 : le carton, au premier passage seulement.
+    const carton = k === 0 && !cartonVu.current && lignesDuGenerique(m).length > 0;
+    if (carton) cartonVu.current = true;
+    const v: Projete = { n: ++compteur.current, k, plan, a, ...(b ? { b } : {}), ...(couche ? { couche } : {}), ...(carton ? { carton } : {}) };
     setVues((l) => [...l.slice(-1), v]);
   };
   useEffect(() => {
@@ -578,7 +595,7 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
   const courant = vues.at(-1);
   useEffect(() => {
     if (!courant || pause || fin) return;
-    const d = dureePlan(courant.plan, courant.a.video) * 1000;
+    const d = dureeDansMontage(m, courant.k, courant.a.video) * 1000;
     const id = window.setTimeout(() => montrer(courant.k + 1), d);
     return () => window.clearTimeout(id);
   }, [courant?.n, pause, fin]);
@@ -632,20 +649,33 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
       );
     } else if (v.couche) corps = <CoucheSonge c={v.couche} sortie={sortie} legende={m.legendes ? 'nom' : 'aucune'} />;
     // 6.33 : le filtre HUB effect entre par des masques : une bande oblique qui balaie, puis la case entière.
+    const lignes = v.carton ? lignesDuGenerique(m) : [];
+    const carton = lignes.length > 0 && (
+      <div class="mt-carton" style={{ '--fin-carton': `${dureeGenerique(lignes.length) - 1}s` }} aria-live="polite">
+        {lignes.map((l, i) => (
+          <p key={i} class="mt-carton-ligne" style={{ '--retard': `${GENERIQUE.entree + i * GENERIQUE.parLigne}s` }}>
+            {l.role && <span class="mt-carton-role">{l.role}</span>}
+            <span class="mt-carton-nom">{l.nom}</span>
+          </p>
+        ))}
+      </div>
+    );
     return neon ? (
       <div key={v.n} class={`mt-neon${sortie ? ' sortie' : ''}`} style={{ '--neon': `rgb(${PALETTE_NEON[couleurDuPlan(v.k) % PALETTE_NEON.length]!.join(',')})` }}>
         {corps}
+        {carton}
       </div>
     ) : (
       <div key={v.n} class="mt-plein">
         {corps}
+        {carton}
       </div>
     );
   };
   return (
     <div
       class={`songe montage${pause ? ' en-pause' : ''}`}
-      style={{ '--duree': `${courant ? Math.max(2, dureePlan(courant.plan, courant.a.video)) : 5}s` }}
+      style={{ '--duree': `${courant ? Math.max(2, dureeDansMontage(m, courant.k, courant.a.video)) : 5}s` }}
       onClick={toucher}
     >
       {!prets && (

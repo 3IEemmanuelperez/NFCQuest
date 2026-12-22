@@ -3320,6 +3320,27 @@ export const fr = {
   'montage.chargerMusique': 'Charger un MP3',
   'montage.retirerMusique': 'Retirer la musique',
   'montage.preparation': 'Préparation des plans… {p} %',
+
+  // ---------------------------------------------------------------- Le carton du début et l'export en film (6.34)
+  'montage.exporter': '⤓ Film',
+  'montage.generique': 'Le carton du début',
+  'montage.generique.aide': 'Il apparaît lentement sur le premier plan, ligne après ligne, le temps de le lire. Le premier plan dure ce qu\'il faut.',
+  'montage.generique.creer': '＋ Présenté par, interprété par…',
+  'montage.generique.ajouter': '＋ Une ligne',
+  'montage.generique.retirer': 'Retirer cette ligne',
+  'montage.generique.role': 'Rôle',
+  'montage.generique.nom': 'Nom',
+  'montage.generique.nomExemple': 'Un nom',
+  'montage.generique.presente': 'Présenté par',
+  'montage.generique.interprete': 'Interprété par',
+  'montage.generique.realise': 'Réalisé par',
+  'montage.export.titre': 'Le film',
+  'montage.export.enCours': 'Le film se tourne… {p} %. Il passe à vitesse réelle : garde l\'écran allumé et Questaria ouverte.',
+  'montage.export.pret': 'Le film est prêt : {fichier}.',
+  'montage.export.partager': 'Enregistrer ou partager',
+  'montage.export.telecharger': '⤓ Télécharger',
+  'montage.export.impossible': 'Ce navigateur ne sait pas enregistrer de vidéo. Essaie avec Safari à jour sur iPhone, ou Chrome.',
+  'montage.export.rate': 'Le film n\'a pas pu être tourné. Réessaie, l\'écran allumé.',
 } as const;
 
 export type Cle = keyof typeof fr;

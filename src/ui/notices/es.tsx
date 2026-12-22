@@ -1529,6 +1529,23 @@ export const CHAPITRES: Chapitre[] = [
             Sube con suavidad, vuelve a empezar si el montaje se repite y se
             apaga con «Fin». Va en tu copia de seguridad con el montaje.
           </li>
+          <li>
+            <strong>El cartón de apertura</strong>: «＋ Presentado por,
+            interpretado por…» propone tres líneas; cambia los papeles como
+            quieras, añade o quita líneas. Solo se muestran las que tienen un
+            nombre. En la proyección aparecen despacio sobre el primer plano,
+            una tras otra, el tiempo de leerlas; el primer plano dura lo
+            necesario.
+          </li>
+          <li>
+            <strong>La película</strong>: «⤓ Película», en la lista de montajes,
+            convierte el montaje en vídeo, MP4 cuando el teléfono sabe
+            escribirlo, con el cartón, los cortes, el efecto HUB, los fundidos y
+            la música. Va a tiempo real: mantén la pantalla encendida y
+            Questaria abierta. Luego «Guardar o compartir» (en iPhone, «Guardar
+            vídeo» la guarda en Fotos) o «Descargar». En la película, las fotos
+            solas se deslizan en lenta deriva, sea cual sea su cuadro.
+          </li>
         </ul>
       </>
     ),

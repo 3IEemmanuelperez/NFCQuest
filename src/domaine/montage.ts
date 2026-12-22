@@ -76,7 +76,28 @@ export interface Montage {
   boucle: boolean;
   /** 6.33 : la musique qui accompagne la projection. */
   musique?: Musique;
+  /** 6.34 : le carton du début (« Présenté par… »), posé sur le premier plan. */
+  generique?: LigneGenerique[];
   creeLe: string;
+}
+
+/** 6.34 : une ligne du carton : le rôle (libre) et le nom. */
+export interface LigneGenerique {
+  role: string;
+  nom: string;
+}
+
+/** Les lignes qu'on montre : celles qui ont un nom. */
+export const lignesDuGenerique = (m: Pick<Montage, 'generique'>): LigneGenerique[] =>
+  (m.generique ?? []).map((l) => ({ role: l.role.trim(), nom: l.nom.trim() })).filter((l) => l.nom);
+
+/**
+ * 6.34 : le temps qu'il faut au carton : une entrée, chaque ligne qui apparaît lentement et qu'on lit,
+ * puis un temps pour finir de lire. Zéro sans carton.
+ */
+export const GENERIQUE = { entree: 0.8, parLigne: 2.4, lecture: 3.6 };
+export function dureeGenerique(n: number): number {
+  return n ? GENERIQUE.entree + n * GENERIQUE.parLigne + GENERIQUE.lecture : 0;
 }
 
 export interface MontageSauvegarde extends Omit<Montage, 'musique'> {
@@ -119,8 +140,14 @@ export function dureePlan(p: PlanMontage, video?: Pick<VideoFiche, 'images' | 'f
   return p.sorte === 'video' && video ? dureeTour(video) * p.fois : p.duree;
 }
 
+/** 6.34 : la durée du plan de rang `i` dans le montage : le premier tient le temps de lire le carton. */
+export function dureeDansMontage(m: Montage, i: number, video?: Pick<VideoFiche, 'images' | 'fps' | 'boucle' | 'fondu'>): number {
+  const d = dureePlan(m.plans[i]!, video);
+  return i === 0 ? Math.max(d, dureeGenerique(lignesDuGenerique(m).length)) : d;
+}
+
 export const dureeMontage = (m: Montage, videos: Map<string, VideoFiche>) =>
-  m.plans.reduce((s, p) => s + dureePlan(p, videos.get(`${p.famille}:${p.cibleId}`)), 0);
+  m.plans.reduce((s, p, i) => s + dureeDansMontage(m, i, videos.get(`${p.famille}:${p.cibleId}`)), 0);
 
 /** Déplacer un plan d'une place (−1 : plus tôt, +1 : plus tard). */
 export function deplacer(plans: PlanMontage[], id: string, sens: -1 | 1): PlanMontage[] {
