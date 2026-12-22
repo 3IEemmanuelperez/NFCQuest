@@ -25,9 +25,12 @@ import {
   type Scene,
   type SonPaysage,
   crete,
+  voile as voileDuCiel,
   bordDeNeige,
   neigeSurArbres,
 } from '../domaine/paysage';
+import { poulsAstre, teinteHaloLune, teinteHaloSoleil } from '../domaine/ciel';
+import { creerNuages, peindreAstre, peindreNuages, type AstreVivant, type NuageVivant } from './ciel';
 import type { StylePaysage } from '../domaine/reglages';
 import { NOMS_MOMENTS } from '../domaine/types';
 import { momentDeLHeure, nomTerrain } from '../domaine/voyage';
@@ -60,6 +63,8 @@ function phosphore(): { ligne: Rgb; noir: Rgb } {
 interface Repere {
   horizon: number;
   astre?: { x: number; y: number; r: number; sorte: 'soleil' | 'lune' };
+  /** 6.23 : l'astre qui respire, peint à chaque image (aussi, voilé, derrière un ciel couvert). */
+  vivant?: AstreVivant;
   eau?: { haut: number; bas: number };
   feu?: { x: number; y: number; s: number };
   /** Les lumières des fenêtres, la nuit. */
@@ -541,63 +546,29 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
   }
   const a = astre(scene.heure);
   const couvert = scene.meteo === 'couvert' || scene.meteo === 'pluie' || scene.meteo === 'orage' || scene.meteo === 'neige' || scene.meteo === 'brouillard';
-  if (!couvert || fil) {
+  // 6.23 : l'astre n'est plus peint dans le fond : il respire, à chaque image (ui/ciel.ts). On garde sa place.
+  // Derrière un ciel couvert ou le brouillard, on le devine encore ; sous la pluie, la neige, l'orage, non.
+  const devine = scene.meteo === 'couvert' || scene.meteo === 'brouillard';
+  if (!couvert || fil || devine) {
     const marge = H * 0.12;
     const r0 = Math.max(6, g.L * (a.sorte === 'soleil' ? 0.065 : 0.05));
     const x = r0 + a.x * (W - 2 * r0);
     // En grand, l'arc ne monte pas jusqu'en haut de l'écran : le soir reste bas sur l'horizon.
     const y = horizon - Math.min(horizon - marge, g.L * 1.3) * a.hauteur;
-    rep.astre = { x, y, r: r0, sorte: a.sorte };
-    if (fil) {
-      cc.strokeStyle = css(ph.ligne, couvert ? 0.35 : 0.9);
-      cc.lineWidth = 1.4;
-      cc.beginPath();
-      cc.arc(x, y, r0, 0, 6.283);
-      cc.stroke();
-      if (a.sorte === 'soleil') {
-        cc.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const ang = (k * Math.PI) / 4;
-          cc.moveTo(x + Math.cos(ang) * r0 * 1.4, y + Math.sin(ang) * r0 * 1.4);
-          cc.lineTo(x + Math.cos(ang) * r0 * 1.9, y + Math.sin(ang) * r0 * 1.9);
-        }
-        cc.stroke();
-      } else {
-        cc.beginPath();
-        cc.arc(x + r0 * 0.35, y - r0 * 0.1, r0 * 0.8, 0, 6.283);
-        cc.stroke();
-      }
-    } else if (a.sorte === 'soleil') {
-      const tt = teinteSoleil(a.hauteur);
-      const r = r0 + (tt.agrandi * g.L) / 200;
-      const halo = cc.createRadialGradient(x, y, r * 0.8, x, y, r * 3.2);
-      halo.addColorStop(0, css(tt.halo, 0.55));
-      halo.addColorStop(1, css(tt.halo, 0));
-      cc.fillStyle = halo;
-      cc.fillRect(0, 0, W, H);
-      cc.fillStyle = css(tt.disque);
-      cc.beginPath();
-      cc.arc(x, y, r, 0, 6.283);
-      cc.fill();
-    } else {
-      const teinte: Rgb = a.hauteur < 0.2 ? [235, 220, 170] : [242, 242, 235];
-      const halo = cc.createRadialGradient(x, y, r0, x, y, r0 * 2.6);
-      halo.addColorStop(0, 'rgba(200, 205, 220, 0.25)');
-      halo.addColorStop(1, 'rgba(200, 205, 220, 0)');
-      cc.fillStyle = halo;
-      cc.fillRect(0, 0, W, H);
-      cc.fillStyle = css(teinte);
-      cc.beginPath();
-      cc.arc(x, y, r0, 0, 6.283);
-      cc.fill();
-      // Quelques mers sombres sur la lune.
-      cc.fillStyle = 'rgba(150, 150, 160, 0.35)';
-      for (const [dx, dy, rr] of [[-0.3, -0.2, 0.25], [0.25, 0.15, 0.2], [0.05, -0.35, 0.13]] as const) {
-        cc.beginPath();
-        cc.arc(x + dx * r0, y + dy * r0, rr * r0, 0, 6.283);
-        cc.fill();
-      }
-    }
+    if (!couvert || fil) rep.astre = { x, y, r: r0, sorte: a.sorte };
+    const soleil = a.sorte === 'soleil';
+    const tt = teinteSoleil(a.hauteur);
+    rep.vivant = {
+      x,
+      y,
+      r: soleil && !fil ? r0 + (tt.agrandi * g.L) / 200 : r0,
+      sorte: a.sorte,
+      disque: soleil ? tt.disque : a.hauteur < 0.2 ? [235, 220, 170] : [242, 242, 235],
+      halo: soleil ? teinteHaloSoleil(a.x, a.hauteur, bas) : teinteHaloLune(a.hauteur),
+      pouls: poulsAstre(scene.graine, a.sorte),
+      voile: couvert && !fil,
+      jour: l > 0.6,
+    };
   }
 
   // La terre : les couches, du lointain au premier plan.
@@ -856,14 +827,6 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
 
 // ---------------------------------------------------------------- l'animation
 
-interface Nuage {
-  x: number;
-  y: number;
-  l: number;
-  v: number;
-  bosses: [number, number, number][];
-}
-
 interface Etoile {
   x: number;
   y: number;
@@ -894,11 +857,12 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     let W = 0;
     let H = 0;
     let fond: Fond | undefined;
-    let nuages: Nuage[] = [];
+    let nuages: NuageVivant[] = [];
+    // Le temps écoulé depuis la dernière image : les nuages avancent en pixels par seconde.
+    let pas = 0;
     let etoiles: Etoile[] = [];
     const vols: Vol[] = [];
     const r = Math.random;
-    const h = hasardAGraine(scene.graine ^ 0xc1e1);
     const preparer = () => {
       const dpr = Math.min(2, devicePixelRatio || 1);
       W = cv.clientWidth;
@@ -920,22 +884,27 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
           etoiles.push({ x: he() * W, y: he() * he() * hz * 0.92, r: v < 0.06 ? 1.3 : v < 0.3 ? 0.95 : 0.6, phase: he() * 6 });
         }
       }
-      // Les nuages : quelques-uns par beau temps, tout un plafond quand il pleut.
-      const nb = { clair: 2, vent: 4, canicule: 1, couvert: 7, pluie: 8, orage: 9, neige: 7, brouillard: 4 }[scene.meteo ?? 'clair'];
-      nuages = Array.from({ length: nb }, () => {
-        const l0 = W * (0.12 + h() * 0.18) * (nb > 5 ? 1.5 : 1);
-        return {
-          x: h() * (W + l0) - l0,
-          y: hz * (0.1 + h() * 0.45),
-          l: l0,
-          v: (scene.meteo === 'vent' ? 0.35 : 0.06) * (0.6 + h() * 0.8),
-          bosses: Array.from({ length: 5 }, () => [h() - 0.5, h() * 0.3, 0.18 + h() * 0.2] as [number, number, number]),
-        };
-      });
+      // 6.23 : les nuages du jour, peints une fois chacun ; ils glissent ensuite, du lointain au premier plan.
+      const ast = astre(scene.heure);
+      const { bas } = couleursCiel(scene.heure, scene.meteo);
+      nuages = creerNuages(
+        {
+          graine: scene.graine,
+          ...(scene.meteo ? { meteo: scene.meteo } : {}),
+          lumiere: l,
+          voile: voileDuCiel(scene.meteo),
+          cielBas: bas,
+          ...(ast.sorte === 'soleil' && ast.hauteur < 0.3 ? { soleilBas: teinteHaloSoleil(ast.x, ast.hauteur, bas) } : {}),
+          lune: ast.sorte === 'lune',
+          orage: scene.meteo === 'orage',
+        },
+        W,
+        hz,
+        dpr,
+        fil ? ph.ligne : undefined,
+      );
     };
     preparer();
-    const voile = scene.meteo === 'orage' ? 0.7 : scene.meteo === 'pluie' || scene.meteo === 'neige' ? 0.55 : scene.meteo === 'couvert' ? 0.45 : 0;
-    const teinteNuage: Rgb = melanger([250, 250, 252], [60, 62, 72], Math.min(1, voile * 0.9 + (1 - l) * 0.9));
     const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'brouillard'].includes(scene.meteo ?? '');
     let prochainVol = 2 + r() * 6;
     let t = 0;
@@ -950,36 +919,9 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
         ctx.fillStyle = fil ? css(ph.ligne, a * 0.8) : `rgba(250, 248, 236, ${a})`;
         ctx.fillRect(e.x, e.y, e.r * 1.4, e.r * 1.4);
       }
-      for (const n of nuages) {
-        if (!calme) {
-          n.x += n.v;
-          if (n.x > W + n.l * 0.6) n.x = -n.l * 1.2;
-        }
-        if (fil) {
-          ctx.strokeStyle = css(ph.ligne, 0.4);
-          ctx.lineWidth = 1;
-        } else ctx.fillStyle = css(teinteNuage, 0.55 + voile * 0.4);
-        ctx.beginPath();
-        if (fil) {
-          // En fil de fer, le nuage n'est qu'un contour festonné sur une ligne de base.
-          const bosses = [...n.bosses].sort((a, b) => a[0] - b[0]);
-          const g0 = n.x + n.l * 0.5 + bosses[0]![0] * n.l * 0.8 - bosses[0]![2] * n.l;
-          ctx.moveTo(g0, n.y);
-          for (const [dx, , rr] of bosses) {
-            const cx = n.x + n.l * 0.5 + dx * n.l * 0.8;
-            ctx.ellipse(cx, n.y, rr * n.l, rr * n.l * 0.55, 0, Math.PI, 0);
-          }
-          ctx.closePath();
-          ctx.stroke();
-        } else {
-          for (const [dx, dy, rr] of n.bosses) {
-            const cx = n.x + n.l * 0.5 + dx * n.l * 0.8;
-            ctx.moveTo(cx + rr * n.l, n.y - dy * n.l * 0.3);
-            ctx.ellipse(cx, n.y - dy * n.l * 0.3, rr * n.l, rr * n.l * 0.42, 0, 0, 6.283);
-          }
-          ctx.fill();
-        }
-      }
+      // 6.23 : le soleil ou la lune, qui respire ; puis les nuages, qui passent devant.
+      if (fond.rep.vivant) peindreAstre(ctx, fond.rep.vivant, t, calme, fil ? { ligne: ph.ligne } : undefined);
+      peindreNuages(ctx, nuages, calme ? 0 : pas, W);
       ctx.drawImage(fond.terre, 0, 0, W, H);
       const rep = fond.rep;
       // Les reflets sur l'eau : une colonne sous l'astre, et des éclats qui scintillent.
@@ -1047,6 +989,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       const dt = dernier ? Math.min(0.1, (ms - dernier) / 1000) : 1 / 30;
       dernier = ms;
       t += dt;
+      pas = dt;
       if (oiseaux && t > prochainVol && fond) {
         prochainVol = t + 12 + r() * 18;
         const gauche = r() < 0.5;
@@ -1056,6 +999,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     };
     const surTaille = () => {
       preparer();
+      pas = 0;
       dessine();
     };
     window.addEventListener('resize', surTaille);

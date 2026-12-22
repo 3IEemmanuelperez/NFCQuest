@@ -196,7 +196,16 @@ export const CHAPITRES: Chapitre[] = [
             line, it ripples like the ridges. The place you are in sets its buildings on
             it (village, town, fortress, ruins, shrine, port…). The sky follows
             the time of day: the sun and moon on their arc, stars at night, and
-            the day’s weather. Each halt moves the horizon on; while the
+            the day’s weather. The sun and moon breathe in their halo, like the die that
+            glows on a critical: white in the morning, yellow at noon, orange in
+            the evening, ember at sunset, silver at night. Each day has its own
+            breath; some days the sun casts long rays, some nights the pale moon
+            shines out within a ring. Behind an overcast sky or fog, you can
+            still make it out. Clouds have their shapes: billowing cumulus on a
+            flat base, cirrus combed out high up, long grey sheets, storm
+            towers; gilded by dawn and sunset, rimmed with silver under the
+            moon. They drift slowly, from far to near, giving you time to watch
+            them (faster when the wind blows). Each halt moves the horizon on; while the
             Company stays, it holds still. Once the day is closed, a fire glows
             at camp. On it: the day, the time of day and the weather, then the
             place or the terrain. Tap it to gaze at it full screen, with the

@@ -198,7 +198,17 @@ export const CHAPITRES: Chapitre[] = [
             nunca es una regla, ondula como las crestas. El lugar donde estás pone en él sus
             edificios (aldea, ciudad, fortaleza, ruinas, santuario, puerto…).
             El cielo sigue el momento del día: el sol y la luna en su arco, las
-            estrellas de noche y el tiempo del día. Cada alto hace avanzar el
+            estrellas de noche y el tiempo del día. El sol y la luna respiran en su halo, como el dado que brilla
+            en un crítico: blanco por la mañana, amarillo a mediodía, anaranjado
+            por la tarde, brasa al ocaso, plata de noche. Cada día tiene su
+            aliento; algunos días el sol lanza largos rayos, algunas noches la
+            luna, pálida, irradia dentro de un anillo. Tras un cielo cubierto o
+            la niebla, aún se adivina. Las nubes tienen su forma: cúmulos que
+            brotan sobre una base plana, cirros peinados muy alto, largas capas
+            de los días grises, torres de tormenta; doradas por el alba y el
+            ocaso, ribeteadas de plata bajo la luna. Pasan despacio, de lejos a
+            cerca, dando tiempo a contemplarlas (más deprisa cuando sopla el
+            viento). Cada alto hace avanzar el
             horizonte; mientras la Compañía se queda, no se mueve. Con la
             jornada cerrada, una hoguera brilla en el campamento. Encima: el
             día, el momento y el tiempo, luego el lugar o el terreno. Tócalo

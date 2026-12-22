@@ -195,7 +195,16 @@ export const CHAPITRES: Chapitre[] = [
             n’est jamais une règle, il ondule comme les crêtes. Le lieu où tu te trouves y pose ses bâtisses
             (village, ville, forteresse, ruines, sanctuaire, port…). Le ciel
             suit le moment de la journée : le soleil et la lune sur leur arc,
-            les étoiles la nuit, et la météo du jour. Chaque halte fait avancer
+            les étoiles la nuit, et la météo du jour. Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
+            un critique : blanc le matin, jaune à midi, orangé le soir, braise au
+            couchant, argent la nuit. Chaque jour a son souffle ; certains jours
+            le soleil darde de longs rais, certaines nuits la lune, blafarde,
+            rayonne dans un anneau. Derrière un ciel couvert ou le brouillard, on
+            le devine encore. Les nuages ont leur forme : cumulus bourgeonnants
+            sur une base plate, cirrus peignés très haut, longues nappes des jours
+            gris, tours de l’orage ; dorés par l’aube et le couchant, ourlés
+            d’argent sous la lune. Ils passent lentement, du lointain au premier
+            plan, le temps de les contempler (plus vite quand le vent souffle). Chaque halte fait avancer
             l’horizon ; tant que la Compagnie reste, il ne bouge pas. Journée
             close, un feu brille au camp. Dessus : le jour, le moment et la
             météo, puis le lieu ou le terrain. Touche-le pour le contempler en
