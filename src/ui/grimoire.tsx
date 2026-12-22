@@ -3,13 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Id } from '../domaine/types';
 import { EcranBestiaire } from './bestiaire';
 import { EcranCompagnie } from './compagnie';
-import { OngletCombat, useCombat } from './melee';
+import { FicheACote, OngletCombat, ouvrirFicheLaterale, useCombat, useFicheLaterale } from './melee';
+import { useGrimoireOuvert } from './grimoireOuvert';
+import { t, table } from '../i18n';
 import { RecueilSorts } from './sorts';
 import { EcranQuestadex } from './questadex';
 import { EcranAtlas } from './atlas';
 import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
-import { table } from '../i18n';
 
 const NOMS = table<OngletHaut>({
   compagnie: 'grimoire.compagnie',
@@ -35,6 +36,13 @@ const SIGNES: Record<OngletHaut, string> = {
 export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => void }) {
   const nav = useNavigation();
   const combat = useCombat();
+  // 6.20 : en mode grimoire, le combat se joue au centre ; ses fiches s'ouvrent ici.
+  const ouvert = useGrimoireOuvert();
+  const aCote = useFicheLaterale();
+  const combatAuCentre = ouvert && combat.length > 0;
+  useEffect(() => {
+    if (!combatAuCentre && aCote) ouvrirFicheLaterale(undefined);
+  }, [combatAuCentre]);
   // Chaque onglet n'est monté qu'une fois visité, puis gardé : une saisie en cours survit aux allers-retours.
   const [visites, setVisites] = useState(new Set<OngletHaut>([nav.haut]));
   useEffect(() => {
@@ -52,7 +60,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
             aria-label={o === 'combat' && combat.length > 0 ? `${NOMS[o]} (${combat.length})` : NOMS[o]}
             title={NOMS[o]}
             class={nav.haut === o ? 'choix actif onglet-icone' : 'choix onglet-icone'}
-            onClick={() => allerA({ haut: o })}
+            onClick={() => (ouvrirFicheLaterale(undefined), allerA({ haut: o }))}
           >
             <span aria-hidden="true">{SIGNES[o]}</span>
             {o === 'combat' && combat.length > 0 && (
@@ -63,15 +71,18 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
           </button>
         ))}
       </div>
-      <div hidden={nav.haut !== 'compagnie'}>{visites.has('compagnie') && <EcranCompagnie />}</div>
-      <div hidden={nav.haut !== 'bestiaire'}>
+      {combatAuCentre && aCote && <FicheACote f={aCote} />}
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'compagnie'}>{visites.has('compagnie') && <EcranCompagnie />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'bestiaire'}>
         {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} />}
       </div>
-      <div hidden={nav.haut !== 'questadex'}>{visites.has('questadex') && <EcranQuestadex />}</div>
-      <div hidden={nav.haut !== 'atlas'}>{visites.has('atlas') && <EcranAtlas />}</div>
-      <div hidden={nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
-      <div hidden={nav.haut !== 'combat'}>{visites.has('combat') && <OngletCombat onCombatNote={onCombatNote} />}</div>
-      <div hidden={nav.haut !== 'regles'}>{visites.has('regles') && <OngletRegles />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'questadex'}>{visites.has('questadex') && <EcranQuestadex />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'atlas'}>{visites.has('atlas') && <EcranAtlas />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'combat'}>
+        {combatAuCentre ? <p class="contexte">{t('melee.auCentre')}</p> : visites.has('combat') && <OngletCombat onCombatNote={onCombatNote} />}
+      </div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'regles'}>{visites.has('regles') && <OngletRegles />}</div>
     </section>
   );
 }

@@ -1426,7 +1426,11 @@ export const CHAPITRES: Chapitre[] = [
             side by side like a GM screen: the Grimoire on the left, the Quest
             in the middle, the Dice on the right. Each column scrolls on its
             own, and a roll made from a sheet shows at once in the Dice column,
-            with its damage ready to roll. Turn the tablet back to portrait and
+            with its damage ready to roll. During a fight, the fight is played
+            in the middle (a “✦ Quest” tab takes you back to your day) and a
+            combatant’s sheet, monster or hero, opens on the left in the
+            Grimoire: you read its attacks without losing sight of the turn
+            order. Turn the tablet back to portrait and
             the tabs return at the bottom. On by default; untick it to keep the
             tabs.
           </li>

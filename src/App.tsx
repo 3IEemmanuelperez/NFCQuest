@@ -47,7 +47,7 @@ import { Grimoire } from './ui/grimoire';
 import { t } from './i18n';
 import { ReposNuit } from './ui/compagnie';
 import { EcranMatin, QuiTAccompagne } from './ui/quetes';
-import { AppliquerJet } from './ui/melee';
+import { AppliquerJet, OngletCombat, useCombat } from './ui/melee';
 import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
@@ -155,6 +155,13 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   useEffect(() => surveillerHautDePage(), []);
   // 6.12 : le mode grimoire, les trois onglets côte à côte sur un grand écran en paysage.
   const ouvert = useGrimoireOuvert();
+  const enCombat = useCombat().length > 0;
+  const combatAuCentre = ouvert && enCombat;
+  const [centre, setCentre] = useState<'combat' | 'quete'>('combat');
+  // Un nouveau combat ramène le centre au combat.
+  useEffect(() => {
+    if (enCombat) setCentre('combat');
+  }, [enCombat]);
   const [grimoireVu, setGrimoireVu] = useState(false);
   useEffect(() => {
     if (nav.onglet === 'grimoire' || ouvert) setGrimoireVu(true);
@@ -235,9 +242,32 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       </div>
       <div data-colonne="quete" hidden={!ouvert && nav.onglet !== 'quete'}>
         {doublon && <p class="carte info">{t('app.doublon')}</p>}
-        <Garde cle={vue}>
-          <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
-        </Garde>
+        {/* 6.20 : en mode grimoire, le combat en cours se joue au centre ; un onglet ramène à la quête. */}
+        {combatAuCentre && (
+          <div class="centre-onglets" role="tablist">
+            <button role="tab" aria-selected={centre === 'combat'} class={centre === 'combat' ? 'choix actif' : 'choix'} onClick={() => setCentre('combat')}>
+              {t('melee.ongletCombat')}
+            </button>
+            <button role="tab" aria-selected={centre === 'quete'} class={centre === 'quete' ? 'choix actif' : 'choix'} onClick={() => setCentre('quete')}>
+              {t('melee.ongletQuete')}
+            </button>
+          </div>
+        )}
+        {combatAuCentre && centre === 'combat' ? (
+          <Garde>
+            <OngletCombat
+              lateral
+              onCombatNote={(entreeId) => {
+                setVue({ type: 'combat', entreeId });
+                setCentre('quete');
+              }}
+            />
+          </Garde>
+        ) : (
+          <Garde cle={vue}>
+            <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
+          </Garde>
+        )}
       </div>
       <div data-colonne="des" hidden={!ouvert && nav.onglet !== 'des'}>
         <OngletDes suites={ouvert}>

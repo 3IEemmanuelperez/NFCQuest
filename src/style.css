@@ -6216,3 +6216,16 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .ar-dd .saisie {
   margin-bottom: 0.4rem;
 }
+
+/* 6.20 : en mode grimoire, le combat au centre et son onglet de retour à la quête */
+.centre-onglets {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0;
+  background: var(--fond);
+}

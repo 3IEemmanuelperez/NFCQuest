@@ -3156,4 +3156,10 @@ export const en: Dictionnaire = {
   'ar.effacer': 'Erase this Action',
   'ar.effacerQ': 'Erase “{titre}” and its journal entry? HP and time already spent stay as they are.',
   'ar.effacerOui': 'Erase',
+
+  // ---------------------------------------------------------------- Combat in the middle (6.20)
+  'melee.fermerFiche': 'Close the sheet',
+  'melee.auCentre': 'The fight is played in the middle. Tap “Sheet” on a combatant: their sheet opens here.',
+  'melee.ongletCombat': '⚔ Fight',
+  'melee.ongletQuete': '✦ Quest',
 };

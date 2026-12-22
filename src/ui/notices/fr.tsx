@@ -1448,7 +1448,10 @@ export const CHAPITRES: Chapitre[] = [
             MJ : le Grimoire à gauche, la Quête au centre, les Dés à droite.
             Chaque colonne défile pour elle-même, et un jet lancé d’une fiche
             s’affiche aussitôt dans la colonne des Dés, avec ses dégâts à
-            lancer. Remets la tablette en portrait et tu retrouves les onglets
+            lancer. Pendant un combat, le combat se joue au centre (un onglet
+            « ✦ Quête » y ramène ta journée) et la fiche d’un combattant,
+            monstre ou héros, s’ouvre à gauche dans le Grimoire : tu lis ses
+            attaques sans perdre l’ordre des tours de vue. Remets la tablette en portrait et tu retrouves les onglets
             en bas. Coché par défaut ; décoche-le pour garder les onglets.
           </li>
           <li>

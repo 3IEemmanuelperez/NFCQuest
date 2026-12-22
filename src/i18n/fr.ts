@@ -3154,6 +3154,12 @@ export const fr = {
   'ar.effacer': 'Effacer cette Action',
   'ar.effacerQ': 'Effacer « {titre} » et son entrée du journal ? Les PV et le temps déjà passés restent.',
   'ar.effacerOui': 'Effacer',
+
+  // ---------------------------------------------------------------- Combat au centre (6.20)
+  'melee.fermerFiche': 'Fermer la fiche',
+  'melee.auCentre': 'Le combat se joue au centre. Touche « Fiche » sur un combattant : sa fiche s’ouvre ici.',
+  'melee.ongletCombat': '⚔ Combat',
+  'melee.ongletQuete': '✦ Quête',
 } as const;
 
 export type Cle = keyof typeof fr;

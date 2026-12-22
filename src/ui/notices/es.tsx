@@ -1460,7 +1460,11 @@ export const CHAPITRES: Chapitre[] = [
             Grimorio a la izquierda, la Gesta en el centro, los Dados a la
             derecha. Cada columna se desplaza por su cuenta, y una tirada hecha
             desde una ficha aparece enseguida en la columna de los Dados, con
-            sus daños listos para tirar. Vuelve a poner la tableta en vertical
+            sus daños listos para tirar. Durante un combate, el combate se
+            juega en el centro (una pestaña «✦ Gesta» te devuelve a tu jornada)
+            y la ficha de un combatiente, monstruo o héroe, se abre a la
+            izquierda en el Grimorio: lees sus ataques sin perder de vista el
+            orden de turnos. Vuelve a poner la tableta en vertical
             y recuperas las pestañas abajo. Activado por defecto; desmárcalo
             para conservar las pestañas.
           </li>

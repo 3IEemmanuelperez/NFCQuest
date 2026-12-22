@@ -594,6 +594,41 @@ function combattantHeros(h: Heros): Combattant {
   };
 }
 
+// ---------------------------------------------------------------- 6.20 : la fiche à côté du combat
+
+/**
+ * En mode grimoire (tablette en paysage), le combat se joue au centre et la fiche d'un combattant
+ * s'ouvre à gauche, dans le Grimoire : on lit le monstre sans perdre le combat de vue.
+ */
+export type FicheLaterale = { type: "creature"; c: Creature; cle: string } | { type: "heros"; id: string };
+let ficheLaterale: FicheLaterale | undefined;
+const abonnesFiche = new Set<(f: FicheLaterale | undefined) => void>();
+export function ouvrirFicheLaterale(f: FicheLaterale | undefined) {
+  ficheLaterale = f;
+  abonnesFiche.forEach((x) => x(f));
+}
+export function useFicheLaterale(): FicheLaterale | undefined {
+  const [f, setF] = useState(ficheLaterale);
+  useEffect(() => {
+    abonnesFiche.add(setF);
+    return () => void abonnesFiche.delete(setF);
+  }, []);
+  return f;
+}
+
+/** La fiche ouverte depuis le combat, dans la colonne du Grimoire. */
+export function FicheACote({ f }: { f: FicheLaterale }) {
+  const fermer = () => ouvrirFicheLaterale(undefined);
+  return f.type === "creature" ? (
+    <>
+      <BandeauCombattant cle={f.cle} ca={f.c.ca.split(" ")[0] ?? "?"} />
+      <FicheCreature key={f.cle} c={f.c} onRetour={fermer} retour={t("melee.fermerFiche")} />
+    </>
+  ) : (
+    <FicheHeros key={f.id} id={f.id} enCombat onRetour={fermer} />
+  );
+}
+
 // ---------------------------------------------------------------- l'onglet Combat
 
 type Vue =
@@ -604,9 +639,13 @@ type Vue =
 
 export function OngletCombat({
   onCombatNote,
+  lateral = false,
 }: {
   onCombatNote: (entreeId: Id) => void;
+  /** 6.20 : le combat au centre ; les fiches s'ouvrent à côté, dans le Grimoire. */
+  lateral?: boolean;
 }) {
+  const aCote = useFicheLaterale();
   const cs = useCombat();
   const [b, setB] = useState<Bestiaire>();
   const [heros, setHeros] = useState<Heros[]>([]);
@@ -624,24 +663,32 @@ export function OngletCombat({
   if (!b) return <p class="contexte">{t("melee.ouverture")}</p>;
 
   const parHeros = new Map(heros.map((h) => [h.id, h]));
+  const ouvrirFiche = (c: Combattant) => {
+    if (lateral) {
+      ouvrirFicheLaterale(
+        surFiche(c) ? { type: "heros", id: c.herosId! } : { type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle },
+      );
+      return;
+    }
+    if (surFiche(c)) setVue({ type: "heros", id: c.herosId! });
+    else setVue({ type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle });
+  };
 
   // La barre des fiches : passer du combat à chaque combattant, et revenir.
   const barre = cs.length > 0 && (
     <div class="barre-fiches" role="tablist">
       <button
-        class={vue.type === "suivi" ? "puce actif" : "puce"}
-        onClick={() => setVue({ type: "suivi" })}
+        class={(lateral ? !aCote : vue.type === "suivi") ? "puce actif" : "puce"}
+        onClick={() => (lateral ? ouvrirFicheLaterale(undefined) : setVue({ type: "suivi" }))}
       >
         {t("melee.combat")}
       </button>
       {cs.map((c) => {
-        const actif =
-          (vue.type === "heros" && vue.id === c.herosId) ||
-          (vue.type === "creature" && c.cle === vue.cle);
-        const ouvrir = () =>
-          surFiche(c)
-            ? setVue({ type: "heros", id: c.herosId! })
-            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle });
+        const actif = lateral
+          ? (aCote?.type === "heros" && aCote.id === c.herosId) || (aCote?.type === "creature" && aCote.cle === c.cle)
+          : (vue.type === "heros" && vue.id === c.herosId) ||
+            (vue.type === "creature" && c.cle === vue.cle);
+        const ouvrir = () => ouvrirFiche(c);
         return (
           <button
             key={c.cle}
@@ -689,11 +736,7 @@ export function OngletCombat({
         heros={parHeros}
         tous={heros}
         onRafraichir={() => setRev((r) => r + 1)}
-        onOuvrir={(c) =>
-          surFiche(c)
-            ? setVue({ type: "heros", id: c.herosId! })
-            : setVue({ type: "creature", c: b.parId.get(c.creatureId!)!, cle: c.cle })
-        }
+        onOuvrir={ouvrirFiche}
         onCombatNote={onCombatNote}
       />
     </>

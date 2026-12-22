@@ -3156,4 +3156,10 @@ export const es: Dictionnaire = {
   'ar.effacer': 'Borrar esta Acción',
   'ar.effacerQ': '¿Borrar «{titre}» y su entrada del diario? Los PG y el tiempo ya pasado se quedan.',
   'ar.effacerOui': 'Borrar',
+
+  // ---------------------------------------------------------------- Combate en el centro (6.20)
+  'melee.fermerFiche': 'Cerrar la ficha',
+  'melee.auCentre': 'El combate se juega en el centro. Toca «Ficha» en un combatiente: su ficha se abre aquí.',
+  'melee.ongletCombat': '⚔ Combate',
+  'melee.ongletQuete': '✦ Gesta',
 };
