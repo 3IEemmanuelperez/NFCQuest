@@ -5970,3 +5970,30 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .carte .alerte {
   padding-left: 0.75rem;
 }
+
+/* 6.16 : la page des remerciements, en orange Questaria sur fond noir */
+.merci {
+  margin: 0.5rem 0;
+  padding: 1.75rem 1.25rem 2rem;
+  border-radius: 16px;
+  background: #000;
+  color: var(--accent);
+  text-align: center;
+  line-height: 1.6;
+}
+.merci-logo {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  margin: 0 auto 1.5rem;
+  filter: drop-shadow(0 0 18px rgba(232, 135, 58, 0.35));
+}
+.merci p {
+  margin: 0 0 1rem;
+}
+.merci-envoi {
+  margin-top: 1.75rem !important;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}

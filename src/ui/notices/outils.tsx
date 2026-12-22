@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { NOMS_BADGES, type BadgeId } from "../../badges";
 import type { NomIcone } from "../icones";
+import logo from "../../assets/questaria-logo.svg";
 
 export interface Chapitre {
   id: string;
@@ -40,5 +41,21 @@ export function ListeBadges({ roles }: { roles: { b: BadgeId; role: string }[] }
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * 6.16 : la page des remerciements, après les crédits. Le logo en haut, le texte d'Emmanuel en orange
+ * Questaria sur fond noir. Chaque paragraphe est une ligne du tableau ; le dernier est l'envoi.
+ */
+export function PageMerci({ paragraphes, envoi }: { paragraphes: ComponentChildren[]; envoi: string }) {
+  return (
+    <div class="merci">
+      <img class="merci-logo" src={logo} alt="Questaria" />
+      {paragraphes.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+      <p class="merci-envoi">{envoi}</p>
+    </div>
   );
 }

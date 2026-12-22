@@ -1,7 +1,7 @@
 // La notice en français : la référence (5.34). Les autres langues suivent les mêmes chapitres.
 import type { BadgeId } from "../../badges";
 import { ICONES } from "../icones";
-import { Geste, ListeBadges, Recit, type Chapitre } from "./outils";
+import { Geste, ListeBadges, PageMerci, Recit, type Chapitre } from "./outils";
 
 const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   {
@@ -1630,6 +1630,28 @@ export const CHAPITRES: Chapitre[] = [
           1.1).
         </p>
       </>
+    ),
+  },
+  {
+    id: "merci",
+    icone: "soin",
+    titre: "Remerciements",
+    contenu: (
+      <PageMerci
+        paragraphes={[
+          "Je remercie mes parents pour leur patience et tout leur soutien.",
+          "Ma fille aînée, pour être là depuis toujours, pour son amour et son soutien inébranlable.",
+          "Mon fils, pour avoir contrarié sa mère en aimant comme il se doit le jeu vidéo.",
+          "Ma petite dernière, pour avoir, sans le savoir, initié ce beau projet.",
+          "À tous, merci, et je n’oublie pas de vous dire que je vous aime.",
+          <>
+            Et enfin, <em>last but not least</em>…
+            <br />
+            Je remercie Claude pour tout ce que nous avons accompli et construit ensemble.
+          </>,
+        ]}
+        envoi="À tous, bonne quête !"
+      />
     ),
   },
 ];

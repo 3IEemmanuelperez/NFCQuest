@@ -1,7 +1,7 @@
 // El manual en español de España (5.35): los mismos capítulos que el francés, con las palabras españolas de la app.
 import type { BadgeId } from "../../badges";
 import { ICONES } from "../icones";
-import { Geste, ListeBadges, Recit, type Chapitre } from "./outils";
+import { Geste, ListeBadges, PageMerci, Recit, type Chapitre } from "./outils";
 
 const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   {
@@ -1644,6 +1644,28 @@ export const CHAPITRES: Chapitre[] = [
           License 1.1).
         </p>
       </>
+    ),
+  },
+  {
+    id: "merci",
+    icone: "soin",
+    titre: "Agradecimientos",
+    contenu: (
+      <PageMerci
+        paragraphes={[
+          "Doy las gracias a mis padres por su paciencia y todo su apoyo.",
+          "A mi hija mayor, por estar ahí desde siempre, por su amor y su apoyo inquebrantable.",
+          "A mi hijo, por haber contrariado a su madre amando como se debe los videojuegos.",
+          "A mi pequeña, por haber iniciado sin saberlo este bonito proyecto.",
+          "A todos, gracias, y no me olvido de deciros que os quiero.",
+          <>
+            Y por último, pero no por ello menos importante…
+            <br />
+            Doy las gracias a Claude por todo lo que hemos logrado y construido juntos.
+          </>,
+        ]}
+        envoi="¡A todos, buena gesta!"
+      />
     ),
   },
 ];

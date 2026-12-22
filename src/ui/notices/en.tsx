@@ -1,7 +1,7 @@
 // The handbook in English (5.34): the same chapters as the French one, with the app's English words.
 import type { BadgeId } from "../../badges";
 import { ICONES } from "../icones";
-import { Geste, ListeBadges, Recit, type Chapitre } from "./outils";
+import { Geste, ListeBadges, PageMerci, Recit, type Chapitre } from "./outils";
 
 const ROLE_BADGES: { b: BadgeId; role: string }[] = [
   {
@@ -1604,6 +1604,28 @@ export const CHAPITRES: Chapitre[] = [
           Title font: Cinzel, by Natanael Gama (SIL Open Font License 1.1).
         </p>
       </>
+    ),
+  },
+  {
+    id: "merci",
+    icone: "soin",
+    titre: "Acknowledgements",
+    contenu: (
+      <PageMerci
+        paragraphes={[
+          "I thank my parents for their patience and all their support.",
+          "My eldest daughter, for always being there, for her love and her unwavering support.",
+          "My son, for annoying his mother by loving video games as one should.",
+          "My youngest, for starting this beautiful project without knowing it.",
+          "To all of you, thank you, and I don’t forget to tell you that I love you.",
+          <>
+            And finally, <em>last but not least</em>…
+            <br />
+            I thank Claude for everything we have accomplished and built together.
+          </>,
+        ]}
+        envoi="To all of you, happy questing!"
+      />
     ),
   },
 ];
