@@ -1,17 +1,18 @@
 // 6.24 : le générique. La page des remerciements part vers l'horizon, en perspective, sur un ciel
-// étoilé. Un passage est une suite : le logo s'éloigne, le texte monte, tout s'efface, et on
-// recommence. Un toucher n'importe où (ou Échap) en sort.
+// étoilé : le logo s'éloigne, le texte monte, tout s'efface. Un toucher n'importe où (ou Échap)
+// en sort. 6.25 : il ne boucle plus, il a une fin (finale.tsx).
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import logo from "../assets/questaria-logo.svg";
 import { t } from "../i18n";
+import { Finale } from "./finale";
 
 /** Lignes de texte par seconde : lent, on a le temps de lire. */
 const LIGNES_PAR_SECONDE = 0.75;
-/** Le chemin que fait encore la dernière ligne avant la boucle, en hauteurs d'écran. */
+/** Le chemin que fait encore la dernière ligne avant de s'effacer, en hauteurs d'écran. */
 const ELOIGNEMENT = 1.5;
 
-/** Combien de temps dure un passage, et quel chemin il parcourt (en pixels). */
+/** Combien de temps dure le défilement, et quel chemin il parcourt (en pixels). */
 export function parcours(hauteurTexte: number, hauteurEcran: number, hauteurLigne: number) {
   const course = hauteurTexte + hauteurEcran * ELOIGNEMENT;
   return { course, duree: course / (hauteurLigne * LIGNES_PAR_SECONDE) };
@@ -37,7 +38,7 @@ export function Generique({ titre, children, onSortir }: {
   children: ComponentChildren;
   onSortir: () => void;
 }) {
-  const [passage, setPassage] = useState(0);
+  const [finale, setFinale] = useState(false);
   const [mesure, setMesure] = useState<{ course: number; duree: number }>();
   const racine = useRef<HTMLDivElement>(null);
   const texte = useRef<HTMLDivElement>(null);
@@ -56,7 +57,7 @@ export function Generique({ titre, children, onSortir }: {
     mesurer();
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
-  }, [passage]);
+  }, []);
 
   useEffect(() => {
     racine.current?.focus({ preventScroll: true });
@@ -96,7 +97,7 @@ export function Generique({ titre, children, onSortir }: {
   return (
     <div ref={racine} class="generique" role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} onClick={onSortir}>
       <span class="gen-etoiles" style={{ boxShadow: ciel }} aria-hidden="true" />
-      <div key={passage} class="gen-passage">
+      {finale ? <Finale onCoupe={onSortir} /> : <div class="gen-passage">
         <img class="gen-logo" src={logo} alt="" />
         <div class="gen-horizon">
           <div class="gen-scene">
@@ -106,7 +107,7 @@ export function Generique({ titre, children, onSortir }: {
                 class="gen-texte"
                 style={mesure && { "--course": `${-mesure.course}px`, "--duree": `${mesure.duree}s` }}
                 onAnimationEnd={(e) => {
-                  if (e.target === e.currentTarget && e.animationName === "gen-monte") setPassage((n) => n + 1);
+                  if (e.target === e.currentTarget && e.animationName === "gen-monte") setFinale(true);
                 }}
               >
                 {children}
@@ -114,7 +115,7 @@ export function Generique({ titre, children, onSortir }: {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
       <p class="gen-sortie">{t("notice.sortirGenerique")}</p>
     </div>
   );

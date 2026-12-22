@@ -2726,6 +2726,8 @@ export const en: Dictionnaire = {
   'notice.titre': 'Handbook',
   'notice.version': 'Version {v}. Tap a chapter to open it.',
   'notice.sortirGenerique': 'Tap the screen to leave',
+  'notice.finalePhrase': 'Everything I have made and put into Questaria was done with love, passion and respect for the greatest and oldest roleplaying game in the world.',
+  'notice.finaleFin': 'The End',
 
   // ---------------------------------------------------------------- Combat outcomes
   'issueCombat.victoire': 'victory',

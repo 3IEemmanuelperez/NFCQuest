@@ -2724,6 +2724,8 @@ export const fr = {
   'notice.titre': 'Notice',
   'notice.version': 'Version {v}. Touche un chapitre pour l’ouvrir.',
   'notice.sortirGenerique': 'Touche l’écran pour sortir',
+  'notice.finalePhrase': 'Tout ce que j’ai fait et mis dans Questaria l’a été avec amour, passion et respect pour le plus grand et vieux jeu de rôle au monde.',
+  'notice.finaleFin': 'Fin',
 
   // ---------------------------------------------------------------- Issues de combat
   'issueCombat.victoire': 'victoire',
