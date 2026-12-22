@@ -3238,4 +3238,7 @@ export const en: Dictionnaire = {
   'stats.pvTotal': '{n} HP lost in all',
   'stats.adversaires': 'Most fought',
   'stats.depuis': 'Hits, d20s and bonuses are counted since 6.28: your next fights will fill these cards.',
+
+  // ---------------------------------------------------------------- The journey song (6.30)
+  'reglages.paysageMusique': 'The journey song: when you watch the landscape for 45 seconds without touching anything, music slowly rises; it fades when you scroll',
 };

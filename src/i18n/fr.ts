@@ -3236,6 +3236,9 @@ export const fr = {
   'stats.pvTotal': '{n} PV perdus en tout',
   'stats.adversaires': 'Les plus affrontés',
   'stats.depuis': 'Les coups, les d20 et les bonus se comptent depuis la 6.28 : les prochains combats rempliront ces cartes.',
+
+  // ---------------------------------------------------------------- Le chant du voyage (6.30)
+  'reglages.paysageMusique': 'Le chant du voyage : quand tu contemples le paysage 45 secondes sans rien toucher, une musique monte doucement ; elle s’éteint quand tu fais défiler',
 } as const;
 
 export type Cle = keyof typeof fr;

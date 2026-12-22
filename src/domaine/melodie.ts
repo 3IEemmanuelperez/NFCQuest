@@ -35,7 +35,9 @@ export const DUREE_BOUCLE = CHANT.length * MESURE;
 const DEMI_TONS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** Le tempérament égal : chaque demi-ton multiplie la fréquence par la racine douzième de 2. */
 export function frequence(nom: string): number {
-  return 440 * 2 ** ((DEMI_TONS[nom[0]!]! - 9) / 12 + Number(nom[1]) - 4);
+  // 6.30 : les altérations (« F#4 », « Bb3 ») ; sans elles, comme avant.
+  const alt = nom[1] === '#' ? 1 : nom[1] === 'b' ? -1 : 0;
+  return 440 * 2 ** ((DEMI_TONS[nom[0]!]! + alt - 9) / 12 + Number(nom.slice(alt ? 2 : 1)) - 4);
 }
 
 export interface Son {
@@ -226,4 +228,75 @@ export async function composerAdieu(duree = 9, pause: () => Promise<void> = suit
   poser(0.05, 7.5, 0.05, 0, bourdon(frequence('D3'), 7.5));
   poser(3.4, 3, 0.07, 0.6, clochette(frequence('D6')));
   return finir(son, 1, pause);
+}
+
+// ---------------------------------------------------------------- 6.30 : le chant du voyage
+
+// Une seconde pièce, pour le paysage du voyage qu'on regarde sans rien toucher : un appel au départ.
+// Ré mixolydien (le do bécarre des musiques de route), une marche à 6/8, la flûte qui s'élance par
+// quintes et par octaves vers l'horizon, la harpe qui chemine, un tambour sur cadre qui marque le pas,
+// le bourdon des vielles. Vingt-quatre mesures qui reviennent sur elles-mêmes, sans couture.
+
+const CROCHE = 60 / 200;
+const MESURE_VOYAGE = 6 * CROCHE;
+
+/** Le chant, en croches (six par mesure) : trois phrases de huit mesures, la dernière qui s'envole. */
+export const CHANT_VOYAGE: Note[][] = [
+  [['A4', 1], ['D5', 2], ['E5', 1], ['F#5', 2]], [['G5', 3], ['E5', 2], ['C5', 1]], [['D5', 2], ['B4', 1], ['G4', 3]], [['A4', 6]],
+  [['A4', 1], ['D5', 2], ['F#5', 1], ['A5', 2]], [['G5', 2], ['E5', 1], ['C5', 2], ['E5', 1]], [['B4', 3], ['E5', 2], ['G5', 1]], [['A5', 3], ['G5', 1], ['E5', 2]],
+  [['D5', 2], ['B4', 1], ['D5', 2], ['G5', 1]], [['F#5', 3], ['A5', 3]], [['G5', 2], ['E5', 1], ['C5', 2], ['E5', 1]], [['D5', 6]],
+  [['B4', 1], ['D5', 2], ['G5', 1], ['B5', 2]], [['A5', 3], ['F#5', 2], ['D5', 1]], [['E5', 2], ['C#5', 1], ['E5', 2], ['A5', 1]], [['F#5', 3], ['E5', 3]],
+  [['D5', 2], ['F#5', 1], ['B5', 3]], [['A5', 2], ['G5', 1], ['D5', 3]], [['F#5', 2], ['A5', 1], ['D6', 3]], [['C#6', 2], ['B5', 1], ['A5', 3]],
+  [['B5', 2], ['A5', 1], ['G5', 2], ['D5', 1]], [['E5', 2], ['G5', 1], ['C6', 3]], [['A5', 2], ['G5', 1], ['E5', 2], ['C#5', 1]], [['D5', 6]],
+];
+const ACCORDS_VOYAGE: Record<string, [string, string, string, string]> = {
+  D: ['D3', 'A3', 'D4', 'F#4'], C: ['C3', 'G3', 'C4', 'E4'], G: ['G2', 'D3', 'G3', 'B3'], Em: ['E3', 'B3', 'E4', 'G4'], A: ['A2', 'E3', 'A3', 'C#4'], Bm: ['B2', 'F#3', 'B3', 'D4'],
+};
+export const SUITE_VOYAGE = ['D', 'C', 'G', 'D', 'D', 'C', 'Em', 'A', 'G', 'D', 'C', 'D', 'G', 'D', 'A', 'D', 'Bm', 'G', 'D', 'A', 'G', 'C', 'A', 'D'] as const;
+/** La seconde flûte entre pour l'envol : une ligne qui monte, une note par mesure. */
+const REPONSE_VOYAGE = [...Array(16).fill(''), 'F#4', 'G4', 'A4', 'A4', 'B4', 'C5', 'C#5', 'D5'];
+const CLOCHETTES_VOYAGE: [number, number, string][] = [[0, 0, 'D6'], [7, 3, 'A5'], [11, 0, 'D6'], [15, 3, 'F#6'], [18, 3, 'D6'], [18, 4, 'A6'], [23, 0, 'D6']];
+
+export const DUREE_VOYAGE = CHANT_VOYAGE.length * MESURE_VOYAGE;
+
+/** Le tambour sur cadre : une peau grave qui tombe d'un ton et s'éteint vite, un frôlement de bruit. */
+function tambour(graine: number, fort: number) {
+  const r = hasard(graine);
+  let phase = 0;
+  return (t: number) => {
+    const f = 62 + 46 * Math.exp(-t * 28);
+    phase += (PI2 * f) / CADENCE;
+    return fort * (Math.exp(-t * 11) * Math.sin(phase) + 0.25 * Math.exp(-t * 60) * (r() * 2 - 1)) * Math.min(1, t * 1500);
+  };
+}
+
+export async function composerVoyage(pause: () => Promise<void> = suite): Promise<Son> {
+  const son = vide(DUREE_VOYAGE);
+  const poser = poseur(son, true);
+  for (let m = 0; m < CHANT_VOYAGE.length; m++) {
+    const debut = m * MESURE_VOYAGE;
+    let croches = 0;
+    CHANT_VOYAGE[m]!.forEach(([nom, duree], i) => {
+      const respire = m % 4 === 3 && i === CHANT_VOYAGE[m]!.length - 1;
+      const s = respire ? (duree - 1) * CROCHE : duree * CROCHE + 0.05;
+      poser(debut + croches * CROCHE, s, 0.32, -0.15, flute(frequence(nom), s, m * 23 + i + 3, 0));
+      croches += duree;
+    });
+    if (REPONSE_VOYAGE[m]) poser(debut, MESURE_VOYAGE, 0.14, 0.45, flute(frequence(REPONSE_VOYAGE[m]!), MESURE_VOYAGE, m + 700, 0.5));
+    const accord = ACCORDS_VOYAGE[SUITE_VOYAGE[m]!]!;
+    // La harpe chemine : six croches, qui montent et redescendent.
+    [0, 1, 2, 3, 2, 1].forEach((n, i) => {
+      poser(debut + i * CROCHE + (i % 2) * 0.01, 2.4, i ? 0.22 : 0.34, 0.3 - n * 0.2, harpe(frequence(accord[n]!), m * 37 + i + 11));
+    });
+    // Le pas : fort sur le premier temps, plus doux sur le second (et rien les quatre premières mesures).
+    if (m >= 4) {
+      poser(debut, 0.6, 0.2, -0.05, tambour(m * 3 + 1, 1));
+      poser(debut + 3 * CROCHE, 0.5, 0.12, 0.05, tambour(m * 3 + 2, 1));
+    }
+    poser(debut, MESURE_VOYAGE * 1.25, 0.03, -0.4, bourdon(frequence(accord[0]), MESURE_VOYAGE * 1.25));
+    poser(debut, MESURE_VOYAGE * 1.25, 0.02, 0.4, bourdon(frequence(accord[1]), MESURE_VOYAGE * 1.25));
+    await pause();
+  }
+  for (const [m, c, nom] of CLOCHETTES_VOYAGE) poser(m * MESURE_VOYAGE + c * CROCHE, 2.2, 0.06, 0.6, clochette(frequence(nom)));
+  return finir(son, 2, pause);
 }

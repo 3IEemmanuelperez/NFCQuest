@@ -18,7 +18,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -83,6 +83,8 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         {r.paysage && (
           <>
             <Case k="paysageSon" />
+            {/* 6.30 : le chant du voyage. */}
+            <Case k="paysageMusique" />
             {/* 6.10 : le ciel en temps réel, enfin proposé. */}
             <Case k="paysageHeureReelle" />
             <p class="contexte">{t('reglages.paysageStyle')}</p>

@@ -44,3 +44,31 @@ describe('la mélodie du générique', () => {
     }
   }, 30000);
 });
+
+describe('6.30 · le chant du voyage', () => {
+  it('a vingt-quatre mesures de six croches, une par accord', async () => {
+    const { CHANT_VOYAGE, SUITE_VOYAGE } = await import('../src/domaine/melodie');
+    expect(CHANT_VOYAGE.length).toBe(SUITE_VOYAGE.length);
+    for (const m of CHANT_VOYAGE) expect(m.reduce((n, [, d]) => n + d, 0)).toBe(6);
+  });
+
+  it('connaît les dièses (ré mixolydien : fa dièse, do dièse)', () => {
+    expect(frequence('F#4') / frequence('F4')).toBeCloseTo(2 ** (1 / 12), 6);
+    expect(frequence('Bb3') / frequence('B3')).toBeCloseTo(2 ** (-1 / 12), 6);
+    expect(frequence('D5')).toBeCloseTo(587.33, 1);
+  });
+
+  it('boucle sans couture et ne sature jamais', async () => {
+    const { composerVoyage, DUREE_VOYAGE } = await import('../src/domaine/melodie');
+    const { gauche, droite } = await composerVoyage();
+    expect(gauche.length).toBe(Math.round(DUREE_VOYAGE * CADENCE));
+    let pas = 0;
+    for (const v of [gauche, droite]) {
+      for (let k = 1; k < v.length; k++) {
+        if (!(Math.abs(v[k]!) <= 0.801)) throw new Error(`sature en ${k}`);
+        pas = Math.max(pas, Math.abs(v[k]! - v[k - 1]!));
+      }
+      expect(Math.abs(v[0]! - v[v.length - 1]!)).toBeLessThan(pas);
+    }
+  }, 60000);
+});

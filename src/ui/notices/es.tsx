@@ -234,7 +234,9 @@ export const CHAPITRES: Chapitre[] = [
             viento). Cada alto hace avanzar el
             horizonte; mientras la Compañía se queda, no se mueve. Con la
             jornada cerrada, una hoguera brilla en el campamento, y el aire caliente
-            tiembla sobre sus llamas. Encima: el
+            tiembla sobre sus llamas. Contémplalo cuarenta y cinco segundos sin tocar nada: el canto del
+            viaje sube despacio (una flauta, un arpa que camina, un tambor que
+            marca el paso); desplázate y se apaga mientras los sonidos siguen. Encima: el
             día, el momento y el tiempo, luego el lugar o el terreno. Tócalo
             para contemplarlo en grande, con el resumen de la gesta; los
             sonidos del tiempo se oyen si los marcaste, y con buen tiempo los
@@ -1580,7 +1582,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>El paisaje del viaje</strong>: mostrado u oculto en lo alto
             de la gesta, sus sonidos por oleadas en el inicio (desmarcados por
-            defecto), su vida en tiempo real (el sol, la luna y las estrellas
+            defecto), el canto del viaje (marcado por defecto), su vida en tiempo real (el sol, la luna y las estrellas
             de tu reloj, la nieve que baja por las montañas hora tras hora:
             deja el teléfono en el campamento y mira; desmarcado por defecto), y su dibujo: colinas en capas
             (por defecto) o alambre, con el color de la Mazmorra.

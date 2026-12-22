@@ -42,6 +42,7 @@ import { ResumeQuete } from './ecrans';
 import { Ico } from './icones';
 import { ambiance, contexte, Intemperies } from './intemperies';
 import { useReglages } from './reglages';
+import { useChantDuVoyage } from './musiqueVoyage';
 
 const css = (c: Rgb, a = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 const majuscule = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -1253,6 +1254,8 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     const id = setInterval(() => setMinute((m) => m + 1), 60_000);
     return () => clearInterval(id);
   }, [reg.paysageHeureReelle]);
+  // 6.30 : le chant du voyage, quand on contemple sans rien toucher.
+  useChantDuVoyage(bandeau, Boolean(reg.paysage && reg.paysageMusique && etat.quete));
   useEffect(() => {
     if (!ouvert) return;
     const echap = (e: KeyboardEvent) => e.key === 'Escape' && setOuvert(false);

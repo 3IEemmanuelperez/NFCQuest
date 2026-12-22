@@ -228,7 +228,9 @@ export const CHAPITRES: Chapitre[] = [
             plan, le temps de les contempler (plus vite quand le vent souffle). Chaque halte fait avancer
             l’horizon ; tant que la Compagnie reste, il ne bouge pas. Journée
             close, un feu brille au camp, et l’air chaud tremble au-dessus de ses
-            flammes. Dessus : le jour, le moment et la
+            flammes. Contemple-le quarante-cinq secondes sans rien toucher : le chant du
+            voyage monte tout doucement (une flûte, une harpe qui chemine, un tambour qui
+            marque le pas) ; fais défiler, il s’éteint en fondu et les sons restent. Dessus : le jour, le moment et la
             météo, puis le lieu ou le terrain. Touche-le pour le contempler en
             grand, avec le résumé de la quête ; les sons de la météo s’y
             entendent si tu les as cochés, et par beau temps les oiseaux le
@@ -1563,7 +1565,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Le paysage du voyage</strong> : montré ou caché en tête
             de la quête, ses sons par vagues sur l’accueil (décochés par
-            défaut), sa vie en temps réel (le soleil, la lune et les étoiles
+            défaut), le chant du voyage (coché par défaut), sa vie en temps réel (le soleil, la lune et les étoiles
             de ton horloge, la neige qui descend sur les montagnes heure après
             heure : pose ton téléphone au campement et regarde ; décoché par
             défaut), et son dessin : collines en

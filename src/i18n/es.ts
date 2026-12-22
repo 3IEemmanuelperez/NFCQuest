@@ -3238,4 +3238,7 @@ export const es: Dictionnaire = {
   'stats.pvTotal': '{n} PG perdidos en total',
   'stats.adversaires': 'Los más enfrentados',
   'stats.depuis': 'Los golpes, los d20 y los bonificadores se cuentan desde la 6.28: los próximos combates llenarán estas tarjetas.',
+
+  // ---------------------------------------------------------------- El canto del viaje (6.30)
+  'reglages.paysageMusique': 'El canto del viaje: cuando contemplas el paisaje 45 segundos sin tocar nada, una música sube despacio; se apaga cuando te desplazas',
 };

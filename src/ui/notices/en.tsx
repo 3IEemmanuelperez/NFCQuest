@@ -228,7 +228,7 @@ export const CHAPITRES: Chapitre[] = [
             moon. They drift slowly, from far to near, giving you time to watch
             them (faster when the wind blows). Each halt moves the horizon on; while the
             Company stays, it holds still. Once the day is closed, a fire glows
-            at camp, the hot air shimmering above its flames. On it: the day, the time of day and the weather, then the
+            at camp, the hot air shimmering above its flames. Watch it for forty-five seconds without touching anything: the journey song slowly rises (a flute, a walking harp, a drum keeping the pace); scroll, and it fades away while the sounds stay. On it: the day, the time of day and the weather, then the
             place or the terrain. Tap it to gaze at it full screen, with the
             quest summary; the weather sounds can be heard there if you ticked
             them, and in fair weather birds by day, crickets at night, the fire
@@ -1538,7 +1538,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>The journey landscape</strong>: shown or hidden at the top
             of the quest, its sounds in waves on the home screen (unticked by
-            default), its life in real time (the sun, moon and stars of your clock,
+            default), the journey song (ticked by default), its life in real time (the sun, moon and stars of your clock,
             the snow creeping down the mountains hour after hour: set your
             phone down at camp and watch; unticked by default), and its drawing: layered hills (by default)
             or wireframe, in the Dungeon’s color.
