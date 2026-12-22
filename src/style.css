@@ -5997,3 +5997,108 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-size: 1.25rem;
   font-weight: 600;
 }
+
+/* ------------------------------------------------ 6.17 : l'accueil du premier lancement */
+.bienvenue {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  overflow-y: auto;
+  animation: fondu 0.4s ease-out;
+}
+.bienvenue-ciel {
+  position: relative;
+  flex: none;
+  height: min(44vh, 110vw);
+}
+/* Le paysage se fond dans le fond de page, sous le texte. */
+.bienvenue-ciel::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 35%;
+  background: linear-gradient(to bottom, transparent, var(--fond));
+  pointer-events: none;
+}
+.bienvenue-texte {
+  flex: 1 0 auto;
+  min-height: 11rem;
+  max-width: 32rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 1rem;
+  text-align: center;
+}
+.bienvenue-logo {
+  display: block;
+  width: min(80%, 20rem);
+  height: auto;
+  margin: 0 auto 0.4rem;
+  filter: drop-shadow(0 0 18px rgba(232, 135, 58, 0.35));
+}
+.bienvenue-phrase {
+  margin: 0 0 0.75rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--accent);
+}
+.bienvenue-texte p {
+  margin: 0 auto;
+  max-width: 26rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+.bienvenue-devise {
+  font-style: italic;
+  opacity: 0.85;
+}
+.bienvenue-pied {
+  flex: none;
+  max-width: 32rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem calc(env(safe-area-inset-bottom) + 1.25rem);
+  text-align: center;
+}
+.bienvenue-points {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+.bienvenue-points span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--carte-2);
+}
+.bienvenue-points span.actif {
+  background: var(--accent);
+}
+.bienvenue-boutons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.bienvenue-boutons.rangee {
+  flex-direction: row;
+}
+.bienvenue-boutons.rangee > * {
+  flex: 1;
+}
+.bienvenue-retour {
+  margin-top: 0.75rem;
+}
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

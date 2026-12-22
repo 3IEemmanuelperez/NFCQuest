@@ -3065,4 +3065,23 @@ export const es: Dictionnaire = {
   'gu.lotEnCours': 'Importando: {nom}…',
   'gu.lotImporte.un': '{n} universo importado: {quoi}.',
   'gu.lotImporte.plusieurs': '{n} universos importados: {quoi}.',
+
+  // ---------------------------------------------------------------- Bienvenida (6.17)
+  'bienvenue.titre': 'Bienvenida',
+  'bienvenue.1.phrase': '… el Universo de los universos',
+  'bienvenue.2.phrase': 'Tu día es una gesta',
+  'bienvenue.2.texte': 'El Alba la abre, el Crepúsculo la cierra. Entre ambos, es tu historia.',
+  'bienvenue.3.phrase': 'Tu Comunidad viaja contigo',
+  'bienvenue.3.texte': 'Fichas, dados, combates, oráculo: todo cabe en tu bolsillo, 100 % nómada.',
+  'bienvenue.4.phrase': 'Cada universo es una puerta',
+  'bienvenue.4.texte': 'El SRD y los tuyos: criaturas, conjuros, objetos y mapas, ordenados por mundo.',
+  'bienvenue.5.phrase': 'Nosotros proponemos, tú decides',
+  'bienvenue.5.texte': 'Toma lo que te guste, deja el resto. Todo se explica en el manual y en los libros del Grimorio.',
+  'bienvenue.notice': 'Leer el manual',
+  'bienvenue.livres': 'Abrir los libros del Grimorio',
+  'bienvenue.commencer': 'Empezar la aventura',
+  'bienvenue.passer': 'Saltar',
+  'bienvenue.suivant': 'Siguiente',
+  'bienvenue.precedent': 'Anterior',
+  'reglages.revoirBienvenue': 'Volver a ver la bienvenida',
 };

@@ -1457,6 +1457,12 @@ export const CHAPITRES: Chapitre[] = [
             tu copia de seguridad. Desactivado por defecto.
           </li>
           <li>
+            <strong>Volver a ver la bienvenida</strong>: las cinco pantallas
+            del primer arranque («… el Universo de los universos»), para
+            volver a verlas cuando quieras, por ejemplo para enseñárselas a
+            alguien.
+          </li>
+          <li>
             <strong>Sonido de los dados</strong> (también bajo los dados).
           </li>
           <li>

@@ -1424,6 +1424,11 @@ export const CHAPITRES: Chapitre[] = [
             backup. Off by default.
           </li>
           <li>
+            <strong>See the welcome again</strong>: the five first-launch
+            screens (“… the World of Worlds”), to see again whenever you like,
+            for instance to show someone.
+          </li>
+          <li>
             <strong>Dice sound</strong> (also under the dice).
           </li>
           <li>

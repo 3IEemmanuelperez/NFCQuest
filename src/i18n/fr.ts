@@ -3063,6 +3063,25 @@ export const fr = {
   'gu.lotEnCours': 'Import en cours : {nom}…',
   'gu.lotImporte.un': '{n} univers importé : {quoi}.',
   'gu.lotImporte.plusieurs': '{n} univers importés : {quoi}.',
+
+  // ---------------------------------------------------------------- Accueil du premier lancement (6.17)
+  'bienvenue.titre': 'Bienvenue',
+  'bienvenue.1.phrase': '… l’Univers des Univers',
+  'bienvenue.2.phrase': 'Ta journée est une quête',
+  'bienvenue.2.texte': 'L’Aube l’ouvre, le Crépuscule la ferme. Entre les deux, c’est ton histoire.',
+  'bienvenue.3.phrase': 'Ta Compagnie voyage avec toi',
+  'bienvenue.3.texte': 'Fiches, dés, combats, oracle : tout tient dans ta poche, 100 % nomade.',
+  'bienvenue.4.phrase': 'Chaque univers est une porte',
+  'bienvenue.4.texte': 'Le SRD et les tiens : créatures, sorts, objets et cartes, rangés par monde.',
+  'bienvenue.5.phrase': 'On propose, tu décides',
+  'bienvenue.5.texte': 'Prends ce qui te plaît, laisse le reste. Tout est expliqué dans la notice et dans les livres du Grimoire.',
+  'bienvenue.notice': 'Lire la notice',
+  'bienvenue.livres': 'Ouvrir les livres du Grimoire',
+  'bienvenue.commencer': 'Commencer l’aventure',
+  'bienvenue.passer': 'Passer',
+  'bienvenue.suivant': 'Suivant',
+  'bienvenue.precedent': 'Précédent',
+  'reglages.revoirBienvenue': 'Revoir l’accueil',
 } as const;
 
 export type Cle = keyof typeof fr;

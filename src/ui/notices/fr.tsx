@@ -1445,6 +1445,11 @@ export const CHAPITRES: Chapitre[] = [
             défaut.
           </li>
           <li>
+            <strong>Revoir l’accueil</strong> : les cinq écrans du premier
+            lancement (« … l’Univers des Univers »), à revoir quand tu veux,
+            par exemple pour les montrer à quelqu’un.
+          </li>
+          <li>
             <strong>Bruit des dés</strong> (aussi sous les dés).
           </li>
           <li>

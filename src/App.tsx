@@ -58,6 +58,7 @@ import { EcranAventures } from './ui/aventures';
 import { EcranEvenement } from './ui/evenement';
 import type { EtatJeu } from './domaine/jeu';
 import { useGrimoireOuvert } from './ui/grimoireOuvert';
+import { Bienvenue, bienvenueAVoir, useRevoirBienvenue } from './ui/bienvenue';
 
 type Vue =
   | { type: 'chargement' }
@@ -156,6 +157,9 @@ export function App({ lecture }: { lecture: LectureBadge }) {
     if (nav.onglet === 'grimoire' || ouvert) setGrimoireVu(true);
   }, [nav.onglet, ouvert]);
   const [doublon, setDoublon] = useState(false);
+  // 6.17 : l'accueil du premier lancement, après l'écran de démarrage ; on le revoit depuis les Réglages.
+  const [bienvenue, setBienvenue] = useState(() => lecture.kind === 'aucun' && bienvenueAVoir());
+  useRevoirBienvenue(() => setBienvenue(true));
   const demandeCarte = useDemandeCarte();
   const terme = useTermeOuvert();
   // L'écran de démarrage, à chaque ouverture normale ; un badge entre directement.
@@ -248,6 +252,18 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         </Garde>
       )}
       {demarrage && <Demarrage onEntrer={() => setDemarrage(false)} />}
+      {!demarrage && bienvenue && (
+        <Garde>
+          <Bienvenue
+            onFin={() => setBienvenue(false)}
+            onNotice={() => {
+              allerA({ onglet: 'quete' });
+              setVue({ type: 'notice' });
+            }}
+            onLivres={() => allerA({ onglet: 'grimoire', haut: 'regles' })}
+          />
+        </Garde>
+      )}
       {terme && <FicheTerme id={terme} />}
       {demandeCarte && (
         <Garde>

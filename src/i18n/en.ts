@@ -3065,4 +3065,23 @@ export const en: Dictionnaire = {
   'gu.lotEnCours': 'Importing: {nom}…',
   'gu.lotImporte.un': '{n} world imported: {quoi}.',
   'gu.lotImporte.plusieurs': '{n} worlds imported: {quoi}.',
+
+  // ---------------------------------------------------------------- Welcome screens (6.17)
+  'bienvenue.titre': 'Welcome',
+  'bienvenue.1.phrase': '… the World of Worlds',
+  'bienvenue.2.phrase': 'Your day is a quest',
+  'bienvenue.2.texte': 'Dawn opens it, Dusk closes it. In between, it’s your story.',
+  'bienvenue.3.phrase': 'Your Fellowship travels with you',
+  'bienvenue.3.texte': 'Sheets, dice, fights, oracle: it all fits in your pocket, 100% on the go.',
+  'bienvenue.4.phrase': 'Every world is a door',
+  'bienvenue.4.texte': 'The SRD and your own: creatures, spells, items and maps, sorted by world.',
+  'bienvenue.5.phrase': 'We suggest, you decide',
+  'bienvenue.5.texte': 'Take what you like, leave the rest. Everything is explained in the handbook and in the Grimoire’s books.',
+  'bienvenue.notice': 'Read the handbook',
+  'bienvenue.livres': 'Open the Grimoire’s books',
+  'bienvenue.commencer': 'Start the adventure',
+  'bienvenue.passer': 'Skip',
+  'bienvenue.suivant': 'Next',
+  'bienvenue.precedent': 'Back',
+  'reglages.revoirBienvenue': 'See the welcome again',
 };

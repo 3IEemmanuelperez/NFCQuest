@@ -9,6 +9,7 @@ const FREQUENCES = Object.keys(NOMS_FREQUENCES) as FrequenceRencontres[];
 import { Bouton, Ecran } from './commun';
 import { nomType } from '../domaine/meteo';
 import { ChoixSetDefaut } from './setsMurs';
+import { revoirBienvenue } from './bienvenue';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -66,6 +67,10 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         {/* 6.13 : corriger soi-même les phrases de l'app et du glossaire. */}
         <Case k="relecteur" />
         <p class="contexte">{t('reglages.relecteur.aide')}</p>
+        {/* 6.17 : l'accueil du premier lancement, à revoir quand on veut. */}
+        <Bouton discret onClick={revoirBienvenue}>
+          {t('reglages.revoirBienvenue')}
+        </Bouton>
 
         <h2>{t('reglages.des')}</h2>
         <Case k="son" />
