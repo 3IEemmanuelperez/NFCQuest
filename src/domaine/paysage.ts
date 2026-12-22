@@ -212,6 +212,27 @@ export function crete(h: Hasard, segments: number, rugosite: number, amplitude: 
 
 export type Arbre = 'conifere' | 'feuillu' | 'palmier' | 'mort' | 'roseau' | 'cactus';
 
+/**
+ * 6.22 : la neige sur les arbres, de 0 (aucune) à 1 (le pays sous la neige).
+ * Un peu en hiver : la pointe des sapins. Plus au grand froid. Tout, quand le pays est enneigé.
+ */
+export function neigeSurArbres(scene: Pick<Scene, 'saison' | 'climat' | 'terrain' | 'enneige' | 'meteo'>): number {
+  if (scene.enneige || scene.terrain === 'neige' || scene.meteo === 'neige') return 1;
+  if (scene.climat === 'froid') return 0.65;
+  if (scene.saison === 'hiver') return 0.35;
+  return 0;
+}
+
+/**
+ * 6.22 : le bord d'une couche de neige, par déplacement du point milieu (comme les crêtes) :
+ * `segments + 1` valeurs entre −1 et 1, à multiplier par l'épaisseur voulue.
+ */
+export function bordDeNeige(h: Hasard, segments = 8, rugosite = 0.6): number[] {
+  const p = crete(h, segments, rugosite, 1);
+  const max = Math.max(1e-6, ...p.map(Math.abs));
+  return p.map((v) => v / max);
+}
+
 export interface Couche {
   /** Hauteurs du sommet de la couche, en fraction du paysage (0 en haut, 1 en bas). */
   y: number[];

@@ -190,7 +190,10 @@ export const CHAPITRES: Chapitre[] = [
             steep cliffs, a pass and its cairn, a glacier and its crevasses,
             plains, swamp, snow, coast…) draws the horizon, under snow if it
             is ticked or falling, repainted by climate and season (desert, jungle, russet
-            autumn, white winter). The place you are in sets its buildings on
+            autumn, white winter). Snow settles on the trees with the cold: the tip of the firs
+            in winter, bands on their branches after heavy snowfall, and a thin
+            rim on the bare branches of dead trees; its edge is never a ruler
+            line, it ripples like the ridges. The place you are in sets its buildings on
             it (village, town, fortress, ruins, shrine, port…). The sky follows
             the time of day: the sun and moon on their arc, stars at night, and
             the day’s weather. Each halt moves the horizon on; while the

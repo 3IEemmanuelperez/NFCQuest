@@ -189,7 +189,10 @@ export const CHAPITRES: Chapitre[] = [
             marais, neige, côte…) dessine l’horizon, sous la neige si elle est
             cochée ou si elle tombe, que le
             climat et la saison repeignent (désert, jungle, automne roux,
-            hiver blanc). Le lieu où tu te trouves y pose ses bâtisses
+            hiver blanc). La neige se pose sur les arbres selon le froid : la pointe des sapins
+            en hiver, des bandes sur leurs branches quand il a beaucoup neigé,
+            et un fin liseré sur les branches nues des arbres morts ; son bord
+            n’est jamais une règle, il ondule comme les crêtes. Le lieu où tu te trouves y pose ses bâtisses
             (village, ville, forteresse, ruines, sanctuaire, port…). Le ciel
             suit le moment de la journée : le soleil et la lune sur leur arc,
             les étoiles la nuit, et la météo du jour. Chaque halte fait avancer

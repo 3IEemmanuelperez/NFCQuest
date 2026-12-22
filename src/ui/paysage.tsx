@@ -25,6 +25,8 @@ import {
   type Scene,
   type SonPaysage,
   crete,
+  bordDeNeige,
+  neigeSurArbres,
 } from '../domaine/paysage';
 import type { StylePaysage } from '../domaine/reglages';
 import { NOMS_MOMENTS } from '../domaine/types';
@@ -99,31 +101,114 @@ function cheminCrete(ctx: CanvasRenderingContext2D, c: Couche, g: Geo) {
 
 type Trace = { plein: boolean; couleur: string; trait: string };
 
-function arbre(ctx: CanvasRenderingContext2D, sorte: Arbre, x: number, y: number, s: number, f: Trace, hiver: boolean) {
+const NEIGE = 'rgba(235, 242, 248, 0.85)';
+
+/** Une ligne douce par les points donnés (des courbes passant par les milieux), à la suite du tracé en cours. */
+function lisser(ctx: CanvasRenderingContext2D, pts: [number, number][]) {
+  ctx.lineTo(pts[0]![0], pts[0]![1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i]!;
+    const [bx, by] = pts[i + 1]!;
+    ctx.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+  }
+  const fin = pts.at(-1)!;
+  ctx.lineTo(fin[0], fin[1]);
+}
+
+/**
+ * 6.22 : une bande de neige en travers d'un arbre, de `gauche` à `droite` : son bord du bas (et son bord du
+ * haut, sauf `plat`) suit une courbe au point milieu, d'une frange donnée. L'arbre la découpe (clip).
+ */
+function bandeDeNeige(ctx: CanvasRenderingContext2D, gauche: number, droite: number, haut: number, bas: number, frange: number, hl: Hasard, plat = false) {
+  const n = 16;
+  const b = bordDeNeige(hl, n, 0.66);
+  const t = plat ? undefined : bordDeNeige(hl, n, 0.6);
+  const x = (i: number) => gauche + ((droite - gauche) * i) / n;
+  ctx.beginPath();
+  ctx.moveTo(x(0), haut);
+  lisser(ctx, b.map((_, i) => [x(i), haut + (t ? t[i]! * frange * 0.5 : 0)]));
+  lisser(ctx, b.map((_, i) => [x(n - i), bas + b[n - i]! * frange] as [number, number]));
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * 6.22 : la neige posée sur une branche nue : une bande fine sur son dessus, d'épaisseur inégale
+ * (point milieu), qui s'amincit vers la pointe.
+ */
+function neigeSurBranche(ctx: CanvasRenderingContext2D, ax: number, ay: number, bx: number, by: number, ep: number, hl: Hasard) {
+  // La neige commence au-dessus de l'axe de la branche : la moitié de son trait.
+  const demi = ctx.lineWidth / 2;
+  const n = 8;
+  const b = bordDeNeige(hl, n, 0.55);
+  const lg = Math.hypot(bx - ax, by - ay) || 1;
+  // La normale tournée vers le ciel.
+  let nx = (by - ay) / lg;
+  let ny = -(bx - ax) / lg;
+  if (ny > 0) (nx = -nx), (ny = -ny);
+  const pt = (i: number) => [ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n] as const;
+  ctx.beginPath();
+  const [x0, y0] = pt(0);
+  ctx.moveTo(x0, y0);
+  const dessus: [number, number][] = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const w = demi + ep * (0.35 + 0.65 * (0.5 + 0.5 * b[i]!)) * Math.sqrt(Math.max(0, 1 - u)) * Math.min(1, 0.4 + u * 3);
+    const [px, py] = pt(i);
+    dessus.push([px + nx * w, py + ny * w]);
+  }
+  lisser(ctx, dessus);
+  // Le dessous de la neige épouse le dessus de la branche (son axe) : la branche reste sombre en dessous.
+  for (let i = n; i >= 0; i--) {
+    const [px, py] = pt(i);
+    ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function arbre(ctx: CanvasRenderingContext2D, sorte: Arbre, x: number, y: number, s: number, f: Trace, neige: number) {
   ctx.fillStyle = f.couleur;
   ctx.strokeStyle = f.trait;
   ctx.lineWidth = Math.max(1, s * 0.06);
   const finir = () => (f.plein ? ctx.fill() : ctx.stroke());
   switch (sorte) {
     case 'conifere': {
-      ctx.beginPath();
-      ctx.moveTo(x, y - s);
-      ctx.lineTo(x + s * 0.28, y - s * 0.45);
-      ctx.lineTo(x + s * 0.18, y - s * 0.45);
-      ctx.lineTo(x + s * 0.34, y);
-      ctx.lineTo(x - s * 0.34, y);
-      ctx.lineTo(x - s * 0.18, y - s * 0.45);
-      ctx.lineTo(x - s * 0.28, y - s * 0.45);
-      ctx.closePath();
-      finir();
-      if (hiver && f.plein) {
-        ctx.fillStyle = 'rgba(235, 242, 248, 0.85)';
+      const silhouette = () => {
         ctx.beginPath();
         ctx.moveTo(x, y - s);
-        ctx.lineTo(x + s * 0.12, y - s * 0.76);
-        ctx.lineTo(x - s * 0.12, y - s * 0.76);
+        ctx.lineTo(x + s * 0.28, y - s * 0.45);
+        ctx.lineTo(x + s * 0.18, y - s * 0.45);
+        ctx.lineTo(x + s * 0.34, y);
+        ctx.lineTo(x - s * 0.34, y);
+        ctx.lineTo(x - s * 0.18, y - s * 0.45);
+        ctx.lineTo(x - s * 0.28, y - s * 0.45);
         ctx.closePath();
-        ctx.fill();
+      };
+      silhouette();
+      finir();
+      if (neige > 0 && f.plein) {
+        // 6.22 : la neige, découpée par l'arbre ; son bord du bas suit le point milieu, jamais une règle.
+        const hl = hasardAGraine(Math.round(x * 7919 + y * 104729 + s * 31));
+        const ep = (k: number) => s * (0.035 + hl() * 0.05) * (0.7 + neige * 0.5) * k;
+        ctx.save();
+        silhouette();
+        ctx.clip();
+        ctx.fillStyle = NEIGE;
+        // La pointe : un capuchon, plus profond quand il a beaucoup neigé.
+        bandeDeNeige(ctx, x - s * 0.4, x + s * 0.4, y - s * 1.05, y - s + s * (0.14 + 0.14 * neige + hl() * 0.06), s * 0.045, hl, true);
+        // Une bande posée sur des branches, plus ou moins large, et pas toujours d'un bord à l'autre.
+        const bande = (yBas: number, k: number) => {
+          const g = x - s * (0.4 - hl() * 0.22);
+          const d = x + s * (0.4 - hl() * 0.22);
+          bandeDeNeige(ctx, g, d, yBas - ep(k), yBas, s * 0.022, hl);
+        };
+        if (neige >= 0.6) bande(y - s * 0.45 + s * 0.015, 0.9); // sur les branches basses de l'étage du haut
+        if (neige >= 0.9) {
+          bande(y - s * (0.24 + hl() * 0.06), 0.6);
+          bande(y + s * 0.01, 0.8); // au pied
+        }
+        ctx.restore();
       }
       break;
     }
@@ -167,6 +252,19 @@ function arbre(ctx: CanvasRenderingContext2D, sorte: Arbre, x: number, y: number
       ctx.moveTo(x, y - s * 0.3);
       ctx.lineTo(x + s * 0.18, y - s * 0.45);
       ctx.stroke();
+      if (neige >= 0.35 && f.plein) {
+        // 6.22 : des bandes fines de neige posées sur les branches nues.
+        const hl = hasardAGraine(Math.round(x * 6151 + y * 92821 + s * 17));
+        const ep = s * (0.018 + 0.014 * neige);
+        ctx.fillStyle = NEIGE;
+        neigeSurBranche(ctx, x, y - s * 0.45, x - s * 0.25, y - s * 0.75, ep * (0.8 + hl() * 0.4), hl);
+        neigeSurBranche(ctx, x, y - s * 0.6, x + s * 0.22, y - s * 0.9, ep * (0.8 + hl() * 0.4), hl);
+        if (neige >= 0.6) neigeSurBranche(ctx, x, y - s * 0.3, x + s * 0.18, y - s * 0.45, ep * (0.7 + hl() * 0.3), hl);
+        // Une pincée sur le chicot du tronc.
+        ctx.beginPath();
+        ctx.ellipse(x, y - s * 0.8, s * 0.035, s * 0.02, 0, Math.PI, 2 * Math.PI);
+        ctx.fill();
+      }
       break;
     }
     case 'roseau': {
@@ -520,7 +618,8 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     }
     ct.stroke();
   }
-  const hiver = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige' || !!scene.enneige;
+  // 6.22 : combien de neige sur les arbres (la pointe en hiver, tout quand le pays est enneigé).
+  const neigeArbres = neigeSurArbres(scene);
   // 6.10 : le soleil (ou la lune) éclaire un versant ; l'autre reste dans l'ombre.
   const versLeSoleil = (rep.astre?.x ?? W * 0.3) < W / 2 ? -1 : 1;
   const nuit = l < 0.5;
@@ -693,7 +792,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
       for (let x = -s * h(); x < W + s; x += pas * (0.7 + h() * 0.6)) {
         if (h() >= c.arbres.densite) continue;
         const y = g.Y(hauteurEn(c, x, W)) + s * (0.08 + h() * 0.12);
-        arbre(ct, c.arbres.sorte, x, y, s * (0.75 + h() * 0.5), fa, hiver);
+        arbre(ct, c.arbres.sorte, x, y, s * (0.75 + h() * 0.5), fa, neigeArbres);
       }
     }
     // Les bâtisses du lieu, sur l'avant-dernière crête.

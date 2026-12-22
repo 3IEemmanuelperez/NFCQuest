@@ -192,7 +192,10 @@ export const CHAPITRES: Chapitre[] = [
             escarpados, un paso y su mojón, un glaciar y sus grietas, llanura,
             pantano, nieve, costa…) dibuja el horizonte, bajo la nieve si está
             marcada o si cae, que el clima y la estación repintan (desierto, jungla,
-            otoño rojizo, invierno blanco). El lugar donde estás pone en él sus
+            otoño rojizo, invierno blanco). La nieve se posa en los árboles según el frío: la punta de los
+            abetos en invierno, franjas en sus ramas tras una gran nevada, y un
+            fino ribete en las ramas desnudas de los árboles muertos; su borde
+            nunca es una regla, ondula como las crestas. El lugar donde estás pone en él sus
             edificios (aldea, ciudad, fortaleza, ruinas, santuario, puerto…).
             El cielo sigue el momento del día: el sol y la luna en su arco, las
             estrellas de noche y el tiempo del día. Cada alto hace avanzar el
