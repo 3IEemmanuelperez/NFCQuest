@@ -665,7 +665,11 @@ export const CHAPITRES: Chapitre[] = [
               compártelos en un archivo, bórralos o importa un mundo recibido:
               QuestMonster, Heroes &amp; Dragons, Dragons… Un archivo sustituye
               lo que trae (sus criaturas, sus conjuros, sus objetos mágicos) y
-              deja el resto del mundo en su sitio.
+              deja el resto del mundo en su sitio. Puedes elegir varios
+              archivos a la vez: la app los enumera, indica cuáles ya existen y
+              cuáles no se pueden leer, y luego «Importarlo todo» los hace
+              entrar uno tras otro. Los héroes y los objetos mágicos también se
+              importan desde varios archivos.
             </p>
             <p>
               <strong>PG y daño fijos</strong>: al escribir una criatura, «—»

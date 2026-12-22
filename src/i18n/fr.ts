@@ -3051,6 +3051,18 @@ export const fr = {
   'lexique.toutRetablir': 'Tout rétablir',
   'lexique.toutRetablirQ.un': 'Retirer ta correction en {langue} et revenir à l’original ?',
   'lexique.toutRetablirQ.plusieurs': 'Retirer tes {n} corrections en {langue} et revenir à l’original ?',
+
+  // ---------------------------------------------------------------- Import de plusieurs fichiers (6.15)
+  'gu.importerPlusieurs': 'Tu peux choisir plusieurs fichiers d’un coup.',
+  'gu.lotQ.un': 'Importer ce fichier ?',
+  'gu.lotQ.plusieurs': 'Importer ces **{n} fichiers** ?',
+  'gu.lotRemplace': 'existe déjà, sera remplacé',
+  'gu.lotIllisibles.un': '{n} fichier ne se lit pas et sera laissé de côté :',
+  'gu.lotIllisibles.plusieurs': '{n} fichiers ne se lisent pas et seront laissés de côté :',
+  'gu.lotImporter': 'Tout importer',
+  'gu.lotEnCours': 'Import en cours : {nom}…',
+  'gu.lotImporte.un': '{n} univers importé : {quoi}.',
+  'gu.lotImporte.plusieurs': '{n} univers importés : {quoi}.',
 } as const;
 
 export type Cle = keyof typeof fr;

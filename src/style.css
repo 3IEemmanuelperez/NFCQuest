@@ -5956,3 +5956,17 @@ main.grimoire-ouvert > [data-colonne='des'] {
   grid-column: 3;
   padding-right: calc(env(safe-area-inset-right) + 1rem);
 }
+
+/* 6.15 : la liste des fichiers à importer d'un coup */
+.lot-univers {
+  margin: 0 0 0.75rem;
+  padding-left: 1.1rem;
+}
+.lot-univers li,
+.carte .alerte li {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+.carte .alerte {
+  padding-left: 0.75rem;
+}

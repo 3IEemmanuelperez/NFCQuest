@@ -842,6 +842,9 @@ export function GestionUnivers({
   const [effacer, setEffacer] = useState<string>();
   const [message, setMessage] = useState('');
   const [aImporter, setAImporter] = useState<FichierUnivers>();
+  // 6.15 : plusieurs fichiers d'un coup ; ceux qui ne se lisent pas sont nommés à part.
+  const [lot, setLot] = useState<{ fichiers: FichierUnivers[]; erreurs: string[] }>();
+  const [enCours, setEnCours] = useState<string>();
   const choix = useRef<HTMLInputElement>(null);
   const [sortsPerso, setSortsPerso] = useState<string[]>([]);
   const [objetsPerso, setObjetsPerso] = useState<string[]>([]);
@@ -877,15 +880,50 @@ export function GestionUnivers({
 
   const lire = async (ev: Event) => {
     const input = ev.target as HTMLInputElement;
-    const f = input.files?.[0];
+    const fichiers = [...(input.files ?? [])];
     input.value = '';
-    if (!f) return;
-    try {
-      setAImporter(lireFichierUnivers(await f.text()));
-      setMessage('');
-    } catch (e) {
-      setMessage(e instanceof UniversInvalide ? e.message : t('gu.illisible'));
+    if (!fichiers.length) return;
+    setMessage('');
+    if (fichiers.length === 1) {
+      try {
+        setAImporter(lireFichierUnivers(await fichiers[0]!.text()));
+      } catch (e) {
+        setMessage(e instanceof UniversInvalide ? e.message : t('gu.illisible'));
+      }
+      return;
     }
+    const lus: FichierUnivers[] = [];
+    const erreurs: string[] = [];
+    for (const f of fichiers) {
+      try {
+        lus.push(lireFichierUnivers(await f.text()));
+      } catch (e) {
+        erreurs.push(`${f.name} : ${e instanceof UniversInvalide ? e.message : t('gu.illisible')}`);
+      }
+    }
+    setLot({ fichiers: lus, erreurs });
+  };
+  const contenuDe = (f: FichierUnivers) =>
+    [f.creatures.length ? tp('gu.creatures', f.creatures.length) : '', f.sorts?.length ? tp('gu.sorts', f.sorts.length) : '', f.objets?.length ? tp('gu.objets', f.objets.length) : '']
+      .filter(Boolean)
+      .join(', ') || t('gu.vide');
+  const importerLot = async (l: FichierUnivers[]) => {
+    let nc = 0;
+    let ns = 0;
+    let no = 0;
+    for (const f of l) {
+      setEnCours(t('gu.lotEnCours', { nom: f.univers.nom }));
+      nc += await importerUnivers(base, f);
+      ns += f.sorts?.length ?? 0;
+      no += f.objets?.length ?? 0;
+    }
+    setEnCours(undefined);
+    setLot(undefined);
+    signalerSorts();
+    const quoi = [nc ? tp('gu.creatures', nc) : '', ns ? tp('gu.sorts', ns) : '', no ? tp('gu.objets', no) : ''].filter(Boolean).join(t('gu.et'));
+    setMessage(quoi ? tp('gu.lotImporte', l.length, { quoi }) : t('gu.rien'));
+    relire();
+    onChange();
   };
 
   return (
@@ -962,7 +1000,43 @@ export function GestionUnivers({
         ),
       )}
 
-      {aImporter ? (
+      {lot ? (
+        <div class="carte">
+          <p>
+            <Gras texte={tp('gu.lotQ', lot.fichiers.length)} />
+          </p>
+          {lot.fichiers.length > 0 && (
+            <ul class="lot-univers">
+              {lot.fichiers.map((f, i) => (
+                <li key={i}>
+                  <strong>{f.univers.nom}</strong> · {contenuDe(f)}
+                  {univers.some((u) => u.id === f.univers.id) && <span class="contexte"> · {t('gu.lotRemplace')}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {lot.erreurs.length > 0 && (
+            <div class="alerte">
+              <p>{tp('gu.lotIllisibles', lot.erreurs.length)}</p>
+              <ul>
+                {lot.erreurs.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {enCours ? (
+            <p class="contexte">{enCours}</p>
+          ) : (
+            <div class="rangee">
+              {lot.fichiers.length > 0 && <Bouton onClick={() => void importerLot(lot.fichiers)}>{t('gu.lotImporter')}</Bouton>}
+              <Bouton discret onClick={() => setLot(undefined)}>
+                {t('commun.annuler')}
+              </Bouton>
+            </div>
+          )}
+        </div>
+      ) : aImporter ? (
         <div class="carte">
           <p>
             <Gras
@@ -1007,11 +1081,14 @@ export function GestionUnivers({
           </div>
         </div>
       ) : (
-        <Bouton discret onClick={() => choix.current?.click()}>
-          {t('gu.importerUnivers')}
-        </Bouton>
+        <>
+          <Bouton discret onClick={() => choix.current?.click()}>
+            {t('gu.importerUnivers')}
+          </Bouton>
+          <p class="contexte">{t('gu.importerPlusieurs')}</p>
+        </>
       )}
-      <input ref={choix} type="file" accept="application/json,.json" hidden onChange={lire} />
+      <input ref={choix} type="file" accept="application/json,.json" multiple hidden onChange={lire} />
       {message && <p class="contexte">{message}</p>}
       <Bouton discret onClick={onRetour}>
         {retour ?? t('gu.retourBestiaire')}

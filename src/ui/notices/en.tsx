@@ -654,7 +654,11 @@ export const CHAPITRES: Chapitre[] = [
               them, share them as a file, erase them, or import a world you
               received: QuestMonster, Heroes &amp; Dragons, Dragons… A file
               replaces what it brings (its creatures, its spells, its magic
-              items) and leaves the rest of the world in place.
+              items) and leaves the rest of the world in place. You can pick
+              several files at once: the app lists them, says which ones
+              already exist and which ones can’t be read, then “Import all”
+              brings them in one after the other. Heroes and magic items can
+              also be imported from several files.
             </p>
             <p>
               <strong>Fixed HP and damage</strong>: when entering a creature,

@@ -3053,4 +3053,16 @@ export const es: Dictionnaire = {
   'lexique.toutRetablir': 'Restaurarlo todo',
   'lexique.toutRetablirQ.un': '¿Quitar tu corrección en {langue} y volver al original?',
   'lexique.toutRetablirQ.plusieurs': '¿Quitar tus {n} correcciones en {langue} y volver al original?',
+
+  // ---------------------------------------------------------------- Importar varios archivos (6.15)
+  'gu.importerPlusieurs': 'Puedes elegir varios archivos a la vez.',
+  'gu.lotQ.un': '¿Importar este archivo?',
+  'gu.lotQ.plusieurs': '¿Importar estos **{n} archivos**?',
+  'gu.lotRemplace': 'ya existe, se sustituirá',
+  'gu.lotIllisibles.un': '{n} archivo no se puede leer y se dejará de lado:',
+  'gu.lotIllisibles.plusieurs': '{n} archivos no se pueden leer y se dejarán de lado:',
+  'gu.lotImporter': 'Importarlo todo',
+  'gu.lotEnCours': 'Importando: {nom}…',
+  'gu.lotImporte.un': '{n} universo importado: {quoi}.',
+  'gu.lotImporte.plusieurs': '{n} universos importados: {quoi}.',
 };

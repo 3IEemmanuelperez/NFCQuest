@@ -659,7 +659,11 @@ export const CHAPITRES: Chapitre[] = [
               Renomme-les, partage-les en fichier, efface-les, ou importe un
               univers reçu : QuestMonster, Héros &amp; Dragons, Dragons… Un
               fichier remplace ce qu’il apporte (ses créatures, ses sorts, ses
-              objets magiques) et laisse le reste de l’univers en place.
+              objets magiques) et laisse le reste de l’univers en place. Tu peux
+              choisir plusieurs fichiers d’un coup : l’app les liste, dit ceux
+              qui existent déjà et ceux qui ne se lisent pas, puis « Tout
+              importer » les fait entrer l’un après l’autre. Les héros et les
+              objets magiques s’importent aussi à plusieurs fichiers.
             </p>
             <p>
               <strong>Les PV et dégâts fixes</strong> : à la saisie d’une

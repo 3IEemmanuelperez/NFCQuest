@@ -3053,4 +3053,16 @@ export const en: Dictionnaire = {
   'lexique.toutRetablir': 'Restore everything',
   'lexique.toutRetablirQ.un': 'Remove your {langue} correction and go back to the original?',
   'lexique.toutRetablirQ.plusieurs': 'Remove your {n} {langue} corrections and go back to the original?',
+
+  // ---------------------------------------------------------------- Importing several files (6.15)
+  'gu.importerPlusieurs': 'You can pick several files at once.',
+  'gu.lotQ.un': 'Import this file?',
+  'gu.lotQ.plusieurs': 'Import these **{n} files**?',
+  'gu.lotRemplace': 'already there, will be replaced',
+  'gu.lotIllisibles.un': '{n} file can’t be read and will be skipped:',
+  'gu.lotIllisibles.plusieurs': '{n} files can’t be read and will be skipped:',
+  'gu.lotImporter': 'Import all',
+  'gu.lotEnCours': 'Importing: {nom}…',
+  'gu.lotImporte.un': '{n} world imported: {quoi}.',
+  'gu.lotImporte.plusieurs': '{n} worlds imported: {quoi}.',
 };

@@ -160,18 +160,25 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
     }
     setAExporter(undefined);
   };
+  // 6.15 : un ou plusieurs fichiers de héros d'un coup.
   const importer = async (ev: Event) => {
     const input = ev.target as HTMLInputElement;
-    const f = input.files?.[0];
+    const fichiers = [...(input.files ?? [])];
     input.value = '';
-    if (!f) return;
-    try {
-      const faits = await importerHeros(base, lireFichierHeros(await f.text()));
-      setMessage(tp('compagnie.arrivent', faits.length, { noms: faits.map((h) => h.nom || t('compagnie.sansNom')).join(', ') }));
-      setHeros(await listerHeros(base));
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : String(e));
+    if (!fichiers.length) return;
+    const arrives: string[] = [];
+    const erreurs: string[] = [];
+    for (const f of fichiers) {
+      try {
+        const faits = await importerHeros(base, lireFichierHeros(await f.text()));
+        arrives.push(...faits.map((h) => h.nom || t('compagnie.sansNom')));
+      } catch (e) {
+        const m = e instanceof Error ? e.message : String(e);
+        erreurs.push(fichiers.length > 1 ? `${f.name} : ${m}` : m);
+      }
     }
+    setMessage([arrives.length ? tp('compagnie.arrivent', arrives.length, { noms: arrives.join(', ') }) : '', ...erreurs].filter(Boolean).join(' '));
+    setHeros(await listerHeros(base));
   };
   if (aExporter) {
     const coche = (id: string) => setAExporter(aExporter.includes(id) ? aExporter.filter((x) => x !== id) : [...aExporter, id]);
@@ -254,7 +261,7 @@ function ListeCompagnie({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => voi
         </Bouton>
       </div>
       {/* Sans filtre : sur iPhone, une extension inconnue serait grisée dans Fichiers. Le contenu est vérifié. */}
-      <input ref={choix} type="file" hidden onChange={importer} />
+      <input ref={choix} type="file" multiple hidden onChange={importer} />
     </>
   );
 }

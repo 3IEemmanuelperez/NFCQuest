@@ -688,27 +688,31 @@ function ListeObjets({
       retenir(CLE_OBJ_SECTIONS, JSON.stringify([...n]));
       return n;
     });
-  const importer = async (fichier: File) => {
-    try {
-      const f = lireFichierUnivers(await fichier.text());
-      if (!f.objets?.length) {
-        setMessage(t("regles.pasDObjets"));
-        return;
+  // 6.15 : un ou plusieurs fichiers ; chacun dit ce qu'il a apporté, ou pourquoi il n'a rien apporté.
+  const importer = async (fichiers: File[]) => {
+    const lignes: string[] = [];
+    let dernier: string | undefined;
+    for (const fichier of fichiers) {
+      const avant = fichiers.length > 1 ? `${fichier.name} : ` : "";
+      try {
+        const f = lireFichierUnivers(await fichier.text());
+        if (!f.objets?.length) {
+          lignes.push(avant + t("regles.pasDObjets"));
+          continue;
+        }
+        await importerUnivers(base, f);
+        dernier = f.univers.id;
+        lignes.push(tp("regles.objetsDans", f.objets.length, { univers: f.univers.nom }));
+      } catch (e) {
+        lignes.push(avant + (e instanceof UniversInvalide ? e.message : t("regles.illisible")));
       }
-      await importerUnivers(base, f);
-      await onImporte();
-      retenir(CLE_OBJ_UNIVERS, f.univers.id);
-      choisir(f.univers.id);
-      setMessage(
-        tp("regles.objetsDans", f.objets.length, { univers: f.univers.nom }),
-      );
-    } catch (e) {
-      setMessage(
-        e instanceof UniversInvalide
-          ? e.message
-          : t("regles.illisible"),
-      );
     }
+    if (dernier) {
+      await onImporte();
+      retenir(CLE_OBJ_UNIVERS, dernier);
+      choisir(dernier);
+    }
+    setMessage(lignes.join(" "));
   };
   return (
     <>
@@ -818,12 +822,13 @@ function ListeObjets({
         <input
           type="file"
           accept="application/json,.json"
+          multiple
           hidden
           onChange={(e) => {
             const input = e.target as HTMLInputElement;
-            const f = input.files?.[0];
+            const l = [...(input.files ?? [])];
             input.value = "";
-            if (f) void importer(f);
+            if (l.length) void importer(l);
           }}
         />
       </label>
