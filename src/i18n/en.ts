@@ -3348,4 +3348,22 @@ export const en: Dictionnaire = {
   'montage.demo': '▤ Démo Quest',
   'montage.demo.texte': 'The text scrolling at the bottom',
   'montage.demo.defaut': 'QUESTARIA PRESENTS… AN OLD-SCHOOL DEMO. GREETINGS TO ALL ADVENTURERS!',
+
+  // ---------------------------------------------------------------- Screen backgrounds (6.36)
+  'reglages.fondsEcran': 'A photo behind the essential screens',
+  'reglages.fondsBouge': 'The background drifts gently to and fro',
+  'reglages.fonds.aide': 'Pick a photo for each screen; it is veiled so everything stays readable, and the journey landscape keeps its place at the top of the Quest. A tall photo, larger than the screen, drifts best.',
+  'fonds.choisir': 'Choose a photo',
+  'fonds.changer': 'Change',
+  'fonds.retirer': 'Remove the background: {ecran}',
+  'fonds.illisible': 'This photo couldn’t be read.',
+  'fonds.ecran.quete': 'The Quest',
+  'fonds.ecran.compagnie': 'The Fellowship',
+  'fonds.ecran.bestiaire': 'The Bestiary',
+  'fonds.ecran.questadex': 'The Questadex',
+  'fonds.ecran.atlas': 'The Atlas',
+  'fonds.ecran.sorts': 'Spells',
+  'fonds.ecran.combat': 'Combat',
+  'fonds.ecran.regles': 'Rules',
+  'fonds.ecran.des': 'Dice',
 };

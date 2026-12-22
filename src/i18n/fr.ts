@@ -3346,6 +3346,24 @@ export const fr = {
   'montage.demo': '▤ Démo Quest',
   'montage.demo.texte': 'Le texte qui défile en bas',
   'montage.demo.defaut': 'QUESTARIA PRÉSENTE… UNE DÉMO À L’ANCIENNE. SALUTATIONS À TOUS LES AVENTURIERS !',
+
+  // ---------------------------------------------------------------- Les fonds d'écran (6.36)
+  'reglages.fondsEcran': 'Une photo en fond des écrans essentiels',
+  'reglages.fondsBouge': 'Le fond va et vient, doucement',
+  'reglages.fonds.aide': 'Choisis une photo pour chaque écran ; elle est voilée pour que tout reste lisible, et le paysage du voyage garde sa place en tête de la Quête. Une photo en hauteur, plus grande que l\'écran, va et vient le mieux.',
+  'fonds.choisir': 'Choisir une photo',
+  'fonds.changer': 'Changer',
+  'fonds.retirer': 'Retirer le fond : {ecran}',
+  'fonds.illisible': 'Cette photo n\'a pas pu être lue.',
+  'fonds.ecran.quete': 'La Quête',
+  'fonds.ecran.compagnie': 'La Compagnie',
+  'fonds.ecran.bestiaire': 'Le Bestiaire',
+  'fonds.ecran.questadex': 'Le Questadex',
+  'fonds.ecran.atlas': 'L\'Atlas',
+  'fonds.ecran.sorts': 'Les Sorts',
+  'fonds.ecran.combat': 'Le Combat',
+  'fonds.ecran.regles': 'Les Règles',
+  'fonds.ecran.des': 'Les Dés',
 } as const;
 
 export type Cle = keyof typeof fr;

@@ -13,6 +13,7 @@ import type { Songe } from '../domaine/songe';
 import type { ImageFiche } from '../domaine/images';
 import type { VideoFiche } from '../domaine/videos';
 import type { Montage } from '../domaine/montage';
+import type { FondEcran } from '../domaine/fonds';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -51,6 +52,7 @@ export class BaseQuete extends Dexie {
   declare images: Table<ImageFiche, string>;
   declare videos: Table<VideoFiche, string>;
   declare montages: Table<Montage, string>;
+  declare fonds: Table<FondEcran, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
@@ -123,6 +125,8 @@ export class BaseQuete extends Dexie {
     this.version(22).stores({ videos: 'id, famille' });
     // 6.32 (le banc de montage) : les montages de photos et de vidéos.
     this.version(23).stores({ montages: 'id' });
+    // 6.36 (les fonds d'écran) : une photo par écran essentiel.
+    this.version(24).stores({ fonds: 'id' });
   }
 }
 

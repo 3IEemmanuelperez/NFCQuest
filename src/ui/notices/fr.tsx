@@ -1641,6 +1641,18 @@ export const CHAPITRES: Chapitre[] = [
             défaut.
           </li>
           <li>
+            <strong>Fonds d’écran</strong> : coche « Une photo en fond des écrans
+            essentiels », puis choisis une photo pour chacun : la Quête, la
+            Compagnie, le Bestiaire, le Questadex, l’Atlas, les Sorts, le Combat,
+            les Règles, les Dés. Elle est voilée pour que tout reste lisible ;
+            le paysage du voyage garde sa place en tête de la Quête. Elle est
+            gardée plus grande que l’écran : avec « Le fond va et vient,
+            doucement », elle se balance lentement, en largeur et en hauteur, à
+            deux rythmes différents. Immobile par défaut, décoché par défaut ;
+            en mode grimoire, c’est le fond de la Quête. Les fonds partent dans
+            ta sauvegarde.
+          </li>
+          <li>
             <strong>Revoir l’accueil</strong> : les cinq écrans du premier
             lancement (« … l’Univers des Univers »), à revoir quand tu veux,
             par exemple pour les montrer à quelqu’un.

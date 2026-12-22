@@ -7375,3 +7375,94 @@ main.grimoire-ouvert > [data-colonne='des'] {
   resize: vertical;
   font-family: 'Courier New', Courier, monospace;
 }
+
+/* 6.36 : le fond d'écran, derrière tout, voilé ; il déborde de l'écran pour pouvoir aller et venir. */
+.fond-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fond-apparait 0.8s ease both;
+}
+.fond-large,
+.fond-haut {
+  position: absolute;
+  inset: -9% -12%;
+}
+.fond-haut {
+  inset: 0;
+}
+.fond-haut img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fond-apparait 0.8s ease both;
+}
+.fond-voile {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 18, 26, 0.58), rgba(20, 18, 26, 0.74) 45%, rgba(20, 18, 26, 0.82));
+}
+/* Le balancement : en largeur sur 47 s, en hauteur sur 31 s, chacun ralentit aux bords avant de repartir. */
+.fond-ecran.bouge .fond-large {
+  animation: fond-largeur 47s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.fond-ecran.bouge .fond-haut {
+  animation: fond-hauteur 31s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes fond-largeur {
+  from {
+    transform: translate3d(-9%, 0, 0);
+  }
+  to {
+    transform: translate3d(9%, 0, 0);
+  }
+}
+@keyframes fond-hauteur {
+  from {
+    transform: translate3d(0, -7.5%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, 7.5%, 0) scale(1.04);
+  }
+}
+@keyframes fond-apparait {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fond-ecran.bouge .fond-large,
+  .fond-ecran.bouge .fond-haut {
+    animation: none;
+  }
+}
+.fonds-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.ligne-fond {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.fond-vignette {
+  width: 2.6rem;
+  height: 3.6rem;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: var(--carte-2);
+}
+.fond-vignette img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ligne-fond .choix.mini {
+  cursor: pointer;
+}

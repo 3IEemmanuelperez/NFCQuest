@@ -3348,4 +3348,22 @@ export const es: Dictionnaire = {
   'montage.demo': '▤ Démo Quest',
   'montage.demo.texte': 'El texto que se desplaza abajo',
   'montage.demo.defaut': 'QUESTARIA PRESENTA… UNA DEMO A LA ANTIGUA. ¡SALUDOS A TODOS LOS AVENTUREROS!',
+
+  // ---------------------------------------------------------------- Fondos de pantalla (6.36)
+  'reglages.fondsEcran': 'Una foto de fondo en las pantallas esenciales',
+  'reglages.fondsBouge': 'El fondo va y viene, despacio',
+  'reglages.fonds.aide': 'Elige una foto para cada pantalla; queda velada para que todo se lea, y el paisaje del viaje conserva su sitio arriba de la Gesta. Una foto vertical, más grande que la pantalla, es la que mejor va y viene.',
+  'fonds.choisir': 'Elegir una foto',
+  'fonds.changer': 'Cambiar',
+  'fonds.retirer': 'Quitar el fondo: {ecran}',
+  'fonds.illisible': 'No se pudo leer esta foto.',
+  'fonds.ecran.quete': 'La Gesta',
+  'fonds.ecran.compagnie': 'La Comunidad',
+  'fonds.ecran.bestiaire': 'El Bestiario',
+  'fonds.ecran.questadex': 'El Questadex',
+  'fonds.ecran.atlas': 'El Atlas',
+  'fonds.ecran.sorts': 'Los Conjuros',
+  'fonds.ecran.combat': 'El Combate',
+  'fonds.ecran.regles': 'Las Reglas',
+  'fonds.ecran.des': 'Los Dados',
 };

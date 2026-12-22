@@ -10,6 +10,7 @@ import { Bouton, Ecran } from './commun';
 import { nomType } from '../domaine/meteo';
 import { ChoixSetDefaut } from './setsMurs';
 import { revoirBienvenue } from './bienvenue';
+import { ReglagesFonds } from './fond';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -66,6 +67,8 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <p class="contexte">{t('reglages.grimoireOuvert.aide')}</p>
         {/* 6.13 : corriger soi-même les phrases de l'app et du glossaire. */}
         <Case k="relecteur" />
+        {/* 6.36 : les fonds d'écran. */}
+        <ReglagesFonds />
         <p class="contexte">{t('reglages.relecteur.aide')}</p>
         {/* 6.17 : l'accueil du premier lancement, à revoir quand on veut. */}
         <Bouton discret onClick={revoirBienvenue}>

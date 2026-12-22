@@ -1653,6 +1653,17 @@ export const CHAPITRES: Chapitre[] = [
             tu copia de seguridad. Desactivado por defecto.
           </li>
           <li>
+            <strong>Fondos de pantalla</strong>: marca «Una foto de fondo en las
+            pantallas esenciales» y elige una foto para cada una: la Gesta, la
+            Comunidad, el Bestiario, el Questadex, el Atlas, los Conjuros, el
+            Combate, las Reglas, los Dados. Queda velada para que todo se lea; el
+            paisaje del viaje conserva su sitio arriba de la Gesta. Se guarda más
+            grande que la pantalla: con «El fondo va y viene, despacio», se mece
+            lentamente, a lo ancho y a lo alto, a dos ritmos distintos. Quieta y
+            desmarcada por defecto; en modo grimorio se usa el fondo de la Gesta.
+            Los fondos van en tu copia de seguridad.
+          </li>
+          <li>
             <strong>Volver a ver la bienvenida</strong>: las cinco pantallas
             del primer arranque («… el Universo de los universos»), para
             volver a verlas cuando quieras, por ejemplo para enseñárselas a

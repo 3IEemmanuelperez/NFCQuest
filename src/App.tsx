@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import { FondDEcran } from './ui/fond';
+import { ecranDuMoment } from './domaine/fonds';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
 import { NOMS_BADGES, type BadgeId, type LectureBadge } from './badges';
 import {
@@ -224,6 +226,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
 
   return (
     <main class={ouvert ? 'grimoire-ouvert' : undefined}>
+      {/* 6.36 : la photo de fond de l'écran qu'on regarde (si on l'a voulue). */}
+      <FondDEcran ecran={ecranDuMoment(nav.onglet, nav.haut, ouvert)} />
       <ErreursGlobales />
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>

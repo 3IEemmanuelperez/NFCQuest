@@ -1605,6 +1605,17 @@ export const CHAPITRES: Chapitre[] = [
             backup. Off by default.
           </li>
           <li>
+            <strong>Screen backgrounds</strong>: tick “A photo behind the
+            essential screens”, then pick a photo for each: the Quest, the
+            Fellowship, the Bestiary, the Questadex, the Atlas, Spells, Combat,
+            Rules, Dice. It is veiled so everything stays readable; the journey
+            landscape keeps its place at the top of the Quest. It is kept larger
+            than the screen: with “The background drifts gently to and fro”, it
+            sways slowly, across and up and down, at two different rhythms. Still
+            by default, unticked by default; in grimoire mode, the Quest’s
+            background is used. Backgrounds go into your backup.
+          </li>
+          <li>
             <strong>See the welcome again</strong>: the five first-launch
             screens (“… the World of Worlds”), to see again whenever you like,
             for instance to show someone.

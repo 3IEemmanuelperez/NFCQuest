@@ -59,6 +59,10 @@ export interface Reglages {
   paysageStyle: StylePaysage;
   /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
   paysageHeureReelle: boolean;
+  /** 6.36 : une photo en fond des écrans essentiels (décoché par défaut). */
+  fondsEcran: boolean;
+  /** 6.36 : le fond va et vient doucement (immobile par défaut). */
+  fondsBouge: boolean;
   /** 6.12 : sur un grand écran en paysage (tablette), Grimoire, Quête et Dés côte à côte. */
   grimoireOuvert: boolean;
   /** 6.13 : le mode relecteur, qui ouvre le Lexique dans les livres du Grimoire (décoché par défaut). */
@@ -87,6 +91,8 @@ export const REGLAGES_DEFAUT: Reglages = {
   paysageMusique: true,
   paysageStyle: 'couches',
   paysageHeureReelle: false,
+  fondsEcran: false,
+  fondsBouge: false,
   grimoireOuvert: true,
   relecteur: false,
   langue: 'fr',
@@ -132,6 +138,8 @@ const CLES: Record<keyof Reglages, string> = {
   paysageMusique: 'nfcquest.paysageMusique',
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
+  fondsEcran: 'nfcquest.fondsEcran',
+  fondsBouge: 'nfcquest.fondsBouge',
   grimoireOuvert: 'nfcquest.grimoireOuvert',
   relecteur: 'nfcquest.relecteur',
   langue: 'nfcquest.langue',
@@ -152,6 +160,8 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   generiqueSon: ['oui', 'non'],
   paysageMusique: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
+  fondsEcran: ['oui', 'non'],
+  fondsBouge: ['oui', 'non'],
   grimoireOuvert: ['oui', 'non'],
   relecteur: ['oui', 'non'],
 };
