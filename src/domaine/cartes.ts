@@ -92,6 +92,8 @@ export interface Pion {
   y: number;
   /** Tombé : un ennemi vaincu, un héros à 0 PV. */
   aTerre?: boolean;
+  /** 6.21 : le combattant qu'il représente (sa clé dans le combat), posé depuis le combat en cours. */
+  combattant?: string;
 }
 
 /** L'initiale d'un pion d'après son nom : « Gobelin 2 » → « G2 », « Loup géant » → « LG ». */

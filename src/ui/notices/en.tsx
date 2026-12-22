@@ -1016,6 +1016,8 @@ export const CHAPITRES: Chapitre[] = [
             fight. Everything stays saved: the battle map finds your fight where
             you left it. It is linked to nothing: it is a board of your own,
             not the app’s combat.
+            Except in Grimoire mode, during a fight: there it can become the
+            fight’s battle map (see Settings → Grimoire mode).
           </li>
           <li>
             The place of the day pulses in orange: <strong>◎ Here</strong>{" "}
@@ -1430,7 +1432,13 @@ export const CHAPITRES: Chapitre[] = [
             in the middle (a “✦ Quest” tab takes you back to your day) and a
             combatant’s sheet, monster or hero, opens on the left in the
             Grimoire: you read its attacks without losing sight of the turn
-            order. Turn the tablet back to portrait and
+            order. The fight’s “▦ Battle map” chip picks one of
+            your battle maps, or makes one: it opens on the right, in the
+            Dice’s “▦ Map” tab. Your combatants are offered there: tap a name,
+            then the map, and its token is placed, at its size and in its side.
+            It lies down by itself when it drops to 0 HP, and the map’s round
+            follows the fight’s. When the fight ends, the tab goes away; the
+            battle map keeps its tokens (↺ to clear them all). Turn the tablet back to portrait and
             the tabs return at the bottom. On by default; untick it to keep the
             tabs.
           </li>

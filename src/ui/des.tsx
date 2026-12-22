@@ -409,10 +409,26 @@ function Modes({ mode }: { mode: ModeD20 }) {
 }
 
 /** L'onglet Dés : le plateau posé dans la page, toujours ouvert. */
-export function OngletDes({ children, suites = false }: { children?: preact.ComponentChildren; suites?: boolean }) {
+export function OngletDes({
+  children,
+  suites = false,
+  carte,
+  carteId,
+}: {
+  children?: preact.ComponentChildren;
+  suites?: boolean;
+  /** 6.21 : en mode grimoire, la battlemap du combat, dans un quatrième onglet. */
+  carte?: preact.ComponentChildren;
+  /** Elle change (choisie, créée) : l'onglet Carte s'ouvre de lui-même. */
+  carteId?: string;
+}) {
   const e = useDes();
   const dernier = e.historique[0];
-  const [vue, setVue] = useState<'des' | 'oracle' | 'songe'>('des');
+  const [vue, setVue] = useState<'des' | 'oracle' | 'songe' | 'carte'>('des');
+  useEffect(() => {
+    if (carte && carteId) setVue('carte');
+    else if (!carte && vue === 'carte') setVue('des');
+  }, [carteId, Boolean(carte)]);
   // 6.12 : en mode grimoire, un jet lancé d'une fiche s'affiche ici : on revient aux dés, en haut.
   const idJet = dernier?.le;
   useEffect(() => {
@@ -431,8 +447,21 @@ export function OngletDes({ children, suites = false }: { children?: preact.Comp
       <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
         {t('des.ongletSonge')}
       </button>
+      {carte && (
+        <button role="tab" aria-selected={vue === 'carte'} class={vue === 'carte' ? 'choix actif' : 'choix'} onClick={() => setVue('carte')}>
+          {t('des.ongletCarte')}
+        </button>
+      )}
     </div>
   );
+  if (vue === 'carte' && carte) {
+    return (
+      <section class="ecran ecran-carte">
+        {choixVue}
+        {carte}
+      </section>
+    );
+  }
   if (vue === 'songe') {
     return (
       <section class="ecran">

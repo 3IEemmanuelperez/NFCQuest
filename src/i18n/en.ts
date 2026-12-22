@@ -3162,4 +3162,16 @@ export const en: Dictionnaire = {
   'melee.auCentre': 'The fight is played in the middle. Tap “Sheet” on a combatant: their sheet opens here.',
   'melee.ongletCombat': '⚔ Fight',
   'melee.ongletQuete': '✦ Quest',
+
+  // ---------------------------------------------------------------- The fight’s battlemap (6.21)
+  'melee.bmPuce': '▦ Battle map',
+  'melee.bmTitre': 'The fight’s battle map',
+  'melee.bmIntro': 'Pick one of your battle maps: it opens on the right, in the Dice’s “▦ Map” tab. Your combatants wait for you there, ready to be placed.',
+  'melee.bmAucune': 'You have no battle map yet: make the first one.',
+  'melee.bmNouvelle': 'New battle map',
+  'melee.bmRetirer': 'Stop showing it',
+  'des.ongletCarte': '▦ Map',
+  'carteM.aPoser': 'To place:',
+  'carteM.lacher': 'Stop using this battle map for the fight',
+  'carteM.roundCombat': 'The round follows the fight’s.',
 };

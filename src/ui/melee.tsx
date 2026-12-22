@@ -31,6 +31,7 @@ import {
 import { Ico } from "./icones";
 import { jeterD20, useDes } from "./des";
 import { Questamatique } from "./questamatique";
+import { estBataille, listerCartes, parTerrain, type Carte } from "../domaine/cartes";
 
 export interface Combattant {
   cle: string;
@@ -59,6 +60,8 @@ const fichesDuCombat = async () => [
   ...(await listerHeros(base)),
   ...(await listerAntagonistes(base)),
 ];
+/** 6.21 : les mêmes fiches, pour la battlemap du combat. */
+export const fichesEnLice = () => fichesDuCombat();
 /** Une fiche de héros (héros ou antagoniste) : les PV vivent sur la fiche, pas dans le combat. */
 const surFiche = (c: Combattant) => Boolean(c.herosId);
 
@@ -454,11 +457,96 @@ function lire(): Combattant[] {
   }
 }
 
+// ---------------------------------------------------------------- 6.21 : la battlemap du combat
+/**
+ * En mode grimoire, le combat peut s'adjoindre une battlemap, montrée à droite avec les Dés.
+ * « nouvelle » : on est en train d'en créer une. Oubliée quand le combat s'arrête (ses pions restent).
+ */
+const CLE_BATTLEMAP = "nfcquest.battlemapCombat";
+export type BattlemapCombat = string | "nouvelle" | undefined;
+let battlemap: BattlemapCombat = (() => {
+  try {
+    return localStorage.getItem(CLE_BATTLEMAP) ?? undefined;
+  } catch {
+    return undefined;
+  }
+})();
+const abonnesBattlemap = new Set<(b: BattlemapCombat) => void>();
+export function choisirBattlemapCombat(b: BattlemapCombat) {
+  if (b === battlemap) return;
+  battlemap = b;
+  try {
+    if (b) localStorage.setItem(CLE_BATTLEMAP, b);
+    else localStorage.removeItem(CLE_BATTLEMAP);
+  } catch {
+    /* rien */
+  }
+  for (const f of abonnesBattlemap) f(b);
+}
+export function useBattlemapCombat(): BattlemapCombat {
+  const [b, setB] = useState(battlemap);
+  useEffect(() => {
+    abonnesBattlemap.add(setB);
+    return () => void abonnesBattlemap.delete(setB);
+  }, []);
+  return b;
+}
+
+/** Choisir la battlemap du combat : les tiennes, par terrain, ou une nouvelle. */
+function ChoixBattlemap({ onFini }: { onFini: () => void }) {
+  const actuelle = useBattlemapCombat();
+  const [cartes, setCartes] = useState<Carte[]>();
+  useEffect(() => {
+    listerCartes(base).then((cs) => setCartes(cs.filter(estBataille)));
+  }, []);
+  const choisir = (b: BattlemapCombat) => (choisirBattlemapCombat(b), onFini());
+  return (
+    <div class="choix-battlemap">
+      <h2>{t("melee.bmTitre")}</h2>
+      <p class="contexte">{t("melee.bmIntro")}</p>
+      {!cartes ? (
+        <p class="contexte">{t("melee.ouverture")}</p>
+      ) : (
+        parTerrain(cartes).map((g) => (
+          <div key={g.terrain.id}>
+            <h3 class="bm-terrain">
+              <span aria-hidden="true">{g.terrain.signe}</span> {g.terrain.nom}
+            </h3>
+            <div class="bm-tuiles">
+              {g.cartes.map((c) => (
+                <button key={c.id} class={c.id === actuelle ? "bm-tuile actif" : "bm-tuile"} aria-pressed={c.id === actuelle} onClick={() => choisir(c.id)}>
+                  {c.vignette ? <img src={c.vignette} alt="" /> : <span class="bm-vide" aria-hidden="true">▦</span>}
+                  <span>{c.nom}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))
+      )}
+      {cartes && !cartes.length && <p class="contexte">{t("melee.bmAucune")}</p>}
+      <div class="rangee">
+        <Bouton icone="ajouter" onClick={() => choisir("nouvelle")}>
+          {t("melee.bmNouvelle")}
+        </Bouton>
+        {actuelle && (
+          <Bouton discret onClick={() => choisir(undefined)}>
+            {t("melee.bmRetirer")}
+          </Bouton>
+        )}
+        <Bouton discret onClick={onFini}>
+          {t("melee.retour")}
+        </Bouton>
+      </div>
+    </div>
+  );
+}
+
 function publier(c: Combattant[]) {
   // Le dernier combattant retiré d'un combat libre : on remet les fiches, comme à la fin.
   if (reglage.libre && combat.length && !c.length) void finirCombatLibre();
-  // Plus personne : le compteur de rounds repart de zéro.
+  // Plus personne : le compteur de rounds repart de zéro, et la battlemap est oubliée (ses pions restent).
   if (!c.length && tour) publierTour(undefined);
+  if (!c.length) choisirBattlemapCombat(undefined);
   // Un antagoniste-créature garde ses blessures (sauf en combat libre, où tout revient).
   if (!reglage.libre) {
     for (const x of c) {
@@ -635,7 +723,9 @@ type Vue =
   | { type: "suivi" }
   /** La fiche d'une créature, et le combattant précis (« Kobold 2 ») qu'on regarde. */
   | { type: "creature"; c: Creature; cle: string }
-  | { type: "heros"; id: string };
+  | { type: "heros"; id: string }
+  /** 6.21 : en mode grimoire, choisir la battlemap montrée à droite. */
+  | { type: "battlemap" };
 
 export function OngletCombat({
   onCombatNote,
@@ -678,11 +768,19 @@ export function OngletCombat({
   const barre = cs.length > 0 && (
     <div class="barre-fiches" role="tablist">
       <button
-        class={(lateral ? !aCote : vue.type === "suivi") ? "puce actif" : "puce"}
-        onClick={() => (lateral ? ouvrirFicheLaterale(undefined) : setVue({ type: "suivi" }))}
+        class={(lateral ? !aCote && vue.type === "suivi" : vue.type === "suivi") ? "puce actif" : "puce"}
+        onClick={() => (lateral && ouvrirFicheLaterale(undefined), setVue({ type: "suivi" }))}
       >
         {t("melee.combat")}
       </button>
+      {lateral && (
+        <button
+          class={vue.type === "battlemap" ? "puce actif puce-battlemap" : "puce puce-battlemap"}
+          onClick={() => setVue(vue.type === "battlemap" ? { type: "suivi" } : { type: "battlemap" })}
+        >
+          {t("melee.bmPuce")}
+        </button>
+      )}
       {cs.map((c) => {
         const actif = lateral
           ? (aCote?.type === "heros" && aCote.id === c.herosId) || (aCote?.type === "creature" && aCote.cle === c.cle)
@@ -712,6 +810,14 @@ export function OngletCombat({
           onRetour={() => setVue({ type: "suivi" })}
           retour={t("melee.retour")}
         />
+      </>
+    );
+  }
+  if (vue.type === "battlemap") {
+    return (
+      <>
+        {barre}
+        <ChoixBattlemap onFini={() => setVue({ type: "suivi" })} />
       </>
     );
   }
@@ -765,7 +871,7 @@ function BandeauCombattant({ cle, ca }: { cle: string; ca: string }) {
       <div class="barre">
         <div class="barre-pleine pv-barre" style={{ width: `${c.pvMax ? Math.max(0, (c.pv / c.pvMax) * 100) : 0}%` }} />
       </div>
-      {ko && <p class="hors-combat">{t("melee.surQui")}</p>}
+      {ko && <p class="hors-combat">{t("melee.horsCombat")}</p>}
       {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
       <div class="rangee pv-boutons">
         {[-5, -1, 1, 5].map((d) => (
@@ -1054,7 +1160,7 @@ function Suivi({
                 style={{ width: `${max ? Math.max(0, (pv / max) * 100) : 0}%` }}
               />
             </div>
-            {ko && !c.herosId && <p class="hors-combat">{t("melee.surQui")}</p>}
+            {ko && !c.herosId && <p class="hors-combat">{t("melee.horsCombat")}</p>}
             {c.etats.length > 0 && <p class="contexte">{c.etats.map(nomEtat).join(", ")}</p>}
             {c.herosId && heros.get(c.herosId) && (
               <AgonieHeros h={heros.get(c.herosId)!} onChange={onRafraichir} />

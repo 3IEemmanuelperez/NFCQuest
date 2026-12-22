@@ -47,7 +47,7 @@ import { Grimoire } from './ui/grimoire';
 import { t } from './i18n';
 import { ReposNuit } from './ui/compagnie';
 import { EcranMatin, QuiTAccompagne } from './ui/quetes';
-import { AppliquerJet, OngletCombat, useCombat } from './ui/melee';
+import { AppliquerJet, OngletCombat, useBattlemapCombat, useCombat } from './ui/melee';
 import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
@@ -61,6 +61,7 @@ import { useGrimoireOuvert } from './ui/grimoireOuvert';
 import { Bienvenue, bienvenueAVoir, useRevoirBienvenue } from './ui/bienvenue';
 import { EcranAction } from './ui/actionRecit';
 import { actionDeLEntree } from './domaine/actionRecit';
+import { BattlemapDuCombat } from './ui/battlemapCombat';
 
 type Vue =
   | { type: 'chargement' }
@@ -158,6 +159,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   const enCombat = useCombat().length > 0;
   const combatAuCentre = ouvert && enCombat;
   const [centre, setCentre] = useState<'combat' | 'quete'>('combat');
+  // 6.21 : la battlemap du combat, à droite avec les Dés.
+  const battlemap = useBattlemapCombat();
   // Un nouveau combat ramène le centre au combat.
   useEffect(() => {
     if (enCombat) setCentre('combat');
@@ -270,7 +273,10 @@ export function App({ lecture }: { lecture: LectureBadge }) {
         )}
       </div>
       <div data-colonne="des" hidden={!ouvert && nav.onglet !== 'des'}>
-        <OngletDes suites={ouvert}>
+        <OngletDes
+          suites={ouvert}
+          {...(combatAuCentre && battlemap ? { carte: <BattlemapDuCombat />, carteId: battlemap } : {})}
+        >
           <AppliquerJet />
         </OngletDes>
       </div>

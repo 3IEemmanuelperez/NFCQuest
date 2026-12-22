@@ -3160,6 +3160,18 @@ export const fr = {
   'melee.auCentre': 'Le combat se joue au centre. Touche « Fiche » sur un combattant : sa fiche s’ouvre ici.',
   'melee.ongletCombat': '⚔ Combat',
   'melee.ongletQuete': '✦ Quête',
+
+  // ---------------------------------------------------------------- La battlemap du combat (6.21)
+  'melee.bmPuce': '▦ Battlemap',
+  'melee.bmTitre': 'La battlemap du combat',
+  'melee.bmIntro': 'Choisis l’une de tes battlemaps : elle s’ouvre à droite, dans l’onglet « ▦ Carte » des Dés. Tes combattants t’y attendent, prêts à être posés.',
+  'melee.bmAucune': 'Tu n’as pas encore de battlemap : crée la première.',
+  'melee.bmNouvelle': 'Nouvelle battlemap',
+  'melee.bmRetirer': 'Ne plus l’afficher',
+  'des.ongletCarte': '▦ Carte',
+  'carteM.aPoser': 'À poser :',
+  'carteM.lacher': 'Ne plus utiliser cette battlemap pour le combat',
+  'carteM.roundCombat': 'Le round suit celui du combat.',
 } as const;
 
 export type Cle = keyof typeof fr;

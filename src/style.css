@@ -6229,3 +6229,74 @@ main.grimoire-ouvert > [data-colonne='des'] {
   padding: 0.5rem 0;
   background: var(--fond);
 }
+
+/* 6.21 : la battlemap du combat, incrustée dans la colonne des Dés (mode grimoire) */
+.fenetre-carte.incrustee {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  height: calc(100dvh - 7.5rem);
+  min-height: 420px;
+  padding-top: 0;
+  border-radius: 12px;
+  overflow-y: auto;
+}
+.fenetre-carte.incrustee .carte-haut {
+  padding: 0.25rem 0;
+}
+.carte-a-poser {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0 0.75rem 0.4rem;
+}
+.choix-battlemap .bm-terrain {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+.bm-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.5rem;
+}
+.bm-tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.4rem;
+  border: 1px solid var(--carte-2);
+  border-radius: 10px;
+  background: var(--carte, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bm-tuile.actif {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.bm-tuile img,
+.bm-tuile .bm-vide {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.bm-tuile .bm-vide {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  opacity: 0.5;
+}
+.choix-battlemap .rangee {
+  margin-top: 1rem;
+}
+.onglets-haut.des-oracle:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, 1fr);
+}
+.onglets-haut.des-oracle:has(> :nth-child(4)) .choix {
+  font-size: 0.85rem;
+  padding-inline: 0.2rem;
+}

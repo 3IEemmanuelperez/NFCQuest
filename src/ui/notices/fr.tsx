@@ -1029,6 +1029,8 @@ export const CHAPITRES: Chapitre[] = [
             pour un nouveau combat. Tout reste enregistré : la battlemap
             retrouve ton combat là où tu l’as laissé. Elle n’est reliée à rien :
             c’est un tableau à toi, pas le combat de l’app.
+            Sauf en mode grimoire, pendant un combat : là, elle peut devenir
+            la battlemap du combat (voir Réglages → Mode grimoire).
           </li>
           <li>
             Le lieu du jour pulse en orange : <strong>◎ Ici</strong> te ramène
@@ -1451,7 +1453,14 @@ export const CHAPITRES: Chapitre[] = [
             lancer. Pendant un combat, le combat se joue au centre (un onglet
             « ✦ Quête » y ramène ta journée) et la fiche d’un combattant,
             monstre ou héros, s’ouvre à gauche dans le Grimoire : tu lis ses
-            attaques sans perdre l’ordre des tours de vue. Remets la tablette en portrait et tu retrouves les onglets
+            attaques sans perdre l’ordre des tours de vue. La puce « ▦ Battlemap » du combat
+            choisit l’une de tes battlemaps, ou en crée une : elle s’ouvre à
+            droite, dans l’onglet « ▦ Carte » des Dés. Tes combattants y sont
+            proposés : touche un nom, puis la carte, et son pion est posé, à sa
+            taille et dans son camp. Il se couche tout seul quand il tombe à
+            0 PV, et le round de la carte suit celui du combat. À la fin du
+            combat, l’onglet s’en va ; la battlemap garde ses pions (↺ pour
+            tout remettre). Remets la tablette en portrait et tu retrouves les onglets
             en bas. Coché par défaut ; décoche-le pour garder les onglets.
           </li>
           <li>

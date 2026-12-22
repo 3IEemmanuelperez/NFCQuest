@@ -1038,6 +1038,8 @@ export const CHAPITRES: Chapitre[] = [
             un nuevo combate. Todo queda guardado: el mapa de batalla
             conserva tu combate donde lo dejaste. No está unido a nada: es un
             tablero tuyo, no el combate de la app.
+            Salvo en modo grimorio, durante un combate: ahí puede convertirse
+            en el mapa de batalla del combate (ver Ajustes → Modo grimorio).
           </li>
           <li>
             El lugar del día late en naranja: <strong>◎ Aquí</strong> te
@@ -1464,7 +1466,14 @@ export const CHAPITRES: Chapitre[] = [
             juega en el centro (una pestaña «✦ Gesta» te devuelve a tu jornada)
             y la ficha de un combatiente, monstruo o héroe, se abre a la
             izquierda en el Grimorio: lees sus ataques sin perder de vista el
-            orden de turnos. Vuelve a poner la tableta en vertical
+            orden de turnos. La pastilla «▦ Mapa de batalla» del combate
+            elige uno de tus mapas de batalla, o crea uno: se abre a la
+            derecha, en la pestaña «▦ Mapa» de los Dados. Allí se te proponen
+            tus combatientes: toca un nombre, luego el mapa, y su ficha queda
+            colocada, a su tamaño y en su bando. Se tumba sola cuando cae a
+            0 PG, y el asalto del mapa sigue al del combate. Al terminar el
+            combate, la pestaña se va; el mapa de batalla conserva sus fichas
+            (↺ para quitarlas todas). Vuelve a poner la tableta en vertical
             y recuperas las pestañas abajo. Activado por defecto; desmárcalo
             para conservar las pestañas.
           </li>

@@ -3162,4 +3162,16 @@ export const es: Dictionnaire = {
   'melee.auCentre': 'El combate se juega en el centro. Toca «Ficha» en un combatiente: su ficha se abre aquí.',
   'melee.ongletCombat': '⚔ Combate',
   'melee.ongletQuete': '✦ Gesta',
+
+  // ---------------------------------------------------------------- El battlemap del combate (6.21)
+  'melee.bmPuce': '▦ Mapa de batalla',
+  'melee.bmTitre': 'El mapa de batalla del combate',
+  'melee.bmIntro': 'Elige uno de tus mapas de batalla: se abre a la derecha, en la pestaña «▦ Mapa» de los Dados. Tus combatientes te esperan allí, listos para colocarlos.',
+  'melee.bmAucune': 'Aún no tienes mapa de batalla: crea el primero.',
+  'melee.bmNouvelle': 'Nuevo mapa de batalla',
+  'melee.bmRetirer': 'Dejar de mostrarlo',
+  'des.ongletCarte': '▦ Mapa',
+  'carteM.aPoser': 'Por colocar:',
+  'carteM.lacher': 'Dejar de usar este mapa de batalla en el combate',
+  'carteM.roundCombat': 'El asalto sigue al del combate.',
 };

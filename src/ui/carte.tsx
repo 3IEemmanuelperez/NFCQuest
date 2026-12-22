@@ -163,7 +163,20 @@ type Mode =
 
 type Epingle = Lieu & { position: Position };
 
-export function FenetreCarte({ d }: { d: DemandeCarte }) {
+/**
+ * 6.21 : la battlemap incrustée dans la colonne des Dés, en mode grimoire, pendant un combat.
+ * Le combat lui donne ses combattants (à poser, à terre) et son round ; la carte dit laquelle est choisie.
+ */
+export interface LienCombat {
+  combattants: { cle: string; nom: string; camp: Camp; taille: TaillePion; aTerre: boolean }[];
+  /** Le round du combat ; absent tant que le premier round n'a pas commencé. */
+  round?: number;
+  onRound: (n: number) => void;
+  /** La battlemap regardée (ou plus aucune). */
+  onCarte: (id: string | undefined) => void;
+}
+
+export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: LienCombat }) {
   const [cartes, setCartes] = useState<Carte[]>();
   const [univers, setUnivers] = useState<Univers[]>([]);
   const [id, setId] = useState<string>();
@@ -196,6 +209,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
       await relireCartes(suivante.id);
       return;
     }
+    if (incruste) return incruste.onCarte(undefined);
     fermerCarte();
     allerA({ onglet: 'grimoire', haut: 'atlas', atlasUnivers: efface.universId });
   };
@@ -206,7 +220,9 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
     setUnivers(await listerUnivers(base));
     setIci(await lieuDuJour(base));
     setQueteId((await lireEtat(base)).quete?.id);
-    const cible = prefere && cs.some((c) => c.id === prefere) ? prefere : await carteAOuvrir(base);
+    let cible = prefere && cs.some((c) => c.id === prefere) ? prefere : await carteAOuvrir(base);
+    // Incrustée dans le combat : une battlemap, jamais une carte du monde.
+    if (incruste && !cs.some((c) => c.id === cible && estBataille(c))) cible = undefined;
     setId(cible);
     if (!cible) setMode({ type: 'nouvelle' });
     return cible;
@@ -295,18 +311,57 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
   const chemin = carte ? trajet(carte.id, lieuxTous, queteId) : [];
   const brume = carte?.brouillard ? devoiles(carte, lieuxTous, ici) : undefined;
   // Les puces : les cartes de l'univers regardé, la porte de l'Atlas où l'on se trouve.
-  const universCourant = mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
+  const universCourant = incruste ? BATAILLE.id : mode.type === 'nouvelle' ? (d.nouvelle ?? carte?.universId) : carte?.universId;
   const voisines = (cartes ?? []).filter((c) => !universCourant || c.universId === universCourant);
   const nomUnivers =
     universCourant === BATAILLE.id ? BATAILLE.nom : (univers.find((u) => u.id === universCourant)?.nom ?? (universCourant === SRD.id ? SRD.nom : ''));
 
+  // 6.21 : la battlemap regardée devient celle du combat ; ses pions suivent les combattants à terre, et son round celui du combat.
+  useEffect(() => {
+    if (incruste && carte && estBataille(carte)) incruste.onCarte(carte.id);
+  }, [carte?.id]);
+  const aTerreCombat = incruste ? incruste.combattants.map((c) => `${c.cle}:${c.aTerre ? 1 : 0}`).join(',') : '';
+  useEffect(() => {
+    if (!incruste || !carte || !bataille) return;
+    (async () => {
+      let change = false;
+      for (const p of pions) {
+        const c = p.combattant ? incruste.combattants.find((x) => x.cle === p.combattant) : undefined;
+        if (c && Boolean(p.aTerre) !== c.aTerre) {
+          await modifierPion(base, carte.id, p.id, { aTerre: c.aTerre });
+          change = true;
+        }
+      }
+      if (incruste.round !== undefined && roundDe(carte) !== incruste.round) {
+        await modifierCarte(base, carte.id, { round: incruste.round });
+        change = true;
+      }
+      if (change) await relireCartes(carte.id);
+    })();
+  }, [aTerreCombat, incruste?.round, carte?.id, pions.length]);
+  const aPoser = incruste ? incruste.combattants.filter((c) => !pions.some((p) => p.combattant === c.cle)) : [];
+  const changerRound = async (n: number) => {
+    if (incruste && incruste.round !== undefined) return incruste.onRound(n);
+    await modifierCarte(base, carte!.id, { round: n });
+    await relireCartes(carte!.id);
+  };
+
   return (
-    <div class="fenetre-carte" role="dialog" aria-label={t('carteM.monde')}>
+    <div
+      class={incruste ? 'fenetre-carte incrustee' : 'fenetre-carte'}
+      role={incruste ? 'region' : 'dialog'}
+      aria-label={incruste ? t('carte.bataille') : t('carteM.monde')}
+    >
       <div class="carte-haut">
-        <button class="choix carte-fermer" aria-label={t('carteM.fermer')} onClick={fermerCarte}>
+        <button
+          class="choix carte-fermer"
+          aria-label={incruste ? t('carteM.lacher') : t('carteM.fermer')}
+          title={incruste ? t('carteM.lacher') : undefined}
+          onClick={() => (incruste ? incruste.onCarte(undefined) : fermerCarte())}
+        >
           ✕
         </button>
-        {universCourant && (
+        {universCourant && !incruste && (
           <button
             class="choix carte-atlas"
             aria-label={t('carteM.retourAtlas', { nom: nomUnivers })}
@@ -343,13 +398,13 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
         cartes && (
           <NouvelleCarte
             univers={univers}
-            {...(d.nouvelle ? { universDepart: d.nouvelle } : {})}
+            {...(incruste ? { universDepart: BATAILLE.id } : d.nouvelle ? { universDepart: d.nouvelle } : {})}
             premiere={!cartes.length}
             onCree={async (c) => {
               await relireCartes(c.id);
               setMode({ type: 'voir' });
             }}
-            {...(carte ? { onAnnuler: () => setMode({ type: 'voir' }) } : {})}
+            {...(carte ? { onAnnuler: () => setMode({ type: 'voir' }) } : incruste ? { onAnnuler: () => incruste.onCarte(undefined) } : {})}
           />
         )
       ) : url === null ? (
@@ -444,13 +499,32 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
           ) : (
             <>
               {message && <p class="contexte carte-message">{message}</p>}
+              {aPoser.length > 0 && (
+                <div class="carte-a-poser">
+                  <span class="contexte">{t('carteM.aPoser')}</span>
+                  {aPoser.map((c) => (
+                    <button
+                      key={c.cle}
+                      class="puce"
+                      onClick={() =>
+                        setMode({
+                          type: 'placer-pion',
+                          pion: { nom: c.nom, initiale: initialeDe(c.nom), camp: c.camp, taille: c.taille, combattant: c.cle, ...(c.aTerre ? { aTerre: true } : {}) },
+                        })
+                      }
+                    >
+                      <span class={`pion-signe camp-${c.camp}`}>{initialeDe(c.nom)}</span> {c.nom}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div class="carte-actions bataille">
                 <div class="round" aria-label={t('carteM.roundN', { n: roundDe(carte) })}>
                   <button
                     class="choix"
                     aria-label={t('carteM.roundPrec')}
                     disabled={roundDe(carte) <= 1}
-                    onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) - 1 }), await relireCartes(carte.id))}
+                    onClick={() => void changerRound(roundDe(carte) - 1)}
                   >
                     −
                   </button>
@@ -460,7 +534,7 @@ export function FenetreCarte({ d }: { d: DemandeCarte }) {
                   <button
                     class="choix"
                     aria-label={t('carteM.roundSuiv')}
-                    onClick={async () => (await modifierCarte(base, carte.id, { round: roundDe(carte) + 1 }), await relireCartes(carte.id))}
+                    onClick={() => void changerRound(roundDe(carte) + 1)}
                   >
                     +
                   </button>
