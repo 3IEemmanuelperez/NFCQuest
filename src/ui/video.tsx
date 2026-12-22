@@ -113,7 +113,7 @@ function useImages(v: VideoFiche, taille?: number): ImageBitmap[] | undefined {
  * Une vidéo vivante sur une toile. Elle ne joue que lorsqu'elle est à l'écran ; si le téléphone demande
  * moins d'animations, elle reste sur sa première image. `jeton` change : on rejoue depuis le début.
  */
-export function VideoVivante({ v, petit = false, alt, jeton = 0 }: { v: VideoFiche; petit?: boolean; alt: string; jeton?: number }) {
+export function VideoVivante({ v, petit = false, alt, jeton = 0, classe = '' }: { v: VideoFiche; petit?: boolean; alt: string; jeton?: number; classe?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const imgs = useImages(v, petit ? 128 : undefined);
   useEffect(() => {
@@ -163,7 +163,7 @@ export function VideoVivante({ v, petit = false, alt, jeton = 0 }: { v: VideoFic
       vue.disconnect();
     };
   }, [imgs, v.boucle, v.fondu, jeton]);
-  return <canvas ref={ref} class="video-vivante" role="img" aria-label={alt} />;
+  return <canvas ref={ref} class={`video-vivante ${classe}`} role="img" aria-label={alt} />;
 }
 
 // ---------------------------------------------------------------- les réglages

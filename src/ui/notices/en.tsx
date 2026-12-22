@@ -1448,6 +1448,28 @@ export const CHAPITRES: Chapitre[] = [
             with those choices. “The Questaria Reverie” is always there, with
             everything.
           </li>
+          <li>
+            <strong>Universes</strong>: tap a universe to exclude it (struck
+            through, ✕), tap it again to bring it back. Tick “A single
+            universe” and pick it: the Reverie then shows only its creatures,
+            photos and videos.
+          </li>
+          <li>
+            <strong>Videos</strong>: a sheet with a short video plays it in the
+            tableaux that show the whole portrait (slow drift, embers, mist,
+            phosphor, storm, parchment); in the others, you see its first frame.
+          </li>
+          <li>
+            <strong>The editing bench</strong>: below the reveries, edit your
+            photos and videos, just for you. “New montage”, then “Add shots”:
+            tap the photos and videos in the order you want (▶ marks a video).
+            Each photo gets a Reverie tableau and a duration (2 to 30 s); each
+            video, a number of loops (×1 to ×20), played with its own loop. ↑ ↓
+            reorder, ✕ removes. Each shot’s name at the bottom, and starting
+            again at the end, if you like. “Play” projects it full screen; tap
+            the screen to pause, go to the previous or next shot, or quit.
+            Montages go into your backup.
+          </li>
         </ul>
       </>
     ),

@@ -32,9 +32,12 @@ import { base } from "../donnees/base";
 import { Bouton } from "./commun";
 import { locale, t, tp } from "../i18n";
 import { surImages } from "./portrait";
+import { lireVideo, type VideoFiche } from "../domaine/videos";
+import { VideoVivante } from "./video";
+import { BancDeMontage } from "./montage";
 
 /** Toutes les photos du Questadex, avec leurs légendes. */
-async function chargerFigures(): Promise<Photo[]> {
+export async function chargerFigures(): Promise<Photo[]> {
   return chargerPhotos(base, await chargerBestiaireComplet(base));
 }
 
@@ -164,6 +167,8 @@ export function OngletSonge() {
           );
         })}
       </div>
+      {/* 6.32 : le banc de montage, sous les songes. */}
+      {figures && <BancDeMontage figures={figures} />}
     </>
   );
 }
@@ -179,7 +184,14 @@ function EditeurSonge({
   figures: Photo[];
   onFini: (s?: Songe) => void;
 }) {
-  const [s, setS] = useState(initial);
+  // 6.32 : l'ancien filtre « seulement ces univers » devient un seul univers, ou des univers exclus.
+  const [s, setS] = useState<Songe>(() => {
+    if (!initial.univers.length || initial.universSeul || initial.universExclus?.length) return initial;
+    const tous = [...new Set(figures.flatMap((f) => (f.universId ? [f.universId] : [])))];
+    return initial.univers.length === 1
+      ? { ...initial, univers: [], universSeul: initial.univers[0]! }
+      : { ...initial, univers: [], universExclus: tous.filter((u) => !initial.univers.includes(u)) };
+  });
   const set = (m: Partial<Songe>) => setS((v) => ({ ...v, ...m }));
   const univers = useMemo(() => {
     const m = new Map<string, string>();
@@ -290,8 +302,46 @@ function EditeurSonge({
         {t("songe.heure")}
       </label>
 
-      <p class="champ-titre">{t("songe.familles")}</p>
-      <div class="univers-filtre">
+      {/* 6.32 : un seul univers (et rien d'autre), ou des univers exclus. */}
+      {univers.length > 0 && (
+        <>
+          <p class="champ-titre">{t("songe.univers")}</p>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={Boolean(s.universSeul)}
+              onChange={(e) => {
+                const oui = (e.target as HTMLInputElement).checked;
+                const { universSeul: _, ...reste } = s;
+                setS(oui ? { ...reste, universSeul: univers[0]![0] } : reste);
+              }}
+            />
+            {t("songe.unSeulUnivers")}
+          </label>
+          <div class="univers-filtre">
+            {univers.map(([id, nom]) =>
+              s.universSeul ? (
+                <button key={id} class={s.universSeul === id ? "puce actif" : "puce"} aria-pressed={s.universSeul === id} onClick={() => set({ universSeul: id })}>
+                  {nom}
+                </button>
+              ) : (
+                <button
+                  key={id}
+                  class={(s.universExclus ?? []).includes(id) ? "puce exclu" : "puce actif"}
+                  aria-pressed={!(s.universExclus ?? []).includes(id)}
+                  onClick={() => set({ universExclus: bascule(s.universExclus ?? [], id) })}
+                >
+                  {(s.universExclus ?? []).includes(id) ? `✕ ${nom}` : nom}
+                </button>
+              ),
+            )}
+          </div>
+          <p class="contexte">{t(s.universSeul ? "songe.seulAide" : "songe.exclureAide")}</p>
+        </>
+      )}
+
+      {!s.universSeul && <p class="champ-titre">{t("songe.familles")}</p>}
+      <div class="univers-filtre" hidden={Boolean(s.universSeul)}>
         {FAMILLES.map((f) => (
           <button
             key={f.f}
@@ -306,23 +356,8 @@ function EditeurSonge({
         ))}
       </div>
 
-      {fam.includes("creature") && (
+      {(fam.includes("creature") || s.universSeul) && (
         <>
-          <p class="champ-titre">
-            {t("songe.filtreUnivers")}
-          </p>
-          <div class="univers-filtre">
-            {univers.map(([id, nom]) => (
-              <button
-                key={id}
-                class={s.univers.includes(id) ? "puce actif" : "puce"}
-                onClick={() => set({ univers: bascule(s.univers, id) })}
-              >
-                {nom}
-              </button>
-            ))}
-          </div>
-
           <p class="champ-titre">
             {t("songe.filtreCategories")}
           </p>
@@ -364,7 +399,7 @@ function EditeurSonge({
 // ---------------------------------------------------------------- le lecteur
 
 /** La photo d'une fiche, en adresse d'image (à rendre avec URL.revokeObjectURL). */
-async function urlDe(
+export async function urlDe(
   f: Pick<Photo, "famille" | "cibleId">,
 ): Promise<string | undefined> {
   const p = await lireImage(base, f.famille, f.cibleId);
@@ -381,7 +416,7 @@ async function urlDe(
   return url;
 }
 
-interface Couche {
+export interface Couche {
   cle: number;
   plan: Plan & { figure: Photo };
   url: string;
@@ -396,7 +431,12 @@ interface Couche {
   };
   /** L'ordre d'apparition des tesselles de la mosaïque. */
   ordre: number[];
+  /** 6.32 : la fiche a une courte vidéo : elle joue dans le tableau (s'il montre le portrait entier). */
+  video?: VideoFiche;
 }
+
+/** 6.32 : les tableaux qui montrent le portrait entier, où une vidéo peut jouer. */
+export const TABLEAUX_VIDEO: Tableau[] = ["derive", "braises", "brume", "phosphore", "orage", "parchemin"];
 
 const PARTICULES: Record<Tableau, Mode> = {
   derive: "poussiere",
@@ -429,7 +469,7 @@ function ordreSpirale(): number[] {
   return rang;
 }
 const SPIRALE = ordreSpirale();
-function ordreHasard(): number[] {
+export function ordreHasard(): number[] {
   const l = Array.from({ length: COTE * COTE }, (_, i) => i);
   for (let i = l.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -504,10 +544,17 @@ function Reverie({
     suivantEnCours.current = false;
     if (!url) return;
     const r = Math.random;
+    // 6.32 : une vidéo choisit, si le songe en a, un tableau où elle peut jouer.
+    const video = await lireVideo(base, plan.figure.famille, plan.figure.cibleId);
+    if (video && !TABLEAUX_VIDEO.includes(plan.tableau)) {
+      const possibles = songe.tableaux.filter((x) => TABLEAUX_VIDEO.includes(x));
+      if (possibles.length) plan = { ...plan, tableau: possibles[Math.floor(r() * possibles.length)]! };
+    }
     const c: Couche = {
       cle: ++compteur.current,
       plan: plan as Couche["plan"],
       url,
+      ...(video ? { video } : {}),
       ordre: ordreHasard(),
       derive: {
         x0: (r() - 0.5) * 8,
@@ -669,7 +716,7 @@ function Reverie({
 }
 
 /** Un tableau : le fond flouté, le portrait dans son effet, et sa légende. */
-function CoucheSonge({
+export function CoucheSonge({
   c,
   sortie,
   legende,
@@ -681,6 +728,8 @@ function CoucheSonge({
   const t = c.plan.tableau;
   const f = c.plan.figure;
   const d = c.derive;
+  // 6.32 : le portrait, ou sa vidéo qui joue.
+  const portrait = c.video ? <VideoVivante v={c.video} alt="" classe="sg-portrait" /> : <img class="sg-portrait" src={c.url} alt="" />;
   const vars = {
     "--img": `url("${c.url}")`,
     "--x0": `${d.x0}%`,
@@ -693,11 +742,11 @@ function CoucheSonge({
   return (
     <div class={`songe-couche sg-${t}${sortie ? " sortie" : ""}`} style={vars}>
       <div class="sg-fond" />
-      {t === "derive" && <img class="sg-portrait" src={c.url} alt="" />}
-      {t === "braises" && <img class="sg-portrait" src={c.url} alt="" />}
+      {t === "derive" && portrait}
+      {t === "braises" && portrait}
       {t === "brume" && (
         <>
-          <img class="sg-portrait" src={c.url} alt="" />
+          {portrait}
           <div class="sg-nappe b1" />
           <div class="sg-nappe b2" />
           <div class="sg-nappe b3" />
@@ -712,7 +761,7 @@ function CoucheSonge({
       )}
       {t === "phosphore" && (
         <div class="sg-ecran">
-          <img class="sg-portrait" src={c.url} alt="" />
+          {portrait}
           <div class="sg-balayage" />
         </div>
       )}
@@ -734,13 +783,13 @@ function CoucheSonge({
       {t === "spirale" && <Tesselles ordre={SPIRALE} />}
       {t === "orage" && (
         <>
-          <img class="sg-portrait" src={c.url} alt="" />
+          {portrait}
           <div class="sg-eclair" />
         </>
       )}
       {t === "parchemin" && (
         <div class="sg-velin">
-          <img class="sg-portrait" src={c.url} alt="" />
+          {portrait}
           <span class="sg-rouleau haut" />
           <span class="sg-rouleau bas" />
         </div>

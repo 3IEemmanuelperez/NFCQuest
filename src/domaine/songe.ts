@@ -53,6 +53,10 @@ export interface Songe {
   /** Filtres des créatures : seulement ces univers (identifiants), seulement ces catégories. Vides : tout. */
   univers: string[];
   categories: Categorie[];
+  /** 6.32 : les univers dont on ne veut pas (leurs créatures restent hors du Songe). */
+  universExclus?: string[];
+  /** 6.32 : un seul univers, et rien d'autre : ses créatures seules, photos et vidéos. */
+  universSeul?: string;
   creeLe: string;
 }
 
@@ -107,11 +111,16 @@ export const famillesDe = (s: Pick<Songe, 'familles'>): Famille[] => s.familles 
 const RANG: Record<Categorie, number> = { commun: 0, 'peu-commun': 1, rare: 2, 'tres-rare': 3, legendaire: 4 };
 
 /** Les photos que garde un songe : ses familles, puis ses filtres d'univers et de catégories (créatures). */
-export function retenues(s: Pick<Songe, 'univers' | 'categories' | 'familles'>, figures: Figure[]): Figure[] {
+export function retenues(s: Pick<Songe, 'univers' | 'categories' | 'familles' | 'universExclus' | 'universSeul'>, figures: Figure[]): Figure[] {
+  // 6.32 : un seul univers : ses créatures, et elles seules.
+  if (s.universSeul)
+    return figures.filter((f) => f.famille === 'creature' && f.universId === s.universSeul && (!s.categories.length || (f.categorie !== undefined && s.categories.includes(f.categorie))));
   const fam = famillesDe(s);
+  const exclus = s.universExclus ?? [];
   return figures.filter(
     (f) =>
       fam.includes(f.famille) &&
+      !(f.famille === 'creature' && f.universId !== undefined && exclus.includes(f.universId)) &&
       (f.famille !== 'creature' ||
         ((!s.univers.length || (f.universId !== undefined && s.univers.includes(f.universId))) &&
           (!s.categories.length || (f.categorie !== undefined && s.categories.includes(f.categorie))))),
@@ -152,7 +161,7 @@ export function pret(s: Songe, figures: Figure[]): { ok: true; n: number } | { o
     raison: t('songe.raison', {
       min: MIN_PORTRAITS,
       n,
-      choix: s.univers.length || s.categories.length || famillesDe(s).length < FAMILLES.length ? t('songe.avecChoix') : '',
+      choix: s.univers.length || s.categories.length || s.universSeul || s.universExclus?.length || famillesDe(s).length < FAMILLES.length ? t('songe.avecChoix') : '',
     }),
   };
 }

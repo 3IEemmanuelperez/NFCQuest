@@ -1472,6 +1472,30 @@ export const CHAPITRES: Chapitre[] = [
             certaines catégories. Il faut aussi 25 photos avec ces choix. « Le
             Songe de Questaria » reste toujours là, avec tout.
           </li>
+          <li>
+            <strong>Les univers</strong> : touche un univers pour l’exclure
+            (barré, ✕), touche-le encore pour le reprendre. Coche « Un seul
+            univers » et choisis-le : le Songe ne montre plus que ses
+            créatures, photos et vidéos.
+          </li>
+          <li>
+            <strong>Les vidéos</strong> : une fiche qui a sa courte vidéo la
+            joue dans les tableaux qui montrent le portrait entier (lente
+            dérive, braises, brume, phosphore, orage, parchemin) ; dans les
+            autres, on voit sa première image.
+          </li>
+          <li>
+            <strong>Le banc de montage</strong> : sous les songes, monte tes
+            photos et tes vidéos, rien que pour toi. « Nouveau montage », puis
+            « Ajouter des plans » : touche les photos et les vidéos dans
+            l’ordre voulu (▶ marque une vidéo). Chaque photo prend un tableau
+            du Songe et une durée (2 à 30 s) ; chaque vidéo, un nombre de
+            tours (×1 à ×20), joués avec sa boucle. ↑ ↓ réordonnent, ✕ retire.
+            Le nom de chaque plan en bas, et recommencer à la fin, si tu veux.
+            « Lire » projette en plein écran ; touche l’écran pour la pause,
+            le plan d’avant ou d’après, ou quitter. Les montages partent dans
+            ta sauvegarde.
+          </li>
         </ul>
       </>
     ),

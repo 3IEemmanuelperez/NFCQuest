@@ -6954,3 +6954,166 @@ main.grimoire-ouvert > [data-colonne='des'] {
   width: min(76vw, 340px);
   margin: 0 auto;
 }
+
+/* 6.32 : les univers exclus du Songe */
+.puce.exclu {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+/* 6.32 : le banc de montage */
+.banc-montage h2 {
+  margin-top: 1.5rem;
+}
+.mt-plans {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.mt-plan {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--carte);
+}
+.mt-mini {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--carte-2);
+}
+.mt-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mt-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+.mt-corps {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.mt-nom {
+  margin: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-rang {
+  color: var(--doux);
+  font-weight: 500;
+}
+.mt-tableau {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+}
+.mt-reglage {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+.mt-reglage strong {
+  min-width: 2.6rem;
+  text-align: center;
+}
+.choix.mini {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.1rem 0.4rem;
+}
+.mt-ordre {
+  display: grid;
+  gap: 0.25rem;
+}
+.mt-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.6rem 0 5rem;
+}
+.mt-tuile {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--carte);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mt-tuile.actif {
+  border-color: var(--accent);
+}
+.mt-tuile-nom {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-ordre-pris {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1208;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.mt-pied {
+  position: sticky;
+  bottom: calc(var(--haut-barre) + 0.5rem);
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--fond);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.35);
+}
+/* La projection : une vidéo posée, sans mouvement de caméra. */
+.sg-film .sg-portrait {
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+}
+.montage-fin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 2.2rem;
+  color: #f2e6c8;
+  animation: stat-fond 1.2s ease-out both;
+}
+.montage-rang {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  align-self: center;
+}

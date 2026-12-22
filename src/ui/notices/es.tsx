@@ -1486,6 +1486,30 @@ export const CHAPITRES: Chapitre[] = [
             ciertas categorías. También necesita 25 fotos con esas elecciones.
             «El Ensueño de Questaria» siempre está ahí, con todo.
           </li>
+          <li>
+            <strong>Los universos</strong>: toca un universo para excluirlo
+            (tachado, ✕), tócalo de nuevo para recuperarlo. Marca «Un solo
+            universo» y elígelo: el Ensueño solo muestra sus criaturas, fotos y
+            vídeos.
+          </li>
+          <li>
+            <strong>Los vídeos</strong>: una ficha con su vídeo corto lo
+            reproduce en los cuadros que muestran el retrato entero (lenta
+            deriva, brasas, bruma, fósforo, tormenta, pergamino); en los demás
+            se ve su primera imagen.
+          </li>
+          <li>
+            <strong>La mesa de montaje</strong>: bajo los ensueños, monta tus
+            fotos y vídeos, solo para ti. «Nuevo montaje» y luego «Añadir
+            planos»: toca las fotos y los vídeos en el orden que quieras (▶
+            marca un vídeo). Cada foto lleva un cuadro del Ensueño y una
+            duración (de 2 a 30 s); cada vídeo, un número de vueltas (×1 a
+            ×20), reproducidas con su bucle. ↑ ↓ reordenan, ✕ quita. El nombre
+            de cada plano abajo, y volver a empezar al final, si quieres.
+            «Reproducir» lo proyecta a pantalla completa; toca la pantalla para
+            pausar, ir al plano anterior o siguiente, o salir. Los montajes van
+            en tu copia de seguridad.
+          </li>
         </ul>
       </>
     ),
