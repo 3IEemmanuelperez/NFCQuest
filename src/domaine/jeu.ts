@@ -34,6 +34,7 @@ import {
   type Issue,
   type Progression,
 } from './combat';
+import type { BilanCombat } from './chronique';
 import {
   ajouterPieces,
   BOURSE_VIDE,
@@ -688,6 +689,8 @@ export interface SaisieCombat {
   herosIds?: string[];
   /** Le nombre de rounds, compté dans la mêlée (2.3). */
   rounds?: number;
+  /** 6.28 : le bilan de la chronique de la mêlée. */
+  bilan?: BilanCombat;
 }
 
 export async function xpTotal(db: BaseQuete): Promise<number> {
@@ -734,6 +737,8 @@ export async function noterCombat(
       ...((saisie.rounds ?? existant?.rounds) ? { rounds: saisie.rounds ?? existant!.rounds! } : {}),
       // Une correction sans liste de héros garde ceux du combat d'origine.
       ...((saisie.herosIds ?? existant?.herosIds) ? { herosIds: saisie.herosIds ?? existant!.herosIds! } : {}),
+      // 6.28 : une correction garde le bilan de la mêlée.
+      ...((saisie.bilan ?? existant?.bilan) ? { bilan: saisie.bilan ?? existant!.bilan! } : {}),
     };
     await db.combats.put(combat);
     const qui = libelleAdversaires(adversaires) || t('jeu.adversairesInconnus');
@@ -1085,7 +1090,7 @@ export async function combatDepuisBestiaire(
   db: BaseQuete,
   adversaires: GroupeAdversaires[],
   maintenant = new Date(),
-  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources' | 'herosIds' | 'rounds'> = {},
+  extra: Pick<SaisieCombat, 'pvPerdus' | 'ressources' | 'herosIds' | 'rounds' | 'bilan'> = {},
 ): Promise<Id | undefined> {
   const { etat } = await lireEtat(db);
   if (etat === 'E0') return undefined;

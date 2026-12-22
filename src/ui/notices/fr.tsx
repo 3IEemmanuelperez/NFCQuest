@@ -1461,6 +1461,45 @@ export const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "stats",
+    icone: "des",
+    titre: "Les Statistiques",
+    contenu: (
+      <>
+        <p>
+          Onglet Dés, puis <strong>∿ Stats</strong> : une longue page qu’on
+          fait défiler, à la manière de la météo de l’iPhone. Pour commencer,
+          une section : <strong>les combats</strong>. Les grands chiffres
+          montent, les courbes se tracent, les barres poussent.
+        </p>
+        <ul>
+          <li>
+            <strong>La chronique de la mêlée</strong> : pendant un combat,
+            chaque d20, chaque coup appliqué (qui, sur qui, combien, avec quel
+            bonus, critique ou non), chaque soin et chaque chute sont notés,
+            round après round, aussi quand le Questamatique joue. À la fin, le
+            bilan part avec le combat noté. Un combat libre ne compte pas.
+          </li>
+          <li>
+            <strong>Les cartes</strong> : le dernier combat round par round
+            (dégâts portés et reçus), la courbe des PV perdus par la Compagnie,
+            les héros (infligés, subis, critiques), les critiques, le plus gros
+            coup, le bonus de dégâts, la moyenne au d20 sur sa jauge, les
+            victoires, les XP, les soins, la durée réelle, la précision, les
+            rounds et les PV de combat en combat, les vingt faces du d20, les
+            adversaires les plus affrontés.
+          </li>
+          <li>
+            <strong>Cette quête ou toutes</strong> : un toucher change la
+            portée. Les combats d’avant la 6.28 donnent déjà leurs rounds, leurs
+            PV perdus, leurs XP et leurs adversaires ; le détail des coups
+            arrive avec les suivants.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "reglages",
     icone: "reglages",
     titre: "Les réglages",

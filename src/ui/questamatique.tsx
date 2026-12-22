@@ -30,6 +30,7 @@ import { signalerHeros } from './compagnie';
 import { bruitDeDes, Face, useDes } from './des';
 import { Ico } from './icones';
 import { combatActuel, ecrirePvCombat, ecrireTour, type Combattant } from './melee';
+import { noter, roundChronique } from '../domaine/chronique';
 
 type Vitesse = 'lent' | 'normal' | 'rapide';
 const DELAIS: Record<Vitesse, number> = { lent: 3600, normal: 2200, rapide: 1100 };
@@ -71,6 +72,38 @@ async function ecrire(avant: EtatAuto, apres: EtatAuto) {
   }
   ecrirePvCombat(pv);
   if (fiches) signalerHeros();
+}
+
+/** 6.28 : ce que le Questamatique a joué entre dans la chronique du combat (les Statistiques). */
+function chroniquer(evts: Evenement[], e: EtatAuto) {
+  const qui = (cle: string) => e.acteurs.find((a) => a.cle === cle);
+  for (const ev of evts) {
+    if (ev.type === 'round') roundChronique(ev.round);
+    else if (ev.type === 'attaque') {
+      const a = qui(ev.acteur);
+      const c = qui(ev.cible);
+      const nat = ev.d20.des.find((d) => d.garde)?.valeur ?? ev.d20.des[0]?.valeur;
+      if (nat) noter({ s: 'd20', nat, total: ev.d20.total, touche: ev.touche, ...(a ? { auteur: a.nom } : {}) });
+      if (ev.touche && c && ev.pvAvant > ev.pvApres) {
+        const bonus = (ev.degats ?? []).reduce((s, l) => s + l.mod, 0);
+        noter({
+          s: 'coup',
+          cible: c.nom,
+          campCible: c.camp,
+          herosCible: c.compagnie,
+          degats: ev.pvAvant - ev.pvApres,
+          pvApres: ev.pvApres,
+          ...(a ? { auteur: a.nom } : {}),
+          ...(bonus ? { bonus } : {}),
+          ...(ev.critique ? { critique: true } : {}),
+        });
+      }
+    } else if (ev.type === 'soin' && ev.pvApres > ev.pvAvant) {
+      const a = qui(ev.acteur);
+      const c = qui(ev.cible);
+      if (c) noter({ s: 'soin', cible: c.nom, campCible: c.camp, herosCible: c.compagnie, montant: ev.pvApres - ev.pvAvant, ...(a ? { auteur: a.nom } : {}) });
+    }
+  }
 }
 
 const signe = (n: number) => (n >= 0 ? `+ ${n}` : `− ${-n}`);
@@ -270,6 +303,7 @@ export function Questamatique({
     // Ceux qui ne jouent plus passent sans rien dire : on joue jusqu'à ce qu'il se passe quelque chose.
     for (let garde = 0; !f.length && !e.fin && garde <= e.acteurs.length; garde++) {
       const r = jouerTour(e, Math.random);
+      chroniquer(r.evts, r.etat);
       await ecrire(e, r.etat);
       e = r.etat;
       f = r.evts;
@@ -306,6 +340,7 @@ export function Questamatique({
     if (arret === 'main') {
       const e = await relire(etat);
       const r = passerLaMain(e);
+      chroniquer(r.evts, r.etat);
       setEtat(r.etat);
       setFile(r.evts);
     } else if (arret === 'tombe') setEtat(await relire(etat));

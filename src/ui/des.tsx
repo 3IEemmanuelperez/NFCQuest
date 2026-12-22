@@ -19,6 +19,8 @@ import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
 import { t } from '../i18n';
 import { defilerA } from './grimoireOuvert';
+import { auteurCourant, chroniqueOuverte, noter } from '../domaine/chronique';
+import { OngletStats } from './statistiques';
 
 // ---------------------------------------------------------------- petit magasin partagé
 
@@ -107,6 +109,12 @@ function jouer(l: Lancer, critiquePossible?: EtatDes['critiquePossible'], suite?
   });
   if (etat.son) bruitDeDes(l.des.length);
   if (l.critique) navigator.vibrate?.(l.critique === 'reussite' ? [40, 60, 40] : 120);
+  // 6.28 : pendant un combat, chaque d20 gardé entre dans la chronique (les Statistiques).
+  const d20 = l.des.find((d) => d.faces === 20 && d.garde);
+  if (d20 && chroniqueOuverte()) {
+    const auteur = auteurCourant(l.libelle);
+    noter({ s: 'd20', nat: d20.valeur, total: l.total, ...(auteur ? { auteur } : {}) });
+  }
 }
 
 /** Un jet de d20 (attaque, test, sauvegarde, initiative) avec le mode Avantage/Désavantage choisi. */
@@ -424,7 +432,7 @@ export function OngletDes({
 }) {
   const e = useDes();
   const dernier = e.historique[0];
-  const [vue, setVue] = useState<'des' | 'oracle' | 'songe' | 'carte'>('des');
+  const [vue, setVue] = useState<'des' | 'oracle' | 'songe' | 'carte' | 'stats'>('des');
   useEffect(() => {
     if (carte && carteId) setVue('carte');
     else if (!carte && vue === 'carte') setVue('des');
@@ -447,6 +455,9 @@ export function OngletDes({
       <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
         {t('des.ongletSonge')}
       </button>
+      <button role="tab" aria-selected={vue === 'stats'} class={vue === 'stats' ? 'choix actif' : 'choix'} onClick={() => setVue('stats')}>
+        {t('des.ongletStats')}
+      </button>
       {carte && (
         <button role="tab" aria-selected={vue === 'carte'} class={vue === 'carte' ? 'choix actif' : 'choix'} onClick={() => setVue('carte')}>
           {t('des.ongletCarte')}
@@ -459,6 +470,14 @@ export function OngletDes({
       <section class="ecran ecran-carte">
         {choixVue}
         {carte}
+      </section>
+    );
+  }
+  if (vue === 'stats') {
+    return (
+      <section class="ecran">
+        {choixVue}
+        <OngletStats />
       </section>
     );
   }

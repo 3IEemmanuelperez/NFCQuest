@@ -1475,6 +1475,45 @@ export const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "stats",
+    icone: "des",
+    titre: "Las estadísticas",
+    contenu: (
+      <>
+        <p>
+          Pestaña Dados, luego <strong>∿ Datos</strong>: una larga página que
+          se desliza, al estilo del Tiempo del iPhone. Para empezar, una
+          sección: <strong>los combates</strong>. Las grandes cifras suben,
+          las curvas se trazan, las barras crecen.
+        </p>
+        <ul>
+          <li>
+            <strong>La crónica de la refriega</strong>: durante un combate,
+            cada d20, cada golpe aplicado (quién, a quién, cuánto, con qué
+            bonificador, crítico o no), cada curación y cada caída se anotan,
+            asalto tras asalto, también cuando juega el Questamático. Al final,
+            el balance se va con el combate anotado. Un combate libre no cuenta.
+          </li>
+          <li>
+            <strong>Las tarjetas</strong>: el último combate asalto a asalto
+            (daño causado y recibido), la curva de PG perdidos por la
+            Comunidad, los héroes (causado, recibido, críticos), los críticos,
+            el golpe más fuerte, el bonificador de daño, la media del d20 en su
+            indicador, las victorias, los PX, las curaciones, la duración real,
+            la precisión, los asaltos y los PG combate tras combate, las veinte
+            caras del d20, los adversarios más enfrentados.
+          </li>
+          <li>
+            <strong>Esta gesta o todas</strong>: un toque cambia el alcance.
+            Los combates de antes de la 6.28 ya dan sus asaltos, sus PG
+            perdidos, sus PX y sus adversarios; el detalle de los golpes llega
+            con los siguientes.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "reglages",
     icone: "reglages",
     titre: "Los ajustes",

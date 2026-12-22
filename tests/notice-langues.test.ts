@@ -12,7 +12,7 @@ describe('notice traduite', () => {
   const es = srcEs;
 
   it('a les mêmes chapitres, dans le même ordre, avec les mêmes icônes', () => {
-    expect(chapitres(fr).length).toBe(19); // 6.16 : les remerciements après les crédits
+    expect(chapitres(fr).length).toBe(20); // 6.28 : les Statistiques après le Songe
     expect(chapitres(en)).toEqual(chapitres(fr));
     expect(chapitres(es)).toEqual(chapitres(fr));
   });

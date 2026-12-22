@@ -1440,6 +1440,43 @@ export const CHAPITRES: Chapitre[] = [
     ),
   },
   {
+    id: "stats",
+    icone: "des",
+    titre: "Statistics",
+    contenu: (
+      <>
+        <p>
+          Dice tab, then <strong>∿ Stats</strong>: a long page you scroll, in
+          the style of the iPhone Weather app. To begin with, one section:
+          <strong> fights</strong>. Big numbers count up, curves draw
+          themselves, bars grow.
+        </p>
+        <ul>
+          <li>
+            <strong>The fight chronicle</strong>: during a fight, every d20,
+            every applied hit (who, on whom, how much, with what bonus,
+            critical or not), every heal and every fall is recorded, round
+            after round, also when the Questamatic plays. At the end, the
+            summary goes with the recorded fight. A free fight does not count.
+          </li>
+          <li>
+            <strong>The cards</strong>: the last fight round by round (damage
+            dealt and taken), the curve of HP lost by the Fellowship, the
+            heroes (dealt, taken, criticals), criticals, the biggest hit, the
+            damage bonus, the d20 average on its gauge, victories, XP, healing,
+            real time, accuracy, rounds and HP fight after fight, the twenty
+            faces of the d20, the most fought opponents.
+          </li>
+          <li>
+            <strong>This quest or all</strong>: one tap changes the scope.
+            Fights from before 6.28 already give their rounds, HP lost, XP and
+            opponents; hit details come with the next ones.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "reglages",
     icone: "reglages",
     titre: "Settings",

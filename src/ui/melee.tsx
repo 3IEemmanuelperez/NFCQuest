@@ -32,6 +32,7 @@ import { Ico } from "./icones";
 import { jeterD20, useDes } from "./des";
 import { Questamatique } from "./questamatique";
 import { estBataille, listerCartes, parTerrain, type Carte } from "../domaine/cartes";
+import { auteurCourant, bilanCombat, fermerChronique, noter, ouvrirChronique, roundChronique, type EnLice } from "../domaine/chronique";
 
 export interface Combattant {
   cle: string;
@@ -226,22 +227,33 @@ export function AppliquerJet() {
   }
   const appliquer = async (c: Combattant) => {
     const delta = mode === "soins" ? montant : -montant;
+    // 6.28 : la chronique note le coup (ou le soin) : qui, sur qui, combien, avec quel bonus.
+    const info = {
+      ...(auteurCourant(l.libelle) ? { auteur: auteurCourant(l.libelle)! } : {}),
+      ...(mode !== "soins" && l.mod ? { bonus: mode === "moitie" ? Math.floor(l.mod / 2) : l.mod } : {}),
+      ...(l.critique === "reussite" || l.libelle.includes(t("melee.motCritique")) ? { critique: true } : {}),
+    };
     if (surFiche(c)) {
+      const v = heros.get(c.herosId!);
       const h = await changerPv(
         base,
         c.herosId!,
         delta,
         l.libelle.includes(t("melee.motCritique")),
       );
+      if (v && h) noterPv(c, v.pv.actuels + (v.pv.temporaires ?? 0), h.pv.actuels + (h.pv.temporaires ?? 0), h.pv.actuels, info);
       signalerHeros();
       setHeros(new Map((await fichesDuCombat()).map((x) => [x.id, x])));
       if (h && delta < 0 && h.grimoire.concentration)
         setRappel({ h, dd: ddConcentration(-delta) });
     } else {
+      const avant = combat.find((x) => x.cle === c.cle)?.pv ?? c.pv;
+      const apres = Math.max(0, Math.min(c.pvMax, avant + delta));
+      noterPv(c, avant, apres, apres, info);
       publier(
         combat.map((x) =>
           x.cle === c.cle
-            ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) }
+            ? { ...x, pv: apres }
             : x,
         ),
       );
@@ -350,6 +362,7 @@ let tour: Tour | undefined = (() => {
 const abonnesTour = new Set<(t: Tour | undefined) => void>();
 function publierTour(t: Tour | undefined) {
   tour = t;
+  if (t) roundChronique(t.round);
   try {
     if (t) localStorage.setItem(CLE_TOUR, JSON.stringify(t));
     else localStorage.removeItem(CLE_TOUR);
@@ -541,7 +554,33 @@ function ChoixBattlemap({ onFini }: { onFini: () => void }) {
   );
 }
 
+/**
+ * 6.28 : noter dans la chronique ce qu'un changement de PV a fait. `avant` et `apres` comptent les PV
+ * temporaires (un coup qu'ils absorbent est un vrai coup) ; `pvApres` dit si la cible est tombée.
+ */
+function noterPv(
+  c: Combattant,
+  avant: number,
+  apres: number,
+  pvApres: number,
+  info: { auteur?: string; bonus?: number; critique?: boolean; manuel?: boolean } = {},
+) {
+  const campCible = campDe(c);
+  const herosCible = estHeros(c) && avecToi(c);
+  if (apres < avant) noter({ s: "coup", cible: c.nom, campCible, herosCible, degats: avant - apres, pvApres, ...info });
+  else if (apres > avant) {
+    const { auteur, manuel } = info;
+    noter({ s: "soin", cible: c.nom, campCible, herosCible, montant: apres - avant, ...(auteur ? { auteur } : {}), ...(manuel ? { manuel } : {}) });
+  }
+}
+
+/** 6.28 : les combattants en lice, pour la chronique (qui est qui, de quel camp). */
+const liceDe = (c: Combattant[]): EnLice[] => c.map((x) => ({ nom: x.nom, camp: campDe(x), heros: estHeros(x) && avecToi(x) }));
+
 function publier(c: Combattant[]) {
+  // 6.28 : la chronique s'ouvre avec le combat, suit les arrivées, et s'oublie s'il s'arrête sans être noté.
+  if (c.length) ouvrirChronique(liceDe(c));
+  else if (combat.length) fermerChronique();
   // Le dernier combattant retiré d'un combat libre : on remet les fiches, comme à la fin.
   if (reglage.libre && combat.length && !c.length) void finirCombatLibre();
   // Plus personne : le compteur de rounds repart de zéro, et la battlemap est oubliée (ses pions restent).
@@ -858,8 +897,11 @@ function BandeauCombattant({ cle, ca }: { cle: string; ca: string }) {
   const c = cs.find((x) => x.cle === cle);
   if (!c) return null;
   const ko = c.pv <= 0;
-  const changer = (delta: number) =>
-    publier(combat.map((x) => (x.cle === cle ? { ...x, pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)) } : x)));
+  const changer = (delta: number) => {
+    const apres = Math.max(0, Math.min(c.pvMax, c.pv + delta));
+    noterPv(c, c.pv, apres, apres, { manuel: true });
+    publier(combat.map((x) => (x.cle === cle ? { ...x, pv: apres } : x)));
+  };
   return (
     <div class={`carte combattant bandeau-combattant ${avecToi(c) ? "heros" : ""} ${ko ? "ko" : ""}`} aria-live="polite">
       <div class="combattant-tete">
@@ -962,13 +1004,17 @@ function Suivi({
   };
   const pvChanger = async (c: Combattant, delta: number) => {
     if (surFiche(c)) {
-      await changerPv(base, c.herosId!, delta);
+      const v = heros.get(c.herosId!);
+      const h = await changerPv(base, c.herosId!, delta);
+      if (v && h) noterPv(c, v.pv.actuels + (v.pv.temporaires ?? 0), h.pv.actuels + (h.pv.temporaires ?? 0), h.pv.actuels, { manuel: true });
       signalerHeros();
       onRafraichir();
     } else {
+      const apres = Math.max(0, Math.min(c.pvMax, c.pv + delta));
+      noterPv(c, c.pv, apres, apres, { manuel: true });
       maj(c.cle, (x) => ({
         ...x,
-        pv: Math.max(0, Math.min(x.pvMax, x.pv + delta)),
+        pv: apres,
       }));
     }
   };
@@ -1046,8 +1092,11 @@ function Suivi({
       estHeros(c) && avecToi(c) && c.herosId ? [c.herosId] : [],
     );
     const rounds = tour?.round;
+    // 6.28 : la chronique se ferme avant que le combat ne se vide ; son bilan part avec le combat noté.
+    const chronique = fermerChronique();
     publier([]); // en combat libre, c'est ici que les fiches sont remises
     if (libre || !noter || !groupes.length) return;
+    const bilan = chronique ? bilanCombat(chronique, Date.now(), rounds) : undefined;
     const id = await combatDepuisBestiaire(base, groupes, new Date(), {
       ...(herosIds.length ? { herosIds } : {}),
       ...(pertes.length
@@ -1059,6 +1108,7 @@ function Suivi({
           }
         : {}),
       ...(rounds ? { rounds } : {}),
+      ...(bilan ? { bilan } : {}),
     });
     if (id) onCombatNote(id);
   };

@@ -1,6 +1,7 @@
 // Combat : journal des combats joués (adversaires, issue, XP, PV) et progression du héros.
 import donnees from '../../data/progression.json';
 import type { Id } from './types';
+import type { BilanCombat } from './chronique';
 import { locale, t, type Cle } from '../i18n';
 
 export type Fp = keyof typeof donnees.xpParFp;
@@ -42,6 +43,8 @@ export interface Combat {
   rounds?: number;
   /** Les héros de la Compagnie qui ont combattu : ils se partagent les XP. */
   herosIds?: string[];
+  /** 6.28 : le bilan tiré de la chronique de la mêlée (coups, soins, d20, rounds) : les Statistiques. */
+  bilan?: BilanCombat;
   le: string;
 }
 
