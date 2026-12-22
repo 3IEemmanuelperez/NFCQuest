@@ -47,15 +47,23 @@ export function ListeBadges({ roles }: { roles: { b: BadgeId; role: string }[] }
 /**
  * 6.16 : la page des remerciements, après les crédits. Le logo en haut, le texte d'Emmanuel en orange
  * Questaria sur fond noir. Chaque paragraphe est une ligne du tableau ; le dernier est l'envoi.
+ * 6.23.1 : la dédicace à MJ ouvre la page (« MJ » ne se traduit pas), Emmanuel la signe.
  */
-export function PageMerci({ paragraphes, envoi }: { paragraphes: ComponentChildren[]; envoi: string }) {
+export function PageMerci({ dedicace, paragraphes, envoi, signature }: {
+  dedicace: ComponentChildren;
+  paragraphes: ComponentChildren[];
+  envoi: string;
+  signature: string;
+}) {
   return (
     <div class="merci">
       <img class="merci-logo" src={logo} alt="Questaria" />
+      <p class="merci-dedicace">{dedicace}</p>
       {paragraphes.map((p, i) => (
         <p key={i}>{p}</p>
       ))}
       <p class="merci-envoi">{envoi}</p>
+      <p class="merci-signature">{signature}</p>
     </div>
   );
 }

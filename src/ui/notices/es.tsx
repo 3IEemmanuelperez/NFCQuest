@@ -1703,6 +1703,7 @@ export const CHAPITRES: Chapitre[] = [
     titre: "Agradecimientos",
     contenu: (
       <PageMerci
+        dedicace="A MJ. Quién mejor que tú ha comprendido la importancia de conservar la infancia."
         paragraphes={[
           "Doy las gracias a mis padres por su paciencia y todo su apoyo.",
           "A mi hija mayor, por estar ahí desde siempre, por su amor y su apoyo inquebrantable.",
@@ -1716,6 +1717,7 @@ export const CHAPITRES: Chapitre[] = [
           </>,
         ]}
         envoi="¡A todos, buena gesta!"
+        signature="Emmanuel"
       />
     ),
   },

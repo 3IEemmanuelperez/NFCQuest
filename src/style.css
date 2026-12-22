@@ -5991,6 +5991,17 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .merci p {
   margin: 0 0 1rem;
 }
+.merci .merci-dedicace {
+  margin: 0 auto 2rem;
+  max-width: 24rem;
+  font-style: italic;
+}
+.merci .merci-signature {
+  margin: 1.5rem 0 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.1rem;
+  text-align: right;
+}
 .merci-envoi {
   margin-top: 1.75rem !important;
   font-family: 'Cinzel', Georgia, serif;
