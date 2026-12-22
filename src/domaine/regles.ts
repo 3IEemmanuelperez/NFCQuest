@@ -3,6 +3,7 @@
 // data/glossaire.json (scripts/extraire_regles.py), chargées à la demande.
 import type { BaseQuete } from "../donnees/base";
 import { langue, locale, t, type Langue } from "../i18n";
+import { corrigerGlossaire, corrigerRegles, lireLexique, versionLexique } from "./lexique";
 
 export type Bloc =
   { t: "p" | "n" | "li" | "ol" | "h"; x: string } | { t: "tab"; l: string[][] };
@@ -89,8 +90,18 @@ export function traduireGlossaire(g: TermeGlossaire[], x: SurcoucheGlossaire | u
 }
 
 const cachesRegles: Partial<Record<Langue, Promise<Regles>>> = {};
-/** Les règles du SRD, chargées à la demande, dans la langue de l'app (5.32). */
+// 6.13 : les corrections du relecteur passent par-dessus, recalculées seulement quand elles changent.
+let reglesCorrigees: { l: Langue; v: number; p: Promise<Regles> } | undefined;
+/** Les règles du SRD, chargées à la demande, dans la langue de l'app (5.32), corrections comprises (6.13). */
 export function chargerRegles(): Promise<Regles> {
+  const l = langue();
+  const v = versionLexique();
+  if (reglesCorrigees?.l !== l || reglesCorrigees.v !== v)
+    reglesCorrigees = { l, v, p: chargerReglesBrutes().then((r) => corrigerRegles(r, lireLexique()[l])) };
+  return reglesCorrigees.p;
+}
+
+function chargerReglesBrutes(): Promise<Regles> {
   const l = langue();
   cachesRegles[l] ??= (async () => {
     const [m, q] = await Promise.all([
@@ -117,8 +128,18 @@ export function chargerRegles(): Promise<Regles> {
 }
 
 const cachesGlossaire: Partial<Record<Langue, Promise<TermeGlossaire[]>>> = {};
-/** Le glossaire des règles, dans la langue de l'app (5.32). */
+let glossaireCorrige: { l: Langue; v: number; p: Promise<TermeGlossaire[]> } | undefined;
+/** Le glossaire des règles, dans la langue de l'app (5.32), corrections comprises (6.13). */
 export function chargerGlossaire(): Promise<TermeGlossaire[]> {
+  const l = langue();
+  const v = versionLexique();
+  if (glossaireCorrige?.l !== l || glossaireCorrige.v !== v)
+    glossaireCorrige = { l, v, p: chargerGlossaireBrut().then((g) => corrigerGlossaire(g, lireLexique()[l])) };
+  return glossaireCorrige.p;
+}
+
+/** Le glossaire tel que le SRD l'écrit, sans corrections. */
+export function chargerGlossaireBrut(): Promise<TermeGlossaire[]> {
   const l = langue();
   cachesGlossaire[l] ??= (async () => {
     const g = (await import("../../data/glossaire.json")).default as unknown as TermeGlossaire[];

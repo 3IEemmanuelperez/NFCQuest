@@ -14,6 +14,7 @@ import type { SortPerso } from '../domaine/sortsPerso';
 import type { Donjon } from '../domaine/donjon';
 import type { SetMurs } from '../domaine/setsMurs';
 import type { NotePerso } from '../domaine/notes';
+import { ecrireLexique, lireLexique, type Corrections } from '../domaine/lexique';
 import type { Songe } from '../domaine/songe';
 import { imageDepuisSauvegarde, imageVersSauvegarde, type ImageSauvegarde } from '../domaine/images';
 import { portraitDepuisSauvegarde, portraitVersSauvegarde, type PortraitSauvegarde } from '../domaine/portraits';
@@ -61,6 +62,8 @@ export interface Sauvegarde {
   setsMurs?: SetMurs[];
   /** Depuis la 6.11 : les notes personnelles sur les fiches. */
   notes?: NotePerso[];
+  /** Depuis la 6.13 : les corrections du relecteur (rangées dans l'appareil, hors de la base). */
+  lexique?: Corrections;
   /** Depuis la 3.4 : les songes (réglages de l'économiseur d'écran). */
   songes?: Songe[];
   /** Depuis la 4.0 : les photos des autres familles (héros, PNJ, lieux…), en base64. */
@@ -114,6 +117,7 @@ export async function exporterSauvegarde(
     donjons: await db.donjons.toArray(),
     setsMurs: await db.setsMurs.toArray(),
     notes: await db.notes.toArray(),
+    ...(Object.keys(lireLexique()).length ? { lexique: lireLexique() } : {}),
     songes: await db.songes.toArray(),
     images: (await db.images.toArray()).map(imageVersSauvegarde),
     aventures: await db.aventures.toArray(),
@@ -287,6 +291,8 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });
   });
+  // 6.13 : les corrections du lexique reviennent avec la sauvegarde ; une sauvegarde plus ancienne les laisse.
+  if (s.lexique) ecrireLexique(s.lexique);
 }
 
 // ---------------------------------------------------------------- rappel

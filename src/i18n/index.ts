@@ -53,6 +53,19 @@ export function choisirLangue(l: Langue) {
 
 export type Variables = Record<string, string | number>;
 
+// 6.13 : les corrections du relecteur, posées par-dessus le dictionnaire de la langue courante.
+let surcouche: Record<string, string> = {};
+/** Les corrections de la langue courante (voir domaine/lexique.ts). */
+export function poserSurcouche(m: Record<string, string>) {
+  surcouche = m;
+}
+/** Le texte d'origine d'une clé, sans les corrections (pour l'éditeur du lexique). */
+export function texteOriginal(cle: string, l: Langue = courante): string | undefined {
+  return (DICTIONNAIRES[l] as Record<string, string>)[cle] ?? (fr as Record<string, string>)[cle];
+}
+/** Toutes les clés de l'interface, dans l'ordre du dictionnaire français. */
+export const toutesLesCles = (): string[] => Object.keys(fr);
+
 /** « Bonjour {nom} » + { nom: 'Mira' } → « Bonjour Mira ». */
 function remplir(modele: string, v?: Variables): string {
   if (!v) return modele;
@@ -62,7 +75,7 @@ function remplir(modele: string, v?: Variables): string {
 /** Le texte d'une clé, dans la langue courante (le français s'il manque). */
 export function t(cle: Cle, v?: Variables): string {
   // Une clé inconnue s'affiche telle quelle : visible à l'écran, mais jamais de plantage.
-  return remplir(DICTIONNAIRES[courante][cle] ?? (fr as Record<string, string>)[cle] ?? cle, v);
+  return remplir(surcouche[cle] ?? DICTIONNAIRES[courante][cle] ?? (fr as Record<string, string>)[cle] ?? cle, v);
 }
 
 /**
@@ -105,13 +118,15 @@ export function nommes<T extends { cle: Cle }>(liste: T[]): (Omit<T, 'cle'> & { 
 export function enFrancais(texte: string): string {
   if (courante === 'fr') return texte;
   const d = DICTIONNAIRES[courante] as Record<string, string>;
-  const cle = Object.keys(d).find((k) => d[k] === texte);
+  const cle = Object.keys(surcouche).find((k) => surcouche[k] === texte) ?? Object.keys(d).find((k) => d[k] === texte);
   return cle ? (fr as Record<string, string>)[cle]! : texte;
 }
 
 /** Le texte d'une clé dans chaque langue : pour reconnaître un résumé du journal écrit dans une autre langue. */
 export function dansToutes(cle: Cle): string[] {
-  return (['fr', 'en', 'es'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
+  const toutes = (['fr', 'en', 'es'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
+  // 6.13 : un résumé écrit avec une phrase corrigée se reconnaît aussi.
+  return surcouche[cle] ? [...toutes, surcouche[cle]] : toutes;
 }
 
 /**

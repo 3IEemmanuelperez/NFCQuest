@@ -17,7 +17,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -63,6 +63,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <h2>{t('reglages.ecran')}</h2>
         <Case k="grimoireOuvert" />
         <p class="contexte">{t('reglages.grimoireOuvert.aide')}</p>
+        {/* 6.13 : corriger soi-même les phrases de l'app et du glossaire. */}
+        <Case k="relecteur" />
+        <p class="contexte">{t('reglages.relecteur.aide')}</p>
 
         <h2>{t('reglages.des')}</h2>
         <Case k="son" />

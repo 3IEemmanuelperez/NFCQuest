@@ -1407,6 +1407,17 @@ export const CHAPITRES: Chapitre[] = [
             tabs.
           </li>
           <li>
+            <strong>Proofreader mode</strong>: adds the <strong>Lexicon</strong>{" "}
+            to the Grimoire’s books (§). Search for a sentence as you saw it on
+            screen, or a glossary term, tap it and correct it in the app’s
+            language. Items in braces ({"{nom}"}, {"{n}"}…) must stay: the app
+            refuses a correction that loses them. The original is never
+            touched: “Restore the original” for one sentence, “Restore
+            everything” for the language, and the “Only my corrections” box to
+            review them. Your corrections stay on this device and go into your
+            backup. Off by default.
+          </li>
+          <li>
             <strong>Dice sound</strong> (also under the dice).
           </li>
           <li>

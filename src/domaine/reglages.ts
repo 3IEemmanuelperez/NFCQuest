@@ -57,6 +57,8 @@ export interface Reglages {
   paysageHeureReelle: boolean;
   /** 6.12 : sur un grand écran en paysage (tablette), Grimoire, Quête et Dés côte à côte. */
   grimoireOuvert: boolean;
+  /** 6.13 : le mode relecteur, qui ouvre le Lexique dans les livres du Grimoire (décoché par défaut). */
+  relecteur: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
   langue: Langue;
 }
@@ -80,6 +82,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   paysageStyle: 'couches',
   paysageHeureReelle: false,
   grimoireOuvert: true,
+  relecteur: false,
   langue: 'fr',
 };
 
@@ -122,6 +125,7 @@ const CLES: Record<keyof Reglages, string> = {
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
   grimoireOuvert: 'nfcquest.grimoireOuvert',
+  relecteur: 'nfcquest.relecteur',
   langue: 'nfcquest.langue',
 };
 
@@ -139,6 +143,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   paysageSon: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
   grimoireOuvert: ['oui', 'non'],
+  relecteur: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

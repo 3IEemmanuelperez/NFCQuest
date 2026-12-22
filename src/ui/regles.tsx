@@ -44,29 +44,35 @@ import {
 import { cleObjet } from "../domaine/images";
 import { NotesFiche } from "./notes";
 import { defilerA } from "./grimoireOuvert";
+import { abonnerLexique, versionLexique } from "../domaine/lexique";
+import { EcranLexique } from "./lexique";
+import { useReglages } from "./reglages";
 
 // ---------------------------------------------------------------- le glossaire, partout
 
-let glossaire: { langue: Langue; g: TermeGlossaire[] } | undefined;
+let glossaire: { langue: Langue; g: TermeGlossaire[]; v: number } | undefined;
 const attenteGlossaire = new Set<() => void>();
 
 /** Le glossaire, chargé une fois à la première demande (par langue, 5.32) ; undefined tant qu'il arrive. */
 export function useGlossaire(): TermeGlossaire[] | undefined {
   const [, setN] = useState(0);
   const l = langue();
+  // 6.13 : une correction du lexique redessine les définitions.
+  const [v, setV] = useState(versionLexique());
+  useEffect(() => abonnerLexique(() => setV(versionLexique())), []);
   useEffect(() => {
-    if (glossaire?.langue === l) return;
+    if (glossaire?.langue === l && glossaire.v === v) return;
     const f = () => setN((n) => n + 1);
     attenteGlossaire.add(f);
     chargerGlossaire().then((g) => {
-      glossaire = { langue: l, g };
+      glossaire = { langue: l, g, v };
       attenteGlossaire.forEach((x) => x());
       attenteGlossaire.clear();
     });
     return () => {
       attenteGlossaire.delete(f);
     };
-  }, [l]);
+  }, [l, v]);
   return glossaire?.langue === l ? glossaire?.g : undefined;
 }
 
@@ -284,7 +290,8 @@ type Vue =
   | { type: "chapitre"; id: string }
   | { type: "section"; id: string }
   | { type: "objets" }
-  | { type: "objet"; id: string };
+  | { type: "objet"; id: string }
+  | { type: "lexique" };
 
 const ICONES_CHAPITRES: Record<string, string> = {
   "comment-jouer": "⚄︎",
@@ -303,6 +310,7 @@ export function OngletRegles() {
   const [r, setR] = useState<Regles>();
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [pile, setPile] = useState<Vue[]>([{ type: "accueil" }]);
+  const relecteur = useReglages().relecteur;
   const [requete, setRequete] = useState("");
   const [marques, setMarques] = useState<string[]>([]);
   const vue = pile[pile.length - 1]!;
@@ -344,6 +352,8 @@ export function OngletRegles() {
     setMarques(await basculerMarquePage(base, id));
 
   if (!r) return <p class="contexte">{t("regles.ouverture")}</p>;
+
+  if (vue.type === "lexique") return <EcranLexique onRetour={retour} />;
 
   if (vue.type === "chapitre") {
     const c = r.chapitres.find((x) => x.id === vue.id)!;
@@ -465,6 +475,18 @@ export function OngletRegles() {
                 </span>
               </button>
             ))}
+            {/* 6.13 : le Lexique, pour les relecteurs. */}
+            {relecteur && (
+              <button class="ligne" onClick={() => aller({ type: "lexique" })}>
+                <span class="regle-icone" aria-hidden="true">
+                  ✎
+                </span>
+                <span class="ligne-texte">
+                  <span class="ligne-resume">{t("lexique.livre")}</span>
+                  <span class="ligne-joueur">{t("lexique.livreAide")}</span>
+                </span>
+              </button>
+            )}
           </div>
           <p class="contexte">
             {t("regles.attribution")}

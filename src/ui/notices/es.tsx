@@ -1439,6 +1439,17 @@ export const CHAPITRES: Chapitre[] = [
             para conservar las pestañas.
           </li>
           <li>
+            <strong>Modo corrector</strong>: añade el <strong>Léxico</strong>{" "}
+            a los libros del Grimorio (§). Busca una frase tal como la viste en
+            pantalla, o un término del glosario, tócala y corrígela en el idioma
+            de la app. Los elementos entre llaves ({"{nom}"}, {"{n}"}…) deben
+            quedarse: la app rechaza una corrección que los pierda. El original
+            nunca se toca: «Restaurar el original» para una frase, «Restaurarlo
+            todo» para el idioma, y la casilla «Solo mis correcciones» para
+            revisarlas. Tus correcciones se quedan en este dispositivo y van en
+            tu copia de seguridad. Desactivado por defecto.
+          </li>
+          <li>
             <strong>Sonido de los dados</strong> (también bajo los dados).
           </li>
           <li>

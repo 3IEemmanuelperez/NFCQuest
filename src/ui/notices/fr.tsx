@@ -1427,6 +1427,18 @@ export const CHAPITRES: Chapitre[] = [
             en bas. Coché par défaut ; décoche-le pour garder les onglets.
           </li>
           <li>
+            <strong>Mode relecteur</strong> : ajoute le <strong>Lexique</strong>{" "}
+            aux livres du Grimoire (§). Cherche une phrase telle que tu l’as
+            vue à l’écran, ou un terme du glossaire, touche-la et corrige-la
+            dans la langue de l’app. Les éléments entre accolades ({"{nom}"},{" "}
+            {"{n}"}…) doivent rester : l’app refuse une correction qui les
+            perd. L’original n’est jamais touché : « Rétablir l’original »
+            pour une phrase, « Tout rétablir » pour la langue, et la case
+            « Seulement mes corrections » pour les revoir. Tes corrections
+            restent sur cet appareil et partent dans ta sauvegarde. Décoché par
+            défaut.
+          </li>
+          <li>
             <strong>Bruit des dés</strong> (aussi sous les dés).
           </li>
           <li>
