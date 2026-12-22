@@ -7,7 +7,7 @@ import { hasardAGraine, type Hasard } from '../domaine/hasard';
 import { METEOS_DONJON, type MeteoDonjon } from '../domaine/intemperies';
 import type { EtatJeu } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
-import { nomType } from '../domaine/meteo';
+import { nomType, saisonDuJour, type TypeMeteo } from '../domaine/meteo';
 import {
   astre,
   couches,
@@ -28,6 +28,8 @@ import {
   voile as voileDuCiel,
   bordDeNeige,
   neigeSurArbres,
+  neigeAccumulee,
+  fonteParJour,
 } from '../domaine/paysage';
 import { poulsAstre, teinteHaloLune, teinteHaloSoleil } from '../domaine/ciel';
 import { creerNuages, peindreAstre, peindreNuages, type AstreVivant, type NuageVivant } from './ciel';
@@ -670,15 +672,53 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.save();
         cheminCrete(ct, c, g);
         ct.clip();
-        const blanc = melanger(melanger([238, 243, 248], [0, 0, 0], 1 - l), bas, Math.min(0.8, (1 - c.proche) * 0.7));
+        // La neige perce la brume du lointain mieux que la roche : elle accroche la lumière.
+        let blanc = melanger(melanger([238, 243, 248], [0, 0, 0], 1 - l), bas, (1 - c.proche) * 0.4);
+        // 6.27 : à l'aube et au couchant, les cimes rosissent (la lumière rasante du soleil bas).
+        if (a.sorte === 'soleil' && a.hauteur < 0.3 && !couvert) blanc = melanger(blanc, teinteHaloSoleil(a.x, a.hauteur, bas), 0.38 * (1 - a.hauteur / 0.3));
         const n = c.y.length - 1;
         const limite = crete(h, n, 0.55, 1);
+        const sommet = g.Y(Math.min(...c.y));
+        // La limite tient de l'altitude (une ligne) et de la crête (elle épouse un peu ses pics et ses cols) :
+        // des calottes, pas des dalles. Plus il a neigé, plus elle suit le relief.
+        const yAlt = g.Y(c.neige);
+        const part = Math.min(1, (yAlt - sommet) / Math.max(1, g.Y(Math.max(...c.y)) - sommet));
+        const suit = 0.25 + 0.35 * part;
+        const yLimite = (k: number) => (1 - suit) * yAlt + suit * (g.Y(c.y[k]!) + (yAlt - sommet)) + limite[k]! * g.L * 0.06;
+        // Le manteau : du blanc franc des cimes à un blanc qui s'éteint vers sa limite (un dégradé, pas un aplat).
+        const ombre = melanger(blanc, c.roche ?? c.couleur, 0.16);
+        const dg = ct.createLinearGradient(0, sommet, 0, yAlt + (yAlt - sommet) * suit + g.L * 0.06);
+        dg.addColorStop(0, css(melanger(blanc, [255, 255, 255], 0.25)));
+        dg.addColorStop(0.65, css(blanc));
+        dg.addColorStop(1, css(ombre));
         ct.beginPath();
         ct.moveTo(0, -H);
         ct.lineTo(W, -H);
-        for (let k = n; k >= 0; k--) ct.lineTo((k / n) * W, g.Y(c.neige) + limite[k]! * g.L * 0.07);
+        for (let k = n; k >= 0; k--) ct.lineTo((k / n) * W, yLimite(k));
         ct.closePath();
-        ct.fillStyle = css(blanc);
+        ct.fillStyle = dg;
+        ct.fill();
+        // Sous la limite, la neige descend encore dans les couloirs : une frange au point milieu qui s'efface.
+        // (Un tirage à part : la frange ne déplace ni les arbres ni le reste du paysage.)
+        const frange = crete(hasardAGraine((scene.graine ^ (0xf4a9 + Math.round(c.proche * 1000))) >>> 0), n, 0.7, 1);
+        const fmax = Math.max(1e-6, ...frange.map(Math.abs));
+        const profond = g.L * (0.05 + 0.06 * (1 - c.proche));
+        const df = ct.createLinearGradient(0, yAlt - g.L * 0.04, 0, yAlt + (yAlt - sommet) * suit + g.L * 0.06 + profond);
+        df.addColorStop(0, css(ombre, 0.9));
+        df.addColorStop(1, css(ombre, 0));
+        ct.beginPath();
+        for (let k = 0; k <= n; k++) ct.lineTo((k / n) * W, yLimite(k) - 0.5);
+        // Seules les pointes de la frange descendent : des coulées arrondies, pas une bande ni des stalactites.
+        lisser(
+          ct,
+          Array.from({ length: n + 1 }, (_, i) => {
+            const k = n - i;
+            const v = frange[k]! / fmax;
+            return [(k / n) * W, yLimite(k) + Math.pow(Math.max(0, v), 2.5) * profond] as [number, number];
+          }),
+        );
+        ct.closePath();
+        ct.fillStyle = df;
         ct.fill();
         ct.restore();
       }
@@ -695,7 +735,8 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.lineTo(2 * W, -H);
         for (let k = n; k >= 0; k--) ct.lineTo((k / n) * W + d, g.Y(c.y[k]!) + g.L * 0.004);
         ct.closePath();
-        ct.fillStyle = `rgba(18, 22, 48, ${0.2 + 0.16 * l})`;
+        // Sur la neige, l'ombre est un bleu froid, pas un noir.
+        ct.fillStyle = c.neige !== undefined ? `rgba(70, 92, 140, ${0.22 + 0.14 * l})` : `rgba(18, 22, 48, ${0.2 + 0.16 * l})`;
         ct.fill();
         ct.restore();
       }
@@ -1009,7 +1050,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cancelAnimationFrame(image);
       window.removeEventListener('resize', surTaille);
     };
-  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, style, reg.donjonCouleur, plein]);
+  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, plein]);
   const meteo = scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;
   return (
     <div class={plein ? 'paysage-toile plein' : 'paysage-toile'}>
@@ -1106,6 +1147,26 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     if (lieuId) base.lieux.get(lieuId).then(setLieu);
     else setLieu(undefined);
   }, [lieuId]);
+  // 6.27 : la météo des jours passés, pour la neige qui s'accumule sur les montagnes puis fond.
+  const [meteosPassees, setMeteosPassees] = useState<(TypeMeteo | undefined)[]>();
+  const queteId = etat.quete?.id;
+  const numero = etat.journee?.numero ?? etat.quete?.jourCourant ?? 0;
+  useEffect(() => {
+    if (!queteId) return;
+    let vivant = true;
+    base.journees
+      .where('queteId')
+      .equals(queteId)
+      .toArray()
+      .then((js) => {
+        if (!vivant) return;
+        const parNumero = new Map(js.map((j) => [j.numero, j.meteo?.type]));
+        // Les dix derniers jours suffisent : au-delà, toute neige aurait fondu… ou couvrirait déjà tout.
+        const debut = Math.max(1, numero - 10);
+        setMeteosPassees(Array.from({ length: Math.max(0, numero - debut) }, (_, i) => parNumero.get(debut + i)));
+      });
+    return () => void (vivant = false);
+  }, [queteId, numero]);
   // L'heure réelle (option à venir) : le ciel avance d'une minute à l'autre.
   useEffect(() => {
     if (!reg.paysageHeureReelle) return;
@@ -1120,7 +1181,9 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   }, [ouvert]);
   if (!reg.paysage || !etat.quete) return null;
   void minute;
-  const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined);
+  const climatIci = lieu?.climat ?? etat.quete.climatActuel ?? etat.quete.climat;
+  const neigeAvant = meteosPassees ? neigeAccumulee(meteosPassees, fonteParJour(saisonDuJour(etat.quete.saison, numero), climatIci)) : undefined;
+  const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined, neigeAvant);
   const [ligne1, ligne2] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
   const sons = sonsDuPaysage(scene);
   // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.

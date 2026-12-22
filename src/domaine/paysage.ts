@@ -42,6 +42,45 @@ export interface Scene {
   camp: boolean;
   /** 6.10 : le pays est sous la neige (coché sur la Route, ou il neige). */
   enneige?: boolean;
+  /**
+   * 6.27 : la neige tombée ces derniers jours, de 0 à 1 : elle blanchit les montagnes depuis les pics,
+   * d'heure en heure et de jour en jour, puis fond lentement. Absente : la neige habituelle du terrain.
+   */
+  neigeTombee?: number;
+}
+
+// ---------------------------------------------------------------- 6.27 : la neige qui tombe et qui fond
+
+/** Ce qu'une journée entière de neige ajoute au manteau des montagnes. */
+export const NEIGE_PAR_JOUR = 0.45;
+
+/** Ce que fond le manteau en un jour sans neige : peu au grand froid, beaucoup en été. */
+export function fonteParJour(saison: Saison, climat: Climat): number {
+  if (climat === 'froid') return 0.07;
+  if (saison === 'hiver') return 0.1;
+  if (saison === 'ete' || climat === 'tropical' || climat === 'aride') return 0.35;
+  return 0.18;
+}
+
+/** Le manteau au matin, d'après la météo des jours passés, du plus ancien au plus récent. */
+export function neigeAccumulee(jours: (TypeMeteo | undefined)[], fonte: number): number {
+  let d = 0;
+  for (const m of jours) d = m === 'neige' ? Math.min(1, d + NEIGE_PAR_JOUR) : Math.max(0, d - fonte);
+  return d;
+}
+
+/** Le manteau à cette heure : il descend au fil de la journée de neige (de 6 h à 20 h), ou fond au fil d'un jour sec. */
+export function neigeDuMoment(avant: number, neigeAujourdhui: boolean, heure: number, fonte: number): number {
+  const p = heure < 6 ? 1 : Math.min(1, Math.max(0, (heure - 6) / 14));
+  return neigeAujourdhui ? Math.min(1, avant + NEIGE_PAR_JOUR * (0.12 + 0.88 * p)) : Math.max(0, avant - fonte * p);
+}
+
+/**
+ * La part de neige d'une couche du paysage : les montagnes du lointain (les plus hautes) blanchissent
+ * d'abord, puis la limite descend vers le premier plan quand le manteau s'épaissit.
+ */
+export function neigeDeLaCouche(neigeDuProfil: number, proche: number): number {
+  return Math.max(0, Math.min(1, (neigeDuProfil - proche * 0.5) / (1 - proche * 0.5)));
 }
 
 /** L'heure de chaque moment, quand la journée n'en dit pas plus. */
@@ -72,6 +111,8 @@ export function sceneDuVoyage(
   journee: Journee | undefined,
   lieu: { type: TypeLieu; eau: boolean; climat?: Climat } | undefined,
   heureReelle?: Date,
+  /** 6.27 : le manteau de neige au matin, tiré de la météo des jours passés (voir neigeAccumulee). */
+  neigeAvant?: number,
 ): Scene {
   const climat = lieu?.climat ?? quete.climatActuel ?? quete.climat;
   const enRoute = journee?.mode === 'en-route' && quete.trajet;
@@ -79,22 +120,33 @@ export function sceneDuVoyage(
   const eau = enRoute ? quete.trajet!.eau || terrain === 'eau' : !!lieu && (lieu.eau || lieu.type === 'port');
   const camp = !!journee && !journee.ouverte;
   // 6.10 : la neige au sol : cochée sur la Route, toujours là en altitude et sur la glace, ou qui tombe.
-  const enneige = (enRoute && !!quete.trajet!.enneige) || TOUJOURS_ENNEIGES.includes(terrain) || journee?.meteo?.type === 'neige';
+  const neigeCochee = (enRoute && !!quete.trajet!.enneige) || TOUJOURS_ENNEIGES.includes(terrain);
+  const ilNeige = journee?.meteo?.type === 'neige';
   const numero = journee?.numero ?? quete.jourCourant;
   let heure = camp ? 23 : (journee?.heure ?? (journee ? HEURE_DU_MOMENT[journee.moment] : HEURE_AUBE));
   if (heureReelle) heure = heureReelle.getHours() + heureReelle.getMinutes() / 60;
+  const saison = saisonDuJour(quete.saison, numero);
+  // 6.27 : la neige tombée, si l'on connaît les jours passés ; la neige cochée en garde toujours une bonne part.
+  let neigeTombee: number | undefined;
+  if (neigeAvant !== undefined) {
+    neigeTombee = neigeDuMoment(neigeAvant, ilNeige, ((heure % 24) + 24) % 24, fonteParJour(saison, climat));
+    if (neigeCochee) neigeTombee = Math.max(neigeTombee, 0.65);
+  }
+  // Le sol ne blanchit qu'après quelques heures de neige, et le reste tant que le manteau est épais.
+  const enneige = neigeCochee || (neigeTombee === undefined ? ilNeige : (ilNeige && neigeTombee >= 0.3) || neigeTombee >= 0.5);
   const decor = lieu && !enRoute ? DECORS[lieu.type] : undefined;
   return {
     graine: graineDe(`${quete.id}|${numero}|${journee?.lieuId ?? ''}|${journee?.heuresMarche ?? 0}|${terrain}`),
     terrain,
     climat,
-    saison: saisonDuJour(quete.saison, numero),
+    saison,
     heure: ((heure % 24) + 24) % 24,
     ...(journee?.meteo ? { meteo: journee.meteo.type } : {}),
     eau,
     ...(decor ? { decor } : {}),
     camp,
     ...(enneige ? { enneige } : {}),
+    ...(neigeTombee ? { neigeTombee } : {}),
   };
 }
 
@@ -295,13 +347,14 @@ const PROFILS: Record<Terrain, Profil> = {
 };
 
 /** Le climat et la saison repeignent le profil : désert, jungle, automne roux, hiver blanc. */
-function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain, enneige = false): Profil {
+function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain, enneige = false, tombee?: number): Profil {
   const q: Profil = { ...p, ...(p.arbres ? { arbres: { ...p.arbres } } : {}) };
   const altitude = ['hauteMontagne', 'col', 'glacier'].includes(terrain);
   if (enneige && !TOUJOURS_ENNEIGES.includes(terrain)) {
     // 6.10 : la neige recouvre tout : sol blanc, sommets blancs, arbres nus (les conifères gardent leur neige).
     q.sol = melanger(q.sol, [226, 232, 240], 0.82);
-    q.neige = Math.min(1, (q.neige ?? 0.3) + 0.45);
+    // 6.27 : quand on connaît la neige tombée, c'est elle qui décide (plus bas) ; sinon, comme avant.
+    q.neige = tombee === undefined ? Math.min(1, (q.neige ?? 0.3) + 0.45) : (q.neige ?? 0.3);
     if (q.arbres?.sorte === 'feuillu' || q.arbres?.sorte === 'palmier' || q.arbres?.sorte === 'cactus') q.arbres = { sorte: 'mort', densite: q.arbres.densite, couleur: [58, 50, 44] };
     if (q.arbres?.sorte === 'roseau') delete q.arbres;
     return q;
@@ -334,7 +387,14 @@ function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain, en
 /** Le paysage en couches, du lointain au premier plan, avec la brume qui prend la couleur du bas du ciel. */
 export function couches(scene: Scene, segments = 128): Couche[] {
   const h = hasardAGraine(scene.graine);
-  const p = ajuster(PROFILS[scene.terrain], scene.climat, scene.saison, scene.terrain, scene.enneige);
+  const p = ajuster(PROFILS[scene.terrain], scene.climat, scene.saison, scene.terrain, scene.enneige, scene.neigeTombee);
+  // 6.27 : la neige tombée s'ajoute au manteau habituel, depuis les pics.
+  if (scene.neigeTombee) {
+    const b = p.neige ?? 0;
+    p.neige = Math.min(1, b + (1 - b) * scene.neigeTombee);
+  }
+  // La limite varie d'un jour à l'autre, sans toucher au tirage du relief.
+  const hn = hasardAGraine((scene.graine ^ 0x5e1e) >>> 0);
   const { bas } = couleursCiel(scene.heure, scene.meteo);
   const l = lumiere(scene.heure) * (scene.meteo === 'orage' ? 0.7 : 1);
   const n = p.couches;
@@ -389,10 +449,12 @@ export function couches(scene: Scene, segments = 128): Couche[] {
       const a = p.arbres;
       c.arbres = { sorte: a.sorte, densite: a.densite, couleur: melanger(nocturne(a.couleur), bas, Math.min(0.85, brume)) };
     }
-    if (p.neige !== undefined && (proche < 0.5 || (p.neige >= 0.7 && proche < 0.9) || p.neige >= 1)) {
+    // 6.27 : chaque couche a sa part de neige ; le lointain blanchit d'abord. La limite varie un peu.
+    const part = p.neige === undefined ? 0 : p.neige >= 1 ? 1 : Math.min(1, neigeDeLaCouche(p.neige, proche) + (hn() - 0.5) * 0.08);
+    if (part > 0.03) {
       const haut = Math.min(...y);
       const creux = Math.max(...y);
-      c.neige = haut + (creux - haut) * Math.min(1, p.neige);
+      c.neige = haut + (creux - haut) * part;
     }
     resultat.push(c);
   }

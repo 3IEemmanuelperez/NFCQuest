@@ -215,7 +215,13 @@ export const CHAPITRES: Chapitre[] = [
             nunca es una regla, ondula como las crestas. El lugar donde estás pone en él sus
             edificios (aldea, ciudad, fortaleza, ruinas, santuario, puerto…).
             El cielo sigue el momento del día: el sol y la luna en su arco, las
-            estrellas de noche y el tiempo del día. El sol y la luna respiran en su halo, como el dado que brilla
+            estrellas de noche y el tiempo del día. Cuando nieva, las montañas blanquean desde las cumbres: la
+            primera mañana, solo las cimas lejanas; luego el límite baja hora a
+            hora, y vuelve a empezar más abajo al día siguiente si sigue
+            nevando. La nieve abraza las crestas, baja por los corredores, se
+            sonroja al alba y al ocaso; su sombra es azul. Cuando deja de nevar,
+            se funde despacio en los días siguientes (más despacio con frío
+            intenso). El sol y la luna respiran en su halo, como el dado que brilla
             en un crítico: blanco por la mañana, amarillo a mediodía, anaranjado
             por la tarde, brasa al ocaso, plata de noche. Cada día tiene su
             aliento; algunos días el sol lanza largos rayos, algunas noches la

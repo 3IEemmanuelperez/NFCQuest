@@ -211,7 +211,12 @@ export const CHAPITRES: Chapitre[] = [
             n’est jamais une règle, il ondule comme les crêtes. Le lieu où tu te trouves y pose ses bâtisses
             (village, ville, forteresse, ruines, sanctuaire, port…). Le ciel
             suit le moment de la journée : le soleil et la lune sur leur arc,
-            les étoiles la nuit, et la météo du jour. Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
+            les étoiles la nuit, et la météo du jour. Quand il neige, les montagnes blanchissent depuis les pics : le premier
+            matin, seules les cimes du lointain ; puis la limite descend d’heure en
+            heure, et repart plus bas le lendemain s’il neige encore. La neige
+            épouse les crêtes, coule dans les couloirs, rosit à l’aube et au
+            couchant ; son ombre est bleue. Quand la neige s’arrête, elle fond
+            lentement les jours suivants (moins vite au grand froid). Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
             un critique : blanc le matin, jaune à midi, orangé le soir, braise au
             couchant, argent la nuit. Chaque jour a son souffle ; certains jours
             le soleil darde de longs rais, certaines nuits la lune, blafarde,

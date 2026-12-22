@@ -212,7 +212,12 @@ export const CHAPITRES: Chapitre[] = [
             line, it ripples like the ridges. The place you are in sets its buildings on
             it (village, town, fortress, ruins, shrine, port…). The sky follows
             the time of day: the sun and moon on their arc, stars at night, and
-            the day’s weather. The sun and moon breathe in their halo, like the die that
+            the day’s weather. When it snows, the mountains whiten from the peaks down:
+            the first morning, only the distant summits; then the snow line
+            comes down hour by hour, and starts lower the next day if it keeps
+            snowing. The snow hugs the ridges, runs down the gullies, turns pink
+            at dawn and sunset; its shade is blue. When the snow stops, it melts
+            slowly over the following days (slower in bitter cold). The sun and moon breathe in their halo, like the die that
             glows on a critical: white in the morning, yellow at noon, orange in
             the evening, ember at sunset, silver at night. Each day has its own
             breath; some days the sun casts long rays, some nights the pale moon
