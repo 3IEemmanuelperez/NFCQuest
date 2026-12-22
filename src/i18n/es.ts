@@ -2868,6 +2868,7 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.7.1: sonidos del paisaje
   'reglages.paysageSon': 'Sonidos del paisaje en el inicio (por oleadas: el tiempo, o pájaros, grillos, la hoguera)',
+  'reglages.generiqueSon': 'Música de los agradecimientos',
 
   // ---------------------------------------------------------------- 6.8: juegos de muros
   'case.libre': 'Muro libre',

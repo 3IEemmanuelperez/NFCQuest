@@ -5,6 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import { langue, t } from "../i18n";
 import { Bouton } from "./commun";
 import { Generique, mouvementReduit } from "./generique";
+import { preparerMusique, type Musique } from "./musique";
 import { ICONES } from "./icones";
 import { CHAPITRES as CHAPITRES_FR } from "./notices/fr";
 import { CHAPITRES as CHAPITRES_EN } from "./notices/en";
@@ -16,7 +17,7 @@ const NOTICES: Record<string, Chapitre[]> = { fr: CHAPITRES_FR, en: CHAPITRES_EN
 
 export function EcranNotice({ onTermine }: { onTermine: () => void }) {
   // 6.24 : les remerciements ne se déplient pas, ils partent en générique.
-  const [generique, setGenerique] = useState<Chapitre>();
+  const [generique, setGenerique] = useState<{ chapitre: Chapitre; musique: Musique | undefined }>();
   useEffect(() => {
     defilerA("quete", 0);
   }, []);
@@ -30,7 +31,7 @@ export function EcranNotice({ onTermine }: { onTermine: () => void }) {
             onClick={(e) => {
               if (c.id !== "merci" || mouvementReduit()) return;
               e.preventDefault();
-              setGenerique(c);
+              setGenerique({ chapitre: c, musique: preparerMusique() });
             }}
           >
             <span class="ico" aria-hidden="true">
@@ -43,8 +44,8 @@ export function EcranNotice({ onTermine }: { onTermine: () => void }) {
       ))}
       <Bouton onClick={onTermine}>{t("commun.termine")}</Bouton>
       {generique && (
-        <Generique titre={generique.titre} onSortir={() => setGenerique(undefined)}>
-          {generique.contenu}
+        <Generique titre={generique.chapitre.titre} musique={generique.musique} onSortir={() => setGenerique(undefined)}>
+          {generique.chapitre.contenu}
         </Generique>
       )}
     </section>

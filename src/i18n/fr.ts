@@ -2866,6 +2866,7 @@ export const fr = {
 
   // ---------------------------------------------------------------- 6.7.1 : les sons du paysage
   'reglages.paysageSon': 'Sons du paysage sur l\'accueil (par vagues : la météo, ou les oiseaux, les grillons, le feu du camp)',
+  'reglages.generiqueSon': 'Musique des remerciements',
 
   // ---------------------------------------------------------------- 6.8 : les sets de murs
   'case.libre': 'Mur libre',

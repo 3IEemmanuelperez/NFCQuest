@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import logo from "../assets/questaria-logo.svg";
 import { t } from "../i18n";
 import { Finale } from "./finale";
+import type { Musique } from "./musique";
 
 /** Lignes de texte par seconde : lent, on a le temps de lire. */
 const LIGNES_PAR_SECONDE = 0.75;
@@ -33,8 +34,9 @@ function etoiles(n: number): string {
   return l.join(",");
 }
 
-export function Generique({ titre, children, onSortir }: {
+export function Generique({ titre, musique, children, onSortir }: {
   titre: string;
+  musique?: Musique | undefined;
   children: ComponentChildren;
   onSortir: () => void;
 }) {
@@ -58,6 +60,18 @@ export function Generique({ titre, children, onSortir }: {
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
   }, []);
+
+  // La mélodie part avec le logo, attend si on quitte l'app un instant, et s'arrête avec nous.
+  useEffect(() => {
+    if (!musique) return;
+    musique.jouer();
+    const visibilite = () => musique.attendre(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", visibilite);
+    return () => {
+      document.removeEventListener("visibilitychange", visibilite);
+      musique.finir();
+    };
+  }, [musique]);
 
   useEffect(() => {
     racine.current?.focus({ preventScroll: true });
@@ -97,7 +111,7 @@ export function Generique({ titre, children, onSortir }: {
   return (
     <div ref={racine} class="generique" role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} onClick={onSortir}>
       <span class="gen-etoiles" style={{ boxShadow: ciel }} aria-hidden="true" />
-      {finale ? <Finale onCoupe={onSortir} /> : <div class="gen-passage">
+      {finale ? <Finale musique={musique} onCoupe={onSortir} /> : <div class="gen-passage">
         <img class="gen-logo" src={logo} alt="" />
         <div class="gen-horizon">
           <div class="gen-scene">

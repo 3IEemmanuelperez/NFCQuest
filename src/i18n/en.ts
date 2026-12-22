@@ -2868,6 +2868,7 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.7.1: landscape sounds
   'reglages.paysageSon': 'Landscape sounds on the home screen (in waves: the weather, or birds, crickets, the campfire)',
+  'reglages.generiqueSon': 'Music of the acknowledgements',
 
   // ---------------------------------------------------------------- 6.8: wall sets
   'case.libre': 'Free wall',

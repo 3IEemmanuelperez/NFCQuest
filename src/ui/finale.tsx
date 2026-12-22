@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { parcours } from "./generique";
 import { armerNef, peindrePlanete, PLANETE, type Nef } from "./nef";
+import type { Musique } from "./musique";
 
 export const SILENCE = 26;
 export const AVANT_PHRASE = 73;
@@ -21,7 +22,7 @@ export function chronologie(dureePhrase: number) {
   return { nef, phrase, finPhrase, fin, coupe: fin + DUREE_FIN };
 }
 
-export function Finale({ onCoupe }: { onCoupe: () => void }) {
+export function Finale({ musique, onCoupe }: { musique?: Musique | undefined; onCoupe: () => void }) {
   const toileNef = useRef<HTMLCanvasElement>(null);
   const toilePlanete = useRef<HTMLCanvasElement>(null);
   const phrase = useRef<HTMLDivElement>(null);
@@ -59,6 +60,9 @@ export function Finale({ onCoupe }: { onCoupe: () => void }) {
       if (toileNef.current) nef = armerNef(toileNef.current);
     }, 1500);
 
+    // Le silence, puis la mélodie revient avec la Nef.
+    musique?.taire(5);
+    let arrivee = false;
     let image = 0;
     let finie = false;
     const avancer = () => {
@@ -68,6 +72,10 @@ export function Finale({ onCoupe }: { onCoupe: () => void }) {
         return;
       }
       image = requestAnimationFrame(avancer);
+      if (s >= quand.nef && !arrivee) {
+        arrivee = true;
+        musique?.jouer();
+      }
       if (s >= quand.nef && !finie) {
         planete.style.opacity = String(Math.min(1, (s - quand.nef) / 9));
         nef?.dessiner(s - quand.nef, AVANT_PHRASE, quand.fin - quand.nef);
@@ -81,6 +89,7 @@ export function Finale({ onCoupe }: { onCoupe: () => void }) {
       if (s >= quand.fin && !finie) {
         finie = true;
         setFin(true);
+        musique?.adieu();
       }
     };
     image = requestAnimationFrame(avancer);
