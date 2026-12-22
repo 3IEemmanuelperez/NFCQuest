@@ -2667,6 +2667,12 @@ main {
   list-style: none;
 }
 
+/* 6.11.1 : deux noms au code, le second juste sous le premier. */
+.credits-noms {
+  display: inline-grid;
+  vertical-align: top;
+}
+
 /* The SRD attribution carries long addresses: they wrap instead of overflowing (5.34). */
 .credits ~ .contexte {
   overflow-wrap: anywhere;

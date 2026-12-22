@@ -1588,7 +1588,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Design and project managing</strong> : Emmanuel Perez
           </li>
           <li>
-            <strong>Code</strong> : Claude AI
+            <strong>Code</strong> : <span class="credits-noms"><span>Claude AI</span><span>Emmanuel Perez</span></span>
           </li>
         </ul>
         <p class="contexte">
