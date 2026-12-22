@@ -1496,6 +1496,28 @@ export const CHAPITRES: Chapitre[] = [
             le plan d’avant ou d’après, ou quitter. Les montages partent dans
             ta sauvegarde.
           </li>
+          <li>
+            <strong>Deux médias sur un plan</strong> : « ＋ Second média » en
+            ajoute un second, photo ou vidéo. Quatre découpes : par l’une ou
+            l’autre diagonale, par le milieu dans la hauteur, ou en deux dans
+            la largeur, un fin liseré sur la coupe. Le plan dure ce que dure le
+            premier média.
+          </li>
+          <li>
+            <strong>HUB effect</strong> : un filtre plan par plan, en hommage
+            aux génériques de jeux des années 2000. L’image devient une case de
+            bande dessinée (l’encre des ombres, une couleur franche tramée de
+            points, un clair crème, un trait sur les contours) posée sur un
+            aplat de sa couleur, et elle entre et sort par une bande oblique,
+            comme un masque qu’on fait glisser. Chaque plan prend sa couleur,
+            tour à tour.
+          </li>
+          <li>
+            <strong>La musique</strong> : « Charger un MP3 » pose une musique
+            sur le montage. Elle monte en douceur, reprend si le montage
+            recommence, et s’éteint avec « Fin ». Elle part dans ta
+            sauvegarde avec le montage.
+          </li>
         </ul>
       </>
     ),

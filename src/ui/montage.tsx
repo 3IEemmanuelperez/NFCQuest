@@ -15,14 +15,21 @@ import {
   nouveauPlan,
   type Montage,
   type PlanMontage,
+  DECOUPES,
+  masques,
+  couleurDuPlan,
+  type Decoupe,
+  type MediaPlan,
 } from '../domaine/montage';
+import { neonComics, PALETTE_NEON } from '../domaine/filtres';
+import { contexte } from './intemperies';
 import type { Photo } from '../domaine/questadex';
 import { TABLEAUX, type Tableau } from '../domaine/songe';
 import type { VideoFiche } from '../domaine/videos';
 import { base } from '../donnees/base';
 import { t, tp } from '../i18n';
 import { Bouton } from './commun';
-import { CoucheSonge, ordreHasard, urlDe, type Couche } from './songe';
+import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoVivante } from './video';
 
 const cle = (p: { famille: Famille; cibleId: string }) => `${p.famille}:${p.cibleId}`;
@@ -68,12 +75,30 @@ function Miniature({ f, video }: { f: { famille: Famille; cibleId: string; nom: 
   );
 }
 
+/** 6.33 : la petite image d'une découpe : un carré, la part de chaque média, la ligne. */
+function IconeDecoupe({ d }: { d: Decoupe }) {
+  const { ligne } = masques(d);
+  const p = (v: number) => 2 + (v / 100) * 16;
+  return (
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <rect x="2" y="2" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path d={`M ${p(masques(d).ligne[0])} ${p(ligne[1])} L ${p(ligne[2])} ${p(ligne[3])}`} stroke="currentColor" stroke-width="1.5" />
+    </svg>
+  );
+}
+
 // ---------------------------------------------------------------- la liste, sous les songes
 
-export function BancDeMontage({ figures }: { figures: Photo[] }) {
+export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuvert?: (oui: boolean) => void }) {
   const [montages, setMontages] = useState<Montage[]>([]);
   const [edite, setEdite] = useState<Montage>();
   const [joue, setJoue] = useState<Montage>();
+  // 6.33 : l'établi et la projection prennent tout l'écran du Songe.
+  const ouvert = Boolean(edite || joue);
+  useEffect(() => {
+    onOuvert?.(ouvert);
+    if (ouvert) window.scrollTo({ top: 0 });
+  }, [ouvert]);
   const videos = useVideos();
   const relire = () => void listerMontages(base).then(setMontages);
   useEffect(relire, []);
@@ -150,7 +175,21 @@ function EditeurMontage({
 }) {
   const [m, setM] = useState(initial);
   const [choisir, setChoisir] = useState(false);
+  // 6.33 : le plan qui reçoit un second média.
+  const [secondPour, setSecondPour] = useState<string>();
   const plan = (id: string, p: Partial<PlanMontage>) => setM((x) => ({ ...x, plans: x.plans.map((y) => (y.id === id ? { ...y, ...p } : y)) }));
+  if (secondPour)
+    return (
+      <ChoixPlans
+        unique
+        figures={figures}
+        videos={videos}
+        onFini={([p]) => {
+          if (p) plan(secondPour, { second: { famille: p.famille, cibleId: p.cibleId, nom: p.nom, sorte: p.sorte }, decoupe: 'diagonale' });
+          setSecondPour(undefined);
+        }}
+      />
+    );
   if (choisir)
     return (
       <ChoixPlans
@@ -193,6 +232,7 @@ function EditeurMontage({
                   </div>
                 ) : (
                   <>
+                    {!p.second && (
                     <select class="saisie mt-tableau" value={p.tableau} aria-label={t('montage.tableau')} onChange={(e) => plan(p.id, { tableau: (e.target as HTMLSelectElement).value as Tableau })}>
                       {TABLEAUX.map((x) => (
                         <option key={x.t} value={x.t}>
@@ -200,6 +240,7 @@ function EditeurMontage({
                         </option>
                       ))}
                     </select>
+                    )}
                     <div class="mt-reglage">
                       <span>{t('montage.duree')}</span>
                       <button class="choix mini" disabled={p.duree <= DUREES_PHOTO.min} onClick={() => plan(p.id, { duree: p.duree - 1 })} aria-label={t('montage.moins')}>
@@ -212,6 +253,41 @@ function EditeurMontage({
                     </div>
                   </>
                 )}
+                {/* 6.33 : un second média sur le même plan, et sa découpe. */}
+                {p.second ? (
+                  <div class="mt-second">
+                    <Miniature f={p.second} {...(videos.get(cle(p.second)) ? { video: videos.get(cle(p.second))! } : {})} />
+                    <div class="mt-decoupes" role="radiogroup" aria-label={t('montage.decoupe')}>
+                      {DECOUPES.map((d) => (
+                        <button
+                          key={d}
+                          role="radio"
+                          aria-checked={p.decoupe === d}
+                          aria-label={t(`montage.decoupe.${d}`)}
+                          title={t(`montage.decoupe.${d}`)}
+                          class={p.decoupe === d ? 'choix mini actif' : 'choix mini'}
+                          onClick={() => plan(p.id, { decoupe: d })}
+                        >
+                          <IconeDecoupe d={d} />
+                        </button>
+                      ))}
+                    </div>
+                    <button class="choix mini" aria-label={t('montage.retirerSecond')} onClick={() => plan(p.id, { second: undefined, decoupe: undefined })}>
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <button class="choix mini mt-ajout-second" onClick={() => setSecondPour(p.id)}>
+                    {t('montage.second')}
+                  </button>
+                )}
+                <button
+                  class={p.filtre === 'neon' ? 'choix mini mt-neon-bouton actif' : 'choix mini mt-neon-bouton'}
+                  aria-pressed={p.filtre === 'neon'}
+                  onClick={() => plan(p.id, { filtre: p.filtre === 'neon' ? 'aucun' : 'neon' })}
+                >
+                  {t('montage.neon')}
+                </button>
               </div>
               <div class="mt-ordre">
                 <button class="choix mini" disabled={i === 0} aria-label={t('montage.avant')} onClick={() => setM({ ...m, plans: deplacer(m.plans, p.id, -1) })}>
@@ -232,6 +308,34 @@ function EditeurMontage({
       <Bouton icone="ajouter" onClick={() => setChoisir(true)}>
         {t('montage.ajouter')}
       </Bouton>
+      {/* 6.33 : la musique du montage. */}
+      <p class="champ-titre">{t('montage.musique')}</p>
+      {m.musique ? (
+        <div class="rangee mt-musique">
+          <span>♪ {m.musique.nom}</span>
+          <button class="choix mini" aria-label={t('montage.retirerMusique')} onClick={() => setM(({ musique: _, ...reste }) => reste)}>
+            ✕
+          </button>
+        </div>
+      ) : (
+        <label class="bouton discret mt-charger">
+          ♪ {t('montage.chargerMusique')}
+          <input
+            type="file"
+            accept="audio/*,.mp3"
+            hidden
+            onChange={async (e) => {
+              const input = e.target as HTMLInputElement;
+              const f = input.files?.[0];
+              input.value = '';
+              if (!f) return;
+              setM((x) => ({ ...x }));
+              const donnees = await f.arrayBuffer();
+              setM((x) => ({ ...x, musique: { nom: f.name.replace(/\.[a-z0-9]+$/i, ''), type: f.type || 'audio/mpeg', donnees } }));
+            }}
+          />
+        </label>
+      )}
       <label class="case">
         <input type="checkbox" checked={m.legendes} onChange={(e) => setM({ ...m, legendes: (e.target as HTMLInputElement).checked })} />
         {t('montage.legendes')}
@@ -256,7 +360,7 @@ function EditeurMontage({
 }
 
 /** Choisir des photos et des vidéos à ajouter, dans l'ordre où on les touche. */
-function ChoixPlans({ figures, videos, onFini }: { figures: Photo[]; videos: Map<string, VideoFiche>; onFini: (l: PlanMontage[]) => void }) {
+function ChoixPlans({ figures, videos, onFini, unique = false }: { figures: Photo[]; videos: Map<string, VideoFiche>; onFini: (l: PlanMontage[]) => void; unique?: boolean }) {
   const [famille, setFamille] = useState<Famille | 'video' | 'tout'>('tout');
   const [pris, setPris] = useState<Photo[]>([]);
   const liste = useMemo(
@@ -266,7 +370,7 @@ function ChoixPlans({ figures, videos, onFini }: { figures: Photo[]; videos: Map
   const rang = (f: Photo) => pris.findIndex((x) => cle(x) === cle(f));
   return (
     <section class="editeur-songe choix-plans">
-      <h1>{t('montage.choisir')}</h1>
+      <h1>{t(unique ? 'montage.choisirSecond' : 'montage.choisir')}</h1>
       <div class="univers-filtre">
         <button class={famille === 'tout' ? 'puce actif' : 'puce'} onClick={() => setFamille('tout')}>
           {t('montage.tout')}
@@ -291,7 +395,7 @@ function ChoixPlans({ figures, videos, onFini }: { figures: Photo[]; videos: Map
               key={cle(f)}
               class={r >= 0 ? 'mt-tuile actif' : 'mt-tuile'}
               aria-pressed={r >= 0}
-              onClick={() => setPris((l) => (r >= 0 ? l.filter((_, i) => i !== r) : [...l, f]))}
+              onClick={() => (unique ? onFini([nouveauPlan(f, videos.has(cle(f)))]) : setPris((l) => (r >= 0 ? l.filter((_, i) => i !== r) : [...l, f])))}
             >
               <Miniature f={f} {...(v ? { video: v } : {})} />
               <span class="mt-tuile-nom">{f.nom}</span>
@@ -301,9 +405,11 @@ function ChoixPlans({ figures, videos, onFini }: { figures: Photo[]; videos: Map
         })}
       </div>
       <div class="rangee mt-pied">
+        {!unique && (
         <Bouton icone="ajouter" desactive={!pris.length} onClick={() => onFini(pris.map((f) => nouveauPlan(f, videos.has(cle(f)))))}>
           {t('montage.ajouterN', { n: pris.length })}
         </Bouton>
+        )}
         <Bouton discret onClick={() => onFini([])}>
           {t('commun.annuler')}
         </Bouton>
@@ -314,107 +420,258 @@ function ChoixPlans({ figures, videos, onFini }: { figures: Photo[]; videos: Map
 
 // ---------------------------------------------------------------- la projection
 
-interface Projete {
-  n: number;
-  plan: PlanMontage;
-  couche?: Couche;
+/** Ce qu'il faut pour montrer un média : l'adresse de sa photo, ou sa vidéo (filtrées s'il le faut). */
+interface Pret {
+  url?: string;
   video?: VideoFiche;
 }
 
+/** 6.33 : passer une image (JPEG) au filtre HUB effect ; rendue en JPEG. */
+async function filtrer(donnees: ArrayBuffer, couleur: number): Promise<ArrayBuffer> {
+  const bmp = await createImageBitmap(new Blob([donnees], { type: 'image/jpeg' }));
+  const c = document.createElement('canvas');
+  c.width = bmp.width;
+  c.height = bmp.height;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.drawImage(bmp, 0, 0);
+  bmp.close();
+  const img = x.getImageData(0, 0, c.width, c.height);
+  neonComics(img.data, c.width, c.height, PALETTE_NEON[couleur % PALETTE_NEON.length]!);
+  x.putImageData(img, 0, 0);
+  const b = await new Promise<Blob>((ok, ko) => c.toBlob((v) => (v ? ok(v) : ko(new Error('toile'))), 'image/jpeg', 0.88));
+  return b.arrayBuffer();
+}
+
+/** Préparer un média d'un plan : sa photo (adresse), ou sa vidéo ; le filtre passe sur chaque image. */
+async function preparer(f: MediaPlan, videos: Map<string, VideoFiche>, neon: number | undefined): Promise<Pret> {
+  const v = f.sorte === 'video' ? videos.get(cle(f)) : undefined;
+  if (v) {
+    if (neon === undefined) return { video: v };
+    const images: ArrayBuffer[] = [];
+    for (const im of v.images) images.push(await filtrer(im, neon));
+    return { video: { ...v, images, id: `${v.id}#neon${neon}` } };
+  }
+  const p = await lireImage(base, f.famille, f.cibleId);
+  if (!p) return {};
+  const donnees = neon === undefined ? p.donnees : await filtrer(p.donnees, neon);
+  return { url: URL.createObjectURL(new Blob([donnees], { type: neon === undefined ? p.type : 'image/jpeg' })) };
+}
+
+interface Projete {
+  n: number;
+  k: number;
+  plan: PlanMontage;
+  a: Pret;
+  b?: Pret;
+  couche?: Couche;
+}
+
+/** Un média qui remplit sa part du plan (une photo posée, ou une vidéo qui tourne). */
+function Media({ p, nom }: { p: Pret; nom: string }) {
+  if (p.video) return <VideoVivante v={{ ...p.video, boucle: p.video.boucle === 'non' ? 'simple' : p.video.boucle }} alt={nom} classe="mt-remplit" />;
+  return p.url ? <img class="mt-remplit" src={p.url} alt={nom} /> : null;
+}
+
 function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, VideoFiche>; onFin: () => void }) {
+  const [prets, setPrets] = useState<{ a: Pret; b?: Pret }[]>();
+  const [avance, setAvance] = useState(0);
   const [vues, setVues] = useState<Projete[]>([]);
-  const [i, setI] = useState(-1);
   const [pause, setPause] = useState(false);
   const [commandes, setCommandes] = useState(false);
   const [fin, setFin] = useState(false);
   const compteur = useRef(0);
   const masquer = useRef<number | undefined>(undefined);
+  const son = useRef<{ source: AudioBufferSourceNode; gain: GainNode } | undefined>(undefined);
 
-  // Préparer le plan `k` (l'image décodée d'une photo), puis le montrer en fondu.
-  const montrer = async (k: number) => {
+  // Tout préparer avant de lever le rideau : les filtres prennent un instant.
+  useEffect(() => {
+    let vivant = true;
+    const urls: string[] = [];
+    (async () => {
+      const l: { a: Pret; b?: Pret }[] = [];
+      for (const [i, p] of m.plans.entries()) {
+        const neon = p.filtre === 'neon' ? couleurDuPlan(i) : undefined;
+        const a = await preparer(p, videos, neon);
+        const b = p.second ? await preparer(p.second, videos, neon) : undefined;
+        for (const x of [a, b]) if (x?.url) urls.push(x.url);
+        l.push({ a, ...(b ? { b } : {}) });
+        if (!vivant) return;
+        setAvance((i + 1) / m.plans.length);
+      }
+      if (vivant) setPrets(l);
+    })();
+    return () => {
+      vivant = false;
+      for (const u of urls) URL.revokeObjectURL(u);
+    };
+  }, []);
+
+  // La musique : elle monte en douceur, et s'éteint à la fin.
+  const taireMusique = (duree: number) => {
+    const s = son.current;
+    const a = contexte();
+    if (!s || !a) return;
+    son.current = undefined;
+    const t0 = a.currentTime;
+    s.gain.gain.cancelScheduledValues(t0);
+    s.gain.gain.setValueAtTime(s.gain.gain.value, t0);
+    s.gain.gain.linearRampToValueAtTime(0, t0 + duree);
+    s.source.stop(t0 + duree + 0.05);
+  };
+  useEffect(() => {
+    if (!prets || !m.musique) return;
+    const a = contexte();
+    if (!a) return;
+    let vivant = true;
+    void a.decodeAudioData(m.musique.donnees.slice(0)).then((b) => {
+      if (!vivant) return;
+      const source = a.createBufferSource();
+      source.buffer = b;
+      source.loop = m.boucle;
+      const gain = a.createGain();
+      gain.gain.setValueAtTime(0.0001, a.currentTime);
+      gain.gain.linearRampToValueAtTime(0.8, a.currentTime + 1.5);
+      source.connect(gain).connect(a.destination);
+      source.start();
+      son.current = { source, gain };
+    }).catch(() => undefined);
+    return () => {
+      vivant = false;
+      taireMusique(0.6);
+    };
+  }, [prets]);
+  useEffect(() => {
+    const a = contexte();
+    if (!a || !son.current) return;
+    void (pause ? a.suspend() : a.resume()).catch(() => undefined);
+  }, [pause]);
+
+  const montrer = (k: number) => {
+    if (!prets) return;
     const plan = m.plans[k];
     if (!plan) {
-      if (m.boucle) return void montrer(0);
+      if (m.boucle) return montrer(0);
       setFin(true);
+      taireMusique(2.4);
       window.setTimeout(onFin, 2600);
       return;
     }
-    const video = plan.sorte === 'video' ? videos.get(cle(plan)) : undefined;
+    const { a, b } = prets[k]!;
     let couche: Couche | undefined;
-    if (!video) {
-      const url = await urlDe(plan);
-      if (!url) return void montrer(k + 1);
+    if (!plan.second && a.url) {
       const r = Math.random;
       couche = {
         cle: ++compteur.current,
         plan: { figure: { famille: plan.famille, cibleId: plan.cibleId, nom: plan.nom, detail: '' } as Photo, tableau: plan.tableau },
-        url,
+        url: a.url,
         ordre: ordreHasard(),
         derive: { x0: (r() - 0.5) * 8, y0: (r() - 0.5) * 8, s0: 1.02 + r() * 0.06, x1: (r() - 0.5) * 8, y1: (r() - 0.5) * 8, s1: 1.14 + r() * 0.1 },
       };
     }
-    const p: Projete = { n: ++compteur.current, plan, ...(couche ? { couche } : {}), ...(video ? { video } : {}) };
-    setVues((l) => {
-      for (const x of l.slice(0, -1)) if (x.couche) URL.revokeObjectURL(x.couche.url);
-      return [...l.slice(-1), p];
-    });
-    setI(k);
+    if (!a.url && !a.video) return montrer(k + 1);
+    const v: Projete = { n: ++compteur.current, k, plan, a, ...(b ? { b } : {}), ...(couche ? { couche } : {}) };
+    setVues((l) => [...l.slice(-1), v]);
   };
   useEffect(() => {
-    void montrer(0);
-  }, []);
-  // Le temps de chaque plan, puis le suivant (sauf en pause).
+    if (prets) montrer(0);
+  }, [prets]);
   const courant = vues.at(-1);
   useEffect(() => {
     if (!courant || pause || fin) return;
-    const d = dureePlan(courant.plan, courant.video) * 1000;
-    const id = window.setTimeout(() => void montrer(i + 1), d);
+    const d = dureePlan(courant.plan, courant.a.video) * 1000;
+    const id = window.setTimeout(() => montrer(courant.k + 1), d);
     return () => window.clearTimeout(id);
   }, [courant?.n, pause, fin]);
+  useEffect(() => () => taireMusique(0.4), []);
   const toucher = () => {
     setCommandes(true);
     window.clearTimeout(masquer.current);
     masquer.current = window.setTimeout(() => setCommandes(false), 3500);
   };
+  const quitter = () => {
+    taireMusique(0.5);
+    onFin();
+  };
+  const rendu = (v: Projete) => {
+    const sortie = v !== courant;
+    const neon = v.plan.filtre === 'neon';
+    const legende = m.legendes && (
+      <div class="sg-legende">
+        <p class="sg-nom">{v.b && v.plan.second ? `${v.plan.nom} · ${v.plan.second.nom}` : v.plan.nom}</p>
+      </div>
+    );
+    let corps;
+    if (v.b && v.plan.second) {
+      const { a: ma, b: mb, ligne } = masques(v.plan.decoupe ?? 'diagonale');
+      corps = (
+        <div class={`songe-couche mt-double${sortie ? ' sortie' : ''}`}>
+          <div class="sg-fond" />
+          <div class="mt-cadre">
+            <div class="mt-moitie a" style={{ clipPath: ma }}>
+              <Media p={v.a} nom={v.plan.nom} />
+            </div>
+            <div class="mt-moitie b" style={{ clipPath: mb }}>
+              <Media p={v.b} nom={v.plan.second.nom} />
+            </div>
+            <svg class="mt-coupe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1={ligne[0]} y1={ligne[1]} x2={ligne[2]} y2={ligne[3]} />
+            </svg>
+          </div>
+          <div class="sg-vignette" />
+          {legende}
+        </div>
+      );
+    } else if (v.a.video) {
+      corps = (
+        <div class={`songe-couche sg-film${sortie ? ' sortie' : ''}`}>
+          <div class="sg-fond" />
+          <VideoVivante v={{ ...v.a.video, boucle: v.a.video.boucle === 'non' ? 'simple' : v.a.video.boucle }} alt={v.plan.nom} classe="sg-portrait" />
+          <div class="sg-vignette" />
+          {legende}
+        </div>
+      );
+    } else if (v.couche) corps = <CoucheSonge c={v.couche} sortie={sortie} legende={m.legendes ? 'nom' : 'aucune'} />;
+    // 6.33 : le filtre HUB effect entre par des masques : une bande oblique qui balaie, puis la case entière.
+    return neon ? (
+      <div key={v.n} class={`mt-neon${sortie ? ' sortie' : ''}`} style={{ '--neon': `rgb(${PALETTE_NEON[couleurDuPlan(v.k) % PALETTE_NEON.length]!.join(',')})` }}>
+        {corps}
+      </div>
+    ) : (
+      <div key={v.n} class="mt-plein">
+        {corps}
+      </div>
+    );
+  };
   return (
     <div
       class={`songe montage${pause ? ' en-pause' : ''}`}
-      style={{ '--duree': `${courant ? Math.max(2, dureePlan(courant.plan, courant.video)) : 5}s` }}
+      style={{ '--duree': `${courant ? Math.max(2, dureePlan(courant.plan, courant.a.video)) : 5}s` }}
       onClick={toucher}
     >
-      {vues.map((v) =>
-        v.video ? (
-          <div key={v.n} class={`songe-couche sg-film${v !== courant ? ' sortie' : ''}`}>
-            <div class="sg-fond" />
-            <VideoVivante v={{ ...v.video, boucle: v.video.boucle === 'non' ? 'simple' : v.video.boucle }} alt={v.plan.nom} classe="sg-portrait" />
-            <div class="sg-vignette" />
-            {m.legendes && (
-              <div class="sg-legende">
-                <p class="sg-nom">{v.plan.nom}</p>
-              </div>
-            )}
-          </div>
-        ) : (
-          v.couche && <CoucheSonge key={v.n} c={v.couche} sortie={v !== courant} legende={m.legendes ? 'nom' : 'aucune'} />
-        ),
+      {!prets && (
+        <div class="songe-ouverture">
+          <p class="songe-orne">✦</p>
+          <p class="songe-titre">{m.nom}</p>
+          <p class="songe-sous-titre">{t('montage.preparation', { p: Math.round(avance * 100) })}</p>
+        </div>
       )}
+      {vues.map(rendu)}
       {fin && <p class="montage-fin">{t('montage.fin')}</p>}
-      {commandes && !fin && (
+      {commandes && !fin && prets && (
         <div class="songe-commandes" onClick={(e) => e.stopPropagation()}>
-          <button disabled={i <= 0} aria-label={t('montage.precedent')} onClick={() => void montrer(Math.max(0, i - 1))}>
+          <button disabled={!courant || courant.k <= 0} aria-label={t('montage.precedent')} onClick={() => courant && montrer(Math.max(0, courant.k - 1))}>
             ⏮
           </button>
           <button onClick={() => setPause((x) => !x)}>{pause ? t('songe.reprendre') : t('songe.pause')}</button>
-          <button aria-label={t('montage.suivant')} onClick={() => void montrer(i + 1)}>
+          <button aria-label={t('montage.suivant')} onClick={() => courant && montrer(courant.k + 1)}>
             ⏭
           </button>
-          <button onClick={onFin}>{t('montage.quitter')}</button>
+          <button onClick={quitter}>{t('montage.quitter')}</button>
           <span class="montage-rang">
-            {i + 1} / {m.plans.length}
+            {(courant?.k ?? 0) + 1} / {m.plans.length}
           </span>
         </div>
       )}
     </div>
   );
 }
-

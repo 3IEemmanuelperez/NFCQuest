@@ -25,7 +25,7 @@ import { normaliserQuete } from './normaliser';
 import type { Aventure } from '../domaine/aventure';
 import { t } from '../i18n';
 import { videoDepuisSauvegarde, videoVersSauvegarde, type VideoSauvegarde } from '../domaine/videos';
-import { type Montage } from '../domaine/montage';
+import { montageDepuisSauvegarde, montageVersSauvegarde, type MontageSauvegarde } from '../domaine/montage';
 
 export const FORMAT = 'nfcquest-sauvegarde';
 /** Version du format de fichier. À augmenter si sa structure change. */
@@ -76,7 +76,7 @@ export interface Sauvegarde {
   /** Depuis la 6.31 : les courtes vidéos des fiches, image par image, en base64. */
   videos?: VideoSauvegarde[];
   /** Depuis la 6.32 : les montages du banc de montage. */
-  montages?: Montage[];
+  montages?: MontageSauvegarde[];
   /** Depuis la 1.2 : les cartes du monde, sans leurs images. */
   cartes?: Carte[];
   /** Depuis la 1.3 : les photos du jour, réduites, en base64. */
@@ -131,7 +131,7 @@ export async function exporterSauvegarde(
     songes: await db.songes.toArray(),
     images: (await db.images.toArray()).map(imageVersSauvegarde),
     videos: (await db.videos.toArray()).map(videoVersSauvegarde),
-    montages: await db.montages.toArray(),
+    montages: (await db.montages.toArray()).map(montageVersSauvegarde),
     aventures: await db.aventures.toArray(),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
   }));
@@ -296,7 +296,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
     await db.songes.bulkAdd(s.songes ?? []);
     await db.images.bulkAdd((s.images ?? []).map(imageDepuisSauvegarde));
     await db.videos.bulkAdd((s.videos ?? []).map(videoDepuisSauvegarde));
-    await db.montages.bulkAdd(s.montages ?? []);
+    await db.montages.bulkAdd((s.montages ?? []).map(montageDepuisSauvegarde));
     // Une sauvegarde d'avant la 2.0 ne touche pas aux aventures.
     if (s.aventures) {
       await db.aventures.clear();

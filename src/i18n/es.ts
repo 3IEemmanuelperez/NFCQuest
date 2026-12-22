@@ -3307,4 +3307,19 @@ export const es: Dictionnaire = {
   'montage.precedent': 'Plano anterior',
   'montage.suivant': 'Plano siguiente',
   'montage.quitter': 'Salir',
+
+  // ---------------------------------------------------------------- Planos dobles, efecto HUB, música (6.33)
+  'montage.choisirSecond': 'El segundo medio del plano',
+  'montage.second': '＋ Segundo medio',
+  'montage.retirerSecond': 'Quitar el segundo medio',
+  'montage.decoupe': 'Corte',
+  'montage.decoupe.diagonale': 'Cortado por la diagonal ╲',
+  'montage.decoupe.antidiagonale': 'Cortado por la otra diagonal ╱',
+  'montage.decoupe.verticale': 'Separado por el centro, a lo alto',
+  'montage.decoupe.horizontale': 'Separado en dos, a lo ancho',
+  'montage.neon': '✦ HUB',
+  'montage.musique': 'La música',
+  'montage.chargerMusique': 'Cargar un MP3',
+  'montage.retirerMusique': 'Quitar la música',
+  'montage.preparation': 'Preparando los planos… {p} %',
 };

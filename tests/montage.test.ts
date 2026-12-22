@@ -54,3 +54,39 @@ describe('6.32 · le banc de montage', () => {
     expect((await listerMontages(db2))[0]?.nom).toBe('Le col');
   });
 });
+
+describe('6.33 · plans doubles, HUB effect, musique', () => {
+  it('les quatre découpes se partagent le carré', async () => {
+    const { masques, DECOUPES } = await import('../src/domaine/montage');
+    expect(DECOUPES).toEqual(['diagonale', 'antidiagonale', 'verticale', 'horizontale']);
+    expect(masques('verticale').ligne).toEqual([50, 0, 50, 100]);
+    expect(masques('horizontale').ligne).toEqual([0, 50, 100, 50]);
+    expect(masques('diagonale').ligne).toEqual([0, 0, 100, 100]);
+    expect(masques('antidiagonale').ligne).toEqual([100, 0, 0, 100]);
+    for (const d of DECOUPES) expect(masques(d).a).not.toBe(masques(d).b);
+  });
+
+  it('le filtre ne garde que l’encre, la couleur (et sa trame), le clair', async () => {
+    const { neonComics, PALETTE_NEON } = await import('../src/domaine/filtres');
+    const w = 64, h = 64;
+    const d = new Uint8ClampedArray(w * h * 4);
+    // Un dégradé doux, du noir au blanc, de gauche à droite.
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = (x / (w - 1)) * 255; d.set([v, v, v, 255], (y * w + x) * 4); }
+    const c = PALETTE_NEON[1]!;
+    neonComics(d, w, h, c);
+    const couleurs = new Set<string>();
+    for (let k = 0; k < w * h; k++) couleurs.add(`${d[k * 4]},${d[k * 4 + 1]},${d[k * 4 + 2]}`);
+    expect(couleurs.size).toBeLessThanOrEqual(4);
+    expect(couleurs.has('17,14,20')).toBe(true); // l'encre, à gauche
+    expect(couleurs.has('250,240,214')).toBe(true); // le clair, à droite
+    expect(couleurs.has(c.join(','))).toBe(true); // la couleur franche, au milieu
+  });
+
+  it('la musique part et revient avec la sauvegarde', async () => {
+    const { montageDepuisSauvegarde, montageVersSauvegarde, nouveauMontage } = await import('../src/domaine/montage');
+    const m = { ...nouveauMontage('Générique'), musique: { nom: 'thème', type: 'audio/mpeg', donnees: new Uint8Array([1, 2, 3, 250]).buffer } };
+    const r = montageDepuisSauvegarde(JSON.parse(JSON.stringify(montageVersSauvegarde(m))));
+    expect(r.musique?.nom).toBe('thème');
+    expect([...new Uint8Array(r.musique!.donnees)]).toEqual([1, 2, 3, 250]);
+  });
+});

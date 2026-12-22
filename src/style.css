@@ -7117,3 +7117,128 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-size: 0.85rem;
   align-self: center;
 }
+
+/* 6.33 : plans doubles, HUB effect, musique */
+.mt-plein,
+.mt-neon {
+  position: absolute;
+  inset: 0;
+}
+.mt-cadre {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(92vw, 70vh);
+  height: min(92vw, 70vh);
+  translate: -50% -50%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+  animation: mt-approche calc(var(--duree) * 1.1) ease-out both;
+}
+@keyframes mt-approche {
+  from { scale: 1; }
+  to { scale: 1.06; }
+}
+.mt-moitie {
+  position: absolute;
+  inset: 0;
+}
+.mt-moitie.a {
+  animation: mt-glisse-a calc(var(--duree) * 1.1) ease-out both;
+}
+.mt-moitie.b {
+  animation: mt-glisse-b calc(var(--duree) * 1.1) ease-out both;
+}
+@keyframes mt-glisse-a {
+  from { translate: -2% -2%; }
+  to { translate: 0 0; }
+}
+@keyframes mt-glisse-b {
+  from { translate: 2% 2%; }
+  to { translate: 0 0; }
+}
+.mt-remplit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mt-coupe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mt-coupe line {
+  stroke: #f2e6c8;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+}
+/* Le HUB effect : la case entre par une bande oblique qui balaie (un masque), sur un aplat de sa couleur. */
+.mt-neon {
+  background: var(--neon);
+  clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+  animation: mt-neon-entre 0.9s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.mt-neon.sortie {
+  animation: mt-neon-sort 0.8s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes mt-neon-entre {
+  0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  45% { clip-path: polygon(0 0, 70% 0, 40% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 140% 0, 110% 100%, 0 100%); }
+}
+@keyframes mt-neon-sort {
+  0% { clip-path: polygon(0 0, 140% 0, 110% 100%, 0 100%); }
+  100% { clip-path: polygon(100% 0, 140% 0, 110% 100%, 70% 100%); }
+}
+.mt-neon .sg-fond {
+  display: none;
+}
+.mt-neon .songe-couche {
+  animation: none;
+}
+.mt-neon .mt-coupe line {
+  stroke: #110e14;
+  stroke-width: 3.5;
+  filter: none;
+}
+.mt-neon .sg-portrait,
+.mt-neon .mt-cadre {
+  box-shadow: 10px 10px 0 #110e14;
+  outline: 4px solid #110e14;
+}
+/* L'établi */
+.mt-second {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mt-second .mt-mini {
+  width: 2.4rem;
+  flex: none;
+}
+.mt-decoupes {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.mt-ajout-second,
+.mt-neon-bouton {
+  justify-self: start;
+  font-size: 0.85rem;
+}
+.mt-musique {
+  align-items: center;
+  gap: 0.5rem;
+}
+.mt-charger {
+  display: inline-flex;
+  width: fit-content;
+  cursor: pointer;
+}

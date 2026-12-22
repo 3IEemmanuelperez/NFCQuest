@@ -1510,6 +1510,25 @@ export const CHAPITRES: Chapitre[] = [
             pausar, ir al plano anterior o siguiente, o salir. Los montajes van
             en tu copia de seguridad.
           </li>
+          <li>
+            <strong>Dos medios en un plano</strong>: «＋ Segundo medio» añade un
+            segundo, foto o vídeo. Cuatro cortes: por una u otra diagonal, por
+            el centro a lo alto, o en dos a lo ancho, con un fino trazo en el
+            corte. El plano dura lo que dura el primer medio.
+          </li>
+          <li>
+            <strong>Efecto HUB</strong>: un filtro, plano a plano, en homenaje a
+            los créditos de los juegos de los años 2000. La imagen se vuelve una
+            viñeta de cómic (la tinta de las sombras, un color franco con trama
+            de puntos, un claro crema, un trazo en los contornos) sobre un fondo
+            de su color, y entra y sale por una banda oblicua, como una máscara
+            que se desliza. Cada plano toma su color, por turnos.
+          </li>
+          <li>
+            <strong>La música</strong>: «Cargar un MP3» pone música al montaje.
+            Sube con suavidad, vuelve a empezar si el montaje se repite y se
+            apaga con «Fin». Va en tu copia de seguridad con el montaje.
+          </li>
         </ul>
       </>
     ),

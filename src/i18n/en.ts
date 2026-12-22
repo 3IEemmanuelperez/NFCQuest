@@ -3307,4 +3307,19 @@ export const en: Dictionnaire = {
   'montage.precedent': 'Previous shot',
   'montage.suivant': 'Next shot',
   'montage.quitter': 'Quit',
+
+  // ---------------------------------------------------------------- Split shots, HUB effect, music (6.33)
+  'montage.choisirSecond': 'The shot’s second media',
+  'montage.second': '＋ Second media',
+  'montage.retirerSecond': 'Remove the second media',
+  'montage.decoupe': 'Split',
+  'montage.decoupe.diagonale': 'Cut along the ╲ diagonal',
+  'montage.decoupe.antidiagonale': 'Cut along the other ╱ diagonal',
+  'montage.decoupe.verticale': 'Split down the middle, top to bottom',
+  'montage.decoupe.horizontale': 'Split in two, across',
+  'montage.neon': '✦ HUB',
+  'montage.musique': 'Music',
+  'montage.chargerMusique': 'Load an MP3',
+  'montage.retirerMusique': 'Remove the music',
+  'montage.preparation': 'Preparing the shots… {p}%',
 };

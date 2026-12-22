@@ -1470,6 +1470,25 @@ export const CHAPITRES: Chapitre[] = [
             the screen to pause, go to the previous or next shot, or quit.
             Montages go into your backup.
           </li>
+          <li>
+            <strong>Two media in one shot</strong>: “＋ Second media” adds a
+            second one, photo or video. Four splits: along either diagonal,
+            down the middle top to bottom, or in two across, with a thin line
+            on the cut. The shot lasts as long as its first media.
+          </li>
+          <li>
+            <strong>HUB effect</strong>: a filter, shot by shot, as a tribute to
+            2000s game opening credits. The picture becomes a comic panel (ink
+            shadows, one bold colour with halftone dots, a cream light, inked
+            outlines) on a flat field of its colour, and it enters and leaves
+            through a slanted band, like a sliding mask. Each shot takes its
+            own colour, in turn.
+          </li>
+          <li>
+            <strong>Music</strong>: “Load an MP3” sets music on the montage. It
+            fades in, starts again if the montage loops, and fades out with
+            “The End”. It goes into your backup with the montage.
+          </li>
         </ul>
       </>
     ),

@@ -6,6 +6,47 @@ import type { BaseQuete } from '../donnees/base';
 import type { Famille } from './images';
 import type { Tableau } from './songe';
 import type { VideoFiche } from './videos';
+import { depuisBase64, versBase64 } from './photos';
+
+/** 6.33 : comment deux médias se partagent un plan. */
+export type Decoupe = 'diagonale' | 'antidiagonale' | 'verticale' | 'horizontale';
+export const DECOUPES: Decoupe[] = ['diagonale', 'antidiagonale', 'verticale', 'horizontale'];
+
+/** Un média : une photo ou une vidéo d'une fiche. */
+export interface MediaPlan {
+  famille: Famille;
+  cibleId: string;
+  nom: string;
+  sorte: 'photo' | 'video';
+}
+
+/**
+ * Les deux masques d'une découpe (en %, pour clip-path), et la ligne de la coupe (x1 y1 x2 y2, en %).
+ * - diagonale : du coin haut gauche au coin bas droit ; antidiagonale : de haut droit à bas gauche ;
+ * - verticale : séparés par le milieu, dans la hauteur (gauche | droite) ;
+ * - horizontale : séparés en deux dans la largeur (haut / bas).
+ */
+export function masques(d: Decoupe): { a: string; b: string; ligne: [number, number, number, number] } {
+  switch (d) {
+    case 'diagonale':
+      return { a: 'polygon(0 0, 100% 0, 100% 100%)', b: 'polygon(0 0, 100% 100%, 0 100%)', ligne: [0, 0, 100, 100] };
+    case 'antidiagonale':
+      return { a: 'polygon(0 0, 100% 0, 0 100%)', b: 'polygon(100% 0, 100% 100%, 0 100%)', ligne: [100, 0, 0, 100] };
+    case 'verticale':
+      return { a: 'polygon(0 0, 50% 0, 50% 100%, 0 100%)', b: 'polygon(50% 0, 100% 0, 100% 100%, 50% 100%)', ligne: [50, 0, 50, 100] };
+    default:
+      return { a: 'polygon(0 0, 100% 0, 100% 50%, 0 50%)', b: 'polygon(0 50%, 100% 50%, 100% 100%, 0 100%)', ligne: [0, 50, 100, 50] };
+  }
+}
+
+export type Filtre = 'aucun' | 'neon';
+
+/** La musique d'un montage : un MP3 (ou tout son que le téléphone sait lire). */
+export interface Musique {
+  nom: string;
+  type: string;
+  donnees: ArrayBuffer;
+}
 
 export interface PlanMontage {
   id: string;
@@ -18,6 +59,11 @@ export interface PlanMontage {
   duree: number;
   /** Une vidéo : combien de fois elle boucle. */
   fois: number;
+  /** 6.33 : un second média sur le même plan, et la découpe qui les partage. */
+  second?: MediaPlan;
+  decoupe?: Decoupe;
+  /** 6.33 : le filtre « HUB effect » (nom voulu par Emmanuel ; pas d’explication à l’écran). */
+  filtre?: Filtre;
 }
 
 export interface Montage {
@@ -28,8 +74,25 @@ export interface Montage {
   legendes: boolean;
   /** À la fin, on recommence. */
   boucle: boolean;
+  /** 6.33 : la musique qui accompagne la projection. */
+  musique?: Musique;
   creeLe: string;
 }
+
+export interface MontageSauvegarde extends Omit<Montage, 'musique'> {
+  musique?: Omit<Musique, 'donnees'> & { base64: string };
+}
+export const montageVersSauvegarde = ({ musique, ...m }: Montage): MontageSauvegarde => ({
+  ...m,
+  ...(musique ? { musique: { nom: musique.nom, type: musique.type, base64: versBase64(musique.donnees) } } : {}),
+});
+export const montageDepuisSauvegarde = ({ musique, ...m }: MontageSauvegarde): Montage => ({
+  ...m,
+  ...(musique ? { musique: { nom: musique.nom, type: musique.type, donnees: depuisBase64(musique.base64) } } : {}),
+});
+
+/** La couleur franche du filtre pour le plan de rang `i` : tour à tour. */
+export const couleurDuPlan = (i: number) => i % 6;
 
 export const DUREE_PHOTO = 5;
 export const DUREES_PHOTO = { min: 2, max: 30 };

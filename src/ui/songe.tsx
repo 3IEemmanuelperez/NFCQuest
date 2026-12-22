@@ -48,6 +48,7 @@ export function OngletSonge() {
   const [songes, setSonges] = useState<Songe[]>([SONGE_QUESTARIA]);
   const [edite, setEdite] = useState<Songe>();
   const [reve, setReve] = useState<Songe>();
+  const [montageOuvert, setMontageOuvert] = useState(false);
   const relire = () => void listerSonges(base).then(setSonges);
   useEffect(() => {
     const photos = () => void chargerFigures().then(setFigures);
@@ -81,6 +82,7 @@ export function OngletSonge() {
   const n = figures?.length ?? 0;
   return (
     <>
+      <div hidden={montageOuvert}>
       <h1>{t("songe.titre")}</h1>
       <p class="contexte">
         {t("songe.intro")}
@@ -167,8 +169,9 @@ export function OngletSonge() {
           );
         })}
       </div>
-      {/* 6.32 : le banc de montage, sous les songes. */}
-      {figures && <BancDeMontage figures={figures} />}
+      </div>
+      {/* 6.32 : le banc de montage, sous les songes (6.33 : seul à l'écran quand on monte ou qu'on projette). */}
+      {figures && <BancDeMontage figures={figures} onOuvert={setMontageOuvert} />}
     </>
   );
 }

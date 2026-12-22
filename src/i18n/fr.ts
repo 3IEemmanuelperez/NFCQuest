@@ -3305,6 +3305,21 @@ export const fr = {
   'montage.precedent': 'Plan précédent',
   'montage.suivant': 'Plan suivant',
   'montage.quitter': 'Quitter',
+
+  // ---------------------------------------------------------------- Plans doubles, HUB effect, musique (6.33)
+  'montage.choisirSecond': 'Le second média du plan',
+  'montage.second': '＋ Second média',
+  'montage.retirerSecond': 'Retirer le second média',
+  'montage.decoupe': 'Découpe',
+  'montage.decoupe.diagonale': 'Coupé par la diagonale ╲',
+  'montage.decoupe.antidiagonale': 'Coupé par l’autre diagonale ╱',
+  'montage.decoupe.verticale': 'Séparé par le milieu, dans la hauteur',
+  'montage.decoupe.horizontale': 'Séparé en deux, dans la largeur',
+  'montage.neon': '✦ HUB',
+  'montage.musique': 'La musique',
+  'montage.chargerMusique': 'Charger un MP3',
+  'montage.retirerMusique': 'Retirer la musique',
+  'montage.preparation': 'Préparation des plans… {p} %',
 } as const;
 
 export type Cle = keyof typeof fr;
