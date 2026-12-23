@@ -114,9 +114,23 @@ function AlbumNote({ famille, cibleId, medias, onChange }: { famille: FamilleNot
       {medias.length > 0 && (
         <div class="album-grille">
           {medias.map((m, i) => (
-            <button key={m.id} class="album-vignette" aria-label={t(m.sorte === 'video' ? 'notes.video' : 'notes.photo')} onClick={() => setGrand(i)}>
-              <Vue m={m} petit />
-            </button>
+            <span key={m.id} class="album-case">
+              <button class="album-vignette" aria-label={t(m.sorte === 'video' ? 'notes.video' : 'notes.photo')} onClick={() => setGrand(i)}>
+                <Vue m={m} petit />
+              </button>
+              {/* 6.53.1 : retirer d'un geste, sans ouvrir. */}
+              <button
+                class="cv-retirer album-retirer"
+                aria-label={t('notes.retirer')}
+                onClick={async () => {
+                  if (!confirm(t('notes.retirerQ'))) return;
+                  await retirerMediaNote(base, m.id);
+                  onChange();
+                }}
+              >
+                ✕
+              </button>
+            </span>
           ))}
         </div>
       )}

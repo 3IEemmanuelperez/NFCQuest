@@ -777,7 +777,7 @@ export const CHAPITRES: Chapitre[] = [
               Sous le texte, « ＋ Photo ou vidéo » ajoute un album à la note :
               tes photos, tes dessins, de courtes vidéos (1 à 4 secondes, en
               boucle fondue), jusqu’à 24. Touche une vignette pour l’agrandir,
-              passer à la suivante ou la retirer.
+              passer à la suivante ou la retirer ; le ✕ au coin de chaque vignette la retire d’un geste.
             </p>
             <p>
               <strong>Les catégories</strong> : sur la fiche, la couleur du nom
@@ -1652,7 +1652,7 @@ export const CHAPITRES: Chapitre[] = [
             (avec la chute qu’elle provoque). « Séquence ou photo » pose un ou
             plusieurs médias à la suite, dans l’ordre où on les touche : les
             plans des films du banc, avec tous leurs réglages (découpe, filtre,
-            sous-titres, transitions), ou les photos et vidéos des fiches ;
+            sous-titres, transitions), ou les photos et vidéos des fiches : seulement celles des fiches du combat (héros, antagonistes, créatures) ; « Tout voir » ouvre tout ;
             ✕ en retire un. « Continuer » passe au combattant suivant,
             « Laisser finir seul » ne s’arrête plus. Le combat est gardé à
             chaque pas, sous les films : « Rejouer » le projette comme un

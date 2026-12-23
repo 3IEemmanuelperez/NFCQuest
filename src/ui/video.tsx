@@ -44,8 +44,28 @@ export async function ouvrirPrise(f: Blob): Promise<{ video: HTMLVideoElement; u
   video.playsInline = true;
   video.preload = 'auto';
   video.setAttribute('playsinline', '');
+  video.setAttribute('muted', '');
+  // 6.53.1 : posée dans la page (invisible) : Safari charge plus sûrement une vidéo qui y est.
+  video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';
+  document.body.appendChild(video);
   video.src = url;
-  await attendre(video, 'loadeddata', 10000);
+  video.load();
+  try {
+    if (video.readyState < 2) {
+      try {
+        await attendre(video, 'loadeddata', 8000);
+      } catch {
+        // Safari ne charge parfois rien tant qu'on ne lit pas : on lance (muet), puis on arrête.
+        await video.play().catch(() => undefined);
+        if (video.readyState < 2) await attendre(video, 'loadeddata', 12000);
+        video.pause();
+      }
+    }
+  } catch (e) {
+    video.remove();
+    URL.revokeObjectURL(url);
+    throw e;
+  }
   return { video, url, duree: Number.isFinite(video.duration) ? video.duration : DUREE_MAX };
 }
 
@@ -226,21 +246,28 @@ export function ReglagesVideo({ v, onChange, onRejouer }: { v: VideoFiche; onCha
 export function EditeurVideo({ fichier, onGarder, onAnnuler }: { fichier: File; onGarder: (v: { images: ArrayBuffer[]; fps: number; cote: number }) => Promise<void>; onAnnuler: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [prise, setPrise] = useState<{ video: HTMLVideoElement; url: string; duree: number }>();
-  const [erreur, setErreur] = useState(false);
+  /** 6.53.1 : la prise ne s'ouvre pas, ou l'extrait n'a pas pu être gardé. */
+  const [erreur, setErreur] = useState<'ouverture' | 'garde'>();
   const [debut, setDebut] = useState(0);
   const [longueur, setLongueur] = useState(DUREE_MAX);
   const [progres, setProgres] = useState<number>();
   useEffect(() => {
-    let p: { url: string } | undefined;
+    let p: { url: string; video: HTMLVideoElement } | undefined;
     ouvrirPrise(fichier)
       .then((x) => {
         p = x;
         setPrise(x);
         setLongueur(Math.max(DUREE_MIN, Math.min(DUREE_MAX, Math.floor(x.duree * 10) / 10)));
       })
-      .catch(() => setErreur(true));
+      .catch((e) => {
+        console.error('vidéo : ouverture', e);
+        setErreur('ouverture');
+      });
     return () => {
-      if (p) URL.revokeObjectURL(p.url);
+      if (p) {
+        p.video.remove();
+        URL.revokeObjectURL(p.url);
+      }
     };
   }, [fichier]);
   // L'aperçu : l'extrait choisi, en boucle, muet.
@@ -264,8 +291,9 @@ export function EditeurVideo({ fichier, onGarder, onAnnuler }: { fichier: File; 
     setProgres(0);
     try {
       await onGarder(await preparerVideo(prise.video, debut, longueur, setProgres));
-    } catch {
-      setErreur(true);
+    } catch (e) {
+      console.error('vidéo : garde', e);
+      setErreur('garde');
       setProgres(undefined);
     }
   };
@@ -275,7 +303,7 @@ export function EditeurVideo({ fichier, onGarder, onAnnuler }: { fichier: File; 
       <div class="portrait-grand-boite video-editeur">
         <h2>{t('video.titre')}</h2>
         {erreur ? (
-          <p class="contexte">{t('video.illisible')}</p>
+          <p class="contexte">{t(erreur === 'garde' ? 'video.pasGardee' : 'video.illisible')}</p>
         ) : !prise ? (
           <p class="contexte">{t('video.ouverture')}</p>
         ) : (

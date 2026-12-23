@@ -566,6 +566,7 @@ export function Questamatique({
         )}
         {choix && (
           <ChoixMedias
+            fiches={new Set(cs.flatMap((c) => [...(c.herosId ? [`heros:${c.herosId}`] : []), ...(c.creatureId ? [`creature:${c.creatureId}`] : [])]))}
             onFini={(l) => {
               majCv((c) => illustrer(c, l));
               setChoix(false);

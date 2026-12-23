@@ -766,7 +766,7 @@ export const CHAPITRES: Chapitre[] = [
               all three languages. Under the text, “＋ Photo or video” adds an
               album to the note: your photos, drawings, short videos (1 to 4
               seconds, blended loop), up to 24. Tap a thumbnail to enlarge it,
-              move to the next one or remove it.
+              move to the next one or remove it; the ✕ in the corner of each thumbnail removes it in one tap.
             </p>
             <p>
               <strong>Categories</strong>: on the sheet, the color of the name
@@ -1612,7 +1612,7 @@ export const CHAPITRES: Chapitre[] = [
             death save (with the fall it causes). “Sequence or photo” adds one
             or more media in a row, in the order you tap them: the shots of the
             bench’s films, with all their settings (split, filter, subtitles,
-            transitions), or the photos and videos of the sheets; ✕ removes
+            transitions), or the photos and videos of the sheets: only those of the battle’s sheets (heroes, antagonists, creatures); “Show all” opens everything; ✕ removes
             one. “Continue” moves on to the next fighter, “Let it finish alone”
             stops pausing. The battle is kept at every step, below the films:
             “Replay” projects it like a film (each action overlaid on its

@@ -784,7 +784,7 @@ export const CHAPITRES: Chapitre[] = [
               siguen a la ficha en los tres idiomas. Bajo el texto, «＋ Foto o
               vídeo» añade un álbum a la nota: tus fotos, tus dibujos, vídeos
               cortos (de 1 a 4 segundos, en bucle fundido), hasta 24. Toca una
-              miniatura para ampliarla, pasar a la siguiente o quitarla.
+              miniatura para ampliarla, pasar a la siguiente o quitarla; la ✕ en la esquina de cada miniatura la quita de un toque.
             </p>
             <p>
               <strong>Categorías</strong>: en la ficha, el color del nombre
@@ -1662,7 +1662,7 @@ export const CHAPITRES: Chapitre[] = [
             añade uno o varios medios seguidos, en el orden en que los tocas:
             los planos de las películas de la mesa, con todos sus ajustes
             (corte, filtro, subtítulos, transiciones), o las fotos y vídeos de
-            las fichas; ✕ quita uno. «Continuar» pasa al siguiente
+            las fichas: solo las de las fichas del combate (héroes, antagonistas, criaturas); «Ver todo» lo abre todo; ✕ quita uno. «Continuar» pasa al siguiente
             combatiente, «Dejar que termine solo» ya no se detiene. El combate
             se guarda a cada paso, bajo las películas: «Volver a ver» lo
             proyecta como una película (cada acción sobreimpresa en sus medios,

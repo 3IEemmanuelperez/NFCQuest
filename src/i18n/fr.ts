@@ -3583,6 +3583,14 @@ export const fr = {
 
   // ---------------------------------------------------------------- 6.53 : les combats vivants
   'vivant.pourFin': 'Pour la fin du combat :',
+
+  // ---------------------------------------------------------------- 6.53.1 : les vidéos
+  'video.pasGardee': 'Cet extrait n\'a pas pu être gardé. Réessaie, ou choisis un extrait plus court.',
+
+  // ---------------------------------------------------------------- 6.53.1 : les fiches du combat
+  'vivant.toutVoir': 'Tout voir',
+  'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
+  'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
 } as const;
 
 export type Cle = keyof typeof fr;

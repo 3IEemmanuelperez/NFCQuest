@@ -3585,4 +3585,12 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.53: living battles
   'vivant.pourFin': 'For the end of the battle:',
+
+  // ---------------------------------------------------------------- 6.53.1: videos
+  'video.pasGardee': 'This clip could not be kept. Try again, or choose a shorter clip.',
+
+  // ---------------------------------------------------------------- 6.53.1: the battle’s sheets
+  'vivant.toutVoir': 'Show all',
+  'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
+  'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
 };

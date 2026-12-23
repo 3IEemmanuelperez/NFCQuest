@@ -11,8 +11,16 @@ import { ChoixPlans, Miniature, useVideos } from './montage';
 import { cle } from './montagePrets';
 import { chargerFigures } from './songe';
 
-/** Choisir une ou plusieurs séquences ou photos, dans l'ordre où on les touche. */
-export function ChoixMedias({ onFini }: { onFini: (l: PlanMontage[]) => void }) {
+/** Un plan touche les fiches du combat : son média (ou le second) en vient. */
+const duCombat = (p: PlanMontage, fiches: ReadonlySet<string>) => fiches.has(cle(p)) || (!!p.second && fiches.has(cle(p.second)));
+
+/**
+ * Choisir une ou plusieurs séquences ou photos, dans l'ordre où on les touche. 6.53.1 : seulement celles des
+ * fiches du combat (`fiches` : « famille:cibleId ») ; « Tout voir » ouvre toute la photothèque.
+ */
+export function ChoixMedias({ onFini, fiches }: { onFini: (l: PlanMontage[]) => void; fiches?: ReadonlySet<string> }) {
+  const [tout, setTout] = useState(false);
+  const filtre = fiches && !tout ? fiches : undefined;
   const videos = useVideos();
   const [figures, setFigures] = useState<Photo[]>();
   const [films, setFilms] = useState<Montage[]>();
@@ -22,7 +30,7 @@ export function ChoixMedias({ onFini }: { onFini: (l: PlanMontage[]) => void }) 
     void chargerFigures().then(setFigures);
     void listerMontages(base).then((l) => {
       setFilms(l);
-      if (!l.some((m) => m.plans.length)) setOnglet('photos');
+      if (!l.some((m) => m.plans.some((p) => !fiches || duCombat(p, fiches)))) setOnglet('photos');
     });
   }, []);
   const onglets = (
@@ -33,8 +41,14 @@ export function ChoixMedias({ onFini }: { onFini: (l: PlanMontage[]) => void }) 
       <button class={onglet === 'photos' ? 'puce actif' : 'puce'} onClick={() => setOnglet('photos')}>
         {t('vivant.photos')}
       </button>
+      {fiches && (
+        <button class={tout ? 'puce actif' : 'puce'} aria-pressed={tout} onClick={() => setTout(!tout)}>
+          {t('vivant.toutVoir')}
+        </button>
+      )}
     </div>
   );
+  const aide = filtre && <p class="contexte cv-aide">{t('vivant.seulementCombat')}</p>;
   if (!videos || !figures || !films)
     return (
       <div class="cv-choix" role="dialog" aria-modal="true">
@@ -45,17 +59,24 @@ export function ChoixMedias({ onFini }: { onFini: (l: PlanMontage[]) => void }) 
     return (
       <div class="cv-choix" role="dialog" aria-modal="true">
         {onglets}
-        <ChoixPlans figures={figures} videos={videos} onFini={(l) => onFini(l.length ? [...pris, ...l] : pris)} />
+        {aide}
+        <ChoixPlans
+          key={String(tout)}
+          figures={filtre ? figures.filter((f) => filtre.has(cle(f))) : figures}
+          videos={videos}
+          onFini={(l) => onFini(l.length ? [...pris, ...l] : pris)}
+        />
       </div>
     );
-  const avecPlans = films.filter((m) => m.plans.length);
+  const avecPlans = films.map((m) => ({ ...m, plans: filtre ? m.plans.filter((p) => duCombat(p, filtre)) : m.plans })).filter((m) => m.plans.length);
   const rang = (p: PlanMontage) => pris.findIndex((x) => x.id === p.id);
   return (
     <div class="cv-choix" role="dialog" aria-modal="true">
       {onglets}
+      {aide}
       <section class="editeur-songe choix-plans">
         <h1>{t('vivant.choisir')}</h1>
-        {!avecPlans.length && <p class="contexte">{t('vivant.aucunFilm')}</p>}
+        {!avecPlans.length && <p class="contexte">{t(filtre ? 'vivant.aucunPlanCombat' : 'vivant.aucunFilm')}</p>}
         {avecPlans.map((m) => (
           <div key={m.id}>
             <h2 class="cv-film">{m.nom}</h2>

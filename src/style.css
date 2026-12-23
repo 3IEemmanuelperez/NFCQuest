@@ -8235,6 +8235,8 @@ main.grimoire-ouvert > [data-colonne='des'] {
   padding: max(1rem, env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom));
 }
 .cv-onglets {
+  flex-wrap: wrap;
+  overflow-x: visible;
   margin-bottom: 0.4rem;
 }
 .cv-film {
@@ -8291,4 +8293,19 @@ main.grimoire-ouvert > [data-colonne='des'] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* 6.53.1 : retirer une photo ou une vidéo de l'album d'une note, d'un geste. */
+.album-case {
+  position: relative;
+  display: block;
+}
+.album-case .album-vignette {
+  display: block;
+  width: 100%;
+}
+.album-retirer {
+  top: -0.35rem;
+  right: -0.35rem;
+  z-index: 1;
 }

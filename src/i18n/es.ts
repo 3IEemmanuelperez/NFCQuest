@@ -3585,4 +3585,12 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- 6.53: combates vivos
   'vivant.pourFin': 'Para el final del combate:',
+
+  // ---------------------------------------------------------------- 6.53.1: vídeos
+  'video.pasGardee': 'No se ha podido guardar este fragmento. Vuelve a intentarlo o elige uno más corto.',
+
+  // ---------------------------------------------------------------- 6.53.1: las fichas del combate
+  'vivant.toutVoir': 'Ver todo',
+  'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
+  'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
 };
