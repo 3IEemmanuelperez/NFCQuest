@@ -54,6 +54,7 @@ import { Attente, ErreursGlobales, Garde } from './ui/Oups';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import { EcranDonjons } from './ui/donjon';
+import { EcranVoyages } from './ui/voyagesEtoiles';
 import { surveillerHautDePage } from './ui/hautDePage';
 import { AnnoncesAventure } from './ui/aventureJeu';
 import { EcranAventures } from './ui/aventures';
@@ -95,6 +96,7 @@ type Vue =
   | { type: 'notice' }
   | { type: 'reglages' }
   | { type: 'donjons'; lieu?: { id: Id; nom: string } }
+  | { type: 'voyages' }
   | { type: 'aventures'; mj?: string }
   | { type: 'aucune-quete' }
   | { type: 'proposer-cloture' }
@@ -381,6 +383,7 @@ function Contenu({
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => allerA({ onglet: 'grimoire', haut: 'atlas' })}
           onDonjons={() => setVue({ type: 'donjons' })}
+          onVoyages={() => setVue({ type: 'voyages' })}
           onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
           onAction={(id) => setVue({ type: 'action', ...(id ? { id } : {}) })}
@@ -478,6 +481,8 @@ function Contenu({
         />
       );
 
+    case 'voyages':
+      return <EcranVoyages onTermine={accueil} />;
     case 'donjons':
       return <EcranDonjons key={vue.lieu?.id ?? 'liste'} onTermine={accueil} {...(vue.lieu ? { lieu: vue.lieu } : {})} />;
 

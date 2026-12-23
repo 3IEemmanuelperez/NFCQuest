@@ -1,4 +1,5 @@
 // L'Atelier : écrire une Aventure. Tout s'enregistre au fil de la frappe.
+import { ChoixVoyageChapitre } from './voyagesEtoiles';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   enregistrerAventure,
@@ -239,6 +240,17 @@ function EditeurChapitre({ a, c, maj, onFermer }: { a: Aventure; c: Chapitre; ma
         <Nombre titre={t('atelier.recompenseXp')} valeur={c.recompense?.xp} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'xp', v) }))} />
         <Nombre titre={t('atelier.recompensePo')} valeur={c.recompense?.po} onChange={(v) => majC((y) => ({ ...y, recompense: poser(y.recompense ?? {}, 'po', v) }))} />
       </div>
+
+      {/* 6.42 : le voyage du chapitre, tiré d'un voyage étoilé. */}
+      <ChoixVoyageChapitre
+        {...(c.voyage ? { valeur: c.voyage } : {})}
+        onChange={(v) =>
+          majC((y) => {
+            const { voyage: _, ...reste } = y;
+            return v ? { ...reste, voyage: v } : reste;
+          })
+        }
+      />
 
       <h3>{t('atelier.suites')}</h3>
       {c.suites.length === 0 && <p class="contexte">{t('atelier.aucuneSuite')}</p>}

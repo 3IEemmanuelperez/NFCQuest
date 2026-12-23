@@ -66,15 +66,19 @@ export function fonteParJour(saison: Saison, climat: Climat): number {
 export function neigeAccumulee(jours: (TypeMeteo | undefined)[], fonte: number): number {
   let d = 0;
   // 6.40 : une tempête de neige en dépose davantage.
-  for (const m of jours) d = m === 'neige' ? Math.min(1, d + NEIGE_PAR_JOUR) : m === 'tempete' ? Math.min(1, d + NEIGE_PAR_JOUR * 1.5) : Math.max(0, d - fonte);
+  for (const m of jours) d = m === 'neige' ? Math.min(1, d + NEIGE_PAR_JOUR) : m === 'tempete' ? Math.min(1, d + NEIGE_PAR_JOUR * FACTEUR_TEMPETE) : Math.max(0, d - fonte);
   return d;
 }
 
 /** Le manteau à cette heure : il descend au fil de la journée de neige (de 6 h à 20 h), ou fond au fil d'un jour sec. */
-export function neigeDuMoment(avant: number, neigeAujourdhui: boolean, heure: number, fonte: number): number {
+export function neigeDuMoment(avant: number, neigeAujourdhui: boolean, heure: number, fonte: number, facteur = 1): number {
   const p = heure < 6 ? 1 : Math.min(1, Math.max(0, (heure - 6) / 14));
-  return neigeAujourdhui ? Math.min(1, avant + NEIGE_PAR_JOUR * (0.12 + 0.88 * p)) : Math.max(0, avant - fonte * p);
+  // 6.42 : `facteur` : une tempête de neige blanchit les sommets plus vite, d'heure en heure aussi (× 1,5).
+  return neigeAujourdhui ? Math.min(1, avant + NEIGE_PAR_JOUR * facteur * (0.12 + 0.88 * p)) : Math.max(0, avant - fonte * p);
 }
+
+/** 6.42 : ce que dépose une journée de cette météo, par rapport à une journée de neige. */
+export const FACTEUR_TEMPETE = 1.5;
 
 /**
  * La part de neige d'une couche du paysage : les montagnes du lointain (les plus hautes) blanchissent
@@ -130,7 +134,7 @@ export function sceneDuVoyage(
   // 6.27 : la neige tombée, si l'on connaît les jours passés ; la neige cochée en garde toujours une bonne part.
   let neigeTombee: number | undefined;
   if (neigeAvant !== undefined) {
-    neigeTombee = neigeDuMoment(neigeAvant, ilNeige, ((heure % 24) + 24) % 24, fonteParJour(saison, climat));
+    neigeTombee = neigeDuMoment(neigeAvant, ilNeige, ((heure % 24) + 24) % 24, fonteParJour(saison, climat), journee?.meteo?.type === 'tempete' ? FACTEUR_TEMPETE : 1);
     if (neigeCochee) neigeTombee = Math.max(neigeTombee, 0.65);
   }
   // Le sol ne blanchit qu'après quelques heures de neige, et le reste tant que le manteau est épais.

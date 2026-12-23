@@ -3396,6 +3396,27 @@ export const fr = {
   'voyage.photoResume': 'Photo du voyage · {legende}',
   'voyage.prendre': 'Garder cet instant en photo',
   'voyage.gardee': 'Photo gardée : dans le Journal et l’album Voyage',
+
+  // ---------------------------------------------------------------- Les voyages étoilés (6.42)
+  'accueil.voyages': 'Voyages étoilés',
+  'voyages.titre': 'Voyages étoilés',
+  'voyages.intro': 'Les trajets que tu as étoilés (☆ sur le paysage du voyage), avec leur paysage du moment. L’Atelier d’aventure s’en ressert : un chapitre peut partir sur l’un d’eux.',
+  'voyages.aucun': 'Aucun voyage étoilé pour l’instant. En route, touche ☆ sur le paysage du voyage.',
+  'voyages.trajet': 'Vers {destination} · {terrain} · {km} km',
+  'voyages.jour': 'jour {n}',
+  'voyages.retirer': 'Retirer l’étoile',
+  'voyages.retirerQ': 'Retirer l’étoile du voyage vers {destination} ?',
+  'voyages.etoiler': 'Étoiler ce voyage',
+  'voyages.retirerEtoile': 'Retirer l’étoile de ce voyage',
+  'voyages.etoile': 'Voyage étoilé : dans la liste des voyages étoilés',
+  'voyages.retiree': 'Étoile retirée',
+  'voyages.duChapitre': 'Le voyage du chapitre',
+  'voyages.duChapitreAide': 'Facultatif : un de tes voyages étoilés. Pendant ce chapitre, la Route le propose tout prêt (destination, terrain, distance).',
+  'voyages.choisir': '☆ Choisir un voyage étoilé',
+  'voyages.aucunPourChapitre': 'Aucun voyage étoilé (☆ sur le paysage du voyage)',
+  'voyages.changer': 'Changer',
+  'voyages.sansVoyage': 'Sans voyage',
+  'voyages.prevu': 'Le chapitre prévoit ce voyage : {trajet}.',
 } as const;
 
 export type Cle = keyof typeof fr;

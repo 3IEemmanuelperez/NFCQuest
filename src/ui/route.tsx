@@ -1,4 +1,7 @@
 // Badge Route : départ (destination, distance, terrain, allure) ou halte (heures, distance, incidents).
+import { aventureEnCours } from '../domaine/aventure';
+import { joursPour, type VoyagePrepare } from '../domaine/voyagesEtoiles';
+import { ligneTrajet } from './voyagesEtoiles';
 import { useEffect, useState } from 'preact/hooks';
 import { faireHalte, lireEtat, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
 import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
@@ -56,11 +59,23 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   /** 6.10 : le terrain enneigé. */
   const [enneige, setEnneige] = useState(false);
   const [trajet, setTrajet] = useState<Trajet>();
+  /** 6.42 : le voyage que prévoit le chapitre de l'aventure en cours. */
+  const [prevu, setPrevu] = useState<VoyagePrepare>();
 
   useEffect(() => {
-    lireEtat(base).then((e) => {
+    lireEtat(base).then(async (e) => {
       setEtat(e);
       const t = e.quete?.trajet;
+      const v = t && resteKm(t) > 0 ? undefined : (await aventureEnCours(base))?.chapitre.voyage;
+      if (v) {
+        setPrevu(v);
+        setDestination(v.destination);
+        setMoyen(v.moyen ?? 'pied');
+        if (v.terrain !== 'eau') setTerrain(v.terrain);
+        setEau(v.eau);
+        setEnneige(!!v.enneige);
+        setJours(joursPour(v.distanceKm, v.moyen));
+      }
       if (t && resteKm(t) > 0) {
         // Voyage en cours : on propose de le reprendre tel quel.
         setDestination(t.destination);
@@ -114,6 +129,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   return (
     <div class="carte route">
       <h2>{enCours ? t('route.reprendre', { destination: enCours.destination }) : t('route.jePars')}</h2>
+      {prevu && <p class="contexte">{t('voyages.prevu', { trajet: ligneTrajet(prevu) })}</p>}
       {enCours && (
         <p class="contexte">
           {t('route.changer', {

@@ -7635,7 +7635,7 @@ main.grimoire-ouvert > [data-colonne='des'] {
   position: absolute;
   left: 0.6rem;
   top: 0.6rem;
-  max-width: calc(100% - 3.8rem);
+  max-width: calc(100% - 6.4rem);
   margin: 0;
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
@@ -7657,4 +7657,48 @@ main.grimoire-ouvert > [data-colonne='des'] {
   100% {
     opacity: 0;
   }
+}
+
+/* 6.42 : l'étoile du voyage, à côté de l'appareil photo ; la liste des voyages étoilés. */
+.paysage-photo.etoile {
+  right: 3.1rem;
+  font-size: 1.15rem;
+}
+.paysage-photo.plein.etoile {
+  right: 7.2rem;
+}
+.paysage-photo.etoile.actif {
+  color: #f0cd5e;
+}
+.voyage-etoile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.voyage-etoile .voyage-titre {
+  margin: 0;
+  font-weight: 600;
+}
+.voyage-etoile .contexte {
+  margin: 0;
+}
+.voyage-photo {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.voyage-photo.vide {
+  display: grid;
+  place-items: center;
+  background: var(--carte-2);
+  font-size: 2rem;
+  color: var(--doux);
+}
+.voyage-chapitre {
+  margin: 1rem 0;
+}
+.voyage-chapitre .rangee {
+  margin-top: 0.4rem;
 }

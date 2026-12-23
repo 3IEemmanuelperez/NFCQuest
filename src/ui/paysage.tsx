@@ -2,6 +2,7 @@
 // l'heure : le ciel et ses astres d'HorizonEngine, les crêtes fractales en couches (ou en fil de fer),
 // les arbres, les bâtisses du lieu, l'eau, le feu du camp. Vivant et léger : nuages, oiseaux, étoiles
 // qui scintillent, la météo de la 6.5 en petit. Un toucher l'ouvre en grand, pour contempler.
+import { etoileDuTrajet, etoilerVoyage, retirerVoyageEtoile, type VoyageEtoile } from '../domaine/voyagesEtoiles';
 import { garderPhotoVoyage } from '../domaine/photosVoyage';
 import { signalerImages } from './portrait';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -1340,6 +1341,14 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   // 6.41 : les photos du voyage (un éclair blanc, puis une confirmation).
   const cadrePlein = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState(0);
+  const [message, setMessage] = useState<'voyage.gardee' | 'voyages.etoile' | 'voyages.retiree'>('voyage.gardee');
+  // 6.42 : le voyage en cours est-il étoilé ?
+  const [etoile, setEtoile] = useState<VoyageEtoile>();
+  const trajetCle = etat.quete?.trajet ? `${etat.quete.id}|${etat.quete.trajet.depuisJour}|${etat.quete.trajet.destination}` : '';
+  useEffect(() => {
+    if (!etat.quete?.trajet) return setEtoile(undefined);
+    void etoileDuTrajet(base, etat.quete.id, etat.quete.trajet).then(setEtoile);
+  }, [trajetCle]);
   const lieuId = etat.journee?.lieuId;
   useEffect(() => {
     if (lieuId) base.lieux.get(lieuId).then(setLieu);
@@ -1408,6 +1417,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     if (!b) return;
     await garderPhotoVoyage(base, { type: 'image/jpeg', donnees: await b.arrayBuffer() }, ligne2 || ligne1);
     signalerImages();
+    setMessage('voyage.gardee');
     setFlash((n) => n + 1);
   };
   const boutonPhoto = (cadre: { current: HTMLElement | null }, classe: string) => (
@@ -1423,9 +1433,49 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
       ◉
     </button>
   );
+  // 6.42 : étoiler le voyage en cours (avec son paysage et sa photo), ou retirer l'étoile.
+  const etoiler = async (cadre: HTMLElement | null) => {
+    if (!etat.quete?.trajet) return;
+    if (etoile) {
+      await retirerVoyageEtoile(base, etoile.id);
+      setEtoile(undefined);
+      setMessage('voyages.retiree');
+      setFlash((n) => n + 1);
+      return;
+    }
+    const toiles = [...(cadre?.querySelectorAll<HTMLCanvasElement>('.paysage-toile canvas') ?? [])];
+    let photo: { type: string; donnees: ArrayBuffer } | undefined;
+    if (toiles[0]?.width) {
+      const c = document.createElement('canvas');
+      c.width = toiles[0].width;
+      c.height = toiles[0].height;
+      const x = c.getContext('2d')!;
+      for (const tl of toiles) x.drawImage(tl, 0, 0, c.width, c.height);
+      const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+      if (b) photo = { type: 'image/jpeg', donnees: await b.arrayBuffer() };
+    }
+    setEtoile(await etoilerVoyage(base, etat.quete, etat.journee, scene, photo));
+    setMessage('voyages.etoile');
+    setFlash((n) => n + 1);
+  };
+  const boutonEtoile = (cadre: { current: HTMLElement | null }, classe: string) =>
+    etat.quete?.trajet && (
+      <button
+        class={`${classe}${etoile ? ' actif' : ''}`}
+        aria-pressed={Boolean(etoile)}
+        aria-label={etoile ? t('voyages.retirerEtoile') : t('voyages.etoiler')}
+        title={etoile ? t('voyages.retirerEtoile') : t('voyages.etoiler')}
+        onClick={(e) => {
+          e.stopPropagation();
+          void etoiler(cadre.current);
+        }}
+      >
+        {etoile ? '★' : '☆'}
+      </button>
+    );
   const confirmation = flash > 0 && (
     <p key={flash} class="paysage-photo-gardee" role="status">
-      {t('voyage.gardee')}
+      {t(message)}
     </p>
   );
   return (
@@ -1438,6 +1488,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
           {!ouvert && flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
         </button>
         {!ouvert && boutonPhoto(bandeau, 'paysage-photo')}
+        {!ouvert && boutonEtoile(bandeau, 'paysage-photo etoile')}
         {!ouvert && confirmation}
       </div>
       {ouvert && (
@@ -1446,6 +1497,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
             <Paysage scene={scene} style={reg.paysageStyle} plein />
             {flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
             {boutonPhoto(cadrePlein, 'paysage-photo plein')}
+            {boutonEtoile(cadrePlein, 'paysage-photo plein etoile')}
             {confirmation}
             {reg.donjonMeteoSon && <SonsPaysage sons={sonsPlein} vagues={false} />}
             {legende}

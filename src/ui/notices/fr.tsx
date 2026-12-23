@@ -216,7 +216,7 @@ export const CHAPITRES: Chapitre[] = [
             heure, et repart plus bas le lendemain s’il neige encore. La neige
             épouse les crêtes, coule dans les couloirs, rosit à l’aube et au
             couchant ; son ombre est bleue. Quand la neige s’arrête, elle fond
-            lentement les jours suivants (moins vite au grand froid). Par <strong>tempête de neige</strong>, le vent pousse les flocons presque à l’horizontale, par rafales, le lointain disparaît dans un blanc qui va et vient, et la neige tient davantage. Dans le <strong>brouillard</strong>, des bancs de brume noient le pied de chaque crête : le lointain devient une suite d’ombres chinoises, de plus en plus pâles, et en montagne les plus hauts sommets sortent de la masse. Le paysage glisse lentement, en <strong>parallaxe</strong> : le lointain à peine, le premier plan davantage, d’un côté puis de l’autre (réglage « Le paysage glisse lentement », coché par défaut). Le bouton <strong>◉</strong>, en haut à droite du bandeau ou du plein écran, garde l’instant en <strong>photo du voyage</strong> : une ligne dans le Journal du jour, avec sa vignette, et l’album « Voyage » du Questadex, qui les réunit toutes (on les retrouve aussi dans le Songe et le banc de montage). Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
+            lentement les jours suivants (moins vite au grand froid). Par <strong>tempête de neige</strong>, le vent pousse les flocons presque à l’horizontale, par rafales, le lointain disparaît dans un blanc qui va et vient, et la neige tient davantage. Dans le <strong>brouillard</strong>, des bancs de brume noient le pied de chaque crête : le lointain devient une suite d’ombres chinoises, de plus en plus pâles, et en montagne les plus hauts sommets sortent de la masse. Le paysage glisse lentement, en <strong>parallaxe</strong> : le lointain à peine, le premier plan davantage, d’un côté puis de l’autre (réglage « Le paysage glisse lentement », coché par défaut). Le bouton <strong>◉</strong>, en haut à droite du bandeau ou du plein écran, garde l’instant en <strong>photo du voyage</strong> : une ligne dans le Journal du jour, avec sa vignette, et l’album « Voyage » du Questadex, qui les réunit toutes (on les retrouve aussi dans le Songe et le banc de montage). En route, l’étoile <strong>☆</strong> à côté garde le voyage : le trajet (destination, terrain, distance) et son paysage du moment (saison, climat, météo, heure, photo), dans la liste des <strong>Voyages étoilés</strong> de l’accueil ; l’Atelier d’aventure s’en ressert. Par tempête de neige, les sommets blanchissent une fois et demie plus vite, d’heure en heure. Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
             un critique : blanc le matin, jaune à midi, orangé le soir, braise au
             couchant, argent la nuit. Chaque jour a son souffle ; certains jours
             le soleil darde de longs rais, certaines nuits la lune, blafarde,
@@ -595,7 +595,10 @@ export const CHAPITRES: Chapitre[] = [
             vers quel chapitre, et, si tu veux, « Tout seul, si… » un événement
             (arriver dans un lieu, rencontrer un PNJ, trouver un indice ou un
             trésor, gagner une rencontre). Un chapitre sans suite est une fin.
-            Plusieurs suites, c’est un embranchement.
+            Plusieurs suites, c’est un embranchement. <strong>Le voyage du
+            chapitre</strong> : choisis l’un de tes voyages étoilés ; pendant ce
+            chapitre, la Route le propose tout prêt (destination, terrain,
+            distance).
           </li>
           <li>
             <strong>Carnets</strong> : lieux, PNJ, fils, indices, trésors,

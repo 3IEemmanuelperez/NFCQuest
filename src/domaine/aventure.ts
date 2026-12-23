@@ -4,6 +4,7 @@
 // carnets préparés : lieux, PNJ, fils, indices, trésors, rencontres. Rien n'est montré d'avance :
 // un élément n'existe pour le joueur qu'à partir de son chapitre, et son texte se révèle quand on
 // le badge (arriver dans le lieu, rencontrer le PNJ, trouver l'indice…).
+import type { VoyagePrepare } from './voyagesEtoiles';
 import type { BaseQuete } from '../donnees/base';
 import type { Position } from './cartes';
 import type { NatureFil } from './fils';
@@ -58,6 +59,8 @@ export interface Chapitre {
   suites: Suite[];
   /** Donnée quand on quitte le chapitre (ou à la fin de l'aventure). */
   recompense?: { xp?: number; po?: number };
+  /** 6.42 : le voyage du chapitre, tiré d'un voyage étoilé : la Route le propose tout prêt. */
+  voyage?: VoyagePrepare;
 }
 
 /** Tout élément préparé : disponible dès le début, ou à partir d'un chapitre. */

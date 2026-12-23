@@ -62,6 +62,7 @@ export function TableauDeBord({
   onNotice,
   onCarte,
   onDonjons,
+  onVoyages,
   onReglages,
   onAventures,
   onEvenement,
@@ -78,6 +79,8 @@ export function TableauDeBord({
   onCarte: () => void;
   /** 3.0 : le Donjon en fil de fer. */
   onDonjons: () => void;
+  /** 6.42 : les voyages étoilés. */
+  onVoyages: () => void;
   onReglages: () => void;
   onAventures: (mj?: string) => void;
   /** Le badge Événement, sans le badge. */
@@ -263,6 +266,8 @@ export function TableauDeBord({
         />
         <Tuile icone="carte" nom={t("accueil.atlas")} large onClick={onCarte} />
         <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={onDonjons} />
+        {/* 6.42 : les voyages étoilés. */}
+        <Tuile icone="route" nom={t("accueil.voyages")} large onClick={onVoyages} />
         <Tuile icone="inventaire" nom={t("accueil.inventaire")} onClick={onInventaire} />
         <Tuile icone="fil" nom={t("accueil.fils")} onClick={onFils} />
         <Tuile icone="lieu" nom={t("accueil.lieux")} onClick={onCarnet} />

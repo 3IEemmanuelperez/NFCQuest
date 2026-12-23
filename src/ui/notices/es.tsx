@@ -221,7 +221,7 @@ export const CHAPITRES: Chapitre[] = [
             nevando. La nieve abraza las crestas, baja por los corredores, se
             sonroja al alba y al ocaso; su sombra es azul. Cuando deja de nevar,
             se funde despacio en los días siguientes (más despacio con frío
-            intenso). Con <strong>ventisca</strong>, el viento empuja los copos casi de lado, a ráfagas, la lejanía desaparece en un blanco que va y viene, y cuaja más nieve. Con <strong>niebla</strong>, bancos de bruma ahogan el pie de cada cresta: la lejanía se vuelve una sucesión de sombras chinescas, cada vez más pálidas, y en la montaña las cumbres más altas salen de la masa. El paisaje se desliza despacio, en <strong>paralaje</strong>: la lejanía apenas, el primer plano más, hacia un lado y luego hacia el otro (ajuste «El paisaje se desliza despacio», marcado por defecto). El botón <strong>◉</strong>, arriba a la derecha de la franja o de la pantalla completa, guarda el instante como <strong>foto del viaje</strong>: una línea en el Diario del día, con su miniatura, y el álbum «Viaje» del Questadex, que las reúne todas (también aparecen en el Ensueño y en el banco de montaje). El sol y la luna respiran en su halo, como el dado que brilla
+            intenso). Con <strong>ventisca</strong>, el viento empuja los copos casi de lado, a ráfagas, la lejanía desaparece en un blanco que va y viene, y cuaja más nieve. Con <strong>niebla</strong>, bancos de bruma ahogan el pie de cada cresta: la lejanía se vuelve una sucesión de sombras chinescas, cada vez más pálidas, y en la montaña las cumbres más altas salen de la masa. El paisaje se desliza despacio, en <strong>paralaje</strong>: la lejanía apenas, el primer plano más, hacia un lado y luego hacia el otro (ajuste «El paisaje se desliza despacio», marcado por defecto). El botón <strong>◉</strong>, arriba a la derecha de la franja o de la pantalla completa, guarda el instante como <strong>foto del viaje</strong>: una línea en el Diario del día, con su miniatura, y el álbum «Viaje» del Questadex, que las reúne todas (también aparecen en el Ensueño y en el banco de montaje). En camino, la estrella <strong>☆</strong> de al lado guarda el viaje: el trayecto (destino, terreno, distancia) y su paisaje del momento (estación, clima, tiempo, hora, foto), en la lista de <strong>Viajes destacados</strong> de la portada; el Taller de aventuras los reutiliza. Con ventisca, las cumbres blanquean una vez y media más rápido, hora a hora. El sol y la luna respiran en su halo, como el dado que brilla
             en un crítico: blanco por la mañana, amarillo a mediodía, anaranjado
             por la tarde, brasa al ocaso, plata de noche. Cada día tiene su
             aliento; algunos días el sol lanza largos rayos, algunas noches la
@@ -600,7 +600,9 @@ export const CHAPITRES: Chapitre[] = [
             acontecimiento (llegar a un lugar, conocer a un PNJ, encontrar una
             pista o un tesoro, ganar un encuentro). Un capítulo sin
             continuación es un final. Varias continuaciones forman una
-            bifurcación.
+            bifurcación. <strong>El viaje del capítulo</strong>: elige uno de tus
+            viajes destacados; durante ese capítulo, el Camino lo propone ya
+            listo (destino, terreno, distancia).
           </li>
           <li>
             <strong>Libros</strong>: lugares, PNJ, hilos, pistas, tesoros,
