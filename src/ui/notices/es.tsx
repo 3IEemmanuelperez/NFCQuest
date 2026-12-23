@@ -1529,7 +1529,10 @@ export const CHAPITRES: Chapitre[] = [
             que se desliza. Cada plano toma su color, por turnos.
           </li>
           <li>
-            <strong>La música</strong>: «Cargar un MP3» pone música al montaje.
+            <strong>La música</strong>: «Cargar música» pone música al montaje (MP3, m4a, AAC o WAV). En
+            iPhone, el archivo debe estar en la app Archivos (iCloud Drive o En
+            mi iPhone): las canciones de la app Música no son accesibles para
+            los sitios web.
             Sube con suavidad, vuelve a empezar si el montaje se repite y se
             apaga con «Fin». Va en tu copia de seguridad con el montaje.
           </li>

@@ -1517,8 +1517,10 @@ export const CHAPITRES: Chapitre[] = [
             tour à tour.
           </li>
           <li>
-            <strong>La musique</strong> : « Charger un MP3 » pose une musique
-            sur le montage. Elle monte en douceur, reprend si le montage
+            <strong>La musique</strong> : « Charger une musique » pose une musique
+            sur le montage (MP3, m4a, AAC ou WAV). Sur iPhone, le fichier doit
+            être dans l’app Fichiers (iCloud Drive ou Sur mon iPhone) : les
+            morceaux de l’app Musique ne sont pas accessibles aux sites web. Elle monte en douceur, reprend si le montage
             recommence, et s’éteint avec « Fin ». Elle part dans ta
             sauvegarde avec le montage.
           </li>

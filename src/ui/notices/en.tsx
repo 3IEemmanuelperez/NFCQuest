@@ -1489,7 +1489,9 @@ export const CHAPITRES: Chapitre[] = [
             own colour, in turn.
           </li>
           <li>
-            <strong>Music</strong>: “Load an MP3” sets music on the montage. It
+            <strong>Music</strong>: “Load music” sets music on the montage (MP3, m4a, AAC or WAV). On
+            iPhone, the file must be in the Files app (iCloud Drive or On My
+            iPhone): songs from the Music app are not available to websites. It
             fades in, starts again if the montage loops, and fades out with
             “The End”. It goes into your backup with the montage.
           </li>

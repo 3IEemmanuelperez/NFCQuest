@@ -3317,7 +3317,7 @@ export const fr = {
   'montage.decoupe.horizontale': 'Séparé en deux, dans la largeur',
   'montage.neon': '✦ HUB',
   'montage.musique': 'La musique',
-  'montage.chargerMusique': 'Charger un MP3',
+  'montage.chargerMusique': 'Charger une musique (MP3, m4a)',
   'montage.retirerMusique': 'Retirer la musique',
   'montage.preparation': 'Préparation des plans… {p} %',
 

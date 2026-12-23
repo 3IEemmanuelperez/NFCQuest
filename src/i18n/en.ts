@@ -3319,7 +3319,7 @@ export const en: Dictionnaire = {
   'montage.decoupe.horizontale': 'Split in two, across',
   'montage.neon': '✦ HUB',
   'montage.musique': 'Music',
-  'montage.chargerMusique': 'Load an MP3',
+  'montage.chargerMusique': 'Load music (MP3, m4a)',
   'montage.retirerMusique': 'Remove the music',
   'montage.preparation': 'Preparing the shots… {p}%',
 

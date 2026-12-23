@@ -390,7 +390,7 @@ function EditeurMontage({
           ♪ {t('montage.chargerMusique')}
           <input
             type="file"
-            accept="audio/*,.mp3"
+            accept="audio/*,.mp3,.m4a,.aac,.wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav"
             hidden
             onChange={async (e) => {
               const input = e.target as HTMLInputElement;
