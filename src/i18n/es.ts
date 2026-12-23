@@ -3549,4 +3549,13 @@ export const es: Dictionnaire = {
   'montage.st.retirer': 'Quitar',
   'montage.st.aucun': 'Aún no hay subtítulos: coloca el cursor y luego «＋ Aquí».',
   'montage.st.fini': 'Hecho',
+
+  // ---------------------------------------------------------------- Gesta: su ambientación (6.52)
+  'quete.ambiance': 'Ambientación',
+  'quete.ambiance.medfan': '⚔ Fantasía medieval',
+  'quete.ambiance.urbain': '🏙 Urbana',
+
+  // ---------------------------------------------------------------- Paisaje: la ciudad (6.52)
+  'paysage.enVille': 'En la ciudad',
+  'paysage.nuitEnVille': 'Noche en la ciudad',
 };

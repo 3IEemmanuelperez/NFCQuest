@@ -3549,4 +3549,13 @@ export const en: Dictionnaire = {
   'montage.st.retirer': 'Remove',
   'montage.st.aucun': 'No subtitle yet: place the cursor, then “＋ Here”.',
   'montage.st.fini': 'Done',
+
+  // ---------------------------------------------------------------- Quest: its setting (6.52)
+  'quete.ambiance': 'Setting',
+  'quete.ambiance.medfan': '⚔ Medieval fantasy',
+  'quete.ambiance.urbain': '🏙 Urban',
+
+  // ---------------------------------------------------------------- Landscape: the town (6.52)
+  'paysage.enVille': 'In town',
+  'paysage.nuitEnVille': 'Night in town',
 };

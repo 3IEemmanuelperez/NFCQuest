@@ -203,6 +203,18 @@ export const CHAPITRES: Chapitre[] = [
             ou de la corriger.
           </li>
           <li>
+            <strong>L’univers de la quête</strong> : en créant une quête, on choisit
+            « ⚔ Médiéval fantastique » (par défaut) ou « 🏙 Urbain ». Une quête
+            urbaine change le paysage du voyage : plus de collines ni de
+            forêts, mais une ville, plus grise et moins gaie, en trois rangs
+            d’immeubles (antennes, citernes, cheminées, quelques pignons) et une
+            rue à réverbères. Le jour, les fenêtres sont sombres ; la nuit, une
+            sur trois s’allume et les réverbères font leur halo. La météo ne
+            change pas : il pleut, il neige (la neige blanchit les toits), le
+            brouillard noie le lointain. Ni feu de camp ni oiseaux : on n’entend
+            que la météo. La légende dit « En ville ».
+          </li>
+          <li>
             <strong>Le paysage du voyage</strong> : en tête de l’accueil, un
             bandeau peint l’état du voyage. Le terrain de la route (forêt,
             montagne, haute montagne au-dessus d’une mer de nuages, falaises

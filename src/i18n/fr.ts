@@ -3547,6 +3547,15 @@ export const fr = {
   'montage.st.retirer': 'Retirer',
   'montage.st.aucun': 'Pas encore de sous-titre : place le curseur, puis « ＋ Ici ».',
   'montage.st.fini': 'Terminé',
+
+  // ---------------------------------------------------------------- Quête : son univers (6.52)
+  'quete.ambiance': 'Univers',
+  'quete.ambiance.medfan': '⚔ Médiéval fantastique',
+  'quete.ambiance.urbain': '🏙 Urbain',
+
+  // ---------------------------------------------------------------- Paysage : la ville (6.52)
+  'paysage.enVille': 'En ville',
+  'paysage.nuitEnVille': 'Nuit en ville',
 } as const;
 
 export type Cle = keyof typeof fr;

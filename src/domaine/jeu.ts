@@ -62,7 +62,7 @@ import {
   type Journee,
   type Mode,
   type Moment,
-  type Quete, estOuverte, type NatureLien, type Trace } from './types';
+  type Quete, estOuverte, type NatureLien, type Trace, type Ambiance } from './types';
 import { dansToutes, t, tp } from '../i18n';
 
 export const DELAI_DOUBLON_MS = 10_000;
@@ -215,6 +215,8 @@ export interface OptionsQuete {
   hasard?: Hasard;
   lien?: { queteId: Id; nature: NatureLien };
   herosIds?: string[];
+  /** 6.52 : médiéval fantastique (par défaut) ou urbain. */
+  ambiance?: Ambiance;
 }
 
 export async function declarerQuete(
@@ -241,6 +243,7 @@ export async function declarerQuete(
       climat: options.climat ?? 'tempere',
       ...(options.lien ? { lien: options.lien } : {}),
       ...(options.herosIds ? { herosIds: options.herosIds } : {}),
+      ...(options.ambiance === 'urbain' ? { ambiance: 'urbain' as const } : {}),
     };
     await db.quetes.add(quete);
     // Un héros ne vit qu'une quête à la fois : ceux qui partent quittent les autres.

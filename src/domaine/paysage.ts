@@ -47,6 +47,8 @@ export interface Scene {
    * d'heure en heure et de jour en jour, puis fond lentement. Absente : la neige habituelle du terrain.
    */
   neigeTombee?: number;
+  /** 6.52 : une quête urbaine : la ville remplace les collines (la météo, elle, reste la même). */
+  urbain?: boolean;
 }
 
 // ---------------------------------------------------------------- 6.27 : la neige qui tombe et qui fond
@@ -152,6 +154,7 @@ export function sceneDuVoyage(
     camp,
     ...(enneige ? { enneige } : {}),
     ...(neigeTombee ? { neigeTombee } : {}),
+    ...(quete.ambiance === 'urbain' ? { urbain: true } : {}),
   };
 }
 
@@ -312,6 +315,68 @@ export interface Couche {
   nuages?: boolean;
   /** 6.10 : le creux d'un col (en part de la largeur), où passe le chemin. */
   col?: number;
+  /** 6.52 : la ville : les immeubles de cette couche (leurs toits), et le pied où ils se posent. */
+  blocs?: Bloc[];
+  pied?: number;
+  /** 6.52 : la rue du premier plan, et ses réverbères. */
+  rue?: boolean;
+}
+
+/** 6.52 : un immeuble de la ville, de x0 à x1 (en part de la largeur), son toit à la hauteur y, et ce qu'il porte. */
+export interface Bloc {
+  x0: number;
+  x1: number;
+  y: number;
+  toit: 'plat' | 'antenne' | 'citerne' | 'cheminees' | 'pignon';
+  /** La graine de ses fenêtres (lesquelles s'allument la nuit). */
+  graine: number;
+}
+
+/**
+ * 6.52 : la ville en couches : trois rangs d'immeubles, du lointain (hauts, étroits, noyés de brume) au
+ * proche (plus bas, plus larges), puis la rue du premier plan. Des toits plats, des antennes, des citernes,
+ * des cheminées, quelques pignons. Les couleurs : l'ardoise, la brique éteinte, le béton ; rien de gai.
+ */
+function couchesUrbaines(scene: Scene, segments: number): Couche[] {
+  const h = hasardAGraine(scene.graine ^ 0xc17e);
+  const { bas } = couleursCiel(scene.heure, scene.meteo);
+  const l = lumiere(scene.heure) * (scene.meteo === 'orage' ? 0.7 : 1);
+  const nocturne = (c: Rgb): Rgb => melanger([c[0] * l, c[1] * l, c[2] * l].map(Math.round) as Rgb, [22, 26, 44], (1 - l) * 0.6);
+  const rangs: { pied: number; haut: [number, number]; large: [number, number]; sol: Rgb }[] = [
+    { pied: 0.66, haut: [0.2, 0.46], large: [0.035, 0.09], sol: [74, 78, 94] },
+    { pied: 0.76, haut: [0.14, 0.34], large: [0.06, 0.13], sol: [78, 74, 82] },
+    { pied: 0.84, haut: [0.1, 0.26], large: [0.09, 0.19], sol: [66, 58, 60] },
+  ];
+  const n = rangs.length + 1;
+  const res: Couche[] = rangs.map((r, i) => {
+    const proche = i / (n - 1);
+    const blocs: Bloc[] = [];
+    let x = -0.02 - h() * 0.05;
+    while (x < 1.02) {
+      const w = r.large[0] + h() * (r.large[1] - r.large[0]);
+      const haut = r.haut[0] + h() ** 1.4 * (r.haut[1] - r.haut[0]);
+      const t = h();
+      const toit: Bloc['toit'] = t < 0.45 ? 'plat' : t < 0.62 ? 'antenne' : t < 0.76 ? 'citerne' : t < 0.9 ? 'cheminees' : 'pignon';
+      blocs.push({ x0: x, x1: x + w, y: r.pied - haut, toit, graine: Math.floor(h() * 1e9) });
+      // Parfois une ruelle entre deux immeubles.
+      x += w + (h() < 0.18 ? 0.006 + h() * 0.02 : 0);
+    }
+    const y = Array.from({ length: segments + 1 }, (_, k) => {
+      const u = k / segments;
+      const b = blocs.find((q) => u >= q.x0 && u < q.x1);
+      if (!b) return r.pied;
+      if (b.toit !== 'pignon') return b.y;
+      // Le pignon : un toit à deux pans.
+      const m = (b.x0 + b.x1) / 2;
+      return b.y + Math.abs(u - m) / ((b.x1 - b.x0) / 2) * (b.x1 - b.x0) * 0.5;
+    });
+    const brume = (1 - proche) * 0.55 + (scene.meteo === 'brouillard' ? 0.15 : 0);
+    return { y, couleur: melanger(nocturne(r.sol), bas, Math.min(0.85, brume)), proche, blocs, pied: r.pied };
+  });
+  // La rue : le trottoir d'en face, à plat, et ses réverbères.
+  const rue: Rgb = scene.enneige ? [200, 204, 212] : [58, 58, 64];
+  res.push({ y: Array.from({ length: segments + 1 }, () => 0.9), couleur: nocturne(rue), proche: 1, rue: true });
+  return res;
 }
 
 /** 6.10 : la forme des crêtes. */
@@ -391,6 +456,7 @@ function ajuster(p: Profil, climat: Climat, saison: Saison, terrain: Terrain, en
 
 /** Le paysage en couches, du lointain au premier plan, avec la brume qui prend la couleur du bas du ciel. */
 export function couches(scene: Scene, segments = 128): Couche[] {
+  if (scene.urbain) return couchesUrbaines(scene, 512);
   const h = hasardAGraine(scene.graine);
   const p = ajuster(PROFILS[scene.terrain], scene.climat, scene.saison, scene.terrain, scene.enneige, scene.neigeTombee);
   // 6.27 : la neige tombée s'ajoute au manteau habituel, depuis les pics.
@@ -473,6 +539,8 @@ export type SonPaysage = MeteoDonjon | 'oiseaux' | 'grillons' | 'feu';
 
 export function sonsDuPaysage(scene: Scene): SonPaysage[] {
   const sons: SonPaysage[] = [];
+  // 6.52 : en ville, ni feu de camp, ni oiseaux, ni grillons : la météo seule.
+  if (scene.urbain) return scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? [scene.meteo as MeteoDonjon] : [];
   if (scene.camp) sons.push('feu');
   if (scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo)) return [scene.meteo as MeteoDonjon, ...sons];
   const froid = scene.saison === 'hiver' || scene.climat === 'froid' || scene.terrain === 'neige' || !!scene.enneige || ['hauteMontagne', 'col', 'glacier'].includes(scene.terrain);

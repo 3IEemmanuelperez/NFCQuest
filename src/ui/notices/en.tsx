@@ -204,6 +204,18 @@ export const CHAPITRES: Chapitre[] = [
             correct it.
           </li>
           <li>
+            <strong>The quest’s setting</strong>: when creating a quest, you
+            choose “⚔ Medieval fantasy” (the default) or “🏙 Urban”. An urban
+            quest changes the journey landscape: no more hills or forests, but
+            a town, greyer and less cheerful, in three rows of buildings
+            (aerials, water tanks, chimneys, a few gables) and a street with
+            lamp posts. By day the windows are dark; at night one in three
+            lights up and the lamps glow. The weather does not change: it
+            rains, it snows (the snow whitens the roofs), fog drowns the
+            distance. No campfire, no birds: you only hear the weather. The
+            caption says “In town”.
+          </li>
+          <li>
             <strong>The journey landscape</strong>: at the top of the home
             screen, a banner paints where the journey stands. The terrain of
             the road (forest, mountains, high mountains above a sea of clouds,

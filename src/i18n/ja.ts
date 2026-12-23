@@ -3295,4 +3295,13 @@ export const ja: Dictionnaire = {
   'montage.st.retirer': '外す',
   'montage.st.aucun': 'まだ字幕はありません。カーソルを置いて「＋ ここ」。',
   'montage.st.fini': '完了',
+
+  // ---------------------------------------------------------------- クエスト：世界観（6.52）
+  'quete.ambiance': '世界観',
+  'quete.ambiance.medfan': '⚔ 中世ファンタジー',
+  'quete.ambiance.urbain': '🏙 都市',
+
+  // ---------------------------------------------------------------- 風景：街（6.52）
+  'paysage.enVille': '街なか',
+  'paysage.nuitEnVille': '街の夜',
 };

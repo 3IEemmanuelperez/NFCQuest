@@ -51,7 +51,13 @@ export interface Quete {
   climatActuel?: Climat; // climat du dernier lieu atteint (sinon, celui de la quête)
   /** Depuis la 6.7 : le terrain du dernier trajet, gardé après l'arrivée (le paysage du bandeau). */
   dernierTerrain?: Terrain;
+  /** 6.52 : l'univers de la quête : médiéval fantastique (absent) ou urbain (les bandeaux deviennent une ville). */
+  ambiance?: Ambiance;
 }
+
+/** 6.52 : l'univers d'une quête. */
+export type Ambiance = 'medfan' | 'urbain';
+export const AMBIANCES: Ambiance[] = ['medfan', 'urbain'];
 
 export interface Journee {
   id: Id;

@@ -21,6 +21,8 @@ import {
   type IssueQuete,
   type NatureLien,
   type Quete,
+  AMBIANCES,
+  type Ambiance,
 } from '../domaine/types';
 import {
   CLIMATS,
@@ -55,6 +57,8 @@ export function EcranDeclarerQuete({
   const [objectif, setObjectif] = useState('');
   const [saison, setSaison] = useState<Saison>(saisonReelle(new Date()));
   const [climat, setClimat] = useState<Climat>('tempere');
+  // 6.52 : médiéval fantastique ou urbain (les bandeaux du voyage en dépendent).
+  const [ambiance, setAmbiance] = useState<Ambiance>('medfan');
   const [envoi, setEnvoi] = useState(false);
   const [lien, setLien] = useState<{ queteId: Id; nature: NatureLien }>();
   const [herosIds, setHerosIds] = useState<string[]>();
@@ -73,6 +77,7 @@ export function EcranDeclarerQuete({
         await declarerQuete(base, titre, objectif, new Date(), {
           saison,
           climat,
+          ambiance,
           ...(lien ? { lien } : {}),
           ...(herosIds ? { herosIds } : {}),
         }),
@@ -110,6 +115,16 @@ export function EcranDeclarerQuete({
           enterKeyHint="go"
           onInput={(ev) => setObjectif((ev.target as HTMLInputElement).value)}
         />
+        <div class="choix-ambiance" role="group" aria-label={t('quete.ambiance')}>
+          <span class="champ-titre">{t('quete.ambiance')}</span>
+          <div class="univers-filtre">
+            {AMBIANCES.map((a) => (
+              <button key={a} type="button" class={ambiance === a ? 'puce actif' : 'puce'} aria-pressed={ambiance === a} onClick={() => setAmbiance(a)}>
+                {t(`quete.ambiance.${a}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         <div class="rangee">
           <label class="champ">
             {t('quete.saison')}

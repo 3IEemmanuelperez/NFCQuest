@@ -543,6 +543,114 @@ function toile(W: number, H: number, dpr: number): [HTMLCanvasElement, CanvasRen
   return [c, ctx];
 }
 
+/**
+ * 6.52 : les immeubles d'une couche de la ville : leurs fenêtres en grille (sombres le jour ; la nuit, une sur
+ * trois s'allume d'un jaune chaud), ce que portent les toits (antenne, citerne, cheminées), et la neige posée
+ * dessus quand il a neigé.
+ */
+function villeSurCouche(ct: CanvasRenderingContext2D, c: Couche, g: Geo, f: Trace, fil: boolean, ph: { ligne: Rgb; noir: Rgb }, nuit: boolean, scene: Scene) {
+  const pied = g.Y(c.pied ?? 0.9);
+  const ww = Math.max(1.2, g.L * 0.011 * (0.55 + c.proche));
+  const neigeToits = !!scene.enneige || (scene.neigeTombee ?? 0) > 0.25;
+  for (const b of c.blocs!) {
+    const x0 = b.x0 * g.W;
+    const x1 = b.x1 * g.W;
+    const top = g.Y(b.y);
+    if (x1 < 0 || x0 > g.W) continue;
+    const hb = hasardAGraine(b.graine);
+    // Les fenêtres, en grille.
+    const sx = ww * 2.3;
+    const sy = ww * 2.8;
+    const cols = Math.max(1, Math.floor((x1 - x0 - ww) / sx));
+    const marge = (x1 - x0 - cols * sx + (sx - ww)) / 2;
+    for (let y = top + sy * 0.8; y < pied - sy * 0.6; y += sy)
+      for (let k = 0; k < cols; k++) {
+        const x = x0 + marge + k * sx;
+        const allumee = nuit && hb() < 0.32;
+        if (fil) {
+          if (!allumee && hb() < 0.6) continue;
+          ct.strokeStyle = css(ph.ligne, allumee ? 0.9 : 0.25);
+          ct.lineWidth = 1;
+          ct.strokeRect(x, y, ww, ww * 1.3);
+        } else {
+          ct.fillStyle = allumee ? `rgba(255, 210, 130, ${0.7 + hb() * 0.3})` : `rgba(10, 12, 20, ${0.28 + 0.2 * c.proche})`;
+          ct.fillRect(x, y, ww, ww * 1.3);
+        }
+      }
+    // Ce que porte le toit.
+    const m = (x0 + x1) / 2;
+    const s = g.L * 0.04 * (0.5 + c.proche);
+    ct.fillStyle = f.couleur;
+    ct.strokeStyle = f.trait;
+    ct.lineWidth = fil ? 1 : Math.max(1, s * 0.06);
+    const plein = (x: number, y: number, w: number, hh: number) => (fil ? ct.strokeRect(x, y, w, hh) : ct.fillRect(x, y, w, hh));
+    if (b.toit === 'antenne') {
+      ct.beginPath();
+      ct.moveTo(m, top);
+      ct.lineTo(m, top - s * 1.4);
+      ct.moveTo(m - s * 0.3, top - s);
+      ct.lineTo(m + s * 0.3, top - s);
+      ct.stroke();
+    } else if (b.toit === 'citerne') {
+      const x = x0 + (x1 - x0) * 0.3;
+      ct.beginPath();
+      ct.moveTo(x - s * 0.25, top);
+      ct.lineTo(x - s * 0.2, top - s * 0.5);
+      ct.moveTo(x + s * 0.25, top);
+      ct.lineTo(x + s * 0.2, top - s * 0.5);
+      ct.stroke();
+      plein(x - s * 0.35, top - s * 1.1, s * 0.7, s * 0.6);
+    } else if (b.toit === 'cheminees') {
+      plein(x0 + (x1 - x0) * 0.22, top - s * 0.45, s * 0.22, s * 0.45);
+      plein(x0 + (x1 - x0) * 0.62, top - s * 0.32, s * 0.2, s * 0.32);
+    }
+    // La neige sur le toit (les plats seulement : elle glisse des pignons).
+    if (neigeToits && b.toit !== 'pignon' && !fil) {
+      ct.fillStyle = `rgba(232, 238, 246, ${0.6 + 0.35 * c.proche})`;
+      ct.fillRect(x0, top - Math.max(1, g.L * 0.005 * (1 + c.proche)), x1 - x0, Math.max(1.5, g.L * 0.008 * (1 + c.proche)));
+    }
+    if (fil) {
+      // Le contour de l'immeuble, plus net que la crête.
+      ct.strokeStyle = css(ph.ligne, 0.35 + 0.5 * c.proche);
+      ct.strokeRect(x0, top, x1 - x0, pied - top);
+    }
+  }
+}
+
+/** 6.52 : la rue du premier plan : la bordure du trottoir, les réverbères (leur halo la nuit). */
+function rueDeVille(ct: CanvasRenderingContext2D, c: Couche, g: Geo, f: Trace, fil: boolean, ph: { ligne: Rgb; noir: Rgb }, nuit: boolean, h: Hasard) {
+  const y = g.Y(c.y[0]!);
+  ct.strokeStyle = fil ? css(ph.ligne, 0.6) : 'rgba(0, 0, 0, 0.35)';
+  ct.lineWidth = 1;
+  ct.beginPath();
+  ct.moveTo(0, y + g.L * 0.012);
+  ct.lineTo(g.W, y + g.L * 0.012);
+  ct.stroke();
+  const pas = g.W / (3 + Math.floor(h() * 2));
+  const s = g.L * 0.2;
+  for (let x = pas * (0.3 + h() * 0.4); x < g.W; x += pas) {
+    if (nuit && !fil) {
+      const r = s * 0.55;
+      const gr = ct.createRadialGradient(x + s * 0.18, y - s, 0, x + s * 0.18, y - s, r);
+      gr.addColorStop(0, 'rgba(255, 214, 150, 0.55)');
+      gr.addColorStop(1, 'rgba(255, 214, 150, 0)');
+      ct.fillStyle = gr;
+      ct.fillRect(x + s * 0.18 - r, y - s - r, 2 * r, 2 * r);
+    }
+    ct.strokeStyle = fil ? f.trait : 'rgba(18, 18, 24, 0.95)';
+    ct.lineWidth = Math.max(1.5, s * 0.03);
+    ct.beginPath();
+    ct.moveTo(x, y + g.L * 0.01);
+    ct.lineTo(x, y - s);
+    ct.quadraticCurveTo(x, y - s * 1.06, x + s * 0.18, y - s * 1.02);
+    ct.stroke();
+    ct.fillStyle = nuit ? (fil ? css(ph.ligne) : 'rgba(255, 226, 170, 0.95)') : fil ? css(ph.noir) : 'rgba(30, 30, 36, 0.95)';
+    ct.beginPath();
+    ct.ellipse(x + s * 0.18, y - s * 0.98, s * 0.06, s * 0.035, 0, 0, 6.283);
+    ct.fill();
+  }
+}
+
 function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dpr: number, marge = 0): Fond {
   const g = geo(W, H);
   const fil = style === 'filDeFer';
@@ -794,6 +902,9 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.fill();
       }
     }
+    // 6.52 : la ville : les fenêtres (éteintes le jour, quelques-unes allumées la nuit), les toits, la neige.
+    if (c.blocs) villeSurCouche(ct, c, g, f, fil, ph, nuit, scene);
+    if (c.rue) rueDeVille(ct, c, g, f, fil, ph, nuit, h);
     if (c.falaises) {
       // 6.10 : les strates des falaises, et les éboulis à leur pied.
       ct.save();
@@ -861,7 +972,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
       }
     }
     // Les bâtisses du lieu, sur l'avant-dernière crête.
-    if (i === Math.max(0, cs.length - 2)) decor(ct, scene, c, g, h, f, rep);
+    if (i === Math.max(0, cs.length - 2) && !scene.urbain) decor(ct, scene, c, g, h, f, rep);
     // L'eau : la mer sous l'horizon, ou un lac entre deux crêtes.
     if (i === 0 && indiceEau === -1) {
       eau(g.Y(Math.max(...c.y)) + 1, H);
@@ -894,7 +1005,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
       ct.fill();
     }
     // Le chemin ou la route, qui monte du premier plan vers la crête.
-    if (i === cs.length - 1 && (scene.terrain === 'route' || scene.terrain === 'chemin' || scene.terrain === 'col')) {
+    if (i === cs.length - 1 && !scene.urbain && (scene.terrain === 'route' || scene.terrain === 'chemin' || scene.terrain === 'col')) {
       const large = scene.terrain === 'route' ? 0.2 : 0.11;
       const x0 = W * (0.42 + h() * 0.16);
       // 6.10 : au col, le sentier monte vers le creux du passage.
@@ -923,7 +1034,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
 
   // Le camp de la nuit : une tente et un feu au premier plan (sur la couche du décor).
   if (toilesCouches.length) ct = toilesCouches[Math.max(0, cs.length - 2)]![1];
-  if (scene.camp) {
+  if (scene.camp && !scene.urbain) {
     const c = cs[Math.max(0, cs.length - 2)]!;
     const s = g.L * 0.13;
     const x = W * (0.66 + h() * 0.14);
@@ -1321,12 +1432,14 @@ export function legendePaysage(etat: EtatJeu, lieu: Pick<Lieu, 'nom' | 'type'> |
   // 6.10 : en temps réel, le moment est celui de ton horloge.
   if (heureReelle) parts.push(majuscule(NOMS_MOMENTS[momentDeLHeure(heureReelle.getHours() + heureReelle.getMinutes() / 60)]));
   else if (journee && etat.etat === 'E2') parts.push(majuscule(NOMS_MOMENTS[journee.moment]));
-  else if (journee) parts.push(t('paysage.nuitAuCamp'));
+  else if (journee) parts.push(t(quete.ambiance === 'urbain' ? 'paysage.nuitEnVille' : 'paysage.nuitAuCamp'));
   if (journee?.meteo) parts.push(majuscule(nomType(journee.meteo.type)));
   let ou = '';
   if (lieu) ou = `${lieu.nom} · ${nomTypeLieu(lieu.type)}`;
+  // 6.52 : une quête urbaine traverse la ville, quel que soit le terrain du trajet.
   else if (journee?.mode === 'en-route' && quete.trajet)
-    ou = `${majuscule(nomTerrain(quete.trajet.terrain))}${quete.trajet.enneige ? ` ${t('paysage.enneige')}` : ''} · ${t('paysage.vers', { destination: quete.trajet.destination })}`;
+    ou = `${quete.ambiance === 'urbain' ? t('paysage.enVille') : majuscule(nomTerrain(quete.trajet.terrain))}${quete.trajet.enneige ? ` ${t('paysage.enneige')}` : ''} · ${t('paysage.vers', { destination: quete.trajet.destination })}`;
+  else if (quete.ambiance === 'urbain') ou = t('paysage.enVille');
   else if (quete.dernierTerrain) ou = majuscule(nomTerrain(quete.dernierTerrain));
   return [parts.join(' · '), ou];
 }

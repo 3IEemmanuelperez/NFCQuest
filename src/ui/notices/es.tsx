@@ -208,6 +208,18 @@ export const CHAPITRES: Chapitre[] = [
             corregirla.
           </li>
           <li>
+            <strong>La ambientación de la gesta</strong>: al crear una gesta, se
+            elige «⚔ Fantasía medieval» (por defecto) o «🏙 Urbana». Una gesta
+            urbana cambia el paisaje del viaje: ya no hay colinas ni bosques,
+            sino una ciudad, más gris y menos alegre, en tres filas de edificios
+            (antenas, depósitos, chimeneas, algunos hastiales) y una calle con
+            farolas. De día, las ventanas están oscuras; de noche, una de cada
+            tres se enciende y las farolas brillan. El tiempo no cambia: llueve,
+            nieva (la nieve blanquea los tejados), la niebla ahoga la lejanía.
+            Ni fuego de campamento ni pájaros: solo se oye el tiempo. La leyenda
+            dice «En la ciudad».
+          </li>
+          <li>
             <strong>El paisaje del viaje</strong>: en lo alto de la pantalla de
             inicio, una franja pinta el estado del viaje. El terreno del camino
             (bosque, montaña, alta montaña sobre un mar de nubes, acantilados
