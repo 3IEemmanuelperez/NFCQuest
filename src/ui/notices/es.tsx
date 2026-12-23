@@ -1227,7 +1227,26 @@ export const CHAPITRES: Chapitre[] = [
             de seguridad). Quien la importe la poblará.
           </li>
           <li>
-            <strong>La ciudad</strong>: una mazmorra urbana, siempre en un solo
+            <strong>La ciénaga</strong> (Beta): un estilo de mazmorra al azar, solo pequeña o mediana. Un
+            linde de árboles muertos y juncos alrededor; dentro, caminos de tierra firme entre el agua
+            estancada, los juncos, algunos árboles y rocas. El agua se cruza a nado, como en otros sitios; los
+            juncos y los árboles, nunca.
+          </li>
+          <li>
+            <strong>🏔 Naturaleza</strong> (Beta): caminar en primera persona por un relieve, como el Horizon
+            Engine del PicoCalc. El relieve sale al azar con cada nueva mazmorra (pequeño, 65 × 65 casillas,
+            1,3 km; o grande, 129 × 129, 2,6 km), o se lee de un archivo CSV de alturas («Relieve CSV»: números
+            de 0 a 255, n líneas de n valores, o un valor por línea). Se parte del punto A; a lo lejos, la torre
+            del punto B y su fuego, que se ve por encima de las colinas. La brújula, arriba, muestra su
+            dirección y su distancia; «Mapa» abre el pequeño mapa del relieve. Se camina como en la mazmorra:
+            ▲ ▼ un paso (20 m), ↶ ↷ un doceavo de vuelta, ⇤ ⇥ un paso lateral; un dedo mantenido en una flecha
+            hace caminar sin parar (con teclado: flechas, WASD, A y E). El agua, la roca de las cumbres y el
+            borde del mundo detienen el paso. El cielo sigue la hora del teléfono: sol, luna, estrellas. Los
+            monstruos errantes aparecen la mitad de veces que en la mazmorra. Alcanzar el fuego queda anotado
+            en el Diario. «CSV» exporta el relieve.
+          </li>
+          <li>
+            <strong>La ciudad</strong> (Beta): una mazmorra urbana, siempre en un solo
             plano, pequeña (21), mediana (31) o grande (41), al azar, dibujada o
             en CSV (15 acera, 16 calzada, 17 paso de peatones, 18 edificio,
             19 puerta, 20 seto bajo, 21 parada de autobús, 22 taxi). Solo se
@@ -1660,7 +1679,7 @@ export const CHAPITRES: Chapitre[] = [
             siguen al plano que se copia o se mueve.
           </li>
           <li>
-            <strong>Los combates vivos</strong>: bajo las películas de la mesa,
+            <strong>Los combates vivos</strong> (Beta): bajo las películas de la mesa,
             «⚔ Nuevo combate vivo» abre el Questamático sobre el combate
             preparado en la pestaña Combate del Grimorio (añade antes a los
             combatientes), con la casilla «🎬 Combate vivo» marcada; también se
@@ -1851,6 +1870,13 @@ export const CHAPITRES: Chapitre[] = [
             en cada descenso (sin límite por defecto, o 1, 3, 5), y los tiempos
             permitidos bajo el cielo abierto (todos marcados por defecto), y sus
             sonidos.
+          </li>
+          <li>
+            <strong>Beta</strong>: la casilla «Beta: mostrar las novedades en pruebas», abajo del todo.
+            Desmarcada (por defecto), las novedades aún en pruebas quedan ocultas: las mazmorras de ciudad (su
+            creación y las ya hechas), los combates vivos (la casilla del Questamático y su sección en la mesa
+            de montaje), el estilo Ciénaga y la mazmorra Naturaleza. Nada se borra: al marcarla de nuevo,
+            todo vuelve.
           </li>
           <li>
             <strong>Las insignias</strong> han pasado a Gesta, en «La Inspiración Celeste», justo antes del Diario.

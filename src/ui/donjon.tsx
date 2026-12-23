@@ -61,6 +61,8 @@ import {
   rivedEnFace,
   traverser,
   STYLES_DONJON,
+  STYLES_BETA,
+  taillesPermises,
   estUrbain,
   payer,
   prixLisible,
@@ -133,6 +135,8 @@ import { FicheCreature } from './bestiaire';
 import { Pastille } from './creatures';
 import { Ico } from './icones';
 import { useReglages } from './reglages';
+import { PartieNature } from './nature';
+import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
 import { locale, nommes, t, table, tp, type Cle } from '../i18n';
@@ -822,7 +826,7 @@ function Carte({ d }: { d: Donjon }) {
 // ---------------------------------------------------------------- la partie
 
 const NOMS_ORIGINES = table<'hasard' | 'csv' | 'dessin'>({ hasard: 'donjon.origine.hasard', csv: 'donjon.origine.csv', dessin: 'donjon.origine.dessin' });
-const nomsDonjons = (style: StyleDonjon = 'interieur') => t(style === 'foret' ? 'donjon.nomsForet' : style === 'haies' ? 'donjon.nomsHaies' : style === 'mixte' ? 'donjon.nomsMixte' : 'donjon.noms').split('|');
+const nomsDonjons = (style: StyleDonjon = 'interieur') => t(style === 'marais' ? 'donjon.nomsMarais' : style === 'foret' ? 'donjon.nomsForet' : style === 'haies' ? 'donjon.nomsHaies' : style === 'mixte' ? 'donjon.nomsMixte' : 'donjon.noms').split('|');
 
 type Etat =
   | { type: 'rien' }
@@ -2662,7 +2666,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     oublierRetourVille();
     void base.donjons.get(ouvrir).then((d) => d && setVue({ type: 'jeu', d }));
   }, [ouvrir]);
-  const [liste, setListe] = useState<Donjon[]>();
+  const [tous, setListe] = useState<Donjon[]>();
+  // 6.56 : la ville est en Bêta : sans elle, ni ses donjons ni sa création.
+  const beta = useReglages().beta;
+  const liste = tous?.filter((d) => beta || (!d.ville && !d.nature));
+  /** 6.57 : la taille d'une nature au hasard (65 ou 129 cases de côté). */
+  const [tailleNature, setTailleNature] = useState(0);
+  const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
   const [taille, setTaille] = useState(1);
@@ -2715,6 +2725,18 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     })();
   }, [lieu?.id]);
 
+  // 6.57 : un donjon Nature se joue dans sa propre vue.
+  if (vue.type === 'jeu' && vue.d.nature)
+    return (
+      <PartieNature
+        key={vue.d.id}
+        initial={vue.d}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
   if (vue.type === 'jeu')
     return (
       <Partie
@@ -2774,7 +2796,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     );
 
   const creer = async () => {
-    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille], style), Math.random), choisir(nomsDonjons(style), Math.random), 'hasard', { universId: choixUnivers });
+    const st = beta || !STYLES_BETA.includes(style) ? style : 'interieur';
+    const tl = taillesPermises(st).includes(taille) ? taille : Math.max(...taillesPermises(st));
+    const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][tl], st), Math.random), choisir(nomsDonjons(st), Math.random), 'hasard', { universId: choixUnivers });
     if (setHasard) d.setId = setHasard;
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
@@ -2791,6 +2815,24 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
+  };
+  // 6.57 : une nature au hasard, ou d'après un relief en CSV : on part de A, le feu de B brûle au loin.
+  const partirNature = async (n: number, hm?: number[], nom?: string) => {
+    const nat = nouvelleNature(Math.random, n, hm);
+    if (!nat) return setErreur(t('nature.pasDeChemin'));
+    const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, nom ?? choisir(t('nature.noms').split('|'), Math.random), hm ? 'csv' : 'hasard', { universId: choixUnivers }), nature: nat };
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('nature.journalDepart', { nom: d.nom }), 'lieu');
+    setErreur(undefined);
+    setVue({ type: 'jeu', d });
+  };
+  const importerRelief = async (f: File) => {
+    try {
+      const { n, hm } = lireHauteurs(await f.text());
+      await partirNature(n, hm, f.name.replace(/\.[^.]+$/, ''));
+    } catch {
+      setErreur(t('nature.reliefIllisible'));
+    }
   };
   const importer = async (f: File) => {
     try {
@@ -2811,6 +2853,15 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     }
   };
   const exporter = async (d: Donjon) => {
+    if (d.nature) {
+      const url = URL.createObjectURL(new Blob([hauteursVersCsv(d.nature)], { type: 'text/csv' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.nom}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
     const set = d.setId && d.setId !== 'classique' ? await base.setsMurs.get(d.setId) : undefined;
     const csv = set ? `${versCsv(d)}\n${setVersLigneCsv(set)}\n` : versCsv(d);
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -2858,14 +2909,22 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               {t('liste.tailles')
                 .split('|')
                 .map((nom, i) => (
-                <button key={nom} class={taille === i ? 'puce actif' : 'puce'} onClick={() => setTaille(i)}>
+                <button key={nom} class={taille === i ? 'puce actif' : 'puce'} disabled={!taillesPermises(style).includes(i)} onClick={() => setTaille(i)}>
                   {nom}
                 </button>
               ))}
             </div>
             <div class="univers-filtre" role="group" aria-label={t('liste.style')}>
-              {STYLES_DONJON.map((s) => (
-                <button key={s} class={style === s ? 'puce actif' : 'puce'} onClick={() => setStyle(s)}>
+              {STYLES_DONJON.filter((s) => beta || !STYLES_BETA.includes(s)).map((s) => (
+                <button
+                  key={s}
+                  class={style === s ? 'puce actif' : 'puce'}
+                  onClick={() => {
+                    setStyle(s);
+                    // 6.56 : le marais s'arrête au moyen terrain.
+                    if (!taillesPermises(s).includes(taille)) setTaille(Math.max(...taillesPermises(s)));
+                  }}
+                >
                   {t(`liste.style.${s}`)}
                 </button>
               ))}
@@ -2873,31 +2932,63 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
             <ChoixSet valeur={setHasard} onChange={setSetHasard} />
             <Bouton onClick={() => void creer()}>{t('liste.descendre')}</Bouton>
           </div>
-          <div class="proposition">
-            <span class="proposition-titre">{t('ville.titre')}</span>
-            <span class="proposition-texte">{t('ville.aide')}</span>
-            <div class="univers-filtre">
-              {t('ville.tailles')
-                .split('|')
-                .map((nom, i) => (
-                  <button key={nom} class={tailleVille === i ? 'puce actif' : 'puce'} onClick={() => setTailleVille(i)}>
-                    {nom}
+          {beta && (
+            <div class="proposition">
+              <span class="proposition-titre">{t('ville.titre')}</span>
+              <span class="proposition-texte">{t('ville.aide')}</span>
+              <div class="univers-filtre">
+                {t('ville.tailles')
+                  .split('|')
+                  .map((nom, i) => (
+                    <button key={nom} class={tailleVille === i ? 'puce actif' : 'puce'} onClick={() => setTailleVille(i)}>
+                      {nom}
+                    </button>
+                  ))}
+              </div>
+              <div class="rangee">
+                <Bouton onClick={() => void creerVille()}>{t('ville.hasard')}</Bouton>
+                <Bouton
+                  discret
+                  icone="modifier"
+                  onClick={() =>
+                    setVue({ type: 'editeur', d: { ...nouveauDonjon(grilleVilleVide(TAILLES_VILLE[tailleVille]!), t('ville.titre'), 'dessin', { ville: true }), universId: choixUnivers } })
+                  }
+                >
+                  {t('ville.dessiner')}
+                </Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
+              <span class="proposition-titre">🏔 {t('nature.titre')}</span>
+              <span class="proposition-texte">{t('nature.aide')}</span>
+              <div class="univers-filtre">
+                {TAILLES_NATURE.map((n, i) => (
+                  <button key={n} class={tailleNature === i ? 'puce actif' : 'puce'} onClick={() => setTailleNature(i)}>
+                    {t(i ? 'nature.grande' : 'nature.petite')}
                   </button>
                 ))}
+              </div>
+              <div class="rangee">
+                <Bouton onClick={() => void partirNature(TAILLES_NATURE[tailleNature]!)}>{t('nature.partir')}</Bouton>
+                <Bouton discret icone="partager" onClick={() => fichierRelief.current?.click()}>
+                  {t('nature.importer')}
+                </Bouton>
+              </div>
+              <input
+                ref={fichierRelief}
+                type="file"
+                accept=".csv,.txt,text/csv,text/plain"
+                hidden
+                onChange={(e) => {
+                  const f = (e.target as HTMLInputElement).files?.[0];
+                  if (f) void importerRelief(f);
+                  (e.target as HTMLInputElement).value = '';
+                }}
+              />
             </div>
-            <div class="rangee">
-              <Bouton onClick={() => void creerVille()}>{t('ville.hasard')}</Bouton>
-              <Bouton
-                discret
-                icone="modifier"
-                onClick={() =>
-                  setVue({ type: 'editeur', d: { ...nouveauDonjon(grilleVilleVide(TAILLES_VILLE[tailleVille]!), t('ville.titre'), 'dessin', { ville: true }), universId: choixUnivers } })
-                }
-              >
-                {t('ville.dessiner')}
-              </Bouton>
-            </div>
-          </div>
+          )}
           <button class="proposition" onClick={() => fichier.current?.click()}>
             <span class="proposition-titre">{t('liste.csv')}</span>
             <span class="proposition-texte">{t('liste.csvAide')}</span>
@@ -2926,6 +3017,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-texte">
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
+                  {d.nature ? `🏔 ${t('nature.titre')} · ` : ''}
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
                   {t('liste.etage', { n: d.etage })}
@@ -2939,7 +3031,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-heure">▶</span>
             </button>
             <div class="rangee">
-              {(d.origine !== 'hasard' || d.ville) && (
+              {(d.origine !== 'hasard' || d.ville) && !d.nature && (
                 <Bouton discret icone="modifier" onClick={() => setVue({ type: 'editeur', d })}>
                   {t('liste.modifier')}
                 </Bouton>

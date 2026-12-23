@@ -7170,6 +7170,61 @@ main.grimoire-ouvert > [data-colonne='des'] {
   }
 }
 
+/* 6.57 : le donjon Nature */
+.nature-cadre {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.nature-vue {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  touch-action: none;
+}
+.nature-carte {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 34%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.nature-boussole {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.3rem 0 0.5rem;
+  font-weight: 600;
+}
+.nature-boussole .choix {
+  margin-left: auto;
+}
+.nature-fleche {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f6c35b, #e8573a);
+  color: #fff;
+  transition: transform 0.25s ease-out;
+}
+.nature .croix-donjon button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nature-arrivee {
+  border: 1px solid #f0932b;
+}
+
 /* 6.31 : les courtes vidéos, qui animent le cadre doré */
 .portrait-toile .video-vivante {
   width: 100%;

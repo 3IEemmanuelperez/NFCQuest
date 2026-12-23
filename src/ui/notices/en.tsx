@@ -1197,7 +1197,24 @@ export const CHAPITRES: Chapitre[] = [
             backup). Whoever imports it populates it.
           </li>
           <li>
-            <strong>The town</strong>: an urban dungeon, always on a single
+            <strong>The marsh</strong> (Beta): a random dungeon style, small or medium only. An edge of dead
+            trees and reeds all around; inside, paths of firm ground between stagnant water, reeds, a few
+            trees and rocks. Water can be swum across, as elsewhere; reeds and trees, never.
+          </li>
+          <li>
+            <strong>🏔 Nature</strong> (Beta): walking in first person through a landscape, like the Horizon
+            Engine on the PicoCalc. The terrain is random for each new dungeon (small, 65 × 65 cells, 1.3 km;
+            or large, 129 × 129, 2.6 km), or read from a CSV heightmap (“CSV terrain”: numbers from 0 to 255,
+            n lines of n values, or one value per line). You start from point A; far away, the tower of point
+            B and its fire, which shows above the hills. The compass at the top shows its direction and
+            distance; “Map” opens the little terrain map. You walk as in the dungeon: ▲ ▼ one step (20 m), ↶ ↷
+            a twelfth of a turn, ⇤ ⇥ a side step; a finger held on an arrow keeps walking (keyboard: arrows,
+            WASD, A and E). Water, the rock of the peaks and the edge of the world stop you. The sky follows
+            the phone’s clock: sun, moon, stars. Wandering monsters show up half as often as in a dungeon.
+            Reaching the fire is noted in the Journal. “CSV” exports the terrain.
+          </li>
+          <li>
+            <strong>The town</strong> (Beta): an urban dungeon, always on a single
             level, small (21), medium (31) or large (41), at random, drawn or
             in CSV (15 sidewalk, 16 roadway, 17 crosswalk, 18 building, 19 door,
             20 low hedge, 21 bus stop, 22 taxi). You only walk on the sidewalk;
@@ -1612,7 +1629,7 @@ export const CHAPITRES: Chapitre[] = [
             it.
           </li>
           <li>
-            <strong>Living battles</strong>: below the bench’s films, “⚔ New
+            <strong>Living battles</strong> (Beta): below the bench’s films, “⚔ New
             living battle” opens the Questamatic on the battle set up in the
             Grimoire’s Combat tab (add the fighters first), with the “🎬 Living
             battle” box ticked; you can also tick it directly in the
@@ -1789,6 +1806,13 @@ export const CHAPITRES: Chapitre[] = [
             monsters show up as you walk, and the escapes allowed per descent
             (no limit by default, or 1, 3, 5), and the weathers allowed under
             the open sky (all ticked by default), and their sounds.
+          </li>
+          <li>
+            <strong>Beta</strong>: the “Beta: show the features being tested” box, at the very bottom.
+            Unticked (the default), the features still being tested stay hidden: city dungeons (creating them
+            and the ones already made), living battles (the Questamatic box and their section in the editing
+            bench), the Marsh style and the Nature dungeon. Nothing is erased: tick it again and everything
+            comes back.
           </li>
           <li>
             <strong>The badges</strong> have moved to Quest, in “The Celestial Inspiration”, just before the Journal.

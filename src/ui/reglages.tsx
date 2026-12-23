@@ -18,7 +18,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -170,6 +170,11 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
           <input type="checkbox" checked={r.donjonMeteoSon} onChange={() => changerReglage('donjonMeteoSon', !r.donjonMeteoSon)} />
           <span>{t('reglages.meteoSon')}</span>
         </label>
+
+        {/* 6.56 : la Bêta, pour les essais. */}
+        <h2>{t('reglages.betaTitre')}</h2>
+        <Case k="beta" />
+        <p class="contexte">{t('reglages.beta.aide')}</p>
 
       </div>
       <Bouton onClick={onTermine}>{t('commun.termine')}</Bouton>

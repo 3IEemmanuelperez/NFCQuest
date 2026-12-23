@@ -80,6 +80,8 @@ export interface Donjon {
   batiments?: Record<number, Batiment>;
   /** 6.50 : les tarifs du taxi et du bus au départ de ce donjon (sinon, ceux par défaut). */
   trajets?: Partial<Record<Transport, Tarif>>;
+  /** 6.57 : un donjon Nature (en Bêta) : son relief, ses points A et B, la marche (la grille ne sert pas). */
+  nature?: import('./nature').Nature;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
@@ -213,9 +215,16 @@ function remplacer(s: string, i: number, c: string): string {
 
 // ---------------------------------------------------------------- génération au hasard
 
-/** 6.3 : l'allure d'un donjon au hasard : sous terre, en forêt, en labyrinthe de haies, ou mêlant ruines et forêt. */
-export type StyleDonjon = 'interieur' | 'foret' | 'haies' | 'mixte';
-export const STYLES_DONJON: StyleDonjon[] = ['interieur', 'foret', 'haies', 'mixte'];
+/**
+ * 6.3 : l'allure d'un donjon au hasard : sous terre, en forêt, en labyrinthe de haies, ou mêlant ruines et forêt.
+ * 6.56 : le marais (en Bêta), pour un petit ou un moyen terrain seulement.
+ */
+export type StyleDonjon = 'interieur' | 'foret' | 'haies' | 'mixte' | 'marais';
+export const STYLES_DONJON: StyleDonjon[] = ['interieur', 'foret', 'haies', 'mixte', 'marais'];
+/** 6.56 : les styles en Bêta (cachés sans elle). */
+export const STYLES_BETA: StyleDonjon[] = ['marais'];
+/** 6.56 : les tailles permises à un style (0 petit, 1 moyen, 2 grand) : le marais ne va pas au-delà du moyen. */
+export const taillesPermises = (s: StyleDonjon): number[] => (s === 'marais' ? [0, 1] : [0, 1, 2]);
 
 /** Un labyrinthe creusé (backtracker), avec quelques salles et boucles, puis peuplé ; 6.3 : puis habillé selon son style. */
 export function genererDonjon(etage: number, h: Hasard, taille?: number, style: StyleDonjon = 'interieur'): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
@@ -288,7 +297,16 @@ export function habiller(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, style
       const c = g[i]!;
       if (c === '.') g[i] = 'O';
       else if (c === '#') {
-        if (style === 'haies') g[i] = !bord(x, y) && h() < 0.06 ? 'A' : 'H';
+        // 6.56 : le marais : une lisière d'arbres morts et de roseaux tout autour, et dedans l'eau stagnante,
+        // les roseaux, quelques arbres et rochers ; çà et là, un îlot de terre ferme s'ouvre sur le chemin.
+        if (style === 'marais') {
+          if (bord(x, y)) g[i] = h() < 0.6 ? 'A' : 'H';
+          else if (h() < 0.1) g[i] = 'O';
+          else {
+            const r = h();
+            g[i] = r < 0.5 ? 'W' : r < 0.8 ? 'H' : r < 0.95 ? 'A' : 'R';
+          }
+        } else if (style === 'haies') g[i] = !bord(x, y) && h() < 0.06 ? 'A' : 'H';
         else if (bord(x, y)) g[i] = h() < 0.75 ? 'A' : 'H';
         // La forêt s'éclaircit : un tiers des murs s'ouvre en clairières.
         else if (h() < 0.3) g[i] = 'O';
@@ -300,7 +318,7 @@ export function habiller(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, style
     }
   let cases = g.join('');
   // L'eau : une ou deux mares, posées case à case, sans jamais couper un chemin.
-  if (style !== 'haies') {
+  if (style !== 'haies' && style !== 'marais') {
     const total = (s: string) => [...s].filter((c) => !estMur(c as Case)).length;
     const depart = premiereCaseLibre({ largeur: L, hauteur: H, cases });
     const joignables = (s: string) => (depart ? distances({ largeur: L, hauteur: H, cases: s }, depart.x, depart.y).filter((v) => v >= 0).length : 0);

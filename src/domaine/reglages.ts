@@ -73,6 +73,8 @@ export interface Reglages {
   grimoireOuvert: boolean;
   /** 6.13 : le mode relecteur, qui ouvre le Lexique dans les livres du Grimoire (décoché par défaut). */
   relecteur: boolean;
+  /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
+  beta: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
   langue: Langue;
 }
@@ -104,6 +106,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   fondsBouge: false,
   grimoireOuvert: true,
   relecteur: false,
+  beta: false,
   langue: 'fr',
 };
 
@@ -154,6 +157,7 @@ const CLES: Record<keyof Reglages, string> = {
   fondsBouge: 'nfcquest.fondsBouge',
   grimoireOuvert: 'nfcquest.grimoireOuvert',
   relecteur: 'nfcquest.relecteur',
+  beta: 'nfcquest.beta',
   langue: 'nfcquest.langue',
 };
 
@@ -179,6 +183,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   fondsBouge: ['oui', 'non'],
   grimoireOuvert: ['oui', 'non'],
   relecteur: ['oui', 'non'],
+  beta: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

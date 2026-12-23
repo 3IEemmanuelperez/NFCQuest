@@ -44,6 +44,7 @@ import {
   type CombatVivant,
 } from '../domaine/combatVivant';
 import { ChoixMedias, PanneauVivant } from './combatVivant';
+import { useReglages } from './reglages';
 
 type Vitesse = 'lent' | 'normal' | 'rapide';
 const DELAIS: Record<Vitesse, number> = { lent: 3600, normal: 2200, rapide: 1100 };
@@ -269,7 +270,10 @@ export function Questamatique({
   /** Une pause demandée par le combat : un héros à terre, ton tour, la fin ; 6.53 : une action à illustrer. */
   const [arret, setArret] = useState<'tombe' | 'main' | 'fin' | 'media'>();
   /** 6.53 : le combat vivant (la case), ce qu'il a gardé, et s'il finit seul (sans plus s'arrêter). */
-  const [vivant, setVivant] = useState(vivantDemande);
+  const [vivantCoche, setVivant] = useState(vivantDemande);
+  // 6.56 : le combat vivant est en Bêta : sans elle, ni la case, ni le combat vivant.
+  const beta = useReglages().beta;
+  const vivant = beta && vivantCoche;
   const cv = useRef<CombatVivant | undefined>(undefined);
   const [, setRevCv] = useState(0);
   const [sansPause, setSansPause] = useState(false);
@@ -439,17 +443,19 @@ export function Questamatique({
               </button>
             ))}
           </div>
-          <label class="case cv-case">
-            <input
-              type="checkbox"
-              checked={vivant}
-              onChange={() => {
-                demanderVivant(!vivant);
-                setVivant(!vivant);
-              }}
-            />
-            {t('vivant.case')}
-          </label>
+          {beta && (
+            <label class="case cv-case">
+              <input
+                type="checkbox"
+                checked={vivant}
+                onChange={() => {
+                  demanderVivant(!vivant);
+                  setVivant(!vivant);
+                }}
+              />
+              {t('vivant.case')}
+            </label>
+          )}
           {!deuxCamps && <p class="carte info">{t('auto.unSeulCamp')}</p>}
           <div class="rangee">
             <Bouton icone="combat" onClick={lancer} desactive={!deuxCamps}>

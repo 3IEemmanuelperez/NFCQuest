@@ -1219,7 +1219,26 @@ export const CHAPITRES: Chapitre[] = [
             l’importe de le peupler.
           </li>
           <li>
-            <strong>La ville</strong> : un donjon urbain, toujours sur un seul
+            <strong>Le marais</strong> (Bêta) : un style de donjon au hasard, petit ou moyen seulement. Une
+            lisière d’arbres morts et de roseaux tout autour ; dedans, des chemins de terre ferme entre l’eau
+            stagnante, les roseaux, quelques arbres et rochers. L’eau se traverse à la nage, comme ailleurs ;
+            les roseaux et les arbres, jamais.
+          </li>
+          <li>
+            <strong>🏔 Nature</strong> (Bêta) : la marche à la première personne dans un relief, comme le
+            Horizon Engine du PicoCalc. Le relief est tiré au hasard à chaque nouveau donjon (petit, 65 × 65
+            cases, 1,3 km ; ou grand, 129 × 129, 2,6 km), ou lu dans un fichier CSV de hauteurs (« Relief
+            CSV » : des nombres de 0 à 255, n lignes de n valeurs, ou une valeur par ligne). On part du point A ;
+            au loin, la tour du point B et son feu, qui se voit par-dessus les collines. La boussole, en haut,
+            montre sa direction et sa distance ; « Carte » ouvre la petite carte du relief. On marche comme
+            dans le donjon : ▲ ▼ un pas (20 m), ↶ ↷ un douzième de tour, ⇤ ⇥ un pas de côté ; un doigt gardé
+            sur une flèche fait marcher sans s’arrêter (au clavier : les flèches, ZQSD ou WASD, A et E). L’eau,
+            la roche des sommets et le bord du monde arrêtent. Le ciel suit l’heure du téléphone : le soleil,
+            la lune, les étoiles. Les monstres errants surgissent deux fois moins souvent qu’en donjon. Le feu
+            atteint, c’est noté au Journal. « CSV » exporte le relief.
+          </li>
+          <li>
+            <strong>La ville</strong> (Bêta) : un donjon urbain, toujours sur un seul
             plan, petit (21), moyen (31) ou grand (41), au hasard, dessiné ou
             en CSV (15 trottoir, 16 chaussée, 17 passage piéton, 18 bâtiment,
             19 porte, 20 haie basse, 21 arrêt de bus, 22 taxi). On n’y marche
@@ -1651,7 +1670,7 @@ export const CHAPITRES: Chapitre[] = [
             dans le film, et suivent le plan qu’on copie ou déplace.
           </li>
           <li>
-            <strong>Les combats vivants</strong> : sous les films du banc, « ⚔ Nouveau
+            <strong>Les combats vivants</strong> (Bêta) : sous les films du banc, « ⚔ Nouveau
             combat vivant » ouvre le Questamatique sur le combat préparé dans
             l’onglet Combat du Grimoire (engage d’abord les combattants), la
             case « 🎬 Combat vivant » cochée ; on peut aussi la cocher
@@ -1839,6 +1858,12 @@ export const CHAPITRES: Chapitre[] = [
             descente (sans limite par défaut, ou 1, 3, 5), et les météos
             permises sous le ciel ouvert (toutes cochées par défaut), et leurs
             sons.
+          </li>
+          <li>
+            <strong>Bêta</strong> : la case « Bêta : montrer les nouveautés à l’essai », tout en bas. Décochée
+            (par défaut), les nouveautés encore à l’essai restent cachées : les donjons de ville (leur création
+            et ceux déjà faits), les combats vivants (la case du Questamatique et leur section au banc de
+            montage), le style Marais et le donjon Nature. Rien n’est effacé : en recochant, tout revient.
           </li>
           <li>
             <strong>Les badges</strong> sont passés sur Quête, dans « L’inspiration Céleste », juste avant le Journal.

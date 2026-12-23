@@ -276,6 +276,7 @@ import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoAuTemps, VideoVivante } from './video';
 import { demanderVivant, effacerCombatVivant, enregistrerCombatVivant, listerCombatsVivants, montageDuCombat, nombreActions, nombreMedias, type CombatVivant } from '../domaine/combatVivant';
 import { allerA, useNavigation } from './navigation';
+import { useReglages } from './reglages';
 
 const duree = (s: number) => (s < 60 ? t('montage.secondes', { n: Math.round(s) }) : t('montage.minutes', { m: Math.floor(s / 60), s: String(Math.round(s % 60)).padStart(2, '0') }));
 
@@ -363,6 +364,8 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
     if (ouvert) window.scrollTo({ top: 0 });
   }, [ouvert]);
   const videos = useVideos();
+  // 6.56 : les combats vivants sont en Bêta.
+  const beta = useReglages().beta;
   // 6.53 : les combats vivants, rejoués comme des films.
   const [combats, setCombats] = useState<CombatVivant[]>([]);
   const relire = () => {
@@ -429,56 +432,60 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
         {t('montage.nouveau')}
       </Bouton>
 
-      <h2 class="cv-titre">⚔ {t('vivant.titre')}</h2>
-      <p class="contexte">{t('vivant.intro')}</p>
-      {combats.map((c) => (
-        <div key={c.id} class="ligne ligne-songe">
-          <span class="ligne-texte">
-            <span class="ligne-resume">{c.nom}</span>
-            <span class="ligne-joueur">{t('vivant.compte', { a: nombreActions(c), m: nombreMedias(c) })}</span>
-          </span>
-          <span class="rangee">
-            <Bouton icone="songe" desactive={!videos} onClick={() => setJoue(montageDuCombat(c, videos))}>
-              {t('vivant.rejouer')}
-            </Bouton>
-            <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c, videos))}>
-              {t('montage.exporter')}
-            </Bouton>
-            <Bouton
-              discret
-              onClick={async () => {
-                const nom = prompt(t('vivant.renommerQ'), c.nom)?.trim();
-                if (!nom) return;
-                await enregistrerCombatVivant(base, { ...c, nom });
-                relire();
-              }}
-            >
-              {t('vivant.renommer')}
-            </Bouton>
-            <Bouton
-              discret
-              icone="effacer"
-              onClick={async () => {
-                if (!confirm(t('vivant.effacerQ', { nom: c.nom }))) return;
-                await effacerCombatVivant(base, c.id);
-                relire();
-              }}
-            >
-              {t('songe.effacer')}
-            </Bouton>
-          </span>
-        </div>
-      ))}
-      <Bouton
-        icone="combat"
-        onClick={() => {
-          demanderVivant(true);
-          allerA({ onglet: 'grimoire', haut: 'combat' });
-        }}
-      >
-        {t('vivant.nouveau')}
-      </Bouton>
-      <p class="contexte">{t('vivant.nouveauAide')}</p>
+      {beta && (
+        <>
+          <h2 class="cv-titre">⚔ {t('vivant.titre')}</h2>
+          <p class="contexte">{t('vivant.intro')}</p>
+          {combats.map((c) => (
+            <div key={c.id} class="ligne ligne-songe">
+              <span class="ligne-texte">
+                <span class="ligne-resume">{c.nom}</span>
+                <span class="ligne-joueur">{t('vivant.compte', { a: nombreActions(c), m: nombreMedias(c) })}</span>
+              </span>
+              <span class="rangee">
+                <Bouton icone="songe" desactive={!videos} onClick={() => setJoue(montageDuCombat(c, videos))}>
+                  {t('vivant.rejouer')}
+                </Bouton>
+                <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c, videos))}>
+                  {t('montage.exporter')}
+                </Bouton>
+                <Bouton
+                  discret
+                  onClick={async () => {
+                    const nom = prompt(t('vivant.renommerQ'), c.nom)?.trim();
+                    if (!nom) return;
+                    await enregistrerCombatVivant(base, { ...c, nom });
+                    relire();
+                  }}
+                >
+                  {t('vivant.renommer')}
+                </Bouton>
+                <Bouton
+                  discret
+                  icone="effacer"
+                  onClick={async () => {
+                    if (!confirm(t('vivant.effacerQ', { nom: c.nom }))) return;
+                    await effacerCombatVivant(base, c.id);
+                    relire();
+                  }}
+                >
+                  {t('songe.effacer')}
+                </Bouton>
+              </span>
+            </div>
+          ))}
+          <Bouton
+            icone="combat"
+            onClick={() => {
+              demanderVivant(true);
+              allerA({ onglet: 'grimoire', haut: 'combat' });
+            }}
+          >
+            {t('vivant.nouveau')}
+          </Bouton>
+          <p class="contexte">{t('vivant.nouveauAide')}</p>
+        </>
+      )}
     </div>
   );
 }
