@@ -3593,6 +3593,8 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'reglages.donjonCouleurs': "Dungeons in colour",
+  'reglages.donjonCouleurs.aide': "Underground, outdoor, ruined, city and marsh dungeons are painted in colour: stone, grass, a sky that follows the phone’s clock, shimmering water, facades, a flickering torch. Unticked, the original wireframe.",
   'mer.titre': "Sea",
   'mer.aide': "A new seabed each time: sand dunes, reefs, seaweed. You walk wherever you like, until you go back up.",
   'mer.petite': "Small (650 m)",

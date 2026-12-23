@@ -3591,6 +3591,8 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'reglages.donjonCouleurs': "Donjons en couleurs",
+  'reglages.donjonCouleurs.aide': "Les donjons sous terre, dehors, en ruines, en ville et dans le marais sont peints en couleurs : pierre, herbe, ciel à l’heure du téléphone, eau qui scintille, façades, torche qui vacille. Décoché, le fil de fer d’origine.",
   'mer.titre': "Mer",
   'mer.aide': "Un fond marin neuf à chaque fois : dunes de sable, récifs, algues. On y marche où l’on veut, jusqu’à ce qu’on remonte.",
   'mer.petite': "Petite (650 m)",

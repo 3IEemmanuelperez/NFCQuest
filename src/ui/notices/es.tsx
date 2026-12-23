@@ -1879,7 +1879,16 @@ export const CHAPITRES: Chapitre[] = [
             frecuencia de los monstruos sobre la marcha y las huidas permitidas
             en cada descenso (sin límite por defecto, o 1, 3, 5), y los tiempos
             permitidos bajo el cielo abierto (todos marcados por defecto), y sus
-            sonidos.
+            sonidos. «Mazmorras en color» (desmarcada por defecto) pinta las
+            mazmorras en lugar del alambre: bajo tierra, la piedra labrada, las
+            losas y la bóveda, la antorcha que titila y la oscuridad más allá;
+            fuera, la hierba, los árboles (muertos en la ciénaga), las rocas, los
+            setos frondosos, los juncos de la ciénaga, el agua que se riza
+            (helada bajo la nieve), y el cielo a la hora del teléfono con sus
+            nubes o estrellas, velado por el tiempo; en la ciudad, la calzada,
+            los pasos de peatones, las aceras, las paradas, las fachadas y sus
+            ventanas (encendidas al anochecer). La bruma se traga lo lejano. Los
+            juegos de muros dibujados siguen siendo para el alambre.
           </li>
           <li>
             <strong>Beta</strong>: la casilla «Beta: mostrar las novedades en pruebas», abajo del todo.

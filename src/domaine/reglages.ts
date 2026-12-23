@@ -73,6 +73,8 @@ export interface Reglages {
   grimoireOuvert: boolean;
   /** 6.13 : le mode relecteur, qui ouvre le Lexique dans les livres du Grimoire (décoché par défaut). */
   relecteur: boolean;
+  /** 6.58 : les donjons en couleurs plutôt qu'en fil de fer (décoché par défaut). */
+  donjonCouleurs: boolean;
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
   beta: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
@@ -107,6 +109,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   grimoireOuvert: true,
   relecteur: false,
   beta: false,
+  donjonCouleurs: false,
   langue: 'fr',
 };
 
@@ -158,6 +161,7 @@ const CLES: Record<keyof Reglages, string> = {
   grimoireOuvert: 'nfcquest.grimoireOuvert',
   relecteur: 'nfcquest.relecteur',
   beta: 'nfcquest.beta',
+  donjonCouleurs: 'nfcquest.donjonCouleurs',
   langue: 'nfcquest.langue',
 };
 
@@ -184,6 +188,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   grimoireOuvert: ['oui', 'non'],
   relecteur: ['oui', 'non'],
   beta: ['oui', 'non'],
+  donjonCouleurs: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

@@ -3339,6 +3339,8 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'reglages.donjonCouleurs': "ダンジョンをカラーで",
+  'reglages.donjonCouleurs.aide': "地下、屋外、廃墟、街、沼地のダンジョンをカラーで描きます：石、草、電話の時刻に合わせた空、きらめく水、建物の正面、揺らめく松明。オフにすると元のワイヤーフレーム。",
   'mer.titre': "海",
   'mer.aide': "毎回新しい海底：砂の丘、岩礁、海藻。浮上するまで、好きなところを歩けます。",
   'mer.petite': "小（650 m）",

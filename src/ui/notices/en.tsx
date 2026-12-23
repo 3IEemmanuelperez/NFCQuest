@@ -1814,7 +1814,16 @@ export const CHAPITRES: Chapitre[] = [
             default wall set (the Classic, or a drawn set), the wireframe color (green, or orange like the Bull Micral), how often
             monsters show up as you walk, and the escapes allowed per descent
             (no limit by default, or 1, 3, 5), and the weathers allowed under
-            the open sky (all ticked by default), and their sounds.
+            the open sky (all ticked by default), and their sounds. “Dungeons in
+            colour” (unticked by default) paints dungeons instead of the
+            wireframe: underground, coursed stone, flagstones and vault, a
+            flickering torch and darkness beyond; outdoors, grass, trees (dead
+            in the marsh), rocks, leafy hedges, marsh reeds, rippling water
+            (frozen under snow), and a sky that follows the phone’s clock with
+            its clouds or stars, veiled by the weather; in town, the road,
+            crossings, pavements, stops, facades and their windows (lit in the
+            evening). Haze swallows the distance. Drawn wall sets stay for the
+            wireframe.
           </li>
           <li>
             <strong>Beta</strong>: the “Beta: show the features being tested” box, at the very bottom.

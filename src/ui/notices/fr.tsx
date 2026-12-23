@@ -1867,7 +1867,16 @@ export const CHAPITRES: Chapitre[] = [
             fréquence des monstres en marchant, et les fuites permises à chaque
             descente (sans limite par défaut, ou 1, 3, 5), et les météos
             permises sous le ciel ouvert (toutes cochées par défaut), et leurs
-            sons.
+            sons. « Donjons en couleurs » (décoché par défaut) peint les donjons
+            au lieu du fil de fer : sous terre, la pierre appareillée, les dalles
+            et la voûte, la torche qui vacille et le noir au-delà ; dehors, l’herbe,
+            les arbres (morts dans le marais), les rochers, les haies feuillues,
+            les roseaux du marais, l’eau qui ride (gelée sous la neige), et le
+            ciel à l’heure du téléphone avec ses nuages ou ses étoiles, voilé
+            par la météo ; en ville, la chaussée, les passages piétons, les
+            trottoirs, les arrêts, les façades et leurs fenêtres (allumées le
+            soir). La brume mange le lointain. Les sets de murs dessinés
+            restent pour le fil de fer.
           </li>
           <li>
             <strong>Bêta</strong> : la case « Bêta : montrer les nouveautés à l’essai », tout en bas. Décochée

@@ -3593,6 +3593,8 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'reglages.donjonCouleurs': "Mazmorras en color",
+  'reglages.donjonCouleurs.aide': "Las mazmorras subterráneas, exteriores, en ruinas, de ciudad y de ciénaga se pintan en color: piedra, hierba, cielo a la hora del teléfono, agua que centellea, fachadas, antorcha que titila. Desmarcada, la estructura de alambre original.",
   'mer.titre': "Mar",
   'mer.aide': "Un fondo marino nuevo cada vez: dunas de arena, arrecifes, algas. Se camina por donde se quiera, hasta volver a subir.",
   'mer.petite': "Pequeño (650 m)",

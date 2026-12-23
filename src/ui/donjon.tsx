@@ -136,6 +136,7 @@ import { Pastille } from './creatures';
 import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { PartieNature } from './nature';
+import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
 import { nouvelleMer, TAILLES_MER } from '../domaine/mer';
 import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
@@ -1199,7 +1200,13 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
       )}
       {reg.donjonPosition && <p class="hud-donjon">{position({ ...d, niveaux: multi ? nbNiveaux(d) : 1 })}</p>}
       <div class="cadre-vue" onTouchStart={debut} onTouchEnd={fin}>
-        {carte ? <Carte d={d} /> : <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} set={set} />}
+        {carte ? (
+          <Carte d={d} />
+        ) : reg.donjonCouleurs ? (
+          <VueCouleur d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} />
+        ) : (
+          <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} set={set} />
+        )}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
         {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
       </div>

@@ -18,7 +18,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -120,6 +120,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
 
         <h2>{t('reglages.donjon')}</h2>
         <Case k="donjonPosition" />
+        {/* 6.58 : la couleur, plutôt que le fil de fer. */}
+        <Case k="donjonCouleurs" />
+        <p class="contexte">{t('reglages.donjonCouleurs.aide')}</p>
         {/* 6.8 : les murs dessinés. */}
         <ChoixSetDefaut />
         <p class="contexte">{t('reglages.couleur')}</p>
