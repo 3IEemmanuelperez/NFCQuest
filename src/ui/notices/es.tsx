@@ -846,7 +846,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>conserva sus heridas</strong> de un combate a otro (salvo en
             combate libre); su ficha muestra sus PG, y «Recuperación completa» los
             devuelve al máximo. El sorteo al azar nunca lo propone. Derrotado a
-            0 PG, aporta los PX de su VD.
+            0 PG, aporta los PX de su VD. En la lista, los antagonistas tienen su
+            sección, «⚜︎ Antagonistas», cerrada como las letras: tócala para
+            desplegarla (una búsqueda por el nombre la abre sola).
           </li>
           <li>
             <strong>✧ Conjuros</strong>: el compendio de conjuros. En la ficha

@@ -825,7 +825,9 @@ export const CHAPITRES: Chapitre[] = [
             never as “Smaug 2”, and <strong>keeps its wounds</strong> from one
             fight to the next (except in a free fight); its sheet shows its HP,
             and “Full recovery” brings them back to maximum. The random
-            draw never offers it. Defeated at 0 HP, it brings the XP of its CR.
+            draw never offers it. Defeated at 0 HP, it brings the XP of its CR. In the
+            list, antagonists have their own section, “⚜︎ Antagonists”, closed
+            like the letters: tap it to unfold it (a search by name opens it).
           </li>
           <li>
             <strong>✧ Spells</strong>: the spell compendium. On a

@@ -404,6 +404,7 @@ function Recherche({
   const sections = sectionsParLettre(creaturesSeules);
   // Une recherche par le nom, ou une liste courte : tout s'affiche, sans rien à ouvrir.
   const toutOuvert = texte.trim() !== "" || creaturesSeules.length <= 15;
+  const antaOuverte = texte.trim() !== "" || ouvertes.has(SECTION_ANTAGONISTES);
   // Les antagonistes suivent le texte, l'univers et le FP ; les filtres de créature (type, taille…) les écartent.
   const normal = (t: string) =>
     t
@@ -578,62 +579,83 @@ function Recherche({
       )}
       {leurs.length + antaCreatures.length > 0 && (
         <>
-          <p class="champ-titre">{t("bestiaire.antagonistes")}</p>
-          <div class="bloc">
-            {antaCreatures.map((c) => (
-              <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
-                <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
-                <span class="ligne-texte">
-                  <span
-                    class={
-                      photos.has(c.id)
-                        ? "ligne-resume avec-portrait"
-                        : "ligne-resume"
+          {/* 6.49 : les antagonistes dans une section qui se déplie, fermée d'abord, comme les lettres ;
+              ouverte d'office quand on cherche un nom. */}
+          <button
+            class={antaOuverte ? "lettre-entete antagonistes-entete ouverte" : "lettre-entete antagonistes-entete"}
+            aria-expanded={antaOuverte}
+            disabled={texte.trim() !== ""}
+            onClick={() => basculer(SECTION_ANTAGONISTES)}
+          >
+            <span class="lettre" aria-hidden="true">
+              ⚜︎
+            </span>
+            <span class="antagonistes-titre">{t("bestiaire.antagonistes")}</span>
+            <span class="lettre-filet" aria-hidden="true" />
+            <span class="lettre-compte">{leurs.length + antaCreatures.length}</span>
+            {texte.trim() === "" && (
+              <span class="lettre-chevron" aria-hidden="true">
+                ▸
+              </span>
+            )}
+          </button>
+          {antaOuverte && (
+            <div class="bloc">
+              {antaCreatures.map((c) => (
+                <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
+                  <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
+                  <span class="ligne-texte">
+                    <span
+                      class={
+                        photos.has(c.id)
+                          ? "ligne-resume avec-portrait"
+                          : "ligne-resume"
+                      }
+                    >
+                      <span class="ico" aria-hidden="true">
+                        ⚜︎
+                      </span>
+                      {c.nom}
+                    </span>
+                    <span class="ligne-joueur">
+                      {nomTypeCreature(c.type)} · {tailleCourte(c.taille)}
+                    </span>
+                  </span>
+                  <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(c.fp as Fp) })}</span>
+                </button>
+              ))}
+              {leurs.map((h) => (
+                <button
+                  key={h.id}
+                  class="ligne"
+                  onClick={() => onOuvrirAntagoniste(h.id)}
+                >
+                  <Pastille
+                    couleur={
+                      couleurs.get(h.antagoniste!.universId) ?? SRD.couleur
                     }
-                  >
-                    <span class="ico" aria-hidden="true">
-                      ⚜︎
+                  />
+                  <span class="ligne-texte">
+                    <span class="ligne-resume">
+                      <span class="ico" aria-hidden="true">
+                        ⚜︎
+                      </span>
+                      {h.nom}
                     </span>
-                    {c.nom}
-                  </span>
-                  <span class="ligne-joueur">
-                    {nomTypeCreature(c.type)} · {tailleCourte(c.taille)}
-                  </span>
-                </span>
-                <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(c.fp as Fp) })}</span>
-              </button>
-            ))}
-            {leurs.map((h) => (
-              <button
-                key={h.id}
-                class="ligne"
-                onClick={() => onOuvrirAntagoniste(h.id)}
-              >
-                <Pastille
-                  couleur={
-                    couleurs.get(h.antagoniste!.universId) ?? SRD.couleur
-                  }
-                />
-                <span class="ligne-texte">
-                  <span class="ligne-resume">
-                    <span class="ico" aria-hidden="true">
-                      ⚜︎
+                    <span class="ligne-joueur">
+                      {[nomEspece(h.espece, h.genre), `${nomClasse(h)} ${h.niveau}`]
+                        .filter(Boolean)
+                        .join(" · ")}{" "}
+                      {t("bestiaire.ca", { ca: calculer(h).ca })}
                     </span>
-                    {h.nom}
                   </span>
-                  <span class="ligne-joueur">
-                    {[nomEspece(h.espece, h.genre), `${nomClasse(h)} ${h.niveau}`]
-                      .filter(Boolean)
-                      .join(" · ")}{" "}
-                    {t("bestiaire.ca", { ca: calculer(h).ca })}
+                  <span class="ligne-heure">
+                    {t("bestiaire.fpN", { fp: libelleFp(h.antagoniste!.fp) })}
                   </span>
-                </span>
-                <span class="ligne-heure">
-                  {t("bestiaire.fpN", { fp: libelleFp(h.antagoniste!.fp) })}
-                </span>
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
           <p class="champ-titre">{t("bestiaire.creatures")}</p>
         </>
       )}
@@ -691,6 +713,8 @@ function Recherche({
 
 const CLE_UNIVERS = "nfcquest.bestiaire.univers";
 const CLE_SECTIONS = "nfcquest.bestiaire.sections";
+/** 6.49 : la section des antagonistes, rangée avec les lettres ouvertes. */
+const SECTION_ANTAGONISTES = "⚜";
 function lireMemoire(cle: string): string | undefined {
   try {
     return localStorage.getItem(cle) ?? undefined;

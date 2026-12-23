@@ -7941,3 +7941,9 @@ main.grimoire-ouvert > [data-colonne='des'] {
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+/* 6.49 : la section des antagonistes, dépliable comme les lettres du Bestiaire. */
+.antagonistes-titre {
+  font-size: 1rem;
+  white-space: nowrap;
+}

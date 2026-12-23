@@ -836,7 +836,10 @@ export const CHAPITRES: Chapitre[] = [
             <strong>garde ses blessures</strong>
             d’un combat à l’autre (sauf en combat libre) ; sa fiche montre ses
             PV, et « Rétablissement complet » les rend au maximum. Le tirage au hasard
-            ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP.
+            ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP. Dans la
+            liste, les antagonistes ont leur section, « ⚜︎ Antagonistes », fermée
+            comme les lettres : touche-la pour la déplier (une recherche par le nom
+            l’ouvre d’office).
           </li>
           <li>
             <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un
