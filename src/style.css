@@ -7580,3 +7580,81 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .intitules-liste .saisie {
   min-width: 0;
 }
+
+/* 6.41 : les photos du voyage. */
+.paysage-enveloppe {
+  position: relative;
+  margin: 0 0 1rem;
+}
+.paysage-enveloppe > .paysage {
+  margin: 0;
+}
+.paysage-photo {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(10, 8, 14, 0.4);
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+.paysage-photo.plein {
+  top: max(0.8rem, env(safe-area-inset-top));
+  right: 4rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: none;
+  background: rgba(10, 8, 14, 0.55);
+}
+.paysage-eclair {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: paysage-eclair 0.6s ease-out forwards;
+  z-index: 3;
+}
+@keyframes paysage-eclair {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.paysage-photo-gardee {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  max-width: calc(100% - 3.8rem);
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(10, 8, 14, 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 3;
+  animation: paysage-gardee 3s ease forwards;
+}
+@keyframes paysage-gardee {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

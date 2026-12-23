@@ -95,6 +95,8 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
   await lire('pnj', db.pnjs, (p) => [p.nom, p.role || t('questadex.pnj')]);
   await lire('lieu', db.lieux, (x) => [x.nom, nomTypeLieu(x.type)]);
   await lire('moment', db.entrees, (e) => [e.resume, new Date(e.creeLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })]);
+  // 6.41 : les photos du voyage.
+  await lire('voyage', db.entrees, (e) => [e.resume, new Date(e.creeLe).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })]);
   await lire('donjon', db.donjons, (d) => [d.nom, t('questadex.donjon')]);
   await lire('aventure', db.aventures, (a) => [a.titre || t('questadex.aventure'), a.auteur ? t('questadex.de', { auteur: a.auteur }) : t('questadex.aventure')]);
   await lire('quete', db.quetes, (q) => [q.titre, t('questadex.quete')]);

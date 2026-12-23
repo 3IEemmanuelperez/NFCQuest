@@ -265,14 +265,14 @@ export function PortraitDe({ famille, cibleId, nom, petit = false }: { famille: 
  * 6.31 : la vignette d'une entrée du Journal (événement, halte, Action) qui a sa photo ou sa vidéo.
  * Elle vit dans la ligne (qui est un bouton) : un toucher l'agrandit sans ouvrir l'entrée.
  */
-export function VignetteMoment({ cibleId, nom }: { cibleId: string; nom: string }) {
+export function VignetteMoment({ cibleId, nom, famille = 'moment' }: { cibleId: string; nom: string; /** 6.41 : « voyage » pour une photo du voyage. */ famille?: 'moment' | 'voyage' }) {
   const [p, setP] = useState<ImageLue>();
   const [v, setV] = useState<VideoFiche>();
   const [grand, setGrand] = useState(false);
   useEffect(() => {
     const relire = () => {
-      void lireImage(base, 'moment', cibleId).then(setP);
-      void lireVideo(base, 'moment', cibleId).then(setV);
+      void lireImage(base, famille, cibleId).then(setP);
+      void lireVideo(base, famille, cibleId).then(setV);
     };
     relire();
     return surImages(relire);

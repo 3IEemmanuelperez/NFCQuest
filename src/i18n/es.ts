@@ -3388,4 +3388,14 @@ export const es: Dictionnaire = {
   'intitules.longDe': 'Nombre de {carac}',
   'intitules.competences': 'Las habilidades',
   'intitules.competenceDe': 'Nuevo nombre de {competence}',
+
+  // ---------------------------------------------------------------- Paralaje y fotos del viaje (6.41)
+  'reglages.paysageParallaxe': 'El paisaje se desliza despacio, en paralaje: la lejanía apenas, el primer plano más',
+
+  // ---------------------------------------------------------------- Paralaje y fotos del viaje (6.41)
+  'famille.voyage': 'Viaje',
+  'questadex.ou.voyage': 'En el paisaje del viaje: el botón ◉ guarda el instante.',
+  'voyage.photoResume': 'Foto del viaje · {legende}',
+  'voyage.prendre': 'Guardar este instante en foto',
+  'voyage.gardee': 'Foto guardada: en el Diario y en el álbum Viaje',
 };

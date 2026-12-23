@@ -3386,6 +3386,16 @@ export const fr = {
   'intitules.longDe': 'Nom de {carac}',
   'intitules.competences': 'Les compétences',
   'intitules.competenceDe': 'Nouveau nom de {competence}',
+
+  // ---------------------------------------------------------------- Le parallaxe et les photos du voyage (6.41)
+  'reglages.paysageParallaxe': 'Le paysage glisse lentement, en parallaxe : le lointain à peine, le premier plan davantage',
+
+  // ---------------------------------------------------------------- Le parallaxe et les photos du voyage (6.41)
+  'famille.voyage': 'Voyage',
+  'questadex.ou.voyage': 'Dans le paysage du voyage : le bouton ◉ garde l’instant.',
+  'voyage.photoResume': 'Photo du voyage · {legende}',
+  'voyage.prendre': 'Garder cet instant en photo',
+  'voyage.gardee': 'Photo gardée : dans le Journal et l’album Voyage',
 } as const;
 
 export type Cle = keyof typeof fr;

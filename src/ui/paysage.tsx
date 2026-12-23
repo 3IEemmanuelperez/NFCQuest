@@ -2,6 +2,8 @@
 // l'heure : le ciel et ses astres d'HorizonEngine, les crêtes fractales en couches (ou en fil de fer),
 // les arbres, les bâtisses du lieu, l'eau, le feu du camp. Vivant et léger : nuages, oiseaux, étoiles
 // qui scintillent, la météo de la 6.5 en petit. Un toucher l'ouvre en grand, pour contempler.
+import { garderPhotoVoyage } from '../domaine/photosVoyage';
+import { signalerImages } from './portrait';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hasardAGraine, type Hasard } from '../domaine/hasard';
 import { METEOS_DONJON, type MeteoDonjon } from '../domaine/intemperies';
@@ -512,6 +514,24 @@ interface Fond {
   ciel: HTMLCanvasElement;
   terre: HTMLCanvasElement;
   rep: Repere;
+  /**
+   * 6.41 : le parallaxe. Chaque couche sur sa toile, un peu plus large que l'écran (de `marge`) ; `p` dit
+   * combien elle glisse (peu au lointain, davantage au premier plan). Le décor, le feu et les fenêtres
+   * appartiennent à la couche `plan`.
+   */
+  couches?: { toile: HTMLCanvasElement; p: number }[];
+  marge?: number;
+  plan?: number;
+}
+
+/** 6.41 : une toile étirée en largeur (de 1 + marge), où l'on peint en coordonnées d'écran ordinaires. */
+function toileEtiree(W: number, H: number, dpr: number, etire: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(W * etire * dpr));
+  c.height = Math.max(1, Math.round(H * dpr));
+  const ctx = c.getContext('2d')!;
+  ctx.setTransform(dpr * etire, 0, 0, dpr, 0, 0);
+  return [c, ctx];
 }
 
 function toile(W: number, H: number, dpr: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -523,7 +543,7 @@ function toile(W: number, H: number, dpr: number): [HTMLCanvasElement, CanvasRen
   return [c, ctx];
 }
 
-function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dpr: number): Fond {
+function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dpr: number, marge = 0): Fond {
   const g = geo(W, H);
   const fil = style === 'filDeFer';
   const ph = phosphore();
@@ -575,7 +595,10 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
   }
 
   // La terre : les couches, du lointain au premier plan.
-  const [terre, ct] = toile(W, H, dpr);
+  const [terre, ct0] = toile(W, H, dpr);
+  // 6.41 : avec le parallaxe, une toile par couche ; on peint dans celle de la couche en cours.
+  const toilesCouches = marge > 0 ? cs.map(() => toileEtiree(W, H, dpr, 1 + marge)) : [];
+  let ct = toilesCouches[0]?.[1] ?? ct0;
   // 6.40 : la couleur de la brume : le bas du ciel délavé de gris, assombri la nuit.
   const brouillard = scene.meteo === 'brouillard' && !fil;
   // 6.40 : la tempête de neige blanchit tout le lointain, d'un voile plus clair et plus léger que la brume.
@@ -642,6 +665,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
   };
 
   cs.forEach((c, i) => {
+    if (toilesCouches[i]) ct = toilesCouches[i]![1];
     const f: Trace = fil
       ? { plein: false, couleur: css(ph.noir), trait: css(ph.ligne, 0.3 + 0.7 * c.proche) }
       : { plein: true, couleur: css(melanger(c.couleur, [14, 12, 20], 0.25)), trait: css(melanger(c.couleur, [14, 12, 20], 0.25)) };
@@ -897,7 +921,8 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     }
   });
 
-  // Le camp de la nuit : une tente et un feu au premier plan.
+  // Le camp de la nuit : une tente et un feu au premier plan (sur la couche du décor).
+  if (toilesCouches.length) ct = toilesCouches[Math.max(0, cs.length - 2)]![1];
   if (scene.camp) {
     const c = cs[Math.max(0, cs.length - 2)]!;
     const s = g.L * 0.13;
@@ -917,6 +942,15 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     rep.feu = { x: x + s * 0.5, y, s: s * 0.4 };
   }
   if (!nuit) rep.fenetres = [];
+  if (toilesCouches.length)
+    return {
+      ciel,
+      terre,
+      rep,
+      couches: toilesCouches.map(([toile], i) => ({ toile, p: 0.1 + 0.9 * Math.pow(cs[i]!.proche, 1.2) })),
+      marge,
+      plan: Math.max(0, cs.length - 2),
+    };
   return { ciel, terre, rep };
 }
 
@@ -936,6 +970,10 @@ interface Vol {
   n: number;
   phase: number;
 }
+
+/** 6.41 : le parallaxe : la part de largeur en plus de chaque couche, et la durée d'un aller-retour (lent). */
+const MARGE_PARALLAXE = 0.12;
+const PERIODE_PARALLAXE = 150;
 
 /** La toile du paysage : le fond peint une fois, et ce qui vit par-dessus. */
 export function Paysage({ scene, style, plein = false }: { scene: Scene; style: StylePaysage; plein?: boolean }) {
@@ -969,7 +1007,8 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fond = peindreFond(scene, style, W, H, dpr);
+      // 6.41 : le parallaxe, si on le veut (et sans le mouvement réduit).
+      fond = peindreFond(scene, style, W, H, dpr, reg.paysageParallaxe && !calme ? MARGE_PARALLAXE : 0);
       const hz = fond.rep.horizon;
       // Les étoiles d'HorizonEngine : une trame régulière brouillée par un hachage, plus dense au cœur de la nuit.
       const d = densiteEtoiles(scene.heure, scene.meteo);
@@ -1096,7 +1135,18 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       // 6.23 : le soleil ou la lune, qui respire ; puis les nuages, qui passent devant.
       if (fond.rep.vivant) peindreAstre(ctx, fond.rep.vivant, t, calme, fil ? { ligne: ph.ligne } : undefined);
       peindreNuages(ctx, nuages, calme ? 0 : pas, W);
-      ctx.drawImage(fond.terre, 0, 0, W, H);
+      // 6.41 : les couches glissent lentement, d'un côté puis de l'autre ; le lointain à peine, le premier plan
+      // davantage. Le décor, le feu et les fenêtres suivent leur couche.
+      let X = (x: number) => x;
+      if (fond.couches) {
+        const m = W * fond.marge!;
+        const s = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE);
+        const decale = (p: number) => -m / 2 + (m / 2) * s * p;
+        for (const c of fond.couches) ctx.drawImage(c.toile, decale(c.p), 0, W + m, H);
+        const d = decale(fond.couches[fond.plan!]!.p);
+        const e = 1 + fond.marge!;
+        X = (x: number) => x * e + d;
+      } else ctx.drawImage(fond.terre, 0, 0, W, H);
       const rep = fond.rep;
       // Les reflets sur l'eau : une colonne sous l'astre, et des éclats qui scintillent.
       if (rep.eau && !fil) {
@@ -1113,11 +1163,12 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       // Les fenêtres éclairées, la nuit.
       for (const f of rep.fenetres) {
         ctx.fillStyle = fil ? css(ph.ligne, 0.9) : `rgba(255, 196, 90, ${calme ? 0.9 : 0.75 + 0.2 * Math.sin(t * 2 + f.x)})`;
-        ctx.fillRect(f.x - f.s / 2, f.y - f.s / 2, f.s, f.s);
+        ctx.fillRect(X(f.x) - f.s / 2, f.y - f.s / 2, f.s, f.s);
       }
       // Le feu du camp : une lueur qui danse et des flammes.
       if (rep.feu) {
-        const { x, y, s } = rep.feu;
+        const { y, s } = rep.feu;
+        const x = X(rep.feu.x);
         const k = calme ? 1 : 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 5.3);
         if (!fil) {
           const lueur = ctx.createRadialGradient(x, y - s * 0.3, 0, x, y - s * 0.3, s * 4 * k);
@@ -1184,7 +1235,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cancelAnimationFrame(image);
       window.removeEventListener('resize', surTaille);
     };
-  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, plein]);
+  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, plein]);
   // 6.40 : la tempête de neige se dessine comme une neige poussée par le vent.
   const tempete = scene.meteo === 'tempete';
   const meteo = tempete ? 'neige' : scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;
@@ -1286,6 +1337,9 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const [ouvert, setOuvert] = useState(false);
   const [minute, setMinute] = useState(0);
   const bandeau = useRef<HTMLButtonElement>(null);
+  // 6.41 : les photos du voyage (un éclair blanc, puis une confirmation).
+  const cadrePlein = useRef<HTMLDivElement>(null);
+  const [flash, setFlash] = useState(0);
   const lieuId = etat.journee?.lieuId;
   useEffect(() => {
     if (lieuId) base.lieux.get(lieuId).then(setLieu);
@@ -1340,17 +1394,59 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
       {ligne2 && <p class="paysage-ou">{ligne2}</p>}
     </div>
   );
+  // 6.41 : la photo du voyage : la toile du paysage et sa météo animée, réunies telles qu'elles sont à l'écran.
+  const photographier = async (cadre: HTMLElement | null) => {
+    const toiles = [...(cadre?.querySelectorAll<HTMLCanvasElement>('.paysage-toile canvas') ?? [])];
+    const fondT = toiles[0];
+    if (!fondT || !fondT.width) return;
+    const c = document.createElement('canvas');
+    c.width = fondT.width;
+    c.height = fondT.height;
+    const x = c.getContext('2d')!;
+    for (const tl of toiles) x.drawImage(tl, 0, 0, c.width, c.height);
+    const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+    if (!b) return;
+    await garderPhotoVoyage(base, { type: 'image/jpeg', donnees: await b.arrayBuffer() }, ligne2 || ligne1);
+    signalerImages();
+    setFlash((n) => n + 1);
+  };
+  const boutonPhoto = (cadre: { current: HTMLElement | null }, classe: string) => (
+    <button
+      class={classe}
+      aria-label={t('voyage.prendre')}
+      title={t('voyage.prendre')}
+      onClick={(e) => {
+        e.stopPropagation();
+        void photographier(cadre.current);
+      }}
+    >
+      ◉
+    </button>
+  );
+  const confirmation = flash > 0 && (
+    <p key={flash} class="paysage-photo-gardee" role="status">
+      {t('voyage.gardee')}
+    </p>
+  );
   return (
     <>
-      <button ref={bandeau} class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
-        {!ouvert && <Paysage scene={scene} style={reg.paysageStyle} />}
-        {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues cible={bandeau} />}
-        {legende}
-      </button>
+      <div class="paysage-enveloppe">
+        <button ref={bandeau} class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
+          {!ouvert && <Paysage scene={scene} style={reg.paysageStyle} />}
+          {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues cible={bandeau} />}
+          {legende}
+          {!ouvert && flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
+        </button>
+        {!ouvert && boutonPhoto(bandeau, 'paysage-photo')}
+        {!ouvert && confirmation}
+      </div>
       {ouvert && (
         <div class="paysage-plein" role="dialog" aria-modal="true" aria-label={t('paysage.ouvrir')}>
-          <div class="paysage-cadre">
+          <div class="paysage-cadre" ref={cadrePlein}>
             <Paysage scene={scene} style={reg.paysageStyle} plein />
+            {flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
+            {boutonPhoto(cadrePlein, 'paysage-photo plein')}
+            {confirmation}
             {reg.donjonMeteoSon && <SonsPaysage sons={sonsPlein} vagues={false} />}
             {legende}
             <button class="paysage-fermer" onClick={() => setOuvert(false)} aria-label={t('paysage.fermer')}>

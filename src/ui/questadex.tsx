@@ -18,6 +18,7 @@ const OU_PRENDRE = table<Exclude<Famille, 'creature'>>({
   lieu: 'questadex.ou.lieu',
   objet: 'questadex.ou.objet',
   moment: 'questadex.ou.moment',
+  voyage: 'questadex.ou.voyage',
   donjon: 'questadex.ou.donjon',
   aventure: 'questadex.ou.aventure',
   quete: 'questadex.ou.quete',

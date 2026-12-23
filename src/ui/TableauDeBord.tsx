@@ -18,7 +18,7 @@ import { CarteAventure } from "./aventureJeu";
 import { t } from "../i18n";
 import { BandeauVoyage } from "./paysage";
 import { actionsOuvertes, resumeAction, type ActionRecit } from "../domaine/actionRecit";
-import { useAvecPortrait, VignetteMoment } from "./portrait";
+import { surImages, useAvecPortrait, VignetteMoment } from "./portrait";
 
 interface GroupeJour {
   cle: string;
@@ -99,6 +99,8 @@ export function TableauDeBord({
   );
   const [rev, setRev] = useState(0);
   const [enCours, setEnCours] = useState<ActionRecit[]>([]);
+  // 6.41 : une photo du voyage ajoute une ligne au Journal : on le relit.
+  useEffect(() => surImages(() => setRev((r) => r + 1)), []);
 
   useEffect(() => {
     (async () => {
@@ -297,6 +299,8 @@ function Journal({
 }) {
   // 6.31 : les entrées qui ont leur photo ou leur vidéo montrent une vignette (animée pour une vidéo).
   const avecMedia = useAvecPortrait("moment");
+  // 6.41 : les photos du voyage ont leur vignette, elles aussi.
+  const avecPhotoVoyage = useAvecPortrait("voyage");
   const bloc = (g: GroupeJour) => (
     <div class="bloc" key={g.cle + g.entrees[0]!.id}>
       {g.journeeId && <BandeauJour journeeId={g.journeeId} petit />}
@@ -308,7 +312,11 @@ function Journal({
           key={e.id}
           e={e}
           onClick={() => onModifier(e.id)}
-          {...(avecMedia.has(e.id) ? { vignette: <VignetteMoment cibleId={e.id} nom={e.resume} /> } : {})}
+          {...(avecMedia.has(e.id)
+            ? { vignette: <VignetteMoment cibleId={e.id} nom={e.resume} /> }
+            : avecPhotoVoyage.has(e.id)
+              ? { vignette: <VignetteMoment cibleId={e.id} nom={e.resume} famille="voyage" /> }
+              : {})}
         />
       ))}
     </div>

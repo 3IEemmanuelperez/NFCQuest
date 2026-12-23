@@ -8,7 +8,8 @@ import { creaturesAvecPortrait, enregistrerPortrait, lirePortrait, retirerPortra
 import { depuisBase64, versBase64 } from './photos';
 import { nommes, table, type Cle } from '../i18n';
 
-export type Famille = 'creature' | 'heros' | 'pnj' | 'lieu' | 'objet' | 'moment' | 'donjon' | 'aventure' | 'quete';
+/** 6.41 : « voyage », les photos du paysage du voyage (l'entrée du Journal qui les porte). */
+export type Famille = 'creature' | 'heros' | 'pnj' | 'lieu' | 'objet' | 'moment' | 'voyage' | 'donjon' | 'aventure' | 'quete';
 
 export const FAMILLES = nommes<{ f: Famille; cle: Cle }>([
   { f: 'creature', cle: 'famille.creature' },
@@ -17,6 +18,7 @@ export const FAMILLES = nommes<{ f: Famille; cle: Cle }>([
   { f: 'lieu', cle: 'famille.lieu' },
   { f: 'objet', cle: 'famille.objet' },
   { f: 'moment', cle: 'famille.moment' },
+  { f: 'voyage', cle: 'famille.voyage' },
   { f: 'donjon', cle: 'famille.donjon' },
   { f: 'aventure', cle: 'famille.aventure' },
   { f: 'quete', cle: 'famille.quete' },
@@ -28,6 +30,7 @@ export const NOMS_FAMILLES = table<Famille>({
   lieu: 'famille.lieu',
   objet: 'famille.objet',
   moment: 'famille.moment',
+  voyage: 'famille.voyage',
   donjon: 'famille.donjon',
   aventure: 'famille.aventure',
   quete: 'famille.quete',

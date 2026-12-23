@@ -3388,4 +3388,14 @@ export const en: Dictionnaire = {
   'intitules.longDe': 'Name of {carac}',
   'intitules.competences': 'Skills',
   'intitules.competenceDe': 'New name for {competence}',
+
+  // ---------------------------------------------------------------- Parallax and journey photos (6.41)
+  'reglages.paysageParallaxe': 'The landscape drifts slowly in parallax: the distance barely, the foreground more',
+
+  // ---------------------------------------------------------------- Parallax and journey photos (6.41)
+  'famille.voyage': 'Journey',
+  'questadex.ou.voyage': 'In the journey landscape: the ◉ button keeps the moment.',
+  'voyage.photoResume': 'Journey photo · {legende}',
+  'voyage.prendre': 'Keep this moment as a photo',
+  'voyage.gardee': 'Photo kept: in the Journal and the Journey album',
 };
