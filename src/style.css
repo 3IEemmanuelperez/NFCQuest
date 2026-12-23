@@ -7930,3 +7930,14 @@ main.grimoire-ouvert > [data-colonne='des'] {
     opacity: 1;
   }
 }
+
+/* 6.47 : le scroll de la page de garde, en pixels francs. */
+.garde-scroll {
+  position: absolute;
+  left: 0;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  width: 100%;
+  height: clamp(84px, 15vh, 150px);
+  image-rendering: pixelated;
+  pointer-events: none;
+}

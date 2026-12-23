@@ -142,7 +142,11 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           La <strong>page de garde</strong> (Questaria, Quest everywhere, as you
           want) s’affiche à l’ouverture, et revient si l’app n’a reçu aucun
-          badge depuis deux minutes. Touche-la pour entrer.
+          badge depuis deux minutes. En bas, un scroll à la manière des
+          démos des années 80 fait défiler « Bonjour » et « Paix » dans les six
+          langues de Questaria, en trois modèles qui s’enchaînent au hasard
+          (les barres de raster, la vague, le miroir), sans fin. Touche-la
+          pour entrer : elle ne s’efface plus toute seule.
         </li>
       </ol>
     ),

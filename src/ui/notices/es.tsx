@@ -147,7 +147,11 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           La <strong>portada</strong> (Questaria, Gestas por todas partes, como
           quieras) aparece al abrir la app y vuelve si la app no ha recibido
-          ninguna insignia en dos minutos. Tócala para entrar.
+          ninguna insignia en dos minutos. Abajo, un scroll al estilo de las
+          demos de los años 80 hace desfilar «Hola» y «Paz» en los seis
+          idiomas de Questaria, en tres modelos que se suceden al azar (las
+          barras de raster, la ola, el espejo), sin fin. Tócala para entrar:
+          ya no se desvanece sola.
         </li>
       </ol>
     ),

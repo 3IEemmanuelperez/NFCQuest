@@ -1,13 +1,11 @@
-// L'écran de démarrage : le nom de l'app, sa version, ses auteurs. Un toucher (ou quelques secondes)
-// et l'on entre. Jamais quand un badge ouvre l'app : le badge doit répondre tout de suite.
+// L'écran de démarrage : le nom de l'app, sa version, ses auteurs. Un toucher et l'on entre (6.47 : plus
+// d'entrée toute seule ; le scroll de la page de garde tourne jusqu'au toucher). Jamais quand un badge ouvre l'app : le badge doit répondre tout de suite.
 import "@fontsource/cinzel/latin-600.css";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 // Le logo (4.2) : « QUESTARIA™ » en Cinzel, dont le Q est une lune dans un soleil.
 import logo from "../assets/questaria-logo.svg";
 import { t } from "../i18n";
-
-/** Le temps laissé à l'écran avant d'entrer tout seul. */
-export const DUREE_DEMARRAGE = 3500;
+import { ScrollGarde } from "./scrollGarde";
 
 export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
   const [sortie, setSortie] = useState(false);
@@ -16,10 +14,6 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
     setSortie(true);
     setTimeout(onEntrer, 450); // le temps du fondu
   };
-  useEffect(() => {
-    const t = setTimeout(entrer, DUREE_DEMARRAGE);
-    return () => clearTimeout(t);
-  }, []);
   return (
     <div
       class={sortie ? "demarrage sortie" : "demarrage"}
@@ -43,6 +37,7 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
         <p class="demarrage-version">{t("demarrage.version", { version: __APP_VERSION__ })}</p>
         <p class="demarrage-auteurs">Emmanuel PEREZ - Claude AI</p>
       </div>
+      <ScrollGarde />
       <p class="demarrage-entrer">{t("demarrage.toucher")}</p>
     </div>
   );

@@ -144,7 +144,11 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           The <strong>title page</strong> (Questaria, Quest everywhere, as you
           want) shows when the app opens, and comes back if the app has
-          received no badge for two minutes. Tap it to enter.
+          received no badge for two minutes. At the bottom, a scroller in the
+          style of 1980s demos runs “Hello” and “Peace” in Questaria’s six
+          languages, in three styles that follow one another at random
+          (raster bars, the wave, the mirror), endlessly. Tap it to enter:
+          it no longer fades away on its own.
         </li>
       </ol>
     ),
