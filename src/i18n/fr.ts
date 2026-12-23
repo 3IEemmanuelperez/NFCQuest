@@ -3417,6 +3417,10 @@ export const fr = {
   'voyages.changer': 'Changer',
   'voyages.sansVoyage': 'Sans voyage',
   'voyages.prevu': 'Le chapitre prévoit ce voyage : {trajet}.',
+
+  // ---------------------------------------------------------------- Le mode veilleuse (6.43)
+  'reglages.veilleuse': 'Mode veilleuse : le paysage du voyage en plein écran garde l’écran allumé',
+  'reglages.veilleuse.aide': 'Ouvre le paysage en grand (à l’horizontale, c’est encore plus beau, et avec le ciel à l’heure réelle), et laisse-le vivre : l’iPhone ne se met pas en veille tant qu’il est ouvert. Branche-le : l’écran allumé consomme. Décoché par défaut.',
 } as const;
 
 export type Cle = keyof typeof fr;

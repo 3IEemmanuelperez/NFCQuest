@@ -57,6 +57,8 @@ export interface Reglages {
   paysageMusique: boolean;
   /** 6.41 : les couches du paysage glissent lentement, en parallaxe. */
   paysageParallaxe: boolean;
+  /** 6.43 : le mode veilleuse : le paysage en plein écran garde l'écran allumé (décoché par défaut). */
+  veilleuse: boolean;
   /** 6.7 : son dessin. */
   paysageStyle: StylePaysage;
   /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
@@ -92,6 +94,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   generiqueSon: true,
   paysageMusique: true,
   paysageParallaxe: true,
+  veilleuse: false,
   paysageStyle: 'couches',
   paysageHeureReelle: false,
   fondsEcran: false,
@@ -140,6 +143,7 @@ const CLES: Record<keyof Reglages, string> = {
   generiqueSon: 'nfcquest.generiqueSon',
   paysageMusique: 'nfcquest.paysageMusique',
   paysageParallaxe: 'nfcquest.paysageParallaxe',
+  veilleuse: 'nfcquest.veilleuse',
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
   fondsEcran: 'nfcquest.fondsEcran',
@@ -164,6 +168,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   generiqueSon: ['oui', 'non'],
   paysageMusique: ['oui', 'non'],
   paysageParallaxe: ['oui', 'non'],
+  veilleuse: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
   fondsEcran: ['oui', 'non'],
   fondsBouge: ['oui', 'non'],

@@ -3419,4 +3419,8 @@ export const en: Dictionnaire = {
   'voyages.changer': 'Change',
   'voyages.sansVoyage': 'No journey',
   'voyages.prevu': 'The chapter plans this journey: {trajet}.',
+
+  // ---------------------------------------------------------------- Night-light mode (6.43)
+  'reglages.veilleuse': 'Night-light mode: the journey landscape in full screen keeps the screen on',
+  'reglages.veilleuse.aide': 'Open the landscape full screen (sideways it looks even better, with the real-time sky) and let it live: the iPhone won’t sleep while it is open. Plug it in: a lit screen uses battery. Off by default.',
 };

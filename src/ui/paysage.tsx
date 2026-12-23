@@ -1382,6 +1382,32 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   }, [reg.paysageHeureReelle]);
   // 6.30 : le chant du voyage, quand on contemple sans rien toucher.
   useChantDuVoyage(bandeau, Boolean(reg.paysage && reg.paysageMusique && etat.quete));
+  // 6.43 : le mode veilleuse : tant que le paysage est en plein écran, l'écran ne s'éteint pas. Le téléphone
+  // relâche ce verrou quand l'app passe en arrière-plan : on le reprend au retour.
+  useEffect(() => {
+    if (!ouvert || !reg.veilleuse) return;
+    const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    if (!wl) return;
+    let verrou: { release: () => Promise<void> } | undefined;
+    let vivant = true;
+    const prendre = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const v = await wl.request('screen');
+        if (vivant) verrou = v;
+        else void v.release();
+      } catch {
+        /* refusé (économie d'énergie) : tant pis */
+      }
+    };
+    void prendre();
+    document.addEventListener('visibilitychange', prendre);
+    return () => {
+      vivant = false;
+      document.removeEventListener('visibilitychange', prendre);
+      void verrou?.release().catch(() => undefined);
+    };
+  }, [ouvert, reg.veilleuse]);
   useEffect(() => {
     if (!ouvert) return;
     const echap = (e: KeyboardEvent) => e.key === 'Escape' && setOuvert(false);
