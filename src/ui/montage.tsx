@@ -1,5 +1,6 @@
 // 6.32 : le banc de montage, sous les songes. On enchaîne photos et courtes vidéos : chaque photo dans un
 // tableau du Songe pour quelques secondes, chaque vidéo pour quelques tours. Puis on rejoue en plein écran.
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FAMILLES, lireImage, type Famille } from '../domaine/images';
 import {
@@ -24,7 +25,13 @@ import {
   GENERIQUE,
   dureeGenerique,
   type LigneGenerique,
+  collerPlans,
+  couperPlans,
+  plansChoisis,
 } from '../domaine/montage';
+
+/** 6.49 : le presse-papiers des plans, gardé tant que l'app est ouverte : on peut coller dans un autre montage. */
+let pressePapiers: PlanMontage[] = [];
 
 /** 6.34 : les rôles proposés pour un nouveau carton (on peut tous les changer). */
 const GENERIQUE_DEPART = ['montage.generique.presente', 'montage.generique.interprete', 'montage.generique.realise'] as const;
@@ -213,6 +220,34 @@ function EditeurMontage({
   const [secondPour, setSecondPour] = useState<string>();
   const ligne = (i: number, l: Partial<LigneGenerique>) => setM((x) => ({ ...x, generique: (x.generique ?? []).map((y, j) => (j === i ? { ...y, ...l } : y)) }));
   const plan = (id: string, p: Partial<PlanMontage>) => setM((x) => ({ ...x, plans: x.plans.map((y) => (y.id === id ? { ...y, ...p } : y)) }));
+  // 6.49 : couper, copier, coller des plans ; « Annuler » revient en arrière, une édition à la fois.
+  const [edition, setEdition] = useState(false);
+  const [choix, setChoix] = useState<Set<string>>(new Set());
+  const [presse, setPresse] = useState<PlanMontage[]>(pressePapiers);
+  const [historique, setHistorique] = useState<PlanMontage[][]>([]);
+  const garder = (l: PlanMontage[]) => {
+    pressePapiers = l;
+    setPresse(l);
+  };
+  const editer = (plans: PlanMontage[]) => {
+    setHistorique((h) => [...h.slice(-19), m.plans]);
+    setM((x) => ({ ...x, plans }));
+    setChoix(new Set());
+  };
+  const cocher = (id: string) =>
+    setChoix((c) => {
+      const n = new Set(c);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const coller = (apres: number) => (
+    <li class="mt-coller">
+      <button class="choix mini" onClick={() => editer(collerPlans(m.plans, presse, apres))}>
+        {tp('montage.edition.coller', presse.length)}
+      </button>
+    </li>
+  );
   if (secondPour)
     return (
       <ChoixPlans
@@ -243,14 +278,83 @@ function EditeurMontage({
       <p class="contexte">
         {tp('montage.plans', m.plans.length)} · {duree(dureeMontage(m, videos))}
       </p>
+      {(m.plans.length > 0 || presse.length > 0) &&
+        (edition ? (
+          <div class="mt-edition">
+            <div class="mt-edition-boutons">
+              <button
+                class="choix mini"
+                disabled={!choix.size}
+                onClick={() => {
+                  const { reste, presse: l } = couperPlans(m.plans, choix);
+                  garder(l);
+                  editer(reste);
+                }}
+              >
+                {t('montage.edition.couper')}
+              </button>
+              <button
+                class="choix mini"
+                disabled={!choix.size}
+                onClick={() => {
+                  garder(plansChoisis(m.plans, choix));
+                  setChoix(new Set());
+                }}
+              >
+                {t('montage.edition.copier')}
+              </button>
+              <button
+                class="choix mini"
+                disabled={!historique.length}
+                onClick={() => {
+                  setM((x) => ({ ...x, plans: historique.at(-1)! }));
+                  setHistorique((h) => h.slice(0, -1));
+                  setChoix(new Set());
+                }}
+              >
+                {t('montage.edition.annuler')}
+              </button>
+              <button class="choix mini" disabled={!m.plans.length} onClick={() => setChoix(choix.size === m.plans.length ? new Set() : new Set(m.plans.map((p) => p.id)))}>
+                {choix.size === m.plans.length && m.plans.length ? t('montage.edition.rien') : t('montage.edition.tout')}
+              </button>
+              <button
+                class="choix mini actif"
+                onClick={() => {
+                  setEdition(false);
+                  setChoix(new Set());
+                }}
+              >
+                {t('montage.edition.fermer')}
+              </button>
+            </div>
+            <p class="contexte">
+              {presse.length ? tp('montage.edition.presse', presse.length) : t('montage.edition.aide')}
+            </p>
+          </div>
+        ) : (
+          <button class="choix mini mt-edition-ouvrir" onClick={() => setEdition(true)}>
+            {t('montage.edition.ouvrir')}
+          </button>
+        ))}
       <ol class="mt-plans">
+        {edition && presse.length > 0 && coller(-1)}
         {m.plans.map((p, i) => {
           const v = videos.get(cle(p));
           return (
-            <li key={p.id} class="mt-plan">
+            <Fragment key={p.id}>
+            <li class={edition && choix.has(p.id) ? 'mt-plan choisi' : 'mt-plan'}>
               <Miniature f={p} {...(v ? { video: v } : {})} />
               <div class="mt-corps">
                 <p class="mt-nom">
+                  {edition && (
+                    <input
+                      type="checkbox"
+                      class="mt-coche"
+                      checked={choix.has(p.id)}
+                      aria-label={t('montage.edition.choisir', { nom: p.nom })}
+                      onChange={() => cocher(p.id)}
+                    />
+                  )}
                   <span class="mt-rang">{i + 1}.</span> {p.nom}
                 </p>
                 <ChoixTransition sens="entree" valeur={p.entree} onChoix={(x) => plan(p.id, { entree: x })} />
@@ -356,6 +460,8 @@ function EditeurMontage({
                 </button>
               </div>
             </li>
+            {edition && presse.length > 0 && coller(i)}
+            </Fragment>
           );
         })}
       </ol>

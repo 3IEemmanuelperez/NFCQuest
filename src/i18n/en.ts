@@ -3441,4 +3441,19 @@ export const en: Dictionnaire = {
   'montage.transition.iris': 'iris',
   'montage.transition.zoom': 'zoom',
   'montage.transition.store': 'blinds',
+
+  // ---------------------------------------------------------------- Editing bench: cut, copy, paste (6.49)
+  'montage.edition.ouvrir': '✂ Cut, copy, paste',
+  'montage.edition.fermer': 'Done',
+  'montage.edition.couper': '✂ Cut',
+  'montage.edition.copier': '⧉ Copy',
+  'montage.edition.annuler': '↶ Undo',
+  'montage.edition.tout': 'Tick all',
+  'montage.edition.rien': 'Untick all',
+  'montage.edition.aide': 'Tick shots, then Cut or Copy; “Paste here” puts them wherever you like, even in another montage.',
+  'montage.edition.presse.un': '{n} shot on the clipboard: “Paste here” puts it wherever you like.',
+  'montage.edition.presse.plusieurs': '{n} shots on the clipboard: “Paste here” puts them wherever you like.',
+  'montage.edition.coller.un': '⤵ Paste here ({n} shot)',
+  'montage.edition.coller.plusieurs': '⤵ Paste here ({n} shots)',
+  'montage.edition.choisir': 'Select {nom}',
 };

@@ -1552,6 +1552,15 @@ export const CHAPITRES: Chapitre[] = [
             its end, in one second (less for a very short shot); the film
             keeps them.
           </li>
+          <li>
+            <strong>Cut, copy, paste</strong>: “✂ Cut, copy, paste” opens the
+            editing bar. Tick one or more shots, then “✂ Cut” (they leave the
+            montage) or “⧉ Copy”; “⤵ Paste here” buttons appear between the
+            shots, at the start and at the end. A pasted shot keeps everything
+            (duration, split, HUB, Démo Quest, transitions). The clipboard
+            stays while Questaria is open: you can paste into another montage.
+            “↶ Undo” goes back, one edit at a time.
+          </li>
         </ul>
       </>
     ),

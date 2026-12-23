@@ -1589,6 +1589,16 @@ export const CHAPITRES: Chapitre[] = [
             début, la sortie le ferme à sa fin, en une seconde (moins pour un
             plan très court) ; le film les garde.
           </li>
+          <li>
+            <strong>Couper, copier, coller</strong> : « ✂ Couper, copier,
+            coller » ouvre la barre d’édition. Coche un ou plusieurs plans, puis
+            « ✂ Couper » (ils quittent le montage) ou « ⧉ Copier » ; des
+            « ⤵ Coller ici » apparaissent entre les plans, au début et à la
+            fin. Le plan collé garde tout (durée, découpe, HUB, Démo Quest,
+            transitions). Le presse-papiers reste tant que Questaria est
+            ouverte : on peut coller dans un autre montage. « ↶ Annuler »
+            revient en arrière, une édition à la fois.
+          </li>
         </ul>
       </>
     ),

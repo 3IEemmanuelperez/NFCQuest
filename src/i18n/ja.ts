@@ -3187,4 +3187,19 @@ export const ja: Dictionnaire = {
   'montage.transition.iris': 'アイリス',
   'montage.transition.zoom': 'ズーム',
   'montage.transition.store': 'ブラインド',
+
+  // ---------------------------------------------------------------- 編集台：カット、コピー、ペースト（6.49）
+  'montage.edition.ouvrir': '✂ カット、コピー、ペースト',
+  'montage.edition.fermer': '完了',
+  'montage.edition.couper': '✂ カット',
+  'montage.edition.copier': '⧉ コピー',
+  'montage.edition.annuler': '↶ 元に戻す',
+  'montage.edition.tout': 'すべてチェック',
+  'montage.edition.rien': 'すべて外す',
+  'montage.edition.aide': 'カットをチェックして、カットかコピー。「ここに貼る」で好きな場所に置けます。別のモンタージュにも。',
+  'montage.edition.presse.un': 'クリップボードにカット{n}つ：「ここに貼る」で好きな場所に置けます。',
+  'montage.edition.presse.plusieurs': 'クリップボードにカット{n}つ：「ここに貼る」で好きな場所に置けます。',
+  'montage.edition.coller.un': '⤵ ここに貼る（{n}カット）',
+  'montage.edition.coller.plusieurs': '⤵ ここに貼る（{n}カット）',
+  'montage.edition.choisir': '{nom}を選ぶ',
 };

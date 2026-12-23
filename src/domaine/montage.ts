@@ -166,6 +166,26 @@ export function deplacer(plans: PlanMontage[], id: string, sens: -1 | 1): PlanMo
   return r;
 }
 
+// ---------------------------------------------------------------- 6.49 : couper, copier, coller
+
+/** Les plans choisis, dans l'ordre du montage (pas dans l'ordre où on les a touchés). */
+export const plansChoisis = (plans: PlanMontage[], ids: ReadonlySet<string>): PlanMontage[] => plans.filter((p) => ids.has(p.id));
+
+/** Couper : les plans choisis partent dans le presse-papiers ; le montage garde le reste. */
+export function couperPlans(plans: PlanMontage[], ids: ReadonlySet<string>): { reste: PlanMontage[]; presse: PlanMontage[] } {
+  return { reste: plans.filter((p) => !ids.has(p.id)), presse: plansChoisis(plans, ids) };
+}
+
+/**
+ * Coller : une copie fraîche de chaque plan du presse-papiers (nouvel identifiant, tout le reste à l'identique :
+ * durée, découpe, filtre, texte, transitions), insérée après le plan de rang `apres` (−1 : tout au début).
+ */
+export function collerPlans(plans: PlanMontage[], presse: PlanMontage[], apres: number, nouvelId: () => string = () => crypto.randomUUID()): PlanMontage[] {
+  const copies = presse.map((p) => ({ ...structuredClone(p), id: nouvelId() }));
+  const i = Math.max(0, Math.min(plans.length, apres + 1));
+  return [...plans.slice(0, i), ...copies, ...plans.slice(i)];
+}
+
 export async function listerMontages(db: BaseQuete): Promise<Montage[]> {
   return (await db.montages.toArray()).sort((a, b) => a.creeLe.localeCompare(b.creeLe));
 }

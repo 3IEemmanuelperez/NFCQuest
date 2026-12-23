@@ -3441,4 +3441,19 @@ export const es: Dictionnaire = {
   'montage.transition.iris': 'iris',
   'montage.transition.zoom': 'zoom',
   'montage.transition.store': 'persiana',
+
+  // ---------------------------------------------------------------- Mesa de montaje: cortar, copiar, pegar (6.49)
+  'montage.edition.ouvrir': '✂ Cortar, copiar, pegar',
+  'montage.edition.fermer': 'Hecho',
+  'montage.edition.couper': '✂ Cortar',
+  'montage.edition.copier': '⧉ Copiar',
+  'montage.edition.annuler': '↶ Deshacer',
+  'montage.edition.tout': 'Marcar todo',
+  'montage.edition.rien': 'Desmarcar todo',
+  'montage.edition.aide': 'Marca planos y luego Cortar o Copiar; «Pegar aquí» los pone donde quieras, incluso en otro montaje.',
+  'montage.edition.presse.un': '{n} plano en el portapapeles: «Pegar aquí» lo pone donde quieras.',
+  'montage.edition.presse.plusieurs': '{n} planos en el portapapeles: «Pegar aquí» los pone donde quieras.',
+  'montage.edition.coller.un': '⤵ Pegar aquí ({n} plano)',
+  'montage.edition.coller.plusieurs': '⤵ Pegar aquí ({n} planos)',
+  'montage.edition.choisir': 'Elegir {nom}',
 };

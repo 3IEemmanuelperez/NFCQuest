@@ -7947,3 +7947,46 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-size: 1rem;
   white-space: nowrap;
 }
+
+/* 6.49 : couper, copier, coller des plans. */
+.mt-edition-ouvrir {
+  margin: 0.3rem 0;
+}
+.mt-edition {
+  position: sticky;
+  /* sous la barre des Dés (Dés · Oracle · Songe · Stats), elle aussi accrochée en haut */
+  top: 3.9rem;
+  z-index: 3;
+  margin: 0.4rem 0;
+  padding: 0.5rem;
+  border: 1px solid rgba(232, 135, 58, 0.45);
+  border-radius: 12px;
+  background: var(--fond, #15131a);
+}
+.mt-edition-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.mt-edition .contexte {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+.mt-plan.choisi {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.mt-coche {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 0.4rem 0 0;
+  vertical-align: -0.15rem;
+  accent-color: var(--accent);
+}
+.mt-coller {
+  display: flex;
+  justify-content: center;
+}
+.mt-coller .choix {
+  border: 1px dashed rgba(232, 135, 58, 0.6);
+  color: var(--accent);
+}

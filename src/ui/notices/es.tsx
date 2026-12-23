@@ -1598,6 +1598,16 @@ export const CHAPITRES: Chapitre[] = [
             abre el plano al empezar y la salida lo cierra al acabar, en un
             segundo (menos en un plano muy corto); la película las conserva.
           </li>
+          <li>
+            <strong>Cortar, copiar, pegar</strong>: «✂ Cortar, copiar, pegar»
+            abre la barra de edición. Marca uno o varios planos y luego
+            «✂ Cortar» (salen del montaje) o «⧉ Copiar»; aparecen botones
+            «⤵ Pegar aquí» entre los planos, al principio y al final. El plano
+            pegado lo conserva todo (duración, corte, HUB, Démo Quest,
+            transiciones). El portapapeles se mantiene mientras Questaria está
+            abierta: puedes pegar en otro montaje. «↶ Deshacer» vuelve atrás,
+            una edición cada vez.
+          </li>
         </ul>
       </>
     ),

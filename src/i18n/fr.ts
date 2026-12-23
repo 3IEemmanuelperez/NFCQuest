@@ -3439,6 +3439,21 @@ export const fr = {
   'montage.transition.iris': 'iris',
   'montage.transition.zoom': 'zoom',
   'montage.transition.store': 'store',
+
+  // ---------------------------------------------------------------- Banc de montage : couper, copier, coller (6.49)
+  'montage.edition.ouvrir': '✂ Couper, copier, coller',
+  'montage.edition.fermer': 'Terminé',
+  'montage.edition.couper': '✂ Couper',
+  'montage.edition.copier': '⧉ Copier',
+  'montage.edition.annuler': '↶ Annuler',
+  'montage.edition.tout': 'Tout cocher',
+  'montage.edition.rien': 'Tout décocher',
+  'montage.edition.aide': 'Coche des plans, puis Couper ou Copier ; « Coller ici » les pose où tu veux, même dans un autre montage.',
+  'montage.edition.presse.un': '{n} plan dans le presse-papiers : « Coller ici » le pose où tu veux.',
+  'montage.edition.presse.plusieurs': '{n} plans dans le presse-papiers : « Coller ici » les pose où tu veux.',
+  'montage.edition.coller.un': '⤵ Coller ici ({n} plan)',
+  'montage.edition.coller.plusieurs': '⤵ Coller ici ({n} plans)',
+  'montage.edition.choisir': 'Choisir {nom}',
 } as const;
 
 export type Cle = keyof typeof fr;
