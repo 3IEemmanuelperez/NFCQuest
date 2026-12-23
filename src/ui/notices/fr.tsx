@@ -1198,6 +1198,24 @@ export const CHAPITRES: Chapitre[] = [
             l’importe de le peupler.
           </li>
           <li>
+            <strong>La ville</strong> : un donjon urbain, toujours sur un seul
+            plan, petit (21), moyen (31) ou grand (41), au hasard, dessiné ou
+            en CSV (15 trottoir, 16 chaussée, 17 passage piéton, 18 bâtiment,
+            19 porte, 20 haie basse, 21 arrêt de bus, 22 taxi). On n’y marche
+            que sur le trottoir ; la chaussée se voit mais ne se traverse que
+            sur un passage piéton. Arbres, haies basses et façades bordent la
+            rue. Face à une porte, « ⌂ Entrer » : chaque bâtiment a son nom
+            et ce qu’on y fait (dans l’éditeur, touche la porte) : regarder
+            des photos (le Songe), un film (le banc de montage), attendre un
+            badge Rencontre ou un badge Lieu. Ensuite, « ↩ Retour en ville »
+            sur la Quête te ramène devant la porte. Sur un arrêt de bus ou une
+            station de taxi, on part vers un autre donjon : on paie dans la
+            bourse (taxi 5 pa, bus 5 pc) et le temps de la quête avance (taxi
+            1 h 30, bus 4 h 30) ; prix et durées se règlent dans l’éditeur.
+            Les rencontres en marchant s’y règlent comme ailleurs. Et sur la
+            route, on voyage aussi en train, en voiture ou en avion.
+          </li>
+          <li>
             <strong>Les sets de murs</strong> : tes propres murs, à dessiner
             (« Sets de murs », en haut de la liste des donjons). Un set
             réunit le mur, le sol, le plafond, la haie du dehors, le passage

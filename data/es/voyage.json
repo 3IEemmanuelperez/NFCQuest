@@ -673,6 +673,24 @@
    "terrain": "eau",
    "sansMarcheForcee": true,
    "note": "En el agua, la tripulación rema o empuja el viento: no hay marcha forzada."
+  },
+  "train": {
+   "nom": "en tren",
+   "facteur": 8,
+   "sansMarcheForcee": true,
+   "note": "El tren corre sobre sus raíles: no hay marcha forzada y se llega descansado."
+  },
+  "voiture": {
+   "nom": "en coche",
+   "facteur": 6,
+   "sansMarcheForcee": true,
+   "note": "El coche se traga las carreteras: no hay marcha forzada, pero hace falta una carretera."
+  },
+  "avion": {
+   "nom": "en avión",
+   "facteur": 30,
+   "sansMarcheForcee": true,
+   "note": "El avión lo cruza todo de un tirón: no hay marcha forzada ni terreno que cuente."
   }
  }
 }

@@ -7990,3 +7990,90 @@ main.grimoire-ouvert > [data-colonne='des'] {
   border: 1px dashed rgba(232, 135, 58, 0.6);
   color: var(--accent);
 }
+
+/* 6.50 : la ville : la chaussée sombre, les bandes du passage piéton. */
+.fildefer .dalle-chaussee {
+  fill: rgba(var(--ph-rgb), 0.07);
+  stroke: none;
+}
+.fildefer .dalle-zebre {
+  fill: rgba(var(--ph-rgb), 0.42);
+  stroke: none;
+}
+
+/* 6.50 : la ville, dans l'éditeur et sur la carte : le trottoir clair, la chaussée sombre, les façades. */
+.editeur-donjon .ed-trottoir,
+.carte-donjon .trottoir {
+  fill: #3d3a42;
+}
+.editeur-donjon .ed-pieton,
+.carte-donjon .pieton {
+  fill: #8f8a96;
+}
+.editeur-donjon .ed-chaussee,
+.carte-donjon .chaussee {
+  fill: #121116;
+}
+.editeur-donjon .ed-batiment,
+.carte-donjon .batiment {
+  fill: #6a4a33;
+}
+.editeur-donjon .ed-porte,
+.carte-donjon .porte {
+  fill: #c56d2c;
+}
+.editeur-donjon .ed-haie-basse {
+  fill: #2f6b3a;
+}
+.editeur-donjon .ed-bus,
+.carte-donjon .bus {
+  fill: #2c6fa8;
+}
+.editeur-donjon .ed-taxi,
+.carte-donjon .taxi {
+  fill: #c9a227;
+}
+.loupe-editeur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+  font-size: 0.85rem;
+  color: var(--texte-doux, #b9b0a2);
+}
+.tarifs-ville {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+.tarifs-ville legend {
+  padding: 0 0.3rem;
+  font-size: 0.9rem;
+}
+.tarif-ville {
+  display: grid;
+  grid-template-columns: 4rem 1fr 1fr;
+  gap: 0.5rem;
+  align-items: end;
+  margin: 0.3rem 0;
+}
+.tarif-ville label {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+}
+.tarif-ville > span {
+  padding-bottom: 0.6rem;
+}
+.batiment-editeur .case-a-cocher {
+  display: block;
+  margin: 0.3rem 0;
+}
+.ville-actions {
+  margin-bottom: 0.4rem;
+}
+.retour-ville {
+  margin: 0.6rem 0;
+}

@@ -1206,6 +1206,24 @@ export const CHAPITRES: Chapitre[] = [
             de seguridad). Quien la importe la poblará.
           </li>
           <li>
+            <strong>La ciudad</strong>: una mazmorra urbana, siempre en un solo
+            plano, pequeña (21), mediana (31) o grande (41), al azar, dibujada o
+            en CSV (15 acera, 16 calzada, 17 paso de peatones, 18 edificio,
+            19 puerta, 20 seto bajo, 21 parada de autobús, 22 taxi). Solo se
+            camina por la acera; la calzada se ve, pero solo se cruza por un
+            paso de peatones. Árboles, setos bajos y fachadas bordean la calle.
+            Frente a una puerta, «⌂ Entrar»: cada edificio tiene su nombre y lo
+            que se hace allí (en el editor, toca la puerta): mirar fotos (el
+            Ensueño), una película (la mesa de montaje), esperar una insignia
+            Encuentro o una insignia Lugar. Después, «↩ Volver a la ciudad» en
+            la Gesta te devuelve a la puerta. En una parada de autobús o de
+            taxis, se parte hacia otra mazmorra: se paga con la bolsa (taxi
+            5 pp, autobús 5 pc) y el tiempo de la gesta avanza (taxi 1 h 30,
+            autobús 4 h 30); precios y duraciones se ajustan en el editor. Los
+            encuentros al caminar se ajustan como en otras partes. Y en la
+            ruta, también se viaja en tren, en coche o en avión.
+          </li>
+          <li>
             <strong>Los juegos de muros</strong>: tus propios muros, para
             dibujar («Juegos de muros», arriba de la lista de mazmorras). Un
             juego reúne el muro, el suelo, el techo, el seto de fuera, el

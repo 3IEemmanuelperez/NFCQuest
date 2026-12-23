@@ -95,7 +95,7 @@ type Vue =
   | { type: 'sauvegarde' }
   | { type: 'notice' }
   | { type: 'reglages' }
-  | { type: 'donjons'; lieu?: { id: Id; nom: string } }
+  | { type: 'donjons'; lieu?: { id: Id; nom: string }; ouvrir?: Id }
   | { type: 'voyages' }
   | { type: 'aventures'; mj?: string }
   | { type: 'aucune-quete' }
@@ -382,7 +382,7 @@ function Contenu({
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
           onCarte={() => allerA({ onglet: 'grimoire', haut: 'atlas' })}
-          onDonjons={() => setVue({ type: 'donjons' })}
+          onDonjons={(ouvrir?: Id) => setVue({ type: 'donjons', ...(ouvrir ? { ouvrir } : {}) })}
           onVoyages={() => setVue({ type: 'voyages' })}
           onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
@@ -484,7 +484,7 @@ function Contenu({
     case 'voyages':
       return <EcranVoyages onTermine={accueil} />;
     case 'donjons':
-      return <EcranDonjons key={vue.lieu?.id ?? 'liste'} onTermine={accueil} {...(vue.lieu ? { lieu: vue.lieu } : {})} />;
+      return <EcranDonjons key={vue.lieu?.id ?? vue.ouvrir ?? 'liste'} onTermine={accueil} {...(vue.lieu ? { lieu: vue.lieu } : {})} {...(vue.ouvrir ? { ouvrir: vue.ouvrir } : {})} />;
 
     case 'carnet':
       return <EcranCarnet onTermine={accueil} />;

@@ -19,6 +19,7 @@ import { Oracle } from './oracle';
 import { classeCouleur, DessinDe } from './dessinDe';
 import { t } from '../i18n';
 import { defilerA } from './grimoireOuvert';
+import { useNavigation } from './navigation';
 import { auteurCourant, chroniqueOuverte, noter } from '../domaine/chronique';
 import { OngletStats } from './statistiques';
 
@@ -433,6 +434,13 @@ export function OngletDes({
   const e = useDes();
   const dernier = e.historique[0];
   const [vue, setVue] = useState<'des' | 'oracle' | 'songe' | 'carte' | 'stats'>('des');
+  // 6.50 : un bâtiment de la ville ouvre le Songe (des photos), ou son banc de montage (un film).
+  const nav = useNavigation();
+  useEffect(() => {
+    if (!nav.desVue) return;
+    setVue(nav.desVue);
+    if (nav.banc) setTimeout(() => document.querySelector('.banc-montage')?.scrollIntoView({ block: 'start' }), 400);
+  }, [nav.jeton]);
   useEffect(() => {
     if (carte && carteId) setVue('carte');
     else if (!carte && vue === 'carte') setVue('des');

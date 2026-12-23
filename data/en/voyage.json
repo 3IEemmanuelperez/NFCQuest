@@ -673,6 +673,24 @@
    "terrain": "eau",
    "sansMarcheForcee": true,
    "note": "On the water, the crew rows or the wind pushes: no forced march."
+  },
+  "train": {
+   "nom": "by train",
+   "facteur": 8,
+   "sansMarcheForcee": true,
+   "note": "The train runs on its rails: no forced march, and you arrive fresh."
+  },
+  "voiture": {
+   "nom": "by car",
+   "facteur": 6,
+   "sansMarcheForcee": true,
+   "note": "The car eats up the roads: no forced march, but you need a road."
+  },
+  "avion": {
+   "nom": "by plane",
+   "facteur": 30,
+   "sansMarcheForcee": true,
+   "note": "The plane crosses everything in one go: no forced march, and no terrain that matters."
   }
  }
 }

@@ -673,6 +673,24 @@
       "terrain": "eau",
       "sansMarcheForcee": true,
       "note": "Sur l'eau, l'équipage rame ou le vent pousse : pas de marche forcée."
+    },
+    "train": {
+      "nom": "en train",
+      "facteur": 8,
+      "sansMarcheForcee": true,
+      "note": "Le train file sur ses rails : pas de marche forcée, et l'on arrive frais."
+    },
+    "voiture": {
+      "nom": "en voiture",
+      "facteur": 6,
+      "sansMarcheForcee": true,
+      "note": "La voiture avale les routes : pas de marche forcée, mais il faut une route."
+    },
+    "avion": {
+      "nom": "en avion",
+      "facteur": 30,
+      "sansMarcheForcee": true,
+      "note": "L'avion franchit tout d'un trait : pas de marche forcée, ni de terrain qui compte."
     }
   }
 }

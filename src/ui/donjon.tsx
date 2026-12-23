@@ -61,6 +61,24 @@ import {
   rivedEnFace,
   traverser,
   STYLES_DONJON,
+  estUrbain,
+  payer,
+  prixLisible,
+  dureeLisible,
+  retenirRetourVille,
+  oublierRetourVille,
+  genererQuartier,
+  grilleVilleVide,
+  nommerBatiments,
+  TAILLES_VILLE,
+  porteDevant,
+  CASE_TRANSPORT,
+  tarifDe,
+  batimentEn,
+  CHOIX_BATIMENT,
+  type Batiment,
+  type Tarif,
+  type Transport,
   type StyleDonjon,
 } from '../domaine/donjon';
 import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_CARACS_LONGS, NOMS_DIFFICULTES } from '../domaine/bestiaire';
@@ -101,7 +119,7 @@ import { rencontreDuDonjon, textePeuplement } from '../domaine/peuplement';
 import { FPS } from '../domaine/combat';
 import { niveauxCompagnie } from '../domaine/compagnie';
 import { proposerTrouvailles, libelleTrouvaille, type Trouvaille } from '../domaine/trouvailles';
-import { ajouterTrouvaille, lireEtat, listerLieux, listerObjets } from '../domaine/jeu';
+import { ajouterTrouvaille, laisserPasserTemps, lireBourse, lireEtat, listerLieux, listerObjets } from '../domaine/jeu';
 import type { Lieu } from '../domaine/lieux';
 import { libelleFp, type Fp } from '../domaine/combat';
 import { choisir } from '../domaine/hasard';
@@ -146,9 +164,32 @@ type Ligne = [number, number, number, number, number?, Trait?]; // x1 y1 x2 y2 o
 /** 6.4.1 : un trait de couleur dans le fil de fer : la ride blanche de l'eau, le joint de ses dalles. */
 type Trait = 'ride' | 'joint' | 'asperite' | 'fissure';
 /** 6.4.1 : une surface pleine, posée sous les traits : une dalle d'eau. */
-export type Dalle = { pts: [number, number][]; o: number; sorte?: 'masque' | 'neige' | 'glace' };
+export type Dalle = { pts: [number, number][]; o: number; sorte?: 'masque' | 'neige' | 'glace' | 'chaussee' | 'zebre' };
 /** La hauteur d'une haie, en part de la hauteur d'un mur : jamais plus de la moitié du cadre. */
 const HAIE = 0.45;
+/** 6.50 : la haie basse de la ville, à hauteur de hanche. */
+const HAIE_BASSE = 0.26;
+const hauteurHaie = (c: Case) => (c === 'J' ? HAIE_BASSE : HAIE);
+const estHaie = (c: Case) => c === 'H' || c === 'J';
+
+/**
+ * 6.50 : la façade d'un immeuble (dans la grille 0..12 des sets) : une corniche, deux rangées de fenêtres à
+ * croisillons. La porte : une porte à imposte au rez-de-chaussée, deux fenêtres à l'étage.
+ */
+const fenetre = (u1: number, v1: number, u2: number, v2: number): TraitSet[] => [
+  [u1, v1, u2, v1, 1], [u2, v1, u2, v2, 1], [u2, v2, u1, v2, 1], [u1, v2, u1, v1, 1],
+  [(u1 + u2) / 2, v1, (u1 + u2) / 2, v2, 0], [u1, (v1 + v2) / 2, u2, (v1 + v2) / 2, 0],
+];
+const FACADE: TraitSet[] = [[0, 1.1, 12, 1.1, 0], ...fenetre(1.8, 2.4, 4.8, 5.4), ...fenetre(7.2, 2.4, 10.2, 5.4), ...fenetre(1.8, 7, 4.8, 10), ...fenetre(7.2, 7, 10.2, 10)];
+const FACADE_PORTE: TraitSet[] = [
+  [0, 1.1, 12, 1.1, 0],
+  ...fenetre(1.8, 2.4, 4.8, 5.4),
+  ...fenetre(7.2, 2.4, 10.2, 5.4),
+  // La porte et son imposte, la poignée, la marche.
+  [4.2, 12, 4.2, 6.6, 1], [4.2, 6.6, 7.8, 6.6, 1], [7.8, 6.6, 7.8, 12, 1],
+  [4.2, 7.6, 7.8, 7.6, 0], [6, 6.6, 6, 7.6, 0], [7.1, 9.6, 7.1, 10.1, 1],
+  [3.6, 11.6, 8.4, 11.6, 0],
+];
 
 /** 6.4.1 : le haut d'une haie taillée, en bosses arrondies entre deux points ; les coins s'arrondissent aussi. */
 function bosses(L: Ligne[], x1: number, y1: number, x2: number, y2: number, o: number, n = 6) {
@@ -183,8 +224,8 @@ function stries(L: Ligne[], p: { x: number; haut: number; bas: number }[], o: nu
 }
 
 /** 6.4.1 : une haie de face, basse, dans le rectangle r (son pied au bas de r). */
-function haieFace(L: Ligne[], D: Dalle[], l: number, r: number, haut: number, bas: number, o: number, n: number, proche: boolean) {
-  const y = bas - (bas - haut) * HAIE;
+function haieFace(L: Ligne[], D: Dalle[], l: number, r: number, haut: number, bas: number, o: number, n: number, proche: boolean, hauteur = HAIE) {
+  const y = bas - (bas - haut) * hauteur;
   // La haie est pleine : elle cache l'eau qui se trouve derrière.
   D.push({ pts: [[l, y], [r, y], [r, bas], [l, bas]], o: 1, sorte: 'masque' });
   L.push([l, bas, r, bas, o]);
@@ -192,6 +233,38 @@ function haieFace(L: Ligne[], D: Dalle[], l: number, r: number, haut: number, ba
   L.push([r, y, r, bas, o]);
   bosses(L, l, y, r, y, o, n);
   stries(L, [{ x: l, haut: y, bas }, { x: r, haut: y, bas }], o, proche ? 6 : 3);
+}
+
+/**
+ * 6.50 : le sol de la ville, dans le quadrilatère d'une case au sol (bord proche pa–pb, bord lointain qa–qb) :
+ * la chaussée, sombre, son bord de trottoir ; le passage piéton, ses bandes blanches, en travers de la marche
+ * (`travers`) ou dans le sens du regard.
+ */
+function solVille(L: Ligne[], D: Dalle[], c: Case, pa: Point, pb: Point, qa: Point, qb: Point, o: number, travers: boolean) {
+  const p = (u: number, v: number): Point => {
+    const ax = pa[0] + (pb[0] - pa[0]) * u;
+    const ay = pa[1] + (pb[1] - pa[1]) * u;
+    const bx = qa[0] + (qb[0] - qa[0]) * u;
+    const by = qa[1] + (qb[1] - qa[1]) * u;
+    return [ax + (bx - ax) * v, ay + (by - ay) * v];
+  };
+  if (c === 'Z') {
+    D.push({ pts: [pa, pb, qb, qa], o, sorte: 'chaussee' });
+    return;
+  }
+  // Le passage piéton : quatre bandes.
+  for (let j = 0; j < 4; j++) {
+    const s1 = 0.08 + j * 0.23;
+    const s2 = s1 + 0.12;
+    const pts: Point[] = travers ? [p(0.1, s1), p(0.9, s1), p(0.9, s2), p(0.1, s2)] : [p(s1, 0.04), p(s2, 0.04), p(s2, 0.96), p(s1, 0.96)];
+    D.push({ pts, o, sorte: 'zebre' });
+  }
+  L.push([pa[0], pa[1], pb[0], pb[1], o * 0.5]);
+}
+
+/** 6.50 : un passage piéton se traverse dans quel sens ? Là où ses voisins ne sont pas de la chaussée. */
+function traverseeVerticale(d: Donjon, x: number, y: number): boolean {
+  return caseEn(d, x, y - 1) !== 'Z' && caseEn(d, x, y + 1) !== 'Z';
 }
 
 /** 6.4.1 : une dalle d'eau au sol, entre deux bords (proche et lointain) : sa surface bleue, ses joints, ses rides. */
@@ -291,9 +364,18 @@ function paroiFace(L: Ligne[], D: Dalle[], c: Case, r: Rect, o: number, proche: 
     tracer(L, des.face, homographie([[r.l, haut], [r.r, haut], [r.r, r.b], [r.l, r.b]]), o);
     return;
   }
-  if (c === 'H') {
-    // 6.4.1 : une haie basse et taillée, le ciel au-dessus.
-    haieFace(L, D, r.l, r.r, r.t, r.b, o, Math.max(3, Math.round((r.r - r.l) / 28)), proche);
+  if (estHaie(c)) {
+    // 6.4.1 : une haie basse et taillée, le ciel au-dessus ; 6.50 : plus basse encore en ville.
+    haieFace(L, D, r.l, r.r, r.t, r.b, o, Math.max(3, Math.round((r.r - r.l) / 28)), proche, hauteurHaie(c));
+    return;
+  }
+  if (c === 'B' || c === 'Q') {
+    // 6.50 : la façade d'un immeuble, avec ou sans sa porte.
+    seg(r.l, r.b, r.r, r.b);
+    seg(r.l, r.t, r.l, r.b);
+    seg(r.r, r.t, r.r, r.b);
+    seg(r.l, r.t, r.r, r.t);
+    tracer(L, c === 'Q' ? FACADE_PORTE : FACADE, homographie([[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]]), o);
     return;
   }
   seg(r.l, r.b, r.r, r.b);
@@ -344,8 +426,8 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
   // 6.2 : à ciel ouvert, pas de plafond, et les étoiles (6.3 : aussi sur un coffre, un piège, une entrée posés dehors).
   const dehors = (k: number) => {
     const p = devant(d, k, 0);
-    // 6.4.1 : l'eau, les haies, les arbres et les rochers sont dehors aussi : pas de plafond au-dessus.
-    return dehorsEn(d, p.x, p.y) || 'WHAR'.includes(relative(d, k, 0));
+    // 6.4.1 : l'eau, les haies, les arbres et les rochers sont dehors aussi : pas de plafond au-dessus ; 6.50 : la ville aussi.
+    return dehorsEn(d, p.x, p.y) || 'WHARJBQ'.includes(relative(d, k, 0));
   };
   if (dehors(0)) etoiles(L, d.cap);
   for (let k = 0; k < loin; k++) {
@@ -380,10 +462,10 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
             homographie(cote < 0 ? [[xa, ya], [xb, yb], [xb, b.b], [xa, a.b]] : [[xb, yb], [xa, ya], [xa, a.b], [xb, b.b]]),
             o,
           );
-      } else if (c === 'H') {
+      } else if (estHaie(c)) {
         // 6.4.1 : une haie basse sur le côté, au sommet arrondi, et ses stries.
-        const ya = a.b - (a.b - a.t) * HAIE;
-        const yb = b.b - (b.b - b.t) * HAIE;
+        const ya = a.b - (a.b - a.t) * hauteurHaie(c);
+        const yb = b.b - (b.b - b.t) * hauteurHaie(c);
         D.push({ pts: [[xa, ya], [xb, yb], [xb, b.b], [xa, a.b]], o: 1, sorte: 'masque' });
         bosses(L, xa, ya, xb, yb, o, Math.max(2, 5 - k));
         seg(xa, a.b, xb, b.b, o);
@@ -395,6 +477,9 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
         seg(xa, a.b, xb, b.b, o);
         seg(xb, b.t, xb, b.b, o);
         if (k === 0) seg(xa, a.t, xa, a.b, o);
+        // 6.50 : la façade d'un immeuble, de côté, qui fuit vers l'horizon.
+        if (c === 'B' || c === 'Q')
+          tracer(L, c === 'Q' ? FACADE_PORTE : FACADE, homographie(cote < 0 ? [[xa, a.t], [xb, b.t], [xb, b.b], [xa, a.b]] : [[xb, b.t], [xa, a.t], [xa, a.b], [xb, b.b]]), o);
         // 6.8 : un mur libre sans dessin, de côté : un petit losange au milieu.
         if (c === 'L') {
           const m: Point = [(xa + xb) / 2, (a.t + a.b + b.t + b.b) / 4];
@@ -407,7 +492,8 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
         const pFond = bloqueVue(relative(d, k + 1, cote)) ? devant(d, k + 1, cote) : devant(d, k, cote * 2);
         const desFond = fond ? dessinDe(fond, pFond) : undefined;
         if (fond && desFond) paroiFace(L, D, fond, { l: Math.min(xa, xb), r: Math.max(xa, xb), t: b.t, b: b.b }, o, false, desFond);
-        else if (fond === 'H') haieFace(L, D, Math.min(xa, xb), Math.max(xa, xb), b.t, b.b, o, 2, false);
+        else if (fond && estHaie(fond)) haieFace(L, D, Math.min(xa, xb), Math.max(xa, xb), b.t, b.b, o, 2, false, hauteurHaie(fond));
+        else if (fond === 'B' || fond === 'Q') paroiFace(L, D, fond, { l: Math.min(xa, xb), r: Math.max(xa, xb), t: b.t, b: b.b }, o, false);
         else if (fond) {
           seg(xa, b.t, xb, b.t, o);
           seg(xa, b.b, xb, b.b, o);
@@ -426,6 +512,16 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
           const qb: [number, number] = cote < 0 ? [b.l, b.b] : [b.r + lb, b.b];
           if (c === 'W') eau(L, D, pa, pb, a.b, qa, qb, b.b, o, gel, ic);
           else neige(L, D, pa, pb, a.b, qa, qb, b.b, o, ic);
+        }
+        // 6.50 : la chaussée et le passage piéton, sur le côté.
+        if (c === 'Z' || c === 'X') {
+          const la = a.r - a.l;
+          const lb = b.r - b.l;
+          const pa: Point = cote < 0 ? [a.l - la, a.b] : [a.r, a.b];
+          const pb: Point = cote < 0 ? [a.l, a.b] : [a.r + la, a.b];
+          const qa: Point = cote < 0 ? [b.l - lb, b.b] : [b.r, b.b];
+          const qb: Point = cote < 0 ? [b.l, b.b] : [b.r + lb, b.b];
+          solVille(L, D, c, pa, pb, qa, qb, o, traverseeVerticale(d, pc.x, pc.y) === (d.cap % 2 === 0));
         }
         // Le sol du passage.
         seg(xa, a.b, xb, b.b, o * 0.45);
@@ -454,6 +550,7 @@ export function lignesVue(d: Donjon, D: Dalle[] = [], meteo?: MeteoDonjon, set?:
     const cf = relative(d, k, 0);
     const pf = devant(d, k, 0);
     if (k >= 1 && cf === 'W') eau(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, gel, indice(d, pf.x, pf.y));
+    else if (cf === 'Z' || cf === 'X') solVille(L, D, cf, [a.l, a.b], [a.r, a.b], [b.l, b.b], [b.r, b.b], o, traverseeVerticale(d, pf.x, pf.y) === (d.cap % 2 === 0));
     else if (enneige && solDehors(cf, pf)) neige(L, D, [a.l, a.b], [a.r, a.b], a.b, [b.l, b.b], [b.r, b.b], b.b, o, indice(d, pf.x, pf.y));
     // 6.8 : les dalles du sol et la voûte du set, dans la case devant (sous terre seulement).
     if ((sol || plafond) && cf !== 'W' && !bloqueVue(cf) && !dehorsEn(d, pf.x, pf.y)) {
@@ -614,6 +711,32 @@ function objet(d: Donjon, k: number, L: Ligne[], o: number) {
       [cx + R * 1.02, sol],
     ];
     for (let j = 0; j < roche.length - 1; j++) seg(roche[j]![0], roche[j]![1], roche[j + 1]![0], roche[j + 1]![1]);
+  } else if (c === 'U' || c === 'G') {
+    // 6.50 : le poteau de l'arrêt de bus (un petit autobus sur le panneau) ou de la station de taxi (un damier).
+    const px = cx + w * 1.1;
+    const haut = m.t + (m.b - m.t) * 0.22;
+    seg(px, sol, px, haut);
+    const pw = w * 0.9;
+    const ph = w * 0.62;
+    const t0 = haut - ph;
+    seg(px - pw, t0, px + pw, t0);
+    seg(px + pw, t0, px + pw, haut);
+    seg(px + pw, haut, px - pw, haut);
+    seg(px - pw, haut, px - pw, t0);
+    if (c === 'U') {
+      const bx = pw * 0.65;
+      const by = ph * 0.3;
+      const mid = t0 + ph / 2;
+      seg(px - bx, mid - by, px + bx, mid - by);
+      seg(px + bx, mid - by, px + bx, mid + by);
+      seg(px + bx, mid + by, px - bx, mid + by);
+      seg(px - bx, mid + by, px - bx, mid - by);
+      seg(px - bx * 0.5, mid + by, px - bx * 0.5, mid + by * 1.6);
+      seg(px + bx * 0.5, mid + by, px + bx * 0.5, mid + by * 1.6);
+    } else {
+      for (let j = 1; j < 4; j++) seg(px - pw + (2 * pw * j) / 4, t0, px - pw + (2 * pw * j) / 4, haut);
+      seg(px - pw, t0 + ph / 2, px + pw, t0 + ph / 2);
+    }
   } else obstacle(c, m, 0, L, o, arbreMort(i));
 }
 
@@ -628,7 +751,7 @@ export function VueFilDeFer({ d, alerte, meteo, ciel, son, set }: { d: Donjon; a
       <rect x="0.5" y="0.5" width={W - 1} height={W - 1} class="cadre" />
       {/* L'eau d'abord (dalles, joints, rides), puis le plein des haies qui la cachent, puis le fil de fer. */}
       {dalles.filter((p) => p.sorte !== 'masque').map((p, n) => (
-        <polygon key={`d${n}`} class={p.sorte === 'neige' ? 'dalle-neige' : p.sorte === 'glace' ? 'dalle-glace' : 'dalle-eau'} points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} opacity={p.o} />
+        <polygon key={`d${n}`} class={p.sorte === 'neige' ? 'dalle-neige' : p.sorte === 'glace' ? 'dalle-glace' : p.sorte === 'chaussee' ? 'dalle-chaussee' : p.sorte === 'zebre' ? 'dalle-zebre' : 'dalle-eau'} points={p.pts.map(([x, y]) => `${x},${y}`).join(' ')} opacity={p.o} />
       ))}
       {lignes.filter((l) => l[5]).map(([x1, y1, x2, y2, o, sorte], n) => (
         <line key={`e${n}`} x1={x1} y1={y1} x2={x2} y2={y2} opacity={o ?? 1} class={sorte} />
@@ -662,9 +785,16 @@ export function useSetMurs(id: string | undefined): SetMurs | undefined {
 // ---------------------------------------------------------------- la carte (cases vues)
 
 /** 6.2 : ce qui barre le passage quand on s'y cogne. */
-const OBSTACLES: Partial<Record<Case, Cle>> = { H: 'donjon.uneHaie', A: 'donjon.unArbre', R: 'donjon.unRocher', W: 'donjon.deLEau' };
-/** 6.2 : la couleur du dehors sur la carte. */
-const CARTE_DEHORS: Partial<Record<Case, string>> = { O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne' };
+const OBSTACLES: Partial<Record<Case, Cle>> = {
+  H: 'donjon.uneHaie', A: 'donjon.unArbre', R: 'donjon.unRocher', W: 'donjon.deLEau',
+  // 6.50 : la ville.
+  Z: 'ville.chaussee', B: 'ville.batiment', Q: 'ville.porteFermee', J: 'donjon.uneHaie',
+};
+/** 6.2 : la couleur du dehors sur la carte ; 6.50 : et de la ville. */
+const CARTE_DEHORS: Partial<Record<Case, string>> = {
+  O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne',
+  V: 'trottoir', X: 'pieton', U: 'bus', G: 'taxi', Z: 'chaussee', B: 'batiment', Q: 'porte', J: 'haie',
+};
 
 function Carte({ d }: { d: Donjon }) {
   const c = Math.max(4, Math.min(14, Math.floor(300 / Math.max(d.largeur, d.hauteur))));
@@ -711,10 +841,16 @@ type Etat =
   /** 6.3 : de l'eau devant : nager (un jet d'Athlétisme) ou rester sur la rive. */
   | { type: 'eau'; jet?: boolean }
   /** 6.5 : sous la neige, l'eau est gelée : traverser la glace (un jet d'Acrobaties) ou rester sur la rive. */
-  | { type: 'glace'; jet?: boolean };
+  | { type: 'glace'; jet?: boolean }
+  /** 6.50 : dans un bâtiment de la ville ; en attente d'un badge (Rencontre ou Lieu). */
+  | { type: 'batiment'; i: number; attente?: 'rencontre' | 'lieu' }
+  /** 6.50 : à l'arrêt de bus ou à la station de taxi, le choix de la destination. */
+  | { type: 'transport'; m: Transport; destinations?: Donjon[]; erreur?: string };
 
-function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
+function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSortir: () => void; onAller?: (d: Donjon, message?: string) => void; accueil?: string }) {
   const [d, setD] = useState(initial);
+  /** 6.50 : changer de donjon (le taxi, le bus) : l'écran des donjons ouvre l'autre partie. */
+  const allerAuDonjon = (x: Donjon, m?: string) => onAller?.(x, m);
   const reg = useReglages();
   const [etat, setEtat] = useState<Etat>({ type: 'rien' });
   /** 6.8 : le set de murs du donjon (ou celui des Réglages). */
@@ -725,7 +861,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   const [fuites, setFuites] = useState(0);
   const [carte, setCarte] = useState(false);
   const [fiche, setFiche] = useState<Creature>();
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useState<string | undefined>(accueil);
   /** Le récit de la dernière action, en lettres vertes sous la vue. */
   const [recit, setRecit] = useState<{ phrase: string; texte: string }>();
   const [b, setB] = useState<Bestiaire & { univers: Univers[] }>();
@@ -781,6 +917,8 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     const p = passages(x);
     const issue = issueIci(x);
     if (issue?.lieuId) setMessage(t('donjon.issueVers', { lieu: nomsLieux.get(issue.lieuId) ?? t('donjon.unLieu') }));
+    // 6.50 : l'arrêt de bus, la station de taxi.
+    else if (ici === 'U' || ici === 'G') setMessage(t(ici === 'U' ? 'ville.arret.bus' : 'ville.arret.taxi'));
     else if (ici === 'E')
       setMessage(
         t(p.monter && p.descendre ? 'donjon.echelleMonteDescend' : p.monter ? 'donjon.echelleMonte' : p.descendre ? 'donjon.echelleDescend' : 'donjon.echelle'),
@@ -993,6 +1131,38 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
   if (fiche) return <FicheCreature c={fiche} onRetour={() => setFiche(undefined)} retour={t('donjon.retour')} />;
 
   const pe = passages(d);
+  // 6.50 : en ville, la porte qu'on a devant soi, et l'arrêt où l'on se tient.
+  const porte = d.ville ? porteDevant(d) : undefined;
+  const ici = caseBrute(d, d.x, d.y);
+  const transportIci = (['bus', 'taxi'] as Transport[]).find((m) => CASE_TRANSPORT[m] === ici);
+  const entrer = (i: number) => {
+    const b = batimentEn(d, i);
+    void noterDonjon(base, t('ville.entre', { donjon: d.nom, nom: b.nom || t('ville.sansNom') }), 'lieu');
+    setEtat({ type: 'batiment', i });
+  };
+  /** Quitter la partie pour un autre écran : la Quête saura nous ramener devant cette porte. */
+  const sortirVers = (f: () => void) => {
+    retenirRetourVille(d.id);
+    f();
+  };
+  const partir = async (m: Transport, dest: Donjon) => {
+    const tf = tarifDe(d, m);
+    const b = payer(await lireBourse(base), tf.prix);
+    if (!b) return setEtat({ type: 'transport', m, destinations: etat.type === 'transport' ? etat.destinations ?? [] : [], erreur: t('ville.pasAssez', { prix: prixLisible(tf.prix) }) });
+    await base.meta.put({ cle: 'bourse', valeur: b });
+    try {
+      await laisserPasserTemps(base, tf.minutes / 60);
+    } catch {
+      // Hors d'une journée ouverte, le temps de la quête ne bouge pas.
+    }
+    await noterDonjon(base, t(`ville.trajet.${m}`, { donjon: d.nom, dest: dest.nom, duree: dureeLisible(tf.minutes), prix: prixLisible(tf.prix) }), 'route');
+    // On descend à l'arrêt du même transport, s'il y en a un ; sinon à l'entrée.
+    const arret = dest.cases.indexOf(CASE_TRANSPORT[m]);
+    const plan = dest.largeur * dest.hauteur;
+    const arrivee = arret >= 0 && arret < plan ? voir({ ...dest, x: arret % dest.largeur, y: Math.floor(arret / dest.largeur), z: 0 }) : dest;
+    const x = await enregistrerDonjon(base, arrivee);
+    allerAuDonjon(x, t('ville.arrive', { dest: x.nom }));
+  };
   /** Pour les raccourcis Monter et Descendre : l'échelle, ou l'escalier. */
   const parLa: ChoixComplement = caseBrute(d, d.x, d.y) === 'E' ? { cle: 'echelle', nom: NOMS_COMPLEMENTS.echelle } : { cle: 'escalier', nom: NOMS_COMPLEMENTS.escalier };
   const enCours = etat.type === 'action' ? (etat.verbe ? `> ${NOMS_VERBES[etat.verbe].toUpperCase()} …` : '> …') : undefined;
@@ -1001,7 +1171,7 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
     <section class="ecran donjon">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        {t('donjon.etage', { n: d.etage })}
+        {d.ville ? t('ville.titre') : t('donjon.etage', { n: d.etage })}
         {multi ? (d.origine === 'hasard' ? t('donjon.caveau') : t('donjon.niveauSur', { n: z + 1, total: nbNiveaux(d) })) : ''}
         {reg.donjonPosition ? '' : t('donjon.faceAu', { cap: NOMS_CAPS[d.cap]! })}
         {b && d.universId && d.universId !== SRD.id ? ` · ${b.univers.find((u) => u.id === d.universId)?.nom ?? ''}` : ''}
@@ -1057,6 +1227,23 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
               ↷
             </button>
           </div>
+          {(porte !== undefined || transportIci) && (
+            <div class="croix-donjon action-donjon ville-actions">
+              {porte !== undefined && (
+                <button class="action" onClick={() => entrer(porte)}>
+                  ⌂ {t('ville.entrerDans', { nom: batimentEn(d, porte).nom || t('ville.sansNom') })}
+                </button>
+              )}
+              {transportIci && (
+                <button
+                  class="action"
+                  onClick={async () => setEtat({ type: 'transport', m: transportIci, destinations: (await listerDonjons(base)).filter((x) => x.id !== d.id) })}
+                >
+                  {t(`ville.prendre.${transportIci}`)}
+                </button>
+              )}
+            </div>
+          )}
           <div class="croix-donjon action-donjon">
             {pe.monter && <button onClick={() => choisirComplement('monter', parLa)}>{t('donjon.monter')}</button>}
             <button class="action" onClick={() => setEtat({ type: 'action' })}>
@@ -1104,6 +1291,97 @@ function Partie({ initial, onSortir }: { initial: Donjon; onSortir: () => void }
           </div>
         </div>
       )}
+
+      {etat.type === 'batiment' && (() => {
+        const bat = batimentEn(d, etat.i);
+        const nom = bat.nom || t('ville.sansNom');
+        return (
+          <div class="carte batiment-ville">
+            <p class="meteo-titre">⌂ {nom}</p>
+            {!etat.attente ? (
+              <>
+                <p class="presage">{t('ville.queFaire')}</p>
+                <div class="bloc">
+                  {bat.choix.map((ch) => (
+                    <button
+                      key={ch}
+                      class="ligne"
+                      onClick={() => {
+                        if (ch === 'songe') sortirVers(() => allerA({ onglet: 'des', desVue: 'songe' }));
+                        else if (ch === 'films') sortirVers(() => allerA({ onglet: 'des', desVue: 'songe', banc: true }));
+                        else {
+                          retenirRetourVille(d.id);
+                          setEtat({ type: 'batiment', i: etat.i, attente: ch });
+                        }
+                      }}
+                    >
+                      <span class="ligne-texte">
+                        <span class="ligne-resume">{t(`ville.choix.${ch}`)}</span>
+                      </span>
+                      <span class="ligne-heure">▶</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p class="presage">{t(`ville.attente.${etat.attente}`, { nom })}</p>
+                <p class="contexte">{t('ville.attente.aide')}</p>
+                <div class="rangee">
+                  <Bouton discret onClick={() => (location.href = `?b=${etat.attente === 'rencontre' ? 'rencontre' : 'lieu'}&v=1`)}>
+                    {t('ville.sansBadge')}
+                  </Bouton>
+                </div>
+              </>
+            )}
+            <div class="rangee">
+              <Bouton
+                discret
+                onClick={() => {
+                  oublierRetourVille();
+                  setEtat({ type: 'rien' });
+                }}
+              >
+                {t('ville.ressortir')}
+              </Bouton>
+            </div>
+          </div>
+        );
+      })()}
+
+      {etat.type === 'transport' && (() => {
+        const tf = tarifDe(d, etat.m);
+        return (
+          <div class="carte transport-ville">
+            <p class="meteo-titre">{t(`ville.prendre.${etat.m}`)}</p>
+            <p class="contexte">{t('ville.tarif', { prix: prixLisible(tf.prix), duree: dureeLisible(tf.minutes) })}</p>
+            {etat.erreur && <p class="carte info">{etat.erreur}</p>}
+            <p class="presage">{t('ville.destination')}</p>
+            {etat.destinations?.length ? (
+              <div class="bloc">
+                {etat.destinations.map((x) => (
+                  <button key={x.id} class="ligne" onClick={() => void partir(etat.m, x)}>
+                    <span class="ligne-texte">
+                      <span class="ligne-resume">{x.nom}</span>
+                      <span class="ligne-joueur">
+                        {x.ville ? t('ville.titre') : NOMS_ORIGINES[x.origine]} · {x.largeur} × {x.hauteur}
+                      </span>
+                    </span>
+                    <span class="ligne-heure">▶</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p class="contexte">{t('ville.aucuneDestination')}</p>
+            )}
+            <div class="rangee">
+              <Bouton discret onClick={() => setEtat({ type: 'rien' })}>
+                {t('commun.annuler')}
+              </Bouton>
+            </div>
+          </div>
+        );
+      })()}
 
       {etat.type === 'test' && (
         <JetAction
@@ -1808,17 +2086,48 @@ const PINCEAUX = nommes<{ c: Case; cle: Cle }>([
   // 6.8 : le mur libre, dessiné dans le set.
   { c: 'L', cle: 'case.libre' },
 ]);
+/** 6.50 : les pinceaux de la ville (un donjon urbain ne garde que ceux-là, et l'entrée, l'arbre, le coffre, le piège). */
+const PINCEAUX_VILLE = nommes<{ c: Case; cle: Cle }>([
+  { c: 'V', cle: 'case.trottoir' },
+  { c: 'X', cle: 'case.pieton' },
+  { c: 'Z', cle: 'case.chaussee' },
+  { c: 'B', cle: 'case.batiment' },
+  { c: 'Q', cle: 'case.porte' },
+  { c: 'J', cle: 'case.haieBasse' },
+  { c: 'A', cle: 'case.arbre' },
+  { c: 'U', cle: 'case.bus' },
+  { c: 'G', cle: 'case.taxi' },
+  { c: 'D', cle: 'case.entree' },
+  { c: 'C', cle: 'case.coffre' },
+  { c: 'T', cle: 'case.piege' },
+]);
 const CLASSES_CASES: Record<Case, string> = {
   '#': 'mur', '.': 'sol', C: 'coffre', T: 'piege', S: 'escalier', D: 'depart', E: 'echelle', P: 'secret',
   O: 'dehors', H: 'haie', A: 'arbre', R: 'rocher', W: 'eau', K: 'caverne', L: 'libre',
+  V: 'trottoir', X: 'pieton', U: 'bus', G: 'taxi', Z: 'chaussee', B: 'batiment', Q: 'porte', J: 'haie-basse',
 };
-const SIGNES_CASES: Partial<Record<Case, string>> = { C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?', A: '♣', R: '●', W: '≈', K: '∩', L: '◆' };
+const SIGNES_CASES: Partial<Record<Case, string>> = {
+  C: '◈', T: '✕', S: '≡', D: '★', E: '⇅', P: '?', A: '♣', R: '●', W: '≈', K: '∩', L: '◆',
+  Q: '⌂', U: 'B', G: 'T', X: '≡',
+};
 const deux = (n: number) => String(n).padStart(2, '0');
 
 function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) => void }) {
   const [d, setD] = useState<Donjon>(initial);
-  const [pinceau, setPinceau] = useState<Case | 'declencheur'>('#');
+  /** 6.50 : la ville a ses pinceaux, un seul plan, ses portes nommées et ses tarifs. */
+  const ville = Boolean(d.ville) || estUrbain(d);
+  const [pinceau, setPinceau] = useState<Case | 'declencheur'>(ville ? 'V' : '#');
   const [z, setZ] = useState(0);
+  /** 6.50 : au-delà de 21 cases, on peint dans une fenêtre de 21 × 21 qu'on fait glisser (la loupe). */
+  const F = 21;
+  const [ox, setOx] = useState(0);
+  const [oy, setOy] = useState(0);
+  const fw = Math.min(F, d.largeur);
+  const fh = Math.min(F, d.hauteur);
+  const glisser = (dx: number, dy: number) => {
+    setOx((v) => Math.max(0, Math.min(d.largeur - fw, v + dx)));
+    setOy((v) => Math.max(0, Math.min(d.hauteur - fh, v + dy)));
+  };
   const [pointee, setPointee] = useState<{ x: number; y: number }>();
   const [edite, setEdite] = useState<Declencheur>();
   /** 5.6 : les lieux du carnet, pour « sous quel lieu ? » ; 5.7 : un lieu par entrée. */
@@ -1845,11 +2154,11 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
   const n = nbNiveaux(d);
   const plan = d.largeur * d.hauteur;
   const decls = d.declencheurs ?? [];
-  const c = Math.max(10, Math.min(24, Math.floor(340 / d.largeur)));
+  const c = Math.max(10, Math.min(24, Math.floor(340 / fw)));
   const sous = (e: PointerEvent) => {
     const svg = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-    const x = Math.floor(((e.clientX - svg.left) / svg.width) * d.largeur);
-    const y = Math.floor(((e.clientY - svg.top) / svg.height) * d.hauteur);
+    const x = ox + Math.floor(((e.clientX - svg.left) / svg.width) * fw);
+    const y = oy + Math.floor(((e.clientY - svg.top) / svg.height) * fh);
     if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur) return;
     setPointee({ x, y });
     if (pinceau !== 'declencheur') setD((v) => ({ ...v, cases: poserCase(v, x, y, pinceau, z) }));
@@ -1911,6 +2220,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           ))}
         </div>
       )}
+      {!ville && (
       <div class="univers-filtre niveaux-editeur">
         {Array.from({ length: n }, (_, k) => (
           <button key={k} class={z === k ? 'puce actif' : 'puce'} onClick={() => setZ(k)}>
@@ -1941,8 +2251,31 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           </button>
         )}
       </div>
+      )}
+      {ville && (
+        <fieldset class="tarifs-ville">
+          <legend>{t('ville.tarifs')}</legend>
+          {(['taxi', 'bus'] as Transport[]).map((m) => {
+            const tf = tarifDe(d, m);
+            const changer = (p: Partial<Tarif>) => setD((v) => ({ ...v, trajets: { ...v.trajets, [m]: { ...tarifDe(v, m), ...p } } }));
+            return (
+              <div key={m} class="tarif-ville">
+                <span>{t(`ville.nomTransport.${m}`)}</span>
+                <label>
+                  {t('ville.prix')}
+                  <input class="saisie" type="number" min={0} inputMode="numeric" value={tf.prix} onInput={(e) => changer({ prix: Math.max(0, Math.round(Number((e.target as HTMLInputElement).value) || 0)) })} />
+                </label>
+                <label>
+                  {t('ville.minutes')}
+                  <input class="saisie" type="number" min={0} step={15} inputMode="numeric" value={tf.minutes} onInput={(e) => changer({ minutes: Math.max(0, Math.round(Number((e.target as HTMLInputElement).value) || 0)) })} />
+                </label>
+              </div>
+            );
+          })}
+        </fieldset>
+      )}
       <div class="univers-filtre">
-        {PINCEAUX.map((p) => (
+        {(ville ? PINCEAUX_VILLE : PINCEAUX).map((p) => (
           <button key={p.c} class={pinceau === p.c ? 'puce actif' : 'puce'} onClick={() => setPinceau(p.c)}>
             {SIGNES_CASES[p.c] ? `${SIGNES_CASES[p.c]} ` : ''}
             {p.nom}
@@ -1955,11 +2288,30 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       <p class="contexte">
         {pinceau === 'declencheur'
           ? t('editeur.toucheCase')
-          : t('editeur.aide')}
+          : ville
+            ? t('ville.editeurAide')
+            : t('editeur.aide')}
       </p>
+      {(d.largeur > F || d.hauteur > F) && (
+        <div class="loupe-editeur">
+          <button class="choix mini" aria-label={t('editeur.loupe.gauche')} disabled={ox === 0} onClick={() => glisser(-7, 0)}>
+            ◀
+          </button>
+          <button class="choix mini" aria-label={t('editeur.loupe.haut')} disabled={oy === 0} onClick={() => glisser(0, -7)}>
+            ▲
+          </button>
+          <span>{t('editeur.loupe', { x1: deux(ox), x2: deux(ox + fw - 1), y1: deux(oy), y2: deux(oy + fh - 1) })}</span>
+          <button class="choix mini" aria-label={t('editeur.loupe.bas')} disabled={oy + fh >= d.hauteur} onClick={() => glisser(0, 7)}>
+            ▼
+          </button>
+          <button class="choix mini" aria-label={t('editeur.loupe.droite')} disabled={ox + fw >= d.largeur} onClick={() => glisser(7, 0)}>
+            ▶
+          </button>
+        </div>
+      )}
       <svg
         class="editeur-donjon"
-        viewBox={`0 0 ${d.largeur * c} ${d.hauteur * c}`}
+        viewBox={`0 0 ${fw * c} ${fh * c}`}
         onPointerDown={(e) => {
           peint.current = pinceau !== 'declencheur';
           (e.currentTarget as SVGSVGElement).setPointerCapture?.(e.pointerId);
@@ -1971,25 +2323,27 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         {[...d.cases.slice(z * plan, (z + 1) * plan)].map((k, i) => {
           const x = i % d.largeur;
           const y = Math.floor(i / d.largeur);
+          // 6.50 : seule la fenêtre de la loupe se peint ; les cases y sont placées depuis son coin.
+          if (x < ox || y < oy || x >= ox + fw || y >= oy + fh) return null;
           // Ce qui est au-dessus ou dessous, à la même place : pour aligner échelles et escaliers.
           const voisin = [z - 1, z + 1].some((zz) => zz >= 0 && zz < n && ['E', 'S', 'K'].includes(d.cases[zz * plan + i]!));
           const marque = decls.some((dc) => dc.x === x && dc.y === y && dc.z === z);
           return (
             <g key={i}>
-              <rect x={x * c} y={y * c} width={c} height={c} class={`ed-${CLASSES_CASES[k as Case]}${pointee?.x === x && pointee.y === y ? ' ed-pointee' : ''}`} />
+              <rect x={(x - ox) * c} y={(y - oy) * c} width={c} height={c} class={`ed-${CLASSES_CASES[k as Case]}${pointee?.x === x && pointee.y === y ? ' ed-pointee' : ''}`} />
               {SIGNES_CASES[k as Case] ? (
-                <text x={x * c + c / 2} y={y * c + c * 0.72} font-size={c * 0.6} text-anchor="middle">
+                <text x={(x - ox) * c + c / 2} y={(y - oy) * c + c * 0.72} font-size={c * 0.6} text-anchor="middle">
                   {SIGNES_CASES[k as Case]}
                 </text>
               ) : (
                 voisin && (
-                  <text x={x * c + c / 2} y={y * c + c * 0.72} font-size={c * 0.6} text-anchor="middle" class="ed-fantome">
+                  <text x={(x - ox) * c + c / 2} y={(y - oy) * c + c * 0.72} font-size={c * 0.6} text-anchor="middle" class="ed-fantome">
                     ⇅
                   </text>
                 )
               )}
               {marque && (
-                <text x={x * c + c * 0.82} y={y * c + c * 0.38} font-size={c * 0.42} text-anchor="middle" class="ed-declencheur">
+                <text x={(x - ox) * c + c * 0.82} y={(y - oy) * c + c * 0.38} font-size={c * 0.42} text-anchor="middle" class="ed-declencheur">
                   !
                 </text>
               )}
@@ -2004,6 +2358,35 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         </p>
       )}
 
+      {/* 6.50 : la porte touchée : son nom et ce qu'on y fait. */}
+      {ville && pointee && caseBrute(d, pointee.x, pointee.y, 0) === 'Q' && pinceau !== 'declencheur' && (() => {
+        const i = indice(d, pointee.x, pointee.y, 0);
+        const bat = batimentEn(d, i);
+        const changer = (b: Partial<Batiment>) => setD((v) => ({ ...v, batiments: { ...v.batiments, [i]: { ...batimentEn(v, i), ...b } } }));
+        return (
+          <div class="carte batiment-editeur">
+            <p class="meteo-titre">
+              ⌂ {t('ville.porteIci')} · {t('editeur.pos', { x: deux(pointee.x), y: deux(pointee.y) })}
+            </p>
+            <label class="champ">
+              {t('ville.nomBatiment')}
+              <input class="saisie" value={bat.nom} placeholder={t('ville.sansNom')} onInput={(e) => changer({ nom: (e.target as HTMLInputElement).value })} />
+            </label>
+            <p class="champ-titre">{t('ville.onYFait')}</p>
+            {CHOIX_BATIMENT.map((ch) => (
+              <label key={ch} class="case-a-cocher">
+                <input
+                  type="checkbox"
+                  checked={bat.choix.includes(ch)}
+                  onChange={(e) => changer({ choix: CHOIX_BATIMENT.filter((x) => (x === ch ? (e.target as HTMLInputElement).checked : bat.choix.includes(x))) })}
+                />{' '}
+                {t(`ville.choix.${ch}`)}
+              </label>
+            ))}
+          </div>
+        );
+      })()}
+      {ville && pinceau === 'Q' && !(pointee && caseBrute(d, pointee.x, pointee.y, 0) === 'Q') && <p class="contexte">{t('ville.toucherPorte')}</p>}
       {pinceau === 'declencheur' && pointee && (
         <div class="carte">
           <p class="meteo-titre">
@@ -2039,14 +2422,25 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       <div class="rangee">
         <Bouton
           onClick={() => {
-            if (!/[.D]/.test(d.cases)) return;
+            if (!/[.DVXUG]/.test(d.cases)) return;
             const grille = { largeur: d.largeur, hauteur: d.hauteur, cases: d.cases };
             const x = nouveauDonjon(grille, d.nom.trim() || t('editeur.sansNom'), d.origine === 'csv' ? 'csv' : 'dessin', {
               ...(d.universId ? { universId: d.universId } : {}),
               portes: Object.fromEntries(portes.flatMap((p) => (p.lieuId ? [[p.i, p.lieuId]] : []))),
               ...(decls.length ? { declencheurs: decls } : {}),
             });
-            onFini({ ...x, id: initial.id, creeLe: initial.creeLe, ...(d.peuplement ? { peuplement: d.peuplement } : {}), ...(d.setId ? { setId: d.setId } : {}) });
+            // 6.50 : les bâtiments des portes qui existent encore, les tarifs, et la ville reste une ville.
+            const batiments = Object.fromEntries(Object.entries(d.batiments ?? {}).filter(([i]) => d.cases[Number(i)] === 'Q'));
+            onFini({
+              ...x,
+              id: initial.id,
+              creeLe: initial.creeLe,
+              ...(d.peuplement ? { peuplement: d.peuplement } : {}),
+              ...(d.setId ? { setId: d.setId } : {}),
+              ...(ville ? { ville: true, origine: d.origine } : {}),
+              ...(Object.keys(batiments).length ? { batiments } : {}),
+              ...(d.trajets ? { trajets: d.trajets } : {}),
+            });
           }}
         >
           {t('editeur.enregistrer')}
@@ -2258,14 +2652,22 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
 
-export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?: { id: string; nom: string } }) {
+export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
+  // 6.50 : le retour en ville, après un badge, un film ou des photos : devant la porte d'où l'on était parti.
+  useEffect(() => {
+    if (!ouvrir) return;
+    oublierRetourVille();
+    void base.donjons.get(ouvrir).then((d) => d && setVue({ type: 'jeu', d }));
+  }, [ouvrir]);
   const [liste, setListe] = useState<Donjon[]>();
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
   const [taille, setTaille] = useState(1);
+  /** 6.50 : la taille d'une ville (21, 31, 41). */
+  const [tailleVille, setTailleVille] = useState(0);
   /** 6.3 : sous terre, en forêt, en labyrinthe de haies, ou des ruines dans les bois. */
   const [style, setStyle] = useState<StyleDonjon>('interieur');
   /** 6.8 : les murs du donjon tiré au hasard (sinon, le set par défaut). */
@@ -2318,6 +2720,8 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
       <Partie
         key={vue.d.id}
         initial={vue.d}
+        {...(vue.message ? { accueil: vue.message } : {})}
+        onAller={(d, message) => setVue({ type: 'jeu', d, ...(message ? { message } : {}) })}
         onSortir={() => {
           void recharger();
           setVue({ type: 'liste' });
@@ -2372,6 +2776,18 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
   const creer = async () => {
     const d = nouveauDonjon(avecCaveau(genererDonjon(1, Math.random, [15, 23, 31][taille], style), Math.random), choisir(nomsDonjons(style), Math.random), 'hasard', { universId: choixUnivers });
     if (setHasard) d.setId = setHasard;
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
+    setVue({ type: 'jeu', d });
+  };
+  // 6.50 : une ville au hasard : ses rues, ses bâtiments nommés ; ou une ville à dessiner.
+  const creerVille = async () => {
+    const q = genererQuartier(TAILLES_VILLE[tailleVille]!, Math.random);
+    const d = nouveauDonjon(q, choisir(t('ville.quartiers').split('|'), Math.random), 'hasard', {
+      universId: choixUnivers,
+      ville: true,
+      batiments: nommerBatiments(q.portes, t('ville.batiments').split('|'), Math.random),
+    });
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('liste.onDescend', { nom: d.nom }), 'lieu');
     setVue({ type: 'jeu', d });
@@ -2457,6 +2873,31 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
             <ChoixSet valeur={setHasard} onChange={setSetHasard} />
             <Bouton onClick={() => void creer()}>{t('liste.descendre')}</Bouton>
           </div>
+          <div class="proposition">
+            <span class="proposition-titre">{t('ville.titre')}</span>
+            <span class="proposition-texte">{t('ville.aide')}</span>
+            <div class="univers-filtre">
+              {t('ville.tailles')
+                .split('|')
+                .map((nom, i) => (
+                  <button key={nom} class={tailleVille === i ? 'puce actif' : 'puce'} onClick={() => setTailleVille(i)}>
+                    {nom}
+                  </button>
+                ))}
+            </div>
+            <div class="rangee">
+              <Bouton onClick={() => void creerVille()}>{t('ville.hasard')}</Bouton>
+              <Bouton
+                discret
+                icone="modifier"
+                onClick={() =>
+                  setVue({ type: 'editeur', d: { ...nouveauDonjon(grilleVilleVide(TAILLES_VILLE[tailleVille]!), t('ville.titre'), 'dessin', { ville: true }), universId: choixUnivers } })
+                }
+              >
+                {t('ville.dessiner')}
+              </Bouton>
+            </div>
+          </div>
           <button class="proposition" onClick={() => fichier.current?.click()}>
             <span class="proposition-titre">{t('liste.csv')}</span>
             <span class="proposition-texte">{t('liste.csvAide')}</span>
@@ -2498,7 +2939,7 @@ export function EcranDonjons({ onTermine, lieu }: { onTermine: () => void; lieu?
               <span class="ligne-heure">▶</span>
             </button>
             <div class="rangee">
-              {d.origine !== 'hasard' && (
+              {(d.origine !== 'hasard' || d.ville) && (
                 <Bouton discret icone="modifier" onClick={() => setVue({ type: 'editeur', d })}>
                   {t('liste.modifier')}
                 </Bouton>

@@ -1176,6 +1176,23 @@ export const CHAPITRES: Chapitre[] = [
             backup). Whoever imports it populates it.
           </li>
           <li>
+            <strong>The town</strong>: an urban dungeon, always on a single
+            level, small (21), medium (31) or large (41), at random, drawn or
+            in CSV (15 sidewalk, 16 roadway, 17 crosswalk, 18 building, 19 door,
+            20 low hedge, 21 bus stop, 22 taxi). You only walk on the sidewalk;
+            the roadway can be seen but only crossed on a crosswalk. Trees, low
+            hedges and façades line the street. Facing a door, “⌂ Enter”: each
+            building has its name and what you do there (in the editor, tap
+            the door): look at photos (the Reverie), a film (the editing
+            bench), wait for an Encounter badge or a Place badge. Then “↩ Back
+            to town” on the Quest takes you back to the door. On a bus stop or
+            a taxi rank, you leave for another dungeon: you pay from the purse
+            (taxi 5 sp, bus 5 cp) and quest time moves on (taxi 1 h 30, bus
+            4 h 30); prices and times are set in the editor. Encounters while
+            walking are set as elsewhere. And on the road, you can also travel
+            by train, by car or by plane.
+          </li>
+          <li>
             <strong>Wall sets</strong>: your own walls, to draw (“Wall sets”, at
             the top of the dungeon list). A set gathers the wall, the floor,
             the ceiling, the outdoor hedge, the secret passage and a free wall

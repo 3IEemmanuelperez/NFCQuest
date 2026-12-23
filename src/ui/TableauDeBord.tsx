@@ -16,6 +16,7 @@ import { MesQuetes } from "./quetes";
 import { ICONES, type NomIcone } from "./icones";
 import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
+import { lireRetourVille } from "../domaine/donjon";
 import { t } from "../i18n";
 import { BandeauVoyage } from "./paysage";
 import { actionsOuvertes, resumeAction, type ActionRecit } from "../domaine/actionRecit";
@@ -79,7 +80,8 @@ export function TableauDeBord({
   onNotice: () => void;
   onCarte: () => void;
   /** 3.0 : le Donjon en fil de fer. */
-  onDonjons: () => void;
+  /** 6.50 : avec un identifiant, on rouvre ce donjon (le retour en ville). */
+  onDonjons: (ouvrir?: Id) => void;
   /** 6.42 : les voyages étoilés. */
   onVoyages: () => void;
   onReglages: () => void;
@@ -196,6 +198,9 @@ export function TableauDeBord({
 
       <CarteHeros onChange={() => setRev((r) => r + 1)} />
 
+      {/* 6.50 : revenir dans la ville, devant la porte du bâtiment d'où l'on attendait un badge. */}
+      <RetourVille onDonjons={onDonjons} />
+
       {/* 6.45 : L'inspiration Céleste : les badges, à toucher sans NFC (ils gardent leurs noms). */}
       <details class="inspiration-celeste">
         <summary>
@@ -281,7 +286,7 @@ export function TableauDeBord({
           onClick={() => onAventures()}
         />
         <Tuile icone="carte" nom={t("accueil.atlas")} large onClick={onCarte} />
-        <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={onDonjons} />
+        <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={() => onDonjons()} />
         {/* 6.42 : les voyages étoilés. */}
         <Tuile icone="route" nom={t("accueil.voyages")} large onClick={onVoyages} />
         <Tuile icone="inventaire" nom={t("accueil.inventaire")} onClick={onInventaire} />
@@ -379,5 +384,22 @@ function Tuile({
       <span class="tuile-nom">{nom}</span>
       {detail && <span class="tuile-detail">{detail}</span>}
     </button>
+  );
+}
+
+/** 6.50 : le bouton du retour en ville, tant qu'un bâtiment attend notre retour. */
+function RetourVille({ onDonjons }: { onDonjons: (ouvrir?: Id) => void }) {
+  const [nom, setNom] = useState<string>();
+  const id = lireRetourVille();
+  useEffect(() => {
+    if (id) void base.donjons.get(id).then((d) => setNom(d?.nom));
+  }, [id]);
+  if (!id || !nom) return null;
+  return (
+    <div class="rangee retour-ville">
+      <Bouton icone="donjon" onClick={() => onDonjons(id)}>
+        {t("ville.retour", { nom })}
+      </Bouton>
+    </div>
   );
 }

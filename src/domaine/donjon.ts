@@ -12,6 +12,7 @@ import type { Declencheur } from './actions';
 import type { Fp } from './combat';
 import { t, type Cle, locale } from '../i18n';
 import { type Carac } from './bestiaire';
+import { libelleBourse, type Bourse } from './trouvailles';
 
 /**
  * Les cases : '#' mur, '.' couloir, 'C' coffre, 'T' piège (caché), 'S' escalier, 'D' entrée (5.7 : il peut y en avoir plusieurs),
@@ -19,8 +20,11 @@ import { type Carac } from './bestiaire';
  * 6.2, le dehors : 'H' haie (un mur végétal), 'A' arbre, 'R' rocher, 'W' eau (on les voit mais on ne les traverse pas),
  * 'O' sol à ciel ouvert, 'K' entrée de caverne (elle descend, comme un escalier).
  * 6.8 : 'L' mur libre (un mur dessiné par le joueur dans son set : statue, tapisserie, grille…).
+ * 6.50, la ville (toujours sur un seul plan) : 'V' trottoir, 'X' passage piéton, 'U' arrêt de bus, 'G' station de
+ * taxi (on y marche) ; 'Z' chaussée (on la voit, on ne la traverse pas) ; 'B' bâtiment, 'Q' porte d'un bâtiment
+ * (on y entre en lui faisant face), 'J' haie basse.
  */
-export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P' | 'H' | 'A' | 'R' | 'W' | 'O' | 'K' | 'L';
+export type Case = '#' | '.' | 'C' | 'T' | 'S' | 'D' | 'E' | 'P' | 'H' | 'A' | 'R' | 'W' | 'O' | 'K' | 'L' | 'V' | 'X' | 'U' | 'G' | 'Z' | 'B' | 'Q' | 'J';
 export type Cap = 0 | 1 | 2 | 3; // 0 Nord, 1 Est, 2 Sud, 3 Ouest
 export type OrigineDonjon = 'hasard' | 'csv' | 'dessin';
 
@@ -70,11 +74,41 @@ export interface Donjon {
   peuplement?: Peuplement;
   /** 6.8 : le set de murs de ce donjon (sinon, celui des Réglages). */
   setId?: Id;
+  /** 6.50 : un donjon de ville (un seul plan, des trottoirs, des bâtiments, le taxi et le bus). */
+  ville?: boolean;
+  /** 6.50 : les bâtiments de la ville : indice d'une porte ('Q') → son nom et ce qu'on y fait. */
+  batiments?: Record<number, Batiment>;
+  /** 6.50 : les tarifs du taxi et du bus au départ de ce donjon (sinon, ceux par défaut). */
+  trajets?: Partial<Record<Transport, Tarif>>;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
   majLe: string;
 }
+
+/** 6.50 : ce qu'on fait dans un bâtiment : regarder des photos (le Songe), un film (les montages), attendre un badge. */
+export type ChoixBatiment = 'songe' | 'films' | 'rencontre' | 'lieu';
+export const CHOIX_BATIMENT: ChoixBatiment[] = ['songe', 'films', 'rencontre', 'lieu'];
+export interface Batiment {
+  nom: string;
+  choix: ChoixBatiment[];
+}
+/** 6.50 : les deux façons de changer de donjon en ville. */
+export type Transport = 'taxi' | 'bus';
+/** Un tarif : le prix en pièces de cuivre, la durée en minutes. */
+export interface Tarif {
+  prix: number;
+  minutes: number;
+}
+/** Taxi : 5 pa, 1 h 30 ; bus : 5 pc, trois fois plus long. */
+export const TARIFS: Record<Transport, Tarif> = { taxi: { prix: 50, minutes: 90 }, bus: { prix: 5, minutes: 270 } };
+export const tarifDe = (d: Pick<Donjon, 'trajets'>, m: Transport): Tarif => ({ ...TARIFS[m], ...d.trajets?.[m] });
+/** La case du transport : 'U' l'arrêt de bus, 'G' la station de taxi. */
+export const CASE_TRANSPORT: Record<Transport, Case> = { bus: 'U', taxi: 'G' };
+/** Le bâtiment d'une porte : le sien, ou une porte sans nom qui propose tout. */
+export const batimentEn = (d: Pick<Donjon, 'batiments'>, i: number): Batiment => d.batiments?.[i] ?? { nom: '', choix: [...CHOIX_BATIMENT] };
+/** Un donjon de ville : il a des trottoirs. */
+export const estUrbain = (d: Grille) => /[VXUG]/.test(d.cases);
 
 const IDS_CAPS = ['nord', 'est', 'sud', 'ouest'] as const;
 /** Nord, Est, Sud, Ouest : lus dans la langue courante (NOMS_CAPS[0], NOMS_CAPS.map…). */
@@ -117,10 +151,12 @@ export function caseBrute(d: Grille, x: number, y: number, z = d.z ?? 0): Case {
   return d.cases[indice(d, x, y, z)] as Case;
 }
 
-/** Une case qu'on ne traverse pas : un mur, une haie, un arbre, un rocher, l'eau (6.2). */
-export const estMur = (c: Case) => c === '#' || c === 'L' || c === 'H' || c === 'A' || c === 'R' || c === 'W';
-/** Une paroi : elle arrête le regard (un mur, une haie). Un arbre, un rocher ou l'eau laissent voir derrière. */
-export const bloqueVue = (c: Case) => c === '#' || c === 'H' || c === 'L';
+/** Une case qu'on ne traverse pas : un mur, une haie, un arbre, un rocher, l'eau (6.2) ; la chaussée, un bâtiment (6.50). */
+export const estMur = (c: Case) => '#LHARWZBQJ'.includes(c);
+/** Une paroi : elle arrête le regard (un mur, une haie, un bâtiment). Un arbre, un rocher, l'eau ou la chaussée laissent voir derrière. */
+export const bloqueVue = (c: Case) => '#HLBQJ'.includes(c);
+/** 6.50 : la ville à ciel ouvert : le trottoir, le passage piéton, les arrêts, la chaussée. */
+export const solDeVille = (c: Case) => 'VXUGZ'.includes(c);
 /** Ce qui fait descendre : un escalier, une entrée de caverne (6.2). */
 export const descend = (c: Case) => c === 'S' || c === 'K';
 
@@ -130,9 +166,12 @@ export const descend = (c: Case) => c === 'S' || c === 'K';
  */
 export function dehorsEn(d: Grille & { ouverts?: number[] }, x: number, y: number, z = d.z ?? 0): boolean {
   const c = caseEn(d, x, y, z);
-  if (c === 'O') return true;
+  if (c === 'O' || solDeVille(c)) return true;
   if (c !== 'C' && c !== 'T' && c !== 'D' && c !== 'K') return false;
-  return [0, 1, 2, 3].some((k) => caseEn(d, x + DX[k as Cap], y + DY[k as Cap], z) === 'O');
+  return [0, 1, 2, 3].some((k) => {
+    const v = caseEn(d, x + DX[k as Cap], y + DY[k as Cap], z);
+    return v === 'O' || solDeVille(v);
+  });
 }
 
 /** 6.3 : nager devant soi : la rive d'en face, si l'on peut y prendre pied, après une ou plusieurs cases d'eau. */
@@ -288,6 +327,136 @@ export function habiller(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, style
   return { largeur: L, hauteur: H, cases };
 }
 
+/** 6.50 : les tailles d'un quartier (petit, moyen, grand), toujours sur un seul plan. */
+export const TAILLES_VILLE = [21, 31, 41] as const;
+
+/**
+ * 6.50 : un quartier au hasard. Une rue tous les dix pas, dans les deux sens : deux files de chaussée bordées
+ * d'un trottoir de chaque côté ; un passage piéton là où le trottoir traverse la rue. Entre les rues, des pâtés
+ * de bâtiments, avec leurs portes sur le trottoir, quelques jardins (haies basses, arbres) ; un arrêt de bus et
+ * une station de taxi sur le trottoir ; l'entrée au bord du quartier. Tout trottoir rejoint tous les autres.
+ */
+export function genererQuartier(taille: number, h: Hasard): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> & { portes: number[] } {
+  const n = Math.max(11, Math.min(100, taille));
+  // Le rôle d'une rangée : 'z' chaussée, 'v' trottoir, 'b' pâté de maisons.
+  const role = (k: number) => {
+    const m = k % 10;
+    return m === 4 || m === 5 ? 'z' : m === 3 || m === 6 ? 'v' : 'b';
+  };
+  const g: Case[] = [];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const rx = role(x);
+      const ry = role(y);
+      if (rx === 'z' && ry === 'z') g.push('Z');
+      // Le trottoir qui traverse la rue : un passage piéton.
+      else if ((rx === 'z' && ry === 'v') || (ry === 'z' && rx === 'v')) g.push('X');
+      else if (rx === 'z' || ry === 'z') g.push('Z');
+      else if (rx === 'v' || ry === 'v') g.push('V');
+      else g.push('B');
+    }
+  // Le quartier se ferme sur ses bords : les rues finissent contre une façade.
+  for (let k = 0; k < n * n; k++) if (k < n || k >= n * (n - 1) || k % n === 0 || k % n === n - 1) g[k] = 'B';
+  const lit = (x: number, y: number): Case => (x < 0 || y < 0 || x >= n || y >= n ? 'B' : g[y * n + x]!);
+  const pose = (x: number, y: number, c: Case) => (g[y * n + x] = c);
+  const voisinTrottoir = (x: number, y: number) => [0, 1, 2, 3].some((k) => lit(x + DX[k as Cap], y + DY[k as Cap]) === 'V');
+  // Les façades : une porte de temps en temps, un jardin (haie basse, arbre) ailleurs.
+  const portes: number[] = [];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      if (lit(x, y) !== 'B' || !voisinTrottoir(x, y)) continue;
+      const r = h();
+      if (r < 0.2) {
+        pose(x, y, 'Q');
+        portes.push(y * n + x);
+      } else if (r < 0.3) pose(x, y, 'J');
+      else if (r < 0.36) pose(x, y, 'A');
+    }
+  // Au moins une porte.
+  if (!portes.length) {
+    const i = g.findIndex((c, k) => c === 'B' && voisinTrottoir(k % n, Math.floor(k / n)));
+    if (i >= 0) {
+      g[i] = 'Q';
+      portes.push(i);
+    }
+  }
+  // L'arrêt de bus et la station de taxi, sur deux trottoirs.
+  const trottoirs = () => g.flatMap((c, i) => (c === 'V' ? [i] : []));
+  for (const c of ['U', 'G'] as const) {
+    const l = trottoirs();
+    if (l.length) g[l[Math.floor(h() * l.length)]!] = c;
+  }
+  // L'entrée : le premier trottoir, en haut à gauche du quartier.
+  const entree = trottoirs()[0];
+  if (entree !== undefined) g[entree] = 'D';
+  return { largeur: n, hauteur: n, cases: g.join(''), portes };
+}
+
+/** 6.50 : des noms de bâtiments, pour les portes d'un quartier au hasard. */
+export function nommerBatiments(portes: number[], noms: string[], h: Hasard): Record<number, Batiment> {
+  const reste = [...noms];
+  const r: Record<number, Batiment> = {};
+  for (const i of portes) {
+    if (!reste.length) reste.push(...noms);
+    const nom = reste.splice(Math.floor(h() * reste.length), 1)[0]!;
+    r[i] = { nom, choix: [...CHOIX_BATIMENT] };
+  }
+  return r;
+}
+
+/** 6.50 : payer `prix` pièces de cuivre, en faisant la monnaie ; rien si la bourse n'y suffit pas. */
+export function payer(b: Bourse, prix: number): Bourse | undefined {
+  const total = b.po * 100 + b.pa * 10 + b.pc;
+  if (total < prix) return undefined;
+  let reste = total - prix;
+  const po = Math.min(b.po, Math.floor(reste / 100));
+  reste -= po * 100;
+  const pa = Math.min(b.pa + (b.po - po) * 10, Math.floor(reste / 10));
+  return { po, pa, pc: reste - pa * 10 };
+}
+/** 6.50 : un prix en pièces de cuivre, lisible : « 5 pa », « 1 po, 2 pa », « gratuit ». */
+export function prixLisible(prix: number): string {
+  if (prix <= 0) return t('ville.gratuit');
+  return libelleBourse({ po: Math.floor(prix / 100), pa: Math.floor((prix % 100) / 10), pc: prix % 10 });
+}
+/** 6.50 : une durée en minutes : « 1 h 30 », « 4 h 30 », « 45 min ». */
+export function dureeLisible(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  if (!h) return t('ville.dureeM', { m });
+  return m ? t('ville.dureeHM', { h, m: String(m).padStart(2, '0') }) : t('ville.dureeH', { h });
+}
+
+/** 6.50 : le donjon de ville où revenir après un badge, un film ou des photos pris dans un bâtiment. */
+const CLE_RETOUR_VILLE = 'nfcquest.ville.retour';
+export function retenirRetourVille(id: Id) {
+  try {
+    localStorage.setItem(CLE_RETOUR_VILLE, id);
+  } catch {
+    // Sans stockage, pas de retour proposé : on retrouve le donjon dans la liste.
+  }
+}
+export function lireRetourVille(): Id | undefined {
+  try {
+    return localStorage.getItem(CLE_RETOUR_VILLE) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+export function oublierRetourVille() {
+  try {
+    localStorage.removeItem(CLE_RETOUR_VILLE);
+  } catch {
+    // rien à oublier
+  }
+}
+
+/** La porte que le héros a devant lui (en ville). */
+export function porteDevant(d: Donjon): number | undefined {
+  const p = devant(d, 1, 0);
+  return caseEn(d, p.x, p.y) === 'Q' ? indice(d, p.x, p.y) : undefined;
+}
+
 /** Les distances (en pas) depuis une case, pour placer l'escalier au plus loin. */
 export function distances(d: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>, x0: number, y0: number): number[] {
   const dist = Array.from({ length: d.largeur * d.hauteur }, () => -1);
@@ -343,13 +512,17 @@ function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | und
 /**
  * 0 = couloir, 1 = mur, comme le DC06c du PicoCalc ; en plus, 2 = coffre, 3 = piège, 4 = escalier,
  * 5 = entrée (une ou plusieurs), 6 = échelle, 7 = passage secret ; 6.2, le dehors : 8 = haie, 9 = arbre,
- * 10 = rocher, 11 = eau, 12 = sol à ciel ouvert, 13 = entrée de caverne. Plusieurs niveaux : une ligne « --- » entre deux.
+ * 10 = rocher, 11 = eau, 12 = sol à ciel ouvert, 13 = entrée de caverne ; 6.8 : 14 = mur libre ; 6.50, la ville :
+ * 15 = trottoir, 16 = chaussée, 17 = passage piéton, 18 = bâtiment, 19 = porte, 20 = haie basse, 21 = arrêt de bus,
+ * 22 = station de taxi. Plusieurs niveaux : une ligne « --- » entre deux.
  * Les bords sont remis en mur, sauf s'ils sont déjà un obstacle (une haie, des arbres…).
  * Séparateurs acceptés : virgule, point-virgule, tabulation, espace.
  */
 const CODES_CSV: Record<string, Case> = {
   '0': '.', '1': '#', '2': 'C', '3': 'T', '4': 'S', '5': 'D', '6': 'E', '7': 'P',
   '8': 'H', '9': 'A', '10': 'R', '11': 'W', '12': 'O', '13': 'K', '14': 'L',
+  // 6.50, la ville.
+  '15': 'V', '16': 'Z', '17': 'X', '18': 'B', '19': 'Q', '20': 'J', '21': 'U', '22': 'G',
 };
 export function lireCsv(texte: string): Grille {
   const blocs: string[][] = [[]];
@@ -369,6 +542,8 @@ export function lireCsv(texte: string): Grille {
   if (largeur < 3 || hauteur < 3) throw new Error(t('donjon.erreur.petit'));
   if (largeur > 100 || hauteur > 100) throw new Error(t('donjon.erreur.grand'));
   const code = CODES_CSV;
+  // 6.50 : une ville se ferme sur des façades, pas sur des murs de pierre.
+  const ville = couches.flat(2).some((v) => ['15', '17', '21', '22'].includes(v));
   let cases = '';
   for (const rangs of couches)
     for (let y = 0; y < hauteur; y++)
@@ -376,7 +551,7 @@ export function lireCsv(texte: string): Grille {
         const bord = x === 0 || y === 0 || x === largeur - 1 || y === hauteur - 1;
         const v = rangs[y]?.[x];
         const c = (v !== undefined && code[v]) || '#';
-        cases += bord && !estMur(c) ? '#' : c;
+        cases += bord && !estMur(c) ? (ville ? 'B' : '#') : c;
       }
   const d = { largeur, hauteur, cases };
   if (!premiereCaseLibre(d)) throw new Error(t('donjon.erreur.couloir'));
@@ -395,6 +570,13 @@ export function versCsv(d: Grille): string {
     }
   }
   return out.join('\n') + '\n';
+}
+
+/** 6.50 : un quartier vide pour l'éditeur : des façades tout autour, du trottoir dedans, l'entrée en haut à gauche. */
+export function grilleVilleVide(n: number): Pick<Donjon, 'largeur' | 'hauteur' | 'cases'> {
+  let cases = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) cases += x === 0 || y === 0 || x === n - 1 || y === n - 1 ? 'B' : x === 1 && y === 1 ? 'D' : 'V';
+  return { largeur: n, hauteur: n, cases };
 }
 
 /** Une grille vide, entourée de murs, pour l'éditeur. */
@@ -429,7 +611,16 @@ export function nouveauDonjon(
   grille: Pick<Donjon, 'largeur' | 'hauteur' | 'cases'>,
   nom: string,
   origine: OrigineDonjon,
-  extra: { universId?: string; lieuId?: Id; portes?: Record<number, Id>; etage?: number; declencheurs?: Declencheur[] } = {},
+  extra: {
+    universId?: string;
+    lieuId?: Id;
+    portes?: Record<number, Id>;
+    etage?: number;
+    declencheurs?: Declencheur[];
+    ville?: boolean;
+    batiments?: Record<number, Batiment>;
+    trajets?: Partial<Record<Transport, Tarif>>;
+  } = {},
   maintenant = new Date(),
 ): Donjon {
   const depart = premiereCaseLibre(grille) ?? { x: 1, y: 1, z: 0 };
@@ -455,6 +646,9 @@ export function nouveauDonjon(
     ...(extra.portes && Object.keys(extra.portes).length ? { portes: extra.portes } : {}),
     ...(niveaux > 1 ? { niveaux, z: depart.z } : {}),
     ...(extra.declencheurs?.length ? { declencheurs: extra.declencheurs } : {}),
+    ...(extra.ville || estUrbain(grille) ? { ville: true } : {}),
+    ...(extra.batiments && Object.keys(extra.batiments).length ? { batiments: extra.batiments } : {}),
+    ...(extra.trajets && Object.keys(extra.trajets).length ? { trajets: extra.trajets } : {}),
   };
   return voir(d);
 }
