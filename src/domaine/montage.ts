@@ -5,6 +5,7 @@
 import type { BaseQuete } from '../donnees/base';
 import type { Famille } from './images';
 import type { Tableau } from './songe';
+import type { Transition } from './transitions';
 import type { VideoFiche } from './videos';
 import { depuisBase64, versBase64 } from './photos';
 
@@ -67,6 +68,9 @@ export interface PlanMontage {
   filtre?: Filtre;
   /** 6.35 : le texte qui défile dans la bordure du Démo Quest effect. */
   scroll?: string;
+  /** 6.46 : la transition d'entrée (au début du plan) et celle de sortie (à la fin). Aucune par défaut. */
+  entree?: Transition;
+  sortie?: Transition;
 }
 
 export interface Montage {

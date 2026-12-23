@@ -1584,6 +1584,14 @@ export const CHAPITRES: Chapitre[] = [
             lleva el efecto HUB o el Démo Quest, no los dos; la película los
             conserva.
           </li>
+          <li>
+            <strong>Las transiciones</strong>: cada plano tiene, arriba, su
+            transición de entrada (↘ Entrada) y, abajo, la de salida
+            (↗ Salida). Por defecto, ninguna. A elegir: fundido a negro,
+            fundido a blanco, cortinilla, iris, zoom o persiana. La entrada
+            abre el plano al empezar y la salida lo cierra al acabar, en un
+            segundo (menos en un plano muy corto); la película las conserva.
+          </li>
         </ul>
       </>
     ),

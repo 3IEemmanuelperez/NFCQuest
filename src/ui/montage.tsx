@@ -29,6 +29,7 @@ import {
 /** 6.34 : les rôles proposés pour un nouveau carton (on peut tous les changer). */
 const GENERIQUE_DEPART = ['montage.generique.presente', 'montage.generique.interprete', 'montage.generique.realise'] as const;
 import { PALETTE_NEON } from '../domaine/filtres';
+import { dureeTransition, TRANSITIONS, type Transition } from '../domaine/transitions';
 import { cle, preparer, type Pret } from './montagePrets';
 import { ExportFilm } from './exportFilm';
 import { CoucheDemo } from './demoQuest';
@@ -86,6 +87,23 @@ function Miniature({ f, video }: { f: { famille: Famille; cibleId: string; nom: 
 }
 
 /** 6.33 : la petite image d'une découpe : un carré, la part de chaque média, la ligne. */
+/** 6.46 : le choix d'une transition, d'entrée (en haut du plan) ou de sortie (en bas). */
+function ChoixTransition({ sens, valeur, onChoix }: { sens: 'entree' | 'sortie'; valeur?: Transition | undefined; onChoix: (x?: Transition) => void }) {
+  return (
+    <label class={`mt-transition ${sens}${valeur ? ' actif' : ''}`}>
+      <span>{t(`montage.transition.${sens}`)}</span>
+      <select class="saisie" value={valeur ?? ''} onChange={(e) => onChoix(((e.target as HTMLSelectElement).value || undefined) as Transition | undefined)}>
+        <option value="">{t('montage.transition.aucune')}</option>
+        {TRANSITIONS.map((x) => (
+          <option key={x} value={x}>
+            {t(`montage.transition.${x}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function IconeDecoupe({ d }: { d: Decoupe }) {
   const { ligne } = masques(d);
   const p = (v: number) => 2 + (v / 100) * 16;
@@ -235,6 +253,7 @@ function EditeurMontage({
                 <p class="mt-nom">
                   <span class="mt-rang">{i + 1}.</span> {p.nom}
                 </p>
+                <ChoixTransition sens="entree" valeur={p.entree} onChoix={(x) => plan(p.id, { entree: x })} />
                 {p.sorte === 'video' && v ? (
                   <div class="mt-reglage">
                     <span>{t('montage.tours')}</span>
@@ -323,6 +342,7 @@ function EditeurMontage({
                     onInput={(e) => plan(p.id, { scroll: (e.target as HTMLTextAreaElement).value })}
                   />
                 )}
+                <ChoixTransition sens="sortie" valeur={p.sortie} onChoix={(x) => plan(p.id, { sortie: x })} />
               </div>
               <div class="mt-ordre">
                 <button class="choix mini" disabled={i === 0} aria-label={t('montage.avant')} onClick={() => setM({ ...m, plans: deplacer(m.plans, p.id, -1) })}>
@@ -629,7 +649,21 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
     taireMusique(0.5);
     onFin();
   };
+  // 6.46 : les transitions d'entrée et de sortie du plan, en deux enveloppes (la sortie, puis l'entrée).
   const rendu = (v: Projete) => {
+    const corps = renduPlan(v);
+    const { entree, sortie } = v.plan;
+    if (!corps || (!entree && !sortie)) return corps;
+    const d = dureeDansMontage(m, v.k, v.a.video);
+    const style = { '--tr-d': `${dureeTransition(d)}s`, '--tr-retard': `${d - dureeTransition(d)}s` };
+    const dedans = entree ? <div class={`mt-tr mt-tr-e mt-tr-${entree}`}>{corps}</div> : corps;
+    return (
+      <div key={v.n} class="mt-tr" style={style}>
+        {sortie ? <div class={`mt-tr mt-tr-s mt-tr-${sortie}`}>{dedans}</div> : dedans}
+      </div>
+    );
+  };
+  const renduPlan = (v: Projete) => {
     const sortie = v !== courant;
     const neon = v.plan.filtre === 'neon';
     const legende = m.legendes && (

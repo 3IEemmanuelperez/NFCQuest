@@ -3430,4 +3430,15 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- La Inspiración Celeste (6.45)
   'accueil.inspiration': 'La Inspiración Celeste',
   'accueil.inspirationAide': 'Toca una insignia para jugar como si la acercaras al teléfono, sin NFC.',
+
+  // ---------------------------------------------------------------- Mesa de montaje: transiciones (6.46)
+  'montage.transition.entree': '↘ Entrada',
+  'montage.transition.sortie': '↗ Salida',
+  'montage.transition.aucune': 'ninguna',
+  'montage.transition.noir': 'fundido a negro',
+  'montage.transition.blanc': 'fundido a blanco',
+  'montage.transition.volet': 'cortinilla',
+  'montage.transition.iris': 'iris',
+  'montage.transition.zoom': 'zoom',
+  'montage.transition.store': 'persiana',
 };

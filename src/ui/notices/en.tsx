@@ -1538,6 +1538,14 @@ export const CHAPITRES: Chapitre[] = [
             to change or fix it. A shot takes the HUB effect or Démo Quest, not
             both; the film keeps them.
           </li>
+          <li>
+            <strong>Transitions</strong>: each shot has, at the top, its way
+            in (↘ In) and, at the bottom, its way out (↗ Out). None by default.
+            Pick from fade to black, fade to white, wipe, iris, zoom or blinds.
+            The way in opens the shot at its start, the way out closes it at
+            its end, in one second (less for a very short shot); the film
+            keeps them.
+          </li>
         </ul>
       </>
     ),

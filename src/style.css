@@ -7791,3 +7791,142 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .inspiration-celeste[open] {
   margin-bottom: 1rem;
 }
+
+/* 6.46 : les transitions du banc de montage. Dans l'éditeur, l'entrée en haut du plan, la sortie en bas. */
+.mt-transition {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--texte-doux, #b9b0a2);
+}
+.mt-transition.entree {
+  margin: 0.1rem 0 0.35rem;
+}
+.mt-transition.sortie {
+  margin: 0.45rem 0 0.1rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.mt-transition select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+.mt-transition span {
+  white-space: nowrap;
+}
+.mt-transition.actif span {
+  color: var(--accent);
+}
+/* À la projection : deux enveloppes ; la sortie se joue à l'envers, à la fin du plan. */
+.mt-tr {
+  position: absolute;
+  inset: 0;
+}
+.mt-tr-e,
+.mt-tr-s {
+  animation-duration: var(--tr-d, 1s);
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+.mt-tr-s {
+  animation-delay: var(--tr-retard, 4s);
+  animation-direction: reverse;
+}
+.mt-tr-volet {
+  animation-name: mt-tr-volet;
+}
+.mt-tr-iris {
+  animation-name: mt-tr-iris;
+}
+.mt-tr-zoom {
+  animation-name: mt-tr-zoom;
+}
+.mt-tr-store {
+  animation-name: mt-tr-store;
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0, #000 calc(var(--mt-store) / 8), transparent calc(var(--mt-store) / 8), transparent 12.5%);
+  mask-image: repeating-linear-gradient(to bottom, #000 0, #000 calc(var(--mt-store) / 8), transparent calc(var(--mt-store) / 8), transparent 12.5%);
+}
+.mt-tr-noir::after,
+.mt-tr-blanc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: #000;
+  animation: mt-tr-voile var(--tr-d, 1s) ease-in-out both;
+}
+.mt-tr-blanc::after {
+  background: #fff;
+}
+.mt-tr-s.mt-tr-noir::after,
+.mt-tr-s.mt-tr-blanc::after {
+  animation-delay: var(--tr-retard, 4s);
+  animation-direction: reverse;
+}
+@property --mt-store {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes mt-tr-voile {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mt-tr-volet {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes mt-tr-iris {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(72% at 50% 50%);
+  }
+}
+@keyframes mt-tr-zoom {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes mt-tr-store {
+  from {
+    --mt-store: 0%;
+  }
+  to {
+    --mt-store: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-tr-volet,
+  .mt-tr-iris,
+  .mt-tr-zoom,
+  .mt-tr-store {
+    animation-name: mt-tr-voile-doux;
+  }
+}
+@keyframes mt-tr-voile-doux {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

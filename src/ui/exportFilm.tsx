@@ -12,6 +12,7 @@ import { contexte } from './intemperies';
 import { peindreDemo } from './demoQuest';
 import { peindreMasquesHub } from './hub';
 import { glissement } from '../domaine/hub';
+import { LAMES, rayonIris, transitionAuTemps, zoomA } from '../domaine/transitions';
 
 /** 6.37 : la toile où l'on peint le plan noir du HUB avant de le poser sur l'image. */
 let toileMasque: HTMLCanvasElement | undefined;
@@ -186,6 +187,49 @@ function peindrePlan(x: CanvasRenderingContext2D, p: PlanPeint, k: number, tl: n
   }
 }
 
+/** 6.46 : la toile où l'on peint un plan en transition, avant de le poser avec son effet. */
+let toileEnTransition: HTMLCanvasElement | undefined;
+function toileTransition(): HTMLCanvasElement {
+  if (!toileEnTransition) {
+    toileEnTransition = document.createElement('canvas');
+    toileEnTransition.width = COTE;
+    toileEnTransition.height = COTE;
+  }
+  return toileEnTransition;
+}
+
+/** 6.46 : un plan, avec sa transition d'entrée ou de sortie quand elle est à l'œuvre. */
+function peindrePlanEnTransition(x: CanvasRenderingContext2D, p: PlanPeint, k: number, tl: number, d: number, legendes: boolean) {
+  const tr = transitionAuTemps(p.plan, tl, d);
+  if (!tr) return peindrePlan(x, p, k, tl, d, legendes);
+  const { sorte, v } = tr;
+  const c = toileTransition();
+  const cx = c.getContext('2d')!;
+  cx.clearRect(0, 0, COTE, COTE);
+  peindrePlan(cx, p, k, Math.min(tl, d), d, legendes);
+  x.save();
+  if (sorte === 'noir' || sorte === 'blanc') {
+    x.drawImage(c, 0, 0);
+    x.fillStyle = sorte === 'noir' ? `rgba(0,0,0,${1 - v})` : `rgba(255,255,255,${1 - v})`;
+    x.fillRect(0, 0, COTE, COTE);
+  } else if (sorte === 'zoom') {
+    const z = zoomA(v);
+    x.globalAlpha *= z.a;
+    x.translate(COTE / 2, COTE / 2);
+    x.scale(z.s, z.s);
+    x.translate(-COTE / 2, -COTE / 2);
+    x.drawImage(c, 0, 0);
+  } else {
+    x.beginPath();
+    if (sorte === 'volet') x.rect(0, 0, v * COTE, COTE);
+    else if (sorte === 'iris') x.arc(COTE / 2, COTE / 2, rayonIris(v) * COTE, 0, Math.PI * 2);
+    else for (let i = 0; i < LAMES; i++) x.rect(0, (i * COTE) / LAMES, COTE, (v * COTE) / LAMES);
+    x.clip();
+    x.drawImage(c, 0, 0);
+  }
+  x.restore();
+}
+
 /** Le carton du début, posé sur le premier plan : chaque ligne apparaît lentement. */
 function peindreCarton(x: CanvasRenderingContext2D, lignes: { role: string; nom: string }[], tl: number) {
   const a = alphaCarton(tl, lignes.length);
@@ -302,7 +346,7 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
           const k = plans.findIndex((p) => tt < p.fin);
           if (k >= 0) {
             const p = plans[k]!;
-            peindrePlan(x, peints[k]!, k, tt - p.debut, p.fin - p.debut, m.legendes);
+            peindrePlanEnTransition(x, peints[k]!, k, tt - p.debut, p.fin - p.debut, m.legendes);
             if (k === 0 && lignes.length) peindreCarton(x, lignes, tt);
             // L'enchaînement : le plan d'avant s'efface par-dessus.
             const dans = tt - p.debut;
@@ -312,7 +356,7 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
               const avant = toileAvant();
               const ax = avant.getContext('2d')!;
               ax.clearRect(0, 0, COTE, COTE);
-              peindrePlan(ax, peints[k - 1]!, k - 1, tt - q.debut, q.fin - q.debut, m.legendes);
+              peindrePlanEnTransition(ax, peints[k - 1]!, k - 1, tt - q.debut, q.fin - q.debut, m.legendes);
               x.save();
               x.globalAlpha = 1 - dans / FONDUS.enchaine;
               x.drawImage(avant, 0, 0);

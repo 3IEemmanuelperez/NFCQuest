@@ -3428,6 +3428,17 @@ export const fr = {
   // ---------------------------------------------------------------- L'inspiration Céleste (6.45)
   'accueil.inspiration': 'L’inspiration Céleste',
   'accueil.inspirationAide': 'Touche un badge pour jouer comme si tu le posais sur ton téléphone, sans NFC.',
+
+  // ---------------------------------------------------------------- Banc de montage : les transitions (6.46)
+  'montage.transition.entree': '↘ Entrée',
+  'montage.transition.sortie': '↗ Sortie',
+  'montage.transition.aucune': 'aucune',
+  'montage.transition.noir': 'fondu au noir',
+  'montage.transition.blanc': 'fondu au blanc',
+  'montage.transition.volet': 'volet',
+  'montage.transition.iris': 'iris',
+  'montage.transition.zoom': 'zoom',
+  'montage.transition.store': 'store',
 } as const;
 
 export type Cle = keyof typeof fr;

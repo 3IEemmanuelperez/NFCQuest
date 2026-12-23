@@ -3430,4 +3430,15 @@ export const en: Dictionnaire = {
   // ---------------------------------------------------------------- The Celestial Inspiration (6.45)
   'accueil.inspiration': 'The Celestial Inspiration',
   'accueil.inspirationAide': 'Tap a badge to play as if you held it to your phone, without NFC.',
+
+  // ---------------------------------------------------------------- Editing bench: transitions (6.46)
+  'montage.transition.entree': '↘ In',
+  'montage.transition.sortie': '↗ Out',
+  'montage.transition.aucune': 'none',
+  'montage.transition.noir': 'fade to black',
+  'montage.transition.blanc': 'fade to white',
+  'montage.transition.volet': 'wipe',
+  'montage.transition.iris': 'iris',
+  'montage.transition.zoom': 'zoom',
+  'montage.transition.store': 'blinds',
 };

@@ -1574,6 +1574,14 @@ export const CHAPITRES: Chapitre[] = [
             prend le HUB effect ou le Démo Quest, pas les deux ; le film les
             garde.
           </li>
+          <li>
+            <strong>Les transitions</strong> : chaque plan a, en haut, sa
+            transition d’entrée (↘ Entrée) et, en bas, sa transition de sortie
+            (↗ Sortie). Par défaut, aucune. Au choix : fondu au noir, fondu
+            au blanc, volet, iris, zoom ou store. L’entrée ouvre le plan à son
+            début, la sortie le ferme à sa fin, en une seconde (moins pour un
+            plan très court) ; le film les garde.
+          </li>
         </ul>
       </>
     ),
