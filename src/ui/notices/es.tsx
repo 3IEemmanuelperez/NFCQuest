@@ -139,8 +139,9 @@ export const CHAPITRES: Chapitre[] = [
           los códigos son los mismos en todos los idiomas.
         </li>
         <li>
-          <strong>Jugar sin insignias</strong>: en los Ajustes (abajo del todo
-          en Gesta), «Simular una insignia» hace como si tocaras la que elijas.
+          <strong>Jugar sin insignias</strong>: en Gesta, justo antes del
+          Diario, «La Inspiración Celeste» se despliega: toca una insignia, es
+          como si la acercaras al teléfono.
           Sin gesta en curso, «Gesta sin insignia» declara una.
         </li>
         <li>
@@ -1734,7 +1735,7 @@ export const CHAPITRES: Chapitre[] = [
             sonidos.
           </li>
           <li>
-            <strong>Simular una insignia</strong>: para jugar o probar sin NFC.
+            <strong>Las insignias</strong> han pasado a Gesta, en «La Inspiración Celeste», justo antes del Diario.
           </li>
         </ul>
       </>

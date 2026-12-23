@@ -134,8 +134,9 @@ export const CHAPITRES: Chapitre[] = [
           majuscule.
         </li>
         <li>
-          <strong>Jouer sans badge</strong> : dans Réglages (en bas de Quête),
-          « Simuler un badge » fait comme si tu touchais celui que tu choisis.
+          <strong>Jouer sans badge</strong> : sur Quête, juste avant le Journal,
+          « L’inspiration Céleste » se déplie : touche un badge, c’est comme si tu le
+          posais sur ton téléphone.
           Sans quête en cours, « Quête sans badge » en déclare une.
         </li>
         <li>
@@ -1722,7 +1723,7 @@ export const CHAPITRES: Chapitre[] = [
             sons.
           </li>
           <li>
-            <strong>Simuler un badge</strong> : pour jouer ou essayer sans NFC.
+            <strong>Les badges</strong> sont passés sur Quête, dans « L’inspiration Céleste », juste avant le Journal.
           </li>
         </ul>
       </>

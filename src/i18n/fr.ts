@@ -3424,6 +3424,10 @@ export const fr = {
 
   // ---------------------------------------------------------------- La Questaberge et les remerciements en fil de fer (6.44)
   'reglages.remerciementsFil': 'Les remerciements en fil de fer, couleur du Donjon',
+
+  // ---------------------------------------------------------------- L'inspiration Céleste (6.45)
+  'accueil.inspiration': 'L’inspiration Céleste',
+  'accueil.inspirationAide': 'Touche un badge pour jouer comme si tu le posais sur ton téléphone, sans NFC.',
 } as const;
 
 export type Cle = keyof typeof fr;

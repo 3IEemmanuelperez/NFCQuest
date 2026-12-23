@@ -1,6 +1,5 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { useEffect, useState } from 'preact/hooks';
-import { BADGES, NOMS_BADGES } from '../badges';
 import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages, STYLES_PAYSAGE } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
 
@@ -172,17 +171,6 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
           <span>{t('reglages.meteoSon')}</span>
         </label>
 
-        <h2>{t('reglages.essais')}</h2>
-        <details class="test">
-          <summary>{t('reglages.simuler')}</summary>
-          <div class="liens-test">
-            {BADGES.map((b) => (
-              <a key={b} class={`lien-test b-${b}`} href={`?b=${b}&v=1`}>
-                {NOMS_BADGES[b]}
-              </a>
-            ))}
-          </div>
-        </details>
       </div>
       <Bouton onClick={onTermine}>{t('commun.termine')}</Bouton>
     </Ecran>

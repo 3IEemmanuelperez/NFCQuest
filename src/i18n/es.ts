@@ -3426,4 +3426,8 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- La Questaberga y los agradecimientos en alambre (6.44)
   'reglages.remerciementsFil': 'Los agradecimientos en alambre, del color de la Mazmorra',
+
+  // ---------------------------------------------------------------- La Inspiración Celeste (6.45)
+  'accueil.inspiration': 'La Inspiración Celeste',
+  'accueil.inspirationAide': 'Toca una insignia para jugar como si la acercaras al teléfono, sin NFC.',
 };

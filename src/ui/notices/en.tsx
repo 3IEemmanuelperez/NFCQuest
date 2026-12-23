@@ -136,9 +136,9 @@ export const CHAPITRES: Chapitre[] = [
           are the same in every language.
         </li>
         <li>
-          <strong>Playing without badges</strong>: in the Settings (at the
-          bottom of Quest), “Simulate a badge” acts as if you tapped the one
-          you choose. With no quest in progress, “Quest without a badge”
+          <strong>Playing without badges</strong>: on Quest, just before the
+          Journal, “The Celestial Inspiration” unfolds: tap a badge, it’s as if
+          you held it to your phone. With no quest in progress, “Quest without a badge”
           declares one.
         </li>
         <li>
@@ -1680,7 +1680,7 @@ export const CHAPITRES: Chapitre[] = [
             the open sky (all ticked by default), and their sounds.
           </li>
           <li>
-            <strong>Simulate a badge</strong>: to play or try without NFC.
+            <strong>The badges</strong> have moved to Quest, in “The Celestial Inspiration”, just before the Journal.
           </li>
         </ul>
       </>

@@ -7731,3 +7731,32 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .generique.fil .merci .merci-envoi {
   letter-spacing: 0.1em;
 }
+
+/* 6.45 : L'inspiration Céleste, repliable comme le Journal, juste avant lui. */
+.inspiration-celeste > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+}
+.inspiration-celeste > summary::-webkit-details-marker {
+  display: none;
+}
+.inspiration-celeste > summary::before {
+  content: '▸';
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+.inspiration-celeste[open] > summary::before {
+  transform: rotate(90deg);
+}
+.inspiration-celeste > summary h2 {
+  margin: 0.75rem 0;
+}
+.inspiration-celeste:not([open]) {
+  margin-bottom: 0.25rem;
+}
+.inspiration-celeste[open] {
+  margin-bottom: 1rem;
+}

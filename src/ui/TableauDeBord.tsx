@@ -1,4 +1,5 @@
 // Écran d'accueil (sans badge) : la quête, le jour, le journal brut.
+import { BADGES, NOMS_BADGES } from "../badges";
 import { useEffect, useState } from "preact/hooks";
 import { changerReglage, reglages } from "../domaine/reglages";
 import { lireEtat, toutesLesEntrees, type EtatJeu } from "../domaine/jeu";
@@ -194,6 +195,21 @@ export function TableauDeBord({
       />
 
       <CarteHeros onChange={() => setRev((r) => r + 1)} />
+
+      {/* 6.45 : L'inspiration Céleste : les badges, à toucher sans NFC (ils gardent leurs noms). */}
+      <details class="inspiration-celeste">
+        <summary>
+          <h2>{t("accueil.inspiration")}</h2>
+        </summary>
+        <p class="contexte">{t("accueil.inspirationAide")}</p>
+        <div class="liens-test">
+          {BADGES.map((b) => (
+            <a key={b} class={`lien-test b-${b}`} href={`?b=${b}&v=1`}>
+              {NOMS_BADGES[b]}
+            </a>
+          ))}
+        </div>
+      </details>
 
       <details
         class="journal"

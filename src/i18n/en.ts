@@ -3426,4 +3426,8 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- The Questaberge and wireframe thanks (6.44)
   'reglages.remerciementsFil': 'The thanks in wireframe, in the Dungeon’s colour',
+
+  // ---------------------------------------------------------------- The Celestial Inspiration (6.45)
+  'accueil.inspiration': 'The Celestial Inspiration',
+  'accueil.inspirationAide': 'Tap a badge to play as if you held it to your phone, without NFC.',
 };
