@@ -60,6 +60,46 @@
           "x": "Fire won’t catch on its pages, and no rain can wash its ink away. The journal vanishes in only one way: on the day its bearer writes the word “End” at the bottom of a page themselves, and truly means it. It then closes, and they say it reappears elsewhere, in the hands of someone who needed a quest, everywhere, their way."
         }
       ]
+    },
+    {
+      "id": "l-anneau-de-la-questaberge",
+      "nom": "The Ring of the Questaberge",
+      "sousTitre": "Ring, Legendary (Requires Attunement)",
+      "questaria": true,
+      "blocs": [
+        {
+          "t": "p",
+          "x": "A ring of grey stone, heavy for its size, circled with a thin thread of copper. In its bezel, four tiny squares of embers set in a diamond never go out. Turned towards the sky, it shows, tiny, a citadel of stone sailing between the clouds, girdled with a ring that turns like a sun."
+        },
+        {
+          "t": "p",
+          "x": "This is the Questaberge, a flying barge built like a rampart: a stone hull of a thousand pieces, copper-capped turrets, a crenellated keep on the deck, the sun-ring around the hull and, at the stern, four square engines set in a ❖. No one owns it: you become its bearer. It passes from hand to hand, often at the end of a long quest, given to the one who earned it."
+        },
+        {
+          "t": "h",
+          "x": "Properties"
+        },
+        {
+          "t": "p",
+          "x": "**Unfurl the barge.** While attuned to the ring, you can take the Magic action, on open ground at least 60 metres long, to bring the Questaberge out of the ring. It settles in 1 minute, in a great breath of dust and light. Only you can steer it, from its deck or anywhere aboard."
+        },
+        {
+          "t": "p",
+          "x": "**One camp at a time.** The Questaberge crosses long distances: in one day of flight, from one camp to the next, it covers what would take five days on foot, heedless of mountains, forests and rivers. Once landed, it can’t fly again until the next dawn. It carries up to twenty Medium creatures and their gear, or the equivalent."
+        },
+        {
+          "t": "p",
+          "x": "**Stow the barge.** Once landed, and with no one aboard, you can take the Magic action while touching it: it shrinks and returns into the ring. If the ring leaves your finger while it flies, it lands by itself at the nearest safe place."
+        },
+        {
+          "t": "p",
+          "x": "**The barge.** Gargantuan vehicle, AC 18, 400 hit points, Immunity to Poison and Psychic damage. In combat, it flies 18 metres per round. Reduced to 0 hit points, it lands in flames and returns into the ring, dark; it rebuilds itself in 7 days."
+        },
+        {
+          "t": "p",
+          "x": "**The bearer.** Attunement to the ring lasts as long as you wear it. To hand it on, you slip it onto the finger of another willing creature, which attunes at once: it becomes the barge’s new bearer."
+        }
+      ]
     }
   ]
 }

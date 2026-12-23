@@ -60,6 +60,46 @@
           "x": "El fuego no prende en sus páginas, y ninguna lluvia borra su tinta. El cuaderno solo desaparece de una manera: el día en que su portador escribe él mismo la palabra «Fin» al pie de una página, y lo siente de verdad. Entonces se cierra, y se dice que reaparece en otra parte, en manos de alguien que necesitaba una gesta, en cualquier lugar, a su manera."
         }
       ]
+    },
+    {
+      "id": "l-anneau-de-la-questaberge",
+      "nom": "El anillo de la Questaberga",
+      "sousTitre": "Anillo, legendario (requiere sintonización)",
+      "questaria": true,
+      "blocs": [
+        {
+          "t": "p",
+          "x": "Un anillo de piedra gris, pesado para su tamaño, ceñido por un fino hilo de cobre. En su engaste, cuatro cuadraditos de brasa dispuestos en rombo no se apagan nunca. Vuelto hacia el cielo, muestra, diminuta, una ciudadela de piedra que navega entre las nubes, ceñida por un anillo que gira como un sol."
+        },
+        {
+          "t": "p",
+          "x": "Es la Questaberga, una barcaza voladora hecha muralla: un casco de piedra de mil piezas, garitas coronadas de cobre, un torreón almenado en la cubierta, el anillo-sol alrededor del casco y, en la popa, cuatro reactores cuadrados en ❖. Nadie la posee: uno se convierte en su portador. Pasa de mano en mano, a menudo al final de una larga gesta, ofrecida a quien la ha merecido."
+        },
+        {
+          "t": "h",
+          "x": "Propiedades"
+        },
+        {
+          "t": "p",
+          "x": "**Desplegar la barcaza.** Mientras estés sintonizado con el anillo, puedes realizar la acción Magia, en un terreno despejado de al menos 60 metros de largo, para hacer salir la Questaberga del anillo. Se posa en 1 minuto, en un gran soplo de polvo y de luz. Solo tú puedes dirigirla, desde su cubierta o desde cualquier punto a bordo."
+        },
+        {
+          "t": "p",
+          "x": "**Un campamento cada vez.** La Questaberga cruza las largas distancias: en un día de vuelo, de un campamento al siguiente, recorre lo que se haría en cinco días de marcha, sin importarle el relieve, los bosques ni los ríos. Una vez posada, no puede volver a volar hasta el próximo amanecer. Lleva hasta veinte criaturas Medianas y su equipo, o su equivalente."
+        },
+        {
+          "t": "p",
+          "x": "**Guardar la barcaza.** Una vez posada, y sin nadie a bordo, puedes realizar la acción Magia tocándola: encoge y vuelve al anillo. Si el anillo deja tu dedo mientras vuela, se posa sola en el lugar seguro más cercano."
+        },
+        {
+          "t": "p",
+          "x": "**La barcaza.** Vehículo Gargantuesco, CA 18, 400 puntos de golpe, Inmunidad al daño de veneno y psíquico. En combate, vuela 18 metros por asalto. Reducida a 0 puntos de golpe, se posa en llamas y vuelve al anillo, apagada; se reconstruye en 7 días."
+        },
+        {
+          "t": "p",
+          "x": "**El portador.** La sintonización con el anillo dura mientras lo lleves. Para transmitirlo, lo pones en el dedo de otra criatura que lo consienta, que se sintoniza al instante: se convierte en la nueva portadora de la barcaza."
+        }
+      ]
     }
   ]
 }

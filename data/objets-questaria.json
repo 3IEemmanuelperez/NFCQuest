@@ -21,6 +21,22 @@
         { "t": "h", "x": "Détruire le carnet" },
         { "t": "p", "x": "Le feu ne prend pas sur ses pages, et l’encre ne s’efface sous aucune pluie. Le carnet ne disparaît que d’une seule façon : le jour où son porteur écrit lui-même le mot « Fin » au bas d’une page et le pense vraiment. Il se referme alors, et l’on dit qu’il réapparaît ailleurs, entre les mains de quelqu’un qui avait besoin d’une quête, de partout, à sa façon." }
       ]
+    },
+    {
+      "id": "l-anneau-de-la-questaberge",
+      "nom": "L’anneau de la Questaberge",
+      "sousTitre": "Anneau, légendaire (Harmonisation requise)",
+      "questaria": true,
+      "blocs": [
+        { "t": "p", "x": "Un anneau de pierre grise, lourd pour sa taille, cerclé d’un mince filet de cuivre. En son chaton, quatre petits carrés de braise disposés en losange ne s’éteignent jamais. Quand on le tourne vers le ciel, on y voit, minuscule, une citadelle de pierre qui navigue entre les nuages, ceinte d’un anneau qui tourne comme un soleil." },
+        { "t": "p", "x": "C’est la Questaberge, une berge volante faite muraille : une coque de pierre aux mille pièces, des échauguettes coiffées de cuivre, un donjon crénelé sur le pont, l’anneau-soleil autour de la coque et, à la poupe, quatre réacteurs carrés en ❖. On ne la possède pas : on en devient le porteur. Elle passe d’une main à l’autre, souvent à la fin d’une longue quête, offerte à celui ou celle qui l’a méritée." },
+        { "t": "h", "x": "Propriétés" },
+        { "t": "p", "x": "**Déployer la berge.** Tant que vous êtes harmonisé avec l’anneau, vous pouvez entreprendre l’action Magie, sur un terrain dégagé d’au moins 60 mètres de long, pour faire sortir la Questaberge de l’anneau. Elle se pose en 1 minute, dans un grand souffle de poussière et de lumière. Vous seul pouvez la diriger, de son pont ou de n’importe quel point à bord." },
+        { "t": "p", "x": "**Un camp à la fois.** La Questaberge traverse les longues distances : en une journée de vol, d’un camp au suivant, elle parcourt ce qu’on ferait en cinq jours de marche, sans se soucier du relief, des forêts ni des rivières. Une fois posée, elle ne peut plus voler avant la prochaine aube. Elle emporte jusqu’à vingt créatures de taille Moyenne et leur équipement, ou l’équivalent." },
+        { "t": "p", "x": "**Ranger la berge.** Une fois posée, et si plus personne n’est à bord, vous pouvez entreprendre l’action Magie en la touchant : elle rétrécit et retourne dans l’anneau. Si l’anneau quitte votre doigt pendant qu’elle vole, elle se pose d’elle-même au plus proche endroit sûr." },
+        { "t": "p", "x": "**La berge.** Véhicule Gigantesque, CA 18, 400 points de vie, Immunité aux dégâts de poison et psychiques. En combat, elle vole à 18 mètres par round. Réduite à 0 point de vie, elle se pose en flammes et retourne dans l’anneau, éteinte ; elle se reconstruit en 7 jours." },
+        { "t": "p", "x": "**Le porteur.** L’harmonisation avec l’anneau dure tant que vous le portez. Pour le transmettre, vous le passez au doigt d’une autre créature consentante, qui s’harmonise aussitôt : elle devient le nouveau porteur de la berge." }
+      ]
     }
   ]
 }

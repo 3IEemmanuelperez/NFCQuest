@@ -59,6 +59,8 @@ export interface Reglages {
   paysageParallaxe: boolean;
   /** 6.43 : le mode veilleuse : le paysage en plein écran garde l'écran allumé (décoché par défaut). */
   veilleuse: boolean;
+  /** 6.44 : les remerciements (le générique et son final) en fil de fer, couleur du Donjon. */
+  remerciementsFil: boolean;
   /** 6.7 : son dessin. */
   paysageStyle: StylePaysage;
   /** 6.7 : le ciel du paysage suit l'horloge du téléphone (prêt, pas encore proposé dans les Réglages). */
@@ -95,6 +97,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   paysageMusique: true,
   paysageParallaxe: true,
   veilleuse: false,
+  remerciementsFil: false,
   paysageStyle: 'couches',
   paysageHeureReelle: false,
   fondsEcran: false,
@@ -144,6 +147,7 @@ const CLES: Record<keyof Reglages, string> = {
   paysageMusique: 'nfcquest.paysageMusique',
   paysageParallaxe: 'nfcquest.paysageParallaxe',
   veilleuse: 'nfcquest.veilleuse',
+  remerciementsFil: 'nfcquest.remerciementsFil',
   paysageStyle: 'nfcquest.paysageStyle',
   paysageHeureReelle: 'nfcquest.paysageHeureReelle',
   fondsEcran: 'nfcquest.fondsEcran',
@@ -169,6 +173,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   paysageMusique: ['oui', 'non'],
   paysageParallaxe: ['oui', 'non'],
   veilleuse: ['oui', 'non'],
+  remerciementsFil: ['oui', 'non'],
   paysageHeureReelle: ['oui', 'non'],
   fondsEcran: ['oui', 'non'],
   fondsBouge: ['oui', 'non'],

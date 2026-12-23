@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import logo from "../assets/questaria-logo.svg";
 import { t } from "../i18n";
 import { Finale } from "./finale";
+import { lireReglages } from "../domaine/reglages";
 import type { Musique } from "./musique";
 
 /** Lignes de texte par seconde : lent, on a le temps de lire. */
@@ -109,7 +110,7 @@ export function Generique({ titre, musique, children, onSortir }: {
   }, []);
 
   return (
-    <div ref={racine} class="generique" role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} onClick={onSortir}>
+    <div ref={racine} class={lireReglages().remerciementsFil ? "generique fil" : "generique"} role="dialog" aria-modal="true" aria-label={titre} tabIndex={-1} onClick={onSortir}>
       <span class="gen-etoiles" style={{ boxShadow: ciel }} aria-hidden="true" />
       {finale ? <Finale musique={musique} onCoupe={onSortir} /> : <div class="gen-passage">
         <img class="gen-logo" src={logo} alt="" />

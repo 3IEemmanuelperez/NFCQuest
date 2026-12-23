@@ -3423,4 +3423,7 @@ export const en: Dictionnaire = {
   // ---------------------------------------------------------------- Night-light mode (6.43)
   'reglages.veilleuse': 'Night-light mode: the journey landscape in full screen keeps the screen on',
   'reglages.veilleuse.aide': 'Open the landscape full screen (sideways it looks even better, with the real-time sky) and let it live: the iPhone won’t sleep while it is open. Plug it in: a lit screen uses battery. Off by default.',
+
+  // ---------------------------------------------------------------- The Questaberge and wireframe thanks (6.44)
+  'reglages.remerciementsFil': 'The thanks in wireframe, in the Dungeon’s colour',
 };

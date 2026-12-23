@@ -958,8 +958,10 @@ export const CHAPITRES: Chapitre[] = [
             the rules glossary, the gameplay toolbox (travel, poisons, traps,
             encounters) and the magic items from A to Z. A search that ignores
             accents, bookmarks (☆) and dice that roll with a tap. Among the
-            legendary items sleeps an item the SRD doesn’t know, marked ✦
-            Questaria: “The Questaria Journal”.
+            legendary items sleep two items the SRD doesn’t know, marked ✦
+            Questaria: “The Questaria Journal” and “The Ring of the
+            Questaberge”, the flying citadel you stow in a ring, which crosses
+            long distances one camp at a time.
           </li>
           <li>
             <strong>Magic items by world</strong>: the list is sorted like the

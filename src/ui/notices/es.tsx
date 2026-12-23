@@ -984,8 +984,10 @@ export const CHAPITRES: Chapitre[] = [
             (viajes, venenos, trampas, encuentros) y los objetos mágicos de la
             A a la Z. Una búsqueda que ignora las tildes, marcadores (☆) y
             dados que se tiran con un toque. Entre los objetos legendarios
-            duerme un objeto que el SRD no conoce, marcado ✦ Questaria: «El
-            cuaderno de Questaria».
+            duermen dos objetos que el SRD no conoce, marcados ✦ Questaria: «El
+            cuaderno de Questaria» y «El anillo de la Questaberga», la ciudadela
+            voladora que se guarda en un anillo y cruza las largas distancias
+            un campamento cada vez.
           </li>
           <li>
             <strong>Objetos mágicos por mundo</strong>: la lista se ordena como

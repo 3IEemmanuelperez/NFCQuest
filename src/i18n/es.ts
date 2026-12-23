@@ -3423,4 +3423,7 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Modo lamparilla (6.43)
   'reglages.veilleuse': 'Modo lamparilla: el paisaje del viaje a pantalla completa mantiene la pantalla encendida',
   'reglages.veilleuse.aide': 'Abre el paisaje en grande (en horizontal queda aún mejor, con el cielo a la hora real) y déjalo vivir: el iPhone no se pone en reposo mientras esté abierto. Enchúfalo: la pantalla encendida consume. Desmarcado por defecto.',
+
+  // ---------------------------------------------------------------- La Questaberga y los agradecimientos en alambre (6.44)
+  'reglages.remerciementsFil': 'Los agradecimientos en alambre, del color de la Mazmorra',
 };

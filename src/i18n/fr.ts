@@ -3421,6 +3421,9 @@ export const fr = {
   // ---------------------------------------------------------------- Le mode veilleuse (6.43)
   'reglages.veilleuse': 'Mode veilleuse : le paysage du voyage en plein écran garde l’écran allumé',
   'reglages.veilleuse.aide': 'Ouvre le paysage en grand (à l’horizontale, c’est encore plus beau, et avec le ciel à l’heure réelle), et laisse-le vivre : l’iPhone ne se met pas en veille tant qu’il est ouvert. Branche-le : l’écran allumé consomme. Décoché par défaut.',
+
+  // ---------------------------------------------------------------- La Questaberge et les remerciements en fil de fer (6.44)
+  'reglages.remerciementsFil': 'Les remerciements en fil de fer, couleur du Donjon',
 } as const;
 
 export type Cle = keyof typeof fr;

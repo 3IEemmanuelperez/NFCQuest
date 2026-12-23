@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { parcours } from "./generique";
-import { armerNef, peindrePlanete, PLANETE, type Nef } from "./nef";
+import { armerNef, couleurPhosphore, peindrePlanete, peindrePlaneteFil, PLANETE, type Nef } from "./nef";
+import { lireReglages } from "../domaine/reglages";
 import type { Musique } from "./musique";
 
 export const SILENCE = 26;
@@ -55,9 +56,12 @@ export function Finale({ musique, onCoupe }: { musique?: Musique | undefined; on
     };
     document.addEventListener("visibilitychange", visibilite);
     // Pendant le silence, tout se prépare.
+    // 6.44 : en fil de fer, la planète et la Questaberge prennent la couleur du Donjon.
+    const fil = lireReglages().remerciementsFil ? couleurPhosphore() : undefined;
     const preparer = window.setTimeout(() => {
-      peindrePlanete(planete);
-      if (toileNef.current) nef = armerNef(toileNef.current);
+      if (fil) peindrePlaneteFil(planete, fil);
+      else peindrePlanete(planete);
+      if (toileNef.current) nef = armerNef(toileNef.current, fil);
     }, 1500);
 
     // Le silence, puis la mélodie revient avec la Nef.

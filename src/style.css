@@ -7702,3 +7702,20 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .voyage-chapitre .rangee {
   margin-top: 0.4rem;
 }
+
+/* 6.44 : les remerciements en fil de fer, couleur du Donjon (le phosphore). */
+.generique.fil {
+  color: var(--ph);
+  text-shadow: 0 0 6px rgba(var(--ph-rgb), 0.45);
+}
+.generique.fil .gen-logo {
+  filter: grayscale(1) brightness(1.6) drop-shadow(0 0 10px rgba(var(--ph-rgb), 0.5));
+  mix-blend-mode: screen;
+}
+.generique.fil .gen-logo-teinte {
+  display: none;
+}
+.generique.fil .merci .merci-credits-titre,
+.generique.fil .merci .merci-envoi {
+  letter-spacing: 0.1em;
+}

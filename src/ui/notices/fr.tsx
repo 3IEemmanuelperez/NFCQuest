@@ -972,8 +972,10 @@ export const CHAPITRES: Chapitre[] = [
             incantation, glossaire, boîte à outils du MJ (voyage, poisons,
             pièges, rencontres) et les objets magiques de A à Z. Une recherche
             sans accents, des marque-pages (☆) et des dés qui se lancent d’un
-            toucher. Parmi les objets légendaires dort un objet que le SRD ne
-            connaît pas, marqué ✦ Questaria : « Le carnet de Questaria ».
+            toucher. Parmi les objets légendaires dorment deux objets que le SRD
+            ne connaît pas, marqués ✦ Questaria : « Le carnet de Questaria » et
+            « L’anneau de la Questaberge », la citadelle volante qu’on range dans
+            un anneau, et qui traverse les longues distances un camp à la fois.
           </li>
           <li>
             <strong>Les objets magiques par univers</strong> : la liste se range

@@ -1,4 +1,5 @@
 // 6.25 : la Nef, vaisseau-citadelle de Questaria, en trois dimensions (WebGL, sans bibliothèque).
+// 6.44 : elle a un nom, la Questaberge ; et un habit de fil de fer, couleur du Donjon, au choix (Réglages).
 // Un dessin à nous : une coque de navire, des échauguettes, un donjon crénelé, l'anneau-soleil du
 // logo autour de la coque, et quatre réacteurs carrés disposés en ❖. Vue de loin, de dos, elle
 // redevient le soleil de Questaria.
@@ -43,9 +44,14 @@ const COUPES: [number, number, number, number][] = [
   [-3.6, 4.7, 3.9, 0], [8, 4.5, 3.6, 0.1], [8.4, 3.9, 3.1, 0.2], [20, 3, 2.4, 0.5], [30, 1.7, 1.5, 1], [38, 0.6, 0.7, 1.7], [PROUE, 0.07, 0.1, 2.6],
 ];
 
-function construire(): Float32Array {
+/** Les faces (triangles) et, pour le fil de fer, les arêtes (segments), au même format de sommet. */
+function construire(): { faces: Float32Array; aretes: Float32Array } {
   const s: number[] = [];
+  const ar: number[] = [];
   const r = graine(1977);
+  // 6.44 : les petites pièces de la muraille ne gardent que l'arête de leur dessus (sinon, une fourrure).
+  let legeres = false;
+  let premiere = false;
   const tri = (a: V3, b: V3, c: V3, coul: V3, feu = 0, tourne = 0) => {
     const n = unite(croix(moins(b, a), moins(c, a)));
     for (const p of [a, b, c]) s.push(...p, ...n, ...coul, feu, tourne);
@@ -53,6 +59,11 @@ function construire(): Float32Array {
   const quad = (a: V3, b: V3, c: V3, d: V3, coul: V3, feu = 0, tourne = 0) => {
     tri(a, b, c, coul, feu, tourne);
     tri(a, c, d, coul, feu, tourne);
+    // Les lumières (fenêtres, feux) n'ont pas d'arête : en fil de fer, elles brillent pleines.
+    if (feu > 0 || (legeres && !premiere)) return;
+    premiere = false;
+    const n = unite(croix(moins(b, a), moins(c, a)));
+    for (const [p, q] of [[a, b], [b, c], [c, d], [d, a]] as const) ar.push(...p, ...n, ...coul, 0, tourne, ...q, ...n, ...coul, 0, tourne);
   };
   /** Une boîte posée : centre de la base, trois axes, trois tailles (la dernière monte). */
   const boite = (p: V3, x: V3, y: V3, z: V3, a: number, b: number, h: number, coul: V3, tourne = 0, haut = 1) => {
@@ -60,6 +71,7 @@ function construire(): Float32Array {
       suivre(p, [x, i * a * (k ? haut : 1)], [y, j * b * (k ? haut : 1)], [z, k * h]);
     const bas = [coin(-1, -1, 0), coin(1, -1, 0), coin(1, 1, 0), coin(-1, 1, 0)] as const;
     const sommet = [coin(-1, -1, 1), coin(1, -1, 1), coin(1, 1, 1), coin(-1, 1, 1)] as const;
+    premiere = true;
     quad(sommet[0], sommet[1], sommet[2], sommet[3], coul, 0, tourne);
     quad(bas[0], bas[1], bas[2], bas[3], coul, 0, tourne);
     for (let i = 0; i < 4; i++) quad(bas[i]!, bas[(i + 1) % 4]!, sommet[(i + 1) % 4]!, sommet[i]!, coul, 0, tourne);
@@ -111,11 +123,13 @@ function construire(): Float32Array {
     return pans[0]!.k;
   };
   // Les mille pièces de la muraille : c'est leur petitesse qui rend la Nef immense.
+  legeres = true;
   for (let i = 0; i < 1900; i++) {
     const { p, long, travers, dehors } = surCoque(pan(), Math.floor(r() * 7), r() < 0.5 ? 1 : -1, r(), 0.08 + r() * 0.84);
     const g = 0.75 + r() * 0.4;
     boite(p, long, travers, dehors, 0.1 + r() * r() * 1.3, 0.06 + r() * 0.3, 0.05 + r() * 0.24, r() < 0.05 ? CUIVRE : [PIERRE[0] * g, PIERRE[1] * g, PIERRE[2] * g]);
   }
+  legeres = false;
   // Les fenêtres, allumées, par rangées.
   for (let i = 0; i < 420; i++) {
     const k = pan(), j = 2 + Math.floor(r() * 5), c = r() < 0.5 ? 1 : -1, v = 0.12 + r() * 0.76, u = r() * 0.9;
@@ -207,7 +221,7 @@ function construire(): Float32Array {
     }
     quad(c(0, D - 0.25, -1.7), c(1, D - 0.25, -1.7), c(2, D - 0.25, -1.7), c(3, D - 0.25, -1.7), FEU, 1.25);
   }
-  return new Float32Array(s);
+  return { faces: new Float32Array(s), aretes: new Float32Array(ar) };
 }
 
 // ------------------------------------------------------------------ la trajectoire
@@ -277,8 +291,25 @@ const FRAGMENTS = `
 precision highp float;
 varying vec3 vP; varying vec3 vN; varying vec3 vL; varying vec3 vC; varying float vE;
 uniform float uDist; uniform float uVie;
+// 6.44 : le fil de fer : uFil (0 ou 1), uTrait (1 pour les arêtes), uPh (la couleur du phosphore).
+uniform float uFil; uniform float uTrait; uniform vec3 uPh;
 float h(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
+  if (uFil > .5) {
+    if (uTrait > .5) { gl_FragColor = vec4(uPh * .95, 1.) * uVie; return; }
+    // Les lumières brillent pleines ; les réacteurs, presque blancs.
+    if (vE > 0.) { gl_FragColor = vec4(mix(uPh, vec3(1.), vE > 1.2 ? .45 : 0.) * min(vE, 1.1), 1.) * uVie; return; }
+    // Les faces de cuivre sont « mappées » : une trame fine, comme un écran d'ordinateur de bord.
+    if (distance(vC, vec3(.78, .43, .18)) < .05) {
+      vec3 g = abs(fract(vL * 2.2) - .5);
+      float trame = smoothstep(.43, .5, max(g.x, max(g.y, g.z)));
+      float balaye = .5 + .5 * sin(vL.z * 1.3 + vL.y * .7);
+      gl_FragColor = vec4(uPh * (.1 + .16 * balaye + .5 * trame), 1.) * uVie;
+      return;
+    }
+    gl_FragColor = vec4(0., 0., 0., 1.) * uVie;
+    return;
+  }
   vec3 vue = normalize(-vP);
   vec3 n = normalize(vN);
   if (dot(n, vue) < 0.) n = -n;
@@ -298,10 +329,10 @@ const SOMMETS_HALO = `
 attribute vec2 aQ; uniform vec3 uC; uniform vec2 uTaille; uniform vec2 uP; varying vec2 vQ;
 void main() { vQ = aQ; gl_Position = vec4(uC.xy * uP / -uC.z + aQ * uTaille, 0., 1.); }`;
 const FRAGMENTS_HALO = `
-precision mediump float; varying vec2 vQ; uniform float uF;
+precision mediump float; varying vec2 vQ; uniform float uF; uniform vec3 uTeinte; uniform vec3 uCoeur;
 void main() {
   float r = length(vQ); float a = max(1. - r, 0.);
-  vec3 c = vec3(1., .42, .12) * a * a * .55 + vec3(1., .85, .6) * pow(a, 9.) * .6;
+  vec3 c = uTeinte * a * a * .55 + uCoeur * pow(a, 9.) * .6;
   gl_FragColor = vec4(c * uF, 0.);
 }`;
 
@@ -325,7 +356,7 @@ export interface Nef {
 }
 
 /** Prépare la Nef dans ce canevas. Sans WebGL, pas de Nef : le générique continue sans elle. */
-export function armerNef(toile: HTMLCanvasElement): Nef | undefined {
+export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number]): Nef | undefined {
   const gl = toile.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return undefined;
   let nef: WebGLProgram, halo: WebGLProgram;
@@ -335,17 +366,26 @@ export function armerNef(toile: HTMLCanvasElement): Nef | undefined {
   } catch {
     return undefined;
   }
-  const points = construire();
+  const { faces: points, aretes } = construire();
   const tampon = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
   gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+  // 6.44 : les arêtes, pour le fil de fer.
+  const tamponAretes = fil ? gl.createBuffer() : null;
+  if (tamponAretes) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, tamponAretes);
+    gl.bufferData(gl.ARRAY_BUFFER, aretes, gl.STATIC_DRAW);
+  }
   const carre = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, carre);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const nombre = points.length / 11;
   const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
-  const U = { R: u(nef, "uR"), T: u(nef, "uT"), P: u(nef, "uProj"), tour: u(nef, "uTour"), dist: u(nef, "uDist"), vie: u(nef, "uVie") };
-  const H = { C: u(halo, "uC"), T: u(halo, "uTaille"), P: u(halo, "uP"), F: u(halo, "uF") };
+  const U = {
+    R: u(nef, "uR"), T: u(nef, "uT"), P: u(nef, "uProj"), tour: u(nef, "uTour"), dist: u(nef, "uDist"), vie: u(nef, "uVie"),
+    fil: u(nef, "uFil"), trait: u(nef, "uTrait"), ph: u(nef, "uPh"),
+  };
+  const H = { C: u(halo, "uC"), T: u(halo, "uTaille"), P: u(halo, "uP"), F: u(halo, "uF"), teinte: u(halo, "uTeinte"), coeur: u(halo, "uCoeur") };
   const lieux = (["aP", "aN", "aC", "aE"] as const).map((n) => gl.getAttribLocation(nef, n));
   const lieuQ = gl.getAttribLocation(halo, "aQ");
 
@@ -393,7 +433,25 @@ export function armerNef(toile: HTMLCanvasElement): Nef | undefined {
       gl.uniform2f(U.tour, Math.cos(tour), Math.sin(tour));
       gl.uniform1f(U.dist, Math.max(s, 0));
       gl.uniform1f(U.vie, vie);
+      gl.uniform1f(U.fil, fil ? 1 : 0);
+      gl.uniform1f(U.trait, 0);
+      if (fil) {
+        gl.uniform3fv(U.ph, fil);
+        // Les faces, noires (elles cachent ce qui est derrière), un peu en retrait pour laisser passer les arêtes.
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1.5, 2);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, nombre);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      if (fil && tamponAretes) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, tamponAretes);
+        [3, 3, 3, 2].reduce((o, n, i) => {
+          gl.vertexAttribPointer(lieux[i]!, n, gl.FLOAT, false, 44, o * 4);
+          return o + n;
+        }, 0);
+        gl.uniform1f(U.trait, 1);
+        gl.drawArrays(gl.LINES, 0, aretes.length / 11);
+      }
       for (const l of lieux) gl.disableVertexAttribArray(l);
 
       // Les halos des réacteurs, dès qu'on passe derrière elle ; de loin, ils la font étoile.
@@ -407,6 +465,8 @@ export function armerNef(toile: HTMLCanvasElement): Nef | undefined {
       gl.enableVertexAttribArray(lieuQ);
       gl.vertexAttribPointer(lieuQ, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(H.P, px, py);
+      gl.uniform3fv(H.teinte, fil ?? [1, 0.42, 0.12]);
+      gl.uniform3fv(H.coeur, fil ? fil.map((v) => 0.5 + v * 0.5) : [1, 0.85, 0.6]);
       const souffle = 0.92 + 0.05 * Math.sin(t * 5.1) + 0.03 * Math.sin(t * 13.7);
       for (const [x, y] of REACTEURS) {
         const c = suivre(T, [droite, x], [haut, y], [cap, POUPE - 1.8]);
@@ -477,4 +537,75 @@ export function peindrePlanete(toile: HTMLCanvasElement, cote = 560) {
       image.data.set([c[0]!, c[1]!, c[2]!, 255 * Math.max(lissage, 0.5)], o);
     }
   g.putImageData(image, 0, 0);
+}
+
+/**
+ * 6.44 : la planète en fil de fer, couleur du Donjon : un globe de méridiens et de parallèles, la face
+ * cachée effacée, un liseré plus vif du côté du soleil.
+ */
+export function peindrePlaneteFil(toile: HTMLCanvasElement, ph: [number, number, number], cote = 560) {
+  toile.width = toile.height = cote;
+  const g = toile.getContext("2d");
+  if (!g) return;
+  const c = cote / 2;
+  const R = cote * 0.43;
+  const coul = (a: number) => `rgba(${ph.map((v) => Math.round(v * 255)).join(",")}, ${a})`;
+  g.clearRect(0, 0, cote, cote);
+  // Le globe, vu un peu de haut et penché : chaque point (latitude, longitude) projeté, la face cachée sautée.
+  const incl = 0.38;
+  const axe = -0.35;
+  const projeter = (lat: number, lon: number) => {
+    let x = Math.cos(lat) * Math.sin(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon);
+    // inclinaison vers nous
+    [y, z] = [y * Math.cos(incl) - z * Math.sin(incl), y * Math.sin(incl) + z * Math.cos(incl)];
+    // penché
+    [x, y] = [x * Math.cos(axe) - y * Math.sin(axe), x * Math.sin(axe) + y * Math.cos(axe)];
+    return { x: c + x * R, y: c - y * R, devant: z > 0 };
+  };
+  const ligne = (pts: { x: number; y: number; devant: boolean }[], a: number, largeur: number) => {
+    g.strokeStyle = coul(a);
+    g.lineWidth = largeur;
+    g.beginPath();
+    let dedans = false;
+    for (const p of pts) {
+      if (!p.devant) {
+        dedans = false;
+        continue;
+      }
+      if (dedans) g.lineTo(p.x, p.y);
+      else g.moveTo(p.x, p.y);
+      dedans = true;
+    }
+    g.stroke();
+  };
+  const pas = 96;
+  for (let i = -5; i <= 5; i++) {
+    const lat = (i / 6) * (Math.PI / 2);
+    ligne(Array.from({ length: pas + 1 }, (_, k) => projeter(lat, (k / pas) * 2 * Math.PI)), i === 0 ? 0.75 : 0.45, cote / 400);
+  }
+  for (let j = 0; j < 18; j++) {
+    const lon = (j / 18) * 2 * Math.PI;
+    ligne(Array.from({ length: pas + 1 }, (_, k) => projeter(-Math.PI / 2 + (k / pas) * Math.PI, lon)), 0.4, cote / 420);
+  }
+  // Le contour, et son liseré du côté du soleil (en haut à droite).
+  g.strokeStyle = coul(0.9);
+  g.lineWidth = cote / 220;
+  g.beginPath();
+  g.arc(c, c, R, 0, 2 * Math.PI);
+  g.stroke();
+  const lueur = g.createRadialGradient(c + R * 0.55, c - R * 0.35, R * 0.2, c, c, R * 1.25);
+  lueur.addColorStop(0, coul(0));
+  lueur.addColorStop(0.75, coul(0));
+  lueur.addColorStop(0.82, coul(0.22));
+  lueur.addColorStop(1, coul(0));
+  g.fillStyle = lueur;
+  g.beginPath();
+  g.arc(c, c, R * 1.25, 0, 2 * Math.PI);
+  g.fill();
+}
+
+/** 6.44 : la couleur du phosphore (--ph), en composantes de 0 à 1. */
+export function couleurPhosphore(): [number, number, number] {
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--ph-rgb").split(",").map((x) => Number(x.trim()) / 255);
+  return v.length === 3 && v.every((x) => Number.isFinite(x)) ? (v as [number, number, number]) : [0.27, 0.94, 0.42];
 }
