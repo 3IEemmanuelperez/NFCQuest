@@ -1524,9 +1524,12 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Efecto HUB</strong>: un filtro, plano a plano, en homenaje a
             los créditos de los juegos de los años 2000. La imagen se vuelve una
             viñeta de cómic (la tinta de las sombras, un color franco con trama
-            de puntos, un claro crema, un trazo en los contornos) sobre un fondo
-            de su color, y entra y sale por una banda oblicua, como una máscara
-            que se desliza. Cada plano toma su color, por turnos.
+            de puntos, un claro crema, un trazo en los contornos). Llena la
+            pantalla y se desliza despacio tras un plano negro recortado con
+            viñetas inclinadas: máscaras que se abren una tras otra para dejarla
+            ver y se cierran antes del plano siguiente. Cada plano toma su color
+            y su composición (una viñeta grande, dos, tres bandas, una viñeta y
+            un medallón, dos columnas), por turnos.
           </li>
           <li>
             <strong>La música</strong>: «Cargar música» pone música al montaje (MP3, m4a, AAC o WAV). En

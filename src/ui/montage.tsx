@@ -32,6 +32,7 @@ import { PALETTE_NEON } from '../domaine/filtres';
 import { cle, preparer, type Pret } from './montagePrets';
 import { ExportFilm } from './exportFilm';
 import { CoucheDemo } from './demoQuest';
+import { CoucheHub } from './hub';
 import { contexte } from './intemperies';
 import type { Photo } from '../domaine/questadex';
 import { TABLEAUX, type Tableau } from '../domaine/songe';
@@ -667,7 +668,6 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
         </div>
       );
     } else if (v.couche) corps = <CoucheSonge c={v.couche} sortie={sortie} legende={m.legendes ? 'nom' : 'aucune'} />;
-    // 6.33 : le filtre HUB effect entre par des masques : une bande oblique qui balaie, puis la case entière.
     const lignes = v.carton ? lignesDuGenerique(m) : [];
     const carton = lignes.length > 0 && (
       <div class="mt-carton" style={{ '--fin-carton': `${dureeGenerique(lignes.length) - 1}s` }} aria-live="polite">
@@ -680,12 +680,40 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
       </div>
     );
     const demo = v.plan.filtre === 'demo' && <CoucheDemo texte={(v.plan.scroll ?? '').replace(/\s+/g, ' ')} pause={pause} />;
-    return neon ? (
-      <div key={v.n} class={`mt-neon${sortie ? ' sortie' : ''}`} style={{ '--neon': `rgb(${PALETTE_NEON[couleurDuPlan(v.k) % PALETTE_NEON.length]!.join(',')})` }}>
-        {corps}
-        {carton}
-      </div>
-    ) : (
+    if (neon) {
+      // 6.37 : le HUB effect. Derrière, l'image filtrée, en plein cadre, glisse lentement ; devant, le plan
+      // noir et ses cases, des masques qui s'ouvrent puis se referment.
+      const couleur = PALETTE_NEON[couleurDuPlan(v.k) % PALETTE_NEON.length]!;
+      const plein = (p: Pret, nom: string) =>
+        p.video ? (
+          <VideoVivante v={{ ...p.video, boucle: p.video.boucle === 'non' ? 'simple' : p.video.boucle }} alt={nom} classe="mt-hub-media" />
+        ) : p.url ? (
+          <img class="mt-hub-media" src={p.url} alt={nom} />
+        ) : null;
+      let fond;
+      if (v.b && v.plan.second) {
+        const { a: ma, b: mb } = masques(v.plan.decoupe ?? 'diagonale');
+        fond = (
+          <>
+            <div class="mt-hub-moitie" style={{ clipPath: ma }}>
+              {plein(v.a, v.plan.nom)}
+            </div>
+            <div class="mt-hub-moitie" style={{ clipPath: mb }}>
+              {plein(v.b, v.plan.second.nom)}
+            </div>
+          </>
+        );
+      } else fond = plein(v.a, v.plan.nom);
+      return (
+        <div key={v.n} class={`mt-hub${sortie ? ' sortie' : ''}`}>
+          <div class={`mt-hub-fond${v.k % 2 ? ' inverse' : ''}`}>{fond}</div>
+          <CoucheHub k={v.k} duree={dureeDansMontage(m, v.k, v.a.video)} couleur={couleur} pause={pause} />
+          {legende}
+          {carton}
+        </div>
+      );
+    }
+    return (
       <div key={v.n} class={`mt-plein${demo ? ' mt-plein-demo' : ''}`}>
         {corps}
         {demo}

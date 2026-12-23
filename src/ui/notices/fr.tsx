@@ -1511,10 +1511,12 @@ export const CHAPITRES: Chapitre[] = [
             <strong>HUB effect</strong> : un filtre plan par plan, en hommage
             aux génériques de jeux des années 2000. L’image devient une case de
             bande dessinée (l’encre des ombres, une couleur franche tramée de
-            points, un clair crème, un trait sur les contours) posée sur un
-            aplat de sa couleur, et elle entre et sort par une bande oblique,
-            comme un masque qu’on fait glisser. Chaque plan prend sa couleur,
-            tour à tour.
+            points, un clair crème, un trait sur les contours). Elle remplit
+            l’écran et glisse lentement, derrière un plan noir percé de cases
+            penchées : des masques qui s’ouvrent l’un après l’autre pour la
+            laisser voir, puis se referment avant le plan suivant. Chaque plan
+            prend sa couleur et sa mise en page (une grande case, deux, trois
+            bandes, une case et un médaillon, deux colonnes), tour à tour.
           </li>
           <li>
             <strong>La musique</strong> : « Charger une musique » pose une musique

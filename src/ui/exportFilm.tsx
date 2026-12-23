@@ -10,6 +10,28 @@ import { t } from '../i18n';
 import { Bouton } from './commun';
 import { contexte } from './intemperies';
 import { peindreDemo } from './demoQuest';
+import { peindreMasquesHub } from './hub';
+import { glissement } from '../domaine/hub';
+
+/** 6.37 : la toile où l'on peint le plan noir du HUB avant de le poser sur l'image. */
+let toileMasque: HTMLCanvasElement | undefined;
+let toilePlanAvant: HTMLCanvasElement | undefined;
+function toileAvant(): HTMLCanvasElement {
+  if (!toilePlanAvant) {
+    toilePlanAvant = document.createElement('canvas');
+    toilePlanAvant.width = COTE;
+    toilePlanAvant.height = COTE;
+  }
+  return toilePlanAvant;
+}
+function masqueHub(): HTMLCanvasElement {
+  if (!toileMasque) {
+    toileMasque = document.createElement('canvas');
+    toileMasque.width = COTE;
+    toileMasque.height = COTE;
+  }
+  return toileMasque;
+}
 import { cle, preparer, type Pret } from './montagePrets';
 
 const COTE = 720;
@@ -90,51 +112,66 @@ function peindrePlan(x: CanvasRenderingContext2D, p: PlanPeint, k: number, tl: n
   const u = Math.max(0, Math.min(1, tl / Math.max(d, 0.1)));
   const hub = p.plan.filtre === 'neon';
   const couleur = PALETTE_NEON[couleurDuPlan(k) % PALETTE_NEON.length]!;
-  x.save();
-  x.fillStyle = hub ? `rgb(${couleur.join(',')})` : '#0b0a10';
-  x.fillRect(0, 0, COTE, COTE);
   if (hub) {
-    // Le HUB effect : la case entre par une bande oblique qui balaie, cernée d'encre, sur l'aplat de sa couleur.
-    const e = Math.max(0, Math.min(1, tl / 0.9));
-    const bord = -0.3 * COTE + 1.6 * COTE * (1 - (1 - e) ** 3);
-    polygone(x, [[0, 0], [bord + 0.2 * COTE, 0], [bord - 0.2 * COTE, COTE], [0, COTE]]);
+    // 6.37 : le HUB effect. Derrière, l'image filtrée en plein cadre qui glisse lentement ; devant, le plan noir
+    // et ses cases, des masques qui s'ouvrent puis se referment.
+    x.save();
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, COTE, COTE);
+    const g = glissement(u, k);
+    x.save();
+    x.translate(COTE / 2 + g.dx * COTE, COTE / 2 + g.dy * COTE);
+    x.scale(g.s, g.s);
+    x.translate(-COTE / 2, -COTE / 2);
+    if (p.b && p.plan.second) {
+      const { a: ma, b: mb } = masques(p.plan.decoupe ?? 'diagonale');
+      for (const [clip, media] of [[ma, p.a], [mb, p.b]] as const) {
+        x.save();
+        polygone(x, points(clip));
+        x.clip();
+        peindreMedia(x, media, tl, u);
+        x.restore();
+      }
+    } else peindreMedia(x, p.a, tl, u);
+    x.restore();
+    const m = masqueHub();
+    const mx = m.getContext('2d')!;
+    mx.clearRect(0, 0, COTE, COTE);
+    peindreMasquesHub(mx, COTE, COTE, tl, d, k, couleur);
+    x.drawImage(m, 0, 0);
+    x.restore();
+  } else {
+    x.save();
+    x.fillStyle = '#0b0a10';
+    x.fillRect(0, 0, COTE, COTE);
+    x.save();
+    polygone(x, [[0, 0], [COTE, 0], [COTE, COTE], [0, COTE]]);
     x.clip();
-    const m = COTE * 0.07;
-    x.translate(m, m);
-    x.scale((COTE - 2 * m) / COTE, (COTE - 2 * m) / COTE);
+    if (p.b && p.plan.second) {
+      const { a: ma, b: mb, ligne } = masques(p.plan.decoupe ?? 'diagonale');
+      for (const [clip, media] of [[ma, p.a], [mb, p.b]] as const) {
+        x.save();
+        polygone(x, points(clip));
+        x.clip();
+        peindreMedia(x, media, tl, u);
+        x.restore();
+      }
+      x.strokeStyle = 'rgba(242, 230, 200, 0.9)';
+      x.lineWidth = 3;
+      x.beginPath();
+      x.moveTo((ligne[0] / 100) * COTE, (ligne[1] / 100) * COTE);
+      x.lineTo((ligne[2] / 100) * COTE, (ligne[3] / 100) * COTE);
+      x.stroke();
+    } else peindreMedia(x, p.a, tl, u, p.a.image ? p.derive : undefined);
+    // La vignette, comme au Songe.
+    const g = x.createRadialGradient(COTE / 2, COTE / 2, COTE * 0.35, COTE / 2, COTE / 2, COTE * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.55)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, COTE, COTE);
+    x.restore();
+    x.restore();
   }
-  x.save();
-  polygone(x, [[0, 0], [COTE, 0], [COTE, COTE], [0, COTE]]);
-  x.clip();
-  if (p.b && p.plan.second) {
-    const { a: ma, b: mb, ligne } = masques(p.plan.decoupe ?? 'diagonale');
-    for (const [clip, media] of [[ma, p.a], [mb, p.b]] as const) {
-      x.save();
-      polygone(x, points(clip));
-      x.clip();
-      peindreMedia(x, media, tl, u);
-      x.restore();
-    }
-    x.strokeStyle = 'rgba(242, 230, 200, 0.9)';
-    x.lineWidth = 3;
-    x.beginPath();
-    x.moveTo((ligne[0] / 100) * COTE, (ligne[1] / 100) * COTE);
-    x.lineTo((ligne[2] / 100) * COTE, (ligne[3] / 100) * COTE);
-    x.stroke();
-  } else peindreMedia(x, p.a, tl, u, p.a.image ? p.derive : undefined);
-  // La vignette, comme au Songe.
-  const g = x.createRadialGradient(COTE / 2, COTE / 2, COTE * 0.35, COTE / 2, COTE / 2, COTE * 0.75);
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,0.55)');
-  x.fillStyle = g;
-  x.fillRect(0, 0, COTE, COTE);
-  x.restore();
-  if (hub) {
-    x.strokeStyle = '#111';
-    x.lineWidth = 10;
-    x.strokeRect(0, 0, COTE, COTE);
-  }
-  x.restore();
   // 6.35 : le Démo Quest effect, ses bordures de rasters et son texte qui défile.
   if (p.plan.filtre === 'demo') peindreDemo(x, COTE, COTE, tl, (p.plan.scroll ?? '').replace(/\s+/g, ' '));
   if (legendes) {
@@ -271,9 +308,14 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
             const dans = tt - p.debut;
             if (k > 0 && dans < FONDUS.enchaine) {
               const q = plans[k - 1]!;
+              // 6.37 : peint à part, puis posé d'un seul geste (sinon ses couches transparentes se mélangent).
+              const avant = toileAvant();
+              const ax = avant.getContext('2d')!;
+              ax.clearRect(0, 0, COTE, COTE);
+              peindrePlan(ax, peints[k - 1]!, k - 1, tt - q.debut, q.fin - q.debut, m.legendes);
               x.save();
               x.globalAlpha = 1 - dans / FONDUS.enchaine;
-              peindrePlan(x, peints[k - 1]!, k - 1, tt - q.debut, q.fin - q.debut, m.legendes);
+              x.drawImage(avant, 0, 0);
               x.restore();
             }
           }

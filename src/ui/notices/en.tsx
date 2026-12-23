@@ -1484,9 +1484,11 @@ export const CHAPITRES: Chapitre[] = [
             <strong>HUB effect</strong>: a filter, shot by shot, as a tribute to
             2000s game opening credits. The picture becomes a comic panel (ink
             shadows, one bold colour with halftone dots, a cream light, inked
-            outlines) on a flat field of its colour, and it enters and leaves
-            through a slanted band, like a sliding mask. Each shot takes its
-            own colour, in turn.
+            outlines). It fills the screen and drifts slowly behind a black
+            plane cut with slanted panels: masks that open one after another
+            to reveal it, then close before the next shot. Each shot takes its
+            own colour and layout (one large panel, two, three strips, a panel
+            and an inset, two columns), in turn.
           </li>
           <li>
             <strong>Music</strong>: “Load music” sets music on the montage (MP3, m4a, AAC or WAV). On
