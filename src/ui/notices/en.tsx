@@ -798,6 +798,16 @@ export const CHAPITRES: Chapitre[] = [
             “The Atlas and the maps”).
           </li>
           <li>
+            <strong>Your own names</strong>: when you create a hero, an
+            antagonist or a creature, the abilities step asks “Rename the
+            abilities and skills?”. Keep the usual names, or give your own:
+            three letters for the short form (MUS instead of Str), the full name
+            (Muscle), and a new name for any skill you like (Shadow instead of
+            Stealth). Only the names change: underneath, it is still Strength,
+            Dexterity… with the same rules, calculations and rolls. A blank
+            field keeps the usual name; edit the sheet to come back to it.
+          </li>
+          <li>
             <strong>⚜︎ Antagonists</strong>: a unique enemy who comes back
             (Auril, Smaug…). The Bestiary’s “+”, then “An antagonist”, offers
             two ways: <em>Like a hero</em> (the same wizard, plus their world

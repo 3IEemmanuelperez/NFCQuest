@@ -1,6 +1,8 @@
 // La Compagnie : la liste des héros, leurs fiches vivantes, et la saisie pas à pas.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { CARACS, NOMS_CARACS, NOMS_CARACS_LONGS } from '../domaine/bestiaire';
+import { CARACS } from '../domaine/bestiaire';
+import { caracCourt, caracLong, competenceDe } from '../domaine/intitules';
+import { QuestionIntitules } from './intitules';
 import { exporterHeros, importerHeros, lireFichierHeros, nomFichierHeros } from '../domaine/echangeHeros';
 import { changerPv, creerHeros, effacerHeros, enregistrerHeros, lireHeros, listerHeros, reposDeLaCompagnie, reposDeLaNuit, xpDesHeros, herosPresents, type BilanNuit } from '../domaine/compagnie';
 import { quetesOuvertes } from '../domaine/jeu';
@@ -48,7 +50,6 @@ import {
   type LigneDegats,
   type Carac,
   type Heros,
-  nomCompetence,
 } from '../domaine/heros';
 import { base } from '../donnees/base';
 import armesJson from '../../data/armes.json';
@@ -544,15 +545,15 @@ export function FicheHeros({
         <tbody>
           {CARACS.map((k) => (
             <tr key={k}>
-              <th>{NOMS_CARACS[k]}</th>
+              <th>{caracCourt(k, h.intitules)}</th>
               <td>{h.carac[k]}</td>
               <td>
-                <Jet titre={t('jet.test', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: NOMS_CARACS_LONGS[k] }), v.mod[k])}>
+                <Jet titre={t('jet.test', { carac: caracLong(k, h.intitules) })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: caracLong(k, h.intitules) }), v.mod[k])}>
                   {signe(v.mod[k])}
                 </Jet>
               </td>
               <td>
-                <Jet titre={t('jet.sauvegardeDe', { carac: NOMS_CARACS_LONGS[k] })} onJet={() => jeterD20(t('jet.jsDe', { nom, carac: NOMS_CARACS_LONGS[k] }), v.js[k])}>
+                <Jet titre={t('jet.sauvegardeDe', { carac: caracLong(k, h.intitules) })} onJet={() => jeterD20(t('jet.jsDe', { nom, carac: caracLong(k, h.intitules) }), v.js[k])}>
                   {signe(v.js[k])}
                 </Jet>
                 {h.jsMaitrise.includes(k) && (
@@ -573,10 +574,10 @@ export function FicheHeros({
           {COMPETENCES.map(({ nom: c }) => (
             <span key={c} class={h.competences[c] ? 'competence maitrisee' : 'competence'}>
               <span>
-                {nomCompetence(c)}
+                {competenceDe(c, h.intitules)}
                 {h.competences[c] === 2 ? ' ◆' : h.competences[c] ? ' ●' : ''}
               </span>
-              <Jet titre={t('jet.test', { carac: nomCompetence(c) })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: nomCompetence(c) }), v.comp[c]!)}>
+              <Jet titre={t('jet.test', { carac: competenceDe(c, h.intitules) })} onJet={() => jeterD20(t('jet.caracDe', { nom, carac: competenceDe(c, h.intitules) }), v.comp[c]!)}>
                 {signe(v.comp[c]!)}
               </Jet>
             </span>
@@ -632,7 +633,7 @@ export function FicheHeros({
             <Jet titre={t('sort.attaqueDeSort')} onJet={() => jeterD20(t('jet.attaqueSort', { nom }), v.attaqueSorts)}>
               {signe(v.attaqueSorts)}
             </Jet>{' '}
-            <span class="contexte">({NOMS_CARACS[h.caracSorts]})</span>
+            <span class="contexte">({caracCourt(h.caracSorts, h.intitules)})</span>
           </p>
           {v.emplacements.map((n, i) =>
             n > 0 ? (
@@ -1147,22 +1148,30 @@ export function ChoixOuAutre({
 function EtapeCaracs({ h, setH }: PropsEtape) {
   return (
     <>
+      {/* 6.39 : garder les noms habituels, ou les renommer (seuls les noms changent). */}
+      <QuestionIntitules
+        intitules={h.intitules}
+        onChange={(i) => {
+          const { intitules: _, ...reste } = h;
+          setH(i ? { ...reste, intitules: i } : reste);
+        }}
+      />
       <div class="grille-caracs">
         {CARACS.map((k) => (
           <label key={k} class="carac-saisie">
-            <span>{NOMS_CARACS_LONGS[k]}</span>
+            <span>{caracLong(k, h.intitules)}</span>
             <Nombre
               valeur={h.carac[k]}
               min={1}
               max={30}
-              libelle={NOMS_CARACS_LONGS[k]}
+              libelle={caracLong(k, h.intitules)}
               onChange={(n) => setH({ ...h, carac: { ...h.carac, [k]: n } })}
             />
             <strong>{signe(Math.floor((h.carac[k] - 10) / 2))}</strong>
             <button
               class="choix tirer"
-              aria-label={t('edition.tirerAria', { carac: NOMS_CARACS_LONGS[k] })}
-              onClick={() => setH({ ...h, carac: { ...h.carac, [k]: jeter4d6(NOMS_CARACS_LONGS[k]) } })}
+              aria-label={t('edition.tirerAria', { carac: caracLong(k, h.intitules) })}
+              onClick={() => setH({ ...h, carac: { ...h.carac, [k]: jeter4d6(caracLong(k, h.intitules)) } })}
             >
               {t('edition.tirer')}
             </button>
@@ -1188,7 +1197,7 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button key={k} class={h.jsMaitrise.includes(k) ? 'choix actif' : 'choix'} onClick={() => basculerJs(k)}>
-            {NOMS_CARACS[k]} {signe(v.js[k])}
+            {caracCourt(k, h.intitules)} {signe(v.js[k])}
           </button>
         ))}
       </div>
@@ -1197,17 +1206,17 @@ function EtapeMaitrises({ h, setH }: PropsEtape) {
       <div class="grille-choix deux">
         {COMPETENCES.map(({ nom }) => (
           <button key={nom} class={h.competences[nom] ? 'choix actif' : 'choix'} onClick={() => basculerComp(nom)}>
-            {nomCompetence(nom)} {h.competences[nom] === 2 ? '◆' : h.competences[nom] ? '●' : ''} {signe(v.comp[nom]!)}
+            {competenceDe(nom, h.intitules)} {h.competences[nom] === 2 ? '◆' : h.competences[nom] ? '●' : ''} {signe(v.comp[nom]!)}
           </button>
         ))}
       </div>
       <details class="anciens">
         <summary>{t('edition.corriger')}</summary>
         {CARACS.map((k) => (
-          <Corrigeable key={k} h={h} setH={setH} cle={`js.${k}`} libelle={t('edition.jsDe', { carac: NOMS_CARACS_LONGS[k] })} />
+          <Corrigeable key={k} h={h} setH={setH} cle={`js.${k}`} libelle={t('edition.jsDe', { carac: caracLong(k, h.intitules) })} />
         ))}
         {COMPETENCES.map(({ nom }) => (
-          <Corrigeable key={nom} h={h} setH={setH} cle={`comp.${nom}`} libelle={nomCompetence(nom)} />
+          <Corrigeable key={nom} h={h} setH={setH} cle={`comp.${nom}`} libelle={competenceDe(nom, h.intitules)} />
         ))}
       </details>
     </>
@@ -1330,7 +1339,7 @@ function EditeurArme({
       <div class="grille-choix trois">
         {CARACS.map((k) => (
           <button key={k} class={a.carac === k ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, carac: k })}>
-            {NOMS_CARACS[k]} {signe(v.mod[k])}
+            {caracCourt(k, h.intitules)} {signe(v.mod[k])}
           </button>
         ))}
       </div>
@@ -1401,7 +1410,7 @@ function EditeurArme({
           </select>
           <label class="case petite">
             <input type="checkbox" checked={l.plusMod} onChange={() => ligne(i, { plusMod: !l.plusMod })} />
-            {t('arme.ajouterMod', { carac: NOMS_CARACS[a.carac], mod: signe(v.mod[a.carac]) })}
+            {t('arme.ajouterMod', { carac: caracCourt(a.carac, h.intitules), mod: signe(v.mod[a.carac]) })}
           </label>
           {i > 0 && (
             <button class="choix retirer" aria-label={t('arme.retirerDegats')} onClick={() => onChange({ ...a, degats: a.degats.filter((_, k) => k !== i) })}>
@@ -1478,7 +1487,7 @@ function EtapeMagie({ h, setH }: PropsEtape) {
           <div class="grille-choix trois">
             {CARACS.map((k) => (
               <button key={k} class={h.caracSorts === k ? 'choix actif' : 'choix'} onClick={() => setH({ ...h, caracSorts: k })}>
-                {NOMS_CARACS[k]}
+                {caracCourt(k, h.intitules)}
               </button>
             ))}
           </div>

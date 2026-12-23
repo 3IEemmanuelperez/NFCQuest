@@ -3378,4 +3378,14 @@ export const es: Dictionnaire = {
   'notes.retirer': 'Quitar',
   'notes.retirerQ': '¿Quitar esta foto o vídeo de la nota?',
   'notes.illisible': 'No se pudo leer esta foto.',
+
+  // ---------------------------------------------------------------- Los nombres de las fichas (6.39)
+  'intitules.question': '¿Renombrar las características y las habilidades?',
+  'intitules.garder': 'Conservar los nombres habituales (recomendado)',
+  'intitules.renommer': 'Renombrarlas',
+  'intitules.aide': 'Solo cambian los nombres: por debajo siguen siendo Fuerza, Destreza… y las mismas reglas. Tres letras para la abreviatura, el nombre completo al lado; déjalo vacío para conservar el nombre habitual. Puedes volver cuando quieras.',
+  'intitules.courtDe': 'Abreviatura de {carac} (3 letras)',
+  'intitules.longDe': 'Nombre de {carac}',
+  'intitules.competences': 'Las habilidades',
+  'intitules.competenceDe': 'Nuevo nombre de {competence}',
 };

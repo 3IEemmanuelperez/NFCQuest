@@ -250,6 +250,8 @@ export interface Possession {
 export interface Heros {
   id: string;
   nom: string;
+  /** 6.39 : les noms de ses caractéristiques et compétences, s'il les a renommés (seuls les noms changent). */
+  intitules?: import('./intitules').Intitules;
   /** 6.1 : féminin, masculin ; absent = non précisé. Il accorde la classe et l'espèce. */
   genre?: Genre;
   espece: string;

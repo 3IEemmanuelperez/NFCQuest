@@ -817,6 +817,17 @@ export const CHAPITRES: Chapitre[] = [
             (ver «El Atlas y los mapas»).
           </li>
           <li>
+            <strong>Tus propios nombres</strong>: al crear un héroe, un
+            antagonista o una criatura, el paso de las características pregunta
+            «¿Renombrar las características y las habilidades?». Conserva los
+            nombres habituales o pon los tuyos: tres letras para la abreviatura
+            (MUS en lugar de Fue), el nombre completo (Músculo) y un nombre nuevo
+            para cada habilidad que quieras (Sombra en lugar de Sigilo). Solo
+            cambian los nombres: por debajo siguen siendo Fuerza, Destreza… con
+            las mismas reglas, cálculos y tiradas. Un campo vacío conserva el
+            nombre habitual; editar la ficha permite volver a ello.
+          </li>
+          <li>
             <strong>⚜︎ Antagonistas</strong>: un enemigo único que vuelve
             (Auril, Smaug…). El «+» del Bestiario y luego «Un antagonista»
             proponen dos caminos: <em>Como un héroe</em> (el mismo mago, más su

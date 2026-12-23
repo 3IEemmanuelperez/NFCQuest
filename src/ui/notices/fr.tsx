@@ -806,6 +806,17 @@ export const CHAPITRES: Chapitre[] = [
             (voir « L’Atlas et les cartes »).
           </li>
           <li>
+            <strong>Tes propres noms</strong> : quand tu crées un héros, un
+            antagoniste ou une créature, l’étape des caractéristiques te demande
+            « Renommer les caractéristiques et les compétences ? ». Garde les
+            noms habituels, ou donne les tiens : trois lettres pour l’abrégé (MUS
+            au lieu de For), le nom en entier (Muscle), et un nouveau nom pour
+            chaque compétence que tu veux (Ombre au lieu de Discrétion). Seuls
+            les noms changent : derrière, ce sont toujours la Force, la Dextérité…
+            et les mêmes règles, les mêmes calculs, les mêmes jets. Un champ vide
+            garde le nom habituel ; « Modifier » la fiche permet d’y revenir.
+          </li>
+          <li>
             <strong>⚜︎ Antagonistes</strong> : un ennemi unique qui revient
             (Auril, Smaug…). Le « + » du Bestiaire, puis « Un antagoniste »,
             offre deux voies : <em>comme un héros</em> (le même assistant, plus

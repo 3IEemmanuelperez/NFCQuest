@@ -1,11 +1,12 @@
 // Les univers et les créatures que le joueur ajoute lui-même au Bestiaire.
 // Elles restent sur son téléphone (et dans ses sauvegardes) : jamais dans le dépôt public.
+import { competenceDe, nettoyerIntitules, type Intitules } from './intitules';
 import type { ObjetMagique } from './regles';
 import { objetValide } from './objetsPerso';
 import type { BaseQuete } from '../donnees/base';
 import { CARACS, chargerBestiaire, codeAlignement, type Bestiaire, type Carac, type Creature } from './bestiaire';
 import { xpDuFp, type Fp } from './combat';
-import { calculer, codeCompetence, nomCompetence, normaliserHeros, type Heros } from './heros';
+import { calculer, codeCompetence, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
 import type { Sort } from './sorts';
 import type { Terrain } from './voyage';
@@ -96,6 +97,8 @@ export interface SaisieCreature {
   antagoniste?: boolean;
   /** 6.4 : qui elle est, d'où elle vient, comment la jouer ; des paragraphes séparés par une ligne vide. */
   description?: string;
+  /** 6.39 : les noms de ses caractéristiques et compétences, si on les a renommés. */
+  intitules?: Intitules;
 }
 
 /** Une créature du joueur : la fiche (même forme que le SRD) et ce qui a servi à la saisir. */
@@ -214,7 +217,8 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
   const sansVide = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
   // 5.33 : la saisie garde des codes ; la fiche les écrit dans la langue de l'app.
   const g = grammaire();
-  const competences = s.competences.filter((c) => c.nom.trim()).map((c) => `${nomCompetence(c.nom.trim())} ${signe(c.bonus)}`).join(', ');
+  const intitules = nettoyerIntitules(s.intitules);
+  const competences = s.competences.filter((c) => c.nom.trim()).map((c) => `${competenceDe(c.nom.trim(), intitules)} ${signe(c.bonus)}`).join(', ');
   // Perception passive : 10 + Perception si elle est maîtrisée, sinon 10 + Sagesse.
   const perception = s.competences.find((c) => c.nom === 'Perception')?.bonus ?? mod(s.carac.sag);
   const sens = [
@@ -254,6 +258,7 @@ export function fabriquerCreature(id: string, s: SaisieCreature): CreaturePerso 
     universId: s.universId,
     saisie: s,
     ou: s.ou,
+    ...(intitules ? { intitules } : {}),
   } as CreaturePerso;
 }
 

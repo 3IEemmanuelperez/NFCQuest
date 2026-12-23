@@ -1,11 +1,10 @@
 // Bestiaire : le Monster Manual de poche (SRD 5.2.1), ses fiches vivantes, le générateur et le mode combat.
+import { caracCourt, caracLong } from "../domaine/intitules";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   CARACS,
   chercher,
   DIFFICULTES,
-  NOMS_CARACS,
-  NOMS_CARACS_LONGS,
   NOMS_DIFFICULTES,
   NOMS_TAILLES,
   proposerRencontres,
@@ -918,14 +917,14 @@ export function FicheCreature({
         <tbody>
           {CARACS.map((k) => (
             <tr key={k}>
-              <th>{NOMS_CARACS[k]}</th>
+              <th>{caracCourt(k, c.intitules)}</th>
               <td>{c.carac[k].valeur}</td>
               <td>
                 <Jet
-                  titre={t("jet.test", { carac: NOMS_CARACS_LONGS[k] })}
+                  titre={t("jet.test", { carac: caracLong(k, c.intitules) })}
                   onJet={() =>
                     jeterD20(
-                      t("jet.caracDe", { nom: c.nom, carac: NOMS_CARACS_LONGS[k] }),
+                      t("jet.caracDe", { nom: c.nom, carac: caracLong(k, c.intitules) }),
                       c.carac[k].mod,
                     )
                   }
@@ -935,10 +934,10 @@ export function FicheCreature({
               </td>
               <td>
                 <Jet
-                  titre={t("jet.sauvegardeDe", { carac: NOMS_CARACS_LONGS[k] })}
+                  titre={t("jet.sauvegardeDe", { carac: caracLong(k, c.intitules) })}
                   onJet={() =>
                     jeterD20(
-                      t("jet.jsDe", { nom: c.nom, carac: NOMS_CARACS_LONGS[k] }),
+                      t("jet.jsDe", { nom: c.nom, carac: caracLong(k, c.intitules) }),
                       c.carac[k].js,
                     )
                   }

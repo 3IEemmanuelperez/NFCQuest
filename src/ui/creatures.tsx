@@ -1,6 +1,8 @@
 // Le Bestiaire du joueur : ses univers, et la saisie pas à pas de ses créatures.
+import { caracCourt, caracLong } from '../domaine/intitules';
+import { QuestionIntitules } from './intitules';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type Carac, CARACS, type Creature, nomAlignement, NOMS_CARACS, NOMS_CARACS_LONGS, NOMS_TAILLES, nomTypeCreature } from '../domaine/bestiaire';
+import { type Carac, CARACS, type Creature, nomAlignement, NOMS_TAILLES, nomTypeCreature } from '../domaine/bestiaire';
 import { FPS, libelleFp, xpDuFp, type Fp } from '../domaine/combat';
 import { COMPETENCES, FACES, TYPES_DEGATS, nomCompetence } from '../domaine/heros';
 import { nomTypeLieu, type TypeLieu } from '../domaine/lieux';
@@ -349,11 +351,19 @@ function EtapeCaracs({ s, setS }: PropsEtape) {
   const bm = bmDuFp(s.fp);
   return (
     <>
+      {/* 6.39 : garder les noms habituels, ou les renommer (seuls les noms changent). */}
+      <QuestionIntitules
+        intitules={s.intitules}
+        onChange={(i) => {
+          const { intitules: _, ...reste } = s;
+          setS(i ? { ...reste, intitules: i } : reste);
+        }}
+      />
       <div class="grille-caracs">
         {CARACS.map((k) => (
           <label key={k} class="carac-saisie">
-            <span>{NOMS_CARACS_LONGS[k]}</span>
-            <Nombre valeur={s.carac[k]} min={1} max={30} libelle={NOMS_CARACS_LONGS[k]} onChange={(n) => setS({ ...s, carac: { ...s.carac, [k]: n } })} />
+            <span>{caracLong(k, s.intitules)}</span>
+            <Nombre valeur={s.carac[k]} min={1} max={30} libelle={caracLong(k, s.intitules)} onChange={(n) => setS({ ...s, carac: { ...s.carac, [k]: n } })} />
             <strong>{signe(mod(s.carac[k]))}</strong>
           </label>
         ))}
@@ -368,7 +378,7 @@ function EtapeCaracs({ s, setS }: PropsEtape) {
               setS({ ...s, jsMaitrise: s.jsMaitrise.includes(k) ? s.jsMaitrise.filter((x) => x !== k) : [...s.jsMaitrise, k] })
             }
           >
-            {NOMS_CARACS[k]} {signe(mod(s.carac[k]) + (s.jsMaitrise.includes(k) ? bm : 0))}
+            {caracCourt(k, s.intitules)} {signe(mod(s.carac[k]) + (s.jsMaitrise.includes(k) ? bm : 0))}
           </button>
         ))}
       </div>
@@ -688,7 +698,7 @@ function EditeurAttaque({
           <div class="grille-choix trois">
             {CARACS.map((k) => (
               <button key={k} class={a.carac === k ? 'choix actif' : 'choix'} onClick={() => onChange({ ...a, carac: k })}>
-                {NOMS_CARACS[k]} {signe(mod(s.carac[k]))}
+                {caracCourt(k, s.intitules)} {signe(mod(s.carac[k]))}
               </button>
             ))}
           </div>
@@ -751,7 +761,7 @@ function EditeurAttaque({
               </select>
               <label class="case petite">
                 <input type="checkbox" checked={l.plusMod} onChange={() => ligne(k, { plusMod: !l.plusMod })} />
-                {t('crea.ajouterMod', { carac: NOMS_CARACS[a.carac], mod: signe(mod(s.carac[a.carac])) })}
+                {t('crea.ajouterMod', { carac: caracCourt(a.carac, s.intitules), mod: signe(mod(s.carac[a.carac])) })}
               </label>
               {k > 0 && (
                 <button class="choix retirer" aria-label={t('arme.retirerDegats')} onClick={() => onChange({ ...a, degats: a.degats.filter((_, j) => j !== k) })}>

@@ -42,6 +42,8 @@ export interface Creature {
   vitesse: string;
   carac: Record<Carac, { valeur: number; mod: number; js: number }>;
   competences?: string;
+  /** 6.39 : les noms des caractéristiques et compétences d'une créature qu'on a créée et renommée. */
+  intitules?: import('./intitules').Intitules;
   resistances?: string;
   vulnerabilites?: string;
   immunites?: string;

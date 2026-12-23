@@ -7549,3 +7549,34 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .album-grand-commandes .contexte {
   margin: 0 0.8rem;
 }
+
+/* 6.39 : renommer caractéristiques et compétences. */
+.intitules {
+  margin-bottom: 1rem;
+}
+.intitules-caracs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.intitules-carac {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.intitules-court {
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+.intitules-competences {
+  margin-top: 0.6rem;
+}
+.intitules-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.intitules-liste .saisie {
+  min-width: 0;
+}

@@ -3376,6 +3376,16 @@ export const fr = {
   'notes.retirer': 'Retirer',
   'notes.retirerQ': 'Retirer cette photo ou vidéo de la note ?',
   'notes.illisible': 'Cette photo n\'a pas pu être lue.',
+
+  // ---------------------------------------------------------------- Les intitulés des fiches (6.39)
+  'intitules.question': 'Renommer les caractéristiques et les compétences ?',
+  'intitules.garder': 'Garder les noms habituels (conseillé)',
+  'intitules.renommer': 'Les renommer',
+  'intitules.aide': 'Seuls les noms changent : derrière, ce sont toujours la Force, la Dextérité… et les mêmes règles. Trois lettres pour l\'abrégé, le nom en entier à côté ; laisse vide pour garder le nom habituel. Tu peux y revenir quand tu veux.',
+  'intitules.courtDe': 'Abrégé de {carac} (3 lettres)',
+  'intitules.longDe': 'Nom de {carac}',
+  'intitules.competences': 'Les compétences',
+  'intitules.competenceDe': 'Nouveau nom de {competence}',
 } as const;
 
 export type Cle = keyof typeof fr;

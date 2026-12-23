@@ -3378,4 +3378,14 @@ export const en: Dictionnaire = {
   'notes.retirer': 'Remove',
   'notes.retirerQ': 'Remove this photo or video from the note?',
   'notes.illisible': 'This photo couldn’t be read.',
+
+  // ---------------------------------------------------------------- Sheet labels (6.39)
+  'intitules.question': 'Rename the abilities and skills?',
+  'intitules.garder': 'Keep the usual names (recommended)',
+  'intitules.renommer': 'Rename them',
+  'intitules.aide': 'Only the names change: underneath, it is still Strength, Dexterity… and the same rules. Three letters for the short form, the full name beside it; leave blank to keep the usual name. You can come back to it anytime.',
+  'intitules.courtDe': 'Short form of {carac} (3 letters)',
+  'intitules.longDe': 'Name of {carac}',
+  'intitules.competences': 'Skills',
+  'intitules.competenceDe': 'New name for {competence}',
 };
