@@ -762,7 +762,10 @@ export const CHAPITRES: Chapitre[] = [
               la abre por sí misma. Las fichas de conjuros y de objetos mágicos
               tienen la misma libreta. Tus notas se quedan en este dispositivo y
               van en tu copia de seguridad, nunca en los universos que compartes;
-              siguen a la ficha en los tres idiomas.
+              siguen a la ficha en los tres idiomas. Bajo el texto, «＋ Foto o
+              vídeo» añade un álbum a la nota: tus fotos, tus dibujos, vídeos
+              cortos (de 1 a 4 segundos, en bucle fundido), hasta 24. Toca una
+              miniatura para ampliarla, pasar a la siguiente o quitarla.
             </p>
             <p>
               <strong>Categorías</strong>: en la ficha, el color del nombre

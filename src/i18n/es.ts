@@ -3366,4 +3366,16 @@ export const es: Dictionnaire = {
   'fonds.ecran.combat': 'El Combate',
   'fonds.ecran.regles': 'Las Reglas',
   'fonds.ecran.des': 'Los Dados',
+
+  // ---------------------------------------------------------------- El álbum de las notas (6.38)
+  'notes.ajouterMedia': '＋ Foto o vídeo',
+  'notes.albumPlein': 'Álbum lleno ({n})',
+  'notes.album': 'Álbum de la nota',
+  'notes.photo': 'Foto de la nota',
+  'notes.video': 'Vídeo de la nota',
+  'notes.precedent': 'Anterior',
+  'notes.suivant': 'Siguiente',
+  'notes.retirer': 'Quitar',
+  'notes.retirerQ': '¿Quitar esta foto o vídeo de la nota?',
+  'notes.illisible': 'No se pudo leer esta foto.',
 };

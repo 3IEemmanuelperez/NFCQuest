@@ -7497,3 +7497,55 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .ligne-fond .choix.mini {
   cursor: pointer;
 }
+
+/* 6.38 : l'album des notes. */
+.album-note {
+  margin-top: 0.5rem;
+}
+.album-grille {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+.album-vignette {
+  padding: 0;
+  border: 1px solid var(--carte-2);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--carte-2);
+  cursor: pointer;
+}
+.album-vignette .album-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.album-ajout {
+  display: inline-flex;
+  cursor: pointer;
+}
+.album-ajout.desactive {
+  opacity: 0.5;
+  cursor: default;
+}
+.album-grand-cadre .album-media {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 0.5rem;
+}
+.album-grand-commandes {
+  align-items: center;
+  justify-content: center;
+  margin: 0.6rem 0;
+}
+.album-grand-commandes > * {
+  flex: 0 0 auto;
+}
+.album-grand-commandes .contexte {
+  margin: 0 0.8rem;
+}

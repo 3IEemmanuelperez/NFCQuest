@@ -754,6 +754,10 @@ export const CHAPITRES: Chapitre[] = [
               d’objets magiques ont le même carnet. Tes notes restent sur cet
               appareil et partent dans ta sauvegarde, jamais dans les univers
               que tu partages ; elles suivent la fiche dans les trois langues.
+              Sous le texte, « ＋ Photo ou vidéo » ajoute un album à la note :
+              tes photos, tes dessins, de courtes vidéos (1 à 4 secondes, en
+              boucle fondue), jusqu’à 24. Touche une vignette pour l’agrandir,
+              passer à la suivante ou la retirer.
             </p>
             <p>
               <strong>Les catégories</strong> : sur la fiche, la couleur du nom

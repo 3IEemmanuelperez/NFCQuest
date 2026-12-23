@@ -744,7 +744,10 @@ export const CHAPITRES: Chapitre[] = [
               with a note opens it by itself. Spell and magic item sheets have
               the same notebook. Your notes stay on this device and go into your
               backup, never into the worlds you share; they follow the sheet in
-              all three languages.
+              all three languages. Under the text, “＋ Photo or video” adds an
+              album to the note: your photos, drawings, short videos (1 to 4
+              seconds, blended loop), up to 24. Tap a thumbnail to enlarge it,
+              move to the next one or remove it.
             </p>
             <p>
               <strong>Categories</strong>: on the sheet, the color of the name

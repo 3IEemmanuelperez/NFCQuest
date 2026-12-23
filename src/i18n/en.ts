@@ -3366,4 +3366,16 @@ export const en: Dictionnaire = {
   'fonds.ecran.combat': 'Combat',
   'fonds.ecran.regles': 'Rules',
   'fonds.ecran.des': 'Dice',
+
+  // ---------------------------------------------------------------- The notes album (6.38)
+  'notes.ajouterMedia': '＋ Photo or video',
+  'notes.albumPlein': 'Album full ({n})',
+  'notes.album': 'Note album',
+  'notes.photo': 'Note photo',
+  'notes.video': 'Note video',
+  'notes.precedent': 'Previous',
+  'notes.suivant': 'Next',
+  'notes.retirer': 'Remove',
+  'notes.retirerQ': 'Remove this photo or video from the note?',
+  'notes.illisible': 'This photo couldn’t be read.',
 };

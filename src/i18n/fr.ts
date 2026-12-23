@@ -3364,6 +3364,18 @@ export const fr = {
   'fonds.ecran.combat': 'Le Combat',
   'fonds.ecran.regles': 'Les Règles',
   'fonds.ecran.des': 'Les Dés',
+
+  // ---------------------------------------------------------------- L'album des notes (6.38)
+  'notes.ajouterMedia': '＋ Photo ou vidéo',
+  'notes.albumPlein': 'Album plein ({n})',
+  'notes.album': 'Album de la note',
+  'notes.photo': 'Photo de la note',
+  'notes.video': 'Vidéo de la note',
+  'notes.precedent': 'Précédente',
+  'notes.suivant': 'Suivante',
+  'notes.retirer': 'Retirer',
+  'notes.retirerQ': 'Retirer cette photo ou vidéo de la note ?',
+  'notes.illisible': 'Cette photo n\'a pas pu être lue.',
 } as const;
 
 export type Cle = keyof typeof fr;
