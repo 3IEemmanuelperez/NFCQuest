@@ -1603,9 +1603,12 @@ export const CHAPITRES: Chapitre[] = [
         </p>
         <ul>
           <li>
-            <strong>Language</strong>: Français, English or Español. The SRD
+            <strong>Language</strong>: Français, English, Español or 日本語. The SRD
             rules and bestiary follow the chosen language; your worlds, your
-            journal and your notes stay as you wrote them.
+            journal and your notes stay as you wrote them. Japanese is brand
+            new: the interface is translated, but there is no Japanese SRD, so
+            the SRD sheets (rules, spells, monsters) and this handbook read in
+            English there for now.
           </li>
           <li>
             <strong>Grimoire mode</strong>: on a tablet held sideways, or on a

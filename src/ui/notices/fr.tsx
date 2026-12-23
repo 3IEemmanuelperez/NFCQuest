@@ -1641,9 +1641,12 @@ export const CHAPITRES: Chapitre[] = [
         </p>
         <ul>
           <li>
-            <strong>Langue</strong> : Français, English ou Español. Les règles
+            <strong>Langue</strong> : Français, English, Español ou 日本語. Les règles
             et le bestiaire du SRD suivent la langue choisie ; tes univers, ton
-            journal et tes notes restent tels que tu les as écrits.
+            journal et tes notes restent tels que tu les as écrits. Le japonais
+            est tout neuf : l’interface est traduite, mais il n’existe pas de
+            SRD japonais, alors les fiches du SRD (règles, sorts, monstres) et
+            cette notice s’y lisent en anglais pour l’instant.
           </li>
           <li>
             <strong>Mode grimoire</strong> : sur une tablette tenue à

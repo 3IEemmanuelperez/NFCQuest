@@ -10,7 +10,7 @@ import { calculer, codeCompetence, normaliserHeros, type Heros } from './heros';
 import type { TypeLieu } from './lieux';
 import type { Sort } from './sorts';
 import type { Terrain } from './voyage';
-import { langue, t, type Langue } from '../i18n';
+import { langue, t, type Langue, type LangueDonnees } from '../i18n';
 import { codeDuLibelle, distanceAffichee, distanceCode, grammaire, GRAMMAIRES, libelleCode, typeDuMot, type Grammaire } from './vocabulaire';
 
 // ---------------------------------------------------------------- univers
@@ -515,7 +515,7 @@ function attaqueDepuisTexte(nom: string, texte: string, s: SaisieCreature): Atta
   const id = crypto.randomUUID();
   const brut = sansInsecables(texte);
   const libre: AttaqueSaisie = { id, nom, sorte: 'autre', carac: 'for', allonge: '', portee: '', degats: [], texte: texte.trim() };
-  for (const l of ['fr', 'en', 'es'] as Langue[]) {
+  for (const l of ['fr', 'en', 'es'] as LangueDonnees[]) {
     const g = GRAMMAIRES[l];
     // La tête la plus longue d'abord : « Corps à corps ou à distance » avant « Corps à corps ».
     // Le SRD anglais et espagnol colle parfois le bonus aux deux-points (« Roll:+6 ») : on l'accepte.

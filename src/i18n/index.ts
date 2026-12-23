@@ -13,9 +13,12 @@
 import { fr, type Cle } from './fr';
 import { en } from './en';
 import { es } from './es';
+import { ja } from './ja';
 
 export type { Cle };
-export type Langue = 'fr' | 'en' | 'es';
+export type Langue = 'fr' | 'en' | 'es' | 'ja';
+/** 6.48 : les langues qui ont leurs données de jeu (le SRD officiel) ; le japonais lit le SRD anglais. */
+export type LangueDonnees = 'fr' | 'en' | 'es';
 
 export interface InfoLangue {
   code: Langue;
@@ -29,10 +32,11 @@ export const LANGUES: InfoLangue[] = [
   { code: 'fr', nom: 'Français', prete: true },
   { code: 'en', nom: 'English', prete: true },
   { code: 'es', nom: 'Español', prete: true },
+  { code: 'ja', nom: '日本語', prete: true },
 ];
 
 export type Dictionnaire = Partial<Record<Cle, string>>;
-const DICTIONNAIRES: Record<Langue, Dictionnaire> = { fr, en, es };
+const DICTIONNAIRES: Record<Langue, Dictionnaire> = { fr, en, es, ja };
 
 /** La langue du téléphone, si Questaria la parle ; le français sinon. */
 export function langueDuTelephone(langues: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]): Langue {
@@ -46,6 +50,8 @@ export function langueDuTelephone(langues: readonly string[] = typeof navigator 
 
 let courante: Langue = 'fr';
 export const langue = () => courante;
+/** 6.48 : la langue des fiches du SRD : celle de l'app, sauf le japonais (pas de SRD japonais : on lit l'anglais). */
+export const langueSrd = (): LangueDonnees => (courante === 'ja' ? 'en' : courante);
 /** Change la langue des textes (l'app se recharge ensuite pour tout redessiner). */
 export function choisirLangue(l: Langue) {
   courante = l;
@@ -80,7 +86,8 @@ export function t(cle: Cle, v?: Variables): string {
 
 /**
  * Le pluriel : la clé « x » a ses formes « x.un » et « x.plusieurs » (le japonais n'aurait que « x.plusieurs »).
- * En français, 0 et 1 sont au singulier ; en anglais et en espagnol, seul 1 l'est.
+ * En français, 0 et 1 sont au singulier ; en anglais et en espagnol, seul 1 l'est (en japonais, les deux formes
+ * sont les mêmes).
  */
 export function tp(cle: string, n: number, v?: Variables): string {
   const un = courante === 'fr' ? n < 2 : n === 1;
@@ -89,7 +96,7 @@ export function tp(cle: string, n: number, v?: Variables): string {
 }
 
 /** La locale des dates et des nombres (« 16 décembre 2026 », « December 16, 2026 »). */
-export const locale = (): string => ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES' })[courante];
+export const locale = (): string => ({ fr: 'fr-FR', en: 'en-US', es: 'es-ES', ja: 'ja-JP' })[courante];
 
 /**
  * Une table de libellés (les moments de la journée, les noms des badges…) qui se traduit à la lecture :
@@ -124,7 +131,7 @@ export function enFrancais(texte: string): string {
 
 /** Le texte d'une clé dans chaque langue : pour reconnaître un résumé du journal écrit dans une autre langue. */
 export function dansToutes(cle: Cle): string[] {
-  const toutes = (['fr', 'en', 'es'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
+  const toutes = (['fr', 'en', 'es', 'ja'] as Langue[]).map((l) => DICTIONNAIRES[l][cle] ?? (fr as Record<string, string>)[cle] ?? cle);
   // 6.13 : un résumé écrit avec une phrase corrigée se reconnaît aussi.
   return surcouche[cle] ? [...toutes, surcouche[cle]] : toutes;
 }
@@ -148,9 +155,10 @@ export function vivant<T extends object>(f: () => T): T {
 /**
  * Un contenu de Questaria écrit dans chaque langue (data/x.json, data/en/x.json, data/es/x.json), de même forme :
  * on lit toujours celui de la langue courante. Les clés, les nombres et les codes sont les mêmes partout.
+ * 6.48 : sans version japonaise, le japonais lit l'anglais.
  */
-export function selonLangue<T extends object>(fr: T, en: unknown, es: unknown): T {
-  const versions = { fr, en: en as T, es: es as T };
+export function selonLangue<T extends object>(fr: T, en: unknown, es: unknown, ja?: unknown): T {
+  const versions: Record<Langue, T> = { fr, en: en as T, es: es as T, ja: (ja ?? en) as T };
   return vivant(() => versions[courante]);
 }
 

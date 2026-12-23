@@ -1,7 +1,7 @@
 // Les aptitudes de classe et de sous-classe du SRD 5.2.1, et les ressources qu'elles donnent
 // (Rage, Conduit divin, Second souffle…), avec leurs usages qui suivent le niveau.
 import { calculer, CLASSES, estSousClasseSrd, type Heros } from './heros';
-import { langue, t, table, type Langue } from '../i18n';
+import { langueSrd, t, table, type Langue } from '../i18n';
 
 export interface Aptitude {
   niveau: number;
@@ -39,7 +39,7 @@ const caches: Partial<Record<Langue, Promise<Aptitudes>>> = {};
 
 /** Les aptitudes du SRD, chargées à la demande, dans la langue de l'app (5.31). */
 export function chargerAptitudes(): Promise<Aptitudes> {
-  const l = langue();
+  const l = langueSrd();
   caches[l] ??= (async () => {
     const d = (await import('../../data/aptitudes.json')).default as unknown as { classes: Record<string, DonneesClasse>; _attribution: string };
     const sur: Surcouche | undefined =

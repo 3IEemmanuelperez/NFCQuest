@@ -5,7 +5,7 @@ import { CARACS, type Carac } from './bestiaire';
 import { palierDuNiveau, progression, type Fp, type Progression } from './combat';
 import equipementEn from '../../data/en/equipement.json';
 import equipementEs from '../../data/es/equipement.json';
-import { dansToutes, langue, t, table, type Cle } from '../i18n';
+import { dansToutes, langueSrd, t, table, type Cle } from '../i18n';
 import type { Genre } from './genre';
 
 export type { Carac };
@@ -642,7 +642,7 @@ export interface ArmeSrd {
 type TraductionArme = { nom: string; type: string; proprietes: string; botte: string };
 type Equipement = { armes: Record<string, TraductionArme>; armures: Record<string, { nom: string }>; bouclier: { nom: string } };
 const equipement = (): Equipement | undefined =>
-  langue() === 'en' ? (equipementEn as Equipement) : langue() === 'es' ? (equipementEs as Equipement) : undefined;
+  langueSrd() === 'en' ? (equipementEn as Equipement) : langueSrd() === 'es' ? (equipementEs as Equipement) : undefined;
 
 /** Le nom d'une arme du SRD, rangée sous son nom français. */
 export const nomArmeSrd = (nomFr: string) => equipement()?.armes[nomFr]?.nom ?? nomFr;

@@ -2,7 +2,7 @@
 // et le glossaire dont les termes sont touchables partout dans l'app. Données : data/regles.json et
 // data/glossaire.json (scripts/extraire_regles.py), chargées à la demande.
 import type { BaseQuete } from "../donnees/base";
-import { langue, locale, t, type Langue } from "../i18n";
+import { langue, langueSrd, locale, t, type Langue } from "../i18n";
 import { corrigerGlossaire, corrigerRegles, lireLexique, versionLexique } from "./lexique";
 
 export type Bloc =
@@ -102,7 +102,7 @@ export function chargerRegles(): Promise<Regles> {
 }
 
 function chargerReglesBrutes(): Promise<Regles> {
-  const l = langue();
+  const l = langueSrd();
   cachesRegles[l] ??= (async () => {
     const [m, q] = await Promise.all([
       import("../../data/regles.json"),
@@ -140,7 +140,7 @@ export function chargerGlossaire(): Promise<TermeGlossaire[]> {
 
 /** Le glossaire tel que le SRD l'écrit, sans corrections. */
 export function chargerGlossaireBrut(): Promise<TermeGlossaire[]> {
-  const l = langue();
+  const l = langueSrd();
   cachesGlossaire[l] ??= (async () => {
     const g = (await import("../../data/glossaire.json")).default as unknown as TermeGlossaire[];
     const sur =

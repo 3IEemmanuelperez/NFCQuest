@@ -6,7 +6,7 @@ import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { TypeLieu } from './lieux';
 import type { Moment } from './types';
 import type { Terrain } from './voyage';
-import { t, table, langue, type Langue, locale, selonLangue } from '../i18n';
+import { t, table, langue, langueSrd, type Langue, locale, selonLangue } from '../i18n';
 
 /** Les habitats dans la langue de l'app (5.28) : les listes de créatures gardent les noms français du SRD. */
 const habitats = selonLangue(habitatsFr, habitatsEn, habitatsEs);
@@ -117,7 +117,7 @@ const caches: Partial<Record<Langue, Promise<Bestiaire>>> = {};
 
 /** Chargé à la demande (fichier séparé, gardé hors ligne par l'app), dans la langue de l'app (5.30). */
 export function chargerBestiaire(): Promise<Bestiaire> {
-  const l = langue();
+  const l = langueSrd();
   caches[l] ??= (async () => {
     const m = await import('../../data/bestiaire.json');
     const d = (m.default ?? m) as unknown as { _attribution: string; creatures: Creature[] };

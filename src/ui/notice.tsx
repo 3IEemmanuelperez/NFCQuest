@@ -13,7 +13,8 @@ import { CHAPITRES as CHAPITRES_ES } from "./notices/es";
 import type { Chapitre } from "./notices/outils";
 import { defilerA } from "./grimoireOuvert";
 
-const NOTICES: Record<string, Chapitre[]> = { fr: CHAPITRES_FR, en: CHAPITRES_EN, es: CHAPITRES_ES };
+// 6.48 : la notice japonaise viendra ; en attendant, le japonais lit l'anglaise.
+const NOTICES: Record<string, Chapitre[]> = { fr: CHAPITRES_FR, en: CHAPITRES_EN, es: CHAPITRES_ES, ja: CHAPITRES_EN };
 
 export function EcranNotice({ onTermine }: { onTermine: () => void }) {
   // 6.24 : les remerciements ne se déplient pas, ils partent en générique.

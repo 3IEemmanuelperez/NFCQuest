@@ -5,7 +5,7 @@ import profilsFr from '../../data/sorts-profils.json';
 import profilsEn from '../../data/en/sorts-profils.json';
 import profilsEs from '../../data/es/sorts-profils.json';
 import { calculer, CLASSES, type Heros } from './heros';
-import { langue, locale, selonLangue, t, table, type Langue } from '../i18n';
+import { langueSrd, locale, selonLangue, t, table, type Langue } from '../i18n';
 import type { Carac } from './bestiaire';
 
 export interface Sort {
@@ -87,7 +87,7 @@ export function traduireSort(s: Sort, x: Traduction | undefined): Sort {
 
 /** Les 339 sorts, chargés à la demande (fichier à part, comme le Bestiaire), dans la langue de l'app (5.29). */
 export function chargerSorts(): Promise<Grimoire> {
-  const l = langue();
+  const l = langueSrd();
   caches[l] ??= (async () => {
     const d = (await import('../../data/sorts.json')).default as { sorts: Sort[]; _attribution: string };
     const sur: Surcouche | undefined =

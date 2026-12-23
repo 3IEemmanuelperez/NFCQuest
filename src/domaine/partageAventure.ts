@@ -4,7 +4,7 @@ import type { BaseQuete } from '../donnees/base';
 import type { Aventure } from './aventure';
 import { normaliserHeros } from './heros';
 import { SRD } from './univers';
-import { t, langue } from '../i18n';
+import { t, langueSrd } from '../i18n';
 
 export const FORMAT_AVENTURE = 'questaria-aventure';
 export const EXTENSION_AVENTURE = '.questaria';
@@ -106,7 +106,7 @@ export async function importerAventure(db: BaseQuete, f: FichierAventure, mainte
 
 /** L'aventure d'exemple, « La dette du passeur », dans la langue de l'app (5.28). */
 export async function aventureExemple(): Promise<unknown> {
-  const l = langue();
+  const l = langueSrd();
   if (l === 'en') return (await import('../../data/en/aventure-exemple.json')).default;
   if (l === 'es') return (await import('../../data/es/aventure-exemple.json')).default;
   return (await import('../../data/aventure-exemple.json')).default;

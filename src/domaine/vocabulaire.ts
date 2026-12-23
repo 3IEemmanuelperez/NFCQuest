@@ -92,7 +92,8 @@ export function distanceAffichee(code: string, l: Langue = langue()): string {
   const m = /^(\d+(?:,\d+)?)(?:\/(\d+(?:,\d+)?))? m$/.exec(code.replace(/[\u00a0\u202f]/g, ' ').trim());
   if (!m || l === 'fr') return code;
   const v = (x: string) => Number(x.replace(',', '.'));
-  if (l === 'en') {
+  // 6.48 : le japonais lit le SRD anglais : en pieds aussi.
+  if (l === 'en' || l === 'ja') {
     const pieds = (x: string) => String(Math.round(v(x) * PIEDS_PAR_METRE));
     return `${pieds(m[1]!)}${m[2] ? `/${pieds(m[2])}` : ''} ft.`;
   }
@@ -192,6 +193,10 @@ export const GRAMMAIRES: Record<Langue, Grammaire> = {
     separateurSens: '; ',
     aucuneLangue: 'ninguno',
     fp: (fp, xp, bm) => `${fp} (${xp.toLocaleString('es-ES')} PX; BC +${bm})`,
+  },
+  // 6.48 : pas de SRD japonais ; les fiches se lisent en anglais, les créatures du joueur s'écrivent pareil.
+  get ja() {
+    return GRAMMAIRES.en;
   },
 };
 

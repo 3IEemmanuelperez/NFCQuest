@@ -3,6 +3,7 @@ import { fr } from '../src/i18n/fr';
 import { choisirLangue, enFrancais, LANGUES, langueDuTelephone, locale, manquantes, orphelines, t, table, tp } from '../src/i18n';
 import { en } from '../src/i18n/en';
 import { es } from '../src/i18n/es';
+import { ja } from '../src/i18n/ja';
 
 afterEach(() => choisirLangue('fr'));
 
@@ -24,8 +25,9 @@ describe('les langues (5.10)', () => {
     const trous = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
     expect(manquantes('en')).toEqual([]);
     expect(manquantes('es')).toEqual([]);
+    expect(manquantes('ja')).toEqual([]);
     for (const [k, v] of Object.entries(fr)) {
-      for (const d of [en, es] as Record<string, string>[]) {
+      for (const d of [en, es, ja] as Record<string, string>[]) {
         expect(d[k]?.trim(), k).toBeTruthy();
         expect(trous(d[k]!), k).toBe(trous(v));
       }
@@ -48,7 +50,9 @@ describe('les langues (5.10)', () => {
 
   it('la langue du téléphone, si elle est prête ; le français sinon', () => {
     expect(langueDuTelephone(['fr-FR'])).toBe('fr');
-    expect(langueDuTelephone(['ja-JP', 'de-DE'])).toBe('fr');
+    expect(langueDuTelephone(['de-DE', 'it-IT'])).toBe('fr');
+    // 6.48 : le japonais est prêt.
+    expect(langueDuTelephone(['ja-JP', 'de-DE'])).toBe('ja');
     const en = LANGUES.find((l) => l.code === 'en')!;
     expect(langueDuTelephone(['en-US'])).toBe(en.prete ? 'en' : 'fr');
   });

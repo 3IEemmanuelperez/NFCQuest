@@ -28,7 +28,7 @@ function stockage(): Storage | undefined {
 export function nettoyer(x: unknown): Corrections {
   const out: Corrections = {};
   if (!x || typeof x !== 'object') return out;
-  for (const l of ['fr', 'en', 'es'] as Langue[]) {
+  for (const l of ['fr', 'en', 'es', 'ja'] as Langue[]) {
     const m = (x as Record<string, unknown>)[l];
     if (!m || typeof m !== 'object') continue;
     const propre: Record<string, string> = {};
