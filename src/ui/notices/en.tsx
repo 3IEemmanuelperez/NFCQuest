@@ -846,6 +846,9 @@ export const CHAPITRES: Chapitre[] = [
             draw never offers it. Defeated at 0 HP, it brings the XP of its CR. In the
             list, antagonists have their own section, “⚜︎ Antagonists”, closed
             like the letters: tap it to unfold it (a search by name opens it).
+            Inside, they are sorted alphabetically, heroes and creatures mixed,
+            under their own letters A, B, C… that unfold one by one, like the
+            creatures’ letters.
           </li>
           <li>
             <strong>✧ Spells</strong>: the spell compendium. On a
@@ -1667,6 +1670,18 @@ export const CHAPITRES: Chapitre[] = [
             <strong>This quest or all</strong>: one tap changes the scope.
             Fights from before 6.28 already give their rounds, HP lost, XP and
             opponents; hit details come with the next ones.
+          </li>
+          <li>
+            <strong>The pages</strong>: at the top, “1 · Battles” (everything
+            above) and “2 · Bestiary”. Page 2: how many sheets the Bestiary
+            holds, monsters and antagonists (heroes and creatures); the record
+            of every quest’s fights, a yellow ring that fills with green
+            (victories, enemies fleeing included), orange (the Fellowship
+            fleeing) and red (defeats); each world’s share; the sheets by CR, in
+            columns: tap a column (or ‹ ›) to see its sheets from A to Z; and
+            the encountered creatures, the ones faced in battle, most faced
+            first. Tapping a name opens its sheet in the Bestiary, and “Back”
+            returns to Stats, on the same page.
           </li>
         </ul>
       </>

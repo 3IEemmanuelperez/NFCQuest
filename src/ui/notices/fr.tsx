@@ -858,7 +858,9 @@ export const CHAPITRES: Chapitre[] = [
             ne le propose jamais. Vaincu à 0 PV, il rapporte les PX de son FP. Dans la
             liste, les antagonistes ont leur section, « ⚜︎ Antagonistes », fermée
             comme les lettres : touche-la pour la déplier (une recherche par le nom
-            l’ouvre d’office).
+            l’ouvre d’office). Dedans, ils sont rangés par ordre alphabétique,
+            héros et créatures mêlés, sous leurs propres lettres A, B, C… qui se
+            déplient une à une, comme celles des créatures.
           </li>
           <li>
             <strong>✧ Sorts</strong> : le recueil des sorts. Sur la fiche d’un
@@ -1712,6 +1714,19 @@ export const CHAPITRES: Chapitre[] = [
             portée. Les combats d’avant la 6.28 donnent déjà leurs rounds, leurs
             PV perdus, leurs XP et leurs adversaires ; le détail des coups
             arrive avec les suivants.
+          </li>
+          <li>
+            <strong>Les pages</strong> : en haut, « 1 · Combats » (tout ce
+            qui précède) et « 2 · Bestiaire ». La page 2 : combien de
+            fiches au Bestiaire, de monstres et d’antagonistes (héros et
+            créatures) ; le bilan des combats de toutes les quêtes, un anneau
+            jaune qui se remplit de vert (victoires, ennemis en fuite compris),
+            d’orange (fuites de la Compagnie) et de rouge (défaites) ; la part
+            de chaque univers ; les fiches par FP, en colonnes : touche une
+            colonne (ou ‹ ›) pour voir ses fiches de A à Z ; enfin les
+            créatures rencontrées, c’est-à-dire affrontées en combat, les plus
+            affrontées d’abord. Toucher un nom ouvre sa fiche dans le
+            Bestiaire, et « Retour » ramène aux Stats, sur la même page.
           </li>
         </ul>
       </>

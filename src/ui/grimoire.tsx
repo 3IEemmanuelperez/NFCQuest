@@ -74,7 +74,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
       {combatAuCentre && aCote && <FicheACote f={aCote} />}
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'compagnie'}>{visites.has('compagnie') && <EcranCompagnie />}</div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'bestiaire'}>
-        {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} />}
+        {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} ficheId={nav.ficheCreature} antagonisteId={nav.ficheAntagoniste} />}
       </div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'questadex'}>{visites.has('questadex') && <EcranQuestadex />}</div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'atlas'}>{visites.has('atlas') && <EcranAtlas />}</div>

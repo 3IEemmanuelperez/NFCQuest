@@ -866,7 +866,10 @@ export const CHAPITRES: Chapitre[] = [
             devuelve al máximo. El sorteo al azar nunca lo propone. Derrotado a
             0 PG, aporta los PX de su VD. En la lista, los antagonistas tienen su
             sección, «⚜︎ Antagonistas», cerrada como las letras: tócala para
-            desplegarla (una búsqueda por el nombre la abre sola).
+            desplegarla (una búsqueda por el nombre la abre sola). Dentro, se
+            ordenan alfabéticamente, héroes y criaturas mezclados, bajo sus
+            propias letras A, B, C… que se despliegan una a una, como las de las
+            criaturas.
           </li>
           <li>
             <strong>✧ Conjuros</strong>: el compendio de conjuros. En la ficha
@@ -1721,6 +1724,19 @@ export const CHAPITRES: Chapitre[] = [
             Los combates de antes de la 6.28 ya dan sus asaltos, sus PG
             perdidos, sus PX y sus adversarios; el detalle de los golpes llega
             con los siguientes.
+          </li>
+          <li>
+            <strong>Las páginas</strong>: arriba, «1 · Combates» (todo lo
+            anterior) y «2 · Bestiario». La página 2: cuántas fichas tiene el
+            Bestiario, monstruos y antagonistas (héroes y criaturas); el balance
+            de los combates de todas las gestas, un anillo amarillo que se llena
+            de verde (victorias, enemigos en fuga incluidos), naranja (huidas de
+            la Compañía) y rojo (derrotas); la parte de cada mundo; las fichas
+            por VD, en columnas: toca una columna (o ‹ ›) para ver sus fichas de
+            la A a la Z; y las criaturas encontradas, es decir enfrentadas en
+            combate, las más enfrentadas primero. Tocar un nombre abre su ficha
+            en el Bestiario, y «Volver» devuelve a las Estadísticas, en la misma
+            página.
           </li>
         </ul>
       </>

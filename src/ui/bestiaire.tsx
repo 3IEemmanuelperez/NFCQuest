@@ -1,6 +1,7 @@
 // Bestiaire : le Monster Manual de poche (SRD 5.2.1), ses fiches vivantes, le générateur et le mode combat.
 import { caracCourt, caracLong } from "../domaine/intitules";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { allerA } from "./navigation";
 import {
   CARACS,
   chercher,
@@ -75,10 +76,16 @@ type BestiaireComplet = Bestiaire & { univers: Univers[] };
 export function EcranBestiaire({
   depart = "chercher",
   jeton = 0,
+  ficheId,
+  antagonisteId,
 }: {
   depart?: Onglet;
   jeton?: number;
+  /** 6.54 : une fiche demandée par les Stats ; son retour y ramène. */
+  ficheId?: string | undefined;
+  antagonisteId?: string | undefined;
 }) {
+  const depuisStats = useRef(false);
   const [b, setB] = useState<BestiaireComplet>();
   const [onglet, setOnglet] = useState<Onglet>(depart);
   const [fiche, setFiche] = useState<Creature>();
@@ -108,6 +115,10 @@ export function EcranBestiaire({
   const fermer = () => {
     aRestaurer.current = defile.current;
     setFiche(undefined);
+    if (depuisStats.current) {
+      depuisStats.current = false;
+      allerA({ onglet: "des", desVue: "stats" });
+    }
   };
   // Une fois la liste revenue à l'écran, on retourne là où l'on était.
   useEffect(() => {
@@ -127,7 +138,15 @@ export function EcranBestiaire({
     setOnglet(depart);
     setFiche(undefined);
     setAntagoniste(undefined);
+    depuisStats.current = Boolean(ficheId || antagonisteId);
+    if (antagonisteId) setAntagoniste({ type: "fiche", id: antagonisteId });
   }, [jeton]);
+  // La fiche demandée par les Stats s'ouvre dès que le Bestiaire est chargé.
+  useEffect(() => {
+    if (!b || !ficheId || !depuisStats.current) return;
+    const c = b.parId.get(ficheId);
+    if (c) setFiche(c);
+  }, [b, jeton]);
 
   if (!b) return <p class="contexte">{t("bestiaire.ouverture")}</p>;
 
@@ -158,7 +177,13 @@ export function EcranBestiaire({
         onModifier={(h, etape) =>
           setAntagoniste({ type: "edition", h, etape, creation: false })
         }
-        onRetour={() => setAntagoniste(undefined)}
+        onRetour={() => {
+          setAntagoniste(undefined);
+          if (depuisStats.current) {
+            depuisStats.current = false;
+            allerA({ onglet: "des", desVue: "stats" });
+          }
+        }}
       />
     );
   }
@@ -599,63 +624,75 @@ function Recherche({
               </span>
             )}
           </button>
-          {antaOuverte && (
-            <div class="bloc">
-              {antaCreatures.map((c) => (
-                <button key={c.id} class="ligne" onClick={() => onOuvrir(c)}>
-                  <Pastille couleur={couleurs.get(universDe(c)) ?? SRD.couleur} />
-                  <span class="ligne-texte">
-                    <span
-                      class={
-                        photos.has(c.id)
-                          ? "ligne-resume avec-portrait"
-                          : "ligne-resume"
-                      }
-                    >
-                      <span class="ico" aria-hidden="true">
-                        ⚜︎
+          {antaOuverte &&
+            // 6.54 : par lettres, comme les créatures : héros et créatures antagonistes mêlés, de A à Z.
+            sectionsParLettre([
+              ...antaCreatures.map((c) => ({ nom: c.nom, c })),
+              ...leurs.map((h) => ({ nom: h.nom, h })),
+            ].sort((x, y) => x.nom.localeCompare(y.nom))).map(([lettre, l]) => {
+              const cle = `${SECTION_ANTAGONISTES}${lettre}`;
+              const tout = texte.trim() !== "" || leurs.length + antaCreatures.length <= 15;
+              const ouverte = tout || ouvertes.has(cle);
+              return (
+                <div key={cle} class="section-lettre section-anta">
+                  <button
+                    class={ouverte ? "lettre-entete ouverte" : "lettre-entete"}
+                    aria-expanded={ouverte}
+                    disabled={tout}
+                    onClick={() => basculer(cle)}
+                  >
+                    <span class="lettre">{lettre}</span>
+                    <span class="lettre-filet" aria-hidden="true" />
+                    <span class="lettre-compte">{l.length}</span>
+                    {!tout && (
+                      <span class="lettre-chevron" aria-hidden="true">
+                        ▸
                       </span>
-                      {c.nom}
-                    </span>
-                    <span class="ligne-joueur">
-                      {nomTypeCreature(c.type)} · {tailleCourte(c.taille)}
-                    </span>
-                  </span>
-                  <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(c.fp as Fp) })}</span>
-                </button>
-              ))}
-              {leurs.map((h) => (
-                <button
-                  key={h.id}
-                  class="ligne"
-                  onClick={() => onOuvrirAntagoniste(h.id)}
-                >
-                  <Pastille
-                    couleur={
-                      couleurs.get(h.antagoniste!.universId) ?? SRD.couleur
-                    }
-                  />
-                  <span class="ligne-texte">
-                    <span class="ligne-resume">
-                      <span class="ico" aria-hidden="true">
-                        ⚜︎
-                      </span>
-                      {h.nom}
-                    </span>
-                    <span class="ligne-joueur">
-                      {[nomEspece(h.espece, h.genre), `${nomClasse(h)} ${h.niveau}`]
-                        .filter(Boolean)
-                        .join(" · ")}{" "}
-                      {t("bestiaire.ca", { ca: calculer(h).ca })}
-                    </span>
-                  </span>
-                  <span class="ligne-heure">
-                    {t("bestiaire.fpN", { fp: libelleFp(h.antagoniste!.fp) })}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+                    )}
+                  </button>
+                  {ouverte && (
+                    <div class="bloc">
+                      {l.map((x) =>
+                        "c" in x ? (
+                          <button key={x.c.id} class="ligne" onClick={() => onOuvrir(x.c)}>
+                            <Pastille couleur={couleurs.get(universDe(x.c)) ?? SRD.couleur} />
+                            <span class="ligne-texte">
+                              <span class={photos.has(x.c.id) ? "ligne-resume avec-portrait" : "ligne-resume"}>
+                                <span class="ico" aria-hidden="true">
+                                  ⚜︎
+                                </span>
+                                {x.c.nom}
+                              </span>
+                              <span class="ligne-joueur">
+                                {nomTypeCreature(x.c.type)} · {tailleCourte(x.c.taille)}
+                              </span>
+                            </span>
+                            <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(x.c.fp as Fp) })}</span>
+                          </button>
+                        ) : (
+                          <button key={x.h.id} class="ligne" onClick={() => onOuvrirAntagoniste(x.h.id)}>
+                            <Pastille couleur={couleurs.get(x.h.antagoniste!.universId) ?? SRD.couleur} />
+                            <span class="ligne-texte">
+                              <span class="ligne-resume">
+                                <span class="ico" aria-hidden="true">
+                                  ⚜︎
+                                </span>
+                                {x.h.nom}
+                              </span>
+                              <span class="ligne-joueur">
+                                {[nomEspece(x.h.espece, x.h.genre), `${nomClasse(x.h)} ${x.h.niveau}`].filter(Boolean).join(" · ")}{" "}
+                                {t("bestiaire.ca", { ca: calculer(x.h).ca })}
+                              </span>
+                            </span>
+                            <span class="ligne-heure">{t("bestiaire.fpN", { fp: libelleFp(x.h.antagoniste!.fp) })}</span>
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           <p class="champ-titre">{t("bestiaire.creatures")}</p>
         </>
       )}

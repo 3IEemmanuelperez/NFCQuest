@@ -8,6 +8,7 @@ import { lireEtat } from '../domaine/jeu';
 import { lignesHeros, statistiques, type LigneHeros, type Statistiques } from '../domaine/statistiques';
 import { base } from '../donnees/base';
 import { locale, t, tp } from '../i18n';
+import { PageBestiaire } from './statsBestiaire';
 
 const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -29,9 +30,9 @@ function useCompte(cible: number, duree = 1100): number {
   return v;
 }
 
-const nf = (n: number, dec = 0) => n.toLocaleString(locale(), { minimumFractionDigits: dec, maximumFractionDigits: dec });
+export const nf = (n: number, dec = 0) => n.toLocaleString(locale(), { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
-function Chiffre({ n, dec = 0 }: { n: number; dec?: number }) {
+export function Chiffre({ n, dec = 0 }: { n: number; dec?: number }) {
   return <>{nf(useCompte(n), dec)}</>;
 }
 
@@ -122,7 +123,7 @@ function Barres({ valeurs, etiquettes, marques = [], moy }: { valeurs: number[];
 }
 
 /** Un anneau : une part (de 0 à 1), comme l'indice UV ou l'humidité. */
-function Anneau({ part }: { part: number }) {
+export function Anneau({ part }: { part: number }) {
   const r = 26;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(1, part));
@@ -161,7 +162,7 @@ function Jauge({ valeur, min, max, attendu }: { valeur: number; min: number; max
 
 // ---------------------------------------------------------------- les cartes
 
-function Carte({ icone, titre, large = true, children }: { icone: string; titre: string; large?: boolean; children: preact.ComponentChildren }) {
+export function Carte({ icone, titre, large = true, children }: { icone: string; titre: string; large?: boolean; children: preact.ComponentChildren }) {
   return (
     <section class={large ? 'stat-carte large' : 'stat-carte'}>
       <h3 class="stat-titre">
@@ -172,7 +173,7 @@ function Carte({ icone, titre, large = true, children }: { icone: string; titre:
   );
 }
 
-function Rien({ texte }: { texte: string }) {
+export function Rien({ texte }: { texte: string }) {
   return <p class="stat-rien">{texte}</p>;
 }
 
@@ -404,7 +405,39 @@ function Adversaires({ s }: { s: Statistiques }) {
 
 // ---------------------------------------------------------------- l'écran
 
+// 6.54 : les pages des Statistiques (1 : les combats, 2 : le Bestiaire…), retrouvées au retour d'une fiche.
+const PAGES = [
+  { titre: 'stats.pageCombats', icone: '⚔' },
+  { titre: 'stats.pageBestiaire', icone: '☠' },
+] as const;
+let pageGardee = 0;
+
 export function OngletStats() {
+  const [page, setPage] = useState(pageGardee);
+  const aller = (i: number) => {
+    pageGardee = i;
+    setPage(i);
+    window.scrollTo?.(0, 0);
+  };
+  return (
+    <>
+      <nav class="stat-pages" role="tablist" aria-label={t('stats.pages')}>
+        {PAGES.map((p, i) => (
+          <button key={i} role="tab" aria-selected={page === i} class={page === i ? 'stat-page actif' : 'stat-page'} onClick={() => aller(i)}>
+            <span class="stat-page-n">{i + 1}</span>
+            <span aria-hidden="true">{p.icone}</span> {t(p.titre)}
+          </button>
+        ))}
+      </nav>
+      <div class="stat-page-corps" key={page}>
+        {page === 0 ? <PageCombats /> : <PageBestiaire />}
+      </div>
+    </>
+  );
+}
+
+/** La page 1 : les combats (6.28). */
+function PageCombats() {
   const [combats, setCombats] = useState<Combat[]>();
   const [queteId, setQueteId] = useState<string>();
   const [portee, setPortee] = useState<'quete' | 'toutes'>('quete');
