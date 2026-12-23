@@ -1602,6 +1602,23 @@ export const CHAPITRES: Chapitre[] = [
             screening as in the film, and follow the shot when you copy or move
             it.
           </li>
+          <li>
+            <strong>Living battles</strong>: below the bench’s films, “⚔ New
+            living battle” opens the Questamatic on the battle set up in the
+            Grimoire’s Combat tab (add the fighters first), with the “🎬 Living
+            battle” box ticked; you can also tick it directly in the
+            Questamatic. The battle plays as usual (dice, golden rule, heroes
+            played by hand), but it stops after each action: attack, spell,
+            death save (with the fall it causes). “Sequence or photo” adds one
+            or more media in a row, in the order you tap them: the shots of the
+            bench’s films, with all their settings (split, filter, subtitles,
+            transitions), or the photos and videos of the sheets; ✕ removes
+            one. “Continue” moves on to the next fighter, “Let it finish alone”
+            stops pausing. The battle is kept at every step, below the films:
+            “Replay” projects it like a film (each action overlaid on its
+            media, alone on black when it has none), “⤓ Film” turns it into a
+            video, “Rename”, “Erase”. The backup keeps it.
+          </li>
         </ul>
       </>
     ),

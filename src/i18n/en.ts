@@ -3558,4 +3558,31 @@ export const en: Dictionnaire = {
   // ---------------------------------------------------------------- Landscape: the town (6.52)
   'paysage.enVille': 'In town',
   'paysage.nuitEnVille': 'Night in town',
+
+  // ---------------------------------------------------------------- 6.53: living battles
+  'vivant.titre': 'Living battles',
+  'vivant.intro': 'A Questamatic battle, played step by step: after each action, you add sequences or photos, then move on to the next fighter. It can then be replayed like a film.',
+  'vivant.nouveau': 'New living battle',
+  'vivant.nouveauAide': 'It starts from the battle set up in the Grimoire\'s Combat tab: add the fighters there first.',
+  'vivant.case': '🎬 Living battle: after each action, add sequences or photos',
+  'vivant.poser': 'Sequence or photo',
+  'vivant.continuer': 'Continue',
+  'vivant.finirSeul': 'Let it finish alone',
+  'vivant.pourAction': 'For this action:',
+  'vivant.rien': 'Nothing for this action.',
+  'vivant.retirer': 'Remove',
+  'vivant.garde': 'The living battle is kept in the editing bench (Dice › Reverie).',
+  'vivant.compte': '{a} actions · {m} media',
+  'vivant.rejouer': 'Replay',
+  'vivant.renommer': 'Rename',
+  'vivant.renommerQ': 'This battle’s name:',
+  'vivant.effacerQ': 'Delete the living battle “{nom}”?',
+  'vivant.nom': 'Living battle of {date}',
+  'vivant.plansFilms': '🎞 Film shots',
+  'vivant.photos': 'Photos and videos',
+  'vivant.aucunFilm': 'No shots in the editing bench\'s films.',
+  'vivant.choisir': 'Choose for this action',
+
+  // ---------------------------------------------------------------- 6.53: living battles
+  'vivant.pourFin': 'For the end of the battle:',
 };

@@ -274,11 +274,13 @@ import { t, tp } from '../i18n';
 import { Bouton } from './commun';
 import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoAuTemps, VideoVivante } from './video';
+import { demanderVivant, effacerCombatVivant, enregistrerCombatVivant, listerCombatsVivants, montageDuCombat, nombreActions, nombreMedias, type CombatVivant } from '../domaine/combatVivant';
+import { allerA, useNavigation } from './navigation';
 
 const duree = (s: number) => (s < 60 ? t('montage.secondes', { n: Math.round(s) }) : t('montage.minutes', { m: Math.floor(s / 60), s: String(Math.round(s % 60)).padStart(2, '0') }));
 
 /** Toutes les vidéos, par clé (`famille:cibleId`). */
-function useVideos(): Map<string, VideoFiche> | undefined {
+export function useVideos(): Map<string, VideoFiche> | undefined {
   const [m, setM] = useState<Map<string, VideoFiche>>();
   useEffect(() => {
     void base.videos.toArray().then((l) => setM(new Map(l.map((v) => [v.id, v]))));
@@ -287,7 +289,7 @@ function useVideos(): Map<string, VideoFiche> | undefined {
 }
 
 /** Une miniature, lue quand elle arrive à l'écran. */
-function Miniature({ f, video }: { f: { famille: Famille; cibleId: string; nom: string }; video?: VideoFiche }) {
+export function Miniature({ f, video }: { f: { famille: Famille; cibleId: string; nom: string }; video?: VideoFiche }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [url, setUrl] = useState<string>();
   useEffect(() => {
@@ -361,8 +363,15 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
     if (ouvert) window.scrollTo({ top: 0 });
   }, [ouvert]);
   const videos = useVideos();
-  const relire = () => void listerMontages(base).then(setMontages);
-  useEffect(relire, []);
+  // 6.53 : les combats vivants, rejoués comme des films.
+  const [combats, setCombats] = useState<CombatVivant[]>([]);
+  const relire = () => {
+    void listerMontages(base).then(setMontages);
+    void listerCombatsVivants(base).then(setCombats);
+  };
+  // Relu à chaque retour (un combat vivant vient peut-être de finir dans l'onglet Combat).
+  const nav = useNavigation();
+  useEffect(relire, [nav.jeton]);
   if (exporte && videos) return <ExportFilm m={exporte} videos={videos} onFin={() => setExporte(undefined)} />;
   if (joue && videos) return <LecteurMontage m={joue} videos={videos} onFin={() => setJoue(undefined)} />;
   if (edite && videos)
@@ -419,6 +428,57 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
       <Bouton icone="ajouter" onClick={() => setEdite(nouveauMontage(t('montage.monMontage')))}>
         {t('montage.nouveau')}
       </Bouton>
+
+      <h2 class="cv-titre">⚔ {t('vivant.titre')}</h2>
+      <p class="contexte">{t('vivant.intro')}</p>
+      {combats.map((c) => (
+        <div key={c.id} class="ligne ligne-songe">
+          <span class="ligne-texte">
+            <span class="ligne-resume">{c.nom}</span>
+            <span class="ligne-joueur">{t('vivant.compte', { a: nombreActions(c), m: nombreMedias(c) })}</span>
+          </span>
+          <span class="rangee">
+            <Bouton icone="songe" onClick={() => setJoue(montageDuCombat(c))}>
+              {t('vivant.rejouer')}
+            </Bouton>
+            <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c))}>
+              {t('montage.exporter')}
+            </Bouton>
+            <Bouton
+              discret
+              onClick={async () => {
+                const nom = prompt(t('vivant.renommerQ'), c.nom)?.trim();
+                if (!nom) return;
+                await enregistrerCombatVivant(base, { ...c, nom });
+                relire();
+              }}
+            >
+              {t('vivant.renommer')}
+            </Bouton>
+            <Bouton
+              discret
+              icone="effacer"
+              onClick={async () => {
+                if (!confirm(t('vivant.effacerQ', { nom: c.nom }))) return;
+                await effacerCombatVivant(base, c.id);
+                relire();
+              }}
+            >
+              {t('songe.effacer')}
+            </Bouton>
+          </span>
+        </div>
+      ))}
+      <Bouton
+        icone="combat"
+        onClick={() => {
+          demanderVivant(true);
+          allerA({ onglet: 'grimoire', haut: 'combat' });
+        }}
+      >
+        {t('vivant.nouveau')}
+      </Bouton>
+      <p class="contexte">{t('vivant.nouveauAide')}</p>
     </div>
   );
 }
@@ -799,7 +859,7 @@ function EditeurMontage({
 }
 
 /** Choisir des photos et des vidéos à ajouter, dans l'ordre où on les touche. */
-function ChoixPlans({ figures, videos, onFini, unique = false }: { figures: Photo[]; videos: Map<string, VideoFiche>; onFini: (l: PlanMontage[]) => void; unique?: boolean }) {
+export function ChoixPlans({ figures, videos, onFini, unique = false }: { figures: Photo[]; videos: Map<string, VideoFiche>; onFini: (l: PlanMontage[]) => void; unique?: boolean }) {
   const [famille, setFamille] = useState<Famille | 'video' | 'tout'>('tout');
   const [pris, setPris] = useState<Photo[]>([]);
   const liste = useMemo(
@@ -875,6 +935,19 @@ function Media({ p, nom }: { p: Pret; nom: string }) {
   return p.url ? <img class="mt-remplit" src={p.url} alt={nom} /> : null;
 }
 
+/** 6.53 : l'action d'un combat vivant : en haut de l'image, ou seule au milieu d'un carton. */
+function ActionVivante({ lignes, carton }: { lignes: string[]; carton: boolean }) {
+  return (
+    <div class={`cv-action${carton ? ' cv-action-carton' : ''}`} aria-live="polite">
+      {lignes.map((l, i) => (
+        <p key={i} style={{ '--retard': `${0.25 + i * 0.6}s` }}>
+          {l}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, VideoFiche>; onFin: () => void }) {
   const [prets, setPrets] = useState<{ a: Pret; b?: Pret }[]>();
   const [avance, setAvance] = useState(0);
@@ -895,7 +968,7 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
       const l: { a: Pret; b?: Pret }[] = [];
       for (const [i, p] of m.plans.entries()) {
         const neon = p.filtre === 'neon' ? couleurDuPlan(i) : undefined;
-        const a = await preparer(p, videos, neon);
+        const a = p.carton ? {} : await preparer(p, videos, neon);
         const b = p.second ? await preparer(p.second, videos, neon) : undefined;
         for (const x of [a, b]) if (x?.url) urls.push(x.url);
         l.push({ a, ...(b ? { b } : {}) });
@@ -972,7 +1045,7 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
         derive: { x0: (r() - 0.5) * 8, y0: (r() - 0.5) * 8, s0: 1.02 + r() * 0.06, x1: (r() - 0.5) * 8, y1: (r() - 0.5) * 8, s1: 1.14 + r() * 0.1 },
       };
     }
-    if (!a.url && !a.video) return montrer(k + 1);
+    if (!a.url && !a.video && !plan.carton) return montrer(k + 1);
     // 6.34 : le carton, au premier passage seulement.
     const carton = k === 0 && !cartonVu.current && lignesDuGenerique(m).length > 0;
     if (carton) cartonVu.current = true;
@@ -1006,13 +1079,25 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
     const d = dureeDansMontage(m, v.k, v.a.video);
     // 6.51 : les sous-titres du plan, par-dessus tout, tant qu'il est le plan courant.
     const st = v.plan.sousTitres?.length && v === courant ? <SousTitresVivants l={v.plan.sousTitres} d={d} pause={pause} /> : null;
-    if (!corps || (!entree && !sortie && !st)) return corps;
+    // 6.53 : l'action d'un combat vivant, en surimpression (seule au milieu du noir pour un carton).
+    const act = v.plan.action?.length && v === courant ? <ActionVivante lignes={v.plan.action} carton={!!v.plan.carton} /> : null;
+    if (!corps) return corps;
+    if (!entree && !sortie && !st && !act) return corps;
+    if (!entree && !sortie)
+      return (
+        <div key={v.n} class="mt-tr">
+          {corps}
+          {st}
+          {act}
+        </div>
+      );
     const style = { '--tr-d': `${dureeTransition(d)}s`, '--tr-retard': `${d - dureeTransition(d)}s` };
     const dedans = entree ? <div class={`mt-tr mt-tr-e mt-tr-${entree}`}>{corps}</div> : corps;
     return (
       <div key={v.n} class="mt-tr" style={style}>
         {sortie ? <div class={`mt-tr mt-tr-s mt-tr-${sortie}`}>{dedans}</div> : dedans}
         {st}
+        {act}
       </div>
     );
   };
@@ -1055,6 +1140,13 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
         </div>
       );
     } else if (v.couche) corps = <CoucheSonge c={v.couche} sortie={sortie} legende={m.legendes ? 'nom' : 'aucune'} />;
+    else if (v.plan.carton)
+      corps = (
+        <div class={`songe-couche cv-carton${sortie ? ' sortie' : ''}`}>
+          <div class="sg-fond" />
+          <div class="sg-vignette" />
+        </div>
+      );
     const lignes = v.carton ? lignesDuGenerique(m) : [];
     const carton = lignes.length > 0 && (
       <div class="mt-carton" style={{ '--fin-carton': `${dureeGenerique(lignes.length) - 1}s` }} aria-live="polite">

@@ -3558,4 +3558,31 @@ export const es: Dictionnaire = {
   // ---------------------------------------------------------------- Paisaje: la ciudad (6.52)
   'paysage.enVille': 'En la ciudad',
   'paysage.nuitEnVille': 'Noche en la ciudad',
+
+  // ---------------------------------------------------------------- 6.53: combates vivos
+  'vivant.titre': 'Combates vivos',
+  'vivant.intro': 'Un combate del Questamático, jugado paso a paso: tras cada acción, añades secuencias o fotos y pasas al siguiente combatiente. Después se vuelve a ver como una película.',
+  'vivant.nouveau': 'Nuevo combate vivo',
+  'vivant.nouveauAide': 'Parte del combate preparado en la pestaña Combate del Grimorio: añade antes a los combatientes.',
+  'vivant.case': '🎬 Combate vivo: tras cada acción, añadir secuencias o fotos',
+  'vivant.poser': 'Secuencia o foto',
+  'vivant.continuer': 'Continuar',
+  'vivant.finirSeul': 'Dejar que termine solo',
+  'vivant.pourAction': 'Para esta acción:',
+  'vivant.rien': 'Nada para esta acción.',
+  'vivant.retirer': 'Quitar',
+  'vivant.garde': 'El combate vivo se guarda en la mesa de montaje (Dados › Ensueño).',
+  'vivant.compte': '{a} acciones · {m} medios',
+  'vivant.rejouer': 'Volver a ver',
+  'vivant.renommer': 'Renombrar',
+  'vivant.renommerQ': 'El nombre de este combate:',
+  'vivant.effacerQ': '¿Borrar el combate vivo «{nom}»?',
+  'vivant.nom': 'Combate vivo del {date}',
+  'vivant.plansFilms': '🎞 Planos de las películas',
+  'vivant.photos': 'Fotos y vídeos',
+  'vivant.aucunFilm': 'No hay planos en las películas de la mesa de montaje.',
+  'vivant.choisir': 'Elegir para esta acción',
+
+  // ---------------------------------------------------------------- 6.53: combates vivos
+  'vivant.pourFin': 'Para el final del combate:',
 };

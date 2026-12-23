@@ -1641,6 +1641,25 @@ export const CHAPITRES: Chapitre[] = [
             s’affichent dans la police de Questaria, à la projection comme
             dans le film, et suivent le plan qu’on copie ou déplace.
           </li>
+          <li>
+            <strong>Les combats vivants</strong> : sous les films du banc, « ⚔ Nouveau
+            combat vivant » ouvre le Questamatique sur le combat préparé dans
+            l’onglet Combat du Grimoire (engage d’abord les combattants), la
+            case « 🎬 Combat vivant » cochée ; on peut aussi la cocher
+            directement dans le Questamatique. Le combat se joue comme
+            d’habitude (dés, règle d’or, héros joués à la main), mais il
+            s’arrête après chaque action : attaque, sort, jet contre la mort
+            (avec la chute qu’elle provoque). « Séquence ou photo » pose un ou
+            plusieurs médias à la suite, dans l’ordre où on les touche : les
+            plans des films du banc, avec tous leurs réglages (découpe, filtre,
+            sous-titres, transitions), ou les photos et vidéos des fiches ;
+            ✕ en retire un. « Continuer » passe au combattant suivant,
+            « Laisser finir seul » ne s’arrête plus. Le combat est gardé à
+            chaque pas, sous les films : « Rejouer » le projette comme un
+            film (chaque action en surimpression sur ses médias, seule sur le
+            noir quand elle n’en a pas), « ⤓ Film » en fait une vidéo,
+            « Renommer », « Effacer ». La sauvegarde le garde.
+          </li>
         </ul>
       </>
     ),

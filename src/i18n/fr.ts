@@ -3556,6 +3556,33 @@ export const fr = {
   // ---------------------------------------------------------------- Paysage : la ville (6.52)
   'paysage.enVille': 'En ville',
   'paysage.nuitEnVille': 'Nuit en ville',
+
+  // ---------------------------------------------------------------- 6.53 : les combats vivants
+  'vivant.titre': 'Combats vivants',
+  'vivant.intro': 'Un combat du Questamatique, joué pas à pas : après chaque action, tu poses des séquences ou des photos, puis tu passes au combattant suivant. Il se rejoue ensuite comme un film.',
+  'vivant.nouveau': 'Nouveau combat vivant',
+  'vivant.nouveauAide': 'Il part du combat préparé dans l\'onglet Combat du Grimoire : engage d\'abord les combattants.',
+  'vivant.case': '🎬 Combat vivant : après chaque action, poser des séquences ou des photos',
+  'vivant.poser': 'Séquence ou photo',
+  'vivant.continuer': 'Continuer',
+  'vivant.finirSeul': 'Laisser finir seul',
+  'vivant.pourAction': 'Pour cette action :',
+  'vivant.rien': 'Rien pour cette action.',
+  'vivant.retirer': 'Retirer',
+  'vivant.garde': 'Le combat vivant est gardé dans le banc de montage (Dés › Songe).',
+  'vivant.compte': '{a} actions · {m} médias',
+  'vivant.rejouer': 'Rejouer',
+  'vivant.renommer': 'Renommer',
+  'vivant.renommerQ': 'Le nom de ce combat :',
+  'vivant.effacerQ': 'Effacer le combat vivant « {nom} » ?',
+  'vivant.nom': 'Combat vivant du {date}',
+  'vivant.plansFilms': '🎞 Plans des films',
+  'vivant.photos': 'Photos et vidéos',
+  'vivant.aucunFilm': 'Aucun plan dans les films du banc de montage.',
+  'vivant.choisir': 'Choisir pour cette action',
+
+  // ---------------------------------------------------------------- 6.53 : les combats vivants
+  'vivant.pourFin': 'Pour la fin du combat :',
 } as const;
 
 export type Cle = keyof typeof fr;

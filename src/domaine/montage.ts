@@ -74,6 +74,9 @@ export interface PlanMontage {
   sortie?: Transition;
   /** 6.51 : les sous-titres du plan, posés sur sa ligne de temps. */
   sousTitres?: SousTitre[];
+  /** 6.53 : un combat vivant rejoué : l'action, en surimpression ; `carton` : un plan sans média, l'action seule. */
+  action?: string[];
+  carton?: boolean;
 }
 
 export interface Montage {

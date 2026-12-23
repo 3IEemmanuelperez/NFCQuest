@@ -19,7 +19,7 @@ import { FicheCreature, surModifBestiaire } from "./bestiaire";
 import { Bouton, Gras } from "./commun";
 import { locale, t, table, tp } from "../i18n";
 import { FicheHeros, signalerHeros, surModifHeros } from "./compagnie";
-import { allerA } from "./navigation";
+import { allerA, useNavigation } from "./navigation";
 import { ddConcentration, finirConcentration } from "../domaine/sorts";
 import {
   campDe,
@@ -33,6 +33,7 @@ import { jeterD20, useDes } from "./des";
 import { Questamatique } from "./questamatique";
 import { estBataille, listerCartes, parTerrain, type Carte } from "../domaine/cartes";
 import { auteurCourant, bilanCombat, fermerChronique, noter, ouvrirChronique, roundChronique, type EnLice } from "../domaine/chronique";
+import { vivantDemande } from "../domaine/combatVivant";
 
 export interface Combattant {
   cle: string;
@@ -949,6 +950,11 @@ function Suivi({
   /** 6.9 : le Questamatique ouvert. */
   const [auto, setAuto] = useState(false);
   const libre = useCombatLibre();
+  // 6.53 : le banc de montage demande un combat vivant : le Questamatique s'ouvre (s'il y a de quoi combattre).
+  const nav = useNavigation();
+  useEffect(() => {
+    if (vivantDemande() && cs.length) setAuto(true);
+  }, [nav.jeton]);
   const tour = useTour();
   useEffect(() => {
     lireEtat(base).then((e) => setQuete(e.etat !== "E0"));

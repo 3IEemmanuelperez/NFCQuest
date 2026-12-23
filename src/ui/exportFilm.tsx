@@ -280,6 +280,43 @@ function peindreSousTitre(x: CanvasRenderingContext2D, texte: string, alpha: num
   x.restore();
 }
 
+/**
+ * 6.53 : l'action d'un combat vivant, ligne après ligne : en haut de l'image sur un voile sombre, ou seule
+ * au milieu d'un carton.
+ */
+function peindreAction(x: CanvasRenderingContext2D, lignes: string[], carton: boolean, tl: number) {
+  x.save();
+  const taille = carton ? 36 : 30;
+  x.font = `${taille}px ${SERIF}`;
+  const coupees = lignes.map((l) => lignesDe(x, l, COTE * 0.86));
+  const h = taille * 1.3;
+  const n = coupees.reduce((s, l) => s + l.length, 0) + (lignes.length - 1) * 0.4;
+  const haut = carton ? COTE / 2 - (n * h) / 2 : COTE * 0.06;
+  if (!carton) {
+    const g = x.createLinearGradient(0, 0, 0, haut + n * h + 50);
+    g.addColorStop(0, 'rgba(0,0,0,0.7)');
+    g.addColorStop(0.7, 'rgba(0,0,0,0.5)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.globalAlpha = Math.min(1, tl / 0.4);
+    x.fillStyle = g;
+    x.fillRect(0, 0, COTE, haut + n * h + 50);
+  }
+  x.textAlign = 'center';
+  x.shadowColor = 'rgba(0,0,0,0.9)';
+  x.shadowBlur = 6;
+  let y = haut;
+  coupees.forEach((morceaux, i) => {
+    x.globalAlpha = Math.max(0, Math.min(1, (tl - 0.25 - i * 0.6) / 0.5));
+    x.fillStyle = i === 0 ? '#f0cd5e' : '#f3e6c8';
+    for (const m of morceaux) {
+      y += h;
+      x.fillText(m, COTE / 2, y - h * 0.25);
+    }
+    y += h * 0.4;
+  });
+  x.restore();
+}
+
 /** Le carton du début, posé sur le premier plan : chaque ligne apparaît lentement. */
 function peindreCarton(x: CanvasRenderingContext2D, lignes: { role: string; nom: string }[], tl: number) {
   const a = alphaCarton(tl, lignes.length);
@@ -334,7 +371,7 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
       // Tout préparer d'abord (filtres et images décodées).
       for (const [i, plan] of m.plans.entries()) {
         const neon = plan.filtre === 'neon' ? couleurDuPlan(i) : undefined;
-        const pa = await preparer(plan, videos, neon);
+        const pa = plan.carton ? {} : await preparer(plan, videos, neon);
         const pb = plan.second ? await preparer(plan.second, videos, neon) : undefined;
         for (const x of [pa, pb]) if (x?.url) urls.push(x.url);
         const r = Math.random;
@@ -416,6 +453,9 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
             const sts = peints[k]!.plan.sousTitres;
             const st = sts?.length ? sousTitreAffiche(sts, tt - p.debut, p.fin - p.debut) : undefined;
             if (st) peindreSousTitre(x, st.texte, st.alpha);
+            // 6.53 : l'action d'un combat vivant.
+            const act = peints[k]!.plan.action;
+            if (act?.length) peindreAction(x, act, !!peints[k]!.plan.carton, tt - p.debut);
           }
           // L'ouverture au noir, la fermeture au noir, puis « Fin ».
           const noir = Math.max(tt < FONDUS.ouverture ? 1 - tt / FONDUS.ouverture : 0, tt > finImages - FONDUS.fermeture ? Math.min(1, (tt - (finImages - FONDUS.fermeture)) / FONDUS.fermeture) : 0);

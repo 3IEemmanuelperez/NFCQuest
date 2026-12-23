@@ -16,6 +16,7 @@ import type { Montage } from '../domaine/montage';
 import type { FondEcran } from '../domaine/fonds';
 import type { MediaNote } from '../domaine/mediasNotes';
 import type { VoyageEtoile } from '../domaine/voyagesEtoiles';
+import type { CombatVivant } from '../domaine/combatVivant';
 import type { Pnj } from '../domaine/pnj';
 import type { Combat, XpBonus } from '../domaine/combat';
 import type { Indice, Objet } from '../domaine/trouvailles';
@@ -57,6 +58,7 @@ export class BaseQuete extends Dexie {
   declare fonds: Table<FondEcran, string>;
   declare mediasNotes: Table<MediaNote, string>;
   declare voyagesEtoiles: Table<VoyageEtoile, string>;
+  declare combatsVivants: Table<CombatVivant, string>;
   declare imagesCartes: Table<ImageCarte, string>;
   declare photos: Table<PhotoJour, string>;
   declare aventures: Table<Aventure, string>;
@@ -135,6 +137,8 @@ export class BaseQuete extends Dexie {
     this.version(25).stores({ mediasNotes: 'id, noteId' });
     // 6.42 (les voyages étoilés) : les trajets gardés avec leur paysage.
     this.version(26).stores({ voyagesEtoiles: 'id, cle' });
+    // 6.53 (les combats vivants) : les combats joués pas à pas, avec leurs séquences et leurs photos.
+    this.version(27).stores({ combatsVivants: 'id' });
   }
 }
 

@@ -1,0 +1,113 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { BaseQuete } from '../src/donnees/base';
+import {
+  completerTemps,
+  demanderVivant,
+  dureeCarton,
+  effacerCombatVivant,
+  enregistrerCombatVivant,
+  illustrer,
+  listerCombatsVivants,
+  montageDuCombat,
+  nombreActions,
+  nombreMedias,
+  noterTemps,
+  nouveauCombatVivant,
+  retirerPlan,
+  vivantDemande,
+} from '../src/domaine/combatVivant';
+import { nouveauPlan, type PlanMontage } from '../src/domaine/montage';
+import { enTexte, exporterSauvegarde, importerSauvegarde, lireSauvegarde } from '../src/donnees/sauvegarde';
+
+const plan = (nom: string, video = false): PlanMontage => ({ ...nouveauPlan({ famille: 'creature', cibleId: nom, nom }, video), sousTitres: [{ id: 's', debut: 0, texte: 'Hé' }], entree: 'iris' });
+let n = 0;
+const id = () => `id${++n}`;
+
+function combat() {
+  let cv = nouveauCombatVivant('Le pont', new Date('2026-12-23T20:00:00Z'), 'cv1');
+  cv = noterTemps(cv, 'round', 'Round 1', 't0');
+  cv = noterTemps(cv, 'action', 'Aldric touche le loup : 8 dégâts', 't1');
+  cv = completerTemps(cv, 'Le loup est hors de combat');
+  cv = illustrer(cv, [plan('epee', true), plan('loup')], id);
+  cv = noterTemps(cv, 'action', 'Le loup rate Mira', 't2');
+  cv = noterTemps(cv, 'fin', 'Victoire !', 't3');
+  return cv;
+}
+
+describe('6.53 · les combats vivants', () => {
+  it('chaque action garde son texte, la chute s’ajoute à l’action, les médias s’y posent à la suite', () => {
+    const cv = combat();
+    expect(cv.temps.map((x) => x.sorte)).toEqual(['round', 'action', 'action', 'fin']);
+    expect(cv.temps[1]!.lignes).toHaveLength(2);
+    expect(cv.temps[1]!.plans.map((p) => p.nom)).toEqual(['epee', 'loup']);
+    expect(nombreActions(cv)).toBe(2);
+    expect(nombreMedias(cv)).toBe(2);
+  });
+
+  it('un média posé est une copie : nouvel identifiant, réglages du montage gardés', () => {
+    const source = plan('epee', true);
+    const cv = illustrer(noterTemps(nouveauCombatVivant('x'), 'action', 'a'), [source], () => 'copie');
+    const p = cv.temps[0]!.plans[0]!;
+    expect(p.id).toBe('copie');
+    expect(p.sousTitres).toEqual(source.sousTitres);
+    expect(p.entree).toBe('iris');
+    expect(p.sousTitres).not.toBe(source.sousTitres);
+  });
+
+  it('retirer un média ; illustrer sans temps ne fait rien', () => {
+    const cv = combat();
+    const p = cv.temps[1]!.plans[0]!;
+    expect(nombreMedias(retirerPlan(cv, 't1', p.id))).toBe(1);
+    const vide = nouveauCombatVivant('x');
+    expect(illustrer(vide, [plan('a')])).toBe(vide);
+    expect(completerTemps(vide, 'z')).toBe(vide);
+  });
+
+  it('le film : l’action en surimpression sur son premier média, un carton pour les temps sans média', () => {
+    const m = montageDuCombat(combat());
+    expect(m.plans).toHaveLength(5);
+    const [round, epee, loup, rate, fin] = m.plans;
+    expect(round!.carton).toBe(true);
+    expect(round!.duree).toBe(2);
+    expect(epee!.action).toHaveLength(2);
+    expect(epee!.carton).toBeUndefined();
+    expect(loup!.action).toBeUndefined();
+    expect(rate!.carton && fin!.carton).toBe(true);
+    expect(rate!.duree).toBeGreaterThanOrEqual(3);
+    expect(m.boucle).toBe(false);
+  });
+
+  it('le temps de lire un carton : de 3 à 8 secondes selon le texte', () => {
+    expect(dureeCarton({ sorte: 'action', lignes: ['x'] })).toBe(3);
+    expect(dureeCarton({ sorte: 'action', lignes: ['x'.repeat(500)] })).toBe(8);
+  });
+
+  it('gardé dans la base, relu, effacé', async () => {
+    const db = new BaseQuete(`vivants-${Math.random()}`);
+    await enregistrerCombatVivant(db, combat());
+    const l = await listerCombatsVivants(db);
+    expect(l).toHaveLength(1);
+    expect(l[0]!.temps[1]!.plans).toHaveLength(2);
+    await effacerCombatVivant(db, 'cv1');
+    expect(await listerCombatsVivants(db)).toHaveLength(0);
+  });
+
+  it('la sauvegarde garde les combats vivants', async () => {
+    const db = new BaseQuete(`vivants-s-${Math.random()}`);
+    await enregistrerCombatVivant(db, combat());
+    const s = await exporterSauvegarde(db, 'x');
+    expect(s.combatsVivants).toHaveLength(1);
+    await effacerCombatVivant(db, 'cv1');
+    await importerSauvegarde(db, s);
+    expect((await listerCombatsVivants(db))[0]!.nom).toBe('Le pont');
+    expect(lireSauvegarde(enTexte(s), s.schema).combatsVivants).toHaveLength(1);
+  });
+
+  it('le banc demande un combat vivant, le Questamatique l’entend', () => {
+    demanderVivant(true);
+    expect(vivantDemande()).toBe(true);
+    demanderVivant(false);
+    expect(vivantDemande()).toBe(false);
+  });
+});

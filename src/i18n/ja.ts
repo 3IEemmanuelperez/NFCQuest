@@ -3304,4 +3304,31 @@ export const ja: Dictionnaire = {
   // ---------------------------------------------------------------- 風景：街（6.52）
   'paysage.enVille': '街なか',
   'paysage.nuitEnVille': '街の夜',
+
+  // ---------------------------------------------------------------- 6.53：生きた戦闘
+  'vivant.titre': '生きた戦闘',
+  'vivant.intro': 'クエスタマティックの戦闘を一手ずつ。行動のたびにシーンや写真を置き、次の戦闘者へ。あとで映画のように再生できます。',
+  'vivant.nouveau': '新しい生きた戦闘',
+  'vivant.nouveauAide': 'グリモワールの「戦闘」タブで用意した戦闘から始まります。先に戦闘者を加えてください。',
+  'vivant.case': '🎬 生きた戦闘：行動のたびにシーンや写真を置く',
+  'vivant.poser': 'シーンか写真',
+  'vivant.continuer': '続ける',
+  'vivant.finirSeul': '自動で最後まで',
+  'vivant.pourAction': 'この行動に：',
+  'vivant.rien': 'この行動には何もありません。',
+  'vivant.retirer': '外す',
+  'vivant.garde': '生きた戦闘は編集台（ダイス › 夢想）に保存されます。',
+  'vivant.compte': '行動{a} · メディア{m}',
+  'vivant.rejouer': '再生',
+  'vivant.renommer': '名前を変更',
+  'vivant.renommerQ': 'この戦闘の名前：',
+  'vivant.effacerQ': '生きた戦闘「{nom}」を消去しますか？',
+  'vivant.nom': '{date}の生きた戦闘',
+  'vivant.plansFilms': '🎞 映画のカット',
+  'vivant.photos': '写真と動画',
+  'vivant.aucunFilm': '編集台の映画にカットがありません。',
+  'vivant.choisir': 'この行動に選ぶ',
+
+  // ---------------------------------------------------------------- 6.53：生きた戦闘
+  'vivant.pourFin': '戦闘の終わりに：',
 };

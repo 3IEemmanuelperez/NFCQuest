@@ -1650,6 +1650,25 @@ export const CHAPITRES: Chapitre[] = [
             con la tipografía de Questaria, en la proyección y en la película, y
             siguen al plano que se copia o se mueve.
           </li>
+          <li>
+            <strong>Los combates vivos</strong>: bajo las películas de la mesa,
+            «⚔ Nuevo combate vivo» abre el Questamático sobre el combate
+            preparado en la pestaña Combate del Grimorio (añade antes a los
+            combatientes), con la casilla «🎬 Combate vivo» marcada; también se
+            puede marcar directamente en el Questamático. El combate se juega
+            como siempre (dados, regla de oro, héroes jugados a mano), pero se
+            detiene tras cada acción: ataque, conjuro, tirada de salvación
+            contra la muerte (con la caída que provoque). «Secuencia o foto»
+            añade uno o varios medios seguidos, en el orden en que los tocas:
+            los planos de las películas de la mesa, con todos sus ajustes
+            (corte, filtro, subtítulos, transiciones), o las fotos y vídeos de
+            las fichas; ✕ quita uno. «Continuar» pasa al siguiente
+            combatiente, «Dejar que termine solo» ya no se detiene. El combate
+            se guarda a cada paso, bajo las películas: «Volver a ver» lo
+            proyecta como una película (cada acción sobreimpresa en sus medios,
+            sola sobre el negro cuando no tiene), «⤓ Película» lo convierte en
+            vídeo, «Renombrar», «Borrar». La copia de seguridad lo guarda.
+          </li>
         </ul>
       </>
     ),

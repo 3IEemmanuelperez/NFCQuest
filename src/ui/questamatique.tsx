@@ -31,6 +31,19 @@ import { bruitDeDes, Face, useDes } from './des';
 import { Ico } from './icones';
 import { combatActuel, ecrirePvCombat, ecrireTour, type Combattant } from './melee';
 import { noter, roundChronique } from '../domaine/chronique';
+import {
+  completerTemps,
+  demanderVivant,
+  enregistrerCombatVivant,
+  illustrer,
+  nombreActions,
+  noterTemps,
+  nouveauCombatVivant,
+  retirerPlan,
+  vivantDemande,
+  type CombatVivant,
+} from '../domaine/combatVivant';
+import { ChoixMedias, PanneauVivant } from './combatVivant';
 
 type Vitesse = 'lent' | 'normal' | 'rapide';
 const DELAIS: Record<Vitesse, number> = { lent: 3600, normal: 2200, rapide: 1100 };
@@ -253,8 +266,21 @@ export function Questamatique({
   const [file, setFile] = useState<Evenement[]>([]);
   const [journal, setJournal] = useState<string[]>([]);
   const [lecture, setLecture] = useState(true);
-  /** Une pause demandée par le combat : un héros à terre, ton tour, la fin. */
-  const [arret, setArret] = useState<'tombe' | 'main' | 'fin'>();
+  /** Une pause demandée par le combat : un héros à terre, ton tour, la fin ; 6.53 : une action à illustrer. */
+  const [arret, setArret] = useState<'tombe' | 'main' | 'fin' | 'media'>();
+  /** 6.53 : le combat vivant (la case), ce qu'il a gardé, et s'il finit seul (sans plus s'arrêter). */
+  const [vivant, setVivant] = useState(vivantDemande);
+  const cv = useRef<CombatVivant | undefined>(undefined);
+  const [, setRevCv] = useState(0);
+  const [sansPause, setSansPause] = useState(false);
+  const [choix, setChoix] = useState(false);
+  const majCv = (f: (c: CombatVivant) => CombatVivant) => {
+    if (!cv.current) return;
+    cv.current = f(cv.current);
+    setRevCv((r) => r + 1);
+    // Gardé à chaque pas : rien ne se perd si l'app se ferme en plein combat.
+    if (nombreActions(cv.current)) void enregistrerCombatVivant(base, cv.current);
+  };
   const compteur = useRef(0);
   const noms = useRef(new Map<string, string>());
 
@@ -273,6 +299,11 @@ export function Questamatique({
     const acteurs = acteursDu(avecInit, b, fiches, manuels);
     for (const a of acteurs) noms.current.set(a.cle, a.nom);
     const e = nouvelEtat(acteurs, bonus);
+    if (vivant) {
+      const d = new Date();
+      cv.current = nouveauCombatVivant(t('vivant.nom', { date: `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` }), d);
+      demanderVivant(false);
+    }
     setEtat(e);
     setFile([{ type: 'round', round: 1 }]);
     setJournal([]);
@@ -321,10 +352,19 @@ export function Questamatique({
     setScene({ ev, n: compteur.current });
     const ligne = ligneJournal(ev, nom, (v) => texteFin(v, libre, e.acteurs.filter((a) => a.camp === v && debout(a)).map((a) => a.nom)));
     if (ligne) setJournal((j) => [ligne, ...j].slice(0, 80));
+    // 6.53 : le combat vivant garde chaque temps ; après une action (et sa chute s'il y en a une), il s'arrête.
+    let pauseVivante = false;
+    if (cv.current) {
+      if (ev.type === 'attaque' || ev.type === 'soin' || ev.type === 'mort' || ev.type === 'rien') majCv((c) => noterTemps(c, 'action', ligne ?? t('auto.rien', { qui: nom(ev.acteur) })));
+      else if (ev.type === 'tombe' && ligne) majCv((c) => completerTemps(c, ligne));
+      else if ((ev.type === 'round' || ev.type === 'fin') && ligne) majCv((c) => noterTemps(c, ev.type === 'round' ? 'round' : 'fin', ligne));
+      pauseVivante = !sansPause && ['attaque', 'soin', 'mort', 'rien', 'tombe'].includes(ev.type) && reste[0]?.type !== 'tombe';
+    }
     if ((ev.type === 'attaque' || ev.type === 'mort') && des.son) bruitDeDes(ev.type === 'attaque' && ev.degats ? 1 + ev.degats.reduce((s, l) => s + l.des.length, 0) : 1);
     if (ev.type === 'tombe' && ev.compagnie) setArret('tombe');
     if (ev.type === 'main') setArret('main');
     if (ev.type === 'fin') setArret('fin');
+    if (pauseVivante && !(ev.type === 'tombe' && ev.compagnie)) setArret('media');
   };
 
   // La lecture : un événement après l'autre, au rythme choisi ; elle s'arrête aux pauses.
@@ -399,6 +439,17 @@ export function Questamatique({
               </button>
             ))}
           </div>
+          <label class="case cv-case">
+            <input
+              type="checkbox"
+              checked={vivant}
+              onChange={() => {
+                demanderVivant(!vivant);
+                setVivant(!vivant);
+              }}
+            />
+            {t('vivant.case')}
+          </label>
           {!deuxCamps && <p class="carte info">{t('auto.unSeulCamp')}</p>}
           <div class="rangee">
             <Bouton icone="combat" onClick={lancer} desactive={!deuxCamps}>
@@ -425,6 +476,26 @@ export function Questamatique({
           {scene ? <Recit ev={scene.ev} nom={nom} cle={scene.n} fin={fin} /> : <p class="contexte">…</p>}
         </div>
 
+        {cv.current && (arret === 'media' || arret === 'tombe' || arret === 'fin') && (
+          <PanneauVivant cv={cv.current} onPoser={() => setChoix(true)} onRetirer={(tid, pid) => majCv((c) => retirerPlan(c, tid, pid))} />
+        )}
+        {arret === 'media' && (
+          <div class="rangee cv-suite">
+            <Bouton icone="suivant" onClick={() => setArret(undefined)}>
+              {t('vivant.continuer')}
+            </Bouton>
+            <Bouton
+              discret
+              onClick={() => {
+                setSansPause(true);
+                setArret(undefined);
+              }}
+            >
+              {t('vivant.finirSeul')}
+            </Bouton>
+          </div>
+        )}
+        {arret === 'fin' && cv.current && nombreActions(cv.current) > 0 && <p class="contexte cv-garde">{t('vivant.garde')}</p>}
         {arret === 'tombe' && (
           <div class="carte info">
             <p>{t('auto.pauseTombe')}</p>
@@ -492,6 +563,14 @@ export function Questamatique({
           <button class="lien-discret" onClick={onFermer}>
             {t('auto.reprendre')}
           </button>
+        )}
+        {choix && (
+          <ChoixMedias
+            onFini={(l) => {
+              majCv((c) => illustrer(c, l));
+              setChoix(false);
+            }}
+          />
         )}
         {journal.length > 0 && (
           <details class="auto-journal">
