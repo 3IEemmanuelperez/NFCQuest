@@ -251,20 +251,26 @@ export function ResumeQuete({ etat }: { etat: EtatJeu }) {
   if (!quete) return null;
   const mode = journee ? NOMS_MODES[journee.mode] : '';
   return (
-    <div class="carte quete">
-      <p class="quete-titre">{quete.titre}</p>
-      {quete.objectif && <p class="objectif">{t('quete.objectif', { objectif: quete.objectif })}</p>}
-      <InfosQuete quete={quete} />
-      <p class="quete-jour">
-        {etat.etat === 'E2' && journee
-          ? `${t('quete.jourEnCours', { n: journee.numero, moment: NOMS_MOMENTS[journee.moment] })}${mode ? ` · ${mode}` : ''}`
-          : t('quete.jourTermine', { n: quete.jourCourant })}
-      </p>
-      {etat.etat === 'E2' && <LigneMeteo etat={etat} />}
-      {lieu && <p class="meteo-ligne">{t('quete.a', { lieu })}</p>}
-      {!lieu && quete.trajet && etat.etat === 'E2' && (
-        <p class="meteo-ligne">{t('quete.versDestination', { destination: quete.trajet.destination })}</p>
-      )}
+    <div class="resume-cadre">
+      <span class="portrait-coin hg" aria-hidden="true" />
+      <span class="portrait-coin hd" aria-hidden="true" />
+      <span class="portrait-coin bg" aria-hidden="true" />
+      <span class="portrait-coin bd" aria-hidden="true" />
+      <div class="carte quete">
+        <p class="quete-titre resume-nom">{quete.titre}</p>
+        {quete.objectif && <p class="objectif">{t('quete.objectif', { objectif: quete.objectif })}</p>}
+        <InfosQuete quete={quete} />
+        <p class="quete-jour">
+          {etat.etat === 'E2' && journee
+            ? `${t('quete.jourEnCours', { n: journee.numero, moment: NOMS_MOMENTS[journee.moment] })}${mode ? ` · ${mode}` : ''}`
+            : t('quete.jourTermine', { n: quete.jourCourant })}
+        </p>
+        {etat.etat === 'E2' && <LigneMeteo etat={etat} />}
+        {lieu && <p class="meteo-ligne">{t('quete.a', { lieu })}</p>}
+        {!lieu && quete.trajet && etat.etat === 'E2' && (
+          <p class="meteo-ligne">{t('quete.versDestination', { destination: quete.trajet.destination })}</p>
+        )}
+      </div>
     </div>
   );
 }
