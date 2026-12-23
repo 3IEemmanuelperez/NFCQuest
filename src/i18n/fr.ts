@@ -3591,6 +3591,22 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'vivant.sousTitres': '💬 Sous-titres de ces plans',
+  'vivant.sousTitresAide': 'Ils se partagent, à parts égales et dans l’ordre, toute la durée des plans de cette action, boucles comprises.',
+  'vivant.sousTitreN': 'Sous-titre {n}',
+  'vivant.texte': 'Texte',
+  'vivant.ajouterTexte': 'Ajouter un sous-titre',
+  'vivant.retirerTexte': 'Retirer ce sous-titre',
+  'heritage.titre': 'Héritage',
+  'heritage.question': 'Hériter aussi de « {nom} » : ses notes complètes avec photos et vidéos, et sa photo portrait ?',
+  'heritage.contenu': 'Elle a : {quoi}',
+  'heritage.portrait': 'une photo portrait',
+  'heritage.video': 'une vidéo de fiche',
+  'heritage.note': 'une note',
+  'heritage.medias.un': '{n} photo ou vidéo dans ses notes',
+  'heritage.medias.plusieurs': '{n} photos ou vidéos dans ses notes',
+  'heritage.oui': 'Oui, l’héritage',
+  'heritage.non': 'Non, la fiche seule',
 } as const;
 
 export type Cle = keyof typeof fr;

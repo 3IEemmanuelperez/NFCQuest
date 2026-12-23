@@ -812,7 +812,13 @@ export const CHAPITRES: Chapitre[] = [
               <strong>Partir de…</strong>: al crear, bajo el mundo, «Partir de
               una criatura existente» lo rellena todo a partir de una criatura
               del bestiario (un Dragón rojo anciano para tu Smaug). Cambia el
-              nombre y lo que quieras: el original queda intacto. Tus criaturas
+              nombre y lo que quieras: el original queda intacto. Si la
+              criatura de origen tiene una foto de retrato, un vídeo, una nota
+              o fotos y vídeos en sus notas, el recuadro «Herencia» pregunta si
+              quieres heredarlos: «Sí, la herencia» copia sus notas completas
+              (texto, fotos, vídeos) y su foto de retrato en la nueva criatura
+              al guardar; «No, solo la ficha» toma solo la ficha. Son copias:
+              una nunca toca a la otra. Tus criaturas
               se escriben en el idioma de la app, como el SRD en ese idioma;
               una criatura escrita en un idioma se lee en los demás.
             </p>
@@ -1662,7 +1668,15 @@ export const CHAPITRES: Chapitre[] = [
             añade uno o varios medios seguidos, en el orden en que los tocas:
             los planos de las películas de la mesa, con todos sus ajustes
             (corte, filtro, subtítulos, transiciones), o las fotos y vídeos de
-            las fichas: solo las de las fichas del combate (héroes, antagonistas, criaturas); «Ver todo» lo abre todo; ✕ quita uno. «Continuar» pasa al siguiente
+            las fichas: solo las de las fichas del combate (héroes, antagonistas, criaturas); «Ver todo» lo abre todo; ✕ quita uno.
+            Bajo cada secuencia, − y + ajustan cuántas veces se repite (una vez
+            al principio, veinte como mucho). «💬 Subtítulos de estos planos»:
+            «+ Texto» añade un subtítulo, luego otro, y así sucesivamente (✕
+            quita uno); se reparten, a partes iguales y en orden, toda la
+            duración de los planos de la acción, bucles incluidos, y sustituyen
+            los subtítulos que esos planos tenían en su película. Una acción
+            sin medios los muestra en su cartón, que dura lo bastante para
+            leerlos. «Continuar» pasa al siguiente
             combatiente, «Dejar que termine solo» ya no se detiene. El combate
             se guarda a cada paso, bajo las películas: «Volver a ver» lo
             proyecta como una película (cada acción sobreimpresa en sus medios,

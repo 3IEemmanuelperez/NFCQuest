@@ -438,10 +438,10 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
             <span class="ligne-joueur">{t('vivant.compte', { a: nombreActions(c), m: nombreMedias(c) })}</span>
           </span>
           <span class="rangee">
-            <Bouton icone="songe" onClick={() => setJoue(montageDuCombat(c))}>
+            <Bouton icone="songe" desactive={!videos} onClick={() => setJoue(montageDuCombat(c, videos))}>
               {t('vivant.rejouer')}
             </Bouton>
-            <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c))}>
+            <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c, videos))}>
               {t('montage.exporter')}
             </Bouton>
             <Bouton

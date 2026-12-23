@@ -2,7 +2,12 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { BaseQuete } from '../src/donnees/base';
 import {
+  ajouterTexte,
+  changerFois,
   completerTemps,
+  ecrireTexte,
+  retirerTexte,
+  sousTitrerTemps,
   demanderVivant,
   dureeCarton,
   effacerCombatVivant,
@@ -109,5 +114,67 @@ describe('6.53 · les combats vivants', () => {
     expect(vivantDemande()).toBe(true);
     demanderVivant(false);
     expect(vivantDemande()).toBe(false);
+  });
+});
+
+describe('6.54 · les boucles et les sous-titres d’un combat vivant', () => {
+  it('une séquence posée passe une fois ; − et + la font boucler, de 1 à 20', () => {
+    let cv = illustrer(noterTemps(nouveauCombatVivant('x'), 'action', 'a', 't'), [{ ...plan('epee', true), fois: 4 }, plan('loup')], id);
+    const [v, ph] = cv.temps[0]!.plans;
+    expect(v!.fois).toBe(1);
+    expect(ph!.sorte).toBe('photo');
+    cv = changerFois(cv, 't', v!.id, -1);
+    expect(cv.temps[0]!.plans[0]!.fois).toBe(1);
+    for (let i = 0; i < 25; i++) cv = changerFois(cv, 't', v!.id, 1);
+    expect(cv.temps[0]!.plans[0]!.fois).toBe(20);
+  });
+
+  it('des textes : + en ajoute, on les écrit, ✕ en retire', () => {
+    let cv = noterTemps(nouveauCombatVivant('x'), 'action', 'a', 't');
+    cv = ajouterTexte(ajouterTexte(cv, 't'), 't');
+    cv = ecrireTexte(cv, 't', 0, 'Le loup bondit');
+    cv = ecrireTexte(cv, 't', 1, 'x'.repeat(700));
+    expect(cv.temps[0]!.textes![1]).toHaveLength(600);
+    cv = retirerTexte(cv, 't', 1);
+    expect(cv.temps[0]!.textes).toEqual(['Le loup bondit']);
+  });
+
+  it('les textes se partagent à parts égales la durée de tous les plans, boucles comprises', () => {
+    const a = { ...plan('a'), duree: 4 };
+    const b = { ...plan('b'), duree: 2 };
+    const l = sousTitrerTemps([a, b], ['Un', ' ', 'Deux', 'Trois'], (p) => p.duree);
+    // 6 s pour 3 textes : 0-2, 2-4, 4-6 ; « Trois » occupe tout le second plan.
+    expect(l[0]!.sousTitres!.map((x) => [x.debut, x.texte])).toEqual([
+      [0, 'Un'],
+      [2, 'Deux'],
+    ]);
+    expect(l[1]!.sousTitres!.map((x) => [x.debut, x.texte])).toEqual([[0, 'Trois']]);
+    // Un texte qui chevauche deux plans reprend au début du suivant.
+    const m = sousTitrerTemps([a, b], ['Seul'], (p) => p.duree);
+    expect(m.map((p) => p.sousTitres!.map((x) => x.texte))).toEqual([['Seul'], ['Seul']]);
+    // Sans texte, les plans gardent leurs sous-titres de film.
+    expect(sousTitrerTemps([a], [], (p) => p.duree)[0]).toBe(a);
+  });
+
+  it('le film porte les sous-titres ; un carton tient le temps de les lire', () => {
+    let cv = noterTemps(nouveauCombatVivant('x'), 'action', 'Court', 't');
+    cv = ajouterTexte(ajouterTexte(cv, 't'), 't');
+    cv = ecrireTexte(ecrireTexte(cv, 't', 0, 'Un'), 't', 1, 'Deux');
+    const [carton] = montageDuCombat(cv).plans;
+    expect(carton!.duree).toBe(6);
+    expect(carton!.sousTitres!.map((x) => [x.debut, x.texte])).toEqual([
+      [0, 'Un'],
+      [3, 'Deux'],
+    ]);
+    cv = illustrer(cv, [plan('epee', true)], id);
+    const tour = 2;
+    const videos = new Map([['creature:epee', { id: 'creature:epee', famille: 'creature' as const, cibleId: 'epee', images: new Array(40).fill(new ArrayBuffer(1)), fps: 20, cote: 1, boucle: 'simple' as const, fondu: 0.5, priseLe: '' }]]);
+    cv = changerFois(cv, 't', cv.temps[0]!.plans[0]!.id, 2);
+    const [v] = montageDuCombat(cv, videos).plans;
+    expect(v!.action).toEqual(['Court']);
+    expect(v!.sousTitres!.map((x) => [x.debut, x.texte])).toEqual([
+      [0, 'Un'],
+      [(3 * tour) / 2, 'Deux'],
+    ]);
   });
 });

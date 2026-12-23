@@ -794,7 +794,13 @@ export const CHAPITRES: Chapitre[] = [
               “Start from an existing creature” fills everything in from a
               creature of the bestiary (an Ancient Red Dragon for your Smaug).
               Change the name and whatever you like: the original stays
-              intact. Your creatures are written in the app’s language, like
+              intact. If the original creature has a portrait photo, a video,
+              a note or photos and videos in its notes, the “Inheritance” box
+              asks whether you want to inherit them: “Yes, the inheritance”
+              copies its full notes (text, photos, videos) and its portrait
+              photo onto the new creature when you save; “No, the sheet only”
+              takes only the sheet. They are copies: one never touches the
+              other. Your creatures are written in the app’s language, like
               the SRD in that language; a creature written in one language
               reads in the others.
             </p>
@@ -1613,7 +1619,13 @@ export const CHAPITRES: Chapitre[] = [
             or more media in a row, in the order you tap them: the shots of the
             bench’s films, with all their settings (split, filter, subtitles,
             transitions), or the photos and videos of the sheets: only those of the battle’s sheets (heroes, antagonists, creatures); “Show all” opens everything; ✕ removes
-            one. “Continue” moves on to the next fighter, “Let it finish alone”
+            one. Under each sequence, − and + set how many times it loops (once
+            at first, twenty at most). “💬 Subtitles for these shots”: “+ Text”
+            adds a subtitle, then another, and so on (✕ removes one); they
+            share, equally and in order, the whole length of the action’s
+            shots, loops included, and replace the subtitles those shots had
+            in their film. An action without media shows them on its card,
+            which lasts long enough to read them. “Continue” moves on to the next fighter, “Let it finish alone”
             stops pausing. The battle is kept at every step, below the films:
             “Replay” projects it like a film (each action overlaid on its
             media, alone on black when it has none), “⤓ Film” turns it into a

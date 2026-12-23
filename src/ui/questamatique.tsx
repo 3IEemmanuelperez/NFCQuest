@@ -477,7 +477,7 @@ export function Questamatique({
         </div>
 
         {cv.current && (arret === 'media' || arret === 'tombe' || arret === 'fin') && (
-          <PanneauVivant cv={cv.current} onPoser={() => setChoix(true)} onRetirer={(tid, pid) => majCv((c) => retirerPlan(c, tid, pid))} />
+          <PanneauVivant cv={cv.current} onPoser={() => setChoix(true)} onRetirer={(tid, pid) => majCv((c) => retirerPlan(c, tid, pid))} onMaj={majCv} />
         )}
         {arret === 'media' && (
           <div class="rangee cv-suite">

@@ -7,6 +7,7 @@ import { FPS, libelleFp, xpDuFp, type Fp } from '../domaine/combat';
 import { COMPETENCES, FACES, TYPES_DEGATS, nomCompetence } from '../domaine/heros';
 import { nomTypeLieu, type TypeLieu } from '../domaine/lieux';
 import { ALIGNEMENTS, ALLONGES, type AttaqueSaisie, bmDuFp, bonusPvAuto, chargerBestiaireComplet, COULEURS, DE_PAR_TAILLE, DEGATS_PROFIL, DISTANCES, ETATS_IMMUNITE, fabriquerCreature, effacerUnivers, type FichierUnivers, importerUnivers, LANGUES, lireFichierUnivers, listerUnivers, mod, nouvelleSaisie, enregistrerCreature, enregistrerUnivers, PORTEES, type SaisieCreature, saisieDepuisCreature, SENS, SRD, TAILLES_SAISIE, TYPES_CREATURES, type Univers, UniversInvalide, pvDeSaisie, exporterUnivers, texteAttaque } from '../domaine/univers';
+import { aLeguer, type Heritage, heritageDe, heriter } from '../domaine/heritage';
 import { nomTerrain, TERRAINS, type Terrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import donneesLieux from '../../data/lieux.json';
@@ -59,6 +60,8 @@ export function EditionCreature({
 }) {
   const [s, setS] = useState<SaisieCreature>(initiale ?? nouvelleSaisie(universDepart ?? ''));
   const [etape, setEtape] = useState<Etape>('identite');
+  // 6.54 : la créature d'où l'on part, ce qu'elle peut léguer, et si on veut en hériter.
+  const [heritage, setHeritage] = useState<ChoixHeritage>();
   const [univers, setUnivers] = useState<Univers[]>([]);
   useEffect(() => {
     listerUnivers(base).then((u) => {
@@ -71,6 +74,7 @@ export function EditionCreature({
   const pret = Boolean(s.nom.trim() && s.universId && s.universId !== SRD.id);
   const enregistrer = async () => {
     const c = await enregistrerCreature(base, id ?? `perso-${crypto.randomUUID()}`, s);
+    if (!id && heritage?.oui) await heriter(base, heritage.modeleId, c.id);
     onFini(c.id);
   };
 
@@ -79,7 +83,7 @@ export function EditionCreature({
       <p class="contexte">
         {t('edition.etapeSur', { i: i + 1, n: ETAPES.length })}
       </p>
-      {etape === 'identite' && <EtapeIdentite s={s} setS={setS} univers={univers} onUnivers={setUnivers} creation={!id} />}
+      {etape === 'identite' && <EtapeIdentite s={s} setS={setS} univers={univers} onUnivers={setUnivers} creation={!id} heritage={heritage} setHeritage={setHeritage} />}
       {etape === 'defenses' && <EtapeDefenses s={s} setS={setS} />}
       {etape === 'caracs' && <EtapeCaracs s={s} setS={setS} />}
       {etape === 'details' && <EtapeDetails s={s} setS={setS} />}
@@ -201,12 +205,14 @@ function EtapeIdentite({
   univers,
   onUnivers,
   creation,
-}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void; creation: boolean }) {
+  heritage,
+  setHeritage,
+}: PropsEtape & { univers: Univers[]; onUnivers: (u: Univers[]) => void; creation: boolean } & PropsHeritage) {
   return (
     <>
       <ChoixUnivers universId={s.universId} onChoix={(universId) => setS({ ...s, universId })} univers={univers} onUnivers={onUnivers} />
 
-      {creation && <APartirDe s={s} setS={setS} />}
+      {creation && <APartirDe s={s} setS={setS} heritage={heritage} setHeritage={setHeritage} />}
 
       <label class="champ">
         {t('crea.nom')}
@@ -1107,8 +1113,46 @@ export function GestionUnivers({
   );
 }
 
+/** 6.54 : l'héritage proposé quand on part d'une créature qui a un portrait, une vidéo, une note ou un album. */
+interface ChoixHeritage {
+  modeleId: string;
+  nom: string;
+  dispo: Heritage;
+  /** undefined : pas encore répondu (rien n'est hérité). */
+  oui?: boolean;
+}
+interface PropsHeritage {
+  heritage: ChoixHeritage | undefined;
+  setHeritage: (h: ChoixHeritage | undefined) => void;
+}
+
+function QuestionHeritage({ heritage, setHeritage }: PropsHeritage & { heritage: ChoixHeritage }) {
+  const d = heritage.dispo;
+  const quoi = [
+    d.portrait && t('heritage.portrait'),
+    d.video && t('heritage.video'),
+    d.note && t('heritage.note'),
+    d.medias > 0 && tp('heritage.medias', d.medias),
+  ].filter(Boolean);
+  return (
+    <div class="heritage" role="group" aria-label={t('heritage.titre')}>
+      <p class="champ-titre">{t('heritage.titre')}</p>
+      <p class="contexte">{t('heritage.question', { nom: heritage.nom })}</p>
+      <p class="contexte">{t('heritage.contenu', { quoi: quoi.join(' · ') })}</p>
+      <div class="rangee">
+        <button class={heritage.oui === true ? 'puce actif' : 'puce'} aria-pressed={heritage.oui === true} onClick={() => setHeritage({ ...heritage, oui: true })}>
+          {t('heritage.oui')}
+        </button>
+        <button class={heritage.oui === false ? 'puce actif' : 'puce'} aria-pressed={heritage.oui === false} onClick={() => setHeritage({ ...heritage, oui: false })}>
+          {t('heritage.non')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** « À partir de… » : une créature du Bestiaire (SRD ou maison) remplit tout le formulaire. */
-function APartirDe({ s, setS }: PropsEtape) {
+function APartirDe({ s, setS, heritage, setHeritage }: PropsEtape & PropsHeritage) {
   const [creatures, setCreatures] = useState<Creature[]>();
   const [cherche, setCherche] = useState('');
   const [modele, setModele] = useState<string>();
@@ -1118,7 +1162,8 @@ function APartirDe({ s, setS }: PropsEtape) {
   return (
     <div class="a-partir-de">
       <p class="champ-titre">{t('crea.aPartirDe')}</p>
-      {modele && <p class="contexte">{t('crea.rempli', { modele })}</p>}
+      {(modele ?? heritage?.nom) && <p class="contexte">{t('crea.rempli', { modele: modele ?? heritage!.nom })}</p>}
+      {heritage && <QuestionHeritage heritage={heritage} setHeritage={setHeritage} />}
       {creatures ? (
         <>
           <input class="saisie" type="search" placeholder={t('crea.exempleCherche')} value={cherche} onInput={(e) => setCherche((e.target as HTMLInputElement).value)} />
@@ -1129,6 +1174,8 @@ function APartirDe({ s, setS }: PropsEtape) {
               onClick={() => {
                 setS({ ...saisieDepuisCreature(c, s.universId), ...(s.antagoniste ? { antagoniste: true } : {}) });
                 setModele(c.nom);
+                setHeritage(undefined);
+                void heritageDe(base, c.id).then((dispo) => setHeritage(aLeguer(dispo) ? { modeleId: c.id, nom: c.nom, dispo } : undefined));
                 setCherche('');
                 setCreatures(undefined);
               }}

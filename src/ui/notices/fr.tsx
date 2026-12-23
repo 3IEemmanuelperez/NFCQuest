@@ -806,6 +806,13 @@ export const CHAPITRES: Chapitre[] = [
               « Partir d’une créature existante » remplit tout d’après une
               créature du bestiaire (un Dragon rouge vénérable pour ton Smaug).
               Change le nom et ce que tu veux : l’original reste intact.
+              Si la créature d’origine a une photo portrait, une vidéo, une
+              note ou des photos et vidéos dans ses notes, l’encadré
+              « Héritage » demande si tu veux en hériter : « Oui, l’héritage »
+              copie ses notes complètes (texte, photos, vidéos) et sa photo
+              portrait sur la nouvelle créature à l’enregistrement ; « Non, la
+              fiche seule » ne reprend que la fiche. Ce sont des copies : l’une
+              ne touche jamais l’autre.
             </p>
             <p>
               <strong>La description</strong> : à l’identité, sous l’alignement,
@@ -1653,7 +1660,14 @@ export const CHAPITRES: Chapitre[] = [
             plusieurs médias à la suite, dans l’ordre où on les touche : les
             plans des films du banc, avec tous leurs réglages (découpe, filtre,
             sous-titres, transitions), ou les photos et vidéos des fiches : seulement celles des fiches du combat (héros, antagonistes, créatures) ; « Tout voir » ouvre tout ;
-            ✕ en retire un. « Continuer » passe au combattant suivant,
+            ✕ en retire un. Sous chaque séquence, − et + règlent combien de
+            fois elle boucle (une fois au départ, vingt au plus). « 💬
+            Sous-titres de ces plans » : « + Texte » ajoute un sous-titre, puis
+            un autre, et ainsi de suite (✕ en retire un) ; ils se partagent à
+            parts égales et dans l’ordre toute la durée des plans de l’action,
+            boucles comprises, et remplacent les sous-titres que ces plans
+            avaient dans leur film. Une action sans média les montre sur son
+            carton, qui dure assez pour les lire. « Continuer » passe au combattant suivant,
             « Laisser finir seul » ne s’arrête plus. Le combat est gardé à
             chaque pas, sous les films : « Rejouer » le projette comme un
             film (chaque action en surimpression sur ses médias, seule sur le

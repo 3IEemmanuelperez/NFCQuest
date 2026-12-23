@@ -39,7 +39,7 @@ export interface VideoSauvegarde extends Omit<VideoFiche, 'images'> {
 export const videoVersSauvegarde = ({ images, ...reste }: VideoFiche): VideoSauvegarde => ({ ...reste, images64: images.map(versBase64) });
 export const videoDepuisSauvegarde = ({ images64, ...reste }: VideoSauvegarde): VideoFiche => ({ ...reste, images: images64.map(depuisBase64) });
 
-const idVideo = (famille: Famille, cibleId: string) => `${famille}:${cibleId}`;
+export const idVideo = (famille: Famille, cibleId: string) => `${famille}:${cibleId}`;
 
 export const lireVideo = (db: BaseQuete, famille: Famille, cibleId: string) => db.videos.get(idVideo(famille, cibleId));
 

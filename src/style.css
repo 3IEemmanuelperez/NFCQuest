@@ -3481,6 +3481,19 @@ main {
   color: var(--accent);
 }
 
+.heritage {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.heritage .contexte {
+  margin: 0.2rem 0;
+}
+.heritage .rangee {
+  margin-top: 0.4rem;
+}
+
 .case-option {
   display: flex;
   align-items: flex-start;
@@ -8219,6 +8232,31 @@ main.grimoire-ouvert > [data-colonne='des'] {
   color: var(--texte);
   font-size: 0.8rem;
   line-height: 1;
+}
+.cv-fois {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+}
+.cv-fois .choix.mini {
+  min-width: 1.6rem;
+  padding: 0.1rem 0.3rem;
+}
+.cv-textes {
+  margin-top: 0.7rem;
+}
+.cv-texte {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin-bottom: 0.4rem;
+}
+.cv-texte textarea {
+  flex: 1;
+  resize: vertical;
 }
 .cv-suite {
   margin-bottom: 0.6rem;
