@@ -971,9 +971,10 @@ interface Vol {
   phase: number;
 }
 
-/** 6.41 : le parallaxe : la part de largeur en plus de chaque couche, et la durée d'un aller-retour (lent). */
-const MARGE_PARALLAXE = 0.12;
-const PERIODE_PARALLAXE = 150;
+/** 6.41 : le parallaxe : la part de largeur en plus de chaque couche, et la durée d’un aller-retour (lent).
+ * 6.45.3 : plus ample et un peu moins lent (0,12 et 150 s ne se voyaient pas sur le bandeau). */
+const MARGE_PARALLAXE = 0.22;
+const PERIODE_PARALLAXE = 80;
 
 /** La toile du paysage : le fond peint une fois, et ce qui vit par-dessus. */
 export function Paysage({ scene, style, plein = false }: { scene: Scene; style: StylePaysage; plein?: boolean }) {
