@@ -58,12 +58,12 @@ function Courbe({ valeurs, hauteur = 90, couleur = 'chaud', etiquettes }: { vale
     <svg class="stat-courbe" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img">
       <defs>
         <linearGradient id={`${id}l`} x1="0" x2="1">
-          <stop offset="0" stop-color={couleur === 'chaud' ? '#f6c35b' : '#7fd3ff'} />
-          <stop offset="1" stop-color={couleur === 'chaud' ? '#e8573a' : '#6b7cff'} />
+          <stop offset="0" stop-color={couleur === 'chaud' ? '#f6c35b' : '#f3dcc0'} />
+          <stop offset="1" stop-color={couleur === 'chaud' ? '#e8573a' : '#a3653a'} />
         </linearGradient>
         <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color={couleur === 'chaud' ? '#e8873a' : '#6b9cff'} stop-opacity="0.45" />
-          <stop offset="1" stop-color={couleur === 'chaud' ? '#e8873a' : '#6b9cff'} stop-opacity="0" />
+          <stop offset="0" stop-color={couleur === 'chaud' ? '#e8873a' : '#c9a27e'} stop-opacity="0.45" />
+          <stop offset="1" stop-color={couleur === 'chaud' ? '#e8873a' : '#c9a27e'} stop-opacity="0" />
         </linearGradient>
       </defs>
       <path class="stat-aire" d={`${d} L ${fin[0]} ${H - 14} L ${pts[0]![0]} ${H - 14} Z`} fill={`url(#${id}a)`} />
@@ -93,8 +93,8 @@ function Barres({ valeurs, etiquettes, marques = [], moy }: { valeurs: number[];
           <stop offset="1" stop-color="#e8573a" />
         </linearGradient>
         <linearGradient id="statBarreFroide" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9fe3ff" />
-          <stop offset="1" stop-color="#5b6cff" />
+          <stop offset="0" stop-color="#f3dcc0" />
+          <stop offset="1" stop-color="#8a7f99" />
         </linearGradient>
       </defs>
       {valeurs.map((v, i) => (
@@ -143,7 +143,7 @@ function Jauge({ valeur, min, max, attendu }: { valeur: number; min: number; max
     <svg class="stat-jauge" viewBox="0 0 120 70" role="img">
       <defs>
         <linearGradient id="statJauge" x1="0" x2="1">
-          <stop offset="0" stop-color="#5b6cff" />
+          <stop offset="0" stop-color="#8a7f99" />
           <stop offset="0.5" stop-color="#f6c35b" />
           <stop offset="1" stop-color="#e8573a" />
         </linearGradient>

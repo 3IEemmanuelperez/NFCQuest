@@ -5919,6 +5919,12 @@ main.grimoire-ouvert {
   padding: 0;
   overflow: hidden;
 }
+/* 6.44.1 : en mode grimoire, la page entière reste immobile (seules les colonnes défilent). */
+html:has(main.grimoire-ouvert),
+body:has(main.grimoire-ouvert) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 main.grimoire-ouvert > * {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -5927,7 +5933,10 @@ main.grimoire-ouvert > [data-colonne] {
   grid-row: 2;
   min-width: 0;
   overflow-y: auto;
+  /* 6.44.1 : chaque colonne ne défile que de haut en bas : rien ne glisse à gauche ni à droite. */
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   /* Pas de marge en haut de la boîte qui défile : les onglets du Grimoire collent tout en haut. */
   padding: 0 1rem calc(env(safe-area-inset-bottom) + 2rem);
 }
@@ -6538,7 +6547,10 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0 -0.5rem;
   padding: 0.5rem 0.5rem 2rem;
   border-radius: 22px;
-  background: linear-gradient(170deg, #1d2a52 0%, #2a2350 45%, #3a2440 100%);
+  /* 6.44.1 : nos teintes, le sombre et l'orange : un ciel de braise qui respire lentement. */
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgba(232, 135, 58, 0.22), transparent 60%),
+    linear-gradient(170deg, #1d1a24 0%, #221c26 45%, #2b1e1a 100%);
   background-size: 100% 220%;
   animation: stat-ciel 24s ease-in-out infinite alternate;
   overflow: hidden;
@@ -6618,7 +6630,7 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(232, 135, 58, 0.9);
 }
 .stat-phrase {
   margin: 0 0 0.5rem;
