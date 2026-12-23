@@ -1238,6 +1238,16 @@ export const CHAPITRES: Chapitre[] = [
             atteint, c’est noté au Journal. « CSV » exporte le relief.
           </li>
           <li>
+            <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
+            ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
+            houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
+            surface vue d’en dessous qui ondule, les rais de lumière qui se balancent, les caustiques qui dansent
+            sur le sable, le plancton et les bulles en parallaxe, et l’eau qui avale les couleurs au loin (plus
+            on descend, plus elle est sombre). On marche comme dans la Nature, où l’on veut ; seul le bord
+            arrête. En haut, la profondeur ; « Carte » montre le fond. « Remonter » ramène à la surface (c’est
+            noté au Journal). Pas de monstres pour l’instant.
+          </li>
+          <li>
             <strong>La ville</strong> (Bêta) : un donjon urbain, toujours sur un seul
             plan, petit (21), moyen (31) ou grand (41), au hasard, dessiné ou
             en CSV (15 trottoir, 16 chaussée, 17 passage piéton, 18 bâtiment,
@@ -1863,7 +1873,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Bêta</strong> : la case « Bêta : montrer les nouveautés à l’essai », tout en bas. Décochée
             (par défaut), les nouveautés encore à l’essai restent cachées : les donjons de ville (leur création
             et ceux déjà faits), les combats vivants (la case du Questamatique et leur section au banc de
-            montage), le style Marais et le donjon Nature. Rien n’est effacé : en recochant, tout revient.
+            montage), le style Marais et les donjons Nature et Mer. Rien n’est effacé : en recochant, tout revient.
           </li>
           <li>
             <strong>Les badges</strong> sont passés sur Quête, dans « L’inspiration Céleste », juste avant le Journal.

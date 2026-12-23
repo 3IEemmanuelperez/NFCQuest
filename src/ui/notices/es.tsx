@@ -1246,6 +1246,16 @@ export const CHAPITRES: Chapitre[] = [
             en el Diario. «CSV» exporta el relieve.
           </li>
           <li>
+            <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
+            mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
+            y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
+            los rayos de luz que se balancean, las cáusticas que bailan sobre la arena, el plancton y las burbujas
+            en paralaje, y el agua que se traga los colores a lo lejos (cuanto más se baja, más oscura). Se camina
+            como en la Naturaleza, por donde se quiera; solo el borde detiene. Arriba, la profundidad; «Mapa»
+            muestra el fondo. «Volver a subir» devuelve a la superficie (queda anotado en el Diario). Sin
+            monstruos por ahora.
+          </li>
+          <li>
             <strong>La ciudad</strong> (Beta): una mazmorra urbana, siempre en un solo
             plano, pequeña (21), mediana (31) o grande (41), al azar, dibujada o
             en CSV (15 acera, 16 calzada, 17 paso de peatones, 18 edificio,
@@ -1875,7 +1885,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Beta</strong>: la casilla «Beta: mostrar las novedades en pruebas», abajo del todo.
             Desmarcada (por defecto), las novedades aún en pruebas quedan ocultas: las mazmorras de ciudad (su
             creación y las ya hechas), los combates vivos (la casilla del Questamático y su sección en la mesa
-            de montaje), el estilo Ciénaga y la mazmorra Naturaleza. Nada se borra: al marcarla de nuevo,
+            de montaje), el estilo Ciénaga y las mazmorras Naturaleza y Mar. Nada se borra: al marcarla de nuevo,
             todo vuelve.
           </li>
           <li>

@@ -136,6 +136,8 @@ import { Pastille } from './creatures';
 import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { PartieNature } from './nature';
+import { PartieMer } from './mer';
+import { nouvelleMer, TAILLES_MER } from '../domaine/mer';
 import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
@@ -2669,7 +2671,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const [tous, setListe] = useState<Donjon[]>();
   // 6.56 : la ville est en Bêta : sans elle, ni ses donjons ni sa création.
   const beta = useReglages().beta;
-  const liste = tous?.filter((d) => beta || (!d.ville && !d.nature));
+  const liste = tous?.filter((d) => beta || (!d.ville && !d.nature && !d.mer));
+  /** 6.57 : la taille d'une mer (65 ou 129). */
+  const [tailleMer, setTailleMer] = useState(0);
   /** 6.57 : la taille d'une nature au hasard (65 ou 129 cases de côté). */
   const [tailleNature, setTailleNature] = useState(0);
   const fichierRelief = useRef<HTMLInputElement>(null);
@@ -2725,7 +2729,18 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     })();
   }, [lieu?.id]);
 
-  // 6.57 : un donjon Nature se joue dans sa propre vue.
+  // 6.57 : un donjon Mer, un donjon Nature : chacun sa vue.
+  if (vue.type === 'jeu' && vue.d.mer)
+    return (
+      <PartieMer
+        key={vue.d.id}
+        initial={vue.d}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
   if (vue.type === 'jeu' && vue.d.nature)
     return (
       <PartieNature
@@ -2826,6 +2841,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     setErreur(undefined);
     setVue({ type: 'jeu', d });
   };
+  const plonger = async (n: number) => {
+    const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, choisir(t('mer.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), mer: nouvelleMer(Math.random, n) };
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('mer.journalPlonge', { nom: d.nom }), 'lieu');
+    setErreur(undefined);
+    setVue({ type: 'jeu', d });
+  };
   const importerRelief = async (f: File) => {
     try {
       const { n, hm } = lireHauteurs(await f.text());
@@ -2853,8 +2875,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     }
   };
   const exporter = async (d: Donjon) => {
-    if (d.nature) {
-      const url = URL.createObjectURL(new Blob([hauteursVersCsv(d.nature)], { type: 'text/csv' }));
+    const relief = d.nature ?? d.mer;
+    if (relief) {
+      const url = URL.createObjectURL(new Blob([hauteursVersCsv(relief)], { type: 'text/csv' }));
       const a = document.createElement('a');
       a.href = url;
       a.download = `${d.nom}.csv`;
@@ -2989,6 +3012,20 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               />
             </div>
           )}
+          {beta && (
+            <div class="proposition">
+              <span class="proposition-titre">🌊 {t('mer.titre')}</span>
+              <span class="proposition-texte">{t('mer.aide')}</span>
+              <div class="univers-filtre">
+                {TAILLES_MER.map((n, i) => (
+                  <button key={n} class={tailleMer === i ? 'puce actif' : 'puce'} onClick={() => setTailleMer(i)}>
+                    {t(i ? 'mer.moyenne' : 'mer.petite')}
+                  </button>
+                ))}
+              </div>
+              <Bouton onClick={() => void plonger(TAILLES_MER[tailleMer]!)}>{t('mer.plonger')}</Bouton>
+            </div>
+          )}
           <button class="proposition" onClick={() => fichier.current?.click()}>
             <span class="proposition-titre">{t('liste.csv')}</span>
             <span class="proposition-texte">{t('liste.csvAide')}</span>
@@ -3017,7 +3054,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-texte">
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
-                  {d.nature ? `🏔 ${t('nature.titre')} · ` : ''}
+                  {d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
                   {t('liste.etage', { n: d.etage })}
@@ -3031,7 +3068,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-heure">▶</span>
             </button>
             <div class="rangee">
-              {(d.origine !== 'hasard' || d.ville) && !d.nature && (
+              {(d.origine !== 'hasard' || d.ville) && !d.nature && !d.mer && (
                 <Bouton discret icone="modifier" onClick={() => setVue({ type: 'editeur', d })}>
                   {t('liste.modifier')}
                 </Bouton>

@@ -7216,10 +7216,20 @@ main.grimoire-ouvert > [data-colonne='des'] {
   color: #fff;
   transition: transform 0.25s ease-out;
 }
-.nature .croix-donjon button {
+.croix-marche button {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+.mer-prof {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5fd3e0, #1f6fa8);
+  color: #fff;
+  font-weight: 700;
 }
 .nature-arrivee {
   border: 1px solid #f0932b;

@@ -231,6 +231,76 @@ function MiniCarte({ nat }: { nat: Nature }) {
   return <canvas ref={ref} class="nature-carte" width={nat.n} height={nat.n} aria-label={t('nature.carte')} />;
 }
 
+// ---------------------------------------------------------------- la marche (aussi pour la Mer)
+
+export type GesteMarche = GesteNature;
+
+/**
+ * La croix de marche du crawler : un toucher, un pas ; un doigt gardé sur une flèche fait marcher (un pas toutes
+ * les 280 ms). Au clavier : les flèches, ZQSD ou WASD, et A / E pour les pas de côté.
+ */
+export function CroixMarche({ onGeste }: { onGeste: (g: GesteMarche) => void }) {
+  const gesteRef = useRef(onGeste);
+  gesteRef.current = onGeste;
+  const repete = useRef<number | undefined>(undefined);
+  const arreter = () => {
+    if (repete.current) clearInterval(repete.current);
+    repete.current = undefined;
+  };
+  useEffect(() => arreter, []);
+  const touche = (g: GesteMarche) => ({
+    onPointerDown: (e: PointerEvent) => {
+      e.preventDefault();
+      arreter();
+      gesteRef.current(g);
+      repete.current = window.setInterval(() => gesteRef.current(g), 280);
+    },
+    onPointerUp: arreter,
+    onPointerLeave: arreter,
+    onPointerCancel: arreter,
+    onContextMenu: (e: Event) => e.preventDefault(),
+  });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const m: Record<string, GesteMarche> = {
+        ArrowUp: 'avancer', z: 'avancer', w: 'avancer',
+        ArrowDown: 'reculer', s: 'reculer',
+        ArrowLeft: 'gauche', q: 'gauche',
+        ArrowRight: 'droite', d: 'droite',
+        a: 'pas-gauche', e: 'pas-droite',
+      };
+      const g = m[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (!g || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      e.preventDefault();
+      gesteRef.current(g);
+    };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, []);
+  return (
+    <div class="croix-donjon croix-marche" aria-label={t('donjon.seDeplacer')}>
+      <button class="pas" aria-label={t('donjon.pasGauche')} {...touche('pas-gauche')}>
+        ⇤
+      </button>
+      <button aria-label={t('donjon.avancer')} {...touche('avancer')}>
+        ▲
+      </button>
+      <button class="pas" aria-label={t('donjon.pasDroite')} {...touche('pas-droite')}>
+        ⇥
+      </button>
+      <button aria-label={t('donjon.pivoterGauche')} {...touche('gauche')}>
+        ↶
+      </button>
+      <button aria-label={t('donjon.reculer')} {...touche('reculer')}>
+        ▼
+      </button>
+      <button aria-label={t('donjon.pivoterDroite')} {...touche('droite')}>
+        ↷
+      </button>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- la partie
 
 export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
@@ -307,47 +377,6 @@ export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir:
     }
     setD(x);
   };
-  const gesteRef = useRef(geste);
-  gesteRef.current = geste;
-
-  // Un doigt gardé sur une flèche fait marcher : un pas, puis un pas toutes les 280 ms.
-  const repete = useRef<number | undefined>(undefined);
-  const arreter = () => {
-    if (repete.current) clearInterval(repete.current);
-    repete.current = undefined;
-  };
-  useEffect(() => arreter, []);
-  const touche = (g: GesteNature) => ({
-    onPointerDown: (e: PointerEvent) => {
-      e.preventDefault();
-      arreter();
-      gesteRef.current(g);
-      repete.current = window.setInterval(() => gesteRef.current(g), 280);
-    },
-    onPointerUp: arreter,
-    onPointerLeave: arreter,
-    onPointerCancel: arreter,
-    onContextMenu: (e: Event) => e.preventDefault(),
-  });
-  // Au clavier : les flèches, ZQSD ou WASD, et A / E pour les pas de côté.
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const m: Record<string, GesteNature> = {
-        ArrowUp: 'avancer', z: 'avancer', w: 'avancer',
-        ArrowDown: 'reculer', s: 'reculer',
-        ArrowLeft: 'gauche', q: 'gauche',
-        ArrowRight: 'droite', d: 'droite',
-        a: 'pas-gauche', e: 'pas-droite',
-      };
-      const g = m[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-      if (!g || (e.target as HTMLElement)?.tagName === 'INPUT') return;
-      e.preventDefault();
-      gesteRef.current(g);
-    };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, []);
-
   const angle = angleDuFeu(nat);
   return (
     <section class="ecran donjon nature">
@@ -409,28 +438,7 @@ export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir:
         </div>
       ) : null}
 
-      {!bloque && (
-        <div class="croix-donjon" aria-label={t('donjon.seDeplacer')}>
-          <button class="pas" aria-label={t('donjon.pasGauche')} {...touche('pas-gauche')}>
-            ⇤
-          </button>
-          <button aria-label={t('donjon.avancer')} {...touche('avancer')}>
-            ▲
-          </button>
-          <button class="pas" aria-label={t('donjon.pasDroite')} {...touche('pas-droite')}>
-            ⇥
-          </button>
-          <button aria-label={t('donjon.pivoterGauche')} {...touche('gauche')}>
-            ↶
-          </button>
-          <button aria-label={t('donjon.reculer')} {...touche('reculer')}>
-            ▼
-          </button>
-          <button aria-label={t('donjon.pivoterDroite')} {...touche('droite')}>
-            ↷
-          </button>
-        </div>
-      )}
+      {!bloque && <CroixMarche onGeste={geste} />}
       <Bouton
         discret
         icone="retour"

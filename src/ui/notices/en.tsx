@@ -1214,6 +1214,15 @@ export const CHAPITRES: Chapitre[] = [
             Reaching the fire is noted in the Journal. “CSV” exports the terrain.
           </li>
           <li>
+            <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
+            (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
+            meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
+            swaying; caustics dancing on the sand; plankton and bubbles in parallax; and the water swallowing
+            colours in the distance (the deeper you go, the darker it gets). You walk as in Nature, wherever you
+            like; only the edge stops you. At the top, the depth; “Map” shows the seabed. “Go back up” returns
+            to the surface (noted in the Journal). No monsters for now.
+          </li>
+          <li>
             <strong>The town</strong> (Beta): an urban dungeon, always on a single
             level, small (21), medium (31) or large (41), at random, drawn or
             in CSV (15 sidewalk, 16 roadway, 17 crosswalk, 18 building, 19 door,
@@ -1811,7 +1820,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Beta</strong>: the “Beta: show the features being tested” box, at the very bottom.
             Unticked (the default), the features still being tested stay hidden: city dungeons (creating them
             and the ones already made), living battles (the Questamatic box and their section in the editing
-            bench), the Marsh style and the Nature dungeon. Nothing is erased: tick it again and everything
+            bench), the Marsh style and the Nature and Sea dungeons. Nothing is erased: tick it again and everything
             comes back.
           </li>
           <li>

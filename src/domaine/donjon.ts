@@ -82,6 +82,8 @@ export interface Donjon {
   trajets?: Partial<Record<Transport, Tarif>>;
   /** 6.57 : un donjon Nature (en Bêta) : son relief, ses points A et B, la marche (la grille ne sert pas). */
   nature?: import('./nature').Nature;
+  /** 6.57 : un donjon Mer (en Bêta) : le fond, les algues, la marche. */
+  mer?: import('./mer').Mer;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
   pas: number;
   creeLe: string;
