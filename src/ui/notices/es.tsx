@@ -221,7 +221,7 @@ export const CHAPITRES: Chapitre[] = [
             nevando. La nieve abraza las crestas, baja por los corredores, se
             sonroja al alba y al ocaso; su sombra es azul. Cuando deja de nevar,
             se funde despacio en los días siguientes (más despacio con frío
-            intenso). El sol y la luna respiran en su halo, como el dado que brilla
+            intenso). Con <strong>ventisca</strong>, el viento empuja los copos casi de lado, a ráfagas, la lejanía desaparece en un blanco que va y viene, y cuaja más nieve. Con <strong>niebla</strong>, bancos de bruma ahogan el pie de cada cresta: la lejanía se vuelve una sucesión de sombras chinescas, cada vez más pálidas, y en la montaña las cumbres más altas salen de la masa. El sol y la luna respiran en su halo, como el dado que brilla
             en un crítico: blanco por la mañana, amarillo a mediodía, anaranjado
             por la tarde, brasa al ocaso, plata de noche. Cada día tiene su
             aliento; algunos días el sol lanza largos rayos, algunas noches la

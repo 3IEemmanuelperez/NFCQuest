@@ -31,6 +31,10 @@
    "nom": "snow",
    "description": "Flakes and whitened ground; tracks can be seen from afar."
   },
+  "tempete": {
+   "nom": "blizzard",
+   "description": "The wind drives the snow sideways: you can barely see, and tracks vanish at once."
+  },
   "canicule": {
    "nom": "heat wave",
    "description": "Crushing heat; water becomes precious."
@@ -76,7 +80,8 @@
       "brouillard": 2,
       "vent": 2,
       "neige": 0,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 0
      }
     },
     "ete": {
@@ -89,7 +94,8 @@
       "brouillard": 0,
       "vent": 1,
       "neige": 0,
-      "canicule": 1
+      "canicule": 1,
+      "tempete": 0
      }
     },
     "automne": {
@@ -102,7 +108,8 @@
       "brouillard": 3,
       "vent": 3,
       "neige": 0,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 0
      }
     },
     "hiver": {
@@ -115,7 +122,8 @@
       "brouillard": 3,
       "vent": 2,
       "neige": 3,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 1
      }
     }
    }
@@ -133,7 +141,8 @@
       "brouillard": 2,
       "vent": 3,
       "neige": 3,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 1
      }
     },
     "ete": {
@@ -146,7 +155,8 @@
       "brouillard": 2,
       "vent": 2,
       "neige": 0,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 0
      }
     },
     "automne": {
@@ -159,7 +169,8 @@
       "brouillard": 3,
       "vent": 4,
       "neige": 3,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 1
      }
     },
     "hiver": {
@@ -172,7 +183,8 @@
       "brouillard": 1,
       "vent": 4,
       "neige": 6,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 2
      }
     }
    }
@@ -190,7 +202,8 @@
       "brouillard": 0,
       "vent": 3,
       "neige": 0,
-      "canicule": 1
+      "canicule": 1,
+      "tempete": 0
      }
     },
     "ete": {
@@ -203,7 +216,8 @@
       "brouillard": 0,
       "vent": 2,
       "neige": 0,
-      "canicule": 5
+      "canicule": 5,
+      "tempete": 0
      }
     },
     "automne": {
@@ -216,7 +230,8 @@
       "brouillard": 0,
       "vent": 3,
       "neige": 0,
-      "canicule": 1
+      "canicule": 1,
+      "tempete": 0
      }
     },
     "hiver": {
@@ -229,7 +244,8 @@
       "brouillard": 0,
       "vent": 3,
       "neige": 0,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 0
      }
     }
    }
@@ -247,7 +263,8 @@
       "brouillard": 2,
       "vent": 1,
       "neige": 0,
-      "canicule": 1
+      "canicule": 1,
+      "tempete": 0
      }
     },
     "ete": {
@@ -260,7 +277,8 @@
       "brouillard": 1,
       "vent": 2,
       "neige": 0,
-      "canicule": 2
+      "canicule": 2,
+      "tempete": 0
      }
     },
     "automne": {
@@ -273,7 +291,8 @@
       "brouillard": 2,
       "vent": 2,
       "neige": 0,
-      "canicule": 1
+      "canicule": 1,
+      "tempete": 0
      }
     },
     "hiver": {
@@ -286,7 +305,8 @@
       "brouillard": 2,
       "vent": 1,
       "neige": 0,
-      "canicule": 0
+      "canicule": 0,
+      "tempete": 0
      }
     }
    }
@@ -404,6 +424,18 @@
    "A pond evaporates before your eyes, revealing an object at its bottom.",
    "The sun looks twice as big as it sets.",
    "Fruit ripens and rots within a single day."
+  ],
+  "tempete": [
+   "The wind howls through the rocks like a pack hunting its prey.",
+   "Yesterday's tracks are gone under snow the wind carves into waves.",
+   "A raven fights the gusts, then gives up and lands.",
+   "Sky and earth melt into the same swirling white.",
+   "A figure passes through the storm, a stone's throw away, then fades.",
+   "The snow hisses against the canvas; even the fire bows to the wind.",
+   "The firs all bow the same way, as if greeting someone passing by.",
+   "A distant bell rings without end: the wind keeps swinging it.",
+   "By morning, the barn door is walled with snow up to the latch.",
+   "A grey wolf crosses the white plain, head low, without a glance."
   ]
  },
  "reves": [

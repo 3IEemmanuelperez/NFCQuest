@@ -548,7 +548,7 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
     cc.fillRect(0, 0, W, H);
   }
   const a = astre(scene.heure);
-  const couvert = scene.meteo === 'couvert' || scene.meteo === 'pluie' || scene.meteo === 'orage' || scene.meteo === 'neige' || scene.meteo === 'brouillard';
+  const couvert = scene.meteo === 'couvert' || scene.meteo === 'pluie' || scene.meteo === 'orage' || scene.meteo === 'neige' || scene.meteo === 'tempete' || scene.meteo === 'brouillard';
   // 6.23 : l'astre n'est plus peint dans le fond : il respire, à chaque image (ui/ciel.ts). On garde sa place.
   // Derrière un ciel couvert ou le brouillard, on le devine encore ; sous la pluie, la neige, l'orage, non.
   const devine = scene.meteo === 'couvert' || scene.meteo === 'brouillard';
@@ -576,6 +576,22 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
 
   // La terre : les couches, du lointain au premier plan.
   const [terre, ct] = toile(W, H, dpr);
+  // 6.40 : la couleur de la brume : le bas du ciel délavé de gris, assombri la nuit.
+  const brouillard = scene.meteo === 'brouillard' && !fil;
+  // 6.40 : la tempête de neige blanchit tout le lointain, d'un voile plus clair et plus léger que la brume.
+  const blizzard = scene.meteo === 'tempete' && !fil;
+  const brume: Rgb | undefined = brouillard
+    ? melanger(melanger(melanger(bas, [206, 210, 214], 0.55), [0, 0, 0], (1 - l) * 0.75), [40, 48, 70], (1 - l) * 0.35)
+    : blizzard
+      ? melanger(melanger(melanger(bas, [236, 240, 246], 0.7), [0, 0, 0], (1 - l) * 0.7), [40, 48, 70], (1 - l) * 0.3)
+      : undefined;
+  // Les ombres chinoises : sous la brume, chaque couche devient une silhouette d'un seul ton, plus sombre de près.
+  const silhouette = brouillard ? melanger(brume!, [26, 30, 44], 0.42) : undefined;
+  if (blizzard) {
+    // Le ciel de la tempête : un blanc gris, sans profondeur.
+    cc.fillStyle = css(melanger(bas, [228, 232, 238], 0.6), 0.55);
+    cc.fillRect(0, 0, W, H);
+  }
   if (fil) {
     // Le sol en perspective : une grille qui file vers l'horizon, comme les jeux vectoriels d'antan.
     ct.strokeStyle = css(ph.ligne, 0.22);
@@ -647,6 +663,11 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.fillStyle = gr;
       } else ct.fillStyle = css(c.couleur);
       ct.fill();
+      if (silhouette) {
+        // 6.40 : la silhouette : un ton plat posé sur la couche, d'autant plus franc qu'elle est proche.
+        ct.fillStyle = css(silhouette, 0.38 + 0.3 * c.proche);
+        ct.fill();
+      }
       if (c.glace) {
         // 6.10 : la langue de glace : des reflets clairs et des crevasses bleu sombre.
         ct.save();
@@ -741,6 +762,13 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
         ct.fill();
         ct.restore();
       }
+      if (silhouette && c.neige !== undefined) {
+        // 6.40 : sous la brume, la neige des couches proches s'éteint elle aussi en silhouette ; seules les cimes
+        // du lointain gardent leur blanc et sortent de la masse.
+        cheminCrete(ct, c, g);
+        ct.fillStyle = css(silhouette, 0.15 + 0.55 * c.proche);
+        ct.fill();
+      }
     }
     if (c.falaises) {
       // 6.10 : les strates des falaises, et les éboulis à leur pied.
@@ -816,6 +844,31 @@ function peindreFond(scene: Scene, style: StylePaysage, W: number, H: number, dp
       if (h() < 0.7) navire(ct, W * (0.15 + h() * 0.7), g.Y(Math.max(...c.y)) + g.L * 0.08, g.L * 0.07, fil ? f : { plein: true, couleur: css(melanger(c.couleur, [10, 8, 12], 0.5)), trait: css(melanger(c.couleur, [10, 8, 12], 0.5)) });
     }
     if (i === indiceEau) eau(g.Y(Math.max(...c.y)) - 1, cs[i + 1] ? g.Y(Math.min(...cs[i + 1]!.y)) : H);
+    // 6.40 : le brouillard. Après chaque couche, un banc de brume noie son pied et tout ce qui est derrière :
+    // le lointain, voilé couche après couche, devient une suite d'ombres chinoises, et les plus hauts sommets
+    // sortent de la masse. Le premier plan reste plus net (on est dedans, pas derrière).
+    if (brume && i < cs.length - 1) {
+      const haut = g.Y(Math.min(...c.y));
+      const pied = g.Y(Math.max(...c.y));
+      const yHaut = haut + (pied - haut) * (blizzard ? 0.1 : 0.32 + 0.18 * c.proche);
+      const fort = (0.5 + 0.22 * (1 - c.proche)) * (blizzard ? 0.55 : 1);
+      const bg = ct.createLinearGradient(0, yHaut, 0, pied + g.L * 0.04);
+      bg.addColorStop(0, css(brume, 0));
+      bg.addColorStop(0.55, css(brume, fort * 0.75));
+      bg.addColorStop(1, css(brume, fort));
+      ct.fillStyle = bg;
+      ct.fillRect(0, yHaut, W, H - yHaut);
+      // Le dessus du banc ondule : des volutes douces, pas une règle.
+      ct.fillStyle = css(brume, fort * 0.35);
+      ct.beginPath();
+      for (let x = -20; x < W + 40; x += g.L * (0.06 + h() * 0.05)) {
+        const r = g.L * (0.04 + h() * 0.05);
+        const y = yHaut + (pied - yHaut) * (0.35 + h() * 0.25);
+        ct.moveTo(x + r, y);
+        ct.ellipse(x, y, r, r * 0.38, 0, 0, 6.283);
+      }
+      ct.fill();
+    }
     // Le chemin ou la route, qui monte du premier plan vers la crête.
     if (i === cs.length - 1 && (scene.terrain === 'route' || scene.terrain === 'chemin' || scene.terrain === 'col')) {
       const large = scene.terrain === 'route' ? 0.2 : 0.11;
@@ -958,7 +1011,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     const cleCiel = `${scene.graine}|${scene.meteo ?? ''}|${plein}`;
     if (horloge.current.cle !== cleCiel) horloge.current = { cle: cleCiel, depart: performance.now() };
     preparer();
-    const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'brouillard'].includes(scene.meteo ?? '');
+    const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'tempete', 'brouillard'].includes(scene.meteo ?? '');
     let prochainVol = 2 + r() * 6;
     let t = (performance.now() - horloge.current.depart) / 1000;
     let image = 0;
@@ -1132,11 +1185,21 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       window.removeEventListener('resize', surTaille);
     };
   }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, plein]);
-  const meteo = scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;
+  // 6.40 : la tempête de neige se dessine comme une neige poussée par le vent.
+  const tempete = scene.meteo === 'tempete';
+  const meteo = tempete ? 'neige' : scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;
   return (
     <div class={plein ? 'paysage-toile plein' : 'paysage-toile'}>
       <canvas ref={ref} aria-hidden="true" />
-      {meteo && <Intemperies meteo={meteo} son={plein && reg.donjonMeteoSon} densite={plein ? 0.8 : 0.45} />}
+      {meteo && (
+        <Intemperies
+          meteo={meteo}
+          son={plein && reg.donjonMeteoSon}
+          densite={plein ? 0.8 : 0.45}
+          tempete={tempete}
+          brumeBasse={meteo === 'brouillard' && style !== 'filDeFer'}
+        />
+      )}
     </div>
   );
 }

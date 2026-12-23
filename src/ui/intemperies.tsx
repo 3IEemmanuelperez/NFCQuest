@@ -275,7 +275,21 @@ export function ambiance(m: Ambiance, fondu = 0.8, monte = 2, sortie?: AudioNode
   };
 }
 
-export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; son: boolean; /** 6.7 : moins de grains dans un petit cadre. */ densite?: number }) {
+export function Intemperies({
+  meteo,
+  son,
+  densite = 1,
+  tempete = false,
+  brumeBasse = false,
+}: {
+  meteo: MeteoDonjon;
+  son: boolean;
+  /** 6.7 : moins de grains dans un petit cadre. */ densite?: number;
+  /** 6.40 : la neige devient tempête : le vent la pousse à l'horizontale, par rafales. */
+  tempete?: boolean;
+  /** 6.40 : un brouillard qui reste dans les fonds (le paysage peint déjà ses bancs) : les cimes en sortent. */
+  brumeBasse?: boolean;
+}) {
   const toile = useRef<HTMLCanvasElement>(null);
   // 6.7 : le tonnerre ne gronde que là où le son est permis (pas dans le bandeau muet de l'accueil).
   const sonne = useRef(son);
@@ -283,7 +297,8 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
   // 6.6 : le fond sonore, s'il est permis ; un premier toucher le réveille sur téléphone.
   useEffect(() => {
     if (!son) return;
-    const eteindre = ambiance(meteo);
+    // 6.40 : la tempête de neige se fait entendre comme le vent qui souffle par rafales.
+    const eteindre = ambiance(tempete && meteo === 'neige' ? 'vent' : meteo);
     const reveil = () => contexte();
     window.addEventListener('pointerdown', reveil, { once: true });
     window.addEventListener('keydown', reveil, { once: true });
@@ -292,7 +307,7 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
       window.removeEventListener('keydown', reveil);
       eteindre();
     };
-  }, [meteo, son]);
+  }, [meteo, son, tempete]);
   useEffect(() => {
     const cv = toile.current;
     const ctx = cv?.getContext('2d');
@@ -312,13 +327,16 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
     window.addEventListener('resize', taille);
     const r = Math.random;
     const m = meteo;
-    const nb = Math.max(3, Math.round({ pluie: 90, orage: 150, vent: 45, neige: 110, brouillard: 7, canicule: 6 }[m] * densite));
+    const fort = tempete && m === 'neige';
+    const nb = Math.max(3, Math.round({ pluie: 90, orage: 150, vent: 45, neige: fort ? 260 : 110, brouillard: 7, canicule: 6 }[m] * densite));
     const neuf = (partout: boolean): Grain => {
       if (m === 'pluie' || m === 'orage')
         return { x: r() * W * 1.3 - W * 0.15, y: partout ? r() * H : -20 - r() * H * 0.3, vx: m === 'orage' ? -3.2 : -1.6, vy: 10 + r() * 7, r: 8 + r() * 14, phase: r() };
+      // 6.40 : en tempête, les flocons arrivent du côté du vent, vite, presque à l'horizontale.
+      if (fort) return { x: partout ? r() * W : W + 10 + r() * W * 0.3, y: partout ? r() * H : r() * H * 1.1 - H * 0.1, vx: -(4 + r() * 4), vy: 0.8 + r() * 1.6, r: 0.6 + r() * 1.9, phase: r() * 6.28 };
       if (m === 'neige') return { x: r() * W, y: partout ? r() * H : -6, vx: -0.25 + r() * 0.2, vy: 0.5 + r() * 0.9, r: 0.8 + r() * 1.8, phase: r() * 6.28 };
       if (m === 'vent') return { x: partout ? r() * W : -40 - r() * W * 0.5, y: r() * H, vx: 6 + r() * 6, vy: (r() - 0.5) * 0.8, r: 10 + r() * 30, phase: r() * 6.28 };
-      if (m === 'brouillard') return { x: r() * W, y: H * (0.35 + r() * 0.35), vx: 0.12 + r() * 0.15, vy: 0, r: W * (0.25 + r() * 0.2), phase: r() * 6.28 };
+      if (m === 'brouillard') return { x: r() * W, y: H * (brumeBasse ? 0.55 + r() * 0.35 : 0.35 + r() * 0.35), vx: 0.12 + r() * 0.15, vy: 0, r: W * (0.25 + r() * 0.2), phase: r() * 6.28 };
       return { x: 0, y: H * (0.42 + r() * 0.2), vx: 0, vy: -0.08 - r() * 0.08, r: 2 + r() * 2, phase: r() * 6.28 };
     };
     const grains = Array.from({ length: nb }, () => neuf(true));
@@ -328,10 +346,17 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
     let prochain = 3 + r() * 5;
     const dessine = () => {
       ctx.clearRect(0, 0, W, H);
+      // 6.40 : les rafales : le vent forcit et faiblit, par vagues irrégulières.
+      const rafale = fort ? 0.75 + 0.45 * Math.sin(t * 0.9) + 0.25 * Math.sin(t * 2.3 + 1.7) : 1;
       for (const g of grains) {
         if (!calme) {
-          g.x += g.vx + (m === 'neige' ? Math.sin(t * 1.5 + g.phase) * 0.35 : 0);
-          g.y += g.vy;
+          if (fort) {
+            g.x += g.vx * rafale;
+            g.y += g.vy + Math.sin(t * 3 + g.phase) * 0.6;
+          } else {
+            g.x += g.vx + (m === 'neige' ? Math.sin(t * 1.5 + g.phase) * 0.35 : 0);
+            g.y += g.vy;
+          }
         }
         if (m === 'pluie' || m === 'orage') {
           if (g.y > H + 20) Object.assign(g, neuf(false));
@@ -341,6 +366,21 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
           ctx.moveTo(g.x, g.y);
           ctx.lineTo(g.x + (g.vx * g.r) / g.vy, g.y + g.r);
           ctx.stroke();
+        } else if (fort) {
+          if (g.x < -20 || g.y > H + 10) Object.assign(g, neuf(false));
+          // Un flocon emporté : une tête ronde et une traîne pâle, qui s'étire quand le vent forcit.
+          const k = 0.9 + 1.2 * rafale;
+          ctx.strokeStyle = 'rgba(240, 246, 255, 0.22)';
+          ctx.lineWidth = g.r * 0.9;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(g.x, g.y);
+          ctx.lineTo(g.x - g.vx * rafale * k, g.y - g.vy * k);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(248, 252, 255, ${0.55 + 0.35 * (g.r / 2.5)})`;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r * 0.85, 0, 6.283);
+          ctx.fill();
         } else if (m === 'neige') {
           if (g.y > H + 6) Object.assign(g, neuf(false));
           ctx.fillStyle = 'rgba(245, 252, 255, 0.85)';
@@ -386,13 +426,26 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
           ctx.stroke();
         }
       }
-      // Le brouillard noie aussi tout le lointain, d'un voile égal.
+      // Le brouillard noie aussi tout le lointain, d'un voile égal (6.40 : dans les fonds seulement, si le paysage
+      // peint déjà ses bancs : les cimes restent nettes).
       if (m === 'brouillard') {
         const voile = ctx.createLinearGradient(0, 0, 0, H);
-        voile.addColorStop(0, 'rgba(170, 185, 180, 0.18)');
-        voile.addColorStop(0.5, 'rgba(170, 185, 180, 0.3)');
-        voile.addColorStop(1, 'rgba(170, 185, 180, 0.05)');
+        if (brumeBasse) {
+          voile.addColorStop(0, 'rgba(170, 185, 180, 0)');
+          voile.addColorStop(0.45, 'rgba(170, 185, 180, 0)');
+          voile.addColorStop(0.8, 'rgba(170, 185, 180, 0.2)');
+          voile.addColorStop(1, 'rgba(170, 185, 180, 0.08)');
+        } else {
+          voile.addColorStop(0, 'rgba(170, 185, 180, 0.18)');
+          voile.addColorStop(0.5, 'rgba(170, 185, 180, 0.3)');
+          voile.addColorStop(1, 'rgba(170, 185, 180, 0.05)');
+        }
         ctx.fillStyle = voile;
+        ctx.fillRect(0, 0, W, H);
+      }
+      // 6.40 : dans la tempête, un voile blanc qui va et vient avec les rafales : on n'y voit plus.
+      if (fort) {
+        ctx.fillStyle = `rgba(232, 238, 246, ${Math.max(0.04, 0.1 + 0.14 * (rafale - 0.6))})`;
         ctx.fillRect(0, 0, W, H);
       }
       // L'éclair : deux flashs rapprochés, puis le grondement.
@@ -422,6 +475,6 @@ export function Intemperies({ meteo, son, densite = 1 }: { meteo: MeteoDonjon; s
       cancelAnimationFrame(image);
       window.removeEventListener('resize', taille);
     };
-  }, [meteo, densite]);
+  }, [meteo, densite, tempete, brumeBasse]);
   return <canvas ref={toile} class={`intemperies meteo-${meteo}`} aria-hidden="true" />;
 }

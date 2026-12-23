@@ -8,6 +8,8 @@ export { METEOS_DONJON, type MeteoDonjon };
 
 /** La météo qui touche le donjon : celle du jour, si elle se dessine et qu'elle est permise. */
 export function meteoDuDonjon(type: TypeMeteo | undefined, permises: readonly MeteoDonjon[]): MeteoDonjon | undefined {
+  // 6.40 : la tempête de neige se dessine comme la neige (en plus fort), et se décoche avec elle.
+  if (type === 'tempete') return permises.includes('neige') ? 'neige' : undefined;
   return type && (METEOS_DONJON as string[]).includes(type) && permises.includes(type as MeteoDonjon) ? (type as MeteoDonjon) : undefined;
 }
 

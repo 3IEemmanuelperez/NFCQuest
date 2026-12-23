@@ -31,6 +31,10 @@
       "nom": "neige",
       "description": "Flocons et sol blanchi, les traces se voient de loin."
     },
+    "tempete": {
+      "nom": "tempête de neige",
+      "description": "Le vent pousse la neige à l'horizontale : on y voit à peine, les traces s'effacent aussitôt."
+    },
     "canicule": {
       "nom": "canicule",
       "description": "Chaleur écrasante, l'eau devient précieuse."
@@ -76,7 +80,8 @@
             "brouillard": 2,
             "vent": 2,
             "neige": 0,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 0
           }
         },
         "ete": {
@@ -89,7 +94,8 @@
             "brouillard": 0,
             "vent": 1,
             "neige": 0,
-            "canicule": 1
+            "canicule": 1,
+            "tempete": 0
           }
         },
         "automne": {
@@ -102,7 +108,8 @@
             "brouillard": 3,
             "vent": 3,
             "neige": 0,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 0
           }
         },
         "hiver": {
@@ -115,7 +122,8 @@
             "brouillard": 3,
             "vent": 2,
             "neige": 3,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 1
           }
         }
       }
@@ -133,7 +141,8 @@
             "brouillard": 2,
             "vent": 3,
             "neige": 3,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 1
           }
         },
         "ete": {
@@ -146,7 +155,8 @@
             "brouillard": 2,
             "vent": 2,
             "neige": 0,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 0
           }
         },
         "automne": {
@@ -159,7 +169,8 @@
             "brouillard": 3,
             "vent": 4,
             "neige": 3,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 1
           }
         },
         "hiver": {
@@ -172,7 +183,8 @@
             "brouillard": 1,
             "vent": 4,
             "neige": 6,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 2
           }
         }
       }
@@ -190,7 +202,8 @@
             "brouillard": 0,
             "vent": 3,
             "neige": 0,
-            "canicule": 1
+            "canicule": 1,
+            "tempete": 0
           }
         },
         "ete": {
@@ -203,7 +216,8 @@
             "brouillard": 0,
             "vent": 2,
             "neige": 0,
-            "canicule": 5
+            "canicule": 5,
+            "tempete": 0
           }
         },
         "automne": {
@@ -216,7 +230,8 @@
             "brouillard": 0,
             "vent": 3,
             "neige": 0,
-            "canicule": 1
+            "canicule": 1,
+            "tempete": 0
           }
         },
         "hiver": {
@@ -229,7 +244,8 @@
             "brouillard": 0,
             "vent": 3,
             "neige": 0,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 0
           }
         }
       }
@@ -247,7 +263,8 @@
             "brouillard": 2,
             "vent": 1,
             "neige": 0,
-            "canicule": 1
+            "canicule": 1,
+            "tempete": 0
           }
         },
         "ete": {
@@ -260,7 +277,8 @@
             "brouillard": 1,
             "vent": 2,
             "neige": 0,
-            "canicule": 2
+            "canicule": 2,
+            "tempete": 0
           }
         },
         "automne": {
@@ -273,7 +291,8 @@
             "brouillard": 2,
             "vent": 2,
             "neige": 0,
-            "canicule": 1
+            "canicule": 1,
+            "tempete": 0
           }
         },
         "hiver": {
@@ -286,7 +305,8 @@
             "brouillard": 2,
             "vent": 1,
             "neige": 0,
-            "canicule": 0
+            "canicule": 0,
+            "tempete": 0
           }
         }
       }
@@ -404,6 +424,18 @@
       "Une mare s'évapore à vue d'œil, dévoilant un objet au fond.",
       "Le soleil semble deux fois plus gros à son coucher.",
       "Les fruits mûrissent et pourrissent dans la même journée."
+    ],
+    "tempete": [
+      "Le vent hurle dans les rochers comme une meute qui cherche sa proie.",
+      "Les traces de la veille ont disparu sous une neige que le vent sculpte en vagues.",
+      "Un corbeau lutte contre la bourrasque, puis renonce et se pose.",
+      "Le ciel et la terre se confondent dans un même blanc qui tourbillonne.",
+      "Une silhouette passe dans la tourmente, à moins d'un jet de pierre, et s'efface.",
+      "La neige siffle en giflant la toile ; même le feu se couche sous le vent.",
+      "Les sapins ploient tous du même côté, comme saluant quelqu'un qui passe.",
+      "Une cloche lointaine sonne sans fin : le vent la fait battre.",
+      "Au matin, la porte de la grange est murée de neige jusqu'au loquet.",
+      "Un loup gris traverse la plaine blanche, tête basse, sans un regard."
     ]
   },
   "reves": [

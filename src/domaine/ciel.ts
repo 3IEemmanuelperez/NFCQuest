@@ -96,6 +96,8 @@ export function planNuages(meteo: TypeMeteo | undefined): PlanNuages {
       return { cumulus: 2, cirrus: 0, nappes: 8, tours: 3, etires: 1.2, vitesse: 3.4, bas: false };
     case 'neige':
       return { cumulus: 3, cirrus: 0, nappes: 9, tours: 0, etires: 1.4, vitesse: 1.6, bas: false };
+    case 'tempete':
+      return { cumulus: 2, cirrus: 0, nappes: 10, tours: 0, etires: 2, vitesse: 6.5, bas: true };
     case 'brouillard':
       return { cumulus: 0, cirrus: 0, nappes: 7, tours: 0, etires: 2, vitesse: 1, bas: true };
     default:

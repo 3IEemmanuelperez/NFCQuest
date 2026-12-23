@@ -217,7 +217,7 @@ export const CHAPITRES: Chapitre[] = [
             comes down hour by hour, and starts lower the next day if it keeps
             snowing. The snow hugs the ridges, runs down the gullies, turns pink
             at dawn and sunset; its shade is blue. When the snow stops, it melts
-            slowly over the following days (slower in bitter cold). The sun and moon breathe in their halo, like the die that
+            slowly over the following days (slower in bitter cold). In a <strong>blizzard</strong>, the wind drives the flakes almost sideways in gusts, the distance vanishes into a white that comes and goes, and more snow settles. In <strong>fog</strong>, banks of mist drown the foot of each ridge: the distance becomes a row of shadow-puppet silhouettes, paler and paler, and in the mountains the highest peaks rise out of the mass. The sun and moon breathe in their halo, like the die that
             glows on a critical: white in the morning, yellow at noon, orange in
             the evening, ember at sunset, silver at night. Each day has its own
             breath; some days the sun casts long rays, some nights the pale moon

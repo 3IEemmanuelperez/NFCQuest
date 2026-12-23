@@ -65,7 +65,8 @@ export function fonteParJour(saison: Saison, climat: Climat): number {
 /** Le manteau au matin, d'après la météo des jours passés, du plus ancien au plus récent. */
 export function neigeAccumulee(jours: (TypeMeteo | undefined)[], fonte: number): number {
   let d = 0;
-  for (const m of jours) d = m === 'neige' ? Math.min(1, d + NEIGE_PAR_JOUR) : Math.max(0, d - fonte);
+  // 6.40 : une tempête de neige en dépose davantage.
+  for (const m of jours) d = m === 'neige' ? Math.min(1, d + NEIGE_PAR_JOUR) : m === 'tempete' ? Math.min(1, d + NEIGE_PAR_JOUR * 1.5) : Math.max(0, d - fonte);
   return d;
 }
 
@@ -121,7 +122,7 @@ export function sceneDuVoyage(
   const camp = !!journee && !journee.ouverte;
   // 6.10 : la neige au sol : cochée sur la Route, toujours là en altitude et sur la glace, ou qui tombe.
   const neigeCochee = (enRoute && !!quete.trajet!.enneige) || TOUJOURS_ENNEIGES.includes(terrain);
-  const ilNeige = journee?.meteo?.type === 'neige';
+  const ilNeige = journee?.meteo?.type === 'neige' || journee?.meteo?.type === 'tempete';
   const numero = journee?.numero ?? quete.jourCourant;
   let heure = camp ? 23 : (journee?.heure ?? (journee ? HEURE_DU_MOMENT[journee.moment] : HEURE_AUBE));
   if (heureReelle) heure = heureReelle.getHours() + heureReelle.getMinutes() / 60;
@@ -174,7 +175,7 @@ export const melanger = (a: Rgb, b: Rgb, t: number): Rgb => [
 
 /** Le ciel couvert : plus ou moins voilé de gris selon le temps, comme le mode « overcast » du PicoCalc. */
 export function voile(meteo: TypeMeteo | undefined): number {
-  if (meteo === 'orage') return 0.7;
+  if (meteo === 'orage' || meteo === 'tempete') return 0.7;
   if (meteo === 'pluie' || meteo === 'neige' || meteo === 'brouillard') return 0.6;
   if (meteo === 'couvert') return 0.5;
   return 0;
@@ -269,7 +270,7 @@ export type Arbre = 'conifere' | 'feuillu' | 'palmier' | 'mort' | 'roseau' | 'ca
  * Un peu en hiver : la pointe des sapins. Plus au grand froid. Tout, quand le pays est enneigé.
  */
 export function neigeSurArbres(scene: Pick<Scene, 'saison' | 'climat' | 'terrain' | 'enneige' | 'meteo'>): number {
-  if (scene.enneige || scene.terrain === 'neige' || scene.meteo === 'neige') return 1;
+  if (scene.enneige || scene.terrain === 'neige' || scene.meteo === 'neige' || scene.meteo === 'tempete') return 1;
   if (scene.climat === 'froid') return 0.65;
   if (scene.saison === 'hiver') return 0.35;
   return 0;

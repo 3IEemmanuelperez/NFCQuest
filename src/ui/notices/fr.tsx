@@ -216,7 +216,7 @@ export const CHAPITRES: Chapitre[] = [
             heure, et repart plus bas le lendemain s’il neige encore. La neige
             épouse les crêtes, coule dans les couloirs, rosit à l’aube et au
             couchant ; son ombre est bleue. Quand la neige s’arrête, elle fond
-            lentement les jours suivants (moins vite au grand froid). Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
+            lentement les jours suivants (moins vite au grand froid). Par <strong>tempête de neige</strong>, le vent pousse les flocons presque à l’horizontale, par rafales, le lointain disparaît dans un blanc qui va et vient, et la neige tient davantage. Dans le <strong>brouillard</strong>, des bancs de brume noient le pied de chaque crête : le lointain devient une suite d’ombres chinoises, de plus en plus pâles, et en montagne les plus hauts sommets sortent de la masse. Le soleil et la lune respirent dans leur halo, comme le dé qui brille sur
             un critique : blanc le matin, jaune à midi, orangé le soir, braise au
             couchant, argent la nuit. Chaque jour a son souffle ; certains jours
             le soleil darde de longs rais, certaines nuits la lune, blafarde,

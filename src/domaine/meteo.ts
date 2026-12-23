@@ -9,7 +9,8 @@ import { table, selonLangue } from '../i18n';
 /** Le contenu dans la langue de l'app (5.28). */
 const donnees = selonLangue(donneesFr, donneesEn, donneesEs);
 
-export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'canicule';
+/** 6.40 : la tempête de neige (« tempete ») : la neige poussée par un vent violent. */
+export type TypeMeteo = 'clair' | 'couvert' | 'pluie' | 'orage' | 'brouillard' | 'vent' | 'neige' | 'tempete' | 'canicule';
 export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
 export type Climat = 'tempere' | 'froid' | 'aride' | 'tropical';
 
@@ -81,6 +82,8 @@ export function coherente(m: Meteo, climat: Climat, saison: Saison): Meteo {
   const poids = cadre(climat, saison).poids;
   if (type === 'canicule') temperature = NB_TEMPERATURES - 1;
   if (type === 'neige' && temperature > 1) type = poids.pluie > 0 ? 'pluie' : 'couvert';
+  // 6.40 : pas de tempête de neige au-dessus du froid ; il reste le vent (et la pluie qu'il pousse).
+  if (type === 'tempete' && temperature > 1) type = poids.pluie > 0 ? 'orage' : 'vent';
   if (type === 'pluie' && temperature === 0) type = 'neige';
   if (type === 'orage' && temperature <= 1) type = 'vent';
   if (temperature === NB_TEMPERATURES - 1 && (type === 'clair' || type === 'couvert')) type = 'canicule';
@@ -176,6 +179,9 @@ export function effetsRegles(m: Meteo, climat: Climat): string[] {
       break;
     case 'neige':
       effets.push(REGLES.neige);
+      break;
+    case 'tempete':
+      effets.push(REGLES.neige, REGLES.vent);
       break;
   }
   return effets;
