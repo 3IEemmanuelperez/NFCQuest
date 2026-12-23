@@ -41,7 +41,6 @@ import { NOMS_MOMENTS } from '../domaine/types';
 import { momentDeLHeure, nomTerrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
-import { ResumeQuete } from './ecrans';
 import { Ico } from './icones';
 import { ambiance, contexte, Intemperies } from './intemperies';
 import { useReglages } from './reglages';
@@ -1530,9 +1529,6 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
             <button class="paysage-fermer" onClick={() => setOuvert(false)} aria-label={t('paysage.fermer')}>
               <Ico n="annuler" />
             </button>
-          </div>
-          <div class="paysage-resume">
-            <ResumeQuete etat={etat} />
           </div>
         </div>
       )}

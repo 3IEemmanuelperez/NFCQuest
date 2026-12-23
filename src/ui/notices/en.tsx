@@ -229,8 +229,8 @@ export const CHAPITRES: Chapitre[] = [
             them (faster when the wind blows). Each halt moves the horizon on; while the
             Company stays, it holds still. Once the day is closed, a fire glows
             at camp, the hot air shimmering above its flames. Watch it for forty-five seconds without touching anything: the journey song slowly rises (a flute, a walking harp, a drum keeping the pace); scroll, and it fades away while the sounds stay. On it: the day, the time of day and the weather, then the
-            place or the terrain. Tap it to gaze at it full screen, with the
-            quest summary; the weather sounds can be heard there if you ticked
+            place or the terrain. Tap it to gaze at it full screen, on its
+            own, from top to bottom of the screen; the weather sounds can be heard there if you ticked
             them, and in fair weather birds by day, crickets at night, the fire
             at camp. On the home screen, the “Landscape sounds” box (unticked
             at first) brings them in waves: half a minute to a minute of

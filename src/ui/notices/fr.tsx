@@ -233,7 +233,7 @@ export const CHAPITRES: Chapitre[] = [
             voyage monte tout doucement (une flûte, une harpe qui chemine, un tambour qui
             marque le pas) ; fais défiler, il s’éteint en fondu et les sons restent. Dessus : le jour, le moment et la
             météo, puis le lieu ou le terrain. Touche-le pour le contempler en
-            grand, avec le résumé de la quête ; les sons de la météo s’y
+            grand, seul, de haut en bas de l’écran ; les sons de la météo s’y
             entendent si tu les as cochés, et par beau temps les oiseaux le
             jour, les grillons la nuit, le feu au camp. Sur l’accueil, la case
             « Sons du paysage » (décochée au départ) les fait venir par

@@ -239,7 +239,7 @@ export const CHAPITRES: Chapitre[] = [
             viaje sube despacio (una flauta, un arpa que camina, un tambor que
             marca el paso); desplázate y se apaga mientras los sonidos siguen. Encima: el
             día, el momento y el tiempo, luego el lugar o el terreno. Tócalo
-            para contemplarlo en grande, con el resumen de la gesta; los
+            para contemplarlo en grande, solo, de arriba abajo de la pantalla; los
             sonidos del tiempo se oyen si los marcaste, y con buen tiempo los
             pájaros de día, los grillos de noche, la hoguera en el campamento.
             En el inicio, la casilla «Sonidos del paisaje» (desmarcada al

@@ -5621,14 +5621,18 @@ main {
   display: flex;
   flex-direction: column;
   background: var(--fond);
-  overflow-y: auto;
+  overflow: hidden;
 }
+/* 6.45.1 : en plein écran, le paysage seul, jusqu'en bas (à la verticale comme à l'horizontale). */
 .paysage-cadre {
   position: relative;
-  flex: none;
+  flex: 1 1 auto;
   width: 100%;
-  height: min(72vh, 130vw);
+  height: 100%;
   color: #fff;
+}
+.paysage-cadre .paysage-texte {
+  padding-bottom: max(0.9rem, calc(env(safe-area-inset-bottom) + 0.4rem)) !important;
 }
 .paysage-cadre .paysage-texte {
   padding: 2rem 1.1rem 0.9rem;
@@ -5652,9 +5656,6 @@ main {
   background: rgba(10, 8, 14, 0.55);
   color: #fff;
   cursor: pointer;
-}
-.paysage-resume {
-  padding: 1rem;
 }
 
 /* 6.8 : l'éditeur des sets de murs. */
