@@ -6,6 +6,7 @@ import type { BaseQuete } from '../donnees/base';
 import type { Famille } from './images';
 import type { Tableau } from './songe';
 import type { Transition } from './transitions';
+import type { SousTitre } from './sousTitres';
 import type { VideoFiche } from './videos';
 import { depuisBase64, versBase64 } from './photos';
 
@@ -71,6 +72,8 @@ export interface PlanMontage {
   /** 6.46 : la transition d'entrée (au début du plan) et celle de sortie (à la fin). Aucune par défaut. */
   entree?: Transition;
   sortie?: Transition;
+  /** 6.51 : les sous-titres du plan, posés sur sa ligne de temps. */
+  sousTitres?: SousTitre[];
 }
 
 export interface Montage {

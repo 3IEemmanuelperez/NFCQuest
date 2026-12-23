@@ -3525,4 +3525,28 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- Mazmorra urbana: el editor (6.50)
   'ville.editeurAide': 'Toca o desliza sobre las casillas. Se camina por la acera, el paso de peatones, la parada de autobús y la de taxis; la calzada se ve pero no se cruza. Los bordes quedan cerrados por fachadas. Toca una puerta (⌂) para nombrarla.',
+
+  // ---------------------------------------------------------------- Mesa de montaje: subtítulos (6.51)
+  'montage.st.bouton': '💬 Subtítulos',
+  'montage.st.compte.un': '💬 {n} subtítulo',
+  'montage.st.compte.plusieurs': '💬 {n} subtítulos',
+  'montage.st.titre': 'Subtítulos: {nom}',
+  'montage.st.aide': 'Desliza el cursor hasta el instante deseado y luego «＋ Aquí». Cada subtítulo se queda hasta el siguiente (el último, hasta el final del plano); un subtítulo vacío hace un silencio. Uno se desvanece y luego aparece el otro.',
+  'montage.st.curseur': 'Posición en el plano',
+  'montage.st.duree': 'plano: {d}',
+  'montage.st.moins': 'Una décima de segundo antes',
+  'montage.st.plus': 'Una décima de segundo después',
+  'montage.st.lire': '▶ Reproducir',
+  'montage.st.pause': '❚❚ Pausa',
+  'montage.st.ici': '＋ Aquí ({t})',
+  'montage.st.a': 'Subtítulo en {t}',
+  'montage.st.texte': 'El texto del subtítulo',
+  'montage.st.silence': '(silencio)',
+  'montage.st.compteur': '{n} / {max} caracteres',
+  'montage.st.plusTot': '−0,1 s',
+  'montage.st.plusTard': '+0,1 s',
+  'montage.st.caler': 'Ajustar al cursor',
+  'montage.st.retirer': 'Quitar',
+  'montage.st.aucun': 'Aún no hay subtítulos: coloca el cursor y luego «＋ Aquí».',
+  'montage.st.fini': 'Hecho',
 };

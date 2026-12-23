@@ -7,6 +7,7 @@ import {
   deplacer,
   dureeMontage,
   dureePlan,
+  dureeTour,
   DUREES_PHOTO,
   effacerMontage,
   enregistrerMontage,
@@ -30,6 +31,217 @@ import {
   plansChoisis,
 } from '../domaine/montage';
 
+/** 6.51 : la photo d'un plan, en grand, pour l'aperçu des sous-titres. */
+function PhotoDuPlan({ f }: { f: { famille: Famille; cibleId: string } }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    let lien: string | undefined;
+    void lireImage(base, f.famille, f.cibleId).then((p) => {
+      if (!p) return;
+      lien = URL.createObjectURL(new Blob([p.donnees], { type: p.type }));
+      setUrl(lien);
+    });
+    return () => {
+      if (lien) URL.revokeObjectURL(lien);
+    };
+  }, [f.famille, f.cibleId]);
+  return url ? <img src={url} alt="" /> : null;
+}
+
+/**
+ * 6.51 : l'établi des sous-titres d'un plan. L'aperçu du plan à l'instant du curseur ; la ligne de temps
+ * (au dixième de seconde) et ses marques ; « ＋ Ici » pose un sous-titre au curseur ; on l'écrit (600 caractères
+ * au plus), on le décale, on le cale sur le curseur. « ▶ Lire » joue la ligne de temps pour vérifier le rythme.
+ */
+function EditeurSousTitres({ p, video, onFini }: { p: PlanMontage; video?: VideoFiche; onFini: (l: SousTitre[]) => void }) {
+  const d = dureePlan(p, video);
+  const [l, setL] = useState<SousTitre[]>(trier(p.sousTitres ?? []));
+  const [tps, setTps] = useState(0);
+  const [choisi, setChoisi] = useState<string | undefined>(l[0]?.id);
+  const [lecture, setLecture] = useState(false);
+  useEffect(() => {
+    if (!lecture) return;
+    let id = 0;
+    let avant = performance.now();
+    const tour = (ms: number) => {
+      const dt = (ms - avant) / 1000;
+      avant = ms;
+      let fini = false;
+      setTps((x) => {
+        const n = x + dt;
+        if (n >= d) {
+          fini = true;
+          return d;
+        }
+        return n;
+      });
+      if (fini) setLecture(false);
+      else id = requestAnimationFrame(tour);
+    };
+    id = requestAnimationFrame(tour);
+    return () => cancelAnimationFrame(id);
+  }, [lecture]);
+  const sel = l.find((s) => s.id === choisi);
+  const affiche = sousTitreAffiche(l, tps, d);
+  const tour = video ? dureeTour(video) : d;
+  const caler = (x: number) => setTps(Math.max(0, Math.min(d, Math.round(x * 10) / 10)));
+  return (
+    <section class="editeur-songe editeur-sous-titres">
+      <h1>{t('montage.st.titre', { nom: p.nom })}</h1>
+      <p class="contexte">{t('montage.st.aide')}</p>
+      <div class="st-apercu">
+        {video ? <VideoAuTemps v={video} t={tps % tour} alt={p.nom} /> : <PhotoDuPlan f={p} />}
+        {affiche && (
+          <p class="mt-st" style={{ opacity: affiche.alpha }}>
+            {affiche.texte}
+          </p>
+        )}
+      </div>
+      <div class="st-ligne">
+        <div class="st-marques" aria-hidden="true">
+          {l.map((s) => (
+            <button
+              key={s.id}
+              tabIndex={-1}
+              class={`st-marque${s.id === choisi ? ' actif' : ''}${s.texte.trim() ? '' : ' vide'}`}
+              style={{ left: `${(s.debut / Math.max(d, 0.1)) * 100}%` }}
+              onClick={() => {
+                setChoisi(s.id);
+                caler(s.debut);
+              }}
+            />
+          ))}
+        </div>
+        <input
+          type="range"
+          class="st-curseur"
+          min={0}
+          max={d}
+          step={PAS_SOUS_TITRE}
+          value={tps}
+          aria-label={t('montage.st.curseur')}
+          onInput={(e) => {
+            setLecture(false);
+            caler(Number((e.target as HTMLInputElement).value));
+          }}
+        />
+        <div class="st-temps">
+          <span>{instant(tps)}</span>
+          <span>{t('montage.st.duree', { d: instant(d) })}</span>
+        </div>
+      </div>
+      <div class="rangee st-commandes">
+        <button class="choix mini" aria-label={t('montage.st.moins')} onClick={() => caler(tps - PAS_SOUS_TITRE)}>
+          −0,1
+        </button>
+        <button class="choix mini" onClick={() => (tps >= d ? (setTps(0), setLecture(true)) : setLecture((x) => !x))}>
+          {lecture ? t('montage.st.pause') : t('montage.st.lire')}
+        </button>
+        <button class="choix mini" aria-label={t('montage.st.plus')} onClick={() => caler(tps + PAS_SOUS_TITRE)}>
+          +0,1
+        </button>
+        <button
+          class="choix mini actif"
+          onClick={() => {
+            const n = ajouterSousTitre(l, tps, d);
+            const nouveau = n.find((s) => !l.some((x) => x.id === s.id))!;
+            setL(n);
+            setChoisi(nouveau.id);
+            setLecture(false);
+          }}
+        >
+          {t('montage.st.ici', { t: instant(tps) })}
+        </button>
+      </div>
+      {sel ? (
+        <div class="carte st-choisi">
+          <p class="meteo-titre">{t('montage.st.a', { t: instant(sel.debut) })}</p>
+          <textarea
+            class="saisie"
+            rows={3}
+            maxLength={MAX_SOUS_TITRE}
+            placeholder={t('montage.st.silence')}
+            aria-label={t('montage.st.texte')}
+            value={sel.texte}
+            onInput={(e) => setL(ecrireSousTitre(l, sel.id, (e.target as HTMLTextAreaElement).value))}
+          />
+          <p class="contexte st-compteur">{t('montage.st.compteur', { n: sel.texte.length, max: MAX_SOUS_TITRE })}</p>
+          <div class="rangee">
+            <button class="choix mini" onClick={() => setL(placerSousTitre(l, sel.id, sel.debut - PAS_SOUS_TITRE, d))}>
+              {t('montage.st.plusTot')}
+            </button>
+            <button class="choix mini" onClick={() => setL(placerSousTitre(l, sel.id, sel.debut + PAS_SOUS_TITRE, d))}>
+              {t('montage.st.plusTard')}
+            </button>
+            <button class="choix mini" onClick={() => setL(placerSousTitre(l, sel.id, tps, d))}>
+              {t('montage.st.caler')}
+            </button>
+            <button
+              class="choix mini"
+              onClick={() => {
+                setL(retirerSousTitre(l, sel.id));
+                setChoisi(undefined);
+              }}
+            >
+              {t('montage.st.retirer')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        !l.length && <p class="contexte">{t('montage.st.aucun')}</p>
+      )}
+      {l.length > 0 && (
+        <div class="bloc st-liste">
+          {l.map((s) => (
+            <button
+              key={s.id}
+              class={`ligne${s.id === choisi ? ' actif' : ''}`}
+              onClick={() => {
+                setChoisi(s.id);
+                caler(s.debut);
+              }}
+            >
+              <span class="ligne-heure">{instant(s.debut)}</span>
+              <span class="ligne-texte">
+                <span class="ligne-resume">{s.texte.trim() ? s.texte : t('montage.st.silence')}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="rangee">
+        <Bouton onClick={() => onFini(l.some((s) => s.texte.trim()) ? l : [])}>{t('montage.st.fini')}</Bouton>
+      </div>
+    </section>
+  );
+}
+
+/** 6.51 : les sous-titres d'un plan qui se joue : leur horloge suit le plan, et s'arrête avec la pause. */
+function SousTitresVivants({ l, d, pause }: { l: SousTitre[]; d: number; pause: boolean }) {
+  const [tps, setTps] = useState(0);
+  const pauseRef = useRef(pause);
+  pauseRef.current = pause;
+  useEffect(() => {
+    let id = 0;
+    let avant = performance.now();
+    let t0 = 0;
+    const tour = (ms: number) => {
+      if (!pauseRef.current) t0 += (ms - avant) / 1000;
+      avant = ms;
+      setTps(t0);
+      if (t0 < d) id = requestAnimationFrame(tour);
+    };
+    id = requestAnimationFrame(tour);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const a = sousTitreAffiche(l, tps, d);
+  return a ? (
+    <p class="mt-st" style={{ opacity: a.alpha }}>
+      {a.texte}
+    </p>
+  ) : null;
+}
+
 /** 6.49 : le presse-papiers des plans, gardé tant que l'app est ouverte : on peut coller dans un autre montage. */
 let pressePapiers: PlanMontage[] = [];
 
@@ -37,6 +249,18 @@ let pressePapiers: PlanMontage[] = [];
 const GENERIQUE_DEPART = ['montage.generique.presente', 'montage.generique.interprete', 'montage.generique.realise'] as const;
 import { PALETTE_NEON } from '../domaine/filtres';
 import { dureeTransition, TRANSITIONS, type Transition } from '../domaine/transitions';
+import {
+  ajouterSousTitre,
+  ecrireSousTitre,
+  instant,
+  MAX_SOUS_TITRE,
+  PAS_SOUS_TITRE,
+  placerSousTitre,
+  retirerSousTitre,
+  sousTitreAffiche,
+  trier,
+  type SousTitre,
+} from '../domaine/sousTitres';
 import { cle, preparer, type Pret } from './montagePrets';
 import { ExportFilm } from './exportFilm';
 import { CoucheDemo } from './demoQuest';
@@ -49,7 +273,7 @@ import { base } from '../donnees/base';
 import { t, tp } from '../i18n';
 import { Bouton } from './commun';
 import { CoucheSonge, ordreHasard, type Couche } from './songe';
-import { VideoVivante } from './video';
+import { VideoAuTemps, VideoVivante } from './video';
 
 const duree = (s: number) => (s < 60 ? t('montage.secondes', { n: Math.round(s) }) : t('montage.minutes', { m: Math.floor(s / 60), s: String(Math.round(s % 60)).padStart(2, '0') }));
 
@@ -218,6 +442,8 @@ function EditeurMontage({
   const [choisir, setChoisir] = useState(false);
   // 6.33 : le plan qui reçoit un second média.
   const [secondPour, setSecondPour] = useState<string>();
+  // 6.51 : le plan dont on écrit les sous-titres.
+  const [stPour, setStPour] = useState<string>();
   const ligne = (i: number, l: Partial<LigneGenerique>) => setM((x) => ({ ...x, generique: (x.generique ?? []).map((y, j) => (j === i ? { ...y, ...l } : y)) }));
   const plan = (id: string, p: Partial<PlanMontage>) => setM((x) => ({ ...x, plans: x.plans.map((y) => (y.id === id ? { ...y, ...p } : y)) }));
   // 6.49 : couper, copier, coller des plans ; « Annuler » revient en arrière, une édition à la fois.
@@ -248,6 +474,21 @@ function EditeurMontage({
       </button>
     </li>
   );
+  const planSt = stPour ? m.plans.find((x) => x.id === stPour) : undefined;
+  if (planSt) {
+    const v = videos.get(cle(planSt));
+    return (
+      <EditeurSousTitres
+        p={planSt}
+        {...(v ? { video: v } : {})}
+        onFini={(l) => {
+          const { sousTitres: _, ...reste } = planSt;
+          setM((x) => ({ ...x, plans: x.plans.map((y) => (y.id === planSt.id ? (l.length ? { ...reste, sousTitres: l } : reste) : y)) }));
+          setStPour(undefined);
+        }}
+      />
+    );
+  }
   if (secondPour)
     return (
       <ChoixPlans
@@ -446,6 +687,9 @@ function EditeurMontage({
                     onInput={(e) => plan(p.id, { scroll: (e.target as HTMLTextAreaElement).value })}
                   />
                 )}
+                <button class="choix mini mt-st-bouton" onClick={() => setStPour(p.id)}>
+                  {p.sousTitres?.length ? tp('montage.st.compte', p.sousTitres.length) : t('montage.st.bouton')}
+                </button>
                 <ChoixTransition sens="sortie" valeur={p.sortie} onChoix={(x) => plan(p.id, { sortie: x })} />
               </div>
               <div class="mt-ordre">
@@ -759,13 +1003,16 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
   const rendu = (v: Projete) => {
     const corps = renduPlan(v);
     const { entree, sortie } = v.plan;
-    if (!corps || (!entree && !sortie)) return corps;
     const d = dureeDansMontage(m, v.k, v.a.video);
+    // 6.51 : les sous-titres du plan, par-dessus tout, tant qu'il est le plan courant.
+    const st = v.plan.sousTitres?.length && v === courant ? <SousTitresVivants l={v.plan.sousTitres} d={d} pause={pause} /> : null;
+    if (!corps || (!entree && !sortie && !st)) return corps;
     const style = { '--tr-d': `${dureeTransition(d)}s`, '--tr-retard': `${d - dureeTransition(d)}s` };
     const dedans = entree ? <div class={`mt-tr mt-tr-e mt-tr-${entree}`}>{corps}</div> : corps;
     return (
       <div key={v.n} class="mt-tr" style={style}>
         {sortie ? <div class={`mt-tr mt-tr-s mt-tr-${sortie}`}>{dedans}</div> : dedans}
+        {st}
       </div>
     );
   };

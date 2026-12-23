@@ -13,6 +13,7 @@ import { peindreDemo } from './demoQuest';
 import { peindreMasquesHub } from './hub';
 import { glissement } from '../domaine/hub';
 import { LAMES, rayonIris, transitionAuTemps, zoomA } from '../domaine/transitions';
+import { sousTitreAffiche } from '../domaine/sousTitres';
 
 /** 6.37 : la toile où l'on peint le plan noir du HUB avant de le poser sur l'image. */
 let toileMasque: HTMLCanvasElement | undefined;
@@ -230,6 +231,55 @@ function peindrePlanEnTransition(x: CanvasRenderingContext2D, p: PlanPeint, k: n
   x.restore();
 }
 
+/** 6.51 : couper un texte en lignes qui tiennent dans une largeur (en respectant les retours à la ligne). */
+function lignesDe(x: CanvasRenderingContext2D, texte: string, largeur: number): string[] {
+  const out: string[] = [];
+  for (const para of texte.split('\n')) {
+    let ligne = '';
+    for (const mot of para.split(/\s+/).filter(Boolean)) {
+      const essai = ligne ? `${ligne} ${mot}` : mot;
+      if (x.measureText(essai).width <= largeur || !ligne) ligne = essai;
+      else {
+        out.push(ligne);
+        ligne = mot;
+      }
+    }
+    out.push(ligne);
+  }
+  return out;
+}
+
+/** 6.51 : un sous-titre en bas de l'image, dans la police de Questaria, sur un voile sombre, en fondu. */
+function peindreSousTitre(x: CanvasRenderingContext2D, texte: string, alpha: number) {
+  if (alpha <= 0) return;
+  x.save();
+  x.globalAlpha = alpha;
+  // Plus il y a de lignes, plus la lettre se fait petite (600 caractères tiennent dans le bas de l'image).
+  let taille = 34;
+  let lignes: string[] = [];
+  for (; taille >= 18; taille -= 2) {
+    x.font = `${taille}px ${SERIF}`;
+    lignes = lignesDe(x, texte, COTE * 0.86);
+    if (lignes.length * taille * 1.3 <= COTE * 0.42) break;
+  }
+  const h = taille * 1.3;
+  const bas = COTE * 0.94;
+  const haut = bas - lignes.length * h;
+  const g = x.createLinearGradient(0, haut - 40, 0, COTE);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.35, 'rgba(0,0,0,0.55)');
+  g.addColorStop(1, 'rgba(0,0,0,0.7)');
+  x.fillStyle = g;
+  x.fillRect(0, haut - 40, COTE, COTE - haut + 40);
+  x.textAlign = 'center';
+  x.textBaseline = 'alphabetic';
+  x.shadowColor = 'rgba(0,0,0,0.9)';
+  x.shadowBlur = 6;
+  x.fillStyle = '#f3e6c8';
+  lignes.forEach((l, i) => x.fillText(l, COTE / 2, haut + (i + 0.8) * h));
+  x.restore();
+}
+
 /** Le carton du début, posé sur le premier plan : chaque ligne apparaît lentement. */
 function peindreCarton(x: CanvasRenderingContext2D, lignes: { role: string; nom: string }[], tl: number) {
   const a = alphaCarton(tl, lignes.length);
@@ -362,6 +412,10 @@ export function ExportFilm({ m, videos, onFin }: { m: Montage; videos: Map<strin
               x.drawImage(avant, 0, 0);
               x.restore();
             }
+            // 6.51 : les sous-titres du plan, par-dessus l'enchaînement.
+            const sts = peints[k]!.plan.sousTitres;
+            const st = sts?.length ? sousTitreAffiche(sts, tt - p.debut, p.fin - p.debut) : undefined;
+            if (st) peindreSousTitre(x, st.texte, st.alpha);
           }
           // L'ouverture au noir, la fermeture au noir, puis « Fin ».
           const noir = Math.max(tt < FONDUS.ouverture ? 1 - tt / FONDUS.ouverture : 0, tt > finImages - FONDUS.fermeture ? Math.min(1, (tt - (finImages - FONDUS.fermeture)) / FONDUS.fermeture) : 0);

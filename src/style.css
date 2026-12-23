@@ -8077,3 +8077,105 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .retour-ville {
   margin: 0.6rem 0;
 }
+
+/* 6.51 : les sous-titres : en bas de l'image, dans la police de Questaria, sur un voile sombre. */
+.mt-st {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 6%;
+  z-index: 30;
+  margin: 0;
+  padding: 0.45em 0.7em;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f3e6c8;
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: clamp(0.85rem, 3.6vw, 1.3rem);
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: pre-line;
+  pointer-events: none;
+}
+.st-apercu {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+}
+.st-apercu img,
+.st-apercu canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.st-apercu .mt-st {
+  font-size: clamp(0.8rem, 3.4vw, 1.1rem);
+}
+.st-ligne {
+  position: relative;
+  margin: 0.8rem 0 0.2rem;
+  padding-top: 1.1rem;
+}
+.st-marques {
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  top: 0;
+  height: 1rem;
+}
+.st-marque {
+  position: absolute;
+  top: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-left: -0.45rem;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: rgba(232, 135, 58, 0.35);
+}
+.st-marque.vide {
+  background: transparent;
+  border-style: dashed;
+}
+.st-marque.actif {
+  background: var(--accent);
+}
+.st-curseur {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.st-temps {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--texte-doux, #b9b0a2);
+  font-variant-numeric: tabular-nums;
+}
+.st-commandes {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.st-choisi textarea {
+  width: 100%;
+  font-family: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+.st-compteur {
+  text-align: right;
+  font-size: 0.8rem;
+}
+.st-liste .ligne.actif {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.st-liste .ligne-heure {
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.mt-st-bouton {
+  margin: 0.3rem 0;
+}

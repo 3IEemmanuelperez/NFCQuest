@@ -1578,6 +1578,18 @@ export const CHAPITRES: Chapitre[] = [
             stays while Questaria is open: you can paste into another montage.
             “↶ Undo” goes back, one edit at a time.
           </li>
+          <li>
+            <strong>Subtitles</strong>: “💬 Subtitles” on a shot opens its
+            timeline (the video’s length × its passes, or the photo’s
+            duration), with a preview of the shot at the cursor. Slide the
+            cursor (to the tenth of a second, −0.1 / +0.1), then “＋ Here”: the
+            subtitle starts there and stays until the next one (the last, until
+            the end of the shot); an empty subtitle makes a silence. Up to 600
+            characters each. The old one fades out, then the new one fades in.
+            “▶ Play” checks the timing. They show in Questaria’s font, in the
+            screening as in the film, and follow the shot when you copy or move
+            it.
+          </li>
         </ul>
       </>
     ),

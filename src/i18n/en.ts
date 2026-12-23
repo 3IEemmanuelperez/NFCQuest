@@ -3525,4 +3525,28 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- Urban dungeon: the editor (6.50)
   'ville.editeurAide': 'Tap or swipe over the squares. You walk on the sidewalk, the crosswalk, the bus stop and the taxi rank; the roadway can be seen but not crossed. The edges stay closed by façades. Tap a door (⌂) to name it.',
+
+  // ---------------------------------------------------------------- Editing bench: subtitles (6.51)
+  'montage.st.bouton': '💬 Subtitles',
+  'montage.st.compte.un': '💬 {n} subtitle',
+  'montage.st.compte.plusieurs': '💬 {n} subtitles',
+  'montage.st.titre': 'Subtitles: {nom}',
+  'montage.st.aide': 'Slide the cursor to the moment you want, then “＋ Here”. Each subtitle stays until the next one (the last, until the end of the shot); an empty subtitle makes a silence. One fades out, then the next fades in.',
+  'montage.st.curseur': 'Position in the shot',
+  'montage.st.duree': 'shot: {d}',
+  'montage.st.moins': 'A tenth of a second earlier',
+  'montage.st.plus': 'A tenth of a second later',
+  'montage.st.lire': '▶ Play',
+  'montage.st.pause': '❚❚ Pause',
+  'montage.st.ici': '＋ Here ({t})',
+  'montage.st.a': 'Subtitle at {t}',
+  'montage.st.texte': 'The subtitle text',
+  'montage.st.silence': '(silence)',
+  'montage.st.compteur': '{n} / {max} characters',
+  'montage.st.plusTot': '−0.1 s',
+  'montage.st.plusTard': '+0.1 s',
+  'montage.st.caler': 'Snap to the cursor',
+  'montage.st.retirer': 'Remove',
+  'montage.st.aucun': 'No subtitle yet: place the cursor, then “＋ Here”.',
+  'montage.st.fini': 'Done',
 };

@@ -1617,6 +1617,18 @@ export const CHAPITRES: Chapitre[] = [
             ouverte : on peut coller dans un autre montage. « ↶ Annuler »
             revient en arrière, une édition à la fois.
           </li>
+          <li>
+            <strong>Les sous-titres</strong> : « 💬 Sous-titres » sur un plan
+            ouvre sa ligne de temps (la durée de la vidéo × ses passages, ou
+            celle de la photo), avec l’aperçu du plan à l’instant du curseur.
+            Glisse le curseur (au dixième de seconde, −0,1 / +0,1), puis
+            « ＋ Ici » : le sous-titre commence là et reste jusqu’au suivant (le
+            dernier, jusqu’à la fin du plan) ; un sous-titre vide fait un
+            silence. Jusqu’à 600 caractères chacun. L’ancien s’efface en
+            fondu, puis le nouveau apparaît. « ▶ Lire » vérifie le rythme. Ils
+            s’affichent dans la police de Questaria, à la projection comme
+            dans le film, et suivent le plan qu’on copie ou déplace.
+          </li>
         </ul>
       </>
     ),

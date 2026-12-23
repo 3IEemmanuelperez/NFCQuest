@@ -3271,4 +3271,28 @@ export const ja: Dictionnaire = {
 
   // ---------------------------------------------------------------- 都市ダンジョン：エディター（6.50）
   'ville.editeurAide': 'マスをタップするかなぞります。歩けるのは歩道、横断歩道、バス停、タクシー乗り場。車道は見えても渡れません。外周は建物の正面で閉じたまま。扉（⌂）はタップして名前をつけます。',
+
+  // ---------------------------------------------------------------- 編集台：字幕（6.51）
+  'montage.st.bouton': '💬 字幕',
+  'montage.st.compte.un': '💬 字幕{n}件',
+  'montage.st.compte.plusieurs': '💬 字幕{n}件',
+  'montage.st.titre': '字幕：{nom}',
+  'montage.st.aide': 'カーソルを好きな瞬間まで動かし、「＋ ここ」。字幕は次の字幕まで残ります（最後のものはカットの終わりまで）。空の字幕は無音の間になります。前の字幕がフェードで消え、次がフェードで現れます。',
+  'montage.st.curseur': 'カット内の位置',
+  'montage.st.duree': 'カット：{d}',
+  'montage.st.moins': '0.1秒前へ',
+  'montage.st.plus': '0.1秒後へ',
+  'montage.st.lire': '▶ 再生',
+  'montage.st.pause': '❚❚ 一時停止',
+  'montage.st.ici': '＋ ここ（{t}）',
+  'montage.st.a': '{t}の字幕',
+  'montage.st.texte': '字幕の文',
+  'montage.st.silence': '（無音）',
+  'montage.st.compteur': '{n} / {max}文字',
+  'montage.st.plusTot': '−0.1秒',
+  'montage.st.plusTard': '+0.1秒',
+  'montage.st.caler': 'カーソルに合わせる',
+  'montage.st.retirer': '外す',
+  'montage.st.aucun': 'まだ字幕はありません。カーソルを置いて「＋ ここ」。',
+  'montage.st.fini': '完了',
 };

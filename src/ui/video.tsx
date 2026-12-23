@@ -109,6 +109,28 @@ function useImages(v: VideoFiche, taille?: number): ImageBitmap[] | undefined {
   return imgs;
 }
 
+/** 6.51 : l'image d'une vidéo à l'instant t (en secondes depuis le début du tour) : pour placer un sous-titre. */
+export function VideoAuTemps({ v, t: tps, alt }: { v: VideoFiche; t: number; alt: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const imgs = useImages(v);
+  useEffect(() => {
+    const cv = ref.current;
+    const ctx = cv?.getContext('2d');
+    if (!cv || !ctx || !imgs?.length) return;
+    cv.width = imgs[0]!.width;
+    cv.height = imgs[0]!.height;
+    const { a, b, w } = imageAuTemps(tps, imgs.length, v.fps, v.boucle, v.fondu);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(imgs[a]!, 0, 0);
+    if (b !== undefined && w > 0) {
+      ctx.globalAlpha = w;
+      ctx.drawImage(imgs[b]!, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+  }, [imgs, tps]);
+  return <canvas ref={ref} class="video-vivante" role="img" aria-label={alt} />;
+}
+
 /**
  * Une vidéo vivante sur une toile. Elle ne joue que lorsqu'elle est à l'écran ; si le téléphone demande
  * moins d'animations, elle reste sur sa première image. `jeton` change : on rejoue depuis le début.

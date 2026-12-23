@@ -1626,6 +1626,18 @@ export const CHAPITRES: Chapitre[] = [
             abierta: puedes pegar en otro montaje. «↶ Deshacer» vuelve atrás,
             una edición cada vez.
           </li>
+          <li>
+            <strong>Los subtítulos</strong>: «💬 Subtítulos» en un plano abre su
+            línea de tiempo (la duración del vídeo × sus pasadas, o la de la
+            foto), con la vista previa del plano en el instante del cursor.
+            Desliza el cursor (a la décima de segundo, −0,1 / +0,1) y luego
+            «＋ Aquí»: el subtítulo empieza ahí y se queda hasta el siguiente (el
+            último, hasta el final del plano); un subtítulo vacío hace un
+            silencio. Hasta 600 caracteres cada uno. El anterior se desvanece y
+            luego aparece el nuevo. «▶ Reproducir» comprueba el ritmo. Se ven
+            con la tipografía de Questaria, en la proyección y en la película, y
+            siguen al plano que se copia o se mueve.
+          </li>
         </ul>
       </>
     ),

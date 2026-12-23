@@ -3523,6 +3523,30 @@ export const fr = {
 
   // ---------------------------------------------------------------- Donjon urbain : l’éditeur (6.50)
   'ville.editeurAide': 'Touche ou glisse sur les cases. On marche sur le trottoir, le passage piéton, l’arrêt de bus et le taxi ; la chaussée se voit mais ne se traverse pas. Les bords restent fermés par des façades. Une porte (⌂) se nomme en la touchant.',
+
+  // ---------------------------------------------------------------- Banc de montage : les sous-titres (6.51)
+  'montage.st.bouton': '💬 Sous-titres',
+  'montage.st.compte.un': '💬 {n} sous-titre',
+  'montage.st.compte.plusieurs': '💬 {n} sous-titres',
+  'montage.st.titre': 'Sous-titres : {nom}',
+  'montage.st.aide': 'Glisse le curseur jusqu’à l’instant voulu, puis « ＋ Ici ». Chaque sous-titre reste jusqu’au suivant (le dernier, jusqu’à la fin du plan) ; un sous-titre vide fait un silence. L’un s’efface en fondu, puis l’autre apparaît.',
+  'montage.st.curseur': 'Position dans le plan',
+  'montage.st.duree': 'plan : {d}',
+  'montage.st.moins': 'Un dixième de seconde plus tôt',
+  'montage.st.plus': 'Un dixième de seconde plus tard',
+  'montage.st.lire': '▶ Lire',
+  'montage.st.pause': '❚❚ Pause',
+  'montage.st.ici': '＋ Ici ({t})',
+  'montage.st.a': 'Sous-titre à {t}',
+  'montage.st.texte': 'Le texte du sous-titre',
+  'montage.st.silence': '(silence)',
+  'montage.st.compteur': '{n} / {max} caractères',
+  'montage.st.plusTot': '−0,1 s',
+  'montage.st.plusTard': '+0,1 s',
+  'montage.st.caler': 'Caler sur le curseur',
+  'montage.st.retirer': 'Retirer',
+  'montage.st.aucun': 'Pas encore de sous-titre : place le curseur, puis « ＋ Ici ».',
+  'montage.st.fini': 'Terminé',
 } as const;
 
 export type Cle = keyof typeof fr;
