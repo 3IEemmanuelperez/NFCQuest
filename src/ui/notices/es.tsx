@@ -764,7 +764,7 @@ export const CHAPITRES: Chapitre[] = [
               MOV (los del iPhone, H.264 o HEVC) se leen en todas partes; en el
               ordenador también vale WebM, y el MP4 en H.264 es lo más seguro.
               Un vídeo largo sirve: eliges dónde empezar.
-              Elige de 1 a 4 segundos; queda mudo y cuadrado, y anima el marco:
+              Elige de 1 a 10 segundos; queda mudo y cuadrado, y anima el marco:
               un retrato vivo. Su primera imagen sirve de foto (Questadex,
               Ensueño). En grande, sus ajustes: <em>Una vez</em>,{" "}
               <em>En bucle</em> o <em>Bucle fundido</em>, donde las últimas
@@ -783,7 +783,7 @@ export const CHAPITRES: Chapitre[] = [
               van en tu copia de seguridad, nunca en los universos que compartes;
               siguen a la ficha en los tres idiomas. Bajo el texto, «＋ Foto o
               vídeo» añade un álbum a la nota: tus fotos, tus dibujos, vídeos
-              cortos (de 1 a 4 segundos, en bucle fundido), hasta 24. Toca una
+              cortos (de 1 a 10 segundos, en bucle fundido), hasta 24. Toca una
               miniatura para ampliarla, pasar a la siguiente o quitarla; la ✕ en la esquina de cada miniatura la quita de un toque.
             </p>
             <p>
@@ -1352,6 +1352,16 @@ export const CHAPITRES: Chapitre[] = [
             bordo, el avión rueda y se eleva); al llegar (insignia Lugar, «mi destino») baja hacia la pista, toca tierra en
             el humo de los neumáticos, rueda, se detiene y la Comunidad baja. Dos toques en la pantalla: en tierra. Las dos
             cinemáticas (Questaberge y aviones) se ajustan juntas (Viaje).
+          </li>
+          <li>
+            <strong>El zepelín de vapor</strong> (6.71): el zepelín existe en dos versiones. El moderno, y el steampunk
+            para los mundos de fantasía: una envoltura de lona y cuero remendada y ceñida de latón, empenajes rojo sangre,
+            un casco de navío de madera por barquilla, ojos de buey dorados y dos chimeneas de cobre al rojo. En una
+            Naturaleza se elige cuál al subir a bordo; en el Garaje cada uno tiene su ficha, y el Camino propone ambos.
+          </li>
+          <li>
+            <strong>Vídeos más largos</strong> (6.71): ahora se guardan de 1 a 10 segundos de una toma (en vez de 4), más
+            margen para el banco de montaje.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o

@@ -1,4 +1,4 @@
-// 6.31 : les courtes vidéos (1 à 4 secondes), muettes. Elles animent le cadre d'une fiche : un portrait
+// 6.31 : les courtes vidéos (1 à 4 secondes ; 6.71 : jusqu'à 10), muettes. Elles animent le cadre d'une fiche : un portrait
 // vivant. Leur première image est rangée comme la photo de la fiche (le Questadex et le Songe la voient).
 // Chaque vidéo se joue une fois, en boucle simple, ou en boucle fondue : les dernières images se fondent
 // dans les premières, et la couture disparaît (le tour des petits budgets d'antan).
@@ -9,9 +9,9 @@ import { enregistrerImage, retirerImage, type Famille } from './images';
 export type Boucle = 'non' | 'simple' | 'fondue';
 export const BOUCLES: Boucle[] = ['non', 'simple', 'fondue'];
 
-/** Les bornes : de 1 à 4 secondes, 20 images par seconde, en carré. */
+/** Les bornes : de 1 à 10 secondes (6.71, plus souple pour le banc de montage), 20 images par seconde, en carré. */
 export const DUREE_MIN = 1;
-export const DUREE_MAX = 4;
+export const DUREE_MAX = 10;
 export const IMAGES_PAR_SECONDE = 20;
 export const COTE_VIDEO = 360;
 export const FONDU_DEFAUT = 0.5;

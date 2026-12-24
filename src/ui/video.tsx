@@ -1,4 +1,4 @@
-// 6.31 : les courtes vidéos. On en choisit 1 à 4 secondes dans une prise, on les réduit en un carré de
+// 6.31 : les courtes vidéos. On en choisit 1 à 10 secondes (6.71) dans une prise, on les réduit en un carré de
 // petites images (20 par seconde, muettes), et on les rejoue sur une toile : une fois, en boucle, ou en
 // boucle fondue, où la fin se fond dans le début et la couture disparaît.
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -242,7 +242,7 @@ export function ReglagesVideo({ v, onChange, onRejouer }: { v: VideoFiche; onCha
 
 // ---------------------------------------------------------------- le choix des secondes
 
-/** Après la prise : choisir 1 à 4 secondes, voir l'extrait, puis garder. */
+/** Après la prise : choisir 1 à 10 secondes, voir l'extrait, puis garder. */
 export function EditeurVideo({ fichier, onGarder, onAnnuler }: { fichier: File; onGarder: (v: { images: ArrayBuffer[]; fps: number; cote: number }) => Promise<void>; onAnnuler: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [prise, setPrise] = useState<{ video: HTMLVideoElement; url: string; duree: number }>();

@@ -756,7 +756,7 @@ export const CHAPITRES: Chapitre[] = [
               MP4 ou MOV (ceux de l’iPhone, H.264 ou HEVC) se lisent partout ;
               sur ordinateur, le WebM passe aussi, et le MP4 en H.264 reste le
               plus sûr. Une longue vidéo convient : tu choisis où commencer.
-              Choisis-en de 1 à 4 secondes ; elle devient muette et carrée, et
+              Choisis-en de 1 à 10 secondes ; elle devient muette et carrée, et
               anime le cadre : un portrait vivant. Sa première image sert de
               photo (Questadex, Songe). En grand, ses réglages : <em>Une fois</em>,{" "}
               <em>En boucle</em> ou <em>Boucle fondue</em>, où les dernières
@@ -775,7 +775,7 @@ export const CHAPITRES: Chapitre[] = [
               appareil et partent dans ta sauvegarde, jamais dans les univers
               que tu partages ; elles suivent la fiche dans les trois langues.
               Sous le texte, « ＋ Photo ou vidéo » ajoute un album à la note :
-              tes photos, tes dessins, de courtes vidéos (1 à 4 secondes, en
+              tes photos, tes dessins, de courtes vidéos (1 à 10 secondes, en
               boucle fondue), jusqu’à 24. Touche une vignette pour l’agrandir,
               passer à la suivante ou la retirer ; le ✕ au coin de chaque vignette la retire d’un geste.
             </p>
@@ -1342,6 +1342,17 @@ export const CHAPITRES: Chapitre[] = [
             à bord, l’avion roule et s’élève) ; à l’arrivée (badge Lieu, « ma destination »), il descend vers la piste,
             touche dans la fumée des pneus, roule, s’arrête, et la Compagnie descend. Deux touchers sur l’écran : posés.
             Les deux cinématiques (Questaberge et avions) se règlent ensemble dans les Réglages (Voyage).
+          </li>
+          <li>
+            <strong>Le zeppelin à vapeur</strong> (6.71) : le zeppelin existe en deux versions. Le moderne, et le
+            steampunk pour les mondes de fantasy : une enveloppe de toile et de cuir rapiécée, cerclée de laiton, des
+            empennages rouge sang, une coque de navire en bois pour nacelle, ses hublots dorés et deux cheminées de cuivre
+            qui rougeoient. Dans une Nature, en montant à bord, on choisit lequel ; au Garage, chacun a sa fiche, et la
+            Route propose les deux.
+          </li>
+          <li>
+            <strong>Vidéos plus longues</strong> (6.71) : on garde maintenant de 1 à 10 secondes d’une prise (au lieu de 4),
+            plus souple pour le banc de montage.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

@@ -216,10 +216,11 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       ctx.fill();
     }
   } else ctx.putImageData(img, 0, 0);
-  if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit);
+  const vapeur = nat.zepStyle === 'steampunk';
+  if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, vapeur);
   // 6.70 : l'avion sur sa piste (le plus proche des deux devant l'autre).
   if (av) dessinerAvionAuSol(ctx, av, px, py, dir, eye, hm, n, nh, occlA, ciel.nuit);
-  if (zep && av && dZ < dA) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit);
+  if (zep && av && dZ < dA) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, vapeur);
   // Le soleil ou la lune, sur leur arc (de l'est au matin à l'ouest le soir).
   // Sur la carte, 0 = l'est, π/2 = le sud, π = l'ouest : l'astre se lève à l'est, passe au sud, se couche à l'ouest.
   const jour = heure >= 6 && heure < 20;
@@ -252,6 +253,8 @@ function dessinerZeppelinAuSol(
   nh: number,
   occl: Int16Array,
   nuit: number,
+  /** 6.71 : la version steampunk (toile et laiton, coque de bois). */
+  vapeur = false,
 ) {
   const dx = zep.x - px;
   const dy = zep.y - py;
@@ -293,15 +296,18 @@ function dessinerZeppelinAuSol(
   // L'enveloppe : argent, éclairée par le haut.
   const g = ctx.createLinearGradient(0, yc - demiH, 0, yc + demiH);
   const k = 1 - nuit * 0.6;
-  g.addColorStop(0, `rgb(${235 * k},${233 * k},${222 * k})`);
-  g.addColorStop(0.55, `rgb(${185 * k},${184 * k},${176 * k})`);
-  g.addColorStop(1, `rgb(${120 * k},${120 * k},${118 * k})`);
+  const [c0, c1, c2] = vapeur
+    ? [[214, 180, 128], [168, 134, 88], [104, 78, 48]]
+    : [[235, 233, 222], [185, 184, 176], [120, 120, 118]];
+  g.addColorStop(0, `rgb(${c0![0]! * k},${c0![1]! * k},${c0![2]! * k})`);
+  g.addColorStop(0.55, `rgb(${c1![0]! * k},${c1![1]! * k},${c1![2]! * k})`);
+  g.addColorStop(1, `rgb(${c2![0]! * k},${c2![1]! * k},${c2![2]! * k})`);
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.ellipse(cx, yc, demiL, demiH, 0, 0, Math.PI * 2);
   ctx.fill();
   // Les membrures.
-  ctx.strokeStyle = `rgba(90,90,88,${0.35 * flanc})`;
+  ctx.strokeStyle = vapeur ? `rgba(200,150,60,${0.6 * flanc})` : `rgba(90,90,88,${0.35 * flanc})`;
   ctx.lineWidth = Math.max(0.4, parCase * 0.02);
   for (let i = -3; i <= 3; i++) {
     const x = cx + (i / 4) * demiL;
@@ -314,7 +320,7 @@ function dessinerZeppelinAuSol(
   // Les empennages bleu nuit, côté poupe ; la nacelle, côté proue.
   const versDroite = Math.cos(zep.cap - Math.atan2(dy, dx) + Math.PI / 2) > 0 ? 1 : -1;
   const poupe = cx - versDroite * demiL * 0.92;
-  ctx.fillStyle = `rgb(${30 * k},${40 * k},${82 * k})`;
+  ctx.fillStyle = vapeur ? `rgb(${108 * k},${28 * k},${22 * k})` : `rgb(${30 * k},${40 * k},${82 * k})`;
   ctx.beginPath();
   ctx.moveTo(poupe + versDroite * demiL * 0.2, yc - demiH * 0.6);
   ctx.lineTo(poupe - versDroite * demiL * 0.05, yc - demiH * 1.5);
@@ -328,8 +334,8 @@ function dessinerZeppelinAuSol(
   ctx.closePath();
   ctx.fill();
   const nx = cx + versDroite * demiL * 0.45 * flanc;
-  ctx.fillStyle = `rgb(${234 * k},${224 * k},${194 * k})`;
-  ctx.fillRect(nx - demiL * 0.18 * flanc - 1, yc + demiH * 0.85, demiL * 0.36 * flanc + 2, Math.max(1.5, demiH * 0.32));
+  ctx.fillStyle = vapeur ? `rgb(${110 * k},${68 * k},${34 * k})` : `rgb(${234 * k},${224 * k},${194 * k})`;
+  ctx.fillRect(nx - demiL * 0.18 * flanc - 1, yc + demiH * 0.85, demiL * 0.36 * flanc + 2, Math.max(1.5, demiH * (vapeur ? 0.5 : 0.32)));
   ctx.fillStyle = nuit > 0.3 ? 'rgba(255,210,120,0.95)' : 'rgba(80,100,120,0.8)';
   ctx.fillRect(nx - demiL * 0.15 * flanc, yc + demiH * 0.92, demiL * 0.3 * flanc + 1, Math.max(0.8, demiH * 0.12));
   ctx.restore();
@@ -642,8 +648,8 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
   const pres = presDuZeppelin(nat);
   const presAvion = presDeLAvion(nat);
   const etages = nat.etages ?? 1;
-  const embarquer = async (appareil: 'zep' | 'avion' = 'zep') => {
-    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, ...(appareil === 'avion' ? { aBordAvion: true } : { aBord: true }) } });
+  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: 'moderne' | 'steampunk') => {
+    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, ...(appareil === 'avion' ? { aBordAvion: true } : { aBord: true, zepStyle: zepStyle ?? 'moderne' }) } });
     void noterDonjon(base, t(appareil === 'avion' ? 'avion.journalEmbarque' : 'zep.journalEmbarque', { nom: d.nom }), 'lieu');
     onEmbarquer?.(x, appareil);
   };
@@ -705,7 +711,12 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
         <div class="carte zep-embarquer">
           <p class="meteo-titre">🎈 {t('zep.amarre')}</p>
           <p class="contexte">{t('zep.amarreAide')}</p>
-          <Bouton onClick={() => void embarquer()}>{t('zep.embarquer')}</Bouton>
+          {/* 6.71 : deux versions du zeppelin : le moderne, ou le steampunk. */}
+          <p class="contexte">{t('zep.quelleVersion')}</p>
+          <div class="rangee">
+            <Bouton onClick={() => void embarquer('zep', 'moderne')}>{t('zep.versionModerne')}</Bouton>
+            <Bouton onClick={() => void embarquer('zep', 'steampunk')}>{t('zep.versionSteampunk')}</Bouton>
+          </div>
         </div>
       ) : presAvion && onEmbarquer ? (
         <div class="carte zep-embarquer">

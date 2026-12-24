@@ -745,7 +745,7 @@ export const CHAPITRES: Chapitre[] = [
               import one from your photos or files: MP4 or MOV (the iPhone’s,
               H.264 or HEVC) play everywhere; on a computer WebM works too, and
               MP4 in H.264 is the safest. A long video is fine: you choose where
-              to start. Pick 1 to 4
+              to start. Pick 1 to 10
               seconds; it becomes silent and square, and brings the frame to
               life: a living portrait. Its first frame serves as the photo
               (Questadex, Reverie). Shown large, its settings: <em>Once</em>,{" "}
@@ -764,7 +764,7 @@ export const CHAPITRES: Chapitre[] = [
               the same notebook. Your notes stay on this device and go into your
               backup, never into the worlds you share; they follow the sheet in
               all three languages. Under the text, “＋ Photo or video” adds an
-              album to the note: your photos, drawings, short videos (1 to 4
+              album to the note: your photos, drawings, short videos (1 to 10
               seconds, blended loop), up to 24. Tap a thumbnail to enlarge it,
               move to the next one or remove it; the ✕ in the corner of each thumbnail removes it in one tap.
             </p>
@@ -1319,6 +1319,16 @@ export const CHAPITRES: Chapitre[] = [
             Fellowship boards, the aeroplane rolls and climbs); on arrival (Place badge, “my destination”) it comes down
             to the strip, touches down in a puff of tyre smoke, rolls, stops, and the Fellowship steps off. Tap the screen
             twice: landed. Both cinematics (Questaberge and aeroplanes) share one setting (Journey).
+          </li>
+          <li>
+            <strong>The steam zeppelin</strong> (6.71): the zeppelin comes in two versions. The modern one, and the
+            steampunk one for fantasy worlds: a patched canvas-and-leather envelope hooped with brass, blood-red fins, a
+            wooden ship’s hull for a gondola, golden portholes and two glowing copper funnels. In a Nature map you choose
+            which one when boarding; in the Garage each has its sheet, and the Road offers both.
+          </li>
+          <li>
+            <strong>Longer videos</strong> (6.71): you now keep 1 to 10 seconds of a take (instead of 4), more room for
+            the editing bench.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

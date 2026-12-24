@@ -219,12 +219,15 @@ export const rayonEnveloppe = (x: number) => {
  * Le zeppelin des années folles : l'enveloppe argentée (ses panneaux et ses membrures), quatre empennages
  * bleu nuit filetés d'or, la nacelle crème aux fenêtres éclairées, quatre moteurs sur leurs mâts.
  */
-export function construireZeppelin(): Float32Array {
+export function construireZeppelin(style: 'moderne' | 'steampunk' = 'moderne'): Float32Array {
   const m = new Maille();
   const SEG = 28;
   const TR = 30;
-  const argent: V3 = [0.8, 0.79, 0.74];
-  const membrure: V3 = [0.7, 0.7, 0.67];
+  // 6.71 : la version steampunk : une enveloppe de toile et de cuir rapiécée, cerclée de laiton.
+  const vapeur = style === 'steampunk';
+  const argent: V3 = vapeur ? [0.7, 0.58, 0.4] : [0.8, 0.79, 0.74];
+  const membrure: V3 = vapeur ? [0.8, 0.6, 0.24] : [0.7, 0.7, 0.67];
+  const piece = (i: number, k: number) => vapeur && bruit(i * 3.1, k * 1.7) > 0.86;
   const pt = (i: number, k: number): V3 => {
     const x = L2 - (i / TR) * 2 * L2;
     const r = rayonEnveloppe(x);
@@ -234,11 +237,18 @@ export function construireZeppelin(): Float32Array {
   for (let i = 0; i < TR; i++)
     for (let k = 0; k < SEG; k++) {
       // Les panneaux d'entoilage, un peu plus clairs un sur deux ; une membrure tous les cinq anneaux.
-      const col = i % 5 === 0 ? membrure : k % 2 ? argent : mix3(argent, [0.9, 0.89, 0.84], 0.5);
+      const col: V3 =
+        i % 5 === 0 || (vapeur && k % 7 === 0)
+          ? membrure
+          : piece(i, k)
+            ? [0.48, 0.34, 0.22]
+            : k % 2
+              ? argent
+              : mix3(argent, vapeur ? [0.82, 0.7, 0.5] : [0.9, 0.89, 0.84], 0.5);
       m.quad(pt(i, k), pt(i + 1, k), pt(i + 1, k + 1), pt(i, k + 1), col);
     }
   // Les empennages (en haut, en bas, à bâbord, à tribord) : bleu nuit, le bord d'attaque doré.
-  const nuit: V3 = [0.12, 0.16, 0.32];
+  const nuit: V3 = vapeur ? [0.42, 0.11, 0.09] : [0.12, 0.16, 0.32];
   const or: V3 = [0.86, 0.68, 0.24];
   for (const [cy, cz] of [
     [1, 0],
@@ -263,21 +273,54 @@ export function construireZeppelin(): Float32Array {
     m.tri(ch(0), ch(1), [ch(0.5)[0] - 2, ch(0.5)[1], ch(0.5)[2]], or);
     m.tri(ch(1), ch(0), [ch(0.5)[0] - 2, ch(0.5)[1], ch(0.5)[2]], or);
   }
-  // La nacelle, sous l'avant : crème, une bande de fenêtres (lueur la nuit), le nez arrondi par un biseau.
-  const creme: V3 = [0.92, 0.88, 0.76];
-  const yb = -RAYON - 3.2;
-  m.boite([14, yb, -2.6], [32, -RAYON + 0.6, 2.6], creme);
-  m.boite([14.5, yb + 1.1, -2.65], [31.5, yb + 2.3, 2.65], [0.95, 0.78, 0.42], 0.7);
-  for (let k = 0; k < 9; k++) m.boite([15 + k * 1.85, yb + 0.95, -2.7], [15.3 + k * 1.85, yb + 2.45, 2.7], creme);
-  m.quad([32, yb, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, 1.8], [32, yb, 2.6], creme);
-  m.quad([32, -RAYON + 0.6, -2.6], [32, -RAYON + 0.6, 2.6], [34.5, yb + 1.2, 1.8], [34.5, yb + 1.2, -1.8], [0.5, 0.62, 0.7]);
-  m.quad([32, yb, 2.6], [34.5, yb + 1.2, 1.8], [32, -RAYON + 0.6, 2.6], [32, -RAYON + 0.6, 2.6], creme);
-  m.quad([32, yb, -2.6], [32, -RAYON + 0.6, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, -1.8], creme);
+  if (vapeur) {
+    // 6.71 : la nacelle steampunk : une coque de navire en bois, ses hublots de laiton, son bastingage, deux
+    // cheminées de cuivre aux foyers rougeoyants, et les haubans qui la pendent à l'enveloppe.
+    const bois: V3 = [0.42, 0.26, 0.13];
+    const bois2: V3 = [0.5, 0.32, 0.17];
+    const laiton: V3 = [0.84, 0.64, 0.26];
+    const cuivre: V3 = [0.72, 0.38, 0.2];
+    const yb = -RAYON - 6.2;
+    const yh = -RAYON - 1.4;
+    for (let k = 0; k < 4; k++) {
+      const y0 = yb + ((yh - yb) * k) / 4;
+      const y1 = yb + ((yh - yb) * (k + 1)) / 4;
+      const larg = 2.2 + k * 0.7;
+      m.boite([2, y0, -larg], [30, y1, larg], k % 2 ? bois : bois2);
+    }
+    // La proue, en pointe ; la poupe, carrée.
+    m.quad([30, yb, -2.2], [36, yh, 0], [30, yh, -4.3], [30, yb, -2.2], bois2);
+    m.quad([30, yb, 2.2], [30, yh, 4.3], [36, yh, 0], [30, yb, 2.2], bois2);
+    m.quad([30, yh, -4.3], [36, yh, 0], [30, yh, 4.3], [30, yh, -4.3], bois);
+    // Le bastingage de laiton.
+    m.boite([2, yh, -4.4], [30, yh + 0.5, -4.2], laiton);
+    m.boite([2, yh, 4.2], [30, yh + 0.5, 4.4], laiton);
+    // Les hublots, qui luisent le soir.
+    for (let k = 0; k < 10; k++) for (const sz of [1, -1]) m.boite([4 + k * 2.6, yb + 2.3, sz * 3.6 - 0.05], [4.9 + k * 2.6, yb + 3.2, sz * 3.6 + 0.05], laiton, 0.75);
+    // Les cheminées et leurs foyers.
+    for (const x of [6, 9.5]) {
+      m.boite([x - 0.7, yh, -0.7], [x + 0.7, yh + 4.2, 0.7], cuivre);
+      m.boite([x - 0.85, yh + 4.2, -0.85], [x + 0.85, yh + 4.6, 0.85], laiton, 0.9);
+    }
+    // Les haubans.
+    for (const x of [5, 16, 27]) for (const sz of [1, -1]) m.boite([x - 0.1, yh, sz * 4 - 0.1], [x + 0.1, -RAYON * 0.7, sz * 4 + 0.1], [0.3, 0.24, 0.16]);
+  } else {
+    // La nacelle, sous l'avant : crème, une bande de fenêtres (lueur la nuit), le nez arrondi par un biseau.
+    const creme: V3 = [0.92, 0.88, 0.76];
+    const yb = -RAYON - 3.2;
+    m.boite([14, yb, -2.6], [32, -RAYON + 0.6, 2.6], creme);
+    m.boite([14.5, yb + 1.1, -2.65], [31.5, yb + 2.3, 2.65], [0.95, 0.78, 0.42], 0.7);
+    for (let k = 0; k < 9; k++) m.boite([15 + k * 1.85, yb + 0.95, -2.7], [15.3 + k * 1.85, yb + 2.45, 2.7], creme);
+    m.quad([32, yb, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, 1.8], [32, yb, 2.6], creme);
+    m.quad([32, -RAYON + 0.6, -2.6], [32, -RAYON + 0.6, 2.6], [34.5, yb + 1.2, 1.8], [34.5, yb + 1.2, -1.8], [0.5, 0.62, 0.7]);
+    m.quad([32, yb, 2.6], [34.5, yb + 1.2, 1.8], [32, -RAYON + 0.6, 2.6], [32, -RAYON + 0.6, 2.6], creme);
+    m.quad([32, yb, -2.6], [32, -RAYON + 0.6, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, -1.8], creme);
+  }
   // Une coursive de passagers, plus en arrière, discrète : une ligne de hublots dorés.
   for (let k = 0; k < 14; k++) for (const s of [1, -1]) m.boite([4 - k * 2.2, -RAYON * 0.55, s * RAYON * 0.83], [4.8 - k * 2.2, -RAYON * 0.45, s * RAYON * 0.84], [0.95, 0.8, 0.45], 0.6);
   // Les moteurs : des nacelles fuselées sur leurs mâts.
   for (const [x, s, y] of MOTEURS) {
-    m.boite([x - 3.2, y - 1.1, s - 1.1], [x + 2.2, y + 1.1, s + 1.1], [0.55, 0.55, 0.56]);
+    m.boite([x - 3.2, y - 1.1, s - 1.1], [x + 2.2, y + 1.1, s + 1.1], vapeur ? [0.8, 0.6, 0.25] : [0.55, 0.55, 0.56]);
     // Un étai horizontal jusqu'à la nacelle du moteur, et un mât qui remonte dans l'enveloppe.
     m.boite([x - 0.4, y + 0.5, Math.min(s * 0.8, s)], [x + 0.4, y + 1.1, Math.max(s * 0.8, s)], [0.35, 0.35, 0.36]);
     m.boite([x - 0.4, y + 0.5, s * 0.8 - 0.25], [x + 0.4, y + 6, s * 0.8 + 0.25], [0.35, 0.35, 0.36]);
@@ -573,6 +616,8 @@ export interface SceneAerienne {
   zep: { pos: V3; cap: number; tangage: number; roulis: number; helices: number };
   /** 6.70 : ce qu'on pilote (le zeppelin, par défaut, ou l'avion). */
   appareil?: 'zep' | 'avion';
+  /** 6.71 : le zeppelin moderne, ou sa version steampunk. */
+  zepStyle?: 'moderne' | 'steampunk';
   /** 6.70 : l'autre, garé (au sol, ou amarré), s'il est là. */
   gare?: { appareil: 'zep' | 'avion'; pos: V3; cap: number; tangage: number };
   /** L'ombre au sol : sa force (0 à 1). */
@@ -724,6 +769,7 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const bz = (nat.b.y + 0.5) * METRES_PAR_CASE;
   const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
   const tZep = tampon(construireZeppelin());
+  const tZepVapeur = tampon(construireZeppelin('steampunk'));
   const tHelice = tampon(construireHelice());
   const tAvion = tampon(construireAvion());
   const tHeliceAvion = tampon(construireHeliceAvion());
@@ -815,7 +861,7 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       // Ce qu'on pilote, puis l'autre, garé.
       const dessinerAppareil = (quoi: 'zep' | 'avion', mz: M4, helices: number) => {
         gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
-        const corps = quoi === 'avion' ? tAvion : tZep;
+        const corps = quoi === 'avion' ? tAvion : s.zepStyle === 'steampunk' ? tZepVapeur : tZep;
         lierMaille(maille, corps.b);
         gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
         // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.

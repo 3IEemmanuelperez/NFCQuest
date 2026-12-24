@@ -409,6 +409,7 @@ export function PartieZeppelin({
         couverture: mt.couverture,
         zep: { pos: [v.x, v.y, v.z], cap: v.cap, tangage, roulis, helices },
         appareil,
+        zepStyle: nat.zepStyle ?? 'moderne',
         ...(gare ? { gare } : {}),
         // L'ombre s'efface avec la hauteur (et la nuit, et sous les nuages).
         ombre: Math.max(0, 0.55 - (v.y - sol) / (A ? 500 : 900)) * (1 - as.nuit) * (1 - mt.gris * 0.8),

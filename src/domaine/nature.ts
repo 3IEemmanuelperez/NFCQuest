@@ -45,6 +45,8 @@ export interface Nature {
   /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. */
   zep?: { x: number; y: number; cap: number; pose: boolean };
   aBord?: boolean;
+  /** 6.71 : le zeppelin moderne (par défaut), ou sa version steampunk (choisie en montant à bord). */
+  zepStyle?: 'moderne' | 'steampunk';
   /** 6.70 : l'avion (un bimoteur d'après-guerre) : où il est, son cap, au sol ou en l'air ; et nous à bord. */
   av?: { x: number; y: number; cap: number; pose: boolean };
   aBordAvion?: boolean;
