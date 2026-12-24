@@ -434,6 +434,8 @@ export function OngletDes({
   const e = useDes();
   const dernier = e.historique[0];
   const [vue, setVue] = useState<'des' | 'oracle' | 'songe' | 'carte' | 'stats'>('des');
+  const [caches, setCaches] = useState(reglages().modulesCaches);
+  useEffect(() => abonnerReglages((r) => setCaches(r.modulesCaches)), []);
   // 6.50 : un bâtiment de la ville ouvre le Songe (des photos), ou son banc de montage (un film).
   const nav = useNavigation();
   useEffect(() => {
@@ -460,9 +462,12 @@ export function OngletDes({
       <button role="tab" aria-selected={vue === 'oracle'} class={vue === 'oracle' ? 'choix actif' : 'choix'} onClick={() => setVue('oracle')}>
         {t('des.ongletOracle')}
       </button>
-      <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
-        {t('des.ongletSonge')}
-      </button>
+      {/* 6.67 : le Songe (et son banc de montage) se cache en interface épurée, sauf quand on y est. */}
+      {(vue === 'songe' || !caches.includes('songe')) && (
+        <button role="tab" aria-selected={vue === 'songe'} class={vue === 'songe' ? 'choix actif' : 'choix'} onClick={() => setVue('songe')}>
+          {t('des.ongletSonge')}
+        </button>
+      )}
       <button role="tab" aria-selected={vue === 'stats'} class={vue === 'stats' ? 'choix actif' : 'choix'} onClick={() => setVue('stats')}>
         {t('des.ongletStats')}
       </button>

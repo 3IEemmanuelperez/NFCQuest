@@ -6342,6 +6342,11 @@ main.grimoire-ouvert > [data-colonne='des'] {
   padding: 0 1.5rem calc(env(safe-area-inset-bottom) + 1.25rem);
   text-align: center;
 }
+.bienvenue-modules {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  opacity: 0.8;
+}
 .bienvenue-points {
   display: flex;
   justify-content: center;

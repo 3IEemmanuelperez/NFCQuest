@@ -1309,6 +1309,13 @@ export const CHAPITRES: Chapitre[] = [
             lo compra»: pasa a ser suyo (♛) y deja de estar en venta.
           </li>
           <li>
+            <strong>Interfaz depurada, completa o a la carta</strong> (6.67): en los Ajustes, «Interfaz». Depurada,
+            Questaria muestra lo esencial para empezar: el diario y sus insignias, los dados (con el Oráculo y los
+            Datos), la Comunidad, el Bestiario, el Combate, las Reglas, el Libro de lugares y el Atlas. Completa,
+            lo muestra todo. A la carta, cada módulo se marca. Nunca se borra nada, y una insignia tocada siempre abre su
+            módulo. Una instalación nueva arranca depurada; una app que ya tiene misiones sigue completa.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

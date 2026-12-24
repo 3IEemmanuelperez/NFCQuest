@@ -80,6 +80,8 @@ export function Bienvenue({ onFin, onNotice, onLivres }: { onFin: () => void; on
             <span key={k} class={k === i ? 'actif' : ''} />
           ))}
         </div>
+        {/* 6.67 : l'interface démarre épurée ; tout se déverrouille dans les Réglages. */}
+        {dernier && reg.modulesCaches.length > 0 && <p class="bienvenue-modules">{t('bienvenue.modules')}</p>}
         {dernier ? (
           <div class="bienvenue-boutons">
             <button class="bouton" onClick={() => fermer(onNotice)}>

@@ -11,6 +11,7 @@ import { EcranQuestadex } from './questadex';
 import { EcranAtlas } from './atlas';
 import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
+import { useReglages } from './reglages';
 
 const NOMS = table<OngletHaut>({
   compagnie: 'grimoire.compagnie',
@@ -45,6 +46,9 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   }, [combatAuCentre]);
   // Chaque onglet n'est monté qu'une fois visité, puis gardé : une saisie en cours survit aux allers-retours.
   const [visites, setVisites] = useState(new Set<OngletHaut>([nav.haut]));
+  // 6.67 : un onglet caché (interface épurée) reste visible tant qu'on y est.
+  const caches = useReglages().modulesCaches;
+  const montre = (o: OngletHaut) => o === nav.haut || !(caches as string[]).includes(o);
   useEffect(() => {
     setVisites((v) => (v.has(nav.haut) ? v : new Set([...v, nav.haut])));
   }, [nav.haut]);
@@ -52,7 +56,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   return (
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
-        {(['compagnie', 'bestiaire', 'questadex', 'atlas', 'sorts', 'combat', 'regles'] as const).map((o) => (
+        {(['compagnie', 'bestiaire', 'questadex', 'atlas', 'sorts', 'combat', 'regles'] as const).filter(montre).map((o) => (
           <button
             key={o}
             role="tab"

@@ -1301,6 +1301,13 @@ export const CHAPITRES: Chapitre[] = [
             Compagnie l’achète » : il devient le sien (♛) et n’est plus à vendre.
           </li>
           <li>
+            <strong>Interface épurée, complète ou à la carte</strong> (6.67) : dans les Réglages, « Interface ». Épurée,
+            Questaria montre l’essentiel pour commencer : le journal et ses badges, les dés (avec l’Oracle et les Stats),
+            la Compagnie, le Bestiaire, le Combat, les Règles, le Carnet de lieux et l’Atlas. Complète, elle montre tout.
+            À la carte, chaque module se coche. Rien n’est jamais effacé, et un badge touché ouvre toujours son module.
+            Une nouvelle installation démarre épurée ; une app qui a déjà des quêtes reste complète.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

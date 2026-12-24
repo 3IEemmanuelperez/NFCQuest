@@ -1277,6 +1277,13 @@ export const CHAPITRES: Chapitre[] = [
             buys it”: it becomes theirs (♛) and is no longer for sale.
           </li>
           <li>
+            <strong>Streamlined, complete or pick-and-choose interface</strong> (6.67): in the Settings, “Interface”.
+            Streamlined, Questaria shows the essentials to begin: the journal and its badges, the dice (with the Oracle
+            and the Stats), the Fellowship, the Bestiary, Combat, the Rules, the Book of places and the Atlas. Complete,
+            it shows everything. Pick and choose, each module is ticked. Nothing is ever erased, and a tapped badge
+            always opens its module. A new install starts streamlined; an app that already has quests stays complete.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

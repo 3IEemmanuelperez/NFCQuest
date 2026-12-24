@@ -18,6 +18,8 @@ import { BandeauJour } from "./photo";
 import { CarteAventure } from "./aventureJeu";
 import { lireRetourVille } from "../domaine/donjon";
 import { t } from "../i18n";
+import { useReglages } from "./reglages";
+import type { ModuleCachable } from "../domaine/modules";
 import { BandeauVoyage } from "./paysage";
 import { actionsOuvertes, resumeAction, type ActionRecit } from "../domaine/actionRecit";
 import { surImages, useAvecPortrait, VignetteMoment } from "./portrait";
@@ -92,6 +94,8 @@ export function TableauDeBord({
   onAction: (id?: Id) => void;
 }) {
   const [etat, setEtat] = useState<EtatJeu>();
+  const reg = useReglages();
+  const vu = (m: ModuleCachable) => !reg.modulesCaches.includes(m);
   const [entrees, setEntrees] = useState<Entree[]>([]);
   const [quetes, setQuetes] = useState<Quete[]>([]);
   /** Le journal montré : celui de la quête suivie, sauf si l'on en choisit un autre. */
@@ -279,20 +283,23 @@ export function TableauDeBord({
       </details>
 
       <div class="tuiles">
-        <Tuile
-          icone="aventure"
-          nom={t("accueil.aventures")}
-          large
-          onClick={() => onAventures()}
-        />
-        <Tuile icone="carte" nom={t("accueil.atlas")} large onClick={onCarte} />
-        <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={() => onDonjons()} />
+        {/* 6.67 : en interface épurée (ou à la carte), certains modules se cachent ; rien n'est effacé. */}
+        {vu("aventures") && (
+          <Tuile
+            icone="aventure"
+            nom={t("accueil.aventures")}
+            large
+            onClick={() => onAventures()}
+          />
+        )}
+        {vu("atlas") && <Tuile icone="carte" nom={t("accueil.atlas")} large onClick={onCarte} />}
+        {vu("donjons") && <Tuile icone="donjon" nom={t("accueil.donjons")} large onClick={() => onDonjons()} />}
         {/* 6.42 : les voyages étoilés. */}
-        <Tuile icone="route" nom={t("accueil.voyages")} large onClick={onVoyages} />
-        <Tuile icone="inventaire" nom={t("accueil.inventaire")} onClick={onInventaire} />
-        <Tuile icone="fil" nom={t("accueil.fils")} onClick={onFils} />
-        <Tuile icone="lieu" nom={t("accueil.lieux")} onClick={onCarnet} />
-        <Tuile icone="pnj" nom={t("accueil.pnj")} onClick={onCarnetPnj} />
+        {vu("voyages") && <Tuile icone="route" nom={t("accueil.voyages")} large onClick={onVoyages} />}
+        {vu("inventaire") && <Tuile icone="inventaire" nom={t("accueil.inventaire")} onClick={onInventaire} />}
+        {vu("fils") && <Tuile icone="fil" nom={t("accueil.fils")} onClick={onFils} />}
+        {vu("lieux") && <Tuile icone="lieu" nom={t("accueil.lieux")} onClick={onCarnet} />}
+        {vu("pnj") && <Tuile icone="pnj" nom={t("accueil.pnj")} onClick={onCarnetPnj} />}
         <Tuile
           icone="sauvegarde"
           nom={t("accueil.sauvegarde")}

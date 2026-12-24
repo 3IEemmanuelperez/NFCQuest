@@ -2,6 +2,7 @@
 // Gardés dans le navigateur (localStorage), un réglage par clé : les anciennes clés
 // (bruit des dés, journal replié) sont reprises telles quelles, rien ne se perd.
 import { choisirLangue, LANGUES, langueDuTelephone, type Langue } from '../i18n';
+import { normaliserCaches, type ModuleCachable } from './modules';
 
 export type FrequenceRencontres = 'jamais' | 'rares' | 'normales' | 'frequentes';
 
@@ -79,6 +80,8 @@ export interface Reglages {
   groupeAnime: boolean;
   /** 6.63 : le scroll façon démo des années 80 sur la page de garde (décoché par défaut). */
   scrollGarde: boolean;
+  /** 6.67 : les modules cachés (interface épurée, ou à la carte) ; aucun : l'interface complète. */
+  modulesCaches: ModuleCachable[];
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
   beta: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
@@ -116,6 +119,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   donjonCouleurs: false,
   groupeAnime: true,
   scrollGarde: false,
+  modulesCaches: [],
   langue: 'fr',
 };
 
@@ -170,6 +174,7 @@ const CLES: Record<keyof Reglages, string> = {
   donjonCouleurs: 'nfcquest.donjonCouleurs',
   groupeAnime: 'nfcquest.groupeAnime',
   scrollGarde: 'nfcquest.scrollGarde',
+  modulesCaches: 'nfcquest.modulesCaches',
   langue: 'nfcquest.langue',
 };
 
@@ -223,6 +228,7 @@ export function lireReglages(): Reglages {
       else if (k === 'donjonCouleur' && v in NOMS_COULEURS) r.donjonCouleur = v as CouleurDonjon;
       else if (k === 'donjonSet') r.donjonSet = v.slice(0, 64);
       else if (k === 'donjonFuites' && FUITES.includes(Number(v) as FuitesDonjon)) r.donjonFuites = Number(v) as FuitesDonjon;
+      else if (k === 'modulesCaches') r.modulesCaches = normaliserCaches(v.split(','));
       else if (k === 'donjonMeteos') r.donjonMeteos = METEOS_DONJON.filter((m) => v.split(',').includes(m));
       else if (k === 'paysageStyle' && (STYLES_PAYSAGE as string[]).includes(v)) r.paysageStyle = v as StylePaysage;
       else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
@@ -260,6 +266,15 @@ export function changerReglage<K extends keyof Reglages>(k: K, v: Reglages[K]) {
 export function abonnerReglages(f: (r: Reglages) => void): () => void {
   abonnes.add(f);
   return () => abonnes.delete(f);
+}
+
+/** 6.67 : ce réglage a-t-il déjà été enregistré une fois (sinon, c'est le premier lancement) ? */
+export function reglageEnregistre(k: keyof Reglages): boolean {
+  try {
+    return stockage()?.getItem(CLES[k]) != null;
+  } catch {
+    return true;
+  }
 }
 
 /** Pour les tests : oublier la copie en mémoire. */

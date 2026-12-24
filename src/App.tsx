@@ -52,6 +52,8 @@ import { EcranMatin, QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet, OngletCombat, useBattlemapCombat, useCombat } from './ui/melee';
 import { Attente, BaseMuette, ErreursGlobales, Garde } from './ui/Oups';
 import { installerVeille } from './donnees/veille';
+import { changerReglage, reglageEnregistre } from './domaine/reglages';
+import { cachesAuPremierLancement } from './domaine/modules';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import { EcranDonjons } from './ui/donjon';
@@ -186,6 +188,14 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   );
   // 6.65 : le chien de garde de la base (muette sur iPhone : écran noir, boutons sans effet).
   useEffect(() => installerVeille(), []);
+  // 6.67 : au premier lancement, l'interface épurée pour un nouveau venu ; complète si l'app a déjà des quêtes.
+  useEffect(() => {
+    if (reglageEnregistre('modulesCaches')) return;
+    base.quetes
+      .count()
+      .then((n) => changerReglage('modulesCaches', cachesAuPremierLancement(n)))
+      .catch(() => undefined);
+  }, []);
   // Retour dans l'app après 2 minutes d'absence, sans badge entre-temps : l'écran se représente.
   useEffect(() => {
     let cacheeLe: number | undefined;

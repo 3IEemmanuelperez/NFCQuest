@@ -10,6 +10,7 @@ import { nomType } from '../domaine/meteo';
 import { ChoixSetDefaut } from './setsMurs';
 import { revoirBienvenue } from './bienvenue';
 import { ReglagesFonds } from './fond';
+import { basculerModule, CACHES_EPUREE, modeInterface, MODULES } from '../domaine/modules';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -27,6 +28,40 @@ function Case({ k }: { k: CaseReglage }) {
       <input type="checkbox" checked={r[k]} onChange={(e) => changerReglage(k, (e.target as HTMLInputElement).checked)} />
       {t(`reglages.${k}`)}
     </label>
+  );
+}
+
+/** 6.67 : l'interface, épurée ou complète ; à la carte, chaque module se coche. */
+function ChoixInterface() {
+  const r = useReglages();
+  const mode = modeInterface(r.modulesCaches);
+  const [carte, setCarte] = useState(mode === 'carte');
+  return (
+    <>
+      <h2>{t('reglages.interface')}</h2>
+      <div class="rangee">
+        <button class={mode === 'epuree' && !carte ? 'choix actif' : 'choix'} onClick={() => (setCarte(false), changerReglage('modulesCaches', [...CACHES_EPUREE]))}>
+          {t('reglages.interface.epuree')}
+        </button>
+        <button class={mode === 'complete' && !carte ? 'choix actif' : 'choix'} onClick={() => (setCarte(false), changerReglage('modulesCaches', []))}>
+          {t('reglages.interface.complete')}
+        </button>
+        <button class={carte || mode === 'carte' ? 'choix actif' : 'choix'} onClick={() => setCarte(true)}>
+          {t('reglages.interface.carte')}
+        </button>
+      </div>
+      <p class="contexte">{t('reglages.interface.aide')}</p>
+      {(carte || mode === 'carte') && (
+        <div class="grille-choix">
+          {MODULES.map((m) => (
+            <label key={m} class="case-option">
+              <input type="checkbox" checked={!r.modulesCaches.includes(m)} onChange={() => changerReglage('modulesCaches', basculerModule(r.modulesCaches, m))} />
+              <span>{t(`module.${m}`)}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -59,6 +94,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             <p class="contexte">{t('reglages.langue.aide')}</p>
           </>
         )}
+
+        {/* 6.67 : l'interface épurée, complète, ou à la carte. */}
+        <ChoixInterface />
 
         {/* 6.12 : le mode grimoire, sur les grands écrans tenus à l'horizontale. */}
         <h2>{t('reglages.ecran')}</h2>
