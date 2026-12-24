@@ -1246,6 +1246,22 @@ export const CHAPITRES: Chapitre[] = [
             en el Diario. «CSV» exporta el relieve.
           </li>
           <li>
+            <strong>🎈 El zepelín</strong> (Beta, 6.61): al crear una Naturaleza se eligen de 1 a 4 niveles; forman
+            un solo gran país, ordenado en cuadro como el mar (se pasa de uno a otro a pie, sin borde); con tres
+            niveles, el cuarto restante es un mar interior. Un zepelín de los años locos está amarrado cerca del
+            punto A: se le ve flotar sobre la hierba, y está en el mapa. Caminar hasta él propone «Embarcar»:
+            despega solo, la cámara lo mira de costado dejar el suelo y luego se desliza detrás de él. En vuelo, en
+            3D, visto desde atrás: ↶ ↷ (mantenidos) lo hacen virar, ▲ ▼ regulan los motores (12, 24, 40 km/h:
+            estamos aquí para soñar), y sigue el relieve desde lo alto. Deslizar sobre la vista hace girar la
+            cámara; «Vista trasera» la devuelve. «Posarse» lo deja en tierra firme (ni agua ni rocas); posado,
+            «Despegar» o «Desembarcar»: se sigue a pie, el zepelín queda amarrado donde se dejó, y se retoma
+            cuando se quiera. El cielo sigue la hora, y el tiempo del día vale también allá arriba (nubes,
+            lluvia, niebla). El mapa del país, dibujado por la aplicación como un mapa de atlas (tintas de
+            altitud, relieve sombreado, nieves eternas, curvas de nivel, bosques, rosa de los vientos, cartela,
+            escala), está en el Atlas y a pantalla completa («Mapa», zoom ×1, ×2, ×4): se ven el fuego, el zepelín
+            y la Compañía. Requiere WebGL.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

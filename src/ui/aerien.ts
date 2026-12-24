@@ -1,0 +1,671 @@
+// 6.61 : le moteur WebGL du zeppelin, sans bibliothèque. Le ciel (dégradé, soleil, nuages, étoiles), puis le
+// relief de la Nature en maillage (ses couleurs d'altitude, ses pentes de roche, ses neiges, l'ombre du
+// zeppelin qui glisse dessus), les forêts, la tour du feu, l'eau qui reflète le ciel ; le zeppelin lui-même,
+// ses hélices qui tournent ; enfin des nuages doux, en billboards, que l'on traverse lentement.
+import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, type Nature } from '../domaine/nature';
+
+export type V3 = [number, number, number];
+type M4 = Float32Array;
+
+/** L'échelle des hauteurs : un cran de la carte (0 à 255) vaut tant de mètres ; l'eau est à zéro. */
+export const METRES_PAR_CRAN = 2.6;
+export const altitudeSol = (h: number) => (Math.max(h, EAU - 6) - EAU) * METRES_PAR_CRAN;
+/** Le sol (en mètres) sous un point du monde (x est, z sud, en mètres). */
+export function solEn(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, x: number, z: number): number {
+  const cx = x / METRES_PAR_CASE - 0.5;
+  const cz = z / METRES_PAR_CASE - 0.5;
+  return adoucirBord(altitudeSol(hauteurEn(nat.hm, nat.n, cx, cz, lignesDe(nat))), Math.min(cx, cz, nat.n - 1 - cx, lignesDe(nat) - 1 - cz));
+}
+
+/** Au bord du monde, le relief descend doucement dans la mer (sur huit cases), au lieu d'une falaise coupée net. */
+export const BORD_DOUX = 8;
+export function adoucirBord(y: number, bord: number): number {
+  const f = Math.max(0, Math.min(1, bord / BORD_DOUX));
+  const k = f * f * (3 - 2 * f);
+  return y * k + -14 * (1 - k);
+}
+
+// ---------------------------------------------------------------- les petites maths
+
+const norm = (v: V3): V3 => {
+  const l = Math.hypot(...v) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
+const cr = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function mult(a: M4, b: M4): M4 {
+  const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = a[i]! * b[j * 4]! + a[4 + i]! * b[j * 4 + 1]! + a[8 + i]! * b[j * 4 + 2]! + a[12 + i]! * b[j * 4 + 3]!;
+  return o;
+}
+function perspective(fov: number, asp: number, near: number, far: number): M4 {
+  const f = 1 / Math.tan(fov / 2);
+  return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
+}
+/** Un modèle : tourné de `cap` autour de la verticale (0 = la proue vers l'est), incliné, puis placé. */
+export function modele(cap: number, tangage: number, roulis: number, pos: V3, k = 1): M4 {
+  const cy = Math.cos(cap);
+  const sy = Math.sin(cap);
+  const cp = Math.cos(tangage);
+  const sp = Math.sin(tangage);
+  const cz = Math.cos(roulis);
+  const sz = Math.sin(roulis);
+  // Le maillage a sa proue vers +x ; tangage autour de z, roulis autour de x, cap autour de y (vers le sud quand cap = π/2).
+  const R = (a: V3): V3 => {
+    let [x, y, z] = a;
+    [y, z] = [y * cz - z * sz, y * sz + z * cz];
+    [x, y] = [x * cp - y * sp, x * sp + y * cp];
+    return [x * cy - z * sy, y, x * sy + z * cy];
+  };
+  const ex = R([k, 0, 0]);
+  const ey = R([0, k, 0]);
+  const ez = R([0, 0, k]);
+  return new Float32Array([ex[0], ex[1], ex[2], 0, ey[0], ey[1], ey[2], 0, ez[0], ez[1], ez[2], 0, pos[0], pos[1], pos[2], 1]);
+}
+
+// ---------------------------------------------------------------- les maillages
+
+/** Un maillage simple : position, normale, couleur (rvb) et lueur, à la suite (10 flottants par sommet). */
+class Maille {
+  s: number[] = [];
+  tri(a: V3, b: V3, c: V3, col: V3, lueur = 0) {
+    const n = norm(cr([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]));
+    for (const p of [a, b, c]) this.s.push(...p, ...n, ...col, lueur);
+  }
+  quad(a: V3, b: V3, c: V3, d: V3, col: V3, lueur = 0) {
+    this.tri(a, b, c, col, lueur);
+    this.tri(a, c, d, col, lueur);
+  }
+  boite(min: V3, max: V3, col: V3, lueur = 0) {
+    const [x0, y0, z0] = min;
+    const [x1, y1, z1] = max;
+    this.quad([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], col, lueur);
+    this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], col, lueur);
+    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], col, lueur);
+    this.quad([x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0], col, lueur);
+    this.quad([x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1], col, lueur);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], col, lueur);
+  }
+}
+
+const mix3 = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+const bruit = (x: number, y: number) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+/** La couleur du relief : sous l'eau, la grève, les prés, les forêts, la lande, la roche, la neige. */
+export function couleurRelief(h: number, pente: number, x: number, y: number): V3 {
+  const v = (bruit(x, y) - 0.5) * 0.08;
+  let c: V3;
+  if (h <= EAU) c = mix3([0.55, 0.5, 0.36], [0.2, 0.32, 0.36], Math.min(1, (EAU - h) / 25));
+  else if (h < EAU + 6) c = [0.82, 0.75, 0.52];
+  else if (h < BAS) c = mix3([0.42, 0.62, 0.26], [0.3, 0.52, 0.2], (h - EAU) / (BAS - EAU));
+  else if (h < MOYEN) c = mix3([0.24, 0.42, 0.17], [0.47, 0.44, 0.3], (h - BAS) / (MOYEN - BAS));
+  else if (h < ROC) c = mix3([0.5, 0.46, 0.38], [0.56, 0.54, 0.52], (h - MOYEN) / (ROC - MOYEN));
+  else c = [0.58, 0.57, 0.58];
+  // La roche à nu sur les pentes raides ; la neige éternelle au-dessus de 228, et dans les combes un peu plus bas.
+  if (h > EAU + 6 && pente > 0.9) c = mix3(c, [0.45, 0.42, 0.4], Math.min(1, (pente - 0.9) * 1.5));
+  if (h > 228 || (h > 212 && pente < 0.6)) c = mix3(c, [0.95, 0.96, 0.99], Math.min(1, (h - 212) / 16));
+  return [c[0] + v, c[1] + v, c[2] + v * 0.6];
+}
+
+/** Le relief : une grille (décimée pour rester légère), ses normales, ses couleurs ; un ourlet sous les bords. */
+function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): { sommets: Float32Array; indices: Uint16Array } {
+  const n = nat.n;
+  const nh = lignesDe(nat);
+  const pas = Math.max(1, Math.ceil(Math.max(n, nh) / 150));
+  const cols = Math.floor((n - 1) / pas) + 1;
+  const rangs = Math.floor((nh - 1) / pas) + 1;
+  const H = (x: number, y: number) => nat.hm[Math.min(nh - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]!;
+  const s: number[] = [];
+  for (let j = 0; j < rangs; j++)
+    for (let i = 0; i < cols; i++) {
+      const x = i * pas;
+      const y = j * pas;
+      const h = H(x, y);
+      // Au bord du monde, le relief plonge dans la mer (pour qu'on ne voie pas une falaise coupée net).
+      const yy = adoucirBord(altitudeSol(h), Math.min(x, y, n - 1 - x, nh - 1 - y));
+      const gx = (H(x + 1, y) - H(x - 1, y)) * METRES_PAR_CRAN;
+      const gz = (H(x, y + 1) - H(x, y - 1)) * METRES_PAR_CRAN;
+      const nn = norm([-gx, 2 * METRES_PAR_CASE, -gz]);
+      const pente = Math.hypot(gx, gz) / (2 * METRES_PAR_CASE);
+      const c = couleurRelief(h, pente, x, y);
+      s.push(x * METRES_PAR_CASE, yy, y * METRES_PAR_CASE, ...nn, ...c, 0);
+    }
+  const idx: number[] = [];
+  for (let j = 0; j < rangs - 1; j++)
+    for (let i = 0; i < cols - 1; i++) {
+      const a = j * cols + i;
+      idx.push(a, a + cols, a + 1, a + 1, a + cols, a + cols + 1);
+    }
+  return { sommets: new Float32Array(s), indices: new Uint16Array(idx) };
+}
+
+/** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
+function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): Float32Array {
+  const m = new Maille();
+  const n = nat.n;
+  const nh = lignesDe(nat);
+  const H = (x: number, y: number) => nat.hm[Math.min(nh - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]!;
+  let compte = 0;
+  const max = 2600;
+  const pas = Math.max(1, Math.round(Math.sqrt((n * nh) / 9000)));
+  for (let y = 2; y < nh - 2 && compte < max; y += pas)
+    for (let x = 2; x < n - 2 && compte < max; x += pas) {
+      const h = H(x, y);
+      if (h < BAS - 18 || h > MOYEN + 12) continue;
+      const pente = Math.abs(H(x + 1, y) - H(x - 1, y)) + Math.abs(H(x, y + 1) - H(x, y - 1));
+      if (pente > 14) continue;
+      // Des bosquets : la densité suit un bruit doux.
+      const d = 0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(y * 0.17) * 2) * Math.cos(y * 0.19 - x * 0.07);
+      if (bruit(x, y) > d * 0.9) continue;
+      const wx = (x + bruit(y, x) - 0.5) * METRES_PAR_CASE;
+      const wz = (y + bruit(x + 3, y) - 0.5) * METRES_PAR_CASE;
+      const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh)) - 1;
+      const haut = 9 + bruit(x * 2, y) * 9;
+      const r = haut * 0.32;
+      const vert = mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], bruit(y * 3, x));
+      const sommet: V3 = [wx, base + haut, wz];
+      for (let k = 0; k < 6; k++) {
+        const a0 = (k / 6) * Math.PI * 2;
+        const a1 = ((k + 1) / 6) * Math.PI * 2;
+        m.tri(sommet, [wx + Math.cos(a1) * r, base + haut * 0.18, wz + Math.sin(a1) * r], [wx + Math.cos(a0) * r, base + haut * 0.18, wz + Math.sin(a0) * r], vert);
+      }
+      m.boite([wx - 0.5, base, wz - 0.5], [wx + 0.5, base + haut * 0.2, wz + 0.5], [0.3, 0.2, 0.12]);
+      compte++;
+    }
+  return new Float32Array(m.s);
+}
+
+/** La tour du point B : une flèche de pierre ronde, un créneau, et son feu (lumineux). */
+function construireTour(x: number, z: number, sol: number): Float32Array {
+  const m = new Maille();
+  const pierre: V3 = [0.55, 0.52, 0.47];
+  const N = 10;
+  const anneau = (y: number, r: number) => Array.from({ length: N }, (_, k): V3 => [x + Math.cos((k / N) * Math.PI * 2) * r, y, z + Math.sin((k / N) * Math.PI * 2) * r]);
+  const etages: [number, number][] = [
+    [sol - 4, 9],
+    [sol + 40, 6.5],
+    [sol + 44, 8.5],
+    [sol + 48, 8.5],
+  ];
+  for (let e = 0; e < etages.length - 1; e++) {
+    const a = anneau(...etages[e]!);
+    const b = anneau(...etages[e + 1]!);
+    for (let k = 0; k < N; k++) m.quad(a[k]!, a[(k + 1) % N]!, b[(k + 1) % N]!, b[k]!, e === 1 ? [0.5, 0.47, 0.42] : pierre);
+  }
+  const haut = anneau(sol + 48, 8.5);
+  for (let k = 0; k < N; k++) m.tri([x, sol + 48, z], haut[(k + 1) % N]!, haut[k]!, [0.4, 0.37, 0.33]);
+  // Le brasier : une pyramide de flammes, qui brille d'elle-même.
+  for (let k = 0; k < 6; k++) {
+    const a0 = (k / 6) * Math.PI * 2;
+    const a1 = ((k + 1) / 6) * Math.PI * 2;
+    m.tri([x, sol + 60, z], [x + Math.cos(a1) * 4, sol + 48.5, z + Math.sin(a1) * 4], [x + Math.cos(a0) * 4, sol + 48.5, z + Math.sin(a0) * 4], [1, 0.55, 0.15], 1);
+  }
+  return new Float32Array(m.s);
+}
+
+/** Le profil de l'enveloppe : un fuseau, plus ventru vers l'avant (la proue vers +x). */
+const L2 = 46;
+const RAYON = 11.5;
+export const rayonEnveloppe = (x: number) => {
+  const u = x / L2;
+  if (Math.abs(u) >= 1) return 0;
+  return RAYON * Math.pow(1 - u * u, 0.55) * (1 + 0.06 * u);
+};
+
+/**
+ * Le zeppelin des années folles : l'enveloppe argentée (ses panneaux et ses membrures), quatre empennages
+ * bleu nuit filetés d'or, la nacelle crème aux fenêtres éclairées, quatre moteurs sur leurs mâts.
+ */
+export function construireZeppelin(): Float32Array {
+  const m = new Maille();
+  const SEG = 28;
+  const TR = 30;
+  const argent: V3 = [0.8, 0.79, 0.74];
+  const membrure: V3 = [0.7, 0.7, 0.67];
+  const pt = (i: number, k: number): V3 => {
+    const x = L2 - (i / TR) * 2 * L2;
+    const r = rayonEnveloppe(x);
+    const a = (k / SEG) * Math.PI * 2;
+    return [x, Math.cos(a) * r, Math.sin(a) * r];
+  };
+  for (let i = 0; i < TR; i++)
+    for (let k = 0; k < SEG; k++) {
+      // Les panneaux d'entoilage, un peu plus clairs un sur deux ; une membrure tous les cinq anneaux.
+      const col = i % 5 === 0 ? membrure : k % 2 ? argent : mix3(argent, [0.9, 0.89, 0.84], 0.5);
+      m.quad(pt(i, k), pt(i + 1, k), pt(i + 1, k + 1), pt(i, k + 1), col);
+    }
+  // Les empennages (en haut, en bas, à bâbord, à tribord) : bleu nuit, le bord d'attaque doré.
+  const nuit: V3 = [0.12, 0.16, 0.32];
+  const or: V3 = [0.86, 0.68, 0.24];
+  for (const [cy, cz] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const) {
+    const r0 = rayonEnveloppe(-30);
+    const r1 = rayonEnveloppe(-43);
+    const ext = 9;
+    const a: V3 = [-28, cy * r0 * 0.95, cz * r0 * 0.95];
+    const b: V3 = [-44, cy * r1, cz * r1];
+    const c: V3 = [-46, cy * (r1 + ext), cz * (r1 + ext)];
+    const d: V3 = [-36, cy * (r0 + ext * 0.85), cz * (r0 + ext * 0.85)];
+    m.quad(a, b, c, d, nuit);
+    m.quad(d, c, b, a, nuit);
+    // Le liseré d'or, et un chevron art déco.
+    const e: V3 = [a[0] - 0.6, a[1] + cy * 0.4, a[2] + cz * 0.4];
+    m.quad(a, d, [d[0] - 1.2, d[1], d[2]], [e[0] - 0.6, e[1], e[2]], or);
+    m.quad(e, [e[0] - 0.6, e[1], e[2]], [d[0] - 1.2, d[1], d[2]], d, or);
+    const ch = (f: number): V3 => [-36 - f * 6, cy * (r0 + ext * 0.5 * f + 2), cz * (r0 + ext * 0.5 * f + 2)];
+    m.tri(ch(0), ch(1), [ch(0.5)[0] - 2, ch(0.5)[1], ch(0.5)[2]], or);
+    m.tri(ch(1), ch(0), [ch(0.5)[0] - 2, ch(0.5)[1], ch(0.5)[2]], or);
+  }
+  // La nacelle, sous l'avant : crème, une bande de fenêtres (lueur la nuit), le nez arrondi par un biseau.
+  const creme: V3 = [0.92, 0.88, 0.76];
+  const yb = -RAYON - 3.2;
+  m.boite([14, yb, -2.6], [32, -RAYON + 0.6, 2.6], creme);
+  m.boite([14.5, yb + 1.1, -2.65], [31.5, yb + 2.3, 2.65], [0.95, 0.78, 0.42], 0.7);
+  for (let k = 0; k < 9; k++) m.boite([15 + k * 1.85, yb + 0.95, -2.7], [15.3 + k * 1.85, yb + 2.45, 2.7], creme);
+  m.quad([32, yb, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, 1.8], [32, yb, 2.6], creme);
+  m.quad([32, -RAYON + 0.6, -2.6], [32, -RAYON + 0.6, 2.6], [34.5, yb + 1.2, 1.8], [34.5, yb + 1.2, -1.8], [0.5, 0.62, 0.7]);
+  m.quad([32, yb, 2.6], [34.5, yb + 1.2, 1.8], [32, -RAYON + 0.6, 2.6], [32, -RAYON + 0.6, 2.6], creme);
+  m.quad([32, yb, -2.6], [32, -RAYON + 0.6, -2.6], [34.5, yb + 1.2, -1.8], [34.5, yb + 1.2, -1.8], creme);
+  // Une coursive de passagers, plus en arrière, discrète : une ligne de hublots dorés.
+  for (let k = 0; k < 14; k++) for (const s of [1, -1]) m.boite([4 - k * 2.2, -RAYON * 0.55, s * RAYON * 0.83], [4.8 - k * 2.2, -RAYON * 0.45, s * RAYON * 0.84], [0.95, 0.8, 0.45], 0.6);
+  // Les moteurs : des nacelles fuselées sur leurs mâts.
+  for (const [x, s, y] of MOTEURS) {
+    m.boite([x - 3.2, y - 1.1, s - 1.1], [x + 2.2, y + 1.1, s + 1.1], [0.55, 0.55, 0.56]);
+    // Un étai horizontal jusqu'à la nacelle du moteur, et un mât qui remonte dans l'enveloppe.
+    m.boite([x - 0.4, y + 0.5, Math.min(s * 0.8, s)], [x + 0.4, y + 1.1, Math.max(s * 0.8, s)], [0.35, 0.35, 0.36]);
+    m.boite([x - 0.4, y + 0.5, s * 0.8 - 0.25], [x + 0.4, y + 6, s * 0.8 + 0.25], [0.35, 0.35, 0.36]);
+  }
+  return new Float32Array(m.s);
+}
+
+/** Les quatre moteurs : leur position (x, côté z, hauteur y) ; l'hélice tourne à l'arrière de chacun. */
+export const MOTEURS: [number, number, number][] = [
+  [-6, 13.5, -8],
+  [-6, -13.5, -8],
+  [-20, 12, -6],
+  [-20, -12, -6],
+];
+
+/** Une hélice : deux pales, dans le plan (y, z), à placer derrière un moteur. */
+function construireHelice(): Float32Array {
+  const m = new Maille();
+  const bois: V3 = [0.42, 0.28, 0.15];
+  for (const s of [1, -1]) {
+    m.quad([0, 0, -0.3], [0, s * 3.2, -0.45], [0, s * 3.2, 0.45], [0, 0, 0.3], bois);
+    m.quad([0, 0, 0.3], [0, s * 3.2, 0.45], [0, s * 3.2, -0.45], [0, 0, -0.3], bois);
+  }
+  return new Float32Array(m.s);
+}
+
+// ---------------------------------------------------------------- les shaders
+
+const VS_PLEIN = `
+attribute vec2 aPos; varying vec2 vNdc;
+void main() { vNdc = aPos; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const CIEL = `
+uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNuit; uniform float uCouv; uniform float uT;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { s += a * bruit(p); p *= 2.03; a *= 0.5; } return s; }
+vec3 ciel(vec3 d) {
+  float h = max(d.y, 0.0);
+  vec3 c = mix(uHorizon, uZenith, pow(h, 0.55));
+  float s = max(dot(d, uSoleil), 0.0);
+  c += uCoulSoleil * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.22) * (1.0 - uNuit * 0.85);
+  if (d.y > 0.01) {
+    vec2 q = d.xz / d.y * 0.6 + vec2(uT * 0.004, uT * 0.002);
+    float n = fbm(q * 1.3);
+    float nuage = smoothstep(0.62 - uCouv * 0.38, 0.95, n) * smoothstep(0.0, 0.18, d.y);
+    vec3 cn = mix(vec3(1.0), uHorizon, 0.25) * (0.6 + 0.5 * pow(s, 3.0)) * (1.0 - uNuit * 0.8);
+    c = mix(c, cn, nuage * 0.85);
+    if (uNuit > 0.3) { vec2 e = floor(d.xz / (d.y + 0.2) * 180.0); float st = step(0.997, h21(e)); c += st * uNuit * (1.0 - nuage) * vec3(0.9); }
+  }
+  return c;
+}`;
+
+const FS_CIEL = `
+precision highp float;
+varying vec2 vNdc;
+uniform vec3 uDroite; uniform vec3 uHaut; uniform vec3 uAvant; uniform float uTanX; uniform float uTanY;
+${CIEL}
+void main() {
+  vec3 d = normalize(uAvant + uDroite * vNdc.x * uTanX + uHaut * vNdc.y * uTanY);
+  vec3 c = ciel(d);
+  // Sous l'horizon (au-delà du monde), la mer lointaine se fond dans la brume.
+  if (d.y < 0.0) c = mix(uHorizon, uHorizon * vec3(0.55, 0.7, 0.85), min(1.0, -d.y * 4.0));
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+const VS_MAILLE = `
+attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol;
+uniform mat4 uModel; uniform mat4 uVP;
+varying vec3 vMonde; varying vec3 vNor; varying vec4 vCol;
+void main() {
+  vec4 m = uModel * vec4(aPos, 1.0);
+  vMonde = m.xyz; vNor = mat3(uModel) * aNor; vCol = aCol;
+  gl_Position = uVP * m;
+}`;
+
+const FS_MAILLE = `
+precision highp float;
+varying vec3 vMonde; varying vec3 vNor; varying vec4 vCol;
+uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon;
+uniform float uNuit; uniform float uVis; uniform vec3 uCam; uniform vec4 uOmbre; uniform float uFeu;
+void main() {
+  vec3 n = normalize(gl_FrontFacing ? vNor : -vNor);
+  float l = dot(n, uSoleil);
+  vec3 amb = mix(uHorizon, uZenith, 0.5 + 0.5 * n.y) * 0.5;
+  float omb = 1.0;
+  // L'ombre douce du zeppelin, qui glisse sur le relief (une ellipse étirée dans l'axe du dirigeable).
+  if (uOmbre.w > 0.0) {
+    vec2 r = vMonde.xz - uOmbre.xy;
+    float c = cos(uOmbre.z); float s = sin(uOmbre.z);
+    vec2 q = vec2(r.x * c + r.y * s, -r.x * s + r.y * c) / vec2(48.0, 14.0);
+    omb = 1.0 - uOmbre.w * (1.0 - smoothstep(0.55, 1.0, length(q)));
+  }
+  vec3 c = vCol.rgb * (amb + uCoulSoleil * max(l * 0.85 + 0.15, 0.0) * omb);
+  c += vCol.rgb * vCol.a * (0.6 + uNuit * 1.6) * (0.85 + 0.15 * uFeu);
+  float d = length(vMonde - uCam);
+  c = mix(c, uHorizon, 1.0 - exp(-d / uVis));
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+const FS_EAU = `
+precision highp float;
+varying vec3 vMonde; varying vec3 vNor; varying vec4 vCol;
+uniform vec3 uCam; uniform float uVis;
+${CIEL}
+void main() {
+  vec3 v = normalize(vMonde - uCam);
+  vec2 p = vMonde.xz * 0.05;
+  vec3 n = normalize(vec3((bruit(p + uT * 0.2) - 0.5) * 0.12, 1.0, (bruit(p.yx - uT * 0.17) - 0.5) * 0.12));
+  vec3 r = reflect(v, n); r.y = abs(r.y) + 0.02;
+  float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);
+  vec3 fond = mix(vec3(0.05, 0.22, 0.28), vec3(0.08, 0.3, 0.32), bruit(p * 0.3)) * (1.0 - uNuit * 0.75);
+  vec3 c = mix(fond, ciel(normalize(r)), clamp(fres, 0.0, 1.0));
+  float d = length(vMonde - uCam);
+  c = mix(c, uHorizon, 1.0 - exp(-d / uVis));
+  gl_FragColor = vec4(c, 0.86);
+}`;
+
+const VS_NUAGE = `
+attribute vec3 aCentre; attribute vec2 aCoin; attribute float aTaille;
+uniform mat4 uVP; uniform vec3 uDroite; uniform vec3 uHaut; uniform vec2 uDerive;
+varying vec2 vUv; varying vec3 vMonde;
+void main() {
+  vec3 c = aCentre + vec3(uDerive.x, 0.0, uDerive.y);
+  vec3 p = c + (uDroite * aCoin.x + uHaut * aCoin.y * 0.6) * aTaille;
+  vUv = aCoin; vMonde = p;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+
+const FS_NUAGE = `
+precision highp float;
+varying vec2 vUv; varying vec3 vMonde;
+uniform vec3 uCam; uniform vec3 uCoul; uniform vec3 uHorizon; uniform float uVis; uniform vec3 uSoleil;
+void main() {
+  float r = length(vUv);
+  float a = smoothstep(1.0, 0.15, r);
+  a *= 0.55;
+  float d = length(vMonde - uCam);
+  // Tout près, le nuage s'efface (on le traverse) ; au loin, il se perd dans la brume.
+  a *= smoothstep(30.0, 140.0, d);
+  vec3 c = mix(uCoul * (0.8 + 0.25 * (1.0 - vUv.y)), uHorizon, 1.0 - exp(-d / uVis));
+  gl_FragColor = vec4(c, a);
+}`;
+
+// ---------------------------------------------------------------- le moteur
+
+export interface SceneAerienne {
+  t: number;
+  cam: V3;
+  cible: V3;
+  soleil: V3;
+  coulSoleil: V3;
+  zenith: V3;
+  horizon: V3;
+  nuit: number;
+  visibilite: number;
+  couverture: number;
+  /** Le zeppelin : position, cap (0 = l'est, π/2 = le sud), tangage, roulis, et l'élan des hélices. */
+  zep: { pos: V3; cap: number; tangage: number; roulis: number; helices: number };
+  /** L'ombre au sol : sa force (0 à 1). */
+  ombre: number;
+  feu: number;
+}
+
+export interface MoteurAerien {
+  dessiner(s: SceneAerienne, L: number, H: number): void;
+  detruire(): void;
+}
+
+interface Prog {
+  p: WebGLProgram;
+  u: (n: string) => WebGLUniformLocation | null;
+  a: (n: string) => number;
+}
+
+/** Les nuages bas : des grappes de billboards, autour du pays, entre 380 et 620 m. */
+function semerNuages(L: number, P: number, couv: number): Float32Array {
+  const out: number[] = [];
+  let s = 7;
+  const h = () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+  const nb = Math.round(16 + couv * 34);
+  for (let g = 0; g < nb; g++) {
+    const cx = -L * 0.2 + h() * L * 1.4;
+    const cz = -P * 0.2 + h() * P * 1.4;
+    const cy = 380 + h() * 240;
+    const k = 3 + Math.floor(h() * 5);
+    for (let i = 0; i < k; i++) {
+      const c: V3 = [cx + (h() - 0.5) * 220, cy + (h() - 0.5) * 40, cz + (h() - 0.5) * 140];
+      const t = 60 + h() * 90;
+      for (const [u, v] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, -1],
+        [1, 1],
+        [-1, 1],
+      ])
+        out.push(...c, u!, v!, t);
+    }
+  }
+  return new Float32Array(out);
+}
+
+export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'b'>, couverture: number): MoteurAerien | undefined {
+  const gl = toile.getContext('webgl', { antialias: true, alpha: false }) as WebGLRenderingContext | null;
+  if (!gl) return undefined;
+  const compiler = (vs: string, fs: string): Prog => {
+    const p = gl.createProgram()!;
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, vs],
+      [gl.FRAGMENT_SHADER, fs],
+    ] as const) {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader');
+      gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'programme');
+    const cu = new Map<string, WebGLUniformLocation | null>();
+    return { p, u: (n) => (cu.has(n) ? cu.get(n)! : (cu.set(n, gl.getUniformLocation(p, n)), cu.get(n)!)), a: (n) => gl.getAttribLocation(p, n) };
+  };
+  const ciel = compiler(VS_PLEIN, FS_CIEL);
+  const maille = compiler(VS_MAILLE, FS_MAILLE);
+  const eau = compiler(VS_MAILLE, FS_EAU);
+  const nuage = compiler(VS_NUAGE, FS_NUAGE);
+  const tampon = (d: Float32Array) => {
+    const b = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    return { b, n: d.length };
+  };
+  const plein = tampon(new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]));
+  const relief = construireRelief(nat);
+  const tRelief = tampon(relief.sommets);
+  const iRelief = gl.createBuffer()!;
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, relief.indices, gl.STATIC_DRAW);
+  const tForets = tampon(construireForets(nat));
+  const bx = (nat.b.x + 0.5) * METRES_PAR_CASE;
+  const bz = (nat.b.y + 0.5) * METRES_PAR_CASE;
+  const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
+  const tZep = tampon(construireZeppelin());
+  const tHelice = tampon(construireHelice());
+  const Lm = nat.n * METRES_PAR_CASE;
+  const Pm = lignesDe(nat) * METRES_PAR_CASE;
+  // L'eau : un grand plan, bien au-delà du pays (la mer qui l'entoure).
+  const E = 40000;
+  const tEau = tampon(new Float32Array([-E, 0, -E, 0, 1, 0, 0, 0, 0, 0, E, 0, E, 0, 1, 0, 0, 0, 0, 0, E, 0, -E, 0, 1, 0, 0, 0, 0, 0, -E, 0, -E, 0, 1, 0, 0, 0, 0, 0, -E, 0, E, 0, 1, 0, 0, 0, 0, 0, E, 0, E, 0, 1, 0, 0, 0, 0, 0]));
+  const tNuages = tampon(semerNuages(Lm, Pm, couverture));
+
+  const lierMaille = (prog: Prog, b: WebGLBuffer) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    const st = 40;
+    for (const [n, t, o] of [
+      ['aPos', 3, 0],
+      ['aNor', 3, 12],
+      ['aCol', 4, 24],
+    ] as const) {
+      const a = prog.a(n);
+      if (a < 0) continue;
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, t, gl.FLOAT, false, st, o);
+    }
+  };
+  const identite = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  return {
+    dessiner(s, L, H) {
+      if (toile.width !== L || toile.height !== H) {
+        toile.width = L;
+        toile.height = H;
+      }
+      gl.viewport(0, 0, L, H);
+      const asp = L / H;
+      const fov = (55 * Math.PI) / 180;
+      const tanY = Math.tan(fov / 2);
+      const avant = norm([s.cible[0] - s.cam[0], s.cible[1] - s.cam[1], s.cible[2] - s.cam[2]]);
+      const droite = norm(cr(avant, [0, 1, 0]));
+      const haut = cr(droite, avant);
+      const vue = new Float32Array([droite[0], haut[0], -avant[0], 0, droite[1], haut[1], -avant[1], 0, droite[2], haut[2], -avant[2], 0, -dot(droite, s.cam), -dot(haut, s.cam), dot(avant, s.cam), 1]);
+      const vp = mult(perspective(fov, asp, 2, 60000), vue);
+      const communs = (prog: Prog) => {
+        const U = prog.u;
+        gl.uniform3fv(U('uSoleil'), s.soleil);
+        gl.uniform3fv(U('uCoulSoleil'), s.coulSoleil);
+        gl.uniform3fv(U('uZenith'), s.zenith);
+        gl.uniform3fv(U('uHorizon'), s.horizon);
+        gl.uniform1f(U('uNuit'), s.nuit);
+        gl.uniform1f(U('uCouv'), s.couverture);
+        gl.uniform1f(U('uT'), s.t);
+        gl.uniform1f(U('uVis'), s.visibilite);
+        gl.uniform3fv(U('uCam'), s.cam);
+      };
+      // 1. Le ciel.
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.useProgram(ciel.p);
+      communs(ciel);
+      gl.uniform3fv(ciel.u('uDroite'), droite);
+      gl.uniform3fv(ciel.u('uHaut'), haut);
+      gl.uniform3fv(ciel.u('uAvant'), avant);
+      gl.uniform1f(ciel.u('uTanX'), tanY * asp);
+      gl.uniform1f(ciel.u('uTanY'), tanY);
+      gl.bindBuffer(gl.ARRAY_BUFFER, plein.b);
+      const ap = ciel.a('aPos');
+      gl.enableVertexAttribArray(ap);
+      gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(ap);
+
+      // 2. Le relief, les forêts, la tour, le zeppelin.
+      gl.enable(gl.DEPTH_TEST);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(maille.p);
+      communs(maille);
+      gl.uniformMatrix4fv(maille.u('uVP'), false, vp);
+      gl.uniform4fv(maille.u('uOmbre'), [s.zep.pos[0], s.zep.pos[2], s.zep.cap, s.ombre]);
+      gl.uniform1f(maille.u('uFeu'), s.feu);
+      gl.uniformMatrix4fv(maille.u('uModel'), false, identite);
+      lierMaille(maille, tRelief.b);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
+      gl.drawElements(gl.TRIANGLES, relief.indices.length, gl.UNSIGNED_SHORT, 0);
+      gl.uniform4fv(maille.u('uOmbre'), [0, 0, 0, 0]);
+      lierMaille(maille, tForets.b);
+      gl.drawArrays(gl.TRIANGLES, 0, tForets.n / 10);
+      lierMaille(maille, tTour.b);
+      gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
+      const mz = modele(s.zep.cap, s.zep.tangage, s.zep.roulis, s.zep.pos);
+      gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
+      lierMaille(maille, tZep.b);
+      gl.drawArrays(gl.TRIANGLES, 0, tZep.n / 10);
+      // Les hélices : chacune tourne derrière son moteur.
+      lierMaille(maille, tHelice.b);
+      MOTEURS.forEach(([x, z, y], i) => {
+        const a = s.zep.helices + i * 0.7;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const loc = new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, x - 3.4, y, z, 1]);
+        gl.uniformMatrix4fv(maille.u('uModel'), false, mult(mz, loc));
+        gl.drawArrays(gl.TRIANGLES, 0, tHelice.n / 10);
+      });
+
+      // 3. L'eau, par-dessus le fond, un peu transparente.
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(eau.p);
+      communs(eau);
+      gl.uniformMatrix4fv(eau.u('uVP'), false, vp);
+      gl.uniformMatrix4fv(eau.u('uModel'), false, identite);
+      lierMaille(eau, tEau.b);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // 4. Les nuages bas, doux, sans écrire la profondeur.
+      gl.depthMask(false);
+      gl.useProgram(nuage.p);
+      gl.uniformMatrix4fv(nuage.u('uVP'), false, vp);
+      gl.uniform3fv(nuage.u('uDroite'), droite);
+      gl.uniform3fv(nuage.u('uHaut'), [0, 1, 0]);
+      gl.uniform2fv(nuage.u('uDerive'), [s.t * 1.2, s.t * 0.5]);
+      gl.uniform3fv(nuage.u('uCam'), s.cam);
+      gl.uniform3fv(nuage.u('uHorizon'), s.horizon);
+      gl.uniform1f(nuage.u('uVis'), s.visibilite);
+      gl.uniform3fv(nuage.u('uCoul'), mix3([1, 1, 1], s.horizon, 0.2).map((v) => v * (1 - s.nuit * 0.75)) as V3);
+      gl.bindBuffer(gl.ARRAY_BUFFER, tNuages.b);
+      const ac = nuage.a('aCentre');
+      const ao = nuage.a('aCoin');
+      const at = nuage.a('aTaille');
+      gl.enableVertexAttribArray(ac);
+      gl.vertexAttribPointer(ac, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(ao);
+      gl.vertexAttribPointer(ao, 2, gl.FLOAT, false, 24, 12);
+      gl.enableVertexAttribArray(at);
+      gl.vertexAttribPointer(at, 1, gl.FLOAT, false, 24, 20);
+      gl.drawArrays(gl.TRIANGLES, 0, tNuages.n / 6);
+      gl.disableVertexAttribArray(ac);
+      gl.disableVertexAttribArray(ao);
+      gl.disableVertexAttribArray(at);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    },
+    detruire() {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+  };
+}

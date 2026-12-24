@@ -1214,6 +1214,22 @@ export const CHAPITRES: Chapitre[] = [
             Reaching the fire is noted in the Journal. “CSV” exports the terrain.
           </li>
           <li>
+            <strong>🎈 The zeppelin</strong> (Beta, 6.61): when creating a Nature, you choose 1 to 4 levels; they
+            form one big land, laid out in a square like the sea (you walk from one to the next, no edge between
+            them); with three levels, the remaining quarter is an inland sea. A Roaring Twenties zeppelin is
+            moored near point A: you see it floating above the grass, and it is on the map. Walking up to it
+            offers “Step aboard”: it takes off by itself, the camera watches it leave the ground from the side,
+            then glides behind it. In flight, in 3D, seen from behind: ↶ ↷ (held) turn it, ▲ ▼ set the engines
+            (12, 24, 40 km/h: we are here to dream), and it follows the land from on high. Dragging on the view
+            swings the camera; “Rear view” brings it back. “Land” sets it down on solid ground (neither water nor
+            rock); landed, “Take off” or “Disembark”: you go on foot, the zeppelin stays moored where you left it,
+            and you take it again whenever you like. The sky follows the time, and the day’s weather applies up
+            there too (clouds, rain, fog). The map of the land, drawn by the app like an atlas map (altitude tints,
+            shaded relief, eternal snows, contour lines, forests, compass rose, cartouche, scale), is in the Atlas
+            and full screen (“Map”, zoom ×1, ×2, ×4): it shows the fire, the zeppelin and the Fellowship.
+            Requires WebGL.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

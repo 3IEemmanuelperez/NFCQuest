@@ -136,6 +136,7 @@ import { Pastille } from './creatures';
 import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { PartieNature } from './nature';
+import { PartieZeppelin } from './zeppelin';
 import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
 import { PartieMarine } from './aLaBarre';
@@ -2667,7 +2668,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
 
 export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -2687,6 +2688,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const [etagesMer, setEtagesMer] = useState(4);
   /** 6.57 : la taille d'une nature au hasard (65 ou 129 cases de côté). */
   const [tailleNature, setTailleNature] = useState(0);
+  /** 6.61 : le nombre d'étages de la Nature (d'un seul tenant). */
+  const [etagesNature, setEtagesNature] = useState(1);
   const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
@@ -2767,11 +2770,26 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         }}
       />
     );
+  // 6.61 : à bord du zeppelin, on survole la Nature ; à pied, on la parcourt.
+  if (vue.type === 'jeu' && vue.d.nature?.aBord)
+    return (
+      <PartieZeppelin
+        key={`${vue.d.id}-zep`}
+        initial={vue.d}
+        {...(vue.envol ? { envol: true } : {})}
+        onDebarquer={(d) => setVue({ type: 'jeu', d })}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
   if (vue.type === 'jeu' && vue.d.nature)
     return (
       <PartieNature
-        key={vue.d.id}
+        key={`${vue.d.id}-pied`}
         initial={vue.d}
+        onEmbarquer={(d) => setVue({ type: 'jeu', d, envol: true })}
         onSortir={() => {
           void recharger();
           setVue({ type: 'liste' });
@@ -2859,9 +2877,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   };
   // 6.57 : une nature au hasard, ou d'après un relief en CSV : on part de A, le feu de B brûle au loin.
   const partirNature = async (n: number, hm?: number[], nom?: string) => {
-    const nat = nouvelleNature(Math.random, n, hm);
+    const nat = nouvelleNature(Math.random, n, hm, hm ? 1 : etagesNature);
     if (!nat) return setErreur(t('nature.pasDeChemin'));
-    const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, nom ?? choisir(t('nature.noms').split('|'), Math.random), hm ? 'csv' : 'hasard', { universId: choixUnivers }), nature: nat };
+    const d: Donjon = { ...nouveauDonjon({ largeur: nat.n, hauteur: nat.nh ?? nat.n, cases: 'O'.repeat(nat.n * (nat.nh ?? nat.n)) }, nom ?? choisir(t('nature.noms').split('|'), Math.random), hm ? 'csv' : 'hasard', { universId: choixUnivers }), nature: nat };
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('nature.journalDepart', { nom: d.nom }), 'lieu');
     setErreur(undefined);
@@ -3016,6 +3034,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
                 {TAILLES_NATURE.map((n, i) => (
                   <button key={n} class={tailleNature === i ? 'puce actif' : 'puce'} onClick={() => setTailleNature(i)}>
                     {t(i ? 'nature.grande' : 'nature.petite')}
+                  </button>
+                ))}
+              </div>
+              <div class="univers-filtre" role="group" aria-label={t('mer.etagesAria')}>
+                {[1, 2, 3, 4].map((n) => (
+                  <button key={n} class={etagesNature === n ? 'puce actif' : 'puce'} onClick={() => setEtagesNature(n)}>
+                    {tp('mer.etages', n, { n })}
                   </button>
                 ))}
               </div>

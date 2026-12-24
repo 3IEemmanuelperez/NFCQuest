@@ -25,9 +25,14 @@ export interface Point {
 }
 
 export interface Nature {
-  /** Le côté de la carte, en cases. */
+  /** Le côté de la carte, en cases (6.61 : sa largeur, si elle n'est pas carrée). */
   n: number;
-  /** Les hauteurs, ligne par ligne (n × n valeurs de 0 à 255). */
+  /** 6.61 : le nombre de lignes, si la carte n'est pas carrée (deux étages côte à côte) ; absent : n. */
+  nh?: number;
+  /** 6.61 : le nombre d'étages (1 à 4), d'un seul tenant, rangés en carré ; et le côté d'un étage. */
+  etages?: number;
+  cote?: number;
+  /** Les hauteurs, ligne par ligne (n × nh valeurs de 0 à 255). */
   hm: number[];
   a: Point;
   b: Point;
@@ -37,6 +42,26 @@ export interface Nature {
   dir: number;
   /** Le feu est atteint. */
   arrive?: boolean;
+  /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. */
+  zep?: { x: number; y: number; cap: number; pose: boolean };
+  aBord?: boolean;
+  /** 6.61 : la carte de cette Nature dans l'Atlas. */
+  carteId?: string;
+}
+
+/** Le nombre de lignes d'une nature (sa hauteur en cases). */
+export const lignesDe = (nat: Pick<Nature, 'n' | 'nh'>) => nat.nh ?? nat.n;
+
+/** 6.61 : le rangement des étages (comme la mer) : colonnes et rangées. */
+export function dispositionNature(etages: number): { cols: number; rangs: number } {
+  return etages <= 1 ? { cols: 1, rangs: 1 } : etages === 2 ? { cols: 2, rangs: 1 } : { cols: 2, rangs: 2 };
+}
+
+/** 6.61 : l'étage où se trouve un point (0 à 3), d'après le côté d'un étage. */
+export function etageNature(nat: Pick<Nature, 'etages' | 'cote' | 'n'>, x: number, y: number): number {
+  const { cols } = dispositionNature(nat.etages ?? 1);
+  const c = (nat.cote ?? nat.n) - 1;
+  return Math.min(cols - 1, Math.max(0, Math.floor(x / c))) + Math.max(0, Math.floor(y / c)) * cols;
 }
 
 // ---------------------------------------------------------------- le relief
@@ -118,36 +143,36 @@ export function lireHauteurs(texte: string): { n: number; hm: number[] } {
 }
 
 /** La hauteur d'une case (les bords prolongent la carte). */
-export const hauteurCase = (hm: number[], n: number, x: number, y: number) => hm[Math.max(0, Math.min(n - 1, y)) * n + Math.max(0, Math.min(n - 1, x))]!;
+export const hauteurCase = (hm: number[], n: number, x: number, y: number, nh = n) => hm[Math.max(0, Math.min(nh - 1, y)) * n + Math.max(0, Math.min(n - 1, x))]!;
 
 /** La hauteur en un point quelconque, entre quatre cases. */
-export function hauteurEn(hm: number[], n: number, x: number, y: number): number {
+export function hauteurEn(hm: number[], n: number, x: number, y: number, nh = n): number {
   const x0 = Math.floor(x);
   const y0 = Math.floor(y);
   const fx = x - x0;
   const fy = y - y0;
-  const a = hauteurCase(hm, n, x0, y0);
-  const b = hauteurCase(hm, n, x0 + 1, y0);
-  const c = hauteurCase(hm, n, x0, y0 + 1);
-  const d = hauteurCase(hm, n, x0 + 1, y0 + 1);
+  const a = hauteurCase(hm, n, x0, y0, nh);
+  const b = hauteurCase(hm, n, x0 + 1, y0, nh);
+  const c = hauteurCase(hm, n, x0, y0 + 1, nh);
+  const d = hauteurCase(hm, n, x0 + 1, y0 + 1, nh);
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
 /** Ce qui arrête la marche : l'eau, la roche des sommets, le bord du monde. */
 export type Obstacle = 'eau' | 'roc' | 'bord';
-export function obstacleEn(hm: number[], n: number, x: number, y: number): Obstacle | undefined {
+export function obstacleEn(hm: number[], n: number, x: number, y: number, nh = n): Obstacle | undefined {
   const cx = Math.floor(x);
   const cy = Math.floor(y);
-  if (cx < 1 || cy < 1 || cx > n - 2 || cy > n - 2) return 'bord';
-  const v = hauteurCase(hm, n, cx, cy);
+  if (cx < 1 || cy < 1 || cx > n - 2 || cy > nh - 2) return 'bord';
+  const v = hauteurCase(hm, n, cx, cy, nh);
   if (v <= EAU) return 'eau';
   if (v >= ROC) return 'roc';
   return undefined;
 }
 
 /** Les distances en pas (4 voisins) depuis une case, sur les cases praticables ; −1 : hors d'atteinte. */
-export function distancesNature(hm: number[], n: number, depart: Point): Int32Array {
-  const d = new Int32Array(n * n).fill(-1);
+export function distancesNature(hm: number[], n: number, depart: Point, nh = n): Int32Array {
+  const d = new Int32Array(n * nh).fill(-1);
   const i0 = depart.y * n + depart.x;
   d[i0] = 0;
   const file = [i0];
@@ -159,7 +184,7 @@ export function distancesNature(hm: number[], n: number, depart: Point): Int32Ar
       const a = x + dx;
       const b = y + dy;
       const j = b * n + a;
-      if (obstacleEn(hm, n, a + 0.5, b + 0.5) || d[j]! >= 0) continue;
+      if (obstacleEn(hm, n, a + 0.5, b + 0.5, nh) || d[j]! >= 0) continue;
       d[j] = d[i]! + 1;
       file.push(j);
     }
@@ -171,37 +196,107 @@ export function distancesNature(hm: number[], n: number, depart: Point): Int32Ar
  * Les points A et B : A sur une case praticable près d'un bord, B loin de A et joignable à pied (parmi les
  * plus lointaines). Rien si la carte n'offre pas assez de terre ferme d'un seul tenant.
  */
-export function placerAB(hm: number[], n: number, h: Hasard): { a: Point; b: Point } | undefined {
+export function placerAB(hm: number[], n: number, h: Hasard, nh = n): { a: Point; b: Point } | undefined {
   const libres: Point[] = [];
-  const marge = Math.max(2, Math.floor(n / 10));
-  for (let y = 1; y < n - 1; y++)
-    for (let x = 1; x < n - 1; x++) if (!obstacleEn(hm, n, x + 0.5, y + 0.5) && (x < marge || y < marge || x >= n - marge || y >= n - marge)) libres.push({ x, y });
+  const marge = Math.max(2, Math.floor(Math.min(n, nh) / 10));
+  for (let y = 1; y < nh - 1; y++)
+    for (let x = 1; x < n - 1; x++) if (!obstacleEn(hm, n, x + 0.5, y + 0.5, nh) && (x < marge || y < marge || x >= n - marge || y >= nh - marge)) libres.push({ x, y });
+  const cote = Math.min(n, nh);
   for (let essai = 0; essai < 12 && libres.length; essai++) {
     const a = libres[Math.floor(h() * libres.length)]!;
-    const d = distancesNature(hm, n, a);
+    const d = distancesNature(hm, n, a, nh);
     const joignables: [number, number][] = [];
     d.forEach((v, i) => v > 0 && joignables.push([i, v]));
-    if (joignables.length < n * 2) continue;
+    if (joignables.length < cote * 2) continue;
     joignables.sort((p, q) => q[1] - p[1]);
     const loin = joignables.slice(0, Math.max(1, Math.floor(joignables.length * 0.08)));
     const [i, v] = loin[Math.floor(h() * loin.length)]!;
-    if (v < n * 0.6) continue;
+    if (v < cote * 0.6) continue;
     return { a, b: { x: i % n, y: Math.floor(i / n) } };
   }
   return undefined;
 }
 
+/**
+ * 6.61 : le relief de plusieurs étages d'un seul tenant : un grand relief carré (2 × (n − 1) + 1 de côté), coupé en
+ * deux pour deux étages ; pour trois, le quart restant devient une mer intérieure, aux rivages adoucis.
+ */
+export function genererPays(n: number, etages: number, h: Hasard): { hm: number[]; largeur: number; hauteur: number } {
+  if (etages <= 1) return { hm: genererRelief(n, h), largeur: n, hauteur: n };
+  const N = 2 * (n - 1) + 1;
+  const grand = genererRelief(N, h);
+  const hauteur = etages === 2 ? n : N;
+  const hm = grand.slice(0, N * hauteur);
+  if (etages === 3) {
+    const c = n - 1;
+    const fondu = Math.max(4, Math.round(n * 0.22));
+    for (let y = 0; y < hauteur; y++)
+      for (let x = 0; x < N; x++) {
+        // La distance au quart vide (en bas à droite) : dedans, la mer ; tout près, la côte qui descend.
+        const dx = x - c;
+        const dy = y - c;
+        const dedans = Math.min(dx, dy);
+        if (dedans < -fondu) continue;
+        const f = Math.max(0, Math.min(1, (dedans + fondu) / (fondu * 2)));
+        const i = y * N + x;
+        hm[i] = Math.round(hm[i]! * (1 - f) + Math.min(hm[i]!, EAU - 18) * f);
+      }
+  }
+  return { hm, largeur: N, hauteur };
+}
+
 /** Une nature neuve : un relief au hasard (on retire tant que A et B ne se trouvent pas), ou celui d'un fichier. */
-export function nouvelleNature(h: Hasard, n: number, hm?: number[]): Nature | undefined {
+export function nouvelleNature(h: Hasard, n: number, hm?: number[], etages = 1): Nature | undefined {
+  const nb = hm ? 1 : Math.max(1, Math.min(4, Math.round(etages)));
   for (let essai = 0; essai < (hm ? 1 : 20); essai++) {
-    const relief = hm ?? genererRelief(n, h);
-    const ab = placerAB(relief, n, h);
+    const pays = hm ? { hm, largeur: n, hauteur: n } : genererPays(n, nb, h);
+    const ab = placerAB(pays.hm, pays.largeur, h, pays.hauteur);
     if (!ab) continue;
     const { a, b } = ab;
-    return { n, hm: relief, a, b, px: a.x + 0.5, py: a.y + 0.5, dir: Math.atan2(b.y - a.y, b.x - a.x) };
+    const nat: Nature = {
+      n: pays.largeur,
+      ...(pays.hauteur !== pays.largeur ? { nh: pays.hauteur } : {}),
+      ...(nb > 1 ? { etages: nb, cote: n } : {}),
+      hm: pays.hm,
+      a,
+      b,
+      px: a.x + 0.5,
+      py: a.y + 0.5,
+      dir: Math.atan2(b.y - a.y, b.x - a.x),
+    };
+    return { ...nat, zep: placerZeppelin(nat) };
   }
   return undefined;
 }
+
+/** 6.61 : peut-on poser le zeppelin ici ? Sur la terre ferme, ni dans l'eau ni sur les rochers des sommets. */
+export const peutSePoser = (nat: Pick<Nature, 'hm' | 'n' | 'nh'>, x: number, y: number) => !obstacleEn(nat.hm, nat.n, x, y, lignesDe(nat));
+
+/** 6.61 : le zeppelin, au départ : amarré tout près du point A (la case praticable la plus proche, à deux pas). */
+export function placerZeppelin(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'a' | 'b'>): { x: number; y: number; cap: number; pose: boolean } {
+  const cap = Math.atan2(nat.b.y - nat.a.y, nat.b.x - nat.a.x);
+  const nh = lignesDe(nat);
+  // Près de A, plutôt vers l'intérieur des terres (A est près d'un bord), et sur un terrain aussi plat que possible.
+  const cx = nat.n / 2;
+  const cy = nh / 2;
+  let best: { x: number; y: number; note: number } | undefined;
+  for (let r = 3; r < 14; r++)
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      const x = nat.a.x + 0.5 + Math.cos(a) * r;
+      const y = nat.a.y + 0.5 + Math.sin(a) * r;
+      if (!peutSePoser(nat, x, y)) continue;
+      const ix = Math.floor(x);
+      const iy = Math.floor(y);
+      const pente = Math.abs(hauteurCase(nat.hm, nat.n, ix + 1, iy, nh) - hauteurCase(nat.hm, nat.n, ix - 1, iy, nh)) + Math.abs(hauteurCase(nat.hm, nat.n, ix, iy + 1, nh) - hauteurCase(nat.hm, nat.n, ix, iy - 1, nh));
+      const note = pente + r * 0.6 + Math.hypot(x - cx, y - cy) * 0.05;
+      if (!best || note < best.note) best = { x, y, note };
+    }
+  return best ? { x: best.x, y: best.y, cap, pose: true } : { x: nat.a.x + 0.5, y: nat.a.y + 0.5, cap, pose: true };
+}
+
+/** 6.61 : à côté du zeppelin posé (on peut embarquer) : à moins d'une case et demie. */
+export const presDuZeppelin = (nat: Pick<Nature, 'zep' | 'px' | 'py'>) => !!nat.zep?.pose && Math.hypot(nat.zep.x - nat.px, nat.zep.y - nat.py) < 1.6;
 
 // ---------------------------------------------------------------- la marche
 
@@ -216,7 +311,8 @@ export function marcher(nat: Nature, g: GesteNature): { nat: Nature; obstacle?: 
   const x = nat.px + Math.cos(angle) * PAS;
   const y = nat.py + Math.sin(angle) * PAS;
   // Le milieu du pas aussi : on ne saute pas par-dessus un ruisseau d'une case.
-  const o = obstacleEn(nat.hm, nat.n, (nat.px + x) / 2, (nat.py + y) / 2) ?? obstacleEn(nat.hm, nat.n, x, y);
+  const nh = lignesDe(nat);
+  const o = obstacleEn(nat.hm, nat.n, (nat.px + x) / 2, (nat.py + y) / 2, nh) ?? obstacleEn(nat.hm, nat.n, x, y, nh);
   if (o) return { nat, obstacle: o, pas: false };
   const arrive = nat.arrive || Math.hypot(x - (nat.b.x + 0.5), y - (nat.b.y + 0.5)) <= RAYON_ARRIVEE;
   return { nat: { ...nat, px: x, py: y, ...(arrive ? { arrive: true } : {}) }, pas: true };
@@ -232,5 +328,5 @@ export function angleDuFeu(nat: Pick<Nature, 'px' | 'py' | 'dir' | 'b'>): number
 }
 
 /** Le relief en CSV (n lignes de n valeurs), pour le partager ou le reprendre. */
-export const hauteursVersCsv = (nat: Pick<Nature, 'n' | 'hm'>) =>
-  Array.from({ length: nat.n }, (_, y) => nat.hm.slice(y * nat.n, (y + 1) * nat.n).join(',')).join('\n') + '\n';
+export const hauteursVersCsv = (nat: Pick<Nature, 'n' | 'nh' | 'hm'>) =>
+  Array.from({ length: lignesDe(nat) }, (_, y) => nat.hm.slice(y * nat.n, (y + 1) * nat.n).join(',')).join('\n') + '\n';

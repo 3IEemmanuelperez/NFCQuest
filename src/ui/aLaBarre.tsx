@@ -83,7 +83,7 @@ const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1
 const virer = (a: number, b: number) => ((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
 
 /** Le soleil (ou la lune) à cette heure : direction monde (x est, y haut, z sud), couleur, part de nuit. */
-function astres(heure: number) {
+export function astres(heure: number) {
   const c = cielA(heure);
   const e = Math.sin(((heure - 6) / 12) * Math.PI) * 1.05;
   const az = Math.PI / 2 + ((heure - 6) / 12) * Math.PI;
@@ -97,7 +97,7 @@ function astres(heure: number) {
 }
 
 /** La boussole en 3D : une rose des vents sur un disque de laiton, vue de derrière, penchée vers l'avant. */
-function peindreBoussole(ctx: CanvasRenderingContext2D, cap: number) {
+export function peindreBoussole(ctx: CanvasRenderingContext2D, cap: number) {
   const W = 168;
   const H = 96;
   ctx.setTransform(2, 0, 0, 2, 0, 0);

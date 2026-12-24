@@ -7485,6 +7485,46 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin-top: 0.4rem;
   font-style: italic;
 }
+.surcouche-nature .cn-tour {
+  fill: #8a7a62;
+  stroke: #3a2410;
+  stroke-width: 1;
+}
+.surcouche-nature .cn-feu {
+  fill: #ff9a2e;
+  stroke: #b3261e;
+  stroke-width: 0.8;
+}
+.surcouche-nature .cn-zep {
+  fill: #d9d6ca;
+  stroke: #3a3a38;
+  stroke-width: 1.2;
+}
+.surcouche-nature .cn-empennage {
+  fill: #1f2a52;
+}
+.surcouche-nature .cn-nacelle {
+  fill: #efe3c2;
+  stroke: #3a3a38;
+  stroke-width: 0.6;
+}
+.surcouche-nature .cn-ombre {
+  fill: rgba(30, 30, 20, 0.25);
+}
+.surcouche-nature .cn-heros {
+  fill: #b3261e;
+  stroke: #fff4dc;
+  stroke-width: 2;
+}
+.surcouche-nature .cn-regard {
+  stroke: #b3261e;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.zep-embarquer {
+  border: 1px solid #c9952e;
+  background: linear-gradient(180deg, rgba(201, 149, 46, 0.14), rgba(0, 0, 0, 0));
+}
 .mer-prof {
   display: inline-grid;
   place-items: center;

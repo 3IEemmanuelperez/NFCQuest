@@ -1,8 +1,10 @@
 // La carte du monde : une fenêtre plein écran, ouverte depuis l'accueil, Lieu ou Route.
 // On la parcourt du doigt (glisser, pincer, toucher deux fois), on y épingle les lieux du carnet.
 import { assurerCarteMer } from '../domaine/carteMer';
+import { assurerCarteNature } from '../domaine/carteNature';
 import { enregistrerDonjon } from '../domaine/donjon';
 import { dessinerFondMer, positionNavireCarte, SurcoucheMer, useNavVivante } from './carteMer';
+import { dessinerFondNature, SurcoucheNature } from './carteNature';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ajouterCarte, ajouterPion, ajouterRepere, barreEchelle, BATAILLE, type Camp, CAMPS, type Carte, carteAOuvrir, choisirCarte, cotePion, devoiles, dimensionsReduites, type FamilleCarte, familleDe, FAMILLES_CARTES, effacerCarte, type ImagePrete, initialeDe, KM_PAR_MILE, placerLieu, lieuDuJour, lieuxDeLaCarte, lireImage, listerCartes, modifierCarte, modifierPion, modifierRepere, enMiles, nomDepuisFichier, nomSuivant, type Pion, type Position, trajet, remettreEnPlace, remplacerImage, type Repere, roundDe, terrainDe, estBataille, type TaillePion, TAILLES_PION, type Terrain, TERRAINS, exploration } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
@@ -256,13 +258,12 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
       await choisirCarte(base, id);
       let img = await lireImage(base, id);
       // 6.60 : la carte d'une mer redessine son image si elle s'est perdue (après une restauration).
-      const merId = (await base.cartes.get(id))?.mer;
-      if (!img && merId) {
-        const dj = await base.donjons.get(merId);
-        if (dj?.mer?.nav) {
-          await assurerCarteMer(base, dj, dessinerFondMer);
-          img = await lireImage(base, id);
-        }
+      const fiche = await base.cartes.get(id);
+      if (!img && (fiche?.mer || fiche?.nature)) {
+        const dj = await base.donjons.get((fiche.mer ?? fiche.nature)!);
+        if (dj?.mer?.nav) await assurerCarteMer(base, dj, dessinerFondMer);
+        else if (dj?.nature) await assurerCarteNature(base, dj, dessinerFondNature);
+        img = await lireImage(base, id);
       }
       setEpingles(await lieuxDeLaCarte(base, id));
       setLieuxTous(await listerLieux(base));
@@ -443,7 +444,13 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
           ici={ici}
           choisi={choisi ?? choisiR ?? choisiP}
           viser={viser}
-          surcouche={carte.mer ? (s) => <SurcoucheMer carte={carte} donjonId={carte.mer!} s={s} /> : undefined}
+          surcouche={
+            carte.mer
+              ? (s) => <SurcoucheMer carte={carte} donjonId={carte.mer!} s={s} />
+              : carte.nature
+                ? (s) => <SurcoucheNature carte={carte} donjonId={carte.nature!} s={s} />
+                : undefined
+          }
           placement={mode.type === 'placer' || mode.type === 'placer-repere' || mode.type === 'placer-pion'}
           {...(reg.carteHabillage && !bataille
             ? { habillage: { univers: nomUnivers, couleur: couleur(carte), ...expl, ...(carte.echelleKm ? { echelleKm: carte.echelleKm } : {}) } }

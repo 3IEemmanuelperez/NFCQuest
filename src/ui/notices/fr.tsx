@@ -1238,6 +1238,22 @@ export const CHAPITRES: Chapitre[] = [
             atteint, c’est noté au Journal. « CSV » exporte le relief.
           </li>
           <li>
+            <strong>🎈 Le zeppelin</strong> (Bêta, 6.61) : en créant une Nature, on choisit 1 à 4 étages ; ils
+            forment un seul grand pays, rangé en carré comme la mer (on passe de l’un à l’autre à pied, sans
+            bord) ; avec trois étages, le quart restant est une mer intérieure. Un zeppelin des années folles est
+            amarré près du point A : on le voit flotter au-dessus de l’herbe, et il est sur la carte. Marcher
+            jusqu’à lui propose « Embarquer » : il décolle de lui-même, la caméra le regarde de flanc quitter le
+            sol puis se glisse derrière lui. En vol, en 3D, vu de derrière : ↶ ↷ (gardés) le font virer,
+            ▲ ▼ règlent les moteurs (12, 24, 40 km/h : on est là pour rêver), il suit le relief de haut. Glisser
+            sur la vue fait tourner la caméra ; « Vue arrière » la ramène. « Se poser » le pose sur la terre
+            ferme (ni l’eau ni les rochers) ; posé, « Décoller » ou « Débarquer » : on repart à pied, le zeppelin
+            reste amarré là où on l’a laissé, et on le reprend quand on veut. Le ciel suit l’heure, la météo du
+            jour vaut aussi là-haut (nuages, pluie, brume). La carte du pays, dessinée par l’appli comme une carte
+            d’atlas (teintes d’altitude, relief ombré, neiges éternelles, courbes de niveau, forêts, rose des
+            vents, cartouche, échelle), est dans l’Atlas et en plein écran (« Carte », zoom ×1, ×2, ×4) : on y
+            voit le feu, le zeppelin et la Compagnie. Il faut WebGL.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

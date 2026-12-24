@@ -148,6 +148,8 @@ export interface Carte {
   round?: number;
   /** 6.60 : la carte d'une mer (l'id de son donjon) : le navire et les îles aperçues s'y dessinent par-dessus. */
   mer?: Id;
+  /** 6.61 : la carte d'une Nature (l'id de son donjon) : le héros et le zeppelin s'y dessinent par-dessus. */
+  nature?: Id;
 }
 
 /**

@@ -29,7 +29,7 @@ const ROMAINS = ['I', 'II', 'III', 'IV'];
 // ---------------------------------------------------------------- le fond (l'image de l'Atlas)
 
 /** Une rose des vents ornée : 32 aires, la fleur de lys au nord, l'est marqué d'une croix. */
-function rose(c: CanvasRenderingContext2D, x: number, y: number, R: number) {
+export function rose(c: CanvasRenderingContext2D, x: number, y: number, R: number) {
   c.save();
   c.translate(x, y);
   // Les anneaux gradués.
@@ -282,7 +282,7 @@ function etage(c: CanvasRenderingContext2D, ox: number, oy: number, P: number, n
 }
 
 /** Le grand cartouche du titre, avec son ruban. */
-function cartouche(c: CanvasRenderingContext2D, x: number, y: number, w: number, nom: string, sous: string) {
+export function cartouche(c: CanvasRenderingContext2D, x: number, y: number, w: number, nom: string, sous: string) {
   const h = w * 0.36;
   c.save();
   c.translate(x, y);

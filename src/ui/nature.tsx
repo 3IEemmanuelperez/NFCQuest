@@ -12,9 +12,13 @@ import {
   BAS,
   distanceAuFeu,
   EAU,
+  etageNature,
   hauteurCase,
   hauteurEn,
+  lignesDe,
   marcher,
+  placerZeppelin,
+  presDuZeppelin,
   MOYEN,
   ROC,
   type GesteNature,
@@ -26,6 +30,7 @@ import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { chargerBestiaireComplet, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
+import { CarteNaturePlein } from './carteNature';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -77,6 +82,7 @@ function couleurSol(h: number, x: number, y: number): Rgb {
 /** Dessiner une image : le ciel, ses astres, le relief colonne par colonne, puis la tour et son feu. */
 function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px: number, py: number, dir: number, heure: number, temps: number) {
   const { hm, n } = nat;
+  const nh = lignesDe(nat);
   const p = img.data;
   const ciel = cielA(heure);
   // Le ciel, en dégradé jusqu'à l'horizon (et sous l'horizon, le bas du ciel : la brume).
@@ -103,10 +109,14 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       p[i] = p[i + 1] = p[i + 2] = v;
     }
   const brume = ciel.bas;
-  const eye = hauteurEn(hm, n, px, py) + YEUX;
+  const eye = hauteurEn(hm, n, px, py, nh) + YEUX;
   const dB = Math.hypot(nat.b.x + 0.5 - px, nat.b.y + 0.5 - py);
   const occl = new Int16Array(W).fill(H);
-  const loin = Math.min(110, n * 1.2);
+  // 6.61 : le zeppelin amarré, s'il est là : on note aussi ce qui le cache.
+  const zep = nat.zep?.pose && !nat.aBord ? nat.zep : undefined;
+  const dZ = zep ? Math.hypot(zep.x - px, zep.y - py) : Infinity;
+  const occlZ = new Int16Array(W).fill(H);
+  const loin = Math.min(110, Math.max(n, nh) * 1.2);
   for (let col = 0; col < W; col++) {
     const rel = (col / (W - 1) - 0.5) * FOV;
     const a = dir + rel;
@@ -117,22 +127,27 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
     let z = 0.3;
     let pasZ = 0.3;
     let noteB = false;
+    let noteZ = false;
     while (z < loin && ybuf > 0) {
       const wx = px + dx * z;
       const wy = py + dy * z;
       const cx = Math.floor(wx);
       const cy = Math.floor(wy);
       // Au près, la hauteur est lissée entre quatre cases ; au loin, la case suffit.
-      const hh = cx < 0 || cy < 0 || cx >= n || cy >= n ? 0 : z < 24 ? hauteurEn(hm, n, wx - 0.5, wy - 0.5) : hauteurCase(hm, n, cx, cy);
+      const hh = cx < 0 || cy < 0 || cx >= n || cy >= nh ? 0 : z < 24 ? hauteurEn(hm, n, wx - 0.5, wy - 0.5, nh) : hauteurCase(hm, n, cx, cy, nh);
       const dz = z * corr;
       if (!noteB && z >= dB) {
         occl[col] = ybuf;
         noteB = true;
       }
+      if (!noteZ && z >= dZ - 2) {
+        occlZ[col] = ybuf;
+        noteZ = true;
+      }
       const y = Math.floor(HORIZON + ((eye - Math.max(hh, EAU)) * ECHELLE) / (dz * 8));
       if (y < ybuf) {
         // L'ombre des pentes : le versant tourné vers l'ouest s'éclaire, l'autre s'assombrit.
-        const pente = hh - (z < 24 ? hauteurEn(hm, n, wx - 1.5, wy - 0.5) : hauteurCase(hm, n, cx - 1, cy));
+        const pente = hh - (z < 24 ? hauteurEn(hm, n, wx - 1.5, wy - 0.5, nh) : hauteurCase(hm, n, cx - 1, cy, nh));
         let c = couleurSol(hh, cx, cy);
         const ombre = Math.max(0.6, Math.min(1.3, 1 + pente / 45));
         c = [c[0] * ombre, c[1] * ombre, c[2] * ombre];
@@ -151,13 +166,14 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       z += pasZ;
     }
     if (!noteB) occl[col] = ybuf;
+    if (!noteZ) occlZ[col] = ybuf;
   }
   // La tour du point B : une flèche de pierre, cachée par ce qui est devant elle.
   const rel = angleDuFeu({ px, py, dir, b: nat.b });
   if (Math.abs(rel) < FOV / 2 + 0.2 && dB > 0.6) {
     const dperp = dB * Math.cos(rel) * 8;
     const cx = W / 2 + (Math.tan(rel) / Math.tan(FOV / 2)) * (W / 2);
-    const hb = Math.max(hauteurCase(hm, n, nat.b.x, nat.b.y), EAU);
+    const hb = Math.max(hauteurCase(hm, n, nat.b.x, nat.b.y, nh), EAU);
     const bas = HORIZON + ((eye - hb) * ECHELLE) / dperp;
     const haut = HORIZON + ((eye - hb - TOUR_HAUTEUR) * ECHELLE) / dperp;
     const demi = Math.max(0.5, (4 * ECHELLE) / dperp);
@@ -187,6 +203,7 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       ctx.fill();
     }
   } else ctx.putImageData(img, 0, 0);
+  if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit);
   // Le soleil ou la lune, sur leur arc (de l'est au matin à l'ouest le soir).
   // Sur la carte, 0 = l'est, π/2 = le sud, π = l'ouest : l'astre se lève à l'est, passe au sud, se couche à l'ouest.
   const jour = heure >= 6 && heure < 20;
@@ -203,33 +220,107 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
   }
 }
 
+/**
+ * 6.61 : le zeppelin amarré, vu depuis le sol : une enveloppe argentée qui flotte au-dessus de l'herbe, ses
+ * empennages, sa nacelle aux fenêtres éclairées, son ombre ; à demi caché par ce qui est devant lui.
+ */
+function dessinerZeppelinAuSol(
+  ctx: CanvasRenderingContext2D,
+  zep: { x: number; y: number; cap: number },
+  px: number,
+  py: number,
+  dir: number,
+  eye: number,
+  hm: number[],
+  n: number,
+  nh: number,
+  occl: Int16Array,
+  nuit: number,
+) {
+  const dx = zep.x - px;
+  const dy = zep.y - py;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.8) return;
+  const rel = Math.atan2(Math.sin(Math.atan2(dy, dx) - dir), Math.cos(Math.atan2(dy, dx) - dir));
+  if (Math.abs(rel) > FOV / 2 + 0.6) return;
+  const dperp = d * Math.cos(rel);
+  if (dperp < 0.5) return;
+  const cx = W / 2 + (Math.tan(rel) / Math.tan(FOV / 2)) * (W / 2);
+  const sol = Math.max(hauteurEn(hm, n, zep.x - 0.5, zep.y - 0.5, nh), EAU);
+  const parCase = W / 2 / Math.tan(FOV / 2) / dperp;
+  const yc = HORIZON + ((eye - sol - 14) * ECHELLE) / (dperp * 8);
+  const ysol = HORIZON + ((eye - sol) * ECHELLE) / (dperp * 8);
+  // On le voit de flanc ou de bout, selon son cap.
+  const flanc = Math.abs(Math.sin(zep.cap - Math.atan2(dy, dx)));
+  const demiL = parCase * 2.3 * (0.3 + 0.7 * flanc);
+  const demiH = parCase * 0.58;
+  const lim = occl[Math.max(0, Math.min(W - 1, Math.round(cx)))] ?? H;
+  if (yc - demiH > lim) return;
+  ctx.save();
+  // Ce qui est devant (le relief) le cache : on ne dessine qu'au-dessus de l'horizon de ce qui le précède.
+  ctx.beginPath();
+  for (let x = 0; x < W; x++) ctx.rect(x, 0, 1, occl[x]!);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(20,30,20,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(cx, ysol, demiL * 0.9, Math.max(1, demiH * 0.22), 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Les amarres.
+  ctx.strokeStyle = 'rgba(60,50,40,0.6)';
+  ctx.lineWidth = Math.max(0.5, parCase * 0.03);
+  ctx.beginPath();
+  ctx.moveTo(cx - demiL * 0.5, yc + demiH * 0.7);
+  ctx.lineTo(cx - demiL * 0.7, ysol);
+  ctx.moveTo(cx + demiL * 0.5, yc + demiH * 0.7);
+  ctx.lineTo(cx + demiL * 0.7, ysol);
+  ctx.stroke();
+  // L'enveloppe : argent, éclairée par le haut.
+  const g = ctx.createLinearGradient(0, yc - demiH, 0, yc + demiH);
+  const k = 1 - nuit * 0.6;
+  g.addColorStop(0, `rgb(${235 * k},${233 * k},${222 * k})`);
+  g.addColorStop(0.55, `rgb(${185 * k},${184 * k},${176 * k})`);
+  g.addColorStop(1, `rgb(${120 * k},${120 * k},${118 * k})`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(cx, yc, demiL, demiH, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Les membrures.
+  ctx.strokeStyle = `rgba(90,90,88,${0.35 * flanc})`;
+  ctx.lineWidth = Math.max(0.4, parCase * 0.02);
+  for (let i = -3; i <= 3; i++) {
+    const x = cx + (i / 4) * demiL;
+    const h = demiH * Math.sqrt(Math.max(0, 1 - (i / 4) ** 2));
+    ctx.beginPath();
+    ctx.moveTo(x, yc - h);
+    ctx.lineTo(x, yc + h);
+    ctx.stroke();
+  }
+  // Les empennages bleu nuit, côté poupe ; la nacelle, côté proue.
+  const versDroite = Math.cos(zep.cap - Math.atan2(dy, dx) + Math.PI / 2) > 0 ? 1 : -1;
+  const poupe = cx - versDroite * demiL * 0.92;
+  ctx.fillStyle = `rgb(${30 * k},${40 * k},${82 * k})`;
+  ctx.beginPath();
+  ctx.moveTo(poupe + versDroite * demiL * 0.2, yc - demiH * 0.6);
+  ctx.lineTo(poupe - versDroite * demiL * 0.05, yc - demiH * 1.5);
+  ctx.lineTo(poupe - versDroite * demiL * 0.08, yc - demiH * 0.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(poupe + versDroite * demiL * 0.2, yc + demiH * 0.6);
+  ctx.lineTo(poupe - versDroite * demiL * 0.05, yc + demiH * 1.5);
+  ctx.lineTo(poupe - versDroite * demiL * 0.08, yc + demiH * 0.3);
+  ctx.closePath();
+  ctx.fill();
+  const nx = cx + versDroite * demiL * 0.45 * flanc;
+  ctx.fillStyle = `rgb(${234 * k},${224 * k},${194 * k})`;
+  ctx.fillRect(nx - demiL * 0.18 * flanc - 1, yc + demiH * 0.85, demiL * 0.36 * flanc + 2, Math.max(1.5, demiH * 0.32));
+  ctx.fillStyle = nuit > 0.3 ? 'rgba(255,210,120,0.95)' : 'rgba(80,100,120,0.8)';
+  ctx.fillRect(nx - demiL * 0.15 * flanc, yc + demiH * 0.92, demiL * 0.3 * flanc + 1, Math.max(0.8, demiH * 0.12));
+  ctx.restore();
+}
+
 const CAPS = ['nature.cap.e', 'nature.cap.se', 'nature.cap.s', 'nature.cap.so', 'nature.cap.o', 'nature.cap.no', 'nature.cap.n', 'nature.cap.ne'] as const;
 const capDe = (dir: number) => t(CAPS[Math.round(((dir % (2 * Math.PI)) + 2 * Math.PI) / (Math.PI / 4)) % 8]!);
-
-/** La petite carte : le relief en couleurs, le héros, la tour. */
-function MiniCarte({ nat }: { nat: Nature }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current?.getContext('2d');
-    if (!c) return;
-    const img = c.createImageData(nat.n, nat.n);
-    nat.hm.forEach((h, i) => {
-      const col = couleurSol(h, i % nat.n, Math.floor(i / nat.n));
-      img.data.set([col[0], col[1], col[2], 255], i * 4);
-    });
-    c.putImageData(img, 0, 0);
-    c.fillStyle = '#ff9a2e';
-    c.fillRect(nat.b.x - 1, nat.b.y - 1, 3, 3);
-    c.fillStyle = '#fff';
-    c.fillRect(Math.floor(nat.px) - 1, Math.floor(nat.py) - 1, 3, 3);
-    c.strokeStyle = '#fff';
-    c.beginPath();
-    c.moveTo(nat.px, nat.py);
-    c.lineTo(nat.px + Math.cos(nat.dir) * 4, nat.py + Math.sin(nat.dir) * 4);
-    c.stroke();
-  }, [nat]);
-  return <canvas ref={ref} class="nature-carte" width={nat.n} height={nat.n} aria-label={t('nature.carte')} />;
-}
 
 // ---------------------------------------------------------------- la marche (aussi pour la Mer)
 
@@ -303,9 +394,10 @@ export function CroixMarche({ onGeste }: { onGeste: (g: GesteMarche) => void }) 
 
 // ---------------------------------------------------------------- la partie
 
-export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
+export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donjon; onSortir: () => void; onEmbarquer?: (d: Donjon) => void }) {
   const reg = useReglages();
-  const [d, setD] = useState(initial);
+  // 6.61 : une Nature d'avant le zeppelin le reçoit, amarré près du point A.
+  const [d, setD] = useState(() => (initial.nature && !initial.nature.zep ? { ...initial, nature: { ...initial.nature, zep: placerZeppelin(initial.nature) } } : initial));
   const nat = d.nature!;
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
@@ -378,24 +470,31 @@ export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir:
     setD(x);
   };
   const angle = angleDuFeu(nat);
+  const pres = presDuZeppelin(nat);
+  const etages = nat.etages ?? 1;
+  const embarquer = async () => {
+    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, aBord: true } });
+    void noterDonjon(base, t('zep.journalEmbarque', { nom: d.nom }), 'lieu');
+    onEmbarquer?.(x);
+  };
   return (
     <section class="ecran donjon nature">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        {t('nature.titre')} · {t('nature.regard', { cap: capDe(nat.dir) })}
+        {t('nature.titre')}
+        {etages > 1 ? ` · ${t('zep.etage', { n: ['I', 'II', 'III', 'IV'][etageNature(nat, nat.px, nat.py)] ?? '' })}` : ''} · {t('nature.regard', { cap: capDe(nat.dir) })}
       </p>
       <div class="nature-boussole" aria-live="polite">
         <span class="nature-fleche" style={{ transform: `rotate(${angle}rad)` }} aria-hidden="true">
           ▲
         </span>
         <span>{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: distanceAuFeu(nat).toLocaleString() })}</span>
-        <button class={carte ? 'choix mini actif' : 'choix mini'} aria-pressed={carte} onClick={() => setCarte(!carte)}>
-          {t('nature.carte')}
+        <button class="choix mini" onClick={() => setCarte(true)}>
+          🗺️ {t('nature.carte')}
         </button>
       </div>
       <div class="cadre-vue nature-cadre">
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
-        {carte && <MiniCarte nat={nat} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
 
@@ -431,6 +530,12 @@ export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir:
             </Bouton>
           </div>
         </div>
+      ) : pres && onEmbarquer ? (
+        <div class="carte zep-embarquer">
+          <p class="meteo-titre">🎈 {t('zep.amarre')}</p>
+          <p class="contexte">{t('zep.amarreAide')}</p>
+          <Bouton onClick={() => void embarquer()}>{t('zep.embarquer')}</Bouton>
+        </div>
       ) : nat.arrive ? (
         <div class="carte nature-arrivee">
           <p class="meteo-titre">🔥 {t('nature.arrivee')}</p>
@@ -449,6 +554,7 @@ export function PartieNature({ initial, onSortir }: { initial: Donjon; onSortir:
       >
         {t('nature.sortir')}
       </Bouton>
+      {carte && <CarteNaturePlein d={d} onFermer={() => setCarte(false)} />}
     </section>
   );
 }
