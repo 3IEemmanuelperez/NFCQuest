@@ -19,6 +19,8 @@ import {
   marcher,
   placerZeppelin,
   presDuZeppelin,
+  placerAvion,
+  presDeLAvion,
   MOYEN,
   ROC,
   type GesteNature,
@@ -117,6 +119,10 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
   const zep = nat.zep?.pose && !nat.aBord ? nat.zep : undefined;
   const dZ = zep ? Math.hypot(zep.x - px, zep.y - py) : Infinity;
   const occlZ = new Int16Array(W).fill(H);
+  // 6.70 : l'avion sur sa piste, et ce qui le cache.
+  const av = nat.av?.pose && !nat.aBordAvion ? nat.av : undefined;
+  const dA = av ? Math.hypot(av.x - px, av.y - py) : Infinity;
+  const occlA = new Int16Array(W).fill(H);
   const loin = Math.min(110, Math.max(n, nh) * 1.2);
   for (let col = 0; col < W; col++) {
     const rel = (col / (W - 1) - 0.5) * FOV;
@@ -129,6 +135,7 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
     let pasZ = 0.3;
     let noteB = false;
     let noteZ = false;
+    let noteA = false;
     while (z < loin && ybuf > 0) {
       const wx = px + dx * z;
       const wy = py + dy * z;
@@ -144,6 +151,10 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       if (!noteZ && z >= dZ - 2) {
         occlZ[col] = ybuf;
         noteZ = true;
+      }
+      if (!noteA && z >= dA - 1) {
+        occlA[col] = ybuf;
+        noteA = true;
       }
       const y = Math.floor(HORIZON + ((eye - Math.max(hh, EAU)) * ECHELLE) / (dz * 8));
       if (y < ybuf) {
@@ -168,6 +179,7 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
     }
     if (!noteB) occl[col] = ybuf;
     if (!noteZ) occlZ[col] = ybuf;
+    if (!noteA) occlA[col] = ybuf;
   }
   // La tour du point B : une flèche de pierre, cachée par ce qui est devant elle.
   const rel = angleDuFeu({ px, py, dir, b: nat.b });
@@ -205,6 +217,9 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
     }
   } else ctx.putImageData(img, 0, 0);
   if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit);
+  // 6.70 : l'avion sur sa piste (le plus proche des deux devant l'autre).
+  if (av) dessinerAvionAuSol(ctx, av, px, py, dir, eye, hm, n, nh, occlA, ciel.nuit);
+  if (zep && av && dZ < dA) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit);
   // Le soleil ou la lune, sur leur arc (de l'est au matin à l'ouest le soir).
   // Sur la carte, 0 = l'est, π/2 = le sud, π = l'ouest : l'astre se lève à l'est, passe au sud, se couche à l'ouest.
   const jour = heure >= 6 && heure < 20;
@@ -317,6 +332,92 @@ function dessinerZeppelinAuSol(
   ctx.fillRect(nx - demiL * 0.18 * flanc - 1, yc + demiH * 0.85, demiL * 0.36 * flanc + 2, Math.max(1.5, demiH * 0.32));
   ctx.fillStyle = nuit > 0.3 ? 'rgba(255,210,120,0.95)' : 'rgba(80,100,120,0.8)';
   ctx.fillRect(nx - demiL * 0.15 * flanc, yc + demiH * 0.92, demiL * 0.3 * flanc + 1, Math.max(0.8, demiH * 0.12));
+  ctx.restore();
+}
+
+/**
+ * 6.70 : l'avion au sol, vu depuis la piste : un fuselage d'argent, les ailes basses, la dérive haute, ses deux
+ * moteurs ; de flanc ou de face selon son cap, à demi caché par ce qui est devant lui.
+ */
+function dessinerAvionAuSol(
+  ctx: CanvasRenderingContext2D,
+  av: { x: number; y: number; cap: number },
+  px: number,
+  py: number,
+  dir: number,
+  eye: number,
+  hm: number[],
+  n: number,
+  nh: number,
+  occl: Int16Array,
+  nuit: number,
+) {
+  const dx = av.x - px;
+  const dy = av.y - py;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.6) return;
+  const rel = Math.atan2(Math.sin(Math.atan2(dy, dx) - dir), Math.cos(Math.atan2(dy, dx) - dir));
+  if (Math.abs(rel) > FOV / 2 + 0.6) return;
+  const dperp = d * Math.cos(rel);
+  if (dperp < 0.4) return;
+  const cx = W / 2 + (Math.tan(rel) / Math.tan(FOV / 2)) * (W / 2);
+  const sol = Math.max(hauteurEn(hm, n, av.x - 0.5, av.y - 0.5, nh), EAU);
+  const parCase = W / 2 / Math.tan(FOV / 2) / dperp;
+  const ysol = HORIZON + ((eye - sol) * ECHELLE) / (dperp * 8);
+  const vise = Math.atan2(dy, dx);
+  const flanc = Math.abs(Math.sin(av.cap - vise));
+  const face = Math.abs(Math.cos(av.cap - vise));
+  // Un avion de 20 m de long et 29 m d'envergure, un peu grandi pour qu'on le voie bien de loin.
+  const g0 = 1.7;
+  const L = parCase * 0.5 * g0 * (0.25 + 0.75 * flanc);
+  const E = parCase * 0.72 * g0 * (0.3 + 0.7 * face);
+  const r = parCase * 0.065 * g0;
+  const yc = ysol - parCase * 0.16 * g0;
+  const lim = occl[Math.max(0, Math.min(W - 1, Math.round(cx)))] ?? H;
+  if (yc - r * 3 > lim) return;
+  const k = 1 - nuit * 0.6;
+  const versDroite = Math.cos(av.cap - vise + Math.PI / 2) > 0 ? 1 : -1;
+  ctx.save();
+  ctx.beginPath();
+  for (let x = 0; x < W; x++) ctx.rect(x, 0, 1, occl[x]!);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(20,30,20,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(cx, ysol, Math.max(L, E) * 0.9, Math.max(1, parCase * 0.03), 0, 0, Math.PI * 2);
+  ctx.fill();
+  const metal = (a: number) => `rgb(${Math.round(a * 215 * k)},${Math.round(a * 218 * k)},${Math.round(a * 222 * k)})`;
+  // Les ailes (une ligne fine de face, un trait de flanc), puis le fuselage incliné queue basse, la dérive.
+  ctx.fillStyle = metal(0.8);
+  ctx.fillRect(cx - E, yc + r * 0.4, E * 2, Math.max(1, r * 0.35 + face * r * 0.2));
+  ctx.save();
+  ctx.translate(cx, yc);
+  ctx.rotate(-versDroite * 0.19 * flanc);
+  const g = ctx.createLinearGradient(0, -r, 0, r);
+  g.addColorStop(0, metal(1.05));
+  g.addColorStop(0.5, metal(0.85));
+  g.addColorStop(1, metal(0.6));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, Math.max(r, L), r, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `rgb(${30 * k},${50 * k},${105 * k})`;
+  ctx.fillRect(-L * 0.8, -r * 0.25, L * 1.5, Math.max(0.6, r * 0.18));
+  ctx.fillStyle = metal(0.9);
+  ctx.beginPath();
+  ctx.moveTo(-versDroite * L * 0.7, -r * 0.6);
+  ctx.lineTo(-versDroite * L * 0.98, -r * 3.2);
+  ctx.lineTo(-versDroite * L * 1.08, -r * 3.2);
+  ctx.lineTo(-versDroite * L * 1.02, -r * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // Les deux moteurs, sur les ailes.
+  ctx.fillStyle = metal(0.55);
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(cx + s * E * 0.38, yc + r * 0.3, Math.max(1, r * 0.55 * (0.6 + 0.4 * flanc)), r * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -453,10 +554,17 @@ export function CroixMarche({ onGeste }: { onGeste: (g: GesteMarche) => void }) 
 
 // ---------------------------------------------------------------- la partie
 
-export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donjon; onSortir: () => void; onEmbarquer?: (d: Donjon) => void }) {
+export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donjon; onSortir: () => void; onEmbarquer?: (d: Donjon, appareil: 'zep' | 'avion') => void }) {
   const reg = useReglages();
   // 6.61 : une Nature d'avant le zeppelin le reçoit, amarré près du point A.
-  const [d, setD] = useState(() => (initial.nature && !initial.nature.zep ? { ...initial, nature: { ...initial.nature, zep: placerZeppelin(initial.nature) } } : initial));
+  // 6.70 : et l'avion, au bout d'une piste.
+  const [d, setD] = useState(() => {
+    if (!initial.nature) return initial;
+    let nat = initial.nature;
+    if (!nat.zep) nat = { ...nat, zep: placerZeppelin(nat) };
+    if (!nat.av) nat = { ...nat, av: placerAvion(nat) };
+    return nat === initial.nature ? initial : { ...initial, nature: nat };
+  });
   const nat = d.nature!;
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
@@ -532,11 +640,12 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
   };
   const angle = angleDuFeu(nat);
   const pres = presDuZeppelin(nat);
+  const presAvion = presDeLAvion(nat);
   const etages = nat.etages ?? 1;
-  const embarquer = async () => {
-    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, aBord: true } });
-    void noterDonjon(base, t('zep.journalEmbarque', { nom: d.nom }), 'lieu');
-    onEmbarquer?.(x);
+  const embarquer = async (appareil: 'zep' | 'avion' = 'zep') => {
+    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, ...(appareil === 'avion' ? { aBordAvion: true } : { aBord: true }) } });
+    void noterDonjon(base, t(appareil === 'avion' ? 'avion.journalEmbarque' : 'zep.journalEmbarque', { nom: d.nom }), 'lieu');
+    onEmbarquer?.(x, appareil);
   };
   return (
     <section class="ecran donjon nature">
@@ -597,6 +706,12 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
           <p class="meteo-titre">🎈 {t('zep.amarre')}</p>
           <p class="contexte">{t('zep.amarreAide')}</p>
           <Bouton onClick={() => void embarquer()}>{t('zep.embarquer')}</Bouton>
+        </div>
+      ) : presAvion && onEmbarquer ? (
+        <div class="carte zep-embarquer">
+          <p class="meteo-titre">✈︎ {t('avion.piste')}</p>
+          <p class="contexte">{t('avion.pisteAide')}</p>
+          <Bouton onClick={() => void embarquer('avion')}>{t('avion.embarquer')}</Bouton>
         </div>
       ) : nat.arrive ? (
         <div class="carte nature-arrivee">

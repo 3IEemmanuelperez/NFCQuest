@@ -293,6 +293,8 @@ varying vec3 vP; varying vec3 vN; varying vec3 vL; varying vec3 vC; varying floa
 uniform float uDist; uniform float uVie;
 // 6.44 : le fil de fer : uFil (0 ou 1), uTrait (1 pour les arêtes), uPh (la couleur du phosphore).
 uniform float uFil; uniform float uTrait; uniform vec3 uPh;
+// 6.70 : le soleil (la Nef : de flanc et un peu d'en bas ; l'avion : d'en haut).
+uniform vec3 uSoleil; uniform float uMetal;
 float h(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main() {
   if (uFil > .5) {
@@ -313,15 +315,17 @@ void main() {
   vec3 vue = normalize(-vP);
   vec3 n = normalize(vN);
   if (dot(n, vue) < 0.) n = -n;
-  vec3 soleil = normalize(vec3(.78, -.12, .42));
+  vec3 soleil = normalize(uSoleil);
   float d = max(dot(n, soleil), 0.);
   float grain = .82 + .2 * h(floor(vL * vec3(1.3, 1.3, .8) + .37)) + .14 * h(floor(vL * vec3(4.1, 4.1, 2.7) + .11));
   vec3 f = abs(fract(vL * vec3(1.3, 1.3, .8) + .37) - .5);
   float joint = smoothstep(.5, .47, max(f.z, max(f.x, f.y)));
   grain *= mix(1., .62 + .38 * joint, clamp(1.6 - uDist / 60., 0., 1.));
+  // 6.70 : le métal poli de l'avion : ni joints ni grain de pierre, un reflet plus franc.
+  if (uMetal > .5) grain = 1.;
   float lisere = pow(1. - max(dot(n, vue), 0.), 3.);
   vec3 c = vC * grain * (vec3(1.12, 1.02, .92) * d + vec3(.105, .098, .125) + vec3(.2, .1, .04) * max(-n.x, 0.) * .5);
-  c += vec3(1., .75, .5) * pow(max(dot(reflect(-soleil, n), vue), 0.), 22.) * .16 + vec3(.5, .3, .18) * lisere * .12;
+  c += vec3(1., .75, .5) * pow(max(dot(reflect(-soleil, n), vue), 0.), 22.) * (.16 + uMetal * .3) + vec3(.5, .3, .18) * lisere * .12;
   if (vE > 0.) c = vC * vE * (vE > 1.2 ? 1. : .95);
   gl_FragColor = vec4(c, 1.) * uVie;
 }`;
@@ -396,7 +400,7 @@ export function etendueNef(): { min: V3; max: V3 } {
 }
 
 /** Prépare la Nef dans ce canevas. Sans WebGL, pas de Nef : le générique continue sans elle. */
-export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number]): Nef | undefined {
+export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number], maille?: Float32Array): Nef | undefined {
   const gl = toile.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return undefined;
   let nef: WebGLProgram, halo: WebGLProgram;
@@ -406,7 +410,8 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
   } catch {
     return undefined;
   }
-  const { faces: points, aretes } = construire();
+  // 6.70 : une autre maille (l'avion), au même format ; sans fil de fer.
+  const { faces: points, aretes } = maille ? { faces: maille, aretes: new Float32Array(0) } : construire();
   const tampon = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
   gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
@@ -423,7 +428,7 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
   const u = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
   const U = {
     R: u(nef, "uR"), T: u(nef, "uT"), P: u(nef, "uProj"), tour: u(nef, "uTour"), dist: u(nef, "uDist"), vie: u(nef, "uVie"),
-    fil: u(nef, "uFil"), trait: u(nef, "uTrait"), ph: u(nef, "uPh"),
+    fil: u(nef, "uFil"), trait: u(nef, "uTrait"), ph: u(nef, "uPh"), soleil: u(nef, "uSoleil"), metal: u(nef, "uMetal"),
   };
   const H = { C: u(halo, "uC"), T: u(halo, "uTaille"), P: u(halo, "uP"), F: u(halo, "uF"), teinte: u(halo, "uTeinte"), coeur: u(halo, "uCoeur") };
   const lieux = (["aP", "aN", "aC", "aE"] as const).map((n) => gl.getAttribLocation(nef, n));
@@ -473,6 +478,8 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
     gl.uniform1f(U.vie, vie);
     gl.uniform1f(U.fil, fil ? 1 : 0);
     gl.uniform1f(U.trait, 0);
+    gl.uniform3fv(U.soleil, maille ? [0.35, 0.85, 0.4] : [0.78, -0.12, 0.42]);
+    gl.uniform1f(U.metal, maille ? 1 : 0);
     if (fil) {
       gl.uniform3fv(U.ph, fil);
       // Les faces, noires (elles cachent ce qui est derrière), un peu en retrait pour laisser passer les arêtes.

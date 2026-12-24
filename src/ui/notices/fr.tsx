@@ -1331,6 +1331,19 @@ export const CHAPITRES: Chapitre[] = [
             la Route, véhicule déjà choisi. Un vaisseau spatial à soi décolle et se pose comme la Questaberge, avec son nom.
           </li>
           <li>
+            <strong>L’avion</strong> (6.70, Bêta avec la Nature) : dans une Nature, à côté du zeppelin amarré, l’Albatros
+            attend au bout de sa piste, près du point A. « Monter à bord » : pleins gaz, il roule, s’arrache et grimpe,
+            vu de flanc puis de derrière. ↶ ↷ le font virer (il penche), ▲ ▼ règlent sa croisière (180, 260 ou 320 km/h).
+            « Se poser » : il descend en approche, tout droit ; sur une piste (un terrain plat, praticable et assez long),
+            il touche, freine et s’arrête ; sinon, il remet les gaz. L’image de l’aileron se peint aussi sur sa dérive.
+          </li>
+          <li>
+            <strong>En voyage</strong> (6.70) : avec un avion du Garage, la Route décolle (12 secondes : la Compagnie monte
+            à bord, l’avion roule et s’élève) ; à l’arrivée (badge Lieu, « ma destination »), il descend vers la piste,
+            touche dans la fumée des pneus, roule, s’arrête, et la Compagnie descend. Deux touchers sur l’écran : posés.
+            Les deux cinématiques (Questaberge et avions) se règlent ensemble dans les Réglages (Voyage).
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

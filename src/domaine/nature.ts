@@ -45,6 +45,9 @@ export interface Nature {
   /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. */
   zep?: { x: number; y: number; cap: number; pose: boolean };
   aBord?: boolean;
+  /** 6.70 : l'avion (un bimoteur d'après-guerre) : où il est, son cap, au sol ou en l'air ; et nous à bord. */
+  av?: { x: number; y: number; cap: number; pose: boolean };
+  aBordAvion?: boolean;
   /** 6.61 : la carte de cette Nature dans l'Atlas. */
   carteId?: string;
 }
@@ -294,6 +297,51 @@ export function placerZeppelin(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'a' | 'b'>)
     }
   return best ? { x: best.x, y: best.y, cap, pose: true } : { x: nat.a.x + 0.5, y: nat.a.y + 0.5, cap, pose: true };
 }
+
+/** 6.70 : la longueur d'une piste, en cases (20 m chacune) : de quoi rouler, s'arracher, ou s'arrêter. */
+export const PISTE = 9;
+
+/** 6.70 : une piste tient-elle ici, dans ce cap ? Des cases praticables, sans trop de pente, sur toute sa longueur. */
+export function pisteEn(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, x: number, y: number, cap: number, longueur = PISTE): boolean {
+  const nh = lignesDe(nat);
+  let h0: number | undefined;
+  for (let k = 0; k <= longueur; k++) {
+    const px = x + Math.cos(cap) * k;
+    const py = y + Math.sin(cap) * k;
+    if (px < 2 || py < 2 || px > nat.n - 2 || py > nh - 2) return false;
+    if (!peutSePoser(nat, px, py)) return false;
+    const h = hauteurCase(nat.hm, nat.n, Math.floor(px), Math.floor(py), nh);
+    h0 ??= h;
+    if (Math.abs(h - h0) > 4 + k * 0.6) return false;
+  }
+  return true;
+}
+
+/**
+ * 6.70 : l'avion, au départ : au bout d'une piste près du point A (plate, praticable, assez longue), à l'écart du
+ * zeppelin ; son cap suit la piste.
+ */
+export function placerAvion(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'a' | 'b' | 'zep'>): { x: number; y: number; cap: number; pose: boolean } {
+  const vers = Math.atan2(nat.b.y - nat.a.y, nat.b.x - nat.a.x);
+  let best: { x: number; y: number; cap: number; note: number } | undefined;
+  for (let r = 3; r < 26 && !best; r += 1)
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * Math.PI * 2;
+      const x = nat.a.x + 0.5 + Math.cos(a) * r;
+      const y = nat.a.y + 0.5 + Math.sin(a) * r;
+      if (nat.zep && Math.hypot(nat.zep.x - x, nat.zep.y - y) < 4) continue;
+      for (let c = 0; c < 16; c++) {
+        const cap = vers + (c / 16) * Math.PI * 2;
+        if (!pisteEn(nat, x, y, cap)) continue;
+        const note = r + Math.abs(Math.atan2(Math.sin(cap - vers), Math.cos(cap - vers))) * 2;
+        if (!best || note < best.note) best = { x, y, cap, note };
+      }
+    }
+  return best ? { x: best.x, y: best.y, cap: best.cap, pose: true } : { ...placerZeppelin(nat), pose: true };
+}
+
+/** 6.70 : à côté de l'avion au sol (on peut embarquer). */
+export const presDeLAvion = (nat: Pick<Nature, 'av' | 'px' | 'py'>) => !!nat.av?.pose && Math.hypot(nat.av.x - nat.px, nat.av.y - nat.py) < 1.6;
 
 /** 6.61 : à côté du zeppelin posé (on peut embarquer) : à moins d'une case et demie. */
 export const presDuZeppelin = (nat: Pick<Nature, 'zep' | 'px' | 'py'>) => !!nat.zep?.pose && Math.hypot(nat.zep.x - nat.px, nat.zep.y - nat.py) < 1.6;

@@ -18,6 +18,7 @@ import { Bouton, Ecran } from './commun';
 import { PortraitDe } from './portrait';
 import { jeterAttaque, jeterDegats, Jet } from './des';
 import { CineSpatiale, preparerSonsVoyage, sceneHorsQuete, type SonsVoyage } from './voyageSpatial';
+import { CineAvion } from './voyageAvion';
 import { t } from '../i18n';
 
 const signe = (n: number) => (n >= 0 ? `+${n}` : String(n));
@@ -181,12 +182,13 @@ function FicheVehicule({
         {t('garage.voyager')}
       </Bouton>
       <p class="contexte">{t('garage.voyagerAide')}</p>
-      {v.famille === 'spatial' && (
-        <Bouton discret onClick={() => setRevoir(preparerSonsVoyage(true))}>
+      {(v.famille === 'spatial' || v.famille === 'avion') && (
+        <Bouton discret onClick={() => setRevoir(preparerSonsVoyage(false))}>
           {t('garage.decollage')}
         </Bouton>
       )}
-      {revoir && <CineSpatiale sens="depart" nom={v.nom} scene={sceneHorsQuete(v.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />}
+      {revoir && v.famille === 'avion' && <CineAvion sens="depart" nom={v.nom} scene={sceneHorsQuete(v.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />}
+      {revoir && v.famille === 'spatial' && <CineSpatiale sens="depart" nom={v.nom} scene={sceneHorsQuete(v.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />}
       {v.integre ? (
         <Bouton discret onClick={onCopier}>
           {t('garage.aPartir')}

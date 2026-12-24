@@ -24,6 +24,7 @@ import { sceneDuVoyage, type Scene } from '../domaine/paysage';
 import { lieuNomme } from '../domaine/voyageSpatial';
 import { trajetSpatial } from '../domaine/vehicules';
 import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
+import { CineAvion } from './voyageAvion';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
 import { donjonDuLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree, type Donjon } from '../domaine/donjon';
@@ -88,7 +89,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [achetable, setAchetable] = useState(false);
   const [aspect, setAspect] = useState<AspectPlanete>('tellurique');
   /** 6.68 : l'atterrissage de la Questaberge, avant d'arriver. */
-  const [cine, setCine] = useState<{ nom: string; aspect: AspectPlanete; connu?: Lieu; sons: SonsVoyage; scene: Scene }>();
+  const [cine, setCine] = useState<{ nom: string; aspect: AspectPlanete; connu?: Lieu; sons: SonsVoyage; scene: Scene; avion?: boolean }>();
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
   const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
@@ -109,7 +110,22 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const trajet = etat.quete?.trajet;
 
   if (cine) {
-    return (
+    const fin = async () => {
+      const c = cine;
+      setCine(undefined);
+      setFin(true);
+      setNom(trajet?.destination ?? c.nom);
+      if (c.connu) {
+        await arriver(base, entreeId, { lieuId: c.connu.id }, true);
+        onArrive();
+      } else if (!c.avion) {
+        // Un monde encore inconnu : on le crée, planète d'office.
+        setType('planete');
+      }
+    };
+    return cine.avion ? (
+      <CineAvion sens="arrivee" nom={cine.nom} {...(trajet?.vehicule ? { vaisseau: trajet.vehicule.nom } : {})} scene={cine.scene} sons={cine.sons} onFin={fin} />
+    ) : (
       <CineSpatiale
         sens="arrivee"
         nom={cine.nom}
@@ -117,19 +133,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         aspect={cine.aspect}
         scene={cine.scene}
         sons={cine.sons}
-        onFin={async () => {
-          const c = cine;
-          setCine(undefined);
-          setFin(true);
-          setNom(trajet?.destination ?? c.nom);
-          if (c.connu) {
-            await arriver(base, entreeId, { lieuId: c.connu.id }, true);
-            onArrive();
-          } else {
-            // Un monde encore inconnu : on le crée, planète d'office.
-            setType('planete');
-          }
-        }}
+        onFin={fin}
       />
     );
   }
@@ -142,9 +146,11 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         <Bouton
           onClick={() => {
             // 6.68 : en Questaberge, l'atterrissage d'abord (les sons s'accordent pendant ce toucher).
-            if (trajetSpatial(trajet) && reglages().voyageSpatial && etat.quete) {
+            const enAvion = trajet.vehicule?.famille === 'avion';
+            if ((trajetSpatial(trajet) || enAvion) && reglages().voyageSpatial && etat.quete) {
               const connu = lieuNomme(carnet, trajet.destination);
               setCine({
+                ...(enAvion ? { avion: true } : {}),
                 nom: connu?.nom ?? trajet.destination,
                 aspect: connu?.planete ?? 'tellurique',
                 ...(connu ? { connu } : {}),

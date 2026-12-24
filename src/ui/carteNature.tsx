@@ -248,6 +248,8 @@ function useNatureVivante(donjonId: string, fournie?: Nature): Nature | undefine
 }
 
 /** Le zeppelin vu de haut, la proue vers la droite (vers l'est quand le cap vaut 0). */
+/** 6.70 : l'avion vu d'en haut : le fuselage, les ailes basses, l'empennage. */
+const AVION = 'M10,0 L7,-1.4 L2,-1.5 L1,-12 L-1.5,-12 L-2.5,-1.5 L-8,-1.1 L-9.5,-4.5 L-11,-4.5 L-10.5,0 L-11,4.5 L-9.5,4.5 L-8,1.1 L-2.5,1.5 L-1.5,12 L1,12 L2,1.5 L7,1.4 Z';
 const ZEP = 'M14,0 C12,-5 4,-6.5 -6,-6 C-11,-5.5 -14,-3 -15,0 C-14,3 -11,5.5 -6,6 C4,6.5 12,5 14,0 Z';
 
 /** La surcouche, en pixels de la carte : la tour du feu, le zeppelin, le héros (s'il n'est pas à bord). */
@@ -286,7 +288,18 @@ export function SurcoucheNature({ carte, donjonId, s, natFournie }: { carte: Pic
           </text>
         </g>
       )}
-      {!nat.aBord && (
+      {nat.av && (
+        <g transform={`translate(${P(nat.av.x, nat.av.y).join(',')}) scale(${z})`}>
+          {!nat.av.pose && <ellipse rx={10} ry={4} cy={7} class="cn-ombre" />}
+          <g transform={`rotate(${deg(nat.av.cap)})`}>
+            <path d={AVION} class="cn-zep" />
+          </g>
+          <text y={-12} class="cm-nom">
+            {nat.av.pose ? t('carteNature.avionPose') : t('carteNature.avionVol')}
+          </text>
+        </g>
+      )}
+      {!nat.aBord && !nat.aBordAvion && (
         <g transform={`translate(${P(nat.px, nat.py).join(',')}) scale(${z})`}>
           <circle r={13} class="cm-onde" />
           <circle r={5} class="cn-heros" />
@@ -325,7 +338,7 @@ export function CarteNaturePlein({ d, onFermer }: { d: Donjon; onFermer: () => v
   const s = (W / dims.largeur) * zoom;
   const Hc = (dims.hauteur / dims.largeur) * W;
   // Zoomé : centré sur nous (à bord : sur le zeppelin).
-  const ici = nat.aBord && nat.zep ? nat.zep : { x: nat.px, y: nat.py };
+  const ici = nat.aBord && nat.zep ? nat.zep : nat.aBordAvion && nat.av ? nat.av : { x: nat.px, y: nat.py };
   const p = versCarteNature(nat, ici.x, ici.y);
   const borneX = (v: number) => Math.max(0, Math.min(dims.largeur - W / s, v));
   const borneY = (v: number) => Math.max(0, Math.min(dims.hauteur - Hc / s, v));

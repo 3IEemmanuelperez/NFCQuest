@@ -2771,10 +2771,12 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
       />
     );
   // 6.61 : à bord du zeppelin, on survole la Nature ; à pied, on la parcourt.
-  if (vue.type === 'jeu' && vue.d.nature?.aBord)
+  // 6.70 : ou de l'avion.
+  if (vue.type === 'jeu' && (vue.d.nature?.aBord || vue.d.nature?.aBordAvion))
     return (
       <PartieZeppelin
-        key={`${vue.d.id}-zep`}
+        key={`${vue.d.id}-${vue.d.nature.aBordAvion ? 'avion' : 'zep'}`}
+        appareil={vue.d.nature.aBordAvion ? 'avion' : 'zep'}
         initial={vue.d}
         {...(vue.envol ? { envol: true } : {})}
         onDebarquer={(d) => setVue({ type: 'jeu', d })}

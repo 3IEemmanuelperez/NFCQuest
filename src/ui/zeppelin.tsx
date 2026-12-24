@@ -7,11 +7,11 @@ import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
-import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, type Nature } from '../domaine/nature';
+import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, type Nature } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
-import { armerAerien, solEn, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
+import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
 import { COTES_AILERON, lireAileron } from '../domaine/aileron';
 import { imageDe, PanneauAileron } from './aileron';
@@ -26,7 +26,15 @@ export const CROISIERE = 170;
 export const POSE = 16;
 const VIRAGE = (3 * Math.PI) / 180;
 
-type Phase = 'pose' | 'decollage' | 'vol' | 'atterrissage';
+type Phase = 'pose' | 'decollage' | 'vol' | 'atterrissage' | 'roulage';
+
+/** 6.70 : l'avion. Ses régimes (km/h), sa hauteur de croisière, son virage, sa vitesse pour s'arracher du sol. */
+export const ALLURES_AVION = [0, 180, 260, 320] as const;
+const CROISIERE_AVION = 300;
+const VIRAGE_AVION = (9 * Math.PI) / 180;
+const ROTATION = 40;
+/** Au sol, l'avion à train classique repose queue basse. */
+const ASSIETTE_SOL = 0.19;
 const ROMAINS = ['I', 'II', 'III', 'IV'];
 
 const virer = (a: number, b: number) => ((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
@@ -49,8 +57,11 @@ export function PartieZeppelin({
   envol,
   onDebarquer,
   onSortir,
+  appareil = 'zep',
 }: {
   initial: Donjon;
+  /** 6.70 : le zeppelin, ou l'avion. */
+  appareil?: 'zep' | 'avion';
   /** On vient d'embarquer : il décolle de lui-même. */
   envol?: boolean;
   onDebarquer: (d: Donjon) => void;
@@ -66,11 +77,15 @@ export function PartieZeppelin({
   const [aileron, setAileron] = useState(false);
   const moteurRef = useRef<MoteurAerien | undefined>(undefined);
   // L'état du vol vit dans une ref (il change à chaque image) ; l'affichage se rafraîchit quatre fois par seconde.
-  const z0 = nat.zep ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
+  const A = appareil === 'avion';
+  /** Les textes : ceux du zeppelin, ou ceux de l'avion. */
+  const k = (cle: string) => (A ? `avion.${cle}` : `zep.${cle}`) as 'zep.decollage';
+  const z0 = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
+  const poseH = A ? POSE_AVION : POSE;
   const vol = useRef({
     x: z0.x * METRES_PAR_CASE,
     z: z0.y * METRES_PAR_CASE,
-    y: solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE) + (z0.pose ? POSE : CROISIERE),
+    y: solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE) + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
     cap: z0.cap,
     allure: 0,
     vitesse: 0,
@@ -78,10 +93,15 @@ export function PartieZeppelin({
     debutPhase: 0,
     /** L'altitude au sol, au moment du décollage (pour régler le travelling de la caméra). */
     yDepart: 0,
+    /** 6.70 : l'avion penche dans les virages, et se cabre (au sol, il repose queue basse). */
+    roulis: 0,
+    tangage: A && z0.pose ? ASSIETTE_SOL : 0,
   });
   const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
-  const camera = useRef({ yaw: 0, haut: 0.32, dist: 150, glisse: false, gx: 0, gy: 0, retour: false });
+  // La caméra au repos : derrière, un peu au-dessus (l'avion est plus petit, on s'en approche).
+  const CAM = A ? { haut: 0.2, dist: 52 } : { haut: 0.32, dist: 150 };
+  const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false });
   const horloge = useRef(0);
   const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
   const meteoRef = useRef(tempsEnMer(undefined));
@@ -97,7 +117,8 @@ export function PartieZeppelin({
   /** Le zeppelin, tel qu'il est maintenant, dans la nature (en cases). */
   const naturePresente = (): Nature => {
     const v = vol.current;
-    return { ...nat, zep: { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: v.phase === 'pose' }, aBord: true };
+    const ici = { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: v.phase === 'pose' };
+    return A ? { ...nat, av: ici, aBordAvion: true } : { ...nat, zep: ici, aBord: true };
   };
   const garder = () => enregistrerDonjon(base, { ...initial, nature: naturePresente() });
   useEffect(() => {
@@ -117,13 +138,20 @@ export function PartieZeppelin({
     changerPhase('decollage');
     vol.current.yDepart = vol.current.y;
     // La caméra se met de flanc, tout près, pour le voir quitter le sol ; elle reviendra derrière en montant.
-    Object.assign(camera.current, { yaw: 1.35, haut: 0.16, dist: 92, retour: false });
-    setMessage(t('zep.decollage'));
-    void noterDonjon(base, t('zep.journalDecolle', { nom: initial.nom }), 'lieu');
+    Object.assign(camera.current, A ? { yaw: 1.2, haut: 0.1, dist: 38, retour: false } : { yaw: 1.35, haut: 0.16, dist: 92, retour: false });
+    setMessage(t(k('decollage')));
+    void noterDonjon(base, t(k('journalDecolle') as 'zep.journalDecolle', { nom: initial.nom }), 'lieu');
   };
   const seposer = () => {
     const v = vol.current;
     if (v.phase !== 'vol') return;
+    if (A) {
+      // L'avion descend en approche, tout droit ; il ne se pose que sur une piste (sinon, il remet les gaz).
+      v.allure = 1;
+      changerPhase('atterrissage');
+      setMessage(t('avion.atterrissage'));
+      return;
+    }
     if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(t('zep.pasIci'));
     v.allure = 0;
     changerPhase('atterrissage');
@@ -164,6 +192,100 @@ export function PartieZeppelin({
     const Lm = (nat.n - 2) * METRES_PAR_CASE;
     const Pm = (lignesDe(nat) - 2) * METRES_PAR_CASE;
     let auBord = false;
+    // 6.70 : l'autre appareil, garé (au sol ou amarré), s'il est là.
+    const autre = A ? nat.zep : nat.av;
+    const gare: SceneAerienne['gare'] =
+      autre && autre.pose
+        ? {
+            appareil: A ? 'zep' : 'avion',
+            pos: [autre.x * METRES_PAR_CASE, solEn(nat, autre.x * METRES_PAR_CASE, autre.y * METRES_PAR_CASE) + (A ? POSE : POSE_AVION), autre.y * METRES_PAR_CASE],
+            cap: autre.cap,
+            tangage: A ? 0 : ASSIETTE_SOL,
+          }
+        : undefined;
+    /** 6.70 : l'avion roule, s'arrache, vole, descend en approche, touche, et s'arrête. */
+    const avionAvance = (v: typeof vol.current, sol: number, s: number, dt: number) => {
+      const lisser = (x: number, cible: number, k: number) => x + (cible - x) * (1 - Math.exp(-dt * k));
+      const avancer = () => {
+        const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
+        const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
+        if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
+          // Au bord du pays : en l'air, il vire de lui-même ; au sol, il s'arrête.
+          if (v.phase === 'vol' || v.phase === 'atterrissage') v.cap = (v.cap + VIRAGE_AVION * 1.6 * dt) % (2 * Math.PI);
+          else v.vitesse = 0;
+          if (!auBord) {
+            auBord = true;
+            setMessage(t('avion.bord'));
+          }
+          if (v.phase !== 'vol' && v.phase !== 'atterrissage') return;
+        } else auBord = false;
+        v.x += Math.cos(v.cap) * v.vitesse * dt;
+        v.z += Math.sin(v.cap) * v.vitesse * dt;
+      };
+      let roulisCible = 0;
+      const ici = () => solEn(nat, v.x, v.z);
+      if (v.phase === 'pose') {
+        v.vitesse = 0;
+        v.y = sol + POSE_AVION;
+        v.tangage = lisser(v.tangage, ASSIETTE_SOL, 3);
+      } else if (v.phase === 'decollage') {
+        v.vitesse = Math.min(54, v.vitesse + 5 * dt);
+        avancer();
+        const h = ici();
+        if (v.vitesse < ROTATION) {
+          v.y = h + POSE_AVION;
+          v.tangage = ASSIETTE_SOL * (1 - Math.min(1, v.vitesse / 24));
+        } else {
+          v.y = Math.max(h + POSE_AVION, v.y + (4 + (v.vitesse - ROTATION) * 0.5) * dt);
+          v.tangage = lisser(v.tangage, 0.14, 2);
+        }
+        if (v.y - h > 90) {
+          changerPhase('vol');
+          v.allure = 1;
+          setMessage(t('avion.enRoute'));
+        }
+      } else if (v.phase === 'vol') {
+        v.vitesse = lisser(v.vitesse, ALLURES_AVION[Math.max(1, v.allure) as 1] / 3.6, 0.4);
+        if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE_AVION * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        roulisCible = barre.current * 0.5;
+        avancer();
+        const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 400, v.z + Math.sin(v.cap) * 400), solEn(nat, v.x + Math.cos(v.cap) * 900, v.z + Math.sin(v.cap) * 900));
+        const vz = Math.max(-7, Math.min(9, (devant + CROISIERE_AVION - v.y) * 0.3));
+        v.y = Math.max(ici() + 60, v.y + vz * dt);
+        v.tangage = lisser(v.tangage, vz * 0.012, 2);
+      } else if (v.phase === 'atterrissage') {
+        v.vitesse = lisser(v.vitesse, 42, 0.5);
+        if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE_AVION * 0.6 * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        roulisCible = barre.current * 0.35;
+        avancer();
+        const h = ici();
+        v.y -= Math.min(7, Math.max(2.5, (v.y - h) * 0.05)) * dt;
+        v.tangage = lisser(v.tangage, 0.06, 2);
+        if (v.y - h < 22 && !pisteEn(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, 5)) {
+          // Pas de piste sous les roues : on remet les gaz.
+          changerPhase('vol');
+          v.allure = 1;
+          setMessage(t('avion.remise'));
+        } else if (v.y <= h + POSE_AVION) {
+          v.y = h + POSE_AVION;
+          changerPhase('roulage');
+          setMessage(t('avion.toucher'));
+        }
+      } else if (v.phase === 'roulage') {
+        v.vitesse = Math.max(0, v.vitesse - 5 * dt);
+        avancer();
+        v.y = ici() + POSE_AVION;
+        v.tangage = lisser(v.tangage, ASSIETTE_SOL * (1 - Math.min(1, v.vitesse / 24)), 3);
+        if (v.vitesse <= 0.01) {
+          changerPhase('pose');
+          setMessage(t('avion.pose'));
+          void noterDonjon(base, t('avion.journalPose', { nom: initial.nom }), 'lieu');
+          void garder();
+        }
+      }
+      v.roulis = lisser(v.roulis, roulisCible, 2.5);
+      void s;
+    };
     const boucle = (ms: number) => {
       id = requestAnimationFrame(boucle);
       if (document.hidden) {
@@ -176,73 +298,85 @@ export function PartieZeppelin({
       horloge.current = s;
       const v = vol.current;
       const sol = solEn(nat, v.x, v.z);
-      // La vitesse suit les moteurs, lentement (un dirigeable a de l'inertie).
-      const cible = v.phase === 'vol' ? (ALLURES_ZEP[v.allure as 0] / 3.6) : 0;
-      v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * 0.22));
-      if (v.phase === 'vol' || v.phase === 'atterrissage') {
-        if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-        const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
-        const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
-        if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
-          v.vitesse *= 0.9;
-          if (!auBord) {
-            auBord = true;
-            v.allure = 0;
-            setMessage(t('zep.bord'));
+      if (A) avionAvance(v, sol, s, dt);
+      else {
+        // La vitesse suit les moteurs, lentement (un dirigeable a de l'inertie).
+        const cible = v.phase === 'vol' ? (ALLURES_ZEP[v.allure as 0] / 3.6) : 0;
+        v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * 0.22));
+        if (v.phase === 'vol' || v.phase === 'atterrissage') {
+          if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
+          const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
+          if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
+            v.vitesse *= 0.9;
+            if (!auBord) {
+              auBord = true;
+              v.allure = 0;
+              setMessage(t('zep.bord'));
+            }
+          } else {
+            auBord = false;
+            v.x = nx;
+            v.z = nz;
           }
-        } else {
-          auBord = false;
-          v.x = nx;
-          v.z = nz;
+        }
+        // L'altitude : en croisière, il suit le relief de haut (en regardant devant lui) ; il monte et descend sans hâte.
+        const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 250, v.z + Math.sin(v.cap) * 250), solEn(nat, v.x + Math.cos(v.cap) * 500, v.z + Math.sin(v.cap) * 500));
+        const age = s - v.debutPhase;
+        if (v.phase === 'pose') v.y += (sol + POSE - v.y) * (1 - Math.exp(-dt * 2));
+        else if (v.phase === 'decollage') {
+          const visee = devant + CROISIERE;
+          v.y += Math.min(4, 0.6 + age * 0.35) * dt * Math.sign(visee - v.y);
+          if (v.y >= visee - 8) {
+            changerPhase('vol');
+            // Et il part : les moteurs se mettent en route, à l'allure de flânerie.
+            v.allure = 1;
+            setMessage(t('zep.enRoute'));
+          }
+        } else if (v.phase === 'vol') {
+          const visee = devant + CROISIERE;
+          v.y += Math.max(-2.5, Math.min(3.5, (visee - v.y) * 0.25)) * dt;
+          v.y = Math.max(v.y, sol + 40);
+        } else if (v.phase === 'atterrissage') {
+          v.y -= Math.min(3.2, Math.max(0.6, (v.y - sol - POSE) * 0.06)) * dt;
+          if (v.y <= sol + POSE + 0.3) {
+            v.y = sol + POSE;
+            changerPhase('pose');
+            setMessage(t('zep.pose'));
+            void noterDonjon(base, t('zep.journalPose', { nom: initial.nom }), 'lieu');
+            void garder();
+          }
         }
       }
-      // L'altitude : en croisière, il suit le relief de haut (en regardant devant lui) ; il monte et descend sans hâte.
-      const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 250, v.z + Math.sin(v.cap) * 250), solEn(nat, v.x + Math.cos(v.cap) * 500, v.z + Math.sin(v.cap) * 500));
-      const age = s - v.debutPhase;
-      if (v.phase === 'pose') v.y += (sol + POSE - v.y) * (1 - Math.exp(-dt * 2));
-      else if (v.phase === 'decollage') {
-        const visee = devant + CROISIERE;
-        v.y += Math.min(4, 0.6 + age * 0.35) * dt * Math.sign(visee - v.y);
-        if (v.y >= visee - 8) {
-          changerPhase('vol');
-          // Et il part : les moteurs se mettent en route, à l'allure de flânerie.
-          v.allure = 1;
-          setMessage(t('zep.enRoute'));
-        }
-      } else if (v.phase === 'vol') {
-        const visee = devant + CROISIERE;
-        v.y += Math.max(-2.5, Math.min(3.5, (visee - v.y) * 0.25)) * dt;
-        v.y = Math.max(v.y, sol + 40);
-      } else if (v.phase === 'atterrissage') {
-        v.y -= Math.min(3.2, Math.max(0.6, (v.y - sol - POSE) * 0.06)) * dt;
-        if (v.y <= sol + POSE + 0.3) {
-          v.y = sol + POSE;
-          changerPhase('pose');
-          setMessage(t('zep.pose'));
-          void noterDonjon(base, t('zep.journalPose', { nom: initial.nom }), 'lieu');
-          void garder();
-        }
-      }
-      helices += dt * (v.phase === 'pose' ? 0 : 6 + v.vitesse * 2.2);
+      helices += dt * (v.phase === 'pose' ? 0 : A ? 26 + v.vitesse * 0.4 : 6 + v.vitesse * 2.2);
       // La caméra : derrière, en retard dans les virages ; au décollage, elle passe du flanc à l'arrière.
-      camCap += virer(camCap, v.cap) * (1 - Math.exp(-dt * 0.9));
+      camCap += virer(camCap, v.cap) * (1 - Math.exp(-dt * (A ? 1.8 : 0.9)));
       const cam = camera.current;
       if (v.phase === 'decollage' && !cam.glisse) {
         // Le travelling du décollage : de flanc tant qu'il quitte le sol, puis la caméra glisse derrière lui en montant.
         const prog = Math.max(0, Math.min(1, (v.y - v.yDepart) / (CROISIERE - POSE)));
         const f = Math.max(0, Math.min(1, (prog - 0.2) / 0.7));
         const e = f * f * (3 - 2 * f);
-        cam.yaw = 1.35 * (1 - e);
-        cam.haut = 0.16 + (0.32 - 0.16) * e;
-        cam.dist = 92 + (150 - 92) * e;
+        if (A) {
+          // L'avion : de flanc pendant qu'il roule et s'arrache, puis derrière lui en montant.
+          const f2 = Math.max(0, Math.min(1, (v.y - v.yDepart - 4) / 60));
+          const e2 = f2 * f2 * (3 - 2 * f2);
+          cam.yaw = 1.2 * (1 - e2);
+          cam.haut = 0.1 + (CAM.haut - 0.1) * e2;
+          cam.dist = 38 + (CAM.dist - 38) * e2;
+        } else {
+          cam.yaw = 1.35 * (1 - e);
+          cam.haut = 0.16 + (0.32 - 0.16) * e;
+          cam.dist = 92 + (150 - 92) * e;
+        }
         cam.retour = true;
       } else if (cam.retour && !cam.glisse) {
         const vitesseRetour = v.phase === 'decollage' ? 0.28 : 1.2;
         const k = 1 - Math.exp(-dt * vitesseRetour);
         cam.yaw += (0 - cam.yaw) * k;
-        cam.haut += (0.32 - cam.haut) * k;
-        cam.dist += (150 - cam.dist) * k;
-        if (Math.abs(cam.yaw) < 0.005 && Math.abs(cam.haut - 0.32) < 0.005 && Math.abs(cam.dist - 150) < 0.5) cam.retour = false;
+        cam.haut += (CAM.haut - cam.haut) * k;
+        cam.dist += (CAM.dist - cam.dist) * k;
+        if (Math.abs(cam.yaw) < 0.005 && Math.abs(cam.haut - CAM.haut) < 0.005 && Math.abs(cam.dist - CAM.dist) < 0.5) cam.retour = false;
       }
       const regard = camCap + Math.PI + cam.yaw;
       const cx = v.x + Math.cos(regard) * cam.dist * Math.cos(cam.haut);
@@ -254,8 +388,8 @@ export function PartieZeppelin({
         const ligne = cy + (v.y - cy) * f;
         if (g > ligne) cy += Math.min(160, (g - ligne) * 1.3);
       }
-      const roulis = -barre.current * Math.min(1, v.vitesse / 6) * 0.06 + Math.sin(s * 0.5) * 0.008;
-      const tangage = Math.sin(s * 0.37) * 0.012 + (v.phase === 'decollage' ? 0.04 : v.phase === 'atterrissage' ? -0.025 : 0);
+      const roulis = A ? v.roulis : -barre.current * Math.min(1, v.vitesse / 6) * 0.06 + Math.sin(s * 0.5) * 0.008;
+      const tangage = A ? v.tangage : Math.sin(s * 0.37) * 0.012 + (v.phase === 'decollage' ? 0.04 : v.phase === 'atterrissage' ? -0.025 : 0);
       const mt = meteoRef.current;
       const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
@@ -263,7 +397,9 @@ export function PartieZeppelin({
         t: s,
         cam: [cx, cy, cz],
         // Le regard vise un peu devant la proue (de derrière) ; de flanc, droit sur le zeppelin.
-        cible: [v.x + Math.cos(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw)), v.y - 4, v.z + Math.sin(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw))],
+        cible: A
+          ? [v.x + Math.cos(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw)), v.y, v.z + Math.sin(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw))]
+          : [v.x + Math.cos(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw)), v.y - 4, v.z + Math.sin(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw))],
         soleil: as.dir,
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
         zenith: melanger(as.zenith, gris, mt.gris),
@@ -272,8 +408,10 @@ export function PartieZeppelin({
         visibilite: Math.min(9000, mt.visibilite * 0.6),
         couverture: mt.couverture,
         zep: { pos: [v.x, v.y, v.z], cap: v.cap, tangage, roulis, helices },
+        appareil,
+        ...(gare ? { gare } : {}),
         // L'ombre s'efface avec la hauteur (et la nuit, et sous les nuages).
-        ombre: Math.max(0, 0.55 - (v.y - sol) / 900) * (1 - as.nuit) * (1 - mt.gris * 0.8),
+        ombre: Math.max(0, 0.55 - (v.y - sol) / (A ? 500 : 900)) * (1 - as.nuit) * (1 - mt.gris * 0.8),
         feu: Math.sin(s * 7.3) * 0.5 + Math.sin(s * 3.1) * 0.5,
       };
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
@@ -297,7 +435,8 @@ export function PartieZeppelin({
     const v = vol.current;
     if (v.phase !== 'vol') return;
     const a = Math.max(0, Math.min(3, v.allure + d));
-    if (a !== v.allure) setMessage(t(`zep.allure.${a as 0 | 1 | 2 | 3}`));
+    if (A && a < 1) return;
+    if (a !== v.allure) setMessage(t(`${A ? 'avion' : 'zep'}.allure.${a as 1}` as 'zep.allure.1'));
     v.allure = a;
   };
   useEffect(() => {
@@ -350,9 +489,10 @@ export function PartieZeppelin({
   const debarquer = async () => {
     await garder();
     const actuel = naturePresente();
-    const p = caseDeDebarquement(actuel, actuel.zep!.x, actuel.zep!.y, actuel.zep!.cap);
-    const d = await enregistrerDonjon(base, { ...initial, nature: { ...actuel, aBord: false, px: p.x, py: p.y, dir: actuel.zep!.cap } });
-    void noterDonjon(base, t('zep.journalDebarque', { nom: initial.nom }), 'lieu');
+    const ap = (A ? actuel.av : actuel.zep)!;
+    const p = caseDeDebarquement(actuel, ap.x, ap.y, ap.cap);
+    const d = await enregistrerDonjon(base, { ...initial, nature: { ...actuel, ...(A ? { aBordAvion: false } : { aBord: false }), px: p.x, py: p.y, dir: ap.cap } });
+    void noterDonjon(base, t(k('journalDebarque') as 'zep.journalDebarque', { nom: initial.nom }), 'lieu');
     onDebarquer(d);
   };
 
@@ -370,14 +510,14 @@ export function PartieZeppelin({
             <strong>{t('zep.altitude', { m: hud.alt })}</strong> · {t('zep.kmh', { n: hud.kmh })}
           </p>
           <p class="contexte">
-            {etages > 1 ? t('zep.etage', { n: ROMAINS[etageNature(nat, hud.x, hud.y)] ?? '' }) : t('zep.titre')}
+            {etages > 1 ? t('zep.etage', { n: ROMAINS[etageNature(nat, hud.x, hud.y)] ?? '' }) : t(k('titre'))}
             {typeMeteo ? ` · ${nomType(typeMeteo)}` : ''}
           </p>
           <p class="contexte">{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: feu.toLocaleString() })}</p>
         </div>
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
-        {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('zep.vueAria')} />}
+        {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t(k('vueAria'))} />}
         {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
@@ -388,17 +528,20 @@ export function PartieZeppelin({
         <button aria-label={t('zep.plusVite')} onClick={() => moteurs(1)} disabled={!enVol || hud.allure === 3}>
           ▲
         </button>
-        <button aria-label={t('zep.moinsVite')} onClick={() => moteurs(-1)} disabled={!enVol || hud.allure === 0}>
+        <button aria-label={t('zep.moinsVite')} onClick={() => moteurs(-1)} disabled={!enVol || hud.allure === (A ? 1 : 0)}>
           ▼
         </button>
         <button aria-label={t('zep.droite')} disabled={!enVol && hud.phase !== 'atterrissage'} {...tenir(1)}>
           ↷
         </button>
       </div>
-      <p class="contexte marine-allure">{t(`zep.phase.${hud.phase}`)}{enVol ? ` · ${t(`zep.allure.${hud.allure as 0 | 1 | 2 | 3}`)}` : ''}</p>
+      <p class="contexte marine-allure">
+        {t(`${A ? 'avion' : 'zep'}.phase.${hud.phase}` as 'zep.phase.vol')}
+        {enVol ? ` · ${t(`${A ? 'avion' : 'zep'}.allure.${hud.allure}` as 'zep.allure.1')}` : ''}
+      </p>
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
-        {pose && <Bouton onClick={decoller}>🎈 {t('zep.decoller')}</Bouton>}
+        {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : '🎈'} {t('zep.decoller')}</Bouton>}
         {pose && (
           <Bouton discret onClick={() => void debarquer()}>
             🚶 {t('zep.debarquer')}

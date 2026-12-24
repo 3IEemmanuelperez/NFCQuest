@@ -304,6 +304,139 @@ function construireHelice(): Float32Array {
   return new Float32Array(m.s);
 }
 
+
+// ---------------------------------------------------------------- 6.70 : l'avion
+
+/** Le fuseau de l'avion : rayon et hauteur de l'axe en x (le nez vers +x), en mètres. */
+function fuseau(x: number): { r: number; yc: number } {
+  if (x > 6.8) return { r: 1.3 * Math.sqrt(Math.max(0, 1 - ((x - 6.8) / 2.9) ** 2)), yc: -0.05 * (x - 6.8) };
+  if (x > -2) return { r: 1.3, yc: 0 };
+  const u = (-2 - x) / 8.2;
+  return { r: 1.3 * (1 - 0.82 * u), yc: u * 0.75 };
+}
+
+/** Le bimoteur d'après-guerre, tout de métal poli : nez rond, train classique, deux moteurs en étoile. */
+export function construireAvion(): Float32Array {
+  const m = new Maille();
+  const metal: V3 = [0.8, 0.81, 0.82];
+  const metal2: V3 = [0.72, 0.73, 0.75];
+  const bleu: V3 = [0.12, 0.2, 0.42];
+  const sombre: V3 = [0.16, 0.17, 0.19];
+  const SEG = 22;
+  const XS = Array.from({ length: 31 }, (_, i) => 9.68 - (i / 30) * 19.9);
+  const pt = (x: number, k: number): V3 => {
+    const { r, yc } = fuseau(x);
+    const a = (k / SEG) * Math.PI * 2;
+    return [x, yc + Math.cos(a) * r * 1.08, Math.sin(a) * r];
+  };
+  for (let i = 0; i < XS.length - 1; i++)
+    for (let k = 0; k < SEG; k++) {
+      // Une bande bleue à hauteur des hublots, de part et d'autre ; des panneaux de métal un sur deux.
+      const ang = ((k + 0.5) / SEG) * Math.PI * 2;
+      const y = Math.cos(ang);
+      const bande = y > 0.05 && y < 0.36 && XS[i]! < 7.2 && XS[i]! > -8;
+      const col = bande ? bleu : i % 2 ? metal : metal2;
+      m.quad(pt(XS[i]!, k), pt(XS[i]!, k + 1), pt(XS[i + 1]!, k + 1), pt(XS[i + 1]!, k), col);
+    }
+  // Le pare-brise, et la rangée de hublots (ils luisent la nuit).
+  for (const s of [1, -1]) {
+    m.quad([7.4, 0.72, s * 0.58], [8.3, 0.55, s * 0.42], [8.3, 0.85, s * 0.18], [7.4, 1.05, s * 0.32], sombre);
+    for (let k = 0; k < 9; k++) {
+      const x = 5.2 - k * 1.05;
+      const r = fuseau(x).r;
+      m.boite([x - 0.28, 0.55, s * r * 0.98 - 0.02], [x + 0.28, 0.98, s * r * 0.98 + 0.02], [0.95, 0.82, 0.5], 0.65);
+    }
+  }
+  // Les ailes basses, avec leur dièdre ; un saumon arrondi.
+  const aile = (s: number) => {
+    const y0 = -0.75;
+    const R0: V3 = [2.1, y0, s * 1.2];
+    const R1: V3 = [-2.4, y0, s * 1.2];
+    const T0: V3 = [1.0, y0 + 1.05, s * 14.5];
+    const T1: V3 = [-0.6, y0 + 1.05, s * 14.5];
+    const e0 = 0.38;
+    const e1 = 0.12;
+    const haut = (p: V3, e: number): V3 => [p[0], p[1] + e / 2, p[2]];
+    const bas = (p: V3, e: number): V3 => [p[0], p[1] - e / 2, p[2]];
+    m.quad(haut(R0, e0), haut(T0, e1), haut(T1, e1), haut(R1, e0), metal);
+    m.quad(bas(R0, e0), bas(R1, e0), bas(T1, e1), bas(T0, e1), metal2);
+    m.quad(haut(R0, e0), bas(R0, e0), bas(T0, e1), haut(T0, e1), metal);
+    m.quad(haut(R1, e0), haut(T1, e1), bas(T1, e1), bas(R1, e0), metal2);
+    m.quad(haut(T0, e1), bas(T0, e1), bas(T1, e1), haut(T1, e1), metal);
+    // Les ailerons, un peu plus sombres, au bord de fuite des bouts d'aile.
+    m.quad([-0.5, y0 + 0.92 + 0.07, s * 13.2], [-0.62, y0 + 1.06, s * 14.4], [-0.95, y0 + 1.04, s * 14.4], [-1.0, y0 + 0.88, s * 9.8], sombre);
+  };
+  aile(1);
+  aile(-1);
+  // Les nacelles des moteurs, sur l'avant des ailes, le capot sombre devant ; les jambes du train dessous.
+  for (const [x, z, y] of HELICES_AVION) {
+    const n = 12;
+    const ring = (xx: number, r: number, yy: number) => Array.from({ length: n }, (_, k): V3 => [xx, yy + Math.cos((k / n) * Math.PI * 2) * r, z + Math.sin((k / n) * Math.PI * 2) * r]);
+    const anneaux = [ring(x - 0.15, 0.82, y), ring(x - 0.6, 0.86, y), ring(x - 2.6, 0.8, y - 0.05), ring(x - 4.6, 0.45, y - 0.2), ring(x - 5.8, 0.1, y - 0.3)];
+    for (let a = 0; a < anneaux.length - 1; a++)
+      for (let k = 0; k < n; k++) m.quad(anneaux[a]![k]!, anneaux[a]![(k + 1) % n]!, anneaux[a + 1]![(k + 1) % n]!, anneaux[a + 1]![k]!, a === 0 ? sombre : metal);
+    const avant = anneaux[0]!;
+    for (let k = 0; k < n; k++) m.tri([x - 0.1, y, z], avant[(k + 1) % n]!, avant[k]!, sombre);
+    // Le train principal, sorti : une jambe et une roue.
+    m.boite([x - 2.2, y - 2.3, z - 0.12], [x - 1.9, y - 0.4, z + 0.12], sombre);
+    m.boite([x - 2.65, y - 3.0 + 0.45 - 0.45, z - 0.22], [x - 1.45, y - 1.85, z + 0.22], [0.1, 0.1, 0.11]);
+  }
+  // L'empennage : le plan horizontal, et la dérive, haute et arrondie (l'image de l'aileron s'y peint).
+  for (const s of [1, -1]) {
+    const y = 0.85;
+    m.quad([-7.2, y, s * 0.6], [-8.0, y, s * 4.4], [-9.0, y, s * 4.4], [-9.6, y, s * 0.6], metal);
+    m.quad([-7.2, y - 0.05, s * 0.6], [-9.6, y - 0.05, s * 0.6], [-9.0, y - 0.05, s * 4.4], [-8.0, y - 0.05, s * 4.4], metal2);
+  }
+  const derive: [number, number][] = [[-6.4, 1.05], [-8.6, 4.3], [-9.6, 4.35], [-10.1, 1.0]];
+  for (const z of [0.07, -0.07]) {
+    const p = derive.map(([x, y]): V3 => [x, y, z]);
+    if (z > 0) m.quad(p[0]!, p[1]!, p[2]!, p[3]!, metal);
+    else m.quad(p[3]!, p[2]!, p[1]!, p[0]!, metal);
+  }
+  // La roulette de queue.
+  m.boite([-8.7, -1.25, -0.12], [-8.3, -0.55, 0.12], [0.1, 0.1, 0.11]);
+  return new Float32Array(m.s);
+}
+
+/**
+ * 6.70 : l'avion pour le moteur de la Nef (les cinématiques de voyage) : axes échangés (le cap en z, le flanc en x),
+ * onze nombres par sommet ; les hublots y luisent.
+ */
+export function avionPourNef(): Float32Array {
+  const a = construireAvion();
+  const n = a.length / 10;
+  const o = new Float32Array(n * 11);
+  for (let i = 0; i < n; i++) {
+    const s = i * 10;
+    o.set([a[s + 2]!, a[s + 1]!, a[s]!, a[s + 5]!, a[s + 4]!, a[s + 3]!, a[s + 6]!, a[s + 7]!, a[s + 8]!, a[s + 9]! > 0 ? 0.9 : 0, 0], i * 11);
+  }
+  return o;
+}
+
+/** Les moteurs de l'avion : la position de l'hélice (x, côté z, hauteur y). */
+export const HELICES_AVION: [number, number, number][] = [
+  [4.5, 5.6, -0.45],
+  [4.5, -5.6, -0.45],
+];
+/** 6.70 : la dérive de l'avion, où se peint l'image de l'aileron. */
+export const RECT_DERIVE = { x0: -9.5, x1: -7.6, y0: 1.5, y1: 3.7 };
+/** 6.70 : posé, le centre de l'avion est à cette hauteur au-dessus du sol (les roues touchent). */
+export const POSE_AVION = 2.6;
+
+/** Une hélice d'avion : trois pales de métal sombre. */
+function construireHeliceAvion(): Float32Array {
+  const m = new Maille();
+  const metal: V3 = [0.2, 0.2, 0.22];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2;
+    const c = Math.cos(a), sn = Math.sin(a);
+    const P = (r: number, l: number): V3 => [0, c * r - sn * l, sn * r + c * l];
+    m.quad(P(0.2, -0.12), P(1.75, -0.08), P(1.75, 0.1), P(0.2, 0.14), metal);
+    m.quad(P(0.2, 0.14), P(1.75, 0.1), P(1.75, -0.08), P(0.2, -0.12), metal);
+  }
+  return new Float32Array(m.s);
+}
+
 // ---------------------------------------------------------------- les shaders
 
 const VS_PLEIN = `
@@ -359,7 +492,7 @@ const FS_MAILLE = `
 precision highp float;
 varying vec3 vMonde; varying vec3 vNor; varying vec4 vCol;
 uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon;
-uniform float uNuit; uniform float uVis; uniform vec3 uCam; uniform vec4 uOmbre; uniform float uFeu;
+uniform float uNuit; uniform float uVis; uniform vec3 uCam; uniform vec4 uOmbre; uniform float uFeu; uniform vec2 uOmbreT;
 void main() {
   vec3 n = normalize(gl_FrontFacing ? vNor : -vNor);
   float l = dot(n, uSoleil);
@@ -369,7 +502,7 @@ void main() {
   if (uOmbre.w > 0.0) {
     vec2 r = vMonde.xz - uOmbre.xy;
     float c = cos(uOmbre.z); float s = sin(uOmbre.z);
-    vec2 q = vec2(r.x * c + r.y * s, -r.x * s + r.y * c) / vec2(48.0, 14.0);
+    vec2 q = vec2(r.x * c + r.y * s, -r.x * s + r.y * c) / uOmbreT;
     omb = 1.0 - uOmbre.w * (1.0 - smoothstep(0.55, 1.0, length(q)));
   }
   vec3 c = vCol.rgb * (amb + uCoulSoleil * max(l * 0.85 + 0.15, 0.0) * omb);
@@ -438,6 +571,10 @@ export interface SceneAerienne {
   couverture: number;
   /** Le zeppelin : position, cap (0 = l'est, π/2 = le sud), tangage, roulis, et l'élan des hélices. */
   zep: { pos: V3; cap: number; tangage: number; roulis: number; helices: number };
+  /** 6.70 : ce qu'on pilote (le zeppelin, par défaut, ou l'avion). */
+  appareil?: 'zep' | 'avion';
+  /** 6.70 : l'autre, garé (au sol, ou amarré), s'il est là. */
+  gare?: { appareil: 'zep' | 'avion'; pos: V3; cap: number; tangage: number };
   /** L'ombre au sol : sa force (0 à 1). */
   ombre: number;
   feu: number;
@@ -542,8 +679,8 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const nuage = compiler(VS_NUAGE, FS_NUAGE);
   const tex = compiler(VS_TEX, FS_TEX);
   // Les deux faces de l'aileron du haut (le plan z = 0) : tribord (+z) et bâbord (−z), l'image à l'endroit de chaque côté.
-  const { x0, x1, y0, y1 } = RECT_AILERON;
-  const face = (z: number, miroir: boolean) => {
+  const face = (z: number, miroir: boolean, R: { x0: number; x1: number; y0: number; y1: number } = RECT_AILERON) => {
+    const { x0, x1, y0, y1 } = R;
     const u = (x: number) => (miroir ? (x1 - x) / (x1 - x0) : (x - x0) / (x1 - x0));
     const v = (y: number) => (y1 - y) / (y1 - y0);
     const p = [
@@ -564,6 +701,12 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   gl.bufferData(gl.ARRAY_BUFFER, face(0.14, false), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, faces.babord.b);
   gl.bufferData(gl.ARRAY_BUFFER, face(-0.14, true), gl.STATIC_DRAW);
+  // 6.70 : les mêmes images, sur la dérive de l'avion.
+  const facesAvion = { tribord: gl.createBuffer()!, babord: gl.createBuffer()! };
+  gl.bindBuffer(gl.ARRAY_BUFFER, facesAvion.tribord);
+  gl.bufferData(gl.ARRAY_BUFFER, face(0.09, false, RECT_DERIVE), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, facesAvion.babord);
+  gl.bufferData(gl.ARRAY_BUFFER, face(-0.09, true, RECT_DERIVE), gl.STATIC_DRAW);
   const tampon = (d: Float32Array) => {
     const b = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -582,6 +725,8 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
   const tZep = tampon(construireZeppelin());
   const tHelice = tampon(construireHelice());
+  const tAvion = tampon(construireAvion());
+  const tHeliceAvion = tampon(construireHeliceAvion());
   const Lm = nat.n * METRES_PAR_CASE;
   const Pm = lignesDe(nat) * METRES_PAR_CASE;
   // L'eau : un grand plan, bien au-delà du pays (la mer qui l'entoure).
@@ -656,6 +801,7 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       communs(maille);
       gl.uniformMatrix4fv(maille.u('uVP'), false, vp);
       gl.uniform4fv(maille.u('uOmbre'), [s.zep.pos[0], s.zep.pos[2], s.zep.cap, s.ombre]);
+      gl.uniform2fv(maille.u('uOmbreT'), s.appareil === 'avion' ? [11, 15] : [48, 14]);
       gl.uniform1f(maille.u('uFeu'), s.feu);
       gl.uniformMatrix4fv(maille.u('uModel'), false, identite);
       lierMaille(maille, tRelief.b);
@@ -666,45 +812,51 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       gl.drawArrays(gl.TRIANGLES, 0, tForets.n / 10);
       lierMaille(maille, tTour.b);
       gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
-      const mz = modele(s.zep.cap, s.zep.tangage, s.zep.roulis, s.zep.pos);
-      gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
-      lierMaille(maille, tZep.b);
-      gl.drawArrays(gl.TRIANGLES, 0, tZep.n / 10);
-      // 6.62 : les images de l'aileron, s'il y en a.
-      if (faces.tribord.t || faces.babord.t) {
-        gl.useProgram(tex.p);
-        communs(tex);
-        gl.uniformMatrix4fv(tex.u('uVP'), false, vp);
-        gl.uniformMatrix4fv(tex.u('uModel'), false, mz);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.uniform1i(tex.u('uTex'), 0);
-        for (const [cote, f] of Object.entries(faces) as ['babord' | 'tribord', { b: WebGLBuffer; t?: WebGLTexture }][]) {
-          if (!f.t) continue;
-          const nz = cote === 'tribord' ? 1 : -1;
-          gl.uniform3fv(tex.u('uNor'), [mz[8]! * nz, mz[9]! * nz, mz[10]! * nz]);
-          gl.bindTexture(gl.TEXTURE_2D, f.t);
-          gl.bindBuffer(gl.ARRAY_BUFFER, f.b);
-          const ap2 = tex.a('aPos');
-          const au = tex.a('aUv');
-          gl.enableVertexAttribArray(ap2);
-          gl.vertexAttribPointer(ap2, 3, gl.FLOAT, false, 20, 0);
-          gl.enableVertexAttribArray(au);
-          gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-          gl.disableVertexAttribArray(au);
+      // Ce qu'on pilote, puis l'autre, garé.
+      const dessinerAppareil = (quoi: 'zep' | 'avion', mz: M4, helices: number) => {
+        gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
+        const corps = quoi === 'avion' ? tAvion : tZep;
+        lierMaille(maille, corps.b);
+        gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
+        // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.
+        if (faces.tribord.t || faces.babord.t) {
+          gl.useProgram(tex.p);
+          communs(tex);
+          gl.uniformMatrix4fv(tex.u('uVP'), false, vp);
+          gl.uniformMatrix4fv(tex.u('uModel'), false, mz);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.uniform1i(tex.u('uTex'), 0);
+          for (const [cote, f] of Object.entries(faces) as ['babord' | 'tribord', { b: WebGLBuffer; t?: WebGLTexture }][]) {
+            if (!f.t) continue;
+            const nz = cote === 'tribord' ? 1 : -1;
+            gl.uniform3fv(tex.u('uNor'), [mz[8]! * nz, mz[9]! * nz, mz[10]! * nz]);
+            gl.bindTexture(gl.TEXTURE_2D, f.t);
+            gl.bindBuffer(gl.ARRAY_BUFFER, quoi === 'avion' ? facesAvion[cote] : f.b);
+            const ap2 = tex.a('aPos');
+            const au = tex.a('aUv');
+            gl.enableVertexAttribArray(ap2);
+            gl.vertexAttribPointer(ap2, 3, gl.FLOAT, false, 20, 0);
+            gl.enableVertexAttribArray(au);
+            gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.disableVertexAttribArray(au);
+          }
+          gl.useProgram(maille.p);
         }
-        gl.useProgram(maille.p);
-      }
-      // Les hélices : chacune tourne derrière son moteur.
-      lierMaille(maille, tHelice.b);
-      MOTEURS.forEach(([x, z, y], i) => {
-        const a = s.zep.helices + i * 0.7;
-        const c = Math.cos(a);
-        const sn = Math.sin(a);
-        const loc = new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, x - 3.4, y, z, 1]);
-        gl.uniformMatrix4fv(maille.u('uModel'), false, mult(mz, loc));
-        gl.drawArrays(gl.TRIANGLES, 0, tHelice.n / 10);
-      });
+        // Les hélices : chacune tourne devant (avion) ou derrière (zeppelin) son moteur.
+        const helice = quoi === 'avion' ? tHeliceAvion : tHelice;
+        lierMaille(maille, helice.b);
+        (quoi === 'avion' ? HELICES_AVION : MOTEURS).forEach(([x, z, y], i) => {
+          const a = helices + i * 0.7;
+          const c = Math.cos(a);
+          const sn = Math.sin(a);
+          const loc = new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, quoi === 'avion' ? x + 0.2 : x - 3.4, y, z, 1]);
+          gl.uniformMatrix4fv(maille.u('uModel'), false, mult(mz, loc));
+          gl.drawArrays(gl.TRIANGLES, 0, helice.n / 10);
+        });
+      };
+      dessinerAppareil(s.appareil ?? 'zep', modele(s.zep.cap, s.zep.tangage, s.zep.roulis, s.zep.pos), s.zep.helices);
+      if (s.gare) dessinerAppareil(s.gare.appareil, modele(s.gare.cap, s.gare.tangage, 0, s.gare.pos), 0);
 
       // 3. L'eau, par-dessus le fond, un peu transparente.
       gl.enable(gl.BLEND);

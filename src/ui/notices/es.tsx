@@ -1340,6 +1340,20 @@ export const CHAPITRES: Chapitre[] = [
             su nombre.
           </li>
           <li>
+            <strong>El avión</strong> (6.70, Beta con la Naturaleza): en una Naturaleza, junto al zepelín amarrado, el
+            Albatros espera al final de su pista, cerca del punto A. «Subir a bordo»: a todo gas, rueda, se eleva y sube,
+            visto de lado y luego desde atrás. ↶ ↷ lo hacen girar (se inclina), ▲ ▼ ajustan su crucero (180, 260 o
+            320 km/h). «Posarse»: baja en aproximación, en línea recta; sobre una pista (terreno llano, transitable y lo
+            bastante largo) toca tierra, frena y se detiene; si no, motor y al aire. La imagen de la aleta se pinta también
+            en su deriva.
+          </li>
+          <li>
+            <strong>De viaje</strong> (6.70): con un avión del Garaje, el Camino despega (12 segundos: la Comunidad sube a
+            bordo, el avión rueda y se eleva); al llegar (insignia Lugar, «mi destino») baja hacia la pista, toca tierra en
+            el humo de los neumáticos, rueda, se detiene y la Comunidad baja. Dos toques en la pantalla: en tierra. Las dos
+            cinemáticas (Questaberge y aviones) se ajustan juntas (Viaje).
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

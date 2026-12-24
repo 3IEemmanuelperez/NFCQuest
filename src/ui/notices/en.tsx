@@ -1308,6 +1308,19 @@ export const CHAPITRES: Chapitre[] = [
             name.
           </li>
           <li>
+            <strong>The aeroplane</strong> (6.70, Beta with Nature): in a Nature map, next to the moored zeppelin, the
+            Albatross waits at the end of its strip, near point A. “Climb aboard”: full throttle, it rolls, lifts off and
+            climbs, seen side-on then from behind. ↶ ↷ turn it (it banks), ▲ ▼ set its cruise (180, 260 or 320 km/h).
+            “Land”: it glides straight down on approach; over a strip (flat, passable and long enough ground) it touches
+            down, brakes and stops; otherwise it goes around. The fin image is painted on its tail too.
+          </li>
+          <li>
+            <strong>Travelling</strong> (6.70): with an aeroplane from the Garage, the Road takes off (12 seconds: the
+            Fellowship boards, the aeroplane rolls and climbs); on arrival (Place badge, “my destination”) it comes down
+            to the strip, touches down in a puff of tyre smoke, rolls, stops, and the Fellowship steps off. Tap the screen
+            twice: landed. Both cinematics (Questaberge and aeroplanes) share one setting (Journey).
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
