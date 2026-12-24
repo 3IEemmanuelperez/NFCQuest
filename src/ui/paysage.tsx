@@ -1209,7 +1209,8 @@ export function Paysage({
       xGroupe = centre;
       const sens: Sens = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE) >= 0 ? 'droite' : 'gauche';
       // Le pas suit le chemin parcouru : quand ils ralentissent, leurs pas aussi.
-      const image = Math.floor(parcours / (h * 0.085)) % IMAGES_PAR_PAS;
+      // 6.74.1 : en plein écran, les pas s'enchaînent trois fois plus vite (sinon ils glissent, puis sautent d'image).
+      const image = Math.floor(parcours / (h * (plein ? 0.085 / 3 : 0.085))) % IMAGES_PAR_PAS;
       const ecart = h * 0.4;
       const ordre = [0, 1, 2]; // le Paladin en tête, Safa, puis Vesper
       const nuit = Math.max(0, Math.min(1, 1 - l * 1.25));
