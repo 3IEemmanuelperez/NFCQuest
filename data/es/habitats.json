@@ -467,6 +467,20 @@
    "Guenaude marine",
    "Panthère",
    "Tirailleur thalasséen"
+  ],
+  "planete": [
+    "Xorn",
+    "Ver pourpre",
+    "Élémentaire de la terre",
+    "Méphite magmatique",
+    "Méphite gelé",
+    "Araignée de phase",
+    "Chien esquiveur",
+    "Oxydeur",
+    "Gelée ocre",
+    "Ankheg",
+    "Remorhaz",
+    "Traqueur invisible"
   ]
  },
  "nuit": [

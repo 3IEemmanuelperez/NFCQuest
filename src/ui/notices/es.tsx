@@ -1316,6 +1316,16 @@ export const CHAPITRES: Chapitre[] = [
             módulo. Una instalación nueva arranca depurada; una app que ya tiene misiones sigue completa.
           </li>
           <li>
+            <strong>Los viajes en Questaberge</strong> (6.68): un lugar puede ser un <em>planeta</em>, con su tipo
+            (rocoso, oceánico, helado, desértico, volcánico, exuberante, gigante gaseoso con anillos). Hacia un planeta,
+            el camino sale «en Questaberge» por sí solo (también se puede elegir). Al partir, 12 segundos: la Comunidad
+            sube a bordo y la nave se arranca del suelo. Al llegar (insignia Lugar, «mi destino»): 26 segundos hacia el
+            planeta, 9 segundos en la cabina, muy cerca de los diales y de la cristalera, luego 73 segundos de descenso
+            de perfil en el paisaje del mundo, y la Comunidad baja. Dos toques en la pantalla, en cualquier momento: en
+            tierra. El rugido de los reactores se ajusta en los Ajustes (Viaje); la melodía sigue la de los créditos. En
+            la ficha de un planeta, «▶ Ver de nuevo el aterrizaje».
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

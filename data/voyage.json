@@ -691,6 +691,12 @@
       "facteur": 30,
       "sansMarcheForcee": true,
       "note": "L'avion franchit tout d'un trait : pas de marche forcée, ni de terrain qui compte."
+    },
+    "questaberge": {
+      "nom": "en Questaberge",
+      "facteur": 400,
+      "sansMarcheForcee": true,
+      "note": "La Questaberge franchit le vide d'un monde à l'autre : pas de marche forcée, ni de terrain qui compte."
     }
   }
 }

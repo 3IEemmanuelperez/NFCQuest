@@ -19,7 +19,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -155,6 +155,10 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <h2>{t('reglages.voyage')}</h2>
         <Case k="rations" />
         <Case k="marcheForcee" />
+        {/* 6.68 : les voyages en Questaberge. */}
+        <Case k="voyageSpatial" />
+        {r.voyageSpatial && <Case k="voyageSpatialSon" />}
+        <p class="contexte">{t('reglages.voyageSpatial.aide')}</p>
 
         <h2>{t('reglages.bestiaire')}</h2>
         <Case k="ficheRepliee" />

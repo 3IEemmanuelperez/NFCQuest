@@ -1284,6 +1284,16 @@ export const CHAPITRES: Chapitre[] = [
             always opens its module. A new install starts streamlined; an app that already has quests stays complete.
           </li>
           <li>
+            <strong>Travelling by Questaberge</strong> (6.68): a place can be a <em>planet</em>, with its kind (rocky,
+            ocean, frozen, desert, volcanic, lush, ringed gas giant). Towards a planet, the road goes “by Questaberge” on
+            its own (you can also pick it). On departure, 12 seconds: the Fellowship boards and the ship tears itself from
+            the ground. On arrival (Place badge, “my destination”): 26 seconds towards the planet, 9 seconds in the
+            cockpit, right up against the dials and the canopy, then 73 seconds of descent seen side-on in the world’s
+            landscape, and the Fellowship steps down. Tap the screen twice, at any moment: landed. The thruster rumble is
+            set in the Settings (Journey); the melody follows the credits’ one. In a planet’s sheet, “▶ Watch the landing
+            again”.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

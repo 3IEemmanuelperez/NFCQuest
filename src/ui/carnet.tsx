@@ -3,7 +3,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { acheterLieu, listerLieux, modifierLieu, preparerLieu } from '../domaine/jeu';
 import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/lieux';
 import type { TailleIle } from '../domaine/navigation';
-import { ChoixTailleIle } from './lieu';
+import { ChoixAspectPlanete, ChoixTailleIle } from './lieu';
+import type { AspectPlanete } from '../domaine/lieux';
+import { CineSpatiale, preparerSonsVoyage, sceneHorsQuete, type SonsVoyage } from './voyageSpatial';
 import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
@@ -96,9 +98,10 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
   const [climat, setClimat] = useState<Climat | ''>('');
   const [eau, setEau] = useState(false);
   const [achetable, setAchetable] = useState(false);
+  const [aspect, setAspect] = useState<AspectPlanete>('tellurique');
   const valider = async () => {
     if (!nom.trim()) return;
-    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}) }));
+    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect } : {}) }));
   };
   return (
     <Ecran titre={t('carnetL.preparer')}>
@@ -112,6 +115,7 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
         ))}
       </div>
       {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
+      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
         {t('carnetL.eau')}
@@ -156,6 +160,9 @@ function FicheLieu({
   const [climat, setClimat] = useState<Climat | ''>(lieu.climat ?? '');
   const [eau, setEau] = useState(lieu.eau);
   const [achetable, setAchetable] = useState(!!lieu.achetable);
+  const [aspect, setAspect] = useState<AspectPlanete>(lieu.planete ?? 'tellurique');
+  /** 6.68 : revoir l'atterrissage de la Questaberge sur cette planète. */
+  const [revoir, setRevoir] = useState<SonsVoyage>();
   const [notes, setNotes] = useState(lieu.notes ?? '');
   const [habitants, setHabitants] = useState<string[]>([]);
   /** 5.6 : son donjon (un de ceux de la liste des donjons). */
@@ -180,6 +187,7 @@ function FicheLieu({
       notes,
       taille: type === 'ile' ? taille : undefined,
       achetable,
+      planete: type === 'planete' ? aspect : undefined,
     });
     if (donjonId) {
       const [id, i] = donjonId.split('|');
@@ -200,6 +208,7 @@ function FicheLieu({
         ))}
       </div>
       {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
+      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
       {type === 'ile' && lieu.proprietaire && (
         <p class="contexte">{lieu.proprietaire === 'compagnie' ? t('marine.aLaCompagnie') : t('marine.appartient', { qui: t(`pavillon.${lieu.proprietaire}`) })}</p>
       )}
@@ -246,6 +255,14 @@ function FicheLieu({
         value={notes}
         onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)}
       />
+      {type === 'planete' && lieu.type === 'planete' && (
+        <Bouton discret onClick={() => setRevoir(preparerSonsVoyage(true))}>
+          {t('carnetL.revoir')}
+        </Bouton>
+      )}
+      {revoir && (
+        <CineSpatiale sens="arrivee" nom={nom.trim() || lieu.nom} aspect={aspect} scene={sceneHorsQuete(lieu.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />
+      )}
       {achetable && lieu.achetable && lieu.proprietaire !== 'compagnie' && (
         <Bouton
           discret

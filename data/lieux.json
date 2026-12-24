@@ -468,6 +468,45 @@
         "une source d'eau douce qui sent le soufre",
         "le sable porte la marque d'une quille énorme"
       ]
+    },
+    "planete": {
+      "nom": "planète",
+      "odeurs": [
+        "ozone, comme après un orage qui ne finit pas",
+        "pierre chaude et métal brûlé",
+        "une résine bleue qui suinte des rochers",
+        "soufre léger porté par un vent tiède",
+        "poussière d'étoile, sèche et froide",
+        "fleurs inconnues qui sentent la cannelle et le fer",
+        "l'huile chaude des réacteurs de la Questaberge",
+        "glace qui fume au soleil",
+        "une pluie de sel venue d'un océan lointain",
+        "rien du tout, un air neuf que personne n'a respiré"
+      ],
+      "sons": [
+        "un vent qui chante dans des roches percées",
+        "le cliquetis de la coque qui refroidit",
+        "un grondement sourd, très loin sous le sol",
+        "des cris d'oiseaux qui n'ont pas de nom",
+        "le craquement de la glace qui travaille",
+        "un bourdonnement qui monte puis s'éteint",
+        "des cristaux qui tintent quand on marche dessus",
+        "une marée qui respire au rythme des deux lunes",
+        "le silence, si grand qu'on entend son cœur",
+        "un écho qui répond un peu trop tard"
+      ],
+      "etranges": [
+        "deux soleils, et des ombres qui ne s'accordent pas",
+        "des pas plus anciens que les tiens, à ta pointure",
+        "une colonne de pierre gravée d'un ❖",
+        "l'horizon qui se courbe à vue d'œil",
+        "une pluie qui tombe vers le haut",
+        "des ruines qui ressemblent à la Questaberge",
+        "un ciel où les étoiles brillent en plein jour",
+        "une herbe qui se couche sur ton passage",
+        "une carte de ce monde, déjà tracée, à ton nom",
+        "un écho de ta propre voix, des heures plus tard"
+      ]
     }
   },
   "communs": {

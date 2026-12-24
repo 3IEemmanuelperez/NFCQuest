@@ -1089,7 +1089,26 @@ const MARGE_PARALLAXE = 0.22;
 const PERIODE_PARALLAXE = 80;
 
 /** La toile du paysage : le fond peint une fois, et ce qui vit par-dessus. */
-export function Paysage({ scene, style, plein = false }: { scene: Scene; style: StylePaysage; plein?: boolean }) {
+/** 6.68 : la crête du premier plan, en pixels depuis le haut, au point x (paysage fixe, sans parallaxe). */
+export function hauteurDuSol(scene: Scene, W: number, H: number, x: number): number {
+  return geo(W, H).Y(hauteurEn(couches(scene).at(-1)!, x, W));
+}
+
+export function Paysage({
+  scene,
+  style,
+  plein = false,
+  fixe = false,
+  sansGroupe = false,
+}: {
+  scene: Scene;
+  style: StylePaysage;
+  plein?: boolean;
+  /** 6.68 : sans parallaxe (un vaisseau s'y pose). */
+  fixe?: boolean;
+  /** 6.68 : sans la Compagnie qui marche (elle est ailleurs). */
+  sansGroupe?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reg = useReglages();
   // 6.27.1 : l'horloge du ciel survit aux redessins (l'heure réelle redessine chaque minute) : les nuages
@@ -1121,7 +1140,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // 6.41 : le parallaxe, si on le veut (et sans le mouvement réduit).
-      fond = peindreFond(scene, style, W, H, dpr, reg.paysageParallaxe && !calme ? MARGE_PARALLAXE : 0);
+      fond = peindreFond(scene, style, W, H, dpr, reg.paysageParallaxe && !calme && !fixe ? MARGE_PARALLAXE : 0);
       const hz = fond.rep.horizon;
       // Les étoiles d'HorizonEngine : une trame régulière brouillée par un hachage, plus dense au cœur de la nuit.
       const d = densiteEtoiles(scene.heure, scene.meteo);
@@ -1165,7 +1184,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     preparer();
     const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'tempete', 'brouillard'].includes(scene.meteo ?? '');
     // 6.62 : la Compagnie qui marche sur le premier plan (pas au campement, pas en fil de fer, si on le veut).
-    const avecGroupe = reg.groupeAnime && !fil && !scene.camp;
+    const avecGroupe = reg.groupeAnime && !fil && !scene.camp && !sansGroupe;
     let sprites: HTMLImageElement[] | undefined;
     if (avecGroupe)
       void chargerGroupe()
@@ -1395,7 +1414,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cancelAnimationFrame(image);
       window.removeEventListener('resize', surTaille);
     };
-  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, reg.groupeAnime, plein]);
+  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, reg.groupeAnime, plein, fixe, sansGroupe]);
   // 6.40 : la tempête de neige se dessine comme une neige poussée par le vent.
   const tempete = scene.meteo === 'tempete';
   const meteo = tempete ? 'neige' : scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;

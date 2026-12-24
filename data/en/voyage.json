@@ -691,6 +691,12 @@
    "facteur": 30,
    "sansMarcheForcee": true,
    "note": "The plane crosses everything in one go: no forced march, and no terrain that matters."
+  },
+  "questaberge": {
+    "nom": "by Questaberge",
+    "facteur": 400,
+    "sansMarcheForcee": true,
+    "note": "The Questaberge crosses the void from world to world: no forced march, and no terrain that matters."
   }
  }
 }

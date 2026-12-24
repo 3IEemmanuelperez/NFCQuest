@@ -22,6 +22,10 @@ export interface Visite {
   le: string; // date réelle ISO
 }
 
+/** 6.68 : les aspects d'une planète. */
+export const ASPECTS_PLANETE = ['tellurique', 'oceane', 'glacee', 'desertique', 'volcanique', 'luxuriante', 'gazeuse'] as const;
+export type AspectPlanete = (typeof ASPECTS_PLANETE)[number];
+
 export interface Lieu {
   /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
   prepare?: string;
@@ -42,6 +46,8 @@ export interface Lieu {
   ile?: { donjonId: Id; id: string };
   /** 6.66 : le lieu peut s'acheter (une maison, une auberge, une île…). */
   achetable?: boolean;
+  /** 6.68 : une planète a un aspect (tellurique, océane, glacée…), qui peint son globe et son paysage. */
+  planete?: AspectPlanete;
 }
 
 export type ProprietaireIle = 'compagnie' | Pavillon;

@@ -9,6 +9,8 @@ import {
   surpriseAmbiance,
   texteAmbiance,
   TYPES_LIEU,
+  ASPECTS_PLANETE,
+  type AspectPlanete,
   type DetailAmbiance,
   type Lieu,
   type TypeLieu,
@@ -17,6 +19,10 @@ import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import { NOMS_MOMENTS, type Id } from '../domaine/types';
 import { libelleHeure, momentDeLHeure } from '../domaine/voyage';
 import { base } from '../donnees/base';
+import { reglages } from '../domaine/reglages';
+import { sceneDuVoyage, type Scene } from '../domaine/paysage';
+import { lieuNomme } from '../domaine/voyageSpatial';
+import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
 import { donjonDuLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree, type Donjon } from '../domaine/donjon';
@@ -79,6 +85,9 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [taille, setTaille] = useState<TailleIle>('moyenne');
   const [eau, setEau] = useState(false);
   const [achetable, setAchetable] = useState(false);
+  const [aspect, setAspect] = useState<AspectPlanete>('tellurique');
+  /** 6.68 : l'atterrissage de la Questaberge, avant d'arriver. */
+  const [cine, setCine] = useState<{ nom: string; aspect: AspectPlanete; connu?: Lieu; sons: SonsVoyage; scene: Scene }>();
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
   const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
@@ -98,6 +107,31 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   if (!etat) return null;
   const trajet = etat.quete?.trajet;
 
+  if (cine) {
+    return (
+      <CineSpatiale
+        sens="arrivee"
+        nom={cine.nom}
+        aspect={cine.aspect}
+        scene={cine.scene}
+        sons={cine.sons}
+        onFin={async () => {
+          const c = cine;
+          setCine(undefined);
+          setFin(true);
+          setNom(trajet?.destination ?? c.nom);
+          if (c.connu) {
+            await arriver(base, entreeId, { lieuId: c.connu.id }, true);
+            onArrive();
+          } else {
+            // Un monde encore inconnu : on le crée, planète d'office.
+            setType('planete');
+          }
+        }}
+      />
+    );
+  }
+
   // 1. Destination atteinte, ou étape en chemin ?
   if (trajet && fin === undefined) {
     return (
@@ -105,6 +139,18 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         <h2>{t('lieu.jArrive')}</h2>
         <Bouton
           onClick={() => {
+            // 6.68 : en Questaberge, l'atterrissage d'abord (les sons s'accordent pendant ce toucher).
+            if (trajet.moyen === 'questaberge' && reglages().voyageSpatial && etat.quete) {
+              const connu = lieuNomme(carnet, trajet.destination);
+              setCine({
+                nom: connu?.nom ?? trajet.destination,
+                aspect: connu?.planete ?? 'tellurique',
+                ...(connu ? { connu } : {}),
+                sons: preparerSonsVoyage(true),
+                scene: sceneDuVoyage(etat.quete, etat.journee, undefined),
+              });
+              return;
+            }
             setFin(true);
             setNom(trajet.destination);
           }}
@@ -124,7 +170,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
     const lieu = await arriver(
       base,
       entreeId,
-      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}) } } : choix,
+      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect } : {}) } } : choix,
       !!fin,
     );
     if (choix === 'nouveau' && donjonId) {
@@ -178,6 +224,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
             ))}
           </div>
           {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
+          {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
           <label class="case">
             <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
             {t('lieu.eau')}
@@ -355,6 +402,19 @@ export function ChoixTailleIle({ valeur, onChange }: { valeur: TailleIle; onChan
       {TAILLES_ILE.map((x) => (
         <button key={x} class={x === valeur ? 'puce actif' : 'puce'} onClick={() => onChange(x)}>
           {t(`ile.taille.${x}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** 6.68 : l'aspect d'une planète (il peint son globe et le paysage où l'on se pose). */
+export function ChoixAspectPlanete({ valeur, onChange }: { valeur: AspectPlanete; onChange: (a: AspectPlanete) => void }) {
+  return (
+    <div class="univers-filtre" role="group" aria-label={t('planete.aspect')}>
+      {ASPECTS_PLANETE.map((x) => (
+        <button key={x} class={x === valeur ? 'puce actif' : 'puce'} onClick={() => onChange(x)}>
+          {t(`planete.${x}`)}
         </button>
       ))}
     </div>

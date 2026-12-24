@@ -468,6 +468,45 @@
     "a freshwater spring that smells of sulphur",
     "the sand bears the mark of an enormous keel"
    ]
+  },
+  "planete": {
+    "nom": "planet",
+    "odeurs": [
+      "ozone, as after a storm that never ends",
+      "hot stone and burnt metal",
+      "a blue resin oozing from the rocks",
+      "faint sulphur carried on a warm wind",
+      "star dust, dry and cold",
+      "unknown flowers smelling of cinnamon and iron",
+      "the hot oil of the Questaberge's thrusters",
+      "ice steaming in the sun",
+      "a salt rain from a distant ocean",
+      "nothing at all, new air no one has ever breathed"
+    ],
+    "sons": [
+      "a wind singing through pierced rocks",
+      "the ticking of the hull as it cools",
+      "a dull rumble, far below the ground",
+      "cries of birds that have no name",
+      "the creak of shifting ice",
+      "a hum that rises then dies away",
+      "crystals chiming underfoot",
+      "a tide breathing to the rhythm of two moons",
+      "silence so vast you hear your own heart",
+      "an echo that answers a little too late"
+    ],
+    "etranges": [
+      "two suns, and shadows that disagree",
+      "footprints older than yours, your exact size",
+      "a stone column carved with a ❖",
+      "the horizon curving before your eyes",
+      "rain falling upwards",
+      "ruins that look like the Questaberge",
+      "a sky where stars shine in broad daylight",
+      "grass that bows as you pass",
+      "a map of this world, already drawn, in your name",
+      "an echo of your own voice, hours later"
+    ]
   }
  },
  "communs": {

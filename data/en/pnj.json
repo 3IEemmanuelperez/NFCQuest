@@ -624,6 +624,18 @@
    "rum smuggler",
    "beach hermit",
    "lost cartographer"
+  ],
+  "planete": [
+    "star explorer",
+    "first-hour colonist",
+    "cartographer of worlds",
+    "crystal prospector",
+    "sky castaway",
+    "keeper of a star lighthouse",
+    "lonely astronomer",
+    "meteorite merchant",
+    "Questaberge pilot",
+    "hermit who talks to the two moons"
   ]
  },
  "traits": [

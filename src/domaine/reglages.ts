@@ -80,6 +80,10 @@ export interface Reglages {
   groupeAnime: boolean;
   /** 6.63 : le scroll façon démo des années 80 sur la page de garde (décoché par défaut). */
   scrollGarde: boolean;
+  /** 6.68 : la cinématique des voyages en Questaberge (décollage, approche, cabine, atterrissage). */
+  voyageSpatial: boolean;
+  /** 6.68 : son grondement de réacteurs. */
+  voyageSpatialSon: boolean;
   /** 6.67 : les modules cachés (interface épurée, ou à la carte) ; aucun : l'interface complète. */
   modulesCaches: ModuleCachable[];
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
@@ -120,6 +124,8 @@ export const REGLAGES_DEFAUT: Reglages = {
   groupeAnime: true,
   scrollGarde: false,
   modulesCaches: [],
+  voyageSpatial: true,
+  voyageSpatialSon: true,
   langue: 'fr',
 };
 
@@ -175,6 +181,8 @@ const CLES: Record<keyof Reglages, string> = {
   groupeAnime: 'nfcquest.groupeAnime',
   scrollGarde: 'nfcquest.scrollGarde',
   modulesCaches: 'nfcquest.modulesCaches',
+  voyageSpatial: 'nfcquest.voyageSpatial',
+  voyageSpatialSon: 'nfcquest.voyageSpatialSon',
   langue: 'nfcquest.langue',
 };
 
@@ -204,6 +212,8 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   donjonCouleurs: ['oui', 'non'],
   groupeAnime: ['oui', 'non'],
   scrollGarde: ['oui', 'non'],
+  voyageSpatial: ['oui', 'non'],
+  voyageSpatialSon: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

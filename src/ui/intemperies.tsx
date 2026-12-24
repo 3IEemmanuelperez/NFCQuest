@@ -29,7 +29,7 @@ export function contexte(): AudioContext | undefined {
 
 /** Un bruit en boucle : blanc (le chuintement) ou brun (le grondement sourd). */
 const tampons = new Map<string, AudioBuffer>();
-function bruit(a: AudioContext, sorte: 'blanc' | 'brun'): AudioBuffer {
+export function bruit(a: AudioContext, sorte: 'blanc' | 'brun'): AudioBuffer {
   const deja = tampons.get(sorte);
   if (deja) return deja;
   const n = Math.floor(a.sampleRate * 4);

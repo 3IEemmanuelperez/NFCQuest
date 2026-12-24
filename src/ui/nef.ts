@@ -349,10 +349,50 @@ function programme(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProg
   return p;
 }
 
+/**
+ * 6.68 : une prise de vue libre de la Nef (pour les voyages) : ses axes et sa place dans l'espace de la caméra
+ * (la caméra à l'origine, regardant vers -z), la rotation de l'anneau, la force des halos des réacteurs.
+ */
+export interface VueNef {
+  droite: V3;
+  haut: V3;
+  cap: V3;
+  T: V3;
+  tour: number;
+  /** De 0 (éteints) à 1 (pleine poussée), voire un peu plus. */
+  halo: number;
+  /** Fondu de toute la Nef (1 : pleine). */
+  vie?: number;
+  /** Champ de vision vertical, en degrés (50 par défaut, comme au générique). */
+  champ?: number;
+}
+
 export interface Nef {
   /** Dessine la Nef `t` secondes après son arrivée. */
   dessiner(t: number, lent: number, disparu: number): void;
+  /** 6.68 : dessine la Nef telle qu'on la voit d'ici ; `t` fait respirer les réacteurs. */
+  dessinerVue(v: VueNef, t: number): void;
+  /** 6.68 : où tombe à l'écran (en pixels CSS) un point de la Nef ; derrière la caméra : rien. */
+  ecran(v: VueNef, p: V3): { x: number; y: number; z: number } | undefined;
   detruire(): void;
+}
+
+/** 6.68 : les réacteurs (centre de leur sortie, dans le repère de la Nef), pour y accrocher des flammes. */
+export const SORTIES_REACTEURS: V3[] = REACTEURS.map(([x, y]) => [x, y, POUPE - 1.8]);
+/** 6.68 : la boîte de la Nef, dans son repère (anneau compris, sur toute sa rotation). */
+export function etendueNef(): { min: V3; max: V3 } {
+  const { faces } = construire();
+  const min: V3 = [Infinity, Infinity, Infinity];
+  const max: V3 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < faces.length; i += 11) {
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k]!, faces[i + k]!);
+      max[k] = Math.max(max[k]!, faces[i + k]!);
+    }
+  }
+  // L'anneau tourne : sa portée vaut dans toutes les directions autour de l'axe.
+  const rayon = Math.max(Math.abs(min[0]), Math.abs(max[0]), Math.abs(min[1]), Math.abs(max[1]));
+  return { min: [-rayon, Math.min(min[1], -rayon), min[2]], max: [rayon, Math.max(max[1], rayon), max[2]] };
 }
 
 /** Prépare la Nef dans ce canevas. Sans WebGL, pas de Nef : le générique continue sans elle. */
@@ -391,92 +431,133 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
 
   let aspect = 0;
   let seuil = 0;
+  /** La toile à la taille de l'écran ; faux si elle n'a pas encore de taille. */
+  const dimensionner = (): boolean => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(toile.clientWidth * dpr), ht = Math.round(toile.clientHeight * dpr);
+    if (!w || !ht) return false;
+    if (toile.width !== w || toile.height !== ht) {
+      toile.width = w;
+      toile.height = ht;
+    }
+    if (aspect !== w / ht) {
+      aspect = w / ht;
+      seuil = entree(aspect);
+    }
+    gl.viewport(0, 0, w, ht);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    return true;
+  };
+  const peindre = (o: {
+    droite: V3; haut: V3; cap: V3; T: V3; tour: number; dist: number; vie: number; pres: number; loin: number; halo: number; tan: number;
+  }) => {
+    const { droite, haut, cap, T, pres, loin, vie } = o;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ht = toile.height;
+    const px = 1 / (o.tan * aspect), py = 1 / o.tan;
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    gl.useProgram(nef);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+    [3, 3, 3, 2].reduce((of, n, i) => {
+      gl.enableVertexAttribArray(lieux[i]!);
+      gl.vertexAttribPointer(lieux[i]!, n, gl.FLOAT, false, 44, of * 4);
+      return of + n;
+    }, 0);
+    gl.uniformMatrix3fv(U.R, false, [...droite, ...haut, ...cap]);
+    gl.uniform3fv(U.T, T);
+    gl.uniform4f(U.P, px, py, -(loin + pres) / (loin - pres), (-2 * loin * pres) / (loin - pres));
+    gl.uniform2f(U.tour, Math.cos(o.tour), Math.sin(o.tour));
+    gl.uniform1f(U.dist, o.dist);
+    gl.uniform1f(U.vie, vie);
+    gl.uniform1f(U.fil, fil ? 1 : 0);
+    gl.uniform1f(U.trait, 0);
+    if (fil) {
+      gl.uniform3fv(U.ph, fil);
+      // Les faces, noires (elles cachent ce qui est derrière), un peu en retrait pour laisser passer les arêtes.
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.5, 2);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, nombre);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (fil && tamponAretes) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, tamponAretes);
+      [3, 3, 3, 2].reduce((of, n, i) => {
+        gl.vertexAttribPointer(lieux[i]!, n, gl.FLOAT, false, 44, of * 4);
+        return of + n;
+      }, 0);
+      gl.uniform1f(U.trait, 1);
+      gl.drawArrays(gl.LINES, 0, aretes.length / 11);
+    }
+    for (const l of lieux) gl.disableVertexAttribArray(l);
+
+    // Les halos des réacteurs, dès qu'on passe derrière elle ; de loin, ils la font étoile.
+    if (o.halo <= 0) return;
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(halo);
+    gl.bindBuffer(gl.ARRAY_BUFFER, carre);
+    gl.enableVertexAttribArray(lieuQ);
+    gl.vertexAttribPointer(lieuQ, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(H.P, px, py);
+    gl.uniform3fv(H.teinte, fil ?? [1, 0.42, 0.12]);
+    gl.uniform3fv(H.coeur, fil ? fil.map((v) => 0.5 + v * 0.5) : [1, 0.85, 0.6]);
+    for (const [x, y] of REACTEURS) {
+      const c = suivre(T, [droite, x], [haut, y], [cap, POUPE - 1.8]);
+      if (c[2] > -0.5) continue;
+      const taille = Math.max((5.2 * py) / -c[2], (5 * dpr * 2) / ht);
+      gl.uniform3fv(H.C, c);
+      gl.uniform2f(H.T, taille / aspect, taille);
+      gl.uniform1f(H.F, o.halo);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.disableVertexAttribArray(lieuQ);
+  };
   return {
     dessiner(t, lent, disparu) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(toile.clientWidth * dpr), ht = Math.round(toile.clientHeight * dpr);
-      if (!w || !ht) return;
-      if (toile.width !== w || toile.height !== ht) {
-        toile.width = w;
-        toile.height = ht;
-      }
-      if (aspect !== w / ht) {
-        aspect = w / ht;
-        seuil = entree(aspect);
-      }
-      gl.viewport(0, 0, w, ht);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!dimensionner()) return;
       if (t < 0 || t >= disparu) return;
-
       const { cap, droite, haut, depart, nous } = reperes(aspect);
       const s = chemin(t, seuil, lent, disparu);
       const T = suivre(depart, [cap, s]);
-      // Le plan proche suit la Nef : la profondeur reste précise jusqu'au bout.
-      const pres = Math.max(0.4, s - 70), loin = Math.max(s, 0) + 120;
-      const px = 1 / (TAN * aspect), py = 1 / TAN;
       const vie = Math.min(1, (disparu - t) / 3);
-
-      gl.enable(gl.DEPTH_TEST);
-      gl.disable(gl.BLEND);
-      gl.useProgram(nef);
-      gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
-      [3, 3, 3, 2].reduce((o, n, i) => {
-        gl.enableVertexAttribArray(lieux[i]!);
-        gl.vertexAttribPointer(lieux[i]!, n, gl.FLOAT, false, 44, o * 4);
-        return o + n;
-      }, 0);
-      gl.uniformMatrix3fv(U.R, false, [...droite, ...haut, ...cap]);
-      gl.uniform3fv(U.T, T);
-      gl.uniform4f(U.P, px, py, -(loin + pres) / (loin - pres), (-2 * loin * pres) / (loin - pres));
-      const tour = nous + 0.07 * (t - (-ANNEAU_Z - seuil) / VITESSE);
-      gl.uniform2f(U.tour, Math.cos(tour), Math.sin(tour));
-      gl.uniform1f(U.dist, Math.max(s, 0));
-      gl.uniform1f(U.vie, vie);
-      gl.uniform1f(U.fil, fil ? 1 : 0);
-      gl.uniform1f(U.trait, 0);
-      if (fil) {
-        gl.uniform3fv(U.ph, fil);
-        // Les faces, noires (elles cachent ce qui est derrière), un peu en retrait pour laisser passer les arêtes.
-        gl.enable(gl.POLYGON_OFFSET_FILL);
-        gl.polygonOffset(1.5, 2);
-      }
-      gl.drawArrays(gl.TRIANGLES, 0, nombre);
-      gl.disable(gl.POLYGON_OFFSET_FILL);
-      if (fil && tamponAretes) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, tamponAretes);
-        [3, 3, 3, 2].reduce((o, n, i) => {
-          gl.vertexAttribPointer(lieux[i]!, n, gl.FLOAT, false, 44, o * 4);
-          return o + n;
-        }, 0);
-        gl.uniform1f(U.trait, 1);
-        gl.drawArrays(gl.LINES, 0, aretes.length / 11);
-      }
-      for (const l of lieux) gl.disableVertexAttribArray(l);
-
-      // Les halos des réacteurs, dès qu'on passe derrière elle ; de loin, ils la font étoile.
       const derriere = Math.min(1, Math.max(0, (s + POUPE - 2) / 22));
-      if (!derriere) return;
-      gl.disable(gl.DEPTH_TEST);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.useProgram(halo);
-      gl.bindBuffer(gl.ARRAY_BUFFER, carre);
-      gl.enableVertexAttribArray(lieuQ);
-      gl.vertexAttribPointer(lieuQ, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(H.P, px, py);
-      gl.uniform3fv(H.teinte, fil ?? [1, 0.42, 0.12]);
-      gl.uniform3fv(H.coeur, fil ? fil.map((v) => 0.5 + v * 0.5) : [1, 0.85, 0.6]);
       const souffle = 0.92 + 0.05 * Math.sin(t * 5.1) + 0.03 * Math.sin(t * 13.7);
-      for (const [x, y] of REACTEURS) {
-        const c = suivre(T, [droite, x], [haut, y], [cap, POUPE - 1.8]);
-        const taille = Math.max((5.2 * py) / -c[2], (5 * dpr * 2) / ht);
-        gl.uniform3fv(H.C, c);
-        gl.uniform2f(H.T, taille / aspect, taille);
-        gl.uniform1f(H.F, derriere * souffle * vie * (s > 900 ? 0.45 : 0.75));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
-      gl.disableVertexAttribArray(lieuQ);
+      peindre({
+        droite, haut, cap, T,
+        tour: nous + 0.07 * (t - (-ANNEAU_Z - seuil) / VITESSE),
+        dist: Math.max(s, 0),
+        vie,
+        // Le plan proche suit la Nef : la profondeur reste précise jusqu'au bout.
+        pres: Math.max(0.4, s - 70),
+        loin: Math.max(s, 0) + 120,
+        halo: derriere * souffle * vie * (s > 900 ? 0.45 : 0.75),
+        tan: TAN,
+      });
+    },
+    dessinerVue(v, t) {
+      if (!dimensionner()) return;
+      const tan = Math.tan(((v.champ ?? 50) / 2) * (Math.PI / 180));
+      const dist = Math.hypot(...v.T);
+      const souffle = 0.92 + 0.05 * Math.sin(t * 5.1) + 0.03 * Math.sin(t * 13.7);
+      peindre({
+        droite: v.droite, haut: v.haut, cap: v.cap, T: v.T, tour: v.tour, dist,
+        vie: v.vie ?? 1,
+        pres: Math.max(0.4, dist - 90),
+        loin: dist + 120,
+        halo: v.halo * souffle * (v.vie ?? 1) * 0.75,
+        tan,
+      });
+    },
+    ecran(v, p) {
+      const c = suivre(v.T, [v.droite, p[0]], [v.haut, p[1]], [v.cap, p[2]]);
+      if (c[2] > -0.1) return undefined;
+      const tan = Math.tan(((v.champ ?? 50) / 2) * (Math.PI / 180));
+      const w = toile.clientWidth, h = toile.clientHeight;
+      const nx = c[0] / (-c[2] * tan * (w / h)), ny = c[1] / (-c[2] * tan);
+      return { x: (nx * 0.5 + 0.5) * w, y: (0.5 - ny * 0.5) * h, z: -c[2] };
     },
     detruire() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

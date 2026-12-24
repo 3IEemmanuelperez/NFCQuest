@@ -1308,6 +1308,16 @@ export const CHAPITRES: Chapitre[] = [
             Une nouvelle installation démarre épurée ; une app qui a déjà des quêtes reste complète.
           </li>
           <li>
+            <strong>Les voyages en Questaberge</strong> (6.68) : un lieu peut être une <em>planète</em>, avec son aspect
+            (tellurique, océane, glacée, désertique, volcanique, luxuriante, gazeuse à anneaux). Vers une planète, la
+            route part d’office « en Questaberge » (on peut aussi la choisir). Au départ, 12 secondes : la Compagnie
+            monte à bord et le vaisseau s’arrache au sol. À l’arrivée (badge Lieu, « ma destination ») : 26 secondes vers
+            la planète, 9 secondes dans la cabine, tout près des cadrans et de la verrière, puis 73 secondes de descente
+            de profil dans le paysage du monde, et la Compagnie descend. Deux touchers sur l’écran, à tout moment : posés.
+            Le grondement des réacteurs se règle dans les Réglages (Voyage) ; la mélodie suit celle du générique. Dans
+            la fiche d’une planète, « ▶ Revoir l’atterrissage ».
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

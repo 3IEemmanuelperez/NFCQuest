@@ -691,6 +691,12 @@
    "facteur": 30,
    "sansMarcheForcee": true,
    "note": "El avión lo cruza todo de un tirón: no hay marcha forzada ni terreno que cuente."
+  },
+  "questaberge": {
+    "nom": "en Questaberge",
+    "facteur": 400,
+    "sansMarcheForcee": true,
+    "note": "La Questaberge cruza el vacío de un mundo a otro: no hay marcha forzada ni terreno que cuente."
   }
  }
 }

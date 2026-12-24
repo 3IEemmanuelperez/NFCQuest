@@ -22,7 +22,7 @@ import {
   peutEtreEnneige,
   type Trajet,
 } from './voyage';
-import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
+import { cleNom, nomTypeLieu, type AspectPlanete, type Lieu, type TypeLieu } from './lieux';
 import type { TailleIle } from './navigation';
 import {
   formatXp,
@@ -487,6 +487,8 @@ export interface NouveauLieu {
   taille?: TailleIle;
   /** 6.66 : le lieu peut s'acheter. */
   achetable?: boolean;
+  /** 6.68 : l'aspect d'une planète. */
+  planete?: AspectPlanete;
 }
 
 /** Les lieux du carnet, le plus récemment visité en premier. */
@@ -514,6 +516,7 @@ export async function preparerLieu(db: BaseQuete, nouveau: NouveauLieu, maintena
     ...(nouveau.climat ? { climat: nouveau.climat } : {}),
     ...(nouveau.type === 'ile' ? { taille: nouveau.taille ?? 'moyenne' } : {}),
     ...(nouveau.achetable ? { achetable: true } : {}),
+    ...(nouveau.type === 'planete' ? { planete: nouveau.planete ?? 'tellurique' } : {}),
     visites: [],
     creeLe: maintenant.toISOString(),
   };
@@ -565,6 +568,7 @@ export async function arriver(
           ...(choix.nouveau.climat ? { climat: choix.nouveau.climat } : {}),
           ...(choix.nouveau.type === 'ile' ? { taille: choix.nouveau.taille ?? 'moyenne' } : {}),
           ...(choix.nouveau.achetable ? { achetable: true } : {}),
+          ...(choix.nouveau.type === 'planete' ? { planete: choix.nouveau.planete ?? 'tellurique' } : {}),
           visites: [],
           creeLe: maintenant.toISOString(),
         };
@@ -618,6 +622,7 @@ export async function modifierLieu(db: BaseQuete, id: Id, modif: Partial<Omit<Li
     if (modif.notes !== undefined && !modif.notes.trim()) delete l.notes;
     if (modif.taille === undefined && 'taille' in modif) delete l.taille;
     if ('achetable' in modif && !modif.achetable) delete l.achetable;
+    if ('planete' in modif && !modif.planete) delete l.planete;
   });
 }
 

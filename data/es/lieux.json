@@ -468,6 +468,45 @@
     "un manantial de agua dulce que huele a azufre",
     "la arena lleva la marca de una quilla enorme"
    ]
+  },
+  "planete": {
+    "nom": "planeta",
+    "odeurs": [
+      "ozono, como tras una tormenta que no termina",
+      "piedra caliente y metal quemado",
+      "una resina azul que rezuma de las rocas",
+      "un leve azufre traído por un viento tibio",
+      "polvo de estrellas, seco y frío",
+      "flores desconocidas que huelen a canela y a hierro",
+      "el aceite caliente de los reactores de la Questaberge",
+      "hielo que humea al sol",
+      "una lluvia de sal llegada de un océano lejano",
+      "nada en absoluto, un aire nuevo que nadie ha respirado"
+    ],
+    "sons": [
+      "un viento que canta entre rocas horadadas",
+      "el chasquido del casco al enfriarse",
+      "un retumbar sordo, muy hondo bajo el suelo",
+      "gritos de pájaros que no tienen nombre",
+      "el crujido del hielo que trabaja",
+      "un zumbido que sube y luego se apaga",
+      "cristales que tintinean al pisarlos",
+      "una marea que respira al ritmo de dos lunas",
+      "un silencio tan grande que se oye el corazón",
+      "un eco que responde un poco tarde"
+    ],
+    "etranges": [
+      "dos soles, y sombras que no se ponen de acuerdo",
+      "huellas más antiguas que las tuyas, de tu talla",
+      "una columna de piedra grabada con un ❖",
+      "el horizonte que se curva a ojos vista",
+      "una lluvia que cae hacia arriba",
+      "ruinas que se parecen a la Questaberge",
+      "un cielo donde las estrellas brillan en pleno día",
+      "una hierba que se inclina a tu paso",
+      "un mapa de este mundo, ya trazado, a tu nombre",
+      "un eco de tu propia voz, horas más tarde"
+    ]
   }
  },
  "communs": {

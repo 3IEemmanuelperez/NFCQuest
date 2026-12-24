@@ -26,7 +26,7 @@ export type Terrain =
   | 'route'
   | 'chemin'
   | 'eau';
-export type Moyen = 'pied' | 'monture' | 'chariot' | 'bateau' | 'train' | 'voiture' | 'avion';
+export type Moyen = 'pied' | 'monture' | 'chariot' | 'bateau' | 'train' | 'voiture' | 'avion' | 'questaberge';
 
 export interface Trajet {
   destination: string;

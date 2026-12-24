@@ -5,6 +5,11 @@ import { ligneTrajet } from './voyagesEtoiles';
 import { useEffect, useState } from 'preact/hooks';
 import { destinationsProposees, faireHalte, lireEtat, listerLieux, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
 import type { Lieu } from '../domaine/lieux';
+import { reglages } from '../domaine/reglages';
+import { sceneDuVoyage } from '../domaine/paysage';
+import { moyenVers, planeteNommee } from '../domaine/voyageSpatial';
+import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
+import type { Scene } from '../domaine/paysage';
 import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
 import type { Id } from '../domaine/types';
 import { NOMS_MOMENTS } from '../domaine/types';
@@ -64,6 +69,13 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const [prevu, setPrevu] = useState<VoyagePrepare>();
   /** 6.65 : les lieux du carnet (préparés ou visités), proposés comme destination. */
   const [lieux, setLieux] = useState<Lieu[]>([]);
+  /** 6.68 : le décollage de la Questaberge, une fois le départ noté. */
+  const [cine, setCine] = useState<{ trajet: Trajet; scene: Scene; aspect?: Lieu['planete']; sons: SonsVoyage }>();
+  // 6.68 : vers une planète, c'est la Questaberge, d'office.
+  useEffect(() => {
+    const m = moyenVers(planeteNommee(lieux, destination));
+    if (m) setMoyen(m);
+  }, [destination, lieux]);
 
   useEffect(() => {
     lireEtat(base).then(async (e) => {
@@ -116,19 +128,44 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const reprise = enCours && enCours.destination === destination.trim();
 
   const valider = async () => {
-    setTrajet(
-      await partir(base, entreeId, {
-        destination,
-        distanceKm: reprise ? enCours.distanceKm : distanceDepuisJours(jours, moyen),
-        terrain,
-        allure,
-        eau,
-        moyen,
-        enneige,
-      }),
-    );
+    // 6.68 : les sons du décollage s'accordent pendant le toucher.
+    const spatial = moyen === 'questaberge' && reglages().voyageSpatial && !!etat.quete;
+    const sons = spatial ? preparerSonsVoyage(false) : undefined;
+    const ici = lieux.find((l) => l.id === etat.journee?.lieuId);
+    const tr = await partir(base, entreeId, {
+      destination,
+      distanceKm: reprise ? enCours.distanceKm : distanceDepuisJours(jours, moyen),
+      terrain,
+      allure,
+      eau,
+      moyen,
+      enneige,
+    });
+    if (spatial && sons) {
+      const scene = sceneDuVoyage(etat.quete!, etat.journee, ici ? { type: ici.type, eau: ici.eau, ...(ici.climat ? { climat: ici.climat } : {}) } : undefined);
+      setCine({ trajet: tr, scene, sons, ...(ici?.planete ? { aspect: ici.planete } : {}) });
+      return;
+    }
+    setTrajet(tr);
     onParti();
   };
+
+  if (cine) {
+    return (
+      <CineSpatiale
+        sens="depart"
+        nom={cine.trajet.destination}
+        aspect={cine.aspect}
+        scene={cine.scene}
+        sons={cine.sons}
+        onFin={() => {
+          setTrajet(cine.trajet);
+          setCine(undefined);
+          onParti();
+        }}
+      />
+    );
+  }
 
   return (
     <div class="carte route">
@@ -191,7 +228,8 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
           </div>
         </>
       )}
-      {moyen !== 'bateau' && (
+      {moyen === 'questaberge' && <p class="contexte">{t('route.versPlanete')}</p>}
+      {moyen !== 'bateau' && moyen !== 'questaberge' && (
         <>
           <h2>{t('route.terrain')}</h2>
           <div class="grille-choix">
@@ -203,21 +241,25 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
           </div>
         </>
       )}
-      <h2>{t('route.allure')}</h2>
-      <div class="grille-choix trois">
-        {ALLURES.map((a) => (
-          <button key={a} class={a === allure ? 'choix actif' : 'choix'} onClick={() => setAllure(a)}>
-            {nomAllure(a)}
-          </button>
-        ))}
-      </div>
-      {moyen !== 'bateau' && (
+      {moyen !== 'questaberge' && (
+        <>
+          <h2>{t('route.allure')}</h2>
+          <div class="grille-choix trois">
+            {ALLURES.map((a) => (
+              <button key={a} class={a === allure ? 'choix actif' : 'choix'} onClick={() => setAllure(a)}>
+                {nomAllure(a)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {moyen !== 'bateau' && moyen !== 'questaberge' && (
         <label class="case">
           <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
           {t('route.eau')}
         </label>
       )}
-      {moyen !== 'bateau' && peutEtreEnneige(terrain) && (
+      {moyen !== 'bateau' && moyen !== 'questaberge' && peutEtreEnneige(terrain) && (
         <label class="case">
           <input type="checkbox" checked={enneige} onChange={(e) => setEnneige((e.target as HTMLInputElement).checked)} />
           {t('route.enneige')}
