@@ -1248,6 +1248,23 @@ export const CHAPITRES: Chapitre[] = [
             noté au Journal). Pas de monstres pour l’instant.
           </li>
           <li>
+            <strong>⛵ À la barre</strong> (Bêta, 6.59) : « Prendre la mer » ouvre maintenant la mer infinie, à la barre
+            d’un galion de flibustiers dessiné en 3D, vu de derrière, sur une mer calculée (houle, reflets du ciel,
+            écume, sillage). ↶ et ↷ (gardés) tiennent la barre ; ▲ hisse plus de toile (basses voiles 2,5 nœuds,
+            huniers 5, toutes voiles dehors 8 : on voit les voiles monter) ; ▼ cargue, et à zéro on jette l’ancre
+            (⚓, on la voit descendre). Les flèches du clavier marchent aussi. Glisser sur la vue fait tourner la
+            caméra autour du navire ; elle revient seule dans son sillage. La boussole est en 3D, penchée vers
+            l’avant. La mer fait 160 km de côté et se répète à l’infini ; il y a quatre étages de mer, reliés par
+            des maelströms (s’y laisser prendre mène à l’étage suivant). Les îles sont lointaines : on les voit
+            monter sur l’horizon (la Terre est ronde) et grossir en approchant ; on mouille devant la plage, et
+            « Accoster » note l’escale au Journal. Le temps est réel : le navire fait route même appli fermée (rattrapée
+            jusqu’à 30 jours) ; « ×10 » et « ×60 » l’accélèrent. D’autres galions croisent sous leurs pavillons
+            (Angleterre, France, Espagne, Provinces-Unies, Portugal, pirates, flibustiers) ; à portée de voix,
+            « Héler » leur demande de nous suivre : ils nous suivent alors jusque dans les maelströms
+            (« Laisser repartir » les libère). Le pavillon de notre navire se choisit. À l’ancre, « Plonger » mène
+            sur le fond ; « Remonter » ramène à bord. Il faut WebGL.
+          </li>
+          <li>
             <strong>La ville</strong> (Bêta) : un donjon urbain, toujours sur un seul
             plan, petit (21), moyen (31) ou grand (41), au hasard, dessiné ou
             en CSV (15 trottoir, 16 chaussée, 17 passage piéton, 18 bâtiment,

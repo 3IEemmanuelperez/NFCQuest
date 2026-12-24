@@ -7232,6 +7232,86 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .vue-couleur.alerte {
   box-shadow: 0 0 0 2px #e8573a, 0 0 14px rgba(232, 87, 58, 0.7);
 }
+.marine-tete {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0.5rem;
+}
+.boussole-3d {
+  width: 168px;
+  height: 96px;
+  flex: none;
+}
+.marine-infos p {
+  margin: 0.1rem 0;
+}
+.marine-cadre {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.marine-vue {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+.carte-marine {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 46%;
+  height: auto;
+  border: 2px solid #6a4a1a;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.marine-commandes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.2rem;
+}
+.marine-commandes button {
+  font-size: 1.6rem;
+  padding: 0.7rem 0;
+  border-radius: 12px;
+  border: 1px solid #c9952e;
+  background: linear-gradient(180deg, #3a2a14, #1f160a);
+  color: #f4d47e;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.marine-commandes button:disabled {
+  opacity: 0.35;
+}
+.marine-allure {
+  text-align: center;
+  margin: 0.1rem 0 0.5rem;
+}
+.marine-voisin {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.marine-voisin span {
+  flex: 1;
+}
+.petit-pavillon {
+  flex: none;
+  width: 36px;
+  height: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  border-radius: 2px;
+  image-rendering: pixelated;
+}
+.marine-options {
+  flex-wrap: wrap;
+  margin: 0.4rem 0;
+}
 .mer-prof {
   display: inline-grid;
   place-items: center;

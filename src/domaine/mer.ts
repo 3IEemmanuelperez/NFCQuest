@@ -22,6 +22,8 @@ export interface Mer {
   dir: number;
   /** Les touffes d'algues : x, y (en cases, au centre) et leur graine (hauteur, balancement). */
   algues: [number, number, number][];
+  /** 6.59 : la navigation, à la surface (en Bêta) : le galion, sa position sur la mer infinie. */
+  nav?: import('./navigation').Navigation;
 }
 
 /**

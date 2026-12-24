@@ -1256,6 +1256,23 @@ export const CHAPITRES: Chapitre[] = [
             monstruos por ahora.
           </li>
           <li>
+            <strong>⛵ Al timón</strong> (Beta, 6.59): «Hacerse a la mar» abre ahora el mar infinito, al timón de
+            un galeón filibustero dibujado en 3D, visto desde popa, sobre un mar calculado (oleaje, reflejos del
+            cielo, espuma, estela). ↶ y ↷ (mantenidos) gobiernan; ▲ larga más vela (velas bajas 2,5 nudos,
+            gavias 5, todo el trapo 8: se ven subir las velas); ▼ carga vela, y a cero se echa el ancla (⚓, se
+            la ve bajar). Las flechas del teclado también funcionan. Deslizar sobre la vista hace girar la
+            cámara alrededor del barco; vuelve sola a la estela. La brújula es en 3D, inclinada hacia delante.
+            El mar mide 160 km de lado y se repite sin fin; hay cuatro niveles de mar, unidos por remolinos
+            (dejarse atrapar lleva al nivel siguiente). Las islas están lejos: se las ve asomar sobre el
+            horizonte (la Tierra es redonda) y crecer al acercarse; se fondea frente a la playa, y «Atracar»
+            anota la escala en el Diario. El tiempo es real: el barco sigue navegando con la aplicación cerrada
+            (hasta 30 días); «×10» y «×60» lo aceleran. Otros galeones navegan bajo sus pabellones (Inglaterra,
+            Francia, España, Provincias Unidas, Portugal, piratas, filibusteros); al alcance de la voz,
+            «Llamar» les pide que nos sigan: entonces nos siguen hasta en los remolinos («Dejarlo marchar» los
+            libera). El pabellón de nuestro barco se elige. Fondeado, «Sumergirse» lleva al fondo; «Volver a
+            subir» devuelve a bordo. Requiere WebGL.
+          </li>
+          <li>
             <strong>La ciudad</strong> (Beta): una mazmorra urbana, siempre en un solo
             plano, pequeña (21), mediana (31) o grande (41), al azar, dibujada o
             en CSV (15 acera, 16 calzada, 17 paso de peatones, 18 edificio,

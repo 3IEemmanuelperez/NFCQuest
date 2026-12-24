@@ -1223,6 +1223,22 @@ export const CHAPITRES: Chapitre[] = [
             to the surface (noted in the Journal). No monsters for now.
           </li>
           <li>
+            <strong>⛵ At the helm</strong> (Beta, 6.59): “Set sail” now opens the endless sea, at the helm of a
+            buccaneer galleon drawn in 3D, seen from astern, on a computed sea (swell, sky reflections, foam,
+            wake). ↶ and ↷ (held) steer; ▲ makes more sail (courses 2.5 knots, topsails 5, all sails 8: you
+            see the sails go up); ▼ takes sail in, and at zero you drop anchor (⚓, you see it go down). The
+            keyboard arrows work too. Dragging on the view swings the camera around the ship; it drifts back
+            into the wake by itself. The compass is in 3D, tilted forward. The sea is 160 km across and repeats
+            forever; there are four sea levels, linked by maelstroms (getting caught leads to the next level).
+            Islands are far away: you see them rise over the horizon (the Earth is round) and grow as you
+            approach; you anchor off the beach, and “Land” notes the stop in the Journal. Time is real: the ship
+            keeps sailing with the app closed (caught up to 30 days); “×10” and “×60” speed it up. Other galleons
+            cruise under their flags (England, France, Spain, Dutch Republic, Portugal, pirates, buccaneers);
+            within hailing range, “Hail” asks them to follow us: they then follow even into the maelstroms
+            (“Let her go” releases them). Our ship’s flag can be chosen. At anchor, “Dive” takes you to the
+            seabed; “Go back up” brings you aboard. Requires WebGL.
+          </li>
+          <li>
             <strong>The town</strong> (Beta): an urban dungeon, always on a single
             level, small (21), medium (31) or large (41), at random, drawn or
             in CSV (15 sidewalk, 16 roadway, 17 crosswalk, 18 building, 19 door,

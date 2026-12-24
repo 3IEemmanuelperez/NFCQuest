@@ -138,6 +138,7 @@ import { useReglages } from './reglages';
 import { PartieNature } from './nature';
 import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
+import { PartieMarine } from './aLaBarre';
 import { nouvelleMer, TAILLES_MER } from '../domaine/mer';
 import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
@@ -2737,12 +2738,27 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   }, [lieu?.id]);
 
   // 6.57 : un donjon Mer, un donjon Nature : chacun sa vue.
+  // 6.59 : à la surface, à la barre du galion ; plongé, sur le fond.
+  if (vue.type === 'jeu' && vue.d.mer && !vue.d.mer.nav?.plongee)
+    return (
+      <PartieMarine
+        key={`${vue.d.id}-barre`}
+        initial={vue.d}
+        onPlonger={(d) => setVue({ type: 'jeu', d })}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
   if (vue.type === 'jeu' && vue.d.mer)
     return (
       <PartieMer
-        key={vue.d.id}
+        key={`${vue.d.id}-fond`}
         initial={vue.d}
-        onSortir={() => {
+        onSortir={(d) => {
+          // Remonter : on retrouve le navire à l'ancre.
+          if (d?.mer?.nav) return setVue({ type: 'jeu', d });
           void recharger();
           setVue({ type: 'liste' });
         }}

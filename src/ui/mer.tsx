@@ -269,7 +269,7 @@ function MiniCarteMer({ m }: { m: Mer }) {
 const CAPS = ['nature.cap.e', 'nature.cap.se', 'nature.cap.s', 'nature.cap.so', 'nature.cap.o', 'nature.cap.no', 'nature.cap.n', 'nature.cap.ne'] as const;
 const capDe = (dir: number) => t(CAPS[Math.round(((dir % (2 * Math.PI)) + 2 * Math.PI) / (Math.PI / 4)) % 8]!);
 
-export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: () => void }) {
+export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d?: Donjon) => void }) {
   const [d, setD] = useState(initial);
   const m = d.mer!;
   const [message, setMessage] = useState<string>();
@@ -353,9 +353,11 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: ()
       <Bouton
         icone="retour"
         onClick={async () => {
-          await enregistrerDonjon(base, d);
+          // 6.59 : on remonte à bord, le navire nous attend à l'ancre.
+          const x = d.mer?.nav ? { ...d, mer: { ...d.mer, nav: { ...d.mer.nav, plongee: false, maj: new Date().toISOString() } } } : d;
+          await enregistrerDonjon(base, x);
           await noterDonjon(base, t('mer.journalRemonte', { nom: d.nom }), 'lieu');
-          onSortir();
+          onSortir(x);
         }}
       >
         {t('mer.remonter')}
