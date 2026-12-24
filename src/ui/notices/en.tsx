@@ -1337,6 +1337,14 @@ export const CHAPITRES: Chapitre[] = [
             everywhere. They show in the screening as in the exported film, and combine with the other effects.
           </li>
           <li>
+            <strong>Big dungeons</strong> (6.73): a CSV can hold up to 24 levels of 160 × 160 squares. In “Edit”, the
+            “⇵ Linked stairs” tool joins two squares, on the same level or two distant ones: tap the start, then the
+            arrival; in play you climb or descend straight there. The “☠ Posted monster” tool puts a creature (and how
+            many) on a square: it is fought on entering, once; it is looked up first in the dungeon’s universe.
+            “Populate” now lets you change the monsters’ universe of a dungeon already created or imported. Links and
+            posted monsters travel in the exported CSV, on “# lien” and “# poste” lines.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

@@ -64,6 +64,12 @@ export interface Donjon {
   faits: number[];
   /** D'où viennent les monstres : 'srd' (les habitants des souterrains) ou un univers. */
   universId?: string;
+  /** 6.73 : les escaliers et portails liés : chaque bout mène à l'autre (n'importe quel niveau). */
+  liens?: Lien[];
+  /** 6.73 : les monstres postés à la main : on les rencontre en entrant sur leur case. */
+  postes?: Poste[];
+  /** 6.73 : les postes déjà rencontrés (leurs identifiants). */
+  postesVus?: string[];
   /** Le lieu de la quête dont ce donjon est le dessous (badge Lieu) ; remplacé par `portes` dès la 5.7. */
   lieuId?: Id;
   /** 5.7 : chaque entrée (case 'D') peut mener à un lieu de la quête : indice de case → lieu. */
@@ -529,6 +535,81 @@ function premiereCaseLibre(d: Grille): { x: number; y: number; z: number } | und
 
 // ---------------------------------------------------------------- CSV (le format du PicoCalc)
 
+/** 6.73 : jusqu'à 24 niveaux, de 160 × 160 cases au plus (de quoi tenir les grands donjons). */
+export const MAX_NIVEAUX = 24;
+export const MAX_COTE = 160;
+
+/** 6.73 : un point du donjon (colonne, ligne, niveau). */
+export interface Point3 {
+  x: number;
+  y: number;
+  z: number;
+}
+/** 6.73 : un escalier (ou un portail) lié : on passe d'un bout à l'autre. */
+export interface Lien {
+  a: Point3;
+  b: Point3;
+}
+/** 6.73 : un monstre posté à la main (son nom, tel que le Bestiaire le connaît, et leur nombre). */
+export interface Poste extends Point3 {
+  id: string;
+  creature: string;
+  nombre: number;
+}
+
+const memePoint = (p: Point3, x: number, y: number, z: number) => p.x === x && p.y === y && p.z === z;
+
+/** 6.73 : l'autre bout du lien qui part d'ici, s'il y en a un. */
+export function lienIci(d: Pick<Donjon, 'liens' | 'x' | 'y' | 'z'>): Point3 | undefined {
+  const z = d.z ?? 0;
+  for (const l of d.liens ?? []) {
+    if (memePoint(l.a, d.x, d.y, z)) return l.b;
+    if (memePoint(l.b, d.x, d.y, z)) return l.a;
+  }
+  return undefined;
+}
+
+/** 6.73 : le monstre posté ici, pas encore rencontré. */
+export function posteIci(d: Pick<Donjon, 'postes' | 'postesVus' | 'x' | 'y' | 'z'>): Poste | undefined {
+  const z = d.z ?? 0;
+  return (d.postes ?? []).find((p) => memePoint(p, d.x, d.y, z) && !(d.postesVus ?? []).includes(p.id));
+}
+
+/**
+ * 6.73 : les lignes en plus du CSV (des commentaires, que les anciens lecteurs ignorent) :
+ * « # lien x,y,z > x,y,z » et « # poste x,y,z nombre Nom de la créature ». Les niveaux comptent depuis 1.
+ */
+export function extrasCsv(texte: string): { liens: Lien[]; postes: Poste[] } {
+  const liens: Lien[] = [];
+  const postes: Poste[] = [];
+  const pt = (s: string): Point3 | undefined => {
+    const v = s.split(',').map((x) => Number(x.trim()));
+    return v.length === 3 && v.every((n) => Number.isInteger(n)) ? { x: v[0]!, y: v[1]!, z: v[2]! - 1 } : undefined;
+  };
+  for (const brut of texte.replace(/\r/g, '').split('\n')) {
+    const l = brut.trim();
+    const mL = /^#\s*lien\s+([-\d\s,]+?)\s*>\s*([-\d\s,]+)$/i.exec(l);
+    if (mL) {
+      const a = pt(mL[1]!);
+      const b = pt(mL[2]!);
+      if (a && b) liens.push({ a, b });
+      continue;
+    }
+    const mP = /^#\s*poste\s+([-\d\s,]+?)\s+(\d+)\s+(.+)$/i.exec(l);
+    if (mP) {
+      const p = pt(mP[1]!);
+      if (p) postes.push({ ...p, id: crypto.randomUUID(), nombre: Math.max(1, Math.min(20, Number(mP[2]))), creature: mP[3]!.trim() });
+    }
+  }
+  return { liens, postes };
+}
+
+/** 6.73 : les liens et les postes, en lignes de commentaire du CSV. */
+export function extrasVersCsv(d: Pick<Donjon, 'liens' | 'postes'>): string {
+  const p = (q: Point3) => `${q.x},${q.y},${q.z + 1}`;
+  return [...(d.liens ?? []).map((l) => `# lien ${p(l.a)} > ${p(l.b)}`), ...(d.postes ?? []).map((q) => `# poste ${p(q)} ${q.nombre} ${q.creature}`)].join('\n');
+}
+
 /**
  * 0 = couloir, 1 = mur, comme le DC06c du PicoCalc ; en plus, 2 = coffre, 3 = piège, 4 = escalier,
  * 5 = entrée (une ou plusieurs), 6 = échelle, 7 = passage secret ; 6.2, le dehors : 8 = haie, 9 = arbre,
@@ -556,11 +637,11 @@ export function lireCsv(texte: string): Grille {
   }
   const couches = blocs.filter((b) => b.length).map((b) => b.map((l) => l.split(/[,;\t ]+/).filter(Boolean)));
   if (!couches.length) throw new Error(t('donjon.erreur.vide'));
-  if (couches.length > 9) throw new Error(t('donjon.erreur.neuf'));
+  if (couches.length > MAX_NIVEAUX) throw new Error(t('donjon.erreur.neuf'));
   const largeur = Math.max(...couches.flat().map((r) => r.length));
   const hauteur = Math.max(...couches.map((c) => c.length));
   if (largeur < 3 || hauteur < 3) throw new Error(t('donjon.erreur.petit'));
-  if (largeur > 100 || hauteur > 100) throw new Error(t('donjon.erreur.grand'));
+  if (largeur > MAX_COTE || hauteur > MAX_COTE) throw new Error(t('donjon.erreur.grand'));
   const code = CODES_CSV;
   // 6.50 : une ville se ferme sur des façades, pas sur des murs de pierre.
   const ville = couches.flat(2).some((v) => ['15', '17', '21', '22'].includes(v));
@@ -747,8 +828,12 @@ export function passages(d: Donjon): { monter: boolean; descendre: 'niveau' | 'e
   const ici = caseBrute(d, d.x, d.y);
   const dessus = z > 0 ? caseBrute(d, d.x, d.y, z - 1) : '#';
   const dessous = z + 1 < n ? caseBrute(d, d.x, d.y, z + 1) : '#';
-  const monter = (ici === 'E' && dessus === 'E') || descend(dessus);
+  // 6.73 : un escalier (ou un portail) lié mène où il mène, en haut comme en bas.
+  const lie = lienIci(d);
+  const monter = (ici === 'E' && dessus === 'E') || descend(dessus) || (!!lie && lie.z < z);
   let descendre: 'niveau' | 'etage' | false = false;
+  if (lie && lie.z > z) return { monter, descendre: 'niveau' };
+  if (lie && lie.z === z) return { monter, descendre: 'niveau' };
   if (ici === 'E' && dessous === 'E') descendre = 'niveau';
   else if (descend(ici)) descendre = d.origine === 'hasard' ? 'etage' : z + 1 < n ? 'niveau' : false;
   return { monter, descendre };
@@ -756,6 +841,10 @@ export function passages(d: Donjon): { monter: boolean; descendre: 'niveau' | 'e
 
 /** Changer de niveau : on arrive à la même place, ou à la case libre la plus proche. */
 export function changerNiveau(d: Donjon, dz: 1 | -1): Donjon {
+  // 6.73 : par un lien, on arrive à son autre bout (même sur un niveau plus lointain).
+  const lie = lienIci(d);
+  if (lie && (dz > 0 ? lie.z >= (d.z ?? 0) : lie.z < (d.z ?? 0)) && lie.z < nbNiveaux(d) && !estMur(caseEn(d, lie.x, lie.y, lie.z)))
+    return voir({ ...d, x: lie.x, y: lie.y, z: lie.z, niveaux: nbNiveaux(d) });
   const z = (d.z ?? 0) + dz;
   if (z < 0 || z >= nbNiveaux(d)) return d;
   let { x, y } = d;

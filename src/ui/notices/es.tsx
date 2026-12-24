@@ -1371,6 +1371,15 @@ export const CHAPITRES: Chapitre[] = [
             película exportada, y se combinan con los demás efectos.
           </li>
           <li>
+            <strong>Las grandes mazmorras</strong> (6.73): un CSV puede tener hasta 24 niveles de 160 × 160 casillas. En
+            «Modificar», la herramienta «⇵ Escalera enlazada» une dos casillas, en el mismo nivel o en dos niveles
+            lejanos: se toca la salida y luego la llegada; en juego, se sube o se baja directamente. La herramienta
+            «☠ Monstruo apostado» pone una criatura (y cuántas) en una casilla: se la combate al entrar, una sola vez; se
+            busca primero en el universo de la mazmorra. «Poblar» permite ahora cambiar el universo de los monstruos de
+            una mazmorra ya creada o importada. Enlaces y monstruos apostados viajan en el CSV exportado, en líneas
+            «# lien» y «# poste».
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

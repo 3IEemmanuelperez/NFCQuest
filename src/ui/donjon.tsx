@@ -82,7 +82,14 @@ import {
   type Tarif,
   type Transport,
   type StyleDonjon,
+  lienIci,
+  posteIci,
+  extrasCsv,
+  extrasVersCsv,
+  MAX_NIVEAUX,
+  type Poste,
 } from '../domaine/donjon';
+import { universDe as universDeCreature } from '../domaine/univers';
 import { signeDe, valeurFp, type Bestiaire, type Creature, type Rencontre, NOMS_CARACS_LONGS, NOMS_DIFFICULTES } from '../domaine/bestiaire';
 import {
   COMPETENCE_VERBE,
@@ -933,6 +940,7 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
       setMessage(
         t(p.monter && p.descendre ? 'donjon.echelleMonteDescend' : p.monter ? 'donjon.echelleMonte' : p.descendre ? 'donjon.echelleDescend' : 'donjon.echelle'),
       );
+    else if (lienIci(x)) setMessage(t('donjon.lienIci', { n: lienIci(x)!.z + 1 }));
     else if (p.monter) setMessage(t('donjon.escalierRemonte'));
   };
 
@@ -972,7 +980,14 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
           ? t('donjon.sent', { qui: vigie.nom })
           : t('donjon.sensTu')
         : undefined;
-    if (r.deplace) declencher(pa.d, evenementSur(pa.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
+    // 6.73 : un monstre posté sur cette case : on le rencontre, une fois.
+    const poste = r.deplace && b ? posteIci(pa.d) : undefined;
+    if (poste && b) {
+      const rp = rencontrePostee(b, pa.d, poste);
+      const x = { ...pa.d, postesVus: [...(pa.d.postesVus ?? []), poste.id] };
+      setD(x);
+      if (rp) lancerRencontre(x, rp);
+    } else if (r.deplace) declencher(pa.d, evenementSur(pa.d, Math.random, FACTEUR_RENCONTRES[reg.donjonRencontres]));
     else if (g === 'avancer' || g === 'reculer') {
       // 6.2 : ce qui barre le passage, nommé (un mur, une haie, un arbre, un rocher, l'eau).
       const obstacle = relative(d, g === 'avancer' ? 1 : -1, 0);
@@ -1001,7 +1016,10 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
     const x = changerNiveau(d, dz);
     setD(x);
     setEtat({ type: 'rien' });
-    setMessage(t(dz > 0 ? 'donjon.tuDescends' : 'donjon.tuMontes', { n: (x.z ?? 0) + 1 }));
+    // 6.73 : un lien peut mener plus bas, plus haut, ou ailleurs sur le même niveau.
+    const de = d.z ?? 0;
+    const a = x.z ?? 0;
+    setMessage(a === de ? t('donjon.tuPasses', { x: deux(x.x), y: deux(x.y) }) : t(a > de ? 'donjon.tuDescends' : 'donjon.tuMontes', { n: a + 1 }));
   };
   const descendre = () => {
     const p = passages(d);
@@ -1958,6 +1976,16 @@ function PiegeDeclenche({ p, heros, tete, onFini }: { p: Piege; heros: Heros[]; 
 }
 
 /** Une créature précise, nommée dans l'éditeur (recherche tolérante sur le nom). */
+/** 6.73 : un monstre posté à la main : d'abord dans l'univers du donjon, puis dans tout le Bestiaire ; leur nombre. */
+function rencontrePostee(b: Bestiaire, d: Donjon, p: Poste): Rencontre | undefined {
+  const k = cleNom(p.creature);
+  const u = d.universId;
+  const dans = (l: Creature[]) => l.find((x) => cleNom(x.nom) === k) ?? l.find((x) => cleNom(x.nom).includes(k));
+  const c = (u ? dans(b.creatures.filter((x) => universDeCreature(x) === u)) : undefined) ?? dans(b.creatures);
+  if (!c) return undefined;
+  return { creature: c, nombre: p.nombre, xp: c.xp * p.nombre, difficulte: 'moderee', signe: signeDe(c, Math.random) };
+}
+
 function rencontreNommee(b: Bestiaire, nom: string): Rencontre | undefined {
   const k = cleNom(nom);
   const c = b.creatures.find((x) => cleNom(x.nom) === k) ?? b.creatures.find((x) => cleNom(x.nom).includes(k));
@@ -2036,17 +2064,28 @@ function ChoixPeuplement({ valeur, onChange }: { valeur: Peuplement | undefined;
 }
 
 /** 5.9 : peupler un donjon de la liste ; s'il l'est déjà, on le dit et on demande avant d'écraser. */
-function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
+function Peupler({ d, univers, onFini }: { d: Donjon; univers: Univers[]; onFini: () => void }) {
   const [p, setP] = useState<Peuplement | undefined>(d.peuplement);
+  /** 6.73 : l'univers des monstres se change après coup. */
+  const [u, setU] = useState(d.universId ?? SRD.id);
   const [confirmer, setConfirmer] = useState(false);
   const garder = async () => {
     const { peuplement: _, ...reste } = d;
-    await enregistrerDonjon(base, p ? { ...reste, peuplement: p } : reste);
+    await enregistrerDonjon(base, { ...(p ? { ...reste, peuplement: p } : reste), universId: u });
     onFini();
   };
-  const change = JSON.stringify(p) !== JSON.stringify(d.peuplement);
+  const memeP = JSON.stringify(p) === JSON.stringify(d.peuplement);
+  const change = !memeP || u !== (d.universId ?? SRD.id);
   return (
     <div class="carte info">
+      <p class="champ-titre">{t('liste.monstres')}</p>
+      <div class="univers-filtre">
+        {univers.map((x) => (
+          <button key={x.id} class={u === x.id ? 'puce actif' : 'puce'} onClick={() => setU(x.id)}>
+            <Pastille couleur={x.couleur} /> {x.id === SRD.id ? t('liste.souterrains') : x.nom}
+          </button>
+        ))}
+      </div>
       {d.peuplement && <p>{t('peuplement.deja', { p: textePeuplement(d.peuplement) })}</p>}
       <ChoixPeuplement
         valeur={p}
@@ -2069,7 +2108,7 @@ function Peupler({ d, onFini }: { d: Donjon; onFini: () => void }) {
         </>
       ) : (
         <div class="rangee">
-          <Bouton desactive={!change} onClick={() => (d.peuplement ? setConfirmer(true) : void garder())}>
+          <Bouton desactive={!change} onClick={() => (d.peuplement && !memeP ? setConfirmer(true) : void garder())}>
             {d.peuplement ? t('peuplement.remplacer') : t('peuplement.peupler')}
           </Bouton>
           <Bouton discret onClick={onFini}>
@@ -2132,7 +2171,23 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
   const [d, setD] = useState<Donjon>(initial);
   /** 6.50 : la ville a ses pinceaux, un seul plan, ses portes nommées et ses tarifs. */
   const ville = Boolean(d.ville) || estUrbain(d);
-  const [pinceau, setPinceau] = useState<Case | 'declencheur'>(ville ? 'V' : '#');
+  const [pinceau, setPinceau] = useState<Case | 'declencheur' | 'lien' | 'poste'>(ville ? 'V' : '#');
+  /** 6.73 : les outils qui ne peignent pas (déclencheur, lien, monstre posté). */
+  const outil = pinceau === 'declencheur' || pinceau === 'lien' || pinceau === 'poste';
+  /** 6.73 : le départ d'un lien, en attente de son arrivée. */
+  const [depart, setDepart] = useState<{ x: number; y: number; z: number }>();
+  /** 6.73 : les créatures connues, pour poster un monstre (celles de l'univers du donjon d'abord). */
+  const [noms, setNoms] = useState<string[]>([]);
+  const [posteNom, setPosteNom] = useState('');
+  const [posteNombre, setPosteNombre] = useState(1);
+  useEffect(() => {
+    void chargerBestiaireComplet(base).then((b) => {
+      const u = initial.universId;
+      const a = b.creatures.filter((c) => u && universDeCreature(c) === u).map((c) => c.nom);
+      const reste = b.creatures.filter((c) => !(u && universDeCreature(c) === u)).map((c) => c.nom);
+      setNoms([...new Set([...a.sort((x, y) => x.localeCompare(y, locale())), ...reste.sort((x, y) => x.localeCompare(y, locale()))])]);
+    });
+  }, []);
   const [z, setZ] = useState(0);
   /** 6.50 : au-delà de 21 cases, on peint dans une fenêtre de 21 × 21 qu'on fait glisser (la loupe). */
   const F = 21;
@@ -2177,8 +2232,20 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
     const y = oy + Math.floor(((e.clientY - svg.top) / svg.height) * fh);
     if (x < 0 || y < 0 || x >= d.largeur || y >= d.hauteur) return;
     setPointee({ x, y });
-    if (pinceau !== 'declencheur') setD((v) => ({ ...v, cases: poserCase(v, x, y, pinceau, z) }));
+    if (!outil) setD((v) => ({ ...v, cases: poserCase(v, x, y, pinceau as Case, z) }));
+    else if (pinceau === 'lien' && e.type === 'pointerdown') {
+      const p = { x, y, z };
+      const deja = (d.liens ?? []).some((l) => [l.a, l.b].some((q) => q.x === x && q.y === y && q.z === z));
+      if (deja) return;
+      if (!depart) setDepart(p);
+      else if (depart.x !== x || depart.y !== y || depart.z !== z) {
+        setD((v) => ({ ...v, liens: [...(v.liens ?? []), { a: depart, b: p }] }));
+        setDepart(undefined);
+      }
+    }
   };
+  const liensIci = pointee ? (d.liens ?? []).filter((l) => [l.a, l.b].some((q) => q.x === pointee.x && q.y === pointee.y && q.z === z)) : [];
+  const postesIci = pointee ? (d.postes ?? []).filter((q) => q.x === pointee.x && q.y === pointee.y && q.z === z) : [];
   const ici = pointee ? decls.filter((dc) => dc.x === pointee.x && dc.y === pointee.y && dc.z === z) : [];
   const ranger = (dc: Declencheur) => setD((v) => ({ ...v, declencheurs: [...(v.declencheurs ?? []).filter((x) => x.id !== dc.id), dc] }));
   const enlever = (id: string) => setD((v) => ({ ...v, declencheurs: (v.declencheurs ?? []).filter((x) => x.id !== id) }));
@@ -2243,7 +2310,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
             {t('editeur.niveau', { n: k + 1 })}
           </button>
         ))}
-        {n < 9 && (
+        {n < MAX_NIVEAUX && (
           <button
             class="puce"
             onClick={() => {
@@ -2259,7 +2326,13 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
             class="puce"
             onClick={() => {
               if (!confirm(t('editeur.retirerNiveauQ', { n }))) return;
-              setD({ ...d, cases: retirerNiveau(d), declencheurs: decls.filter((dc) => dc.z < n - 1) });
+              setD({
+                ...d,
+                cases: retirerNiveau(d),
+                declencheurs: decls.filter((dc) => dc.z < n - 1),
+                liens: (d.liens ?? []).filter((l) => l.a.z < n - 1 && l.b.z < n - 1),
+                postes: (d.postes ?? []).filter((q) => q.z < n - 1),
+              });
               setZ(Math.min(z, n - 2));
             }}
           >
@@ -2300,11 +2373,33 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         <button class={pinceau === 'declencheur' ? 'puce actif' : 'puce'} onClick={() => setPinceau('declencheur')}>
           {t('editeur.declencheur')}
         </button>
+        {!ville && (
+          <>
+            <button
+              class={pinceau === 'lien' ? 'puce actif' : 'puce'}
+              onClick={() => {
+                setPinceau('lien');
+                setDepart(undefined);
+              }}
+            >
+              {t('editeur.lien')}
+            </button>
+            <button class={pinceau === 'poste' ? 'puce actif' : 'puce'} onClick={() => setPinceau('poste')}>
+              {t('editeur.poste')}
+            </button>
+          </>
+        )}
       </div>
       <p class="contexte">
         {pinceau === 'declencheur'
           ? t('editeur.toucheCase')
-          : ville
+          : pinceau === 'lien'
+            ? depart
+              ? t('editeur.lienArrivee', { x: deux(depart.x), y: deux(depart.y), n: depart.z + 1 })
+              : t('editeur.lienAide')
+            : pinceau === 'poste'
+              ? t('editeur.posteAide')
+              : ville
             ? t('ville.editeurAide')
             : t('editeur.aide')}
       </p>
@@ -2329,7 +2424,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         class="editeur-donjon"
         viewBox={`0 0 ${fw * c} ${fh * c}`}
         onPointerDown={(e) => {
-          peint.current = pinceau !== 'declencheur';
+          peint.current = !outil;
           (e.currentTarget as SVGSVGElement).setPointerCapture?.(e.pointerId);
           sous(e);
         }}
@@ -2344,6 +2439,8 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           // Ce qui est au-dessus ou dessous, à la même place : pour aligner échelles et escaliers.
           const voisin = [z - 1, z + 1].some((zz) => zz >= 0 && zz < n && ['E', 'S', 'K'].includes(d.cases[zz * plan + i]!));
           const marque = decls.some((dc) => dc.x === x && dc.y === y && dc.z === z);
+          const lie = (d.liens ?? []).some((l) => [l.a, l.b].some((q) => q.x === x && q.y === y && q.z === z)) || (depart?.x === x && depart.y === y && depart.z === z);
+          const poste = (d.postes ?? []).some((q) => q.x === x && q.y === y && q.z === z);
           return (
             <g key={i}>
               <rect x={(x - ox) * c} y={(y - oy) * c} width={c} height={c} class={`ed-${CLASSES_CASES[k as Case]}${pointee?.x === x && pointee.y === y ? ' ed-pointee' : ''}`} />
@@ -2363,6 +2460,16 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
                   !
                 </text>
               )}
+              {lie && (
+                <text x={(x - ox) * c + c * 0.2} y={(y - oy) * c + c * 0.38} font-size={c * 0.42} text-anchor="middle" class="ed-lien">
+                  ⇵
+                </text>
+              )}
+              {poste && (
+                <text x={(x - ox) * c + c * 0.8} y={(y - oy) * c + c * 0.95} font-size={c * 0.42} text-anchor="middle" class="ed-poste">
+                  ☠
+                </text>
+              )}
             </g>
           );
         })}
@@ -2375,7 +2482,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
       )}
 
       {/* 6.50 : la porte touchée : son nom et ce qu'on y fait. */}
-      {ville && pointee && caseBrute(d, pointee.x, pointee.y, 0) === 'Q' && pinceau !== 'declencheur' && (() => {
+      {ville && pointee && caseBrute(d, pointee.x, pointee.y, 0) === 'Q' && !outil && (() => {
         const i = indice(d, pointee.x, pointee.y, 0);
         const bat = batimentEn(d, i);
         const changer = (b: Partial<Batiment>) => setD((v) => ({ ...v, batiments: { ...v.batiments, [i]: { ...batimentEn(v, i), ...b } } }));
@@ -2403,6 +2510,64 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
         );
       })()}
       {ville && pinceau === 'Q' && !(pointee && caseBrute(d, pointee.x, pointee.y, 0) === 'Q') && <p class="contexte">{t('ville.toucherPorte')}</p>}
+      {/* 6.73 : les liens de cette case : où ils mènent, et les retirer. */}
+      {pinceau === 'lien' && pointee && liensIci.length > 0 && (
+        <div class="carte">
+          {liensIci.map((l, k) => {
+            const autre = l.a.x === pointee.x && l.a.y === pointee.y && l.a.z === z ? l.b : l.a;
+            return (
+              <div key={k} class="rangee">
+                <span>{t('editeur.lienVers', { x: deux(autre.x), y: deux(autre.y), n: autre.z + 1 })}</span>
+                <Bouton discret icone="effacer" onClick={() => setD((v) => ({ ...v, liens: (v.liens ?? []).filter((x) => x !== l) }))}>
+                  {t('editeur.retirer')}
+                </Bouton>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {/* 6.73 : les monstres postés sur cette case. */}
+      {pinceau === 'poste' && pointee && (
+        <div class="carte">
+          <p class="meteo-titre">
+            {t('editeur.postesEn', { x: deux(pointee.x), y: deux(pointee.y) })}
+            {n > 1 ? t('editeur.virguleNiveau', { n: z + 1 }) : ''}
+          </p>
+          {postesIci.map((q) => (
+            <div key={q.id} class="rangee">
+              <span>
+                {q.nombre > 1 ? `${q.nombre} × ` : ''}
+                {q.creature}
+              </span>
+              <Bouton discret icone="effacer" onClick={() => setD((v) => ({ ...v, postes: (v.postes ?? []).filter((x) => x.id !== q.id) }))}>
+                {t('editeur.retirer')}
+              </Bouton>
+            </div>
+          ))}
+          <label class="champ">
+            {t('editeur.posteQui')}
+            <input class="saisie" list="noms-postes" value={posteNom} onInput={(e) => setPosteNom((e.target as HTMLInputElement).value)} />
+          </label>
+          <datalist id="noms-postes">
+            {noms.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
+          <label class="champ">
+            {t('editeur.posteCombien')}
+            <input class="saisie" type="number" min={1} max={20} inputMode="numeric" value={posteNombre} onInput={(e) => setPosteNombre(Math.max(1, Math.min(20, Math.round(Number((e.target as HTMLInputElement).value) || 1))))} />
+          </label>
+          <Bouton
+            desactive={!posteNom.trim()}
+            onClick={() => {
+              const q: Poste = { id: crypto.randomUUID(), x: pointee.x, y: pointee.y, z, creature: posteNom.trim(), nombre: posteNombre };
+              setD((v) => ({ ...v, postes: [...(v.postes ?? []), q] }));
+            }}
+          >
+            {t('editeur.posterIci')}
+          </Bouton>
+        </div>
+      )}
       {pinceau === 'declencheur' && pointee && (
         <div class="carte">
           <p class="meteo-titre">
@@ -2429,7 +2594,7 @@ function Editeur({ initial, onFini }: { initial: Donjon; onFini: (d?: Donjon) =>
           </Bouton>
         </div>
       )}
-      {decls.length > 0 && pinceau !== 'declencheur' && (
+      {decls.length > 0 && !outil && (
         <p class="contexte">
           {tp('editeur.nDecl', decls.length)}
         </p>
@@ -2907,6 +3072,10 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
       const texte = await f.text();
       const g = lireCsv(texte);
       const d = nouveauDonjon(g, f.name.replace(/\.[^.]+$/, ''), 'csv', { universId: choixUnivers });
+      // 6.73 : les escaliers liés et les monstres postés, sur des lignes de commentaire.
+      const ex = extrasCsv(texte);
+      if (ex.liens.length) d.liens = ex.liens;
+      if (ex.postes.length) d.postes = ex.postes;
       // 6.8 : le set de murs voyage avec le donjon, sur une ligne de commentaire.
       const set = setDepuisCsv(texte);
       if (set) {
@@ -2932,7 +3101,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
       return;
     }
     const set = d.setId && d.setId !== 'classique' ? await base.setsMurs.get(d.setId) : undefined;
-    const csv = set ? `${versCsv(d)}\n${setVersLigneCsv(set)}\n` : versCsv(d);
+    const extras = extrasVersCsv(d);
+    const csv = (set ? `${versCsv(d)}\n${setVersLigneCsv(set)}\n` : versCsv(d)) + (extras ? `${extras}\n` : '');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     const a = document.createElement('a');
     a.href = url;
@@ -3154,6 +3324,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
             {peupler === d.id && (
               <Peupler
                 d={d}
+                univers={univers}
                 onFini={() => {
                   setPeupler(undefined);
                   void recharger();

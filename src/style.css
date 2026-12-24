@@ -4180,7 +4180,9 @@ main {
   fill: var(--ph);
   opacity: 0.35;
 }
-.editeur-donjon .ed-declencheur {
+.editeur-donjon .ed-declencheur,
+.editeur-donjon .ed-lien,
+.editeur-donjon .ed-poste {
   fill: #e6b93c;
   font-weight: 700;
 }

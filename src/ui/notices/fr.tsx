@@ -1362,6 +1362,15 @@ export const CHAPITRES: Chapitre[] = [
             exporté, et se combinent avec les autres effets.
           </li>
           <li>
+            <strong>Les grands donjons</strong> (6.73) : un CSV peut compter jusqu’à 24 niveaux de 160 × 160 cases. Dans
+            « Modifier », l’outil « ⇵ Escalier lié » relie deux cases, sur le même niveau ou deux niveaux éloignés : on
+            touche le départ, puis l’arrivée ; en jeu, on y monte ou descend directement. L’outil « ☠ Monstre posté » met
+            une créature (et leur nombre) sur une case : on l’affronte en y entrant, une seule fois ; elle est cherchée
+            d’abord dans l’univers du donjon. « Peupler » permet désormais de changer l’univers des monstres d’un donjon
+            déjà créé ou importé. Liens et monstres postés voyagent dans le CSV exporté, sur des lignes « # lien » et
+            « # poste ».
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
