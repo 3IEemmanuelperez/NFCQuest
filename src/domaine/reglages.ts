@@ -75,6 +75,8 @@ export interface Reglages {
   relecteur: boolean;
   /** 6.58 : les donjons en couleurs plutôt qu'en fil de fer (décoché par défaut). */
   donjonCouleurs: boolean;
+  /** 6.62 : la Compagnie en sprites qui marchent (le bandeau du voyage, la Nature, vue de dos). */
+  groupeAnime: boolean;
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
   beta: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
@@ -110,6 +112,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   relecteur: false,
   beta: false,
   donjonCouleurs: false,
+  groupeAnime: true,
   langue: 'fr',
 };
 
@@ -162,6 +165,7 @@ const CLES: Record<keyof Reglages, string> = {
   relecteur: 'nfcquest.relecteur',
   beta: 'nfcquest.beta',
   donjonCouleurs: 'nfcquest.donjonCouleurs',
+  groupeAnime: 'nfcquest.groupeAnime',
   langue: 'nfcquest.langue',
 };
 
@@ -189,6 +193,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   relecteur: ['oui', 'non'],
   beta: ['oui', 'non'],
   donjonCouleurs: ['oui', 'non'],
+  groupeAnime: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

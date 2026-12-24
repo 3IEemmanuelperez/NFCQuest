@@ -1230,6 +1230,15 @@ export const CHAPITRES: Chapitre[] = [
             Requires WebGL.
           </li>
           <li>
+            <strong>🛡️ The Fellowship on the move</strong> (6.62): the Paladin, Safa and Vesper, as animated sprites (five
+            frames per step), walk slowly across the travel banner, end to end, slow down, turn around and set off
+            again, in time with the parallax; night darkens them. At camp, they rest. In the Nature, you see them from
+            behind in the foreground: they walk when you walk. Settings: “The Fellowship walks” (ticked by default;
+            unticked, the landscape alone). On the zeppelin, “Tail fin” paints a picture of your choice on each side
+            of the top fin (a picture from the phone or a photo taken on the spot, cropped to a centred rectangle,
+            ringed with gold); “Remove” brings back the original paint.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

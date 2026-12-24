@@ -45,6 +45,7 @@ import { Ico } from './icones';
 import { ambiance, contexte, Intemperies } from './intemperies';
 import { useReglages } from './reglages';
 import { useChantDuVoyage } from './musiqueVoyage';
+import { chargerGroupe, dessinerPerso, FEUILLES, IMAGES_PAR_PAS, type Sens } from './groupe';
 
 const css = (c: Rgb, a = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 const majuscule = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -1163,6 +1164,42 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
     if (horloge.current.cle !== cleCiel) horloge.current = { cle: cleCiel, depart: performance.now() };
     preparer();
     const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'tempete', 'brouillard'].includes(scene.meteo ?? '');
+    // 6.62 : la Compagnie qui marche sur le premier plan (pas au campement, pas en fil de fer, si on le veut).
+    const avecGroupe = reg.groupeAnime && !fil && !scene.camp;
+    let sprites: HTMLImageElement[] | undefined;
+    if (avecGroupe)
+      void chargerGroupe()
+        .then((i) => {
+          sprites = i;
+          if (calme) dessine();
+        })
+        .catch(() => undefined);
+    const solCouche = couches(scene).at(-1)!;
+    let parcours = 0;
+    let xGroupe: number | undefined;
+    const groupe = (X: (u: number) => number) => {
+      if (!sprites) return;
+      const g = geo(W, H);
+      const h = Math.min(g.L * 0.34, H * 0.32);
+      // Un aller et retour lent, à la période du parallaxe : ils marchent, ralentissent, se retournent, repartent.
+      // Le milieu de la troupe va et vient, sans que personne sorte du cadre.
+      const bord = h * 0.4 + h * 0.35;
+      const centre = bord + Math.max(0, W - 2 * bord) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / PERIODE_PARALLAXE));
+      const v = xGroupe === undefined ? 0 : centre - xGroupe;
+      if (!calme) parcours += Math.abs(v);
+      xGroupe = centre;
+      const sens: Sens = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE) >= 0 ? 'droite' : 'gauche';
+      // Le pas suit le chemin parcouru : quand ils ralentissent, leurs pas aussi.
+      const image = Math.floor(parcours / (h * 0.085)) % IMAGES_PAR_PAS;
+      const ecart = h * 0.4;
+      const ordre = [0, 1, 2]; // le Paladin en tête, Safa, puis Vesper
+      const nuit = Math.max(0, Math.min(1, 1 - l * 1.25));
+      for (const k of ordre.slice().reverse()) {
+        const uk = centre - (sens === 'droite' ? 1 : -1) * (k - 1) * ecart;
+        const y = g.Y(hauteurEn(solCouche, uk, W)) + h * 0.05;
+        dessinerPerso(ctx, sprites[k]!, FEUILLES[k]!, sens, (image + k * 2) % IMAGES_PAR_PAS, X(uk), y, h, nuit);
+      }
+    };
     let prochainVol = 2 + r() * 6;
     let t = (performance.now() - horloge.current.depart) / 1000;
     let image = 0;
@@ -1259,6 +1296,17 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
         const e = 1 + fond.marge!;
         X = (x: number) => x * e + d;
       } else ctx.drawImage(fond.terre, 0, 0, W, H);
+      // La Compagnie, sur la couche du premier plan (elle glisse avec elle).
+      if (avecGroupe) {
+        if (fond.couches) {
+          const m = W * fond.marge!;
+          const sn = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE);
+          const p1 = fond.couches.at(-1)!.p;
+          const d1 = -m / 2 + (m / 2) * sn * p1;
+          const e1 = 1 + fond.marge!;
+          groupe((u) => u * e1 + d1);
+        } else groupe((u) => u);
+      }
       const rep = fond.rep;
       // Les reflets sur l'eau : une colonne sous l'astre, et des éclats qui scintillent.
       if (rep.eau && !fil) {
@@ -1347,7 +1395,7 @@ export function Paysage({ scene, style, plein = false }: { scene: Scene; style: 
       cancelAnimationFrame(image);
       window.removeEventListener('resize', surTaille);
     };
-  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, plein]);
+  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, reg.groupeAnime, plein]);
   // 6.40 : la tempête de neige se dessine comme une neige poussée par le vent.
   const tempete = scene.meteo === 'tempete';
   const meteo = tempete ? 'neige' : scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;

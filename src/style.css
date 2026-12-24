@@ -7196,6 +7196,41 @@ main.grimoire-ouvert > [data-colonne='des'] {
   border-radius: 6px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
+.aileron-cote {
+  margin: 0.6rem 0;
+}
+.aileron-nom {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.aileron-apercu {
+  width: 160px;
+  aspect-ratio: 16 / 10;
+  border: 2px solid #c9952e;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f2a52;
+  color: #f0d78c;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+.aileron-apercu img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.groupe-dos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: 10px;
+}
 .nature-boussole {
   display: flex;
   align-items: center;

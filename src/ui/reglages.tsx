@@ -18,7 +18,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -91,6 +91,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             <Case k="paysageMusique" />
             {/* 6.41 : le parallaxe. */}
             <Case k="paysageParallaxe" />
+            {/* 6.62 : la Compagnie qui marche, en sprites. */}
+            <Case k="groupeAnime" />
+            <p class="contexte">{t('reglages.groupeAnime.aide')}</p>
             {/* 6.43 : le mode veilleuse. */}
             <Case k="veilleuse" />
             <p class="contexte">{t('reglages.veilleuse.aide')}</p>

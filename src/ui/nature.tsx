@@ -31,6 +31,7 @@ import { chargerBestiaireComplet, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { CarteNaturePlein } from './carteNature';
+import { chargerGroupe, dessinerPerso, FEUILLES, IMAGES_PAR_PAS } from './groupe';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -319,6 +320,64 @@ function dessinerZeppelinAuSol(
   ctx.restore();
 }
 
+/**
+ * 6.62 : la Compagnie vue de dos, au premier plan de la marche : le Paladin et Vesper devant, Safa un peu en
+ * retrait entre eux. Ils marchent quand on marche (cinq images par pas, lentement), et s'arrêtent avec nous.
+ */
+function GroupeDeDos({ dernierPas }: { dernierPas: { current: number } }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return;
+    let sprites: HTMLImageElement[] | undefined;
+    void chargerGroupe()
+      .then((i) => (sprites = i))
+      .catch(() => undefined);
+    let id = 0;
+    let image = 0;
+    let derniere = 0;
+    let avant = 0;
+    const boucle = (ms: number) => {
+      id = requestAnimationFrame(boucle);
+      if (document.hidden || ms - avant < 50) return;
+      avant = ms;
+      if (!sprites) return;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const L = Math.round(c.clientWidth * dpr);
+      const Ht = Math.round(c.clientHeight * dpr);
+      if (c.width !== L || c.height !== Ht) {
+        c.width = L;
+        c.height = Ht;
+      }
+      // En marche (un pas il y a moins de 0,7 s) : une image toutes les 0,16 s ; sinon, au repos.
+      const enMarche = ms - dernierPas.current < 700;
+      if (enMarche && ms - derniere > 160) {
+        image = (image + 1) % IMAGES_PAR_PAS;
+        derniere = ms;
+      }
+      if (!enMarche) image = 0;
+      ctx.clearRect(0, 0, L, Ht);
+      const h = new Date();
+      const nuit = cielA(h.getHours() + h.getMinutes() / 60).nuit;
+      const places: [number, number, number, number][] = [
+        [2, 0.5, 0.99, 0.34], // Safa, un peu en retrait
+        [0, 0.19, 1.05, 0.46], // le Paladin
+        [1, 0.81, 1.05, 0.44], // Vesper
+      ];
+      // L'ordre des feuilles : 0 le Paladin, 1 Safa, 2 Vesper.
+      const feuille = [1, 0, 2];
+      places.forEach(([, x, y, hh], i) => {
+        const k = feuille[i]!;
+        dessinerPerso(ctx, sprites![k]!, FEUILLES[k]!, 'dos', (image + i * 2) % IMAGES_PAR_PAS, x * L, y * Ht, hh * Ht, nuit * 0.8);
+      });
+    };
+    id = requestAnimationFrame(boucle);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return <canvas ref={ref} class="groupe-dos" aria-hidden="true" />;
+}
+
 const CAPS = ['nature.cap.e', 'nature.cap.se', 'nature.cap.s', 'nature.cap.so', 'nature.cap.o', 'nature.cap.no', 'nature.cap.n', 'nature.cap.ne'] as const;
 const capDe = (dir: number) => t(CAPS[Math.round(((dir % (2 * Math.PI)) + 2 * Math.PI) / (Math.PI / 4)) % 8]!);
 
@@ -446,11 +505,13 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
   }, [d]);
 
   const bloque = Boolean(rencontre);
+  const dernierPas = useRef(0);
   const geste = (g: GesteNature) => {
     if (rencontre) return;
     const r = marcher(d.nature!, g);
     if (r.obstacle) return setMessage(t(`nature.obstacle.${r.obstacle as Obstacle}`));
     setMessage(undefined);
+    if (r.pas) dernierPas.current = performance.now();
     let x: Donjon = { ...d, nature: r.nat, pas: d.pas + (r.pas ? 1 : 0) };
     if (r.nat.arrive && !d.nature!.arrive) {
       void noterDonjon(base, t('nature.journalArrivee', { nom: d.nom }), 'lieu');
@@ -495,6 +556,7 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
       </div>
       <div class="cadre-vue nature-cadre">
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
+        {reg.groupeAnime && <GroupeDeDos dernierPas={dernierPas} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
 

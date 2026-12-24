@@ -445,8 +445,39 @@ export interface SceneAerienne {
 
 export interface MoteurAerien {
   dessiner(s: SceneAerienne, L: number, H: number): void;
+  /** 6.62 : l'image peinte sur un côté de l'aileron du haut (ou plus rien). */
+  aileron(cote: 'babord' | 'tribord', image: HTMLImageElement | undefined): void;
   detruire(): void;
 }
+
+/** 6.62 : le rectangle de l'aileron du haut où se peint l'image (en coordonnées du zeppelin), inscrit dans l'empennage. */
+export const RECT_AILERON = { x0: -42, x1: -33, y0: 7, y1: 12.6 };
+
+const VS_TEX = `
+attribute vec3 aPos; attribute vec2 aUv;
+uniform mat4 uModel; uniform mat4 uVP;
+varying vec2 vUv; varying vec3 vMonde;
+void main() { vec4 m = uModel * vec4(aPos, 1.0); vMonde = m.xyz; vUv = aUv; gl_Position = uVP * m; }`;
+
+const FS_TEX = `
+precision highp float;
+varying vec2 vUv; varying vec3 vMonde;
+uniform sampler2D uTex; uniform vec3 uNor;
+uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon;
+uniform float uNuit; uniform float uVis; uniform vec3 uCam;
+void main() {
+  vec3 n = normalize(gl_FrontFacing ? uNor : -uNor);
+  vec3 c = texture2D(uTex, vUv).rgb;
+  // Un filet d'or autour de l'image, comme les liserés de l'empennage.
+  vec2 b = min(vUv, 1.0 - vUv);
+  if (min(b.x * 1.6, b.y) < 0.035) c = vec3(0.86, 0.68, 0.24);
+  float l = dot(n, uSoleil);
+  vec3 amb = mix(uHorizon, uZenith, 0.5 + 0.5 * n.y) * 0.55;
+  c = c * (amb + uCoulSoleil * max(l * 0.8 + 0.2, 0.0));
+  float d = length(vMonde - uCam);
+  c = mix(c, uHorizon, 1.0 - exp(-d / uVis));
+  gl_FragColor = vec4(c, 1.0);
+}`;
 
 interface Prog {
   p: WebGLProgram;
@@ -509,6 +540,30 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const maille = compiler(VS_MAILLE, FS_MAILLE);
   const eau = compiler(VS_MAILLE, FS_EAU);
   const nuage = compiler(VS_NUAGE, FS_NUAGE);
+  const tex = compiler(VS_TEX, FS_TEX);
+  // Les deux faces de l'aileron du haut (le plan z = 0) : tribord (+z) et bâbord (−z), l'image à l'endroit de chaque côté.
+  const { x0, x1, y0, y1 } = RECT_AILERON;
+  const face = (z: number, miroir: boolean) => {
+    const u = (x: number) => (miroir ? (x1 - x) / (x1 - x0) : (x - x0) / (x1 - x0));
+    const v = (y: number) => (y1 - y) / (y1 - y0);
+    const p = [
+      [x0, y0],
+      [x1, y0],
+      [x1, y1],
+      [x0, y0],
+      [x1, y1],
+      [x0, y1],
+    ];
+    return new Float32Array(p.flatMap(([x, y]) => [x!, y!, z, u(x!), v(y!)]));
+  };
+  const faces: Record<'babord' | 'tribord', { b: WebGLBuffer; t?: WebGLTexture }> = {
+    tribord: { b: gl.createBuffer()! },
+    babord: { b: gl.createBuffer()! },
+  };
+  gl.bindBuffer(gl.ARRAY_BUFFER, faces.tribord.b);
+  gl.bufferData(gl.ARRAY_BUFFER, face(0.14, false), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, faces.babord.b);
+  gl.bufferData(gl.ARRAY_BUFFER, face(-0.14, true), gl.STATIC_DRAW);
   const tampon = (d: Float32Array) => {
     const b = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -615,6 +670,31 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
       lierMaille(maille, tZep.b);
       gl.drawArrays(gl.TRIANGLES, 0, tZep.n / 10);
+      // 6.62 : les images de l'aileron, s'il y en a.
+      if (faces.tribord.t || faces.babord.t) {
+        gl.useProgram(tex.p);
+        communs(tex);
+        gl.uniformMatrix4fv(tex.u('uVP'), false, vp);
+        gl.uniformMatrix4fv(tex.u('uModel'), false, mz);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(tex.u('uTex'), 0);
+        for (const [cote, f] of Object.entries(faces) as ['babord' | 'tribord', { b: WebGLBuffer; t?: WebGLTexture }][]) {
+          if (!f.t) continue;
+          const nz = cote === 'tribord' ? 1 : -1;
+          gl.uniform3fv(tex.u('uNor'), [mz[8]! * nz, mz[9]! * nz, mz[10]! * nz]);
+          gl.bindTexture(gl.TEXTURE_2D, f.t);
+          gl.bindBuffer(gl.ARRAY_BUFFER, f.b);
+          const ap2 = tex.a('aPos');
+          const au = tex.a('aUv');
+          gl.enableVertexAttribArray(ap2);
+          gl.vertexAttribPointer(ap2, 3, gl.FLOAT, false, 20, 0);
+          gl.enableVertexAttribArray(au);
+          gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.disableVertexAttribArray(au);
+        }
+        gl.useProgram(maille.p);
+      }
       // Les hélices : chacune tourne derrière son moteur.
       lierMaille(maille, tHelice.b);
       MOTEURS.forEach(([x, z, y], i) => {
@@ -663,6 +743,21 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       gl.disableVertexAttribArray(at);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+    },
+    aileron(cote, image) {
+      const f = faces[cote];
+      if (f.t) gl.deleteTexture(f.t);
+      delete f.t;
+      if (!image) return;
+      const t = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      f.t = t;
     },
     detruire() {
       gl.getExtension('WEBGL_lose_context')?.loseContext();

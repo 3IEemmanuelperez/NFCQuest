@@ -1254,6 +1254,15 @@ export const CHAPITRES: Chapitre[] = [
             voit le feu, le zeppelin et la Compagnie. Il faut WebGL.
           </li>
           <li>
+            <strong>🛡️ La Compagnie en marche</strong> (6.62) : le Paladin, Safa et Vesper, en sprites animés (cinq images
+            par pas), marchent lentement sur le bandeau du voyage, d’un bout à l’autre, ralentissent, se retournent
+            et repartent, au rythme du parallaxe ; la nuit les assombrit. Au campement, ils se reposent. Dans la
+            Nature, on les voit de dos au premier plan : ils marchent quand on marche. Réglages : « La Compagnie
+            marche » (coché par défaut ; décoché, le paysage seul). Sur le zeppelin, « Aileron » peint une image
+            de son choix sur chaque côté de l’aileron du haut (une image du téléphone ou une photo prise sur le
+            moment, recadrée en rectangle au centre, cerclée d’or) ; « Retirer » rend la peinture d’origine.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

@@ -13,6 +13,8 @@ import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
 import { armerAerien, solEn, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
+import { COTES_AILERON, lireAileron } from '../domaine/aileron';
+import { imageDe, PanneauAileron } from './aileron';
 import { Bouton } from './commun';
 import { Intemperies } from './intemperies';
 import { useReglages } from './reglages';
@@ -61,6 +63,8 @@ export function PartieZeppelin({
   const [erreur, setErreur] = useState(false);
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
+  const [aileron, setAileron] = useState(false);
+  const moteurRef = useRef<MoteurAerien | undefined>(undefined);
   // L'état du vol vit dans une ref (il change à chaque image) ; l'affichage se rafraîchit quatre fois par seconde.
   const z0 = nat.zep ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
   const vol = useRef({
@@ -145,6 +149,12 @@ export function PartieZeppelin({
       return;
     }
     const moteur = m;
+    moteurRef.current = m;
+    // 6.62 : les images de l'aileron, s'il y en a.
+    for (const c of COTES_AILERON)
+      void lireAileron(base, c).then(async (url) => {
+        if (url) moteur.aileron(c, await imageDe(url));
+      });
     let id = 0;
     let avant = performance.now();
     let affiche = 0;
@@ -402,7 +412,18 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
+        <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
+          🎨 {t('zep.aileron')}
+        </button>
       </div>
+      {aileron && (
+        <PanneauAileron
+          onChange={(c, url) => {
+            if (!url) return moteurRef.current?.aileron(c, undefined);
+            void imageDe(url).then((i) => moteurRef.current?.aileron(c, i));
+          }}
+        />
+      )}
       <Bouton
         discret
         icone="retour"

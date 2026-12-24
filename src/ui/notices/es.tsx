@@ -1262,6 +1262,15 @@ export const CHAPITRES: Chapitre[] = [
             y la Compañía. Requiere WebGL.
           </li>
           <li>
+            <strong>🛡️ La Compañía en marcha</strong> (6.62): el Paladín, Safa y Vesper, en sprites animados (cinco
+            imágenes por paso), caminan despacio por el panel del viaje, de un extremo a otro, frenan, se dan la vuelta
+            y vuelven a partir, al ritmo del paralaje; la noche los oscurece. En el campamento, descansan. En la
+            Naturaleza se les ve de espaldas en primer plano: caminan cuando caminamos. Ajustes: «La Compañía camina»
+            (marcado por defecto; desmarcado, el paisaje solo). En el zepelín, «Aleta» pinta una imagen a elección en
+            cada lado de la aleta superior (una imagen del teléfono o una foto hecha en el momento, recortada en
+            rectángulo al centro, ribeteada de oro); «Quitar» devuelve la pintura original.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
