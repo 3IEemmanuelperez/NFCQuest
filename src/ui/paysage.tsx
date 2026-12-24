@@ -1090,6 +1090,8 @@ interface Vol {
  * 6.45.3 : plus ample et un peu moins lent (0,12 et 150 s ne se voyaient pas sur le bandeau). */
 const MARGE_PARALLAXE = 0.22;
 const PERIODE_PARALLAXE = 80;
+/** 6.74.3 : le temps qu'il faut à la Compagnie pour traverser le paysage, d'un bord à l'autre (en secondes). */
+const TRAVERSEE = 48;
 
 /** La toile du paysage : le fond peint une fois, et ce qui vit par-dessus. */
 /** 6.68 : la crête du premier plan, en pixels depuis le haut, au point x (paysage fixe, sans parallaxe). */
@@ -1203,26 +1205,28 @@ export function Paysage({
       if (!sprites) return;
       const g = geo(W, H);
       const h = Math.min(g.L * 0.34, H * 0.32);
-      // Un aller et retour lent, à la période du parallaxe : ils marchent, ralentissent, se retournent, repartent.
-      // Le milieu de la troupe va et vient, sans que personne sorte du cadre.
-      const bord = h * 0.4 + h * 0.35;
-      // 6.74.2 : une seule horloge pour la marche, partagée par le bandeau et le plein écran : en ouvrant l'un
-      // ou l'autre, la Compagnie est au même endroit du chemin, et va dans le même sens.
+      // 6.74.3 : ils marchent, et marchent encore. Toujours de gauche à droite : ils entrent par le bord, hors
+      // champ, traversent, sortent tous de l'autre côté ; une fois bien disparus, ils reviennent par le même bord.
+      // Une seule horloge pour le bandeau et le plein écran (6.74.2) : au même endroit du chemin dans les deux.
+      const ecart = h * 0.4;
       const tg = (performance.now() - ORIGINE_MARCHE) / 1000;
-      const centre = bord + Math.max(0, W - 2 * bord) * (0.5 - 0.5 * Math.cos((2 * Math.PI * tg) / PERIODE_PARALLAXE));
+      // Hors champ, avec de la marge : la largeur de la troupe, et le glissement du décor.
+      const hors = ecart + h * 0.6 + W * (fond?.marge ?? 0);
+      const f = (((tg / TRAVERSEE) % 1) + 1) % 1;
+      const centre = -hors + f * (W + 2 * hors);
       const v = xGroupe === undefined ? 0 : centre - xGroupe;
-      if (!calme) parcours += Math.abs(v);
+      // Au retour au départ, le saut en arrière ne compte pas pour des pas.
+      if (!calme && v > 0) parcours += v;
       xGroupe = centre;
-      const sens: Sens = Math.sin((2 * Math.PI * tg) / PERIODE_PARALLAXE) >= 0 ? 'droite' : 'gauche';
+      const sens: Sens = 'droite';
       // Le pas suit le chemin parcouru : quand ils ralentissent, leurs pas aussi.
       // 6.74.1 : en plein écran, les pas s'enchaînent trois fois plus vite (sinon ils glissent, puis sautent d'image).
       const image = Math.floor(parcours / (h * (plein ? 0.085 / 3 : 0.085))) % IMAGES_PAR_PAS;
-      const ecart = h * 0.4;
       const ordre = [0, 1, 2]; // le Paladin en tête, Safa, puis Vesper
       const nuit = Math.max(0, Math.min(1, 1 - l * 1.25));
       for (const k of ordre.slice().reverse()) {
         const uk = centre - (sens === 'droite' ? 1 : -1) * (k - 1) * ecart;
-        const y = g.Y(hauteurEn(solCouche, uk, W)) + h * 0.05;
+        const y = g.Y(hauteurEn(solCouche, Math.min(W, Math.max(0, uk)), W)) + h * 0.05;
         dessinerPerso(ctx, sprites[k]!, FEUILLES[k]!, sens, (image + k * 2) % IMAGES_PAR_PAS, X(uk), y, h, nuit);
       }
     };
