@@ -1364,6 +1364,14 @@ export const CHAPITRES: Chapitre[] = [
             the Nature, no more party seen from behind: you are there in first person, as in a dungeon.
           </li>
           <li>
+            <strong>Camera and altitude, in flight</strong> (6.76). Below the controls, two two-way buttons. “− 🎥 +” swings
+            the camera smoothly around the craft: it starts from behind (tap the middle to come back), and on each side
+            there is, in order, above and behind, side-on, from the front and far away, then right down low, looking up at
+            it. “− 170 m +” sets the cruising altitude above the ground, in steps (30 m for the airships, 60 m for the
+            plane); there is a floor (40 m for the airships, 60 m for the plane) and a ceiling. On a keyboard: Page Up and
+            Page Down. And at the campsite, now and then, an owl hoots far away (for the owlbear).
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

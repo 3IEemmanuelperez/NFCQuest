@@ -226,6 +226,46 @@ export function ambiance(m: Ambiance, fondu = 0.8, monte = 2, sortie?: AudioNode
     minuteries.push(setInterval(() => {
       if (Math.random() < 0.3) goutte(0.05 + Math.random() * 0.05, Math.random() < 0.5);
     }, 70));
+    // 6.76 : et par vagues, au loin dans le noir, un hibou (pour l'hibours) : « hou… hou-houuu ».
+    const echo = a.createDelay(1);
+    echo.delayTime.value = 0.31;
+    const retour = gain(0.32);
+    const loin = filtre('lowpass', 900);
+    echo.connect(retour).connect(echo);
+    retour.connect(loin);
+    loin.connect(maitre);
+    const hou = (t: number, f: number, d: number, vol: number) => {
+      const o = a.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f * 0.97, t);
+      o.frequency.linearRampToValueAtTime(f * 1.03, t + d * 0.35);
+      o.frequency.exponentialRampToValueAtTime(f * 0.9, t + d);
+      const g = gain(0);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.07);
+      g.gain.setValueAtTime(vol * 0.85, t + d * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g);
+      g.connect(loin);
+      g.connect(echo);
+      o.start(t);
+      o.stop(t + d + 0.05);
+    };
+    const hululer = () => {
+      const f = 360 + Math.random() * 70;
+      const vol = 0.022 + Math.random() * 0.012;
+      // Une vague : deux ou trois appels, à quelques secondes l'un de l'autre.
+      let t = a.currentTime + 0.1;
+      for (let k = 0, n = 2 + Math.floor(Math.random() * 2); k < n; k++) {
+        hou(t, f, 0.55, vol);
+        hou(t + 1.35, f * 1.04, 0.22, vol * 0.8);
+        hou(t + 1.62, f * 1.02, 1.1, vol);
+        t += 5 + Math.random() * 3;
+      }
+    };
+    const premier = setTimeout(hululer, 9000 + Math.random() * 8000);
+    minuteries.push(premier as unknown as ReturnType<typeof setInterval>);
+    minuteries.push(setInterval(() => Math.random() < 0.45 && hululer(), 32000));
   } else {
     // La canicule : un souffle chaud à peine audible, et les cigales qui chantent par phrases.
     boucle('blanc', filtre('lowpass', 900), gain(0.015));

@@ -1400,6 +1400,14 @@ export const CHAPITRES: Chapitre[] = [
             mazmorra.
           </li>
           <li>
+            <strong>La cámara y la altitud, en vuelo</strong> (6.76). Bajo los mandos, dos botones de doble sentido.
+            «− 🎥 +» hace girar la cámara alrededor del aparato, con suavidad: se parte de detrás (tocar el centro vuelve
+            ahí), y a cada lado se tiene, por orden, por encima y detrás, de costado, de frente y de lejos, y luego muy
+            abajo, alzada hacia él. «− 170 m +» ajusta la altitud de crucero sobre el relieve, por tramos (30 m para los
+            dirigibles, 60 m para el avión); hay un suelo (40 m para los dirigibles, 60 m para el avión) y un techo. Con
+            teclado: Re Pág y Av Pág. Y en el campamento, de vez en cuando, se oye a lo lejos un búho (por el osobúho).
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

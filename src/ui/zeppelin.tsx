@@ -33,6 +33,27 @@ type Phase = 'pose' | 'decollage' | 'vol' | 'atterrissage' | 'roulage';
 /** 6.70 : l'avion. Ses régimes (km/h), sa hauteur de croisière, son virage, sa vitesse pour s'arracher du sol. */
 export const ALLURES_AVION = [0, 180, 260, 320] as const;
 const CROISIERE_AVION = 300;
+
+/**
+ * 6.76 : les angles de caméra autour de l'appareil. 0 : derrière (la vue de croisière). Puis, d'un côté (n > 0) comme
+ * de l'autre (n < 0) : derrière et au-dessus, de flanc, devant et de loin, et tout bas, levée vers lui.
+ */
+export function angleCamera(n: number, repos: { haut: number; dist: number }): { yaw: number; haut: number; dist: number } {
+  const c = Math.sign(n);
+  const D = repos.dist;
+  switch (Math.abs(n)) {
+    case 1:
+      return { yaw: 0.5 * c, haut: 0.78, dist: D * 1.15 };
+    case 2:
+      return { yaw: (Math.PI / 2) * c, haut: 0.12, dist: D * 0.85 };
+    case 3:
+      return { yaw: 2.6 * c, haut: 0.2, dist: D * 1.9 };
+    case 4:
+      return { yaw: 1.0 * c, haut: -0.28, dist: D * 0.7 };
+    default:
+      return { yaw: 0, haut: repos.haut, dist: D };
+  }
+}
 const VIRAGE_AVION = (9 * Math.PI) / 180;
 const ROTATION = 40;
 /** Au sol, l'avion à train classique repose queue basse. */
@@ -101,12 +122,33 @@ export function PartieZeppelin({
     /** 6.70 : l'avion penche dans les virages, et se cabre (au sol, il repose queue basse). */
     roulis: 0,
     tangage: A && z0.pose ? ASSIETTE_SOL : 0,
+    /** 6.76 : ce qu'on ajoute (ou retire) à l'altitude de croisière, en mètres ; jamais sous le plancher. */
+    ajout: 0,
   });
   const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
   // La caméra au repos : derrière, un peu au-dessus (l'avion est plus petit, on s'en approche).
   const CAM = A ? { haut: 0.2, dist: 52 } : { haut: 0.32, dist: 150 };
-  const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false });
+  const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false, but: { yaw: 0, haut: CAM.haut, dist: CAM.dist } });
+  /** 6.76 : l'angle de caméra choisi (0 : derrière ; de 1 à 4 d'un côté, de -1 à -4 de l'autre). */
+  const [angle, setAngle] = useState(0);
+  const viser = (n: number) => {
+    setAngle(n);
+    setMessage(n ? t(`zep.angle.${Math.abs(n) as 1}` as 'zep.angle.1') : t('zep.vueArriere'));
+    Object.assign(camera.current, { retour: true, but: angleCamera(n, CAM) });
+  };
+  /** 6.76 : monter ou descendre (en vol), par paliers ; le plancher et le plafond tiennent. */
+  const [ajout, setAjout] = useState(0);
+  const altitude = (d: number) => {
+    const v = vol.current;
+    if (v.phase !== 'vol') return;
+    const [bas, haut, pas] = A ? [60 - CROISIERE_AVION, 1200, 60] : [40 - CROISIERE, 630, 30];
+    const a = Math.max(bas, Math.min(haut, v.ajout + d * pas));
+    if (a === v.ajout) return;
+    v.ajout = a;
+    setAjout(a);
+    setMessage(t('zep.altitudeVisee', { m: (A ? CROISIERE_AVION : CROISIERE) + a }));
+  };
   const horloge = useRef(0);
   const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
   const meteoRef = useRef(tempsEnMer(undefined));
@@ -255,7 +297,7 @@ export function PartieZeppelin({
         roulisCible = barre.current * 0.5;
         avancer();
         const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 400, v.z + Math.sin(v.cap) * 400), solEn(nat, v.x + Math.cos(v.cap) * 900, v.z + Math.sin(v.cap) * 900));
-        const vz = Math.max(-7, Math.min(9, (devant + CROISIERE_AVION - v.y) * 0.3));
+        const vz = Math.max(-7, Math.min(9, (devant + CROISIERE_AVION + v.ajout - v.y) * 0.3));
         v.y = Math.max(ici() + 60, v.y + vz * dt);
         v.tangage = lisser(v.tangage, vz * 0.012, 2);
       } else if (v.phase === 'atterrissage') {
@@ -339,7 +381,7 @@ export function PartieZeppelin({
             setMessage(t(k('enRoute')));
           }
         } else if (v.phase === 'vol') {
-          const visee = devant + CROISIERE;
+          const visee = devant + CROISIERE + v.ajout;
           v.y += Math.max(-2.5, Math.min(3.5, (visee - v.y) * 0.25)) * dt;
           v.y = Math.max(v.y, sol + 40);
         } else if (v.phase === 'atterrissage') {
@@ -378,10 +420,11 @@ export function PartieZeppelin({
       } else if (cam.retour && !cam.glisse) {
         const vitesseRetour = v.phase === 'decollage' ? 0.28 : 1.2;
         const k = 1 - Math.exp(-dt * vitesseRetour);
-        cam.yaw += (0 - cam.yaw) * k;
-        cam.haut += (CAM.haut - cam.haut) * k;
-        cam.dist += (CAM.dist - cam.dist) * k;
-        if (Math.abs(cam.yaw) < 0.005 && Math.abs(cam.haut - CAM.haut) < 0.005 && Math.abs(cam.dist - CAM.dist) < 0.5) cam.retour = false;
+        const b = cam.but;
+        cam.yaw += (b.yaw - cam.yaw) * k;
+        cam.haut += (b.haut - cam.haut) * k;
+        cam.dist += (b.dist - cam.dist) * k;
+        if (Math.abs(cam.yaw - b.yaw) < 0.005 && Math.abs(cam.haut - b.haut) < 0.005 && Math.abs(cam.dist - b.dist) < 0.5) cam.retour = false;
       }
       const regard = camCap + Math.PI + cam.yaw;
       const cx = v.x + Math.cos(regard) * cam.dist * Math.cos(cam.haut);
@@ -451,6 +494,8 @@ export function PartieZeppelin({
       else if (e.key === 'ArrowRight') barre.current = 1;
       else if (e.key === 'ArrowUp' && !e.repeat) moteurs(1);
       else if (e.key === 'ArrowDown' && !e.repeat) moteurs(-1);
+      else if (e.key === 'PageUp') altitude(1);
+      else if (e.key === 'PageDown') altitude(-1);
       else return;
       e.preventDefault();
     };
@@ -483,7 +528,7 @@ export function PartieZeppelin({
       const c = camera.current;
       if (!c.glisse) return;
       c.yaw += (e.clientX - c.gx) * 0.01;
-      c.haut = Math.max(-0.05, Math.min(1.2, c.haut + (e.clientY - c.gy) * 0.006));
+      c.haut = Math.max(-0.35, Math.min(1.2, c.haut + (e.clientY - c.gy) * 0.006));
       c.gx = e.clientX;
       c.gy = e.clientY;
     },
@@ -554,10 +599,29 @@ export function PartieZeppelin({
           </Bouton>
         )}
       </div>
+      <div class="marine-reglages">
+        <span class="double-reglage" role="group" aria-label={t('zep.cameraAria')}>
+          <button class="choix mini" aria-label={t('zep.cameraMoins')} onClick={() => viser(Math.max(-4, angle - 1))} disabled={angle === -4}>
+            −
+          </button>
+          <button class="choix mini" aria-label={t('zep.vueArriere')} onClick={() => viser(0)}>
+            🎥 {t(`zep.angle.${Math.abs(angle) as 1}` as 'zep.angle.1')}
+          </button>
+          <button class="choix mini" aria-label={t('zep.cameraPlus')} onClick={() => viser(Math.min(4, angle + 1))} disabled={angle === 4}>
+            +
+          </button>
+        </span>
+        <span class="double-reglage" role="group" aria-label={t('zep.altitudeAria')}>
+          <button class="choix mini" aria-label={t('zep.descendre')} onClick={() => altitude(-1)} disabled={!enVol || ajout <= (A ? 60 - CROISIERE_AVION : 40 - CROISIERE)}>
+            −
+          </button>
+          <span class="double-reglage-nom">{(A ? CROISIERE_AVION : CROISIERE) + ajout} m</span>
+          <button class="choix mini" aria-label={t('zep.monter')} onClick={() => altitude(1)} disabled={!enVol || ajout >= (A ? 1200 : 630)}>
+            +
+          </button>
+        </span>
+      </div>
       <div class="rangee marine-options">
-        <button class="choix mini" onClick={() => Object.assign(camera.current, { retour: true })}>
-          🎥 {t('zep.vueArriere')}
-        </button>
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>

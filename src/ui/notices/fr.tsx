@@ -1392,6 +1392,14 @@ export const CHAPITRES: Chapitre[] = [
             donjon.
           </li>
           <li>
+            <strong>La caméra et l’altitude, en vol</strong> (6.76). Sous les commandes, deux boutons à deux sens. « − 🎥 + »
+            fait tourner la caméra autour de l’appareil, en douceur : on part de derrière (toucher le milieu y revient), et
+            de chaque côté on a, dans l’ordre, au-dessus et en arrière, de flanc, de face et de loin, puis tout en bas, levée
+            vers lui. « − 170 m + » règle l’altitude de croisière au-dessus du relief, par paliers (30 m pour les dirigeables,
+            60 m pour l’avion) ; il y a un plancher (40 m pour les dirigeables, 60 m pour l’avion) et un plafond. Au clavier :
+            Page précédente et Page suivante. Et au campement, par vagues, on entend au loin un hibou (pour l’hibours).
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
