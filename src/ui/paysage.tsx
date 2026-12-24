@@ -47,6 +47,9 @@ import { useReglages } from './reglages';
 import { useChantDuVoyage } from './musiqueVoyage';
 import { chargerGroupe, dessinerPerso, FEUILLES, IMAGES_PAR_PAS, type Sens } from './groupe';
 
+/** 6.74.2 : l'origine de l'horloge de la marche, commune à tous les paysages. */
+const ORIGINE_MARCHE = typeof performance !== 'undefined' ? performance.now() : 0;
+
 const css = (c: Rgb, a = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 const majuscule = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -1203,11 +1206,14 @@ export function Paysage({
       // Un aller et retour lent, à la période du parallaxe : ils marchent, ralentissent, se retournent, repartent.
       // Le milieu de la troupe va et vient, sans que personne sorte du cadre.
       const bord = h * 0.4 + h * 0.35;
-      const centre = bord + Math.max(0, W - 2 * bord) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / PERIODE_PARALLAXE));
+      // 6.74.2 : une seule horloge pour la marche, partagée par le bandeau et le plein écran : en ouvrant l'un
+      // ou l'autre, la Compagnie est au même endroit du chemin, et va dans le même sens.
+      const tg = (performance.now() - ORIGINE_MARCHE) / 1000;
+      const centre = bord + Math.max(0, W - 2 * bord) * (0.5 - 0.5 * Math.cos((2 * Math.PI * tg) / PERIODE_PARALLAXE));
       const v = xGroupe === undefined ? 0 : centre - xGroupe;
       if (!calme) parcours += Math.abs(v);
       xGroupe = centre;
-      const sens: Sens = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE) >= 0 ? 'droite' : 'gauche';
+      const sens: Sens = Math.sin((2 * Math.PI * tg) / PERIODE_PARALLAXE) >= 0 ? 'droite' : 'gauche';
       // Le pas suit le chemin parcouru : quand ils ralentissent, leurs pas aussi.
       // 6.74.1 : en plein écran, les pas s'enchaînent trois fois plus vite (sinon ils glissent, puis sautent d'image).
       const image = Math.floor(parcours / (h * (plein ? 0.085 / 3 : 0.085))) % IMAGES_PAR_PAS;
@@ -1309,7 +1315,8 @@ export function Paysage({
       let X = (x: number) => x;
       if (fond.couches) {
         const m = W * fond.marge!;
-        const s = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE);
+        // 6.74.2 : la même horloge que la marche : le bandeau et le plein écran glissent ensemble.
+        const s = Math.sin((2 * Math.PI * ((performance.now() - ORIGINE_MARCHE) / 1000)) / PERIODE_PARALLAXE);
         const decale = (p: number) => -m / 2 + (m / 2) * s * p;
         for (const c of fond.couches) ctx.drawImage(c.toile, decale(c.p), 0, W + m, H);
         const d = decale(fond.couches[fond.plan!]!.p);
@@ -1320,7 +1327,7 @@ export function Paysage({
       if (avecGroupe) {
         if (fond.couches) {
           const m = W * fond.marge!;
-          const sn = Math.sin((2 * Math.PI * t) / PERIODE_PARALLAXE);
+          const sn = Math.sin((2 * Math.PI * ((performance.now() - ORIGINE_MARCHE) / 1000)) / PERIODE_PARALLAXE);
           const p1 = fond.couches.at(-1)!.p;
           const d1 = -m / 2 + (m / 2) * sn * p1;
           const e1 = 1 + fond.marge!;
