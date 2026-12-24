@@ -9,7 +9,7 @@ import { depuisBase64, versBase64 } from './photos';
 import { nommes, table, type Cle } from '../i18n';
 
 /** 6.41 : « voyage », les photos du paysage du voyage (l'entrée du Journal qui les porte). */
-export type Famille = 'creature' | 'heros' | 'pnj' | 'lieu' | 'objet' | 'moment' | 'voyage' | 'donjon' | 'aventure' | 'quete';
+export type Famille = 'creature' | 'heros' | 'pnj' | 'lieu' | 'objet' | 'moment' | 'voyage' | 'donjon' | 'aventure' | 'quete' | 'vehicule';
 
 export const FAMILLES = nommes<{ f: Famille; cle: Cle }>([
   { f: 'creature', cle: 'famille.creature' },
@@ -22,6 +22,7 @@ export const FAMILLES = nommes<{ f: Famille; cle: Cle }>([
   { f: 'donjon', cle: 'famille.donjon' },
   { f: 'aventure', cle: 'famille.aventure' },
   { f: 'quete', cle: 'famille.quete' },
+  { f: 'vehicule', cle: 'famille.vehicule' },
 ]);
 export const NOMS_FAMILLES = table<Famille>({
   creature: 'famille.creature',
@@ -34,6 +35,7 @@ export const NOMS_FAMILLES = table<Famille>({
   donjon: 'famille.donjon',
   aventure: 'famille.aventure',
   quete: 'famille.quete',
+  vehicule: 'famille.vehicule',
 });
 
 /** Une image d'une autre famille que les créatures. */

@@ -61,6 +61,7 @@ export function TableauDeBord({
   onSauvegarde,
   onCarnet,
   onCarnetPnj,
+  onGarage,
   onInventaire,
   onFils,
   onNotice,
@@ -77,6 +78,7 @@ export function TableauDeBord({
   onSauvegarde: () => void;
   onCarnet: () => void;
   onCarnetPnj: () => void;
+  onGarage: () => void;
   onInventaire: () => void;
   onFils: () => void;
   onNotice: () => void;
@@ -300,6 +302,8 @@ export function TableauDeBord({
         {vu("fils") && <Tuile icone="fil" nom={t("accueil.fils")} onClick={onFils} />}
         {vu("lieux") && <Tuile icone="lieu" nom={t("accueil.lieux")} onClick={onCarnet} />}
         {vu("pnj") && <Tuile icone="pnj" nom={t("accueil.pnj")} onClick={onCarnetPnj} />}
+        {/* 6.69 : le Garage. */}
+        {vu("garage") && <Tuile icone="route" nom={t("accueil.garage")} onClick={onGarage} />}
         <Tuile
           icone="sauvegarde"
           nom={t("accueil.sauvegarde")}

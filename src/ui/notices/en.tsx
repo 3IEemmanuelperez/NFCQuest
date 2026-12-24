@@ -1294,6 +1294,20 @@ export const CHAPITRES: Chapitre[] = [
             again”.
           </li>
           <li>
+            <strong>The Garage</strong> (6.69): a home tile (a module of the pick-and-choose interface). It keeps what goes
+            further than horse and rowboat: the Questaberge, the Zeppelin, the Albatross (a post-war twin-engine), and your
+            own vehicles, created step by step like a creature: identity (name, family, era), SRD profile (speed, crew,
+            passengers, cargo, AC, HP, damage threshold, cost), engine (engines, fuel, range, ceiling, from the steam era
+            on), armament (attack and damage rolls to tap), preview. One photo per sheet. “Create from this one” starts
+            from an existing vehicle.
+          </li>
+          <li>
+            <strong>Travelling</strong> (6.69): with the Road badge, the vehicle first (the old ways, then the Garage),
+            then “Where to?”: a known place, or another, decided on arrival. In the Garage, “Travel with it” opens the
+            Road with the vehicle already chosen. A spaceship of your own takes off and lands like the Questaberge, with its
+            name.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

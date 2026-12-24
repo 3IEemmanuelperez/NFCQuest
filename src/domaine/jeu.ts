@@ -1,5 +1,6 @@
 // Service de jeu : applique les décisions de la machine à états à la base locale.
 // Règle d'or : un tap enregistre son jalon AVANT que l'écran ne s'affiche.
+import type { VehiculeDuTrajet } from './vehicules';
 import { reglages } from './reglages';
 import { NOMS_BADGES, type BadgeId } from '../badges';
 import type { BaseQuete } from '../donnees/base';
@@ -397,6 +398,8 @@ export interface ChoixTrajet {
   moyen: NonNullable<Trajet['moyen']>;
   /** 6.10 : le terrain est enneigé. */
   enneige?: boolean;
+  /** 6.69 : le véhicule du Garage. */
+  vehicule?: VehiculeDuTrajet;
 }
 
 /** Départ : fixe (ou reprend) le trajet et décrit le départ dans l'entrée de journal. */
@@ -417,6 +420,7 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       depuisJour: memeVoyage ? ancien.depuisJour : journee.numero,
       moyen: choix.moyen,
       ...(choix.enneige && peutEtreEnneige(terrainImpose(choix.moyen) ?? choix.terrain) ? { enneige: true } : {}),
+      ...(choix.vehicule ? { vehicule: choix.vehicule } : {}),
     };
     await db.quetes.update(quete.id, { trajet, dernierTerrain: trajet.terrain });
     await db.journees.where('id').equals(journee.id).modify((j) => {
@@ -428,7 +432,7 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       ? dureeFloue(trajet.distanceKm - trajet.parcouruKm, trajet.moyen)
       : dureeTotale(trajet.distanceKm, trajet.moyen);
     await db.entrees.update(entreeId, {
-      resume: t(memeVoyage ? 'jeu.routeReprise' : 'jeu.routeDepart', { destination, moyen: nomMoyen(trajet.moyen ?? 'pied'), terrain: nomTerrain(trajet.terrain), allure, duree }),
+      resume: t(memeVoyage ? 'jeu.routeReprise' : 'jeu.routeDepart', { destination, moyen: trajet.vehicule ? t('vehicule.aBord', { nom: trajet.vehicule.nom }) : nomMoyen(trajet.moyen ?? 'pied'), terrain: nomTerrain(trajet.terrain), allure, duree }),
     });
     return trajet;
   });

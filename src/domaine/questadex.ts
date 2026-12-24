@@ -2,6 +2,7 @@
 // numérotées univers par univers (N° 001…), vues (en photo) ou encore en silhouette. Autour, un
 // album par famille : héros, PNJ, lieux, objets magiques, haltes et événements, donjons,
 // aventures, quêtes. Chacun le remplit à sa façon, quand il veut.
+import { listerVehicules } from './vehicules';
 import type { BaseQuete } from '../donnees/base';
 import { categorieCreature, nomTypeCreature, type Bestiaire, type Categorie } from './bestiaire';
 import { libelleFp, type Fp } from './combat';
@@ -100,6 +101,14 @@ export async function chargerPhotos(db: BaseQuete, b: Bestiaire & { univers: Uni
   await lire('donjon', db.donjons, (d) => [d.nom, t('questadex.donjon')]);
   await lire('aventure', db.aventures, (a) => [a.titre || t('questadex.aventure'), a.auteur ? t('questadex.de', { auteur: a.auteur }) : t('questadex.aventure')]);
   await lire('quete', db.quetes, (q) => [q.titre, t('questadex.quete')]);
+  // 6.69 : les véhicules du Garage (ceux d'origine compris).
+  if (imgs.vehicule.size) {
+    const tous = new Map((await listerVehicules(db)).map((v) => [v.id, v]));
+    for (const id of imgs.vehicule) {
+      const v = tous.get(id);
+      if (v) pousser('vehicule', id, v.nom, t(`vehicule.famille.${v.famille}`));
+    }
+  }
   // Les objets magiques se reconnaissent à leur nom : celui des Règles, ou celui de l'Inventaire.
   if (imgs.objet.size) {
     const noms = new Map<string, string>();

@@ -160,8 +160,11 @@ export function CineSpatiale({
   scene,
   sons,
   onFin,
+  vaisseau,
 }: {
   sens: 'depart' | 'arrivee';
+  /** 6.69 : le nom du vaisseau (un vaisseau du Garage), dit avec le titre. */
+  vaisseau?: string;
   /** Le monde où l'on se pose (arrivée), ou la destination (départ). */
   nom: string;
   /** L'aspect du monde du paysage : celui de la planète d'arrivée, ou de la planète qu'on quitte. */
@@ -613,7 +616,10 @@ export function CineSpatiale({
       <canvas ref={toileNef} class="cine-toile" aria-hidden="true" />
       <canvas ref={toileAvant} class="cine-toile" aria-hidden="true" />
       <div ref={titre} class="cine-titre" style={{ opacity: 0 }}>
-        <span class="cine-titre-petit">{t(sens === 'depart' ? 'cine.cap' : 'cine.poses')}</span>
+        <span class="cine-titre-petit">
+          {vaisseau ? `${vaisseau} · ` : ''}
+          {t(sens === 'depart' ? 'cine.cap' : 'cine.poses')}
+        </span>
         <span class="cine-titre-nom">{nom}</span>
       </div>
       <p ref={aide} class="cine-aide">

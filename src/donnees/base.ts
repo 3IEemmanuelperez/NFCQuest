@@ -1,5 +1,6 @@
 // Base locale IndexedDB (via Dexie). Chaque version du schéma est numérotée ;
 // une nouvelle version = un nouveau bloc this.version(n) avec sa migration testée.
+import type { Vehicule } from '../domaine/vehicules';
 import Dexie, { type Table } from 'dexie';
 import type { Lieu } from '../domaine/lieux';
 import type { SortPerso } from '../domaine/sortsPerso';
@@ -40,6 +41,7 @@ export class BaseQuete extends Dexie {
   declare entrees: Table<Entree, string>;
   declare meta: Table<Meta, string>;
   declare lieux: Table<Lieu, string>;
+  declare vehicules: Table<Vehicule, string>;
   declare pnjs: Table<Pnj, string>;
   declare combats: Table<Combat, string>;
   declare xpBonus: Table<XpBonus, string>;
@@ -139,6 +141,8 @@ export class BaseQuete extends Dexie {
     this.version(26).stores({ voyagesEtoiles: 'id, cle' });
     // 6.53 (les combats vivants) : les combats joués pas à pas, avec leurs séquences et leurs photos.
     this.version(27).stores({ combatsVivants: 'id' });
+    // 6.69 (le Garage) : les véhicules qu'on crée.
+    this.version(28).stores({ vehicules: 'id' });
   }
 }
 

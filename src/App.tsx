@@ -38,6 +38,8 @@ import { CarteMeteo } from './ui/meteo';
 import { EcranRoute } from './ui/route';
 import { EcranLieu } from './ui/lieu';
 import { EcranCarnet } from './ui/carnet';
+import { EcranGarage } from './ui/garage';
+import { vouloirVehicule } from './domaine/vehicules';
 import { EcranRencontre } from './ui/rencontre';
 import { EcranCarnetPnj } from './ui/carnetPnj';
 import { EcranCombat } from './ui/combat';
@@ -80,6 +82,7 @@ type Vue =
   | { type: 'route'; entreeId: Id; etape: 'depart' | 'halte' }
   | { type: 'lieu'; entreeId: Id; etapeLieu: 'arrivee' | 'present' }
   | { type: 'carnet' }
+  | { type: 'garage' }
   | { type: 'rencontre'; entreeId: Id }
   | { type: 'carnet-pnj' }
   | { type: 'combat'; entreeId: Id }
@@ -392,6 +395,7 @@ function Contenu({
           onSauvegarde={() => setVue({ type: 'sauvegarde' })}
           onCarnet={() => setVue({ type: 'carnet' })}
           onCarnetPnj={() => setVue({ type: 'carnet-pnj' })}
+          onGarage={() => setVue({ type: 'garage' })}
           onInventaire={() => setVue({ type: 'inventaire' })}
           onFils={() => setVue({ type: 'carnet-fils' })}
           onNotice={() => setVue({ type: 'notice' })}
@@ -502,6 +506,18 @@ function Contenu({
 
     case 'carnet':
       return <EcranCarnet onTermine={accueil} />;
+
+    case 'garage':
+      return (
+        <EcranGarage
+          onTermine={accueil}
+          onVoyager={(id) => {
+            // 6.69 : comme le badge Route, le véhicule déjà choisi.
+            vouloirVehicule(id);
+            void toucher('route').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }));
+          }}
+        />
+      );
 
     case 'rencontre':
       return <EcranRencontre key={vue.entreeId} entreeId={vue.entreeId} onTermine={accueil} />;

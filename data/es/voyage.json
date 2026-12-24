@@ -697,6 +697,12 @@
     "facteur": 400,
     "sansMarcheForcee": true,
     "note": "La Questaberge cruza el vacío de un mundo a otro: no hay marcha forzada ni terreno que cuente."
+  },
+  "dirigeable": {
+    "nom": "en dirigible",
+    "facteur": 10,
+    "sansMarcheForcee": true,
+    "note": "El dirigible se desliza sobre el país, llevado por el viento: no hay marcha forzada ni terreno que cuente."
   }
  }
 }

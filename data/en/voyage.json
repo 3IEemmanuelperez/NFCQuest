@@ -697,6 +697,12 @@
     "facteur": 400,
     "sansMarcheForcee": true,
     "note": "The Questaberge crosses the void from world to world: no forced march, and no terrain that matters."
+  },
+  "dirigeable": {
+    "nom": "by airship",
+    "facteur": 10,
+    "sansMarcheForcee": true,
+    "note": "The airship glides above the land, carried by the wind: no forced march, and no terrain that matters."
   }
  }
 }

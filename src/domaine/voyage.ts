@@ -1,4 +1,5 @@
 // Voyage : allures du PHB 2024, terrains du DMG 2024, heures, distance et incidents de halte.
+import type { VehiculeDuTrajet } from './vehicules';
 import donneesFr from '../../data/voyage.json';
 import donneesEn from '../../data/en/voyage.json';
 import donneesEs from '../../data/es/voyage.json';
@@ -26,7 +27,7 @@ export type Terrain =
   | 'route'
   | 'chemin'
   | 'eau';
-export type Moyen = 'pied' | 'monture' | 'chariot' | 'bateau' | 'train' | 'voiture' | 'avion' | 'questaberge';
+export type Moyen = 'pied' | 'monture' | 'chariot' | 'bateau' | 'train' | 'voiture' | 'avion' | 'questaberge' | 'dirigeable';
 
 export interface Trajet {
   destination: string;
@@ -39,6 +40,8 @@ export interface Trajet {
   moyen?: Moyen; // absent = à pied (trajets d'avant ce réglage)
   /** 6.10 : le terrain est sous la neige (coché au départ) : terrain difficile, allure plafonnée. */
   enneige?: boolean;
+  /** 6.69 : le véhicule du Garage, s'il y en a un. */
+  vehicule?: VehiculeDuTrajet;
 }
 
 /** 6.10 : les terrains toujours sous la neige ou la glace (pas de coche « Enneigé »). */

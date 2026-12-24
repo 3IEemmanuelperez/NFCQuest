@@ -22,6 +22,7 @@ import { base } from '../donnees/base';
 import { reglages } from '../domaine/reglages';
 import { sceneDuVoyage, type Scene } from '../domaine/paysage';
 import { lieuNomme } from '../domaine/voyageSpatial';
+import { trajetSpatial } from '../domaine/vehicules';
 import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
@@ -112,6 +113,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
       <CineSpatiale
         sens="arrivee"
         nom={cine.nom}
+        {...(trajet?.vehicule ? { vaisseau: trajet.vehicule.nom } : {})}
         aspect={cine.aspect}
         scene={cine.scene}
         sons={cine.sons}
@@ -140,7 +142,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         <Bouton
           onClick={() => {
             // 6.68 : en Questaberge, l'atterrissage d'abord (les sons s'accordent pendant ce toucher).
-            if (trajet.moyen === 'questaberge' && reglages().voyageSpatial && etat.quete) {
+            if (trajetSpatial(trajet) && reglages().voyageSpatial && etat.quete) {
               const connu = lieuNomme(carnet, trajet.destination);
               setCine({
                 nom: connu?.nom ?? trajet.destination,

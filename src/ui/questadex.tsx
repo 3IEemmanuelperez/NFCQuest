@@ -22,6 +22,7 @@ const OU_PRENDRE = table<Exclude<Famille, 'creature'>>({
   donjon: 'questadex.ou.donjon',
   aventure: 'questadex.ou.aventure',
   quete: 'questadex.ou.quete',
+  vehicule: 'questadex.ou.vehicule',
 });
 
 type Filtre = 'toutes' | 'vues' | 'a-voir';

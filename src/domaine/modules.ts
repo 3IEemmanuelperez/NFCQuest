@@ -11,6 +11,7 @@ export const MODULES = [
   'fils',
   'lieux',
   'pnj',
+  'garage',
   'questadex',
   'sorts',
   'songe',
@@ -18,7 +19,7 @@ export const MODULES = [
 export type ModuleCachable = (typeof MODULES)[number];
 
 /** L'interface épurée : le journal, les dés, la Compagnie, le Bestiaire, les Règles, le Carnet de lieux et l'Atlas. */
-export const CACHES_EPUREE: ModuleCachable[] = ['aventures', 'donjons', 'voyages', 'inventaire', 'fils', 'pnj', 'questadex', 'sorts', 'songe'];
+export const CACHES_EPUREE: ModuleCachable[] = ['aventures', 'donjons', 'voyages', 'inventaire', 'fils', 'pnj', 'garage', 'questadex', 'sorts', 'songe'];
 
 export type ModeInterface = 'epuree' | 'complete' | 'carte';
 

@@ -1318,6 +1318,19 @@ export const CHAPITRES: Chapitre[] = [
             la fiche d’une planète, « ▶ Revoir l’atterrissage ».
           </li>
           <li>
+            <strong>Le Garage</strong> (6.69) : une tuile de l’accueil (un module de l’interface à la carte). On y range ce
+            qui va plus loin que le cheval et la barque : la Questaberge, le Zeppelin, l’Albatros (un bimoteur d’après-guerre),
+            et ses propres véhicules, créés pas à pas comme une créature : identité (nom, famille, époque), profil du SRD
+            (vitesse, équipage, passagers, cargaison, CA, PV, seuil de dégâts, coût), moteur (motorisation, carburant,
+            autonomie, plafond, dès l’époque de la vapeur), armement (jets d’attaque et de dégâts à toucher), aperçu. Une
+            photo par fiche. « Créer à partir de celui-ci » part d’un véhicule existant.
+          </li>
+          <li>
+            <strong>Voyager</strong> (6.69) : au badge Route, le véhicule d’abord (les moyens d’antan, puis le Garage), puis
+            « Pour où ? » : un lieu connu, ou un autre, qui se décidera à l’arrivée. Dans le Garage, « Voyager avec » ouvre
+            la Route, véhicule déjà choisi. Un vaisseau spatial à soi décolle et se pose comme la Questaberge, avec son nom.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

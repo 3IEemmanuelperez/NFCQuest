@@ -697,6 +697,12 @@
       "facteur": 400,
       "sansMarcheForcee": true,
       "note": "La Questaberge franchit le vide d'un monde à l'autre : pas de marche forcée, ni de terrain qui compte."
+    },
+    "dirigeable": {
+      "nom": "en dirigeable",
+      "facteur": 10,
+      "sansMarcheForcee": true,
+      "note": "Le dirigeable glisse au-dessus du pays, porté par le vent : pas de marche forcée, ni de terrain qui compte."
     }
   }
 }

@@ -1326,6 +1326,20 @@ export const CHAPITRES: Chapitre[] = [
             la ficha de un planeta, «▶ Ver de nuevo el aterrizaje».
           </li>
           <li>
+            <strong>El Garaje</strong> (6.69): una casilla de la portada (un módulo de la interfaz a la carta). Guarda lo que
+            va más lejos que el caballo y la barca: la Questaberge, el Zepelín, el Albatros (un bimotor de posguerra) y tus
+            propios vehículos, creados paso a paso como una criatura: identidad (nombre, familia, época), perfil del SRD
+            (velocidad, tripulación, pasajeros, carga, CA, PG, umbral de daño, coste), motor (motores, combustible,
+            autonomía, techo, desde la época del vapor), armamento (tiradas de ataque y daño al tocarlas), vista previa.
+            Una foto por ficha. «Crear a partir de este» parte de un vehículo existente.
+          </li>
+          <li>
+            <strong>Viajar</strong> (6.69): con la insignia Camino, primero el vehículo (los medios de antaño, luego el
+            Garaje), luego «¿Adónde?»: un lugar conocido u otro, que se decidirá al llegar. En el Garaje, «Viajar con él»
+            abre el Camino con el vehículo ya elegido. Una nave espacial propia despega y aterriza como la Questaberge, con
+            su nombre.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
