@@ -1355,6 +1355,13 @@ export const CHAPITRES: Chapitre[] = [
             plus souple pour le banc de montage.
           </li>
           <li>
+            <strong>Les bandes noires</strong> (6.72) : dans l’entrée « Effets » d’un plan, « Bandes noires » ouvre le plan
+            en grand, sa vidéo qui joue. On tire un bord du doigt sur l’image (le plus proche de là où l’on touche), ou on
+            affine au curseur, en pour cent : en haut, en bas, à gauche, à droite, chacune indépendante (jusqu’à 40 %).
+            « Les mêmes sur tous les plans » les recopie partout. Elles se voient à la projection comme dans le film
+            exporté, et se combinent avec les autres effets.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

@@ -1331,6 +1331,12 @@ export const CHAPITRES: Chapitre[] = [
             the editing bench.
           </li>
           <li>
+            <strong>Black bars</strong> (6.72): in a shot’s “Effects” entry, “Black bars” shows the shot large, its video
+            playing. Drag an edge with your finger on the picture (the one nearest where you touch), or fine-tune with the
+            slider, in per cent: top, bottom, left, right, each independent (up to 40%). “Same on every shot” copies them
+            everywhere. They show in the screening as in the exported film, and combine with the other effects.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

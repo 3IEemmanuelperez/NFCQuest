@@ -1,7 +1,29 @@
 // 6.64 : les effets du banc de montage, à l'écran et dans le film exporté. Une entrée « Effets » sur chaque plan
 // ouvre la liste (on en allume autant qu'on veut) ; le cinéma muet se peint image par image, à 18 images par seconde.
-import { useEffect, useRef } from 'preact/hooks';
-import { basculerEffet, effetsDe, filtreCss, hachage, IMAGES_MUET, matriceCss, rayures, scintillement, teindrePixels, tremblement, type Effet } from '../domaine/effets';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import {
+  aDesBandes,
+  AUCUNE_BANDE,
+  BANDE_MAX,
+  bandesDe,
+  basculerEffet,
+  bordLePlusProche,
+  BORDS,
+  effetsDe,
+  filtreCss,
+  hachage,
+  IMAGES_MUET,
+  matriceCss,
+  rayures,
+  scintillement,
+  teindrePixels,
+  tirerBande,
+  tremblement,
+  type Bandes,
+  type Bord,
+  type Effet,
+} from '../domaine/effets';
 import type { PlanMontage } from '../domaine/montage';
 import { t } from '../i18n';
 
@@ -125,8 +147,23 @@ let copie: HTMLCanvasElement | undefined;
  * Dans le film exporté : les teintes (le filtre de la toile, ou au pixel si elle ne sait pas), puis ce qui se
  * pose par-dessus (Polaroïd, vignette, cinéma muet). `temps` : les secondes depuis le début du plan.
  */
-export function appliquerEffets(x: CanvasRenderingContext2D, W: number, H: number, effets: Effet[], temps: number) {
-  if (!effets.length) return;
+/** 6.72 : les bandes noires, posées par-dessus tout le reste du plan. */
+export function peindreBandes(x: CanvasRenderingContext2D, W: number, H: number, b: Bandes) {
+  x.save();
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#000';
+  if (b.haut) x.fillRect(0, 0, W, Math.round(b.haut * H));
+  if (b.bas) x.fillRect(0, H - Math.round(b.bas * H), W, Math.round(b.bas * H));
+  if (b.gauche) x.fillRect(0, 0, Math.round(b.gauche * W), H);
+  if (b.droite) x.fillRect(W - Math.round(b.droite * W), 0, Math.round(b.droite * W), H);
+  x.restore();
+}
+
+export function appliquerEffets(x: CanvasRenderingContext2D, W: number, H: number, effets: Effet[], temps: number, bandes?: Bandes) {
+  if (!effets.length) {
+    if (bandes) peindreBandes(x, W, H, bandes);
+    return;
+  }
   const filtre = filtreCss(effets);
   if (filtre) {
     copie ??= document.createElement('canvas');
@@ -159,6 +196,7 @@ export function appliquerEffets(x: CanvasRenderingContext2D, W: number, H: numbe
   if (effets.includes('polaroid')) peindrePolaroid(x, W, H);
   if (effets.includes('vignette')) peindreVignette(x, W, H);
   if (effets.includes('muet')) peindreMuet(x, W, H, temps);
+  if (bandes) peindreBandes(x, W, H, bandes);
 }
 
 // ---------------------------------------------------------------- à l'écran
@@ -204,9 +242,22 @@ function CoucheMuet({ pause }: { pause: boolean }) {
 }
 
 /** Un plan avec ses effets : l'image teintée (et tremblante au cinéma muet), puis ce qui se pose dessus. */
-export function AvecEffets({ plan, pause, children }: { plan: Pick<PlanMontage, 'effets'>; pause: boolean; children: preact.ComponentChildren }) {
+/** 6.72 : les quatre bandes noires, à l'écran. */
+function CoucheBandes({ b }: { b: Bandes }) {
+  return (
+    <>
+      {b.haut > 0 && <div class="eff-bande" style={{ top: 0, left: 0, right: 0, height: `${b.haut * 100}%` }} />}
+      {b.bas > 0 && <div class="eff-bande" style={{ bottom: 0, left: 0, right: 0, height: `${b.bas * 100}%` }} />}
+      {b.gauche > 0 && <div class="eff-bande" style={{ top: 0, bottom: 0, left: 0, width: `${b.gauche * 100}%` }} />}
+      {b.droite > 0 && <div class="eff-bande" style={{ top: 0, bottom: 0, right: 0, width: `${b.droite * 100}%` }} />}
+    </>
+  );
+}
+
+export function AvecEffets({ plan, pause, children }: { plan: Pick<PlanMontage, 'effets' | 'bandes'>; pause: boolean; children: preact.ComponentChildren }) {
   const effets = effetsDe(plan);
-  if (!effets.length) return <>{children}</>;
+  const bandes = aDesBandes(plan) ? bandesDe(plan) : undefined;
+  if (!effets.length && !bandes) return <>{children}</>;
   const filtre = filtreCss(effets);
   return (
     <div class="mt-effets">
@@ -222,6 +273,7 @@ export function AvecEffets({ plan, pause, children }: { plan: Pick<PlanMontage, 
       )}
       {effets.includes('vignette') && <div class="eff-vignette" />}
       {effets.includes('muet') && <CoucheMuet pause={pause} />}
+      {bandes && <CoucheBandes b={bandes} />}
     </div>
   );
 }
@@ -229,20 +281,93 @@ export function AvecEffets({ plan, pause, children }: { plan: Pick<PlanMontage, 
 // ---------------------------------------------------------------- dans l'établi
 
 /** Le résumé des effets allumés d'un plan (pour l'entrée fermée). */
-export function resumeEffets(p: Pick<PlanMontage, 'effets' | 'filtre'>): string[] {
+export function resumeEffets(p: Pick<PlanMontage, 'effets' | 'filtre' | 'bandes'>): string[] {
   const l: string[] = [];
   if (p.filtre === 'neon') l.push(t('montage.neon'));
   if (p.filtre === 'demo') l.push(t('montage.demo'));
   for (const e of effetsDe(p)) l.push(t(`effet.${e}`));
+  if (aDesBandes(p)) l.push(t('effet.bandes'));
   return l;
+}
+
+/**
+ * 6.72 : régler les bandes noires en voyant le plan : on tire le bord voulu du doigt sur l'aperçu (le plus
+ * proche de là où l'on touche), ou on affine au curseur ; chaque bande est indépendante.
+ */
+function ReglageBandes({ b, apercu, onChange, onTous }: { b: Bandes; apercu?: ComponentChildren; onChange: (b: Bandes) => void; onTous?: (b: Bandes) => void }) {
+  const cadre = useRef<HTMLDivElement>(null);
+  const tire = useRef<Bord | undefined>(undefined);
+  const point = (e: PointerEvent) => {
+    const r = cadre.current!.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  };
+  return (
+    <div class="mt-bandes">
+      <div
+        ref={cadre}
+        class="mt-bandes-apercu"
+        onPointerDown={(e) => {
+          const p = point(e);
+          tire.current = bordLePlusProche(p.x, p.y);
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          onChange(tirerBande(b, tire.current, p.x, p.y));
+        }}
+        onPointerMove={(e) => {
+          if (!tire.current) return;
+          const p = point(e);
+          onChange(tirerBande(b, tire.current, p.x, p.y));
+        }}
+        onPointerUp={() => (tire.current = undefined)}
+        onPointerCancel={() => (tire.current = undefined)}
+      >
+        {apercu}
+        <CoucheBandes b={b} />
+      </div>
+      <p class="contexte">{t('effet.bandesAide')}</p>
+      {BORDS.map((k) => (
+        <label key={k} class="mt-bandes-curseur">
+          <span>{t(`effet.bord.${k}`)}</span>
+          <input type="range" min={0} max={BANDE_MAX} step={0.002} value={b[k]} onInput={(e) => onChange({ ...b, [k]: Number((e.target as HTMLInputElement).value) })} />
+          <span class="mt-bandes-valeur">{Math.round(b[k] * 1000) / 10}{'\u00a0'}%</span>
+        </label>
+      ))}
+      <div class="rangee">
+        {onTous && (
+          <button class="choix mini" onClick={() => onTous(b)}>
+            {t('effet.bandesTous')}
+          </button>
+        )}
+        <button class="choix mini" onClick={() => onChange(AUCUNE_BANDE)}>
+          {t('effet.bandesRetirer')}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
  * L'entrée « Effets » d'un plan : fermée, le nombre d'effets allumés ; ouverte, tous les effets à allumer ou
  * éteindre (on les combine ; le HUB et le Démo Quest restent l'un ou l'autre).
  */
-export function EntreeEffets({ p, ouvert, onOuvrir, onPlan }: { p: PlanMontage; ouvert: boolean; onOuvrir: () => void; onPlan: (x: Partial<PlanMontage>) => void }) {
+export function EntreeEffets({
+  p,
+  ouvert,
+  onOuvrir,
+  onPlan,
+  apercu,
+  onTous,
+}: {
+  p: PlanMontage;
+  ouvert: boolean;
+  onOuvrir: () => void;
+  onPlan: (x: Partial<PlanMontage>) => void;
+  /** 6.72 : le plan lui-même (sa photo, ou sa vidéo qui joue), pour régler les bandes en le voyant. */
+  apercu?: ComponentChildren;
+  /** 6.72 : poser ces bandes sur tous les plans du montage. */
+  onTous?: (b: Bandes) => void;
+}) {
   const actifs = resumeEffets(p);
+  const [bandes, setBandes] = useState(aDesBandes(p));
   const puce = (actif: boolean, libelle: string, onClick: () => void, classe = '') => (
     <button class={`choix mini mt-effet ${classe}${actif ? ' actif' : ''}`} aria-pressed={actif} onClick={onClick}>
       {actif ? '✓ ' : ''}
@@ -266,6 +391,7 @@ export function EntreeEffets({ p, ouvert, onOuvrir, onPlan }: { p: PlanMontage; 
             {puce(effetsDe(p).includes('nb'), t('effet.nb'), () => onPlan({ effets: basculerEffet(p.effets, 'nb') }), 'eff-p-nb')}
             {puce(effetsDe(p).includes('polaroid'), t('effet.polaroid'), () => onPlan({ effets: basculerEffet(p.effets, 'polaroid') }), 'eff-p-polaroid')}
             {puce(effetsDe(p).includes('vignette'), t('effet.vignette'), () => onPlan({ effets: basculerEffet(p.effets, 'vignette') }), 'eff-p-vignette')}
+            {puce(bandes || aDesBandes(p), t('effet.bandes'), () => setBandes(!bandes), 'eff-p-bandes')}
             {puce(p.filtre === 'neon', t('montage.neon'), () => onPlan({ filtre: p.filtre === 'neon' ? 'aucun' : 'neon' }), 'mt-neon-bouton')}
             {puce(
               p.filtre === 'demo',
@@ -274,6 +400,7 @@ export function EntreeEffets({ p, ouvert, onOuvrir, onPlan }: { p: PlanMontage; 
               'mt-demo-bouton',
             )}
           </div>
+          {bandes && <ReglageBandes b={bandesDe(p)} apercu={apercu} onChange={(b) => onPlan({ bandes: b })} {...(onTous ? { onTous } : {})} />}
           {p.filtre === 'demo' && (
             <textarea
               class="saisie mt-scroll"

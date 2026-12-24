@@ -1364,6 +1364,13 @@ export const CHAPITRES: Chapitre[] = [
             margen para el banco de montaje.
           </li>
           <li>
+            <strong>Las bandas negras</strong> (6.72): en la entrada «Efectos» de un plano, «Bandas negras» muestra el plano
+            en grande, con su vídeo en marcha. Se arrastra un borde con el dedo sobre la imagen (el más cercano a donde se
+            toca), o se afina con el cursor, en porcentaje: arriba, abajo, izquierda, derecha, cada una independiente
+            (hasta el 40 %). «Las mismas en todos los planos» las copia en todas partes. Se ven en la proyección como en la
+            película exportada, y se combinan con los demás efectos.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

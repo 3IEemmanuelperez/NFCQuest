@@ -9237,3 +9237,45 @@ main.grimoire-ouvert > [data-colonne='des'] {
   padding: 0.7rem;
   margin: 0.6rem 0;
 }
+
+/* 6.72 : les bandes noires du banc de montage. */
+.eff-bande {
+  position: absolute;
+  z-index: 3;
+  background: #000;
+  pointer-events: none;
+}
+.mt-bandes {
+  margin: 0.6rem 0;
+}
+.mt-bandes-apercu {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto 0.6rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111;
+  touch-action: none;
+  cursor: crosshair;
+  outline: 1px dashed rgba(255, 255, 255, 0.25);
+}
+.mt-bandes-apercu .mt-remplit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mt-bandes-curseur {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+.mt-bandes-valeur {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}

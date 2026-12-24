@@ -161,3 +161,44 @@ export function tremblement(f: number): { dx: number; dy: number } {
   const saut = hachage(Math.floor(f / 40), 5) < 0.15 && f % 40 < 2 ? 0.012 : 0;
   return { dx: (hachage(f, 21) - 0.5) * 0.004, dy: (hachage(f, 22) - 0.5) * 0.005 + saut };
 }
+
+// ---------------------------------------------------------------- 6.72 : les bandes noires
+
+/** Les quatre bandes noires d'un plan, chacune indépendante, en fractions du cadre (0 : aucune). */
+export interface Bandes {
+  haut: number;
+  bas: number;
+  gauche: number;
+  droite: number;
+}
+export const BORDS = ['haut', 'bas', 'gauche', 'droite'] as const;
+export type Bord = (typeof BORDS)[number];
+/** Une bande ne mange pas plus des deux cinquièmes du cadre (il reste toujours de l'image). */
+export const BANDE_MAX = 0.4;
+export const AUCUNE_BANDE: Bandes = { haut: 0, bas: 0, gauche: 0, droite: 0 };
+
+/** Les bandes d'un plan, bornées (absentes : aucune). */
+export function bandesDe(p: { bandes?: Partial<Bandes> | undefined }): Bandes {
+  const b = p.bandes ?? {};
+  const borne = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(BANDE_MAX, Math.max(0, x)) : 0);
+  return { haut: borne(b.haut), bas: borne(b.bas), gauche: borne(b.gauche), droite: borne(b.droite) };
+}
+
+export const aDesBandes = (p: { bandes?: Partial<Bandes> | undefined }) => BORDS.some((k) => bandesDe(p)[k] > 0);
+
+/** Le bord le plus proche d'un point du cadre (x, y de 0 à 1), et la bande qu'il y faudrait pour l'atteindre. */
+export function bordLePlusProche(x: number, y: number): Bord {
+  const d: [Bord, number][] = [
+    ['haut', y],
+    ['bas', 1 - y],
+    ['gauche', x],
+    ['droite', 1 - x],
+  ];
+  return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+}
+
+/** Tirer une bande jusqu'au point (x, y) : sa nouvelle largeur, bornée. */
+export function tirerBande(b: Bandes, bord: Bord, x: number, y: number): Bandes {
+  const v = bord === 'haut' ? y : bord === 'bas' ? 1 - y : bord === 'gauche' ? x : 1 - x;
+  return { ...b, [bord]: Math.round(Math.min(BANDE_MAX, Math.max(0, v)) * 1000) / 1000 };
+}

@@ -761,7 +761,14 @@ function EditeurMontage({
                   </button>
                 )}
                 {/* 6.64 : une seule entrée « Effets », qui s'ouvre et se ferme ; on y combine les effets. */}
-                <EntreeEffets p={p} ouvert={effetsOuverts.has(p.id)} onOuvrir={() => basculerOuvert(p.id)} onPlan={(x) => plan(p.id, x)} />
+                <EntreeEffets
+                  p={p}
+                  ouvert={effetsOuverts.has(p.id)}
+                  onOuvrir={() => basculerOuvert(p.id)}
+                  onPlan={(x) => plan(p.id, x)}
+                  apercu={<ApercuPlan f={p} {...(videos.get(cle(p)) ? { video: videos.get(cle(p))! } : {})} />}
+                  onTous={(b) => setM((x) => ({ ...x, plans: x.plans.map((y) => ({ ...y, bandes: { ...b } })) }))}
+                />
                 <button class="choix mini mt-st-bouton" onClick={() => setStPour(p.id)}>
                   {p.sousTitres?.length ? tp('montage.st.compte', p.sousTitres.length) : t('montage.st.bouton')}
                 </button>
@@ -942,6 +949,27 @@ interface Projete {
   b?: Pret;
   couche?: Couche;
   carton?: boolean;
+}
+
+/** 6.72 : le plan en grand dans l'établi (sa photo, ou sa vidéo qui tourne), pour régler les bandes noires. */
+function ApercuPlan({ f, video }: { f: { famille: Famille; cibleId: string; nom: string }; video?: VideoFiche }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (video) return;
+    let lien: string | undefined;
+    let vivant = true;
+    void lireImage(base, f.famille, f.cibleId).then((p) => {
+      if (!p || !vivant) return;
+      lien = URL.createObjectURL(new Blob([p.donnees], { type: p.type }));
+      setUrl(lien);
+    });
+    return () => {
+      vivant = false;
+      if (lien) URL.revokeObjectURL(lien);
+    };
+  }, [f.famille, f.cibleId, video]);
+  if (video) return <VideoVivante v={{ ...video, boucle: video.boucle === 'non' ? 'simple' : video.boucle }} alt={f.nom} classe="mt-remplit" />;
+  return url ? <img class="mt-remplit" src={url} alt={f.nom} /> : null;
 }
 
 /** Un média qui remplit sa part du plan (une photo posée, ou une vidéo qui tourne). */
