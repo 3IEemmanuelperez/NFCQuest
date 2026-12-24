@@ -140,6 +140,7 @@ import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
 import { PartieMarine } from './aLaBarre';
 import { nouvelleMer, TAILLES_MER } from '../domaine/mer';
+import { nouvelleNavigation } from '../domaine/navigation';
 import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
@@ -2682,6 +2683,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const liste = tous?.filter((d) => beta || (!d.ville && !d.nature && !d.mer));
   /** 6.57 : la taille d'une mer (65 ou 129). */
   const [tailleMer, setTailleMer] = useState(0);
+  /** 6.60 : le nombre d'étages de la mer (1 à 4). */
+  const [etagesMer, setEtagesMer] = useState(4);
   /** 6.57 : la taille d'une nature au hasard (65 ou 129 cases de côté). */
   const [tailleNature, setTailleNature] = useState(0);
   const fichierRelief = useRef<HTMLInputElement>(null);
@@ -2865,7 +2868,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     setVue({ type: 'jeu', d });
   };
   const plonger = async (n: number) => {
-    const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, choisir(t('mer.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), mer: nouvelleMer(Math.random, n) };
+    const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, choisir(t('mer.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), mer: { ...nouvelleMer(Math.random, n), nav: nouvelleNavigation(Math.random, 'flibustier', new Date(), etagesMer) } };
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('mer.journalPlonge', { nom: d.nom }), 'lieu');
     setErreur(undefined);
@@ -3043,6 +3046,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
                 {TAILLES_MER.map((n, i) => (
                   <button key={n} class={tailleMer === i ? 'puce actif' : 'puce'} onClick={() => setTailleMer(i)}>
                     {t(i ? 'mer.moyenne' : 'mer.petite')}
+                  </button>
+                ))}
+              </div>
+              <div class="univers-filtre" role="group" aria-label={t('mer.etagesAria')}>
+                {[1, 2, 3, 4].map((n) => (
+                  <button key={n} class={etagesMer === n ? 'puce actif' : 'puce'} onClick={() => setEtagesMer(n)}>
+                    {tp('mer.etages', n, { n })}
                   </button>
                 ))}
               </div>

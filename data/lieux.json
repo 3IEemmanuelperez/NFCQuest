@@ -429,6 +429,45 @@
         "un cercle parfait d'herbe plus verte",
         "des gravures fraîches sur une roche ancienne"
       ]
+    },
+    "ile": {
+      "nom": "île",
+      "odeurs": [
+        "sel, varech et fleurs de frangipanier",
+        "noix de coco fendue au soleil",
+        "fumée d'un feu de bois flotté",
+        "algues qui sèchent sur la grève",
+        "goudron et cordages d'une épave",
+        "mangue trop mûre tombée dans le sable",
+        "poisson qui grille sur des pierres chaudes",
+        "pluie tiède sur la jungle",
+        "rhum renversé et poudre noire",
+        "fleurs blanches qui ne s'ouvrent que le soir"
+      ],
+      "sons": [
+        "le ressac qui roule sur les galets",
+        "des perroquets qui se disputent dans les palmes",
+        "le vent qui siffle dans les cocotiers",
+        "des crabes qui grattent le sable",
+        "une cascade cachée dans la jungle",
+        "le cri lointain d'un singe",
+        "les vagues qui claquent contre les récifs",
+        "un tambour, très loin, au cœur de l'île",
+        "le craquement d'une épave à chaque vague",
+        "des goélands qui plongent dans le lagon"
+      ],
+      "etranges": [
+        "des traces de pas qui sortent de la mer et n'y retournent pas",
+        "une croix tracée à la chaux sur un rocher",
+        "un squelette assis, la longue-vue pointée vers le large",
+        "une cloche de navire pendue à un arbre, sans navire",
+        "des coffres vides, tous ouverts dans le même sens",
+        "un feu encore chaud sur une plage déserte",
+        "des statues de pierre tournées vers l'intérieur des terres",
+        "un message dans une bouteille, écrit de ta main",
+        "une source d'eau douce qui sent le soufre",
+        "le sable porte la marque d'une quille énorme"
+      ]
     }
   },
   "communs": {

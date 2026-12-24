@@ -1265,6 +1265,22 @@ export const CHAPITRES: Chapitre[] = [
             sur le fond ; « Remonter » ramène à bord. Il faut WebGL.
           </li>
           <li>
+            <strong>🏝️ Îles et carte marine</strong> (Bêta, 6.60) : en créant la mer, on choisit 1 à 4 étages. Arrivé
+            près d’une île, le navire mouille ; « Sortir la chaloupe » l’envoie à la rame jusqu’à la grève (on la
+            voit filer). L’escale dit la taille de l’île (petite, moyenne, grande) et son maître : environ une île sur
+            trois appartient déjà à une nation ou aux pirates (son pavillon flotte sur la plage) ; une île sans maître
+            propose d’en devenir propriétaire (♛ la Compagnie). L’île entre au carnet des lieux, avec le nouveau
+            type « île » (qu’on peut aussi choisir à l’arrivée dans un lieu, avec sa taille). « Marquer sur la
+            carte » l’épingle à sa place exacte sur la carte de la mer : une vraie carte de pilote dessinée par
+            l’appli (parchemin, roses des vents, rhumbs, cadre gradué, cartouche), à l’échelle (160 km par étage,
+            les étages en carré). Elle est dans l’Atlas, et en plein écran à la barre (« Carte marine », un étage
+            à la fois, zoom ×1, ×2, ×4). Les îles déjà aperçues y restent dessinées. Dans l’Atlas, « Épingler mon
+            navire » le montre qui avance en temps réel, avec sa route, l’heure d’arrivée à l’île marquée devant
+            la proue et les navires croisés. La météo du jour vaut aussi en mer : nuages, pluie, brume, vent et
+            tempête creusent la houle et voilent l’horizon. La caméra suit les virages, puis revient derrière le
+            navire.
+          </li>
+          <li>
             <strong>La ville</strong> (Bêta) : un donjon urbain, toujours sur un seul
             plan, petit (21), moyen (31) ou grand (41), au hasard, dessiné ou
             en CSV (15 trottoir, 16 chaussée, 17 passage piéton, 18 bâtiment,

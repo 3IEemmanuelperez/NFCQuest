@@ -429,6 +429,45 @@
     "un círculo perfecto de hierba más verde",
     "grabados recientes en una roca antigua"
    ]
+  },
+  "ile": {
+   "nom": "isla",
+   "odeurs": [
+    "sal, algas y flor de frangipani",
+    "coco partido al sol",
+    "humo de un fuego de madera de deriva",
+    "algas secándose en la orilla",
+    "brea y cabos de un pecio",
+    "mango demasiado maduro caído en la arena",
+    "pescado asándose sobre piedras calientes",
+    "lluvia tibia sobre la selva",
+    "ron derramado y pólvora negra",
+    "flores blancas que solo se abren al anochecer"
+   ],
+   "sons": [
+    "la resaca rodando sobre los guijarros",
+    "loros que discuten entre las palmas",
+    "el viento silbando en los cocoteros",
+    "cangrejos que rascan la arena",
+    "una cascada escondida en la selva",
+    "el grito lejano de un mono",
+    "las olas golpeando los arrecifes",
+    "un tambor, muy lejos, en el corazón de la isla",
+    "un pecio que cruje con cada ola",
+    "gaviotas que se zambullen en la laguna"
+   ],
+   "etranges": [
+    "huellas que salen del mar y no vuelven a él",
+    "una cruz trazada con cal sobre una roca",
+    "un esqueleto sentado, con el catalejo apuntando al horizonte",
+    "una campana de barco colgada de un árbol, sin barco",
+    "cofres vacíos, todos abiertos en el mismo sentido",
+    "un fuego aún caliente en una playa desierta",
+    "estatuas de piedra vueltas hacia el interior",
+    "un mensaje en una botella, escrito con tu letra",
+    "un manantial de agua dulce que huele a azufre",
+    "la arena lleva la marca de una quilla enorme"
+   ]
   }
  },
  "communs": {

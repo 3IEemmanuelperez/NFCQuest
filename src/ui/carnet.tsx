@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { listerLieux, modifierLieu } from '../domaine/jeu';
 import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/lieux';
+import type { TailleIle } from '../domaine/navigation';
+import { ChoixTailleIle } from './lieu';
 import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
 import { base } from '../donnees/base';
@@ -50,7 +52,8 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
               <span class="ligne-texte">
                 <span class="ligne-resume">{l.nom}</span>
                 <span class="ligne-joueur">
-                  {tp('carnetL.visites', l.visites.length, { type: nomTypeLieu(l.type) })}
+                  {tp('carnetL.visites', l.visites.length, { type: l.type === 'ile' && l.taille ? `${nomTypeLieu(l.type)} (${t(`ile.taille.${l.taille}`)})` : nomTypeLieu(l.type) })}
+                  {l.proprietaire === 'compagnie' ? ' · ♛' : ''}
                 </span>
               </span>
             </button>
@@ -75,6 +78,7 @@ function FicheLieu({
 }) {
   const [nom, setNom] = useState(lieu.nom);
   const [type, setType] = useState<TypeLieu>(lieu.type);
+  const [taille, setTaille] = useState<TailleIle>(lieu.taille ?? 'moyenne');
   const [climat, setClimat] = useState<Climat | ''>(lieu.climat ?? '');
   const [eau, setEau] = useState(lieu.eau);
   const [notes, setNotes] = useState(lieu.notes ?? '');
@@ -99,6 +103,7 @@ function FicheLieu({
       eau,
       climat: climat || undefined,
       notes,
+      taille: type === 'ile' ? taille : undefined,
     });
     if (donjonId) {
       const [id, i] = donjonId.split('|');
@@ -118,6 +123,10 @@ function FicheLieu({
           </button>
         ))}
       </div>
+      {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
+      {type === 'ile' && lieu.proprietaire && (
+        <p class="contexte">{lieu.proprietaire === 'compagnie' ? t('marine.aLaCompagnie') : t('marine.appartient', { qui: t(`pavillon.${lieu.proprietaire}`) })}</p>
+      )}
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
         {t('carnetL.eau')}

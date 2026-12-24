@@ -1273,6 +1273,22 @@ export const CHAPITRES: Chapitre[] = [
             subir» devuelve a bordo. Requiere WebGL.
           </li>
           <li>
+            <strong>🏝️ Islas y carta náutica</strong> (Beta, 6.60): al crear el mar se eligen de 1 a 4 niveles.
+            Cerca de una isla, el barco fondea; «Arriar la chalupa» la manda a remo hasta la orilla (se la ve
+            alejarse). La escala dice el tamaño de la isla (pequeña, mediana, grande) y su dueño: una isla de cada
+            tres pertenece ya a una nación o a los piratas (su pabellón ondea en la playa); una isla sin dueño
+            propone adueñarse de ella (♛ la Compañía). La isla entra en el cuaderno de lugares, con el nuevo tipo
+            «isla» (que también se puede elegir al llegar a un lugar, con su tamaño). «Marcar en la carta» la
+            fija en su sitio exacto en la carta del mar: una verdadera carta de piloto dibujada por la aplicación
+            (pergamino, rosas de los vientos, rumbos, marco graduado, cartela), a escala (160 km por nivel, los
+            niveles en cuadro). Está en el Atlas, y a pantalla completa al timón («Carta náutica», un nivel cada
+            vez, zoom ×1, ×2, ×4). Las islas ya avistadas quedan dibujadas. En el Atlas, «Fijar mi barco» lo
+            muestra avanzando en tiempo real, con su ruta, la hora de llegada a la isla marcada ante la proa y
+            los barcos cruzados. El tiempo del día vale también en el mar: nubes, lluvia, niebla, viento y
+            tormenta ahondan el oleaje y velan el horizonte. La cámara sigue los giros y luego vuelve detrás del
+            barco.
+          </li>
+          <li>
             <strong>La ciudad</strong> (Beta): una mazmorra urbana, siempre en un solo
             plano, pequeña (21), mediana (31) o grande (41), al azar, dibujada o
             en CSV (15 acera, 16 calzada, 17 paso de peatones, 18 edificio,

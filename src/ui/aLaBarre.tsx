@@ -2,16 +2,22 @@
 // ▲ on hisse plus de toile, ▼ on cargue, et à zéro on jette l'ancre. Glisser sur la vue fait tourner la caméra
 // autour du navire ; elle revient d'elle-même dans son sillage. La boussole, en 3D, penchée vers l'avant.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { assurerCarteMer, dimensionsCarteMer, disposition, ilesMarquees, lieuDeLIle, lieuPourIle, marquerIle, prendreIle, proprietaireDe } from '../domaine/carteMer';
+import { lireImage } from '../domaine/cartes';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
+import { meteoDuDonjon } from '../domaine/intemperies';
+import { lireEtat } from '../domaine/jeu';
+import type { Lieu, ProprietaireIle } from '../domaine/lieux';
+import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
 import {
   ALLURES,
   capDegres,
-  COTE_MER,
   distanceMer,
   ecart,
   ECHELLES,
-  ETAGES_MER,
   etageDe,
+  etagesDe,
+  formeIle,
   heler,
   ilePlusProche,
   ileVisible,
@@ -24,21 +30,57 @@ import {
   PORTEE_VOIX,
   rattraper,
   relevement,
+  tailleIle,
   type Allure,
   type Echelle,
   type Evenement,
+  type Ile,
   type Navigation,
   type Pavillon,
 } from '../domaine/navigation';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
+import { ouvrirCarte } from './carte';
+import { dessinerFondMer, SurcoucheMer } from './carteMer';
 import { Bouton } from './commun';
 import { couleurPavillon, type V3 } from './galion';
+import { Intemperies } from './intemperies';
 import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
 import { cielA } from './nature';
+import { useReglages } from './reglages';
 
 /** La navigation du donjon (créée à la première mise à l'eau). */
 export const navigationDe = (d: Donjon): Navigation => d.mer?.nav ?? nouvelleNavigation(Math.random);
+
+/** 6.60 : la météo sur la mer : ce qu'elle fait au ciel, à la vue, à la houle. */
+export function tempsEnMer(m: TypeMeteo | undefined): { couverture: number; visibilite: number; houle: number; gris: number } {
+  switch (m) {
+    case 'clair':
+      return { couverture: 0.25, visibilite: 18000, houle: 0.9, gris: 0 };
+    case 'canicule':
+      return { couverture: 0.06, visibilite: 11000, houle: 0.7, gris: 0.05 };
+    case 'couvert':
+      return { couverture: 0.9, visibilite: 12000, houle: 1.05, gris: 0.45 };
+    case 'vent':
+      return { couverture: 0.55, visibilite: 15000, houle: 1.55, gris: 0.15 };
+    case 'pluie':
+      return { couverture: 0.95, visibilite: 6000, houle: 1.2, gris: 0.6 };
+    case 'orage':
+      return { couverture: 1, visibilite: 4500, houle: 1.75, gris: 0.75 };
+    case 'tempete':
+      return { couverture: 1, visibilite: 3000, houle: 2.4, gris: 0.8 };
+    case 'brouillard':
+      return { couverture: 0.8, visibilite: 1300, houle: 0.75, gris: 0.55 };
+    case 'neige':
+      return { couverture: 0.92, visibilite: 3500, houle: 1.1, gris: 0.6 };
+    default:
+      return { couverture: 0.52, visibilite: 16000, houle: 1, gris: 0.1 };
+  }
+}
+
+const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+/** L'écart d'angle le plus court, de a vers b. */
+const virer = (a: number, b: number) => ((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
 
 /** Le soleil (ou la lune) à cette heure : direction monde (x est, y haut, z sud), couleur, part de nuit. */
 function astres(heure: number) {
@@ -187,89 +229,185 @@ function PetitPavillon({ p }: { p: Pavillon }) {
   return <canvas ref={ref} class="petit-pavillon" width={36} height={24} aria-label={t(`pavillon.${p}`)} />;
 }
 
-/** La carte marine de l'étage : les îles aperçues, les maelströms proches, les navires en vue, notre navire. */
-function CarteMarine({ nav }: { nav: Navigation }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+const km = (m: number) => (m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
+
+
+/** Le nom d'un propriétaire d'île : la Compagnie, une nation, les pirates. */
+export const nomProprietaire = (p: ProprietaireIle) => (p === 'compagnie' ? t('marine.compagnie') : t(`pavillon.${p}`));
+
+/**
+ * 6.60 : la carte marine en plein écran, à la barre : l'étage où l'on est (ou un autre), zoomable,
+ * notre navire dessus avec sa route, son heure d'arrivée, les navires croisés. La même carte que dans l'Atlas.
+ */
+function CarteMerPlein({ d, nav, onFermer }: { d: Donjon; nav: Navigation; onFermer: () => void }) {
+  const [url, setUrl] = useState<string>();
+  const [carteId, setCarteId] = useState<string>();
+  const [vu, setVu] = useState(nav.etage);
+  const [zoom, setZoom] = useState(1);
+  const boite = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(340);
+  const etages = etagesDe(nav);
+  const dims = dimensionsCarteMer(etages);
+  const { cols } = disposition(etages);
   useEffect(() => {
-    const c = ref.current?.getContext('2d');
-    if (!c) return;
-    const S = 300;
-    const k = S / COTE_MER;
-    const fond = c.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S * 0.75);
-    fond.addColorStop(0, '#efe0b8');
-    fond.addColorStop(1, '#cdb37a');
-    c.fillStyle = fond;
-    c.fillRect(0, 0, S, S);
-    c.strokeStyle = 'rgba(90,60,20,0.25)';
-    c.lineWidth = 0.5;
-    for (let i = 1; i < 8; i++) {
-      c.beginPath();
-      c.moveTo((i * S) / 8, 0);
-      c.lineTo((i * S) / 8, S);
-      c.moveTo(0, (i * S) / 8);
-      c.lineTo(S, (i * S) / 8);
-      c.stroke();
-    }
-    // La carte est centrée sur notre navire (la mer se replie sur elle-même).
-    const X = (x: number) => S / 2 + ecart(nav.x, x) * k;
-    const Y = (y: number) => S / 2 + ecart(nav.y, y) * k;
-    const e = etageDe(nav.graine, nav.etage);
-    for (const ile of e.iles) {
-      if (!nav.vues.includes(ile.id)) continue;
-      c.fillStyle = '#7a8f4a';
-      c.strokeStyle = '#4a3a1a';
-      c.beginPath();
-      c.arc(X(ile.x), Y(ile.y), Math.max(2.5, ile.r * k * 2), 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#3a2a10';
-      c.font = 'italic 8px Georgia, serif';
-      const px = X(ile.x);
-      c.textAlign = px < 60 ? 'left' : px > S - 60 ? 'right' : 'center';
-      c.fillText(ile.nom, X(ile.x), Y(ile.y) - 6);
-    }
-    for (const m of e.maelstroms) {
-      if (distanceMer(nav.x, nav.y, m.x, m.y) > 20000) continue;
-      c.strokeStyle = '#1f4f7a';
-      c.beginPath();
-      for (let a = 0; a < 12; a += 0.3) c.lineTo(X(m.x) + Math.cos(a) * a * 0.5, Y(m.y) + Math.sin(a) * a * 0.5);
-      c.stroke();
-    }
-    for (const n of naviresEnVue(nav, new Date())) {
-      if (distanceMer(nav.x, nav.y, n.x, n.y) > 12000) continue;
-      c.fillStyle = n.suit ? '#2a7a3a' : '#5a3a1a';
-      c.beginPath();
-      c.arc(X(n.x), Y(n.y), 2, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.save();
-    c.translate(S / 2, S / 2);
-    c.rotate(nav.cap);
-    c.fillStyle = '#b3261e';
-    c.beginPath();
-    c.moveTo(0, -7);
-    c.lineTo(4, 5);
-    c.lineTo(-4, 5);
-    c.closePath();
-    c.fill();
-    c.restore();
-  }, [nav]);
-  return <canvas ref={ref} class="carte-marine" width={300} height={300} aria-label={t('marine.carte')} />;
+    let lien: string | undefined;
+    void (async () => {
+      const { carteId: id } = await assurerCarteMer(base, d, dessinerFondMer);
+      setCarteId(id);
+      const img = await lireImage(base, id);
+      if (img) setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+    })();
+    const mesurer = () => setW(boite.current?.clientWidth ?? 340);
+    mesurer();
+    addEventListener('resize', mesurer);
+    return () => {
+      removeEventListener('resize', mesurer);
+      if (lien) URL.revokeObjectURL(lien);
+    };
+  }, []);
+  // Le cadrage : un étage remplit la largeur ; zoomé, la vue se centre sur le navire (s'il est sur cet étage).
+  const P = dims.parEtage;
+  const s = (W / P) * zoom;
+  const col = vu % cols;
+  const rang = Math.floor(vu / cols);
+  const ici = vu === nav.etage;
+  const cx = ici ? nav.x / 160_000 : 0.5;
+  const cy = ici ? nav.y / 160_000 : 0.5;
+  const borne = (v: number) => Math.max(0, Math.min(P * (1 - 1 / zoom), v));
+  const ox = col * P + borne(cx * P - P / zoom / 2);
+  const oy = rang * P + borne(cy * P - P / zoom / 2);
+  return (
+    <div class="carte-mer-plein" role="dialog" aria-label={t('marine.carte')}>
+      <div class="carte-mer-haut">
+        <strong>{d.nom}</strong>
+        <button class="choix mini" onClick={onFermer} aria-label={t('commun.fermer')}>
+          ✕
+        </button>
+      </div>
+      <div ref={boite} class="carte-mer-cadre" style={{ height: `${W}px` }}>
+        {url ? (
+          <div class="carte-mer-plan" style={{ width: `${dims.largeur}px`, height: `${dims.hauteur}px`, transform: `scale(${s}) translate(${-ox}px, ${-oy}px)` }}>
+            <img src={url} alt="" width={dims.largeur} height={dims.hauteur} draggable={false} />
+            <SurcoucheMer carte={dims} donjonId={d.id} s={s} navFournie={nav} navire />
+          </div>
+        ) : (
+          <p class="contexte carte-attente">{t('marine.carteDessin')}</p>
+        )}
+      </div>
+      <div class="rangee carte-mer-boutons">
+        {etages > 1 &&
+          Array.from({ length: etages }, (_, e) => (
+            <button key={e} class={vu === e ? 'choix mini actif' : 'choix mini'} onClick={() => setVu(e)}>
+              {t('marine.etageCourt', { n: e + 1 })}
+              {e === nav.etage ? ' ⛵' : ''}
+            </button>
+          ))}
+        {[1, 2, 4].map((z) => (
+          <button key={z} class={zoom === z ? 'choix mini actif' : 'choix mini'} onClick={() => setZoom(z)}>
+            ×{z}
+          </button>
+        ))}
+      </div>
+      {carteId && (
+        <Bouton discret onClick={() => ouvrirCarte({ carteId })}>
+          {t('marine.ouvrirAtlas')}
+        </Bouton>
+      )}
+    </div>
+  );
 }
 
-const km = (m: number) => (m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
+/** 6.60 : l'escale : la chaloupe touche la grève. L'île, sa taille, son maître ; la prendre si elle n'en a pas. */
+function PanneauEscale({
+  d,
+  ile,
+  lieu,
+  marquee,
+  onPrendre,
+  onMarquer,
+  onRembarquer,
+}: {
+  d: Donjon;
+  ile: Ile;
+  lieu: Lieu | undefined;
+  marquee: boolean;
+  onPrendre: () => void;
+  onMarquer: () => void;
+  onRembarquer: () => void;
+}) {
+  const [refus, setRefus] = useState(false);
+  const proprio = proprietaireDe(ile, lieu);
+  return (
+    <div class="carte escale" aria-live="polite">
+      <h2>🏝️ {ile.nom}</h2>
+      <p class="contexte">{t('marine.ileTaille', { taille: t(`ile.taille.${lieu?.taille ?? tailleIle(ile)}`) })}</p>
+      {proprio ? (
+        <p class="escale-proprio">
+          {proprio !== 'compagnie' && <PetitPavillon p={proprio} />}
+          {proprio === 'compagnie' ? t('marine.aLaCompagnie') : t('marine.appartient', { qui: nomProprietaire(proprio) })}
+        </p>
+      ) : refus ? (
+        <p class="contexte">{t('marine.sansMaitre')}</p>
+      ) : (
+        <div class="escale-question">
+          <p>{t('marine.devenirProprio', { ile: ile.nom })}</p>
+          <div class="rangee">
+            <Bouton onClick={onPrendre}>{t('marine.oui')}</Bouton>
+            <Bouton discret onClick={() => setRefus(true)}>
+              {t('marine.non')}
+            </Bouton>
+          </div>
+        </div>
+      )}
+      <div class="rangee">
+        {!marquee && (
+          <Bouton discret onClick={onMarquer}>
+            📍 {t('marine.marquer')}
+          </Bouton>
+        )}
+        <Bouton discret onClick={onRembarquer}>
+          🚣 {t('marine.rembarquer')}
+        </Bouton>
+      </div>
+      <p class="contexte escale-mer">{t('marine.escaleDe', { nom: d.nom })}</p>
+    </div>
+  );
+}
+
+type Escale = { ile: Ile; phase: 'aller' | 'terre' | 'retour'; debut: number };
+const DUREE_CANOT = 9;
 
 export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon; onPlonger: (d: Donjon) => void; onSortir: () => void }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const boussole = useRef<HTMLCanvasElement>(null);
+  const reg = useReglages();
   const [erreur, setErreur] = useState(false);
   const [carte, setCarte] = useState(false);
   const [message, setMessage] = useState<string>();
   // Ce qui change à chaque image vit dans des refs ; l'affichage se rafraîchit quatre fois par seconde.
   const navRef = useRef<Navigation>(navigationDe(initial));
   const [nav, setNav] = useState(navRef.current);
+  const dRef = useRef(initial);
   const barre = useRef(0);
   const orbite = useRef({ yaw: 0, glisse: false, x: 0, retour: 0 });
+  const horloge = useRef(0);
+  // L'escale en chaloupe, et les îles marquées sur la carte.
+  const escaleRef = useRef<Escale | undefined>(undefined);
+  const [escale, setEscale] = useState<Escale>();
+  const [lieuEscale, setLieuEscale] = useState<Lieu>();
+  const [marquees, setMarquees] = useState<string[]>([]);
+  // La météo du jour (celle de la quête ; sans quête, une météo de saison).
+  const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
+  const meteoRef = useRef(tempsEnMer(undefined));
+  useEffect(() => {
+    void lireEtat(base).then((e) => {
+      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tropical', saisonReelle(new Date()), undefined, Math.random).type;
+      setTypeMeteo(m);
+      meteoRef.current = tempsEnMer(m);
+    });
+    void ilesMarquees(base, initial).then(setMarquees);
+  }, []);
+  const meteoVue = meteoDuDonjon(typeMeteo, reg.donjonMeteos);
 
   const noter = (evs: Evenement[]) => {
     for (const e of evs) {
@@ -279,7 +417,16 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       void noterDonjon(base, `${initial.nom} : ${texte}`, e.sorte === 'terre' ? 'note' : 'lieu');
     }
   };
-  const garder = (n: Navigation) => enregistrerDonjon(base, { ...initial, mer: { ...initial.mer!, nav: { ...n, maj: new Date().toISOString() } } });
+  /** Enregistrer : la carte et l'épingle (réglées aussi depuis l'Atlas) sont relues, pas écrasées. */
+  const garder = async (n: Navigation) => {
+    const actuel = (await base.donjons.get(initial.id))?.mer?.nav;
+    const nn: Navigation = { ...n, maj: new Date().toISOString() };
+    if (actuel?.carteId) nn.carteId = actuel.carteId;
+    if (actuel?.epingle !== undefined) nn.epingle = actuel.epingle;
+    else delete nn.epingle;
+    navRef.current = { ...navRef.current, ...(nn.carteId ? { carteId: nn.carteId } : {}) };
+    return enregistrerDonjon(base, { ...dRef.current, mer: { ...dRef.current.mer!, nav: nn } });
+  };
 
   // Au retour : le temps a passé, le navire a fait route.
   useEffect(() => {
@@ -313,9 +460,10 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     let id = 0;
     let avant = performance.now();
     let affiche = 0;
-    // La voilure et l'ancre suivent les ordres, sans hâte ; le sillage se souvient.
+    // La voilure et l'ancre suivent les ordres, sans hâte ; le sillage se souvient ; la caméra suit le cap avec un temps de retard.
     let allureVue = navRef.current.allure;
     let ancre = navRef.current.allure === 0 ? 1 : 0;
+    let camCap = navRef.current.cap;
     const sillage: { x: number; y: number; t: number; v: number }[] = [];
     const t0 = performance.now();
     const boucle = (ms: number) => {
@@ -327,6 +475,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       const dt = Math.min(0.1, (ms - avant) / 1000);
       avant = ms;
       const s = (ms - t0) / 1000;
+      horloge.current = s;
       const n0 = navRef.current;
       const cible = n0.allure;
       allureVue += Math.sign(cible - allureVue) * Math.min(Math.abs(cible - allureVue), dt / 3.5);
@@ -340,21 +489,30 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       if (r.evenements.length) noter(r.evenements);
       const n = navRef.current;
       if (!sillage.length || distanceMer(sillage[0]!.x, sillage[0]!.y, n.x, n.y) > 6 || r.evenements.some((e) => e.sorte === 'maelstrom')) {
-        if (r.evenements.some((e) => e.sorte === 'maelstrom')) sillage.length = 0;
+        if (r.evenements.some((e) => e.sorte === 'maelstrom')) {
+          sillage.length = 0;
+          camCap = n.cap;
+        }
         sillage.unshift({ x: n.x, y: n.y, t: s, v: Math.min(1, v / (5 * NOEUD)) });
         if (sillage.length > 16) sillage.pop();
       }
-      // La caméra : derrière le navire, ou là où le doigt l'a emmenée (elle revient doucement).
+      // La caméra : elle suit le cap avec un peu de retard (on voit le navire virer), puis se replace dans son
+      // sillage. Tirée du doigt, elle y revient seule après un instant ; tenir la barre la ramène tout de suite.
+      camCap += virer(camCap, n.cap) * (1 - Math.exp(-dt * 1.3));
       const o = orbite.current;
-      if (!o.glisse && s > o.retour) o.yaw *= Math.pow(0.4, dt);
-      const regard = n.cap + o.yaw;
+      // Pendant que la chaloupe est à l'eau, la caméra se décale un peu pour la voir filer vers la grève.
+      if (escaleRef.current && escaleRef.current.phase !== 'terre' && !o.glisse && !barre.current) o.yaw += (0.6 - o.yaw) * (1 - Math.exp(-dt * 0.8));
+      else if (barre.current && !o.glisse) o.yaw *= Math.pow(0.03, dt);
+      else if (!o.glisse && s > o.retour) o.yaw *= Math.pow(0.12, dt);
+      const regard = camCap + o.yaw;
       const fx = Math.sin(regard);
       const fz = -Math.cos(regard);
       const dist = 52;
       const camX = n.x - fx * dist;
       const camZ = n.y - fz * dist;
       // La houle sous le navire : il pilonne, tangue, roule ; il gîte un peu sous la toile et dans les virages.
-      const hm = (dx: number, dz: number) => hauteurMer(n.x + dx, n.y + dz, s);
+      const mt = meteoRef.current;
+      const hm = (dx: number, dz: number) => hauteurMer(n.x + dx, n.y + dz, s, 4, mt.houle);
       const sx = Math.sin(n.cap);
       const sz = -Math.cos(n.cap);
       const avantH = hm(sx * 13, sz * 13);
@@ -365,28 +523,58 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       const tangage = Math.atan2(avantH - arriereH, 26) * 0.9;
       const roulis = Math.atan2(babH - tribH, 8) * 0.7 + allureVue * 0.025 + barre.current * Math.min(1, v / 2) * 0.05;
       const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
-      const e = etageDe(n.graine, n.etage);
+      // Le gris du mauvais temps voile le ciel et éteint le soleil.
+      const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
+      const e = etageDe(n.graine, n.etage, etagesDe(n));
       const relX = (x: number) => ecart(camX, x);
       const relZ = (z: number) => ecart(camZ, z);
+      // La chaloupe : du flanc du navire à la grève (et retour), à la rame.
+      const es = escaleRef.current;
+      let chaloupe: Scene['chaloupe'];
+      if (es) {
+        const flanc = { x: n.x + Math.cos(n.cap) * 7, y: n.y + Math.sin(n.cap) * 7 };
+        const dx = ecart(es.ile.x, flanc.x);
+        const dy = ecart(es.ile.y, flanc.y);
+        const l = Math.hypot(dx, dy) || 1;
+        const rive = es.ile.r * formeIle(es.ile)(relevement(es.ile.x, es.ile.y, flanc.x, flanc.y)) + 6;
+        const greve = { x: es.ile.x + (dx / l) * rive, y: es.ile.y + (dy / l) * rive };
+        const k = Math.min(1, (s - es.debut) / DUREE_CANOT);
+        const lisse = k * k * (3 - 2 * k);
+        const f = es.phase === 'aller' ? lisse : es.phase === 'terre' ? 1 : 1 - lisse;
+        const px = flanc.x + ecart(flanc.x, greve.x) * f;
+        const py = flanc.y + ecart(flanc.y, greve.y) * f;
+        const capC = relevement(flanc.x, flanc.y, greve.x, greve.y) + (es.phase === 'retour' ? Math.PI : 0);
+        chaloupe = { pos: [relX(px), hauteurMer(px, py, s, 4, mt.houle) * 0.9, relZ(py)], cap: capC, roulis: Math.sin(s * 1.7) * 0.06 };
+        if (k >= 1 && es.phase === 'aller') {
+          escaleRef.current = { ...es, phase: 'terre' };
+          setEscale(escaleRef.current);
+        }
+        if (k >= 1 && es.phase === 'retour') {
+          escaleRef.current = undefined;
+          setEscale(undefined);
+        }
+      }
       const scene: Scene = {
         t: s,
         camH: 15,
         off: [((camX % 2048) + 2048) % 2048, ((camZ % 2048) + 2048) % 2048],
         avant: [fx * dist + fx * 8, 5.5 - 15, fz * dist + fz * 8],
         soleil: as.dir,
-        coulSoleil: as.coul,
-        zenith: as.zenith,
-        horizon: as.horizon,
+        coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
+        zenith: melanger(as.zenith, gris, mt.gris),
+        horizon: melanger(as.horizon, gris, mt.gris * 0.85),
         nuit: as.nuit,
-        visibilite: 16000,
-        couverture: 0.52,
+        visibilite: mt.visibilite,
+        couverture: mt.couverture,
+        houle: mt.houle,
         moi: { pos: [relX(n.x), pil, relZ(n.y)], cap: n.cap, roulis, tangage, pavillon: n.pavillon, allure: allureVue, ancre, profondeur: 18 },
         autres: naviresEnVue(n, new Date())
-          .filter((a) => distanceMer(n.x, n.y, a.x, a.y) < 9000)
-          .map((a) => ({ pos: [relX(a.x), hauteurMer(a.x, a.y, s) * 0.8, relZ(a.y)] as V3, cap: a.cap, roulis: Math.sin(s * 0.7 + a.phase) * 0.04, tangage: Math.sin(s * 0.5 + a.phase) * 0.03, pavillon: a.pavillon, allure: a.suit ? allureVue : 3 })),
-        iles: e.iles.filter((i) => ileVisible(distanceMer(camX, camZ, i.x, i.y) - i.r, i.h)).map((i) => ({ ile: i, pos: [relX(i.x), 0, relZ(i.y)] as V3 })),
+          .filter((a) => distanceMer(n.x, n.y, a.x, a.y) < Math.min(9000, mt.visibilite * 1.2))
+          .map((a) => ({ pos: [relX(a.x), hauteurMer(a.x, a.y, s, 4, mt.houle) * 0.8, relZ(a.y)] as V3, cap: a.cap, roulis: Math.sin(s * 0.7 + a.phase) * 0.04 * mt.houle, tangage: Math.sin(s * 0.5 + a.phase) * 0.03 * mt.houle, pavillon: a.pavillon, allure: a.suit ? allureVue : 3 })),
+        iles: e.iles.filter((i) => ileVisible(distanceMer(camX, camZ, i.x, i.y) - i.r, i.h, Math.max(0.05, mt.visibilite / 16000))).map((i) => ({ ile: i, pos: [relX(i.x), 0, relZ(i.y)] as V3 })),
         sillage: sillage.map((p) => [relX(p.x), relZ(p.y), s - p.t, p.v]),
         maelstroms: e.maelstroms.filter((q) => distanceMer(camX, camZ, q.x, q.y) < 6000).map((q) => [relX(q.x), relZ(q.y), 1500, 1]),
+        ...(chaloupe ? { chaloupe } : {}),
       };
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
@@ -412,6 +600,11 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   };
   const toile_ = (d: number) =>
     changer((n) => {
+      // On ne lève pas l'ancre tant que la chaloupe est à l'eau.
+      if (escaleRef.current && n.allure === 0 && d > 0) {
+        setMessage(t('marine.attendreChaloupe'));
+        return n;
+      }
       const a = Math.max(0, Math.min(3, n.allure + d)) as Allure;
       if (a !== n.allure) {
         const texte = a === 0 ? t('marine.ancreJetee') : n.allure === 0 ? t('marine.ancreLevee') : t(`marine.allure.${a}`);
@@ -463,17 +656,57 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     },
     onPointerUp: () => {
       orbite.current.glisse = false;
-      orbite.current.retour = performance.now() / 1000 + 4;
+      // Une seconde et demie, puis la caméra revient derrière le navire (sur la même horloge que la boucle).
+      orbite.current.retour = horloge.current + 1.5;
     },
   };
 
+  // L'escale : sortir la chaloupe, toucher terre (le lieu du carnet naît), rembarquer.
+  const sortirChaloupe = async (ile: Ile) => {
+    escaleRef.current = { ile, phase: 'aller', debut: horloge.current };
+    setEscale(escaleRef.current);
+    setMessage(t('marine.chaloupeALEau'));
+    setLieuEscale(await lieuDeLIle(base, initial.id, ile.id));
+  };
+  useEffect(() => {
+    if (escale?.phase !== 'terre') return;
+    void (async () => {
+      const lieu = await lieuPourIle(base, initial.id, escale.ile);
+      setLieuEscale(lieu);
+      const texte = t('marine.accoste', { ile: escale.ile.nom });
+      setMessage(texte);
+      void noterDonjon(base, `${initial.nom} : ${texte}`, 'lieu');
+    })();
+  }, [escale?.phase]);
+  const prendre = async (ile: Ile) => {
+    const lieu = await prendreIle(base, initial.id, ile);
+    setLieuEscale(lieu);
+    const texte = t('marine.ileAPrise', { ile: ile.nom });
+    setMessage(texte);
+    void noterDonjon(base, `${initial.nom} : ${texte}`, 'lieu');
+  };
+  const marquer = async (ile: Ile) => {
+    setMessage(t('marine.carteDessin'));
+    await garder(navRef.current);
+    const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
+    const { d, carteId } = await assurerCarteMer(base, actuel, dessinerFondMer);
+    dRef.current = d;
+    navRef.current = { ...navRef.current, carteId };
+    const lieu = await marquerIle(base, d, carteId, ile);
+    if (escale) setLieuEscale(lieu);
+    setMarquees(await ilesMarquees(base, d));
+    setMessage(t('marine.marquee', { ile: ile.nom }));
+  };
+
+  const etages = etagesDe(nav);
   const proche = ilePlusProche(nav);
   const voisins = naviresEnVue(nav, new Date())
     .map((n) => ({ ...n, d: distanceMer(nav.x, nav.y, n.x, n.y) }))
     .sort((a, b) => a.d - b.d);
   const aPortee = voisins.find((n) => n.d < PORTEE_VOIX);
-  const maelstrom = etageDe(nav.graine, nav.etage).maelstroms.map((m) => ({ m, d: distanceMer(nav.x, nav.y, m.x, m.y) })).find((x) => x.d < 5000);
-  const vueIle = proche && nav.vues.includes(proche.ile.id) && ileVisible(proche.plage, proche.ile.h);
+  const maelstrom = etageDe(nav.graine, nav.etage, etages).maelstroms.map((m) => ({ m, d: distanceMer(nav.x, nav.y, m.x, m.y) })).find((x) => x.d < 5000);
+  const vueIle = proche && nav.vues.includes(proche.ile.id) && ileVisible(proche.plage, proche.ile.h, Math.max(0.05, tempsEnMer(typeMeteo).visibilite / 16000));
+  const auMouillage = nav.allure === 0 && proche && proche.plage < PORTEE_ACCOSTAGE;
 
   return (
     <section class="ecran donjon marine">
@@ -484,13 +717,16 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           <p>
             <strong>{capDegres(nav.cap)}°</strong> · {t('marine.noeuds', { n: ALLURES[nav.allure] })}
           </p>
-          <p class="contexte">{t('marine.etage', { n: nav.etage + 1, total: ETAGES_MER })}</p>
+          <p class="contexte">
+            {etages > 1 ? t('marine.etage', { n: nav.etage + 1, total: etages }) : t('marine.uneMer')}
+            {typeMeteo ? ` · ${nomType(typeMeteo)}` : ''}
+          </p>
           <p class="contexte">{vueIle && proche ? t('marine.ile', { ile: proche.ile.nom, d: km(proche.plage), cap: capDegres(proche.cap) }) : t('marine.horizon')}</p>
         </div>
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('marine.vueAria')} />}
-        {carte && <CarteMarine nav={nav} />}
+        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
       {maelstrom && <p class="carte info">🌀 {t('marine.maelstromProche', { d: km(maelstrom.d), n: maelstrom.m.vers + 1, cap: capDegres(relevement(nav.x, nav.y, maelstrom.m.x, maelstrom.m.y)) })}</p>}
@@ -509,6 +745,22 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         </button>
       </div>
       <p class="contexte marine-allure">{nav.allure === 0 ? t('marine.aLAncre') : t(`marine.allure.${nav.allure}`)}</p>
+      {escale?.phase === 'terre' && (
+        <PanneauEscale
+          d={initial}
+          ile={escale.ile}
+          lieu={lieuEscale}
+          marquee={marquees.includes(escale.ile.id)}
+          onPrendre={() => void prendre(escale.ile)}
+          onMarquer={() => void marquer(escale.ile)}
+          onRembarquer={() => {
+            escaleRef.current = { ...escale, phase: 'retour', debut: horloge.current };
+            setEscale(escaleRef.current);
+            setMessage(t('marine.retourBord'));
+          }}
+        />
+      )}
+      {escale && escale.phase !== 'terre' && <p class="contexte marine-allure">🚣 {escale.phase === 'aller' ? t('marine.versLaGreve', { ile: escale.ile.nom }) : t('marine.retourBord')}</p>}
       {aPortee && (
         <div class="carte marine-voisin">
           <PetitPavillon p={aPortee.pavillon} />
@@ -530,9 +782,19 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         </div>
       )}
       {nav.suiveurs.length > 0 && <p class="contexte">{t('marine.suiveurs', { n: nav.suiveurs.length })}</p>}
+      <div class="rangee">
+        {auMouillage && !escale && (
+          <Bouton onClick={() => void sortirChaloupe(proche.ile)}>🚣 {t('marine.sortirChaloupe')}</Bouton>
+        )}
+        {vueIle && proche && !marquees.includes(proche.ile.id) && !escale && (
+          <Bouton discret onClick={() => void marquer(proche.ile)}>
+            📍 {t('marine.marquerIle', { ile: proche.ile.nom })}
+          </Bouton>
+        )}
+      </div>
       <div class="rangee marine-options">
-        <button class={carte ? 'choix mini actif' : 'choix mini'} aria-pressed={carte} onClick={() => setCarte(!carte)}>
-          {t('marine.carte')}
+        <button class="choix mini" onClick={() => setCarte(true)}>
+          🗺️ {t('marine.carte')}
         </button>
         {ECHELLES.map((e) => (
           <button key={e} class={nav.echelle === e ? 'choix mini actif' : 'choix mini'} onClick={() => changer((n) => ({ ...n, echelle: e as Echelle }))}>
@@ -554,23 +816,14 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         </span>
       </label>
       <div class="rangee">
-        {proche && proche.plage < PORTEE_ACCOSTAGE && (
-          <Bouton
-            onClick={() => {
-              const texte = t('marine.accoste', { ile: proche.ile.nom });
-              setMessage(texte);
-              void noterDonjon(base, `${initial.nom} : ${texte}`, 'lieu');
-            }}
-          >
-            ⛵ {t('marine.accoster')}
-          </Bouton>
-        )}
-        {nav.allure === 0 && (
+        {nav.allure === 0 && !escale && (
           <Bouton
             discret
             onClick={async () => {
-              const n = { ...navRef.current, plongee: true, maj: new Date().toISOString() };
-              const d = await enregistrerDonjon(base, { ...initial, mer: { ...initial.mer!, nav: n } });
+              await garder(navRef.current);
+              const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
+              const n = { ...actuel.mer!.nav!, plongee: true, maj: new Date().toISOString() };
+              const d = await enregistrerDonjon(base, { ...actuel, mer: { ...actuel.mer!, nav: n } });
               void noterDonjon(base, t('mer.journalPlonge', { nom: initial.nom }), 'lieu');
               onPlonger(d);
             }}
@@ -589,6 +842,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           {t('marine.quitter')}
         </Bouton>
       </div>
+      {carte && <CarteMerPlein d={dRef.current} nav={nav} onFermer={() => setCarte(false)} />}
     </section>
   );
 }

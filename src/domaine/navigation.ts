@@ -41,6 +41,42 @@ export interface Ile {
   graine: number;
 }
 
+/**
+ * 6.60 : la forme d'une île (la même en 3D et sur la carte) : le facteur du rayon de sa plage selon l'angle
+ * (0 = le nord, dans le sens des aiguilles), au plus 1 : le rivage ne dépasse jamais `r`.
+ */
+export function formeIle(ile: Pick<Ile, 'graine'>): (a: number) => number {
+  let s = ile.graine || 1;
+  const h = () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+  const bosses = Array.from({ length: 6 }, () => [h() * Math.PI * 2, 0.15 + h() * 0.25, 1 + Math.floor(h() * 3)] as const);
+  const brut = (a: number) => 1 + bosses.reduce((t, [ph, amp, f]) => t + Math.sin(a * f + ph) * amp * 0.5, 0);
+  let max = 0;
+  for (let k = 0; k < 96; k++) max = Math.max(max, brut((k / 96) * Math.PI * 2));
+  return (a) => Math.max(0.35, brut(a) / max);
+}
+
+const formes = new Map<number, (a: number) => number>();
+/** 6.60 : le rayon du rivage d'une île, vu depuis (x, y) : c'est là que le navire mouille. */
+export function rivage(ile: Ile, x: number, y: number): number {
+  let f = formes.get(ile.graine);
+  if (!f) formes.set(ile.graine, (f = formeIle(ile)));
+  return ile.r * f(relevement(ile.x, ile.y, x, y));
+}
+
+/** 6.60 : la taille d'une île, d'après le rayon de sa plage. */
+export type TailleIle = 'petite' | 'moyenne' | 'grande';
+export const TAILLES_ILE: TailleIle[] = ['petite', 'moyenne', 'grande'];
+export const tailleIle = (ile: Pick<Ile, 'r'>): TailleIle => (ile.r < 900 ? 'petite' : ile.r < 1800 ? 'moyenne' : 'grande');
+
+/** 6.60 : environ une île sur trois appartient déjà à une nation (ou aux pirates) ; les autres sont libres. */
+export function proprietaireIle(ile: Pick<Ile, 'graine'>): Pavillon | undefined {
+  const g = Math.floor(ile.graine);
+  return g % 3 === 0 ? PAVILLONS[Math.floor(g / 3) % PAVILLONS.length] : undefined;
+}
+
 export interface Maelstrom {
   x: number;
   y: number;
@@ -85,7 +121,20 @@ export interface Navigation {
   vues: string[];
   /** Plongé : on marche sur le fond, le navire à l'ancre au-dessus. */
   plongee?: boolean;
+  /** 6.60 : le nombre d'étages de cette mer (1 à 4 ; absent : 4, comme en 6.59). */
+  etages?: number;
+  /** 6.60 : la route récente, un point par mille parcouru : [x, y, étage] à la suite. */
+  route?: number[];
+  /** 6.60 : la carte de l'Atlas de cette mer, et le navire épinglé dessus. */
+  carteId?: string;
+  epingle?: boolean;
 }
+
+/** Le nombre d'étages d'une mer. */
+export const etagesDe = (n: Pick<Navigation, 'etages'>) => Math.max(1, Math.min(ETAGES_MER, Math.round(n.etages ?? ETAGES_MER)));
+/** La route garde au plus tant de points (un par mille, 400 milles environ). */
+export const ROUTE_MAX = 400;
+const PAS_ROUTE = 1852;
 
 const NOMS_ILES = [
   'Isla Tortuga', 'L’île aux Perroquets', 'Le Rocher du Pendu', 'Cayo Esmeralda', 'L’île de la Vierge Noire', 'Las Calaveras', 'L’île aux Sept Palmiers',
@@ -114,7 +163,7 @@ export const relevement = (ax: number, ay: number, bx: number, by: number) => {
 };
 
 /** Un étage : ses îles bien espacées (12 à 16 km au moins), ses deux maelströms, ses navires. */
-export function genererEtage(graine: number, etage: number): Etage {
+export function genererEtage(graine: number, etage: number, etages = ETAGES_MER): Etage {
   const h: Hasard = hasardAGraine(graine * 7 + etage * 101 + 3);
   const iles: Ile[] = [];
   const nb = 12 + Math.floor(h() * 5);
@@ -126,7 +175,9 @@ export function genererEtage(graine: number, etage: number): Etage {
     iles.push({ id: `e${etage}i${iles.length}`, nom: NOMS_ILES[Math.floor(h() * NOMS_ILES.length)]!, x, y, r, h: 30 + r * (0.06 + h() * 0.2), graine: Math.floor(h() * 1e6) });
   }
   const maelstroms: Maelstrom[] = [];
-  for (const vers of [(etage + 1) % ETAGES_MER, (etage + ETAGES_MER - 1) % ETAGES_MER]) {
+  // Un maelström vers l'étage suivant et un vers le précédent (un seul s'il n'y a que deux étages, aucun pour un seul).
+  const versListe = etages <= 1 ? [] : etages === 2 ? [1 - etage] : [(etage + 1) % etages, (etage + etages - 1) % etages];
+  for (const vers of versListe) {
     for (let essai = 0; essai < 50; essai++) {
       const x = h() * COTE_MER;
       const y = h() * COTE_MER;
@@ -153,10 +204,10 @@ export function genererEtage(graine: number, etage: number): Etage {
 }
 
 const cache = new Map<string, Etage>();
-export function etageDe(graine: number, etage: number): Etage {
-  const k = `${graine}:${etage}`;
+export function etageDe(graine: number, etage: number, etages = ETAGES_MER): Etage {
+  const k = `${graine}:${etage}:${etages}`;
   let e = cache.get(k);
-  if (!e) cache.set(k, (e = genererEtage(graine, etage)));
+  if (!e) cache.set(k, (e = genererEtage(graine, etage, etages)));
   return e;
 }
 
@@ -173,7 +224,7 @@ export function positionNavire(n: NavireCroise, t: number): { x: number; y: numb
 /** Le temps du monde : les secondes depuis le 1er janvier 2026 (le même pour tous les navires). */
 export const tempsMonde = (quand: Date) => (quand.getTime() - Date.UTC(2026, 0, 1)) / 1000;
 
-export function nouvelleNavigation(h: Hasard, pavillon: Pavillon = 'flibustier', maintenant = new Date()): Navigation {
+export function nouvelleNavigation(h: Hasard, pavillon: Pavillon = 'flibustier', maintenant = new Date(), etages = ETAGES_MER): Navigation {
   const graine = Math.floor(h() * 1e9);
   const e = etageDe(graine, 0);
   // On part près d'une île (à 3 km de sa plage), le cap au large.
@@ -191,6 +242,7 @@ export function nouvelleNavigation(h: Hasard, pavillon: Pavillon = 'flibustier',
     pavillon,
     suiveurs: [],
     vues: [ile.id],
+    etages,
   };
 }
 
@@ -201,10 +253,10 @@ export interface Evenement {
 }
 
 /** L'île la plus proche, et sa distance à la plage. */
-export function ilePlusProche(n: Pick<Navigation, 'graine' | 'etage' | 'x' | 'y'>): { ile: Ile; plage: number; cap: number } | undefined {
+export function ilePlusProche(n: Pick<Navigation, 'graine' | 'etage' | 'x' | 'y' | 'etages'>): { ile: Ile; plage: number; cap: number } | undefined {
   let best: { ile: Ile; plage: number; cap: number } | undefined;
-  for (const ile of etageDe(n.graine, n.etage).iles) {
-    const d = distanceMer(n.x, n.y, ile.x, ile.y) - ile.r;
+  for (const ile of etageDe(n.graine, n.etage, etagesDe(n)).iles) {
+    const d = distanceMer(n.x, n.y, ile.x, ile.y) - rivage(ile, n.x, n.y);
     if (!best || d < best.plage) best = { ile, plage: d, cap: relevement(n.x, n.y, ile.x, ile.y) };
   }
   return best;
@@ -228,6 +280,15 @@ export function naviguer(n: Navigation, dt: number, barre: number, vitesse = ALL
   if (barre && v > 0.05) cap = (((cap + barre * VIRAGE * (0.35 + (0.65 * n.allure) / 3) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   let { x, y, etage, allure } = n;
   const vues = [...n.vues];
+  const nb = etagesDe(n);
+  const route = [...(n.route ?? [])];
+  const noter = () => {
+    const k = route.length - 3;
+    if (k < 0 || route[k + 2] !== etage || Math.hypot(ecart(route[k]!, x), ecart(route[k + 1]!, y)) >= PAS_ROUTE) {
+      route.push(Math.round(x), Math.round(y), etage);
+      if (route.length > ROUTE_MAX * 3) route.splice(0, route.length - ROUTE_MAX * 3);
+    }
+  };
   // Par pas de 200 m au plus : on ne traverse ni une île ni un maelström sans les voir.
   let reste = v * dt;
   while (reste > 0) {
@@ -235,8 +296,8 @@ export function naviguer(n: Navigation, dt: number, barre: number, vitesse = ALL
     reste -= p;
     const nx = replier(x + Math.sin(cap) * p);
     const ny = replier(y - Math.cos(cap) * p);
-    const e = etageDe(n.graine, etage);
-    const plage = e.iles.find((i) => distanceMer(nx, ny, i.x, i.y) < i.r + 120);
+    const e = etageDe(n.graine, etage, nb);
+    const plage = e.iles.find((i) => distanceMer(nx, ny, i.x, i.y) < i.r + 120 && distanceMer(nx, ny, i.x, i.y) < rivage(i, nx, ny) + 120);
     if (plage) {
       allure = 0;
       ev.push({ sorte: 'ile', nom: plage.nom });
@@ -245,22 +306,25 @@ export function naviguer(n: Navigation, dt: number, barre: number, vitesse = ALL
     }
     x = nx;
     y = ny;
+    noter();
     const m = e.maelstroms.find((q) => distanceMer(x, y, q.x, q.y) < RAYON_MAELSTROM);
     if (m) {
       etage = m.vers;
       // On ressort de l'autre maelström, celui qui ramène, et l'on s'en écarte d'un mille.
-      const retour = etageDe(n.graine, etage).maelstroms.find((q) => q.vers === n.etage) ?? etageDe(n.graine, etage).maelstroms[0]!;
+      const ailleurs = etageDe(n.graine, etage, nb).maelstroms;
+      const retour = ailleurs.find((q) => q.vers === n.etage) ?? ailleurs[0] ?? m;
       x = replier(retour.x + Math.sin(cap) * 1800);
       y = replier(retour.y - Math.cos(cap) * 1800);
       ev.push({ sorte: 'maelstrom', vers: etage });
+      noter();
     }
   }
-  for (const ile of etageDe(n.graine, etage).iles)
+  for (const ile of etageDe(n.graine, etage, nb).iles)
     if (!vues.includes(ile.id) && ileVisible(distanceMer(x, y, ile.x, ile.y) - ile.r, ile.h)) {
       vues.push(ile.id);
       ev.push({ sorte: 'terre', nom: ile.nom });
     }
-  return { nav: { ...n, x, y, cap, etage, allure, vues }, evenements: ev };
+  return { nav: { ...n, x, y, cap, etage, allure, vues, route }, evenements: ev };
 }
 
 /** Au retour : le navire a fait route pendant l'absence (en ligne droite, à son allure, à son échelle). */
@@ -274,7 +338,8 @@ export function rattraper(n: Navigation, maintenant = new Date()): { nav: Naviga
 /** Les navires de l'étage à cet instant, ceux qui nous suivent groupés derrière nous, en formation. */
 export function naviresEnVue(n: Navigation, quand: Date): (NavireCroise & { x: number; y: number; cap: number; suit: boolean })[] {
   const t = tempsMonde(quand);
-  const tous = Array.from({ length: ETAGES_MER }, (_, k) => etageDe(n.graine, k).navires).flat();
+  const nb = etagesDe(n);
+  const tous = Array.from({ length: nb }, (_, k) => etageDe(n.graine, k, nb).navires).flat();
   return tous
     .filter((m) => n.suiveurs.includes(m.id) || m.id.startsWith(`e${n.etage}n`))
     .map((m) => {
@@ -298,3 +363,29 @@ export function heler(n: Navigation, id: string): Navigation {
 
 /** Le cap en degrés, et ses huit points cardinaux. */
 export const capDegres = (cap: number) => Math.round(((cap * 180) / Math.PI + 360) % 360);
+
+/**
+ * 6.60 : l'heure d'arrivée estimée à l'île marquée la plus proche devant la proue (à ±35° du cap),
+ * à l'allure et à l'échelle du temps : les secondes réelles qu'il faudra, ou rien.
+ */
+export function arriveeEstimee(n: Navigation, marquees: readonly string[]): { ile: Ile; secondes: number } | undefined {
+  const v = ALLURES[n.allure] * NOEUD * n.echelle;
+  if (v <= 0) return undefined;
+  let best: { ile: Ile; d: number } | undefined;
+  for (const ile of etageDe(n.graine, n.etage, etagesDe(n)).iles) {
+    if (!marquees.includes(ile.id)) continue;
+    const d = distanceMer(n.x, n.y, ile.x, ile.y) - rivage(ile, n.x, n.y);
+    let da = Math.abs(relevement(n.x, n.y, ile.x, ile.y) - n.cap) % (2 * Math.PI);
+    if (da > Math.PI) da = 2 * Math.PI - da;
+    if (da > (35 * Math.PI) / 180 || d <= 0) continue;
+    if (!best || d < best.d) best = { ile, d };
+  }
+  return best ? { ile: best.ile, secondes: best.d / v } : undefined;
+}
+
+/** 6.60 : une île de cette mer, par son identifiant (« e2i5 »). */
+export function ileParId(n: Pick<Navigation, 'graine' | 'etages'>, id: string): Ile | undefined {
+  const e = Number(/^e(\d+)i/.exec(id)?.[1]);
+  if (!Number.isFinite(e)) return undefined;
+  return etageDe(n.graine, e, etagesDe(n)).iles.find((i) => i.id === id);
+}

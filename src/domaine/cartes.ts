@@ -146,6 +146,8 @@ export interface Carte {
   pions?: Pion[];
   cases?: number;
   round?: number;
+  /** 6.60 : la carte d'une mer (l'id de son donjon) : le navire et les îles aperçues s'y dessinent par-dessus. */
+  mer?: Id;
 }
 
 /**

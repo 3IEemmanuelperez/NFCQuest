@@ -7258,16 +7258,6 @@ main.grimoire-ouvert > [data-colonne='des'] {
   aspect-ratio: 4 / 3;
   border-radius: 10px;
 }
-.carte-marine {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  width: 46%;
-  height: auto;
-  border: 2px solid #6a4a1a;
-  border-radius: 6px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
-}
 .marine-commandes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -7311,6 +7301,189 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .marine-options {
   flex-wrap: wrap;
   margin: 0.4rem 0;
+}
+.surcouche-mer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.surcouche-mer .cm-eau3 {
+  fill: none;
+  stroke: rgba(70, 50, 25, 0.18);
+  stroke-width: 1;
+}
+.surcouche-mer .cm-eau2 {
+  fill: none;
+  stroke: rgba(70, 50, 25, 0.3);
+  stroke-width: 1;
+}
+.surcouche-mer .cm-eau1 {
+  fill: rgba(150, 190, 175, 0.35);
+  stroke: rgba(70, 50, 25, 0.45);
+  stroke-width: 1;
+}
+.surcouche-mer .cm-greve {
+  fill: #e3cf96;
+  stroke: #4a3216;
+  stroke-width: 1.6;
+}
+.surcouche-mer .cm-terre {
+  fill: #9fae6a;
+}
+.surcouche-mer .cm-mont {
+  fill: none;
+  stroke: #4a3216;
+  stroke-width: 1.2;
+}
+.surcouche-mer .cm-nom {
+  font: italic 12px Georgia, serif;
+  fill: #3a2410;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(240, 225, 190, 0.85);
+  stroke-width: 3px;
+}
+.surcouche-mer .cm-nom.marquee {
+  font-weight: 700;
+  fill: #7a1a12;
+}
+.surcouche-mer .cm-couronne {
+  font-size: 13px;
+  fill: #a8701e;
+  text-anchor: middle;
+}
+.surcouche-mer .cm-route {
+  fill: none;
+  stroke: #7a1a12;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  opacity: 0.8;
+}
+.surcouche-mer .cm-cap {
+  stroke: rgba(122, 26, 18, 0.55);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+}
+.surcouche-mer .cm-navire {
+  stroke: #2b1a0b;
+  stroke-width: 1.2;
+}
+.surcouche-mer .cm-navire.moi {
+  fill: #8a5a2b;
+}
+.surcouche-mer .cm-navire.autre {
+  fill: #b89a6a;
+}
+.surcouche-mer .cm-navire.suit {
+  fill: #5f8a4a;
+}
+.surcouche-mer .cm-vergue {
+  stroke: #f4ead0;
+  stroke-width: 2;
+}
+.surcouche-mer .cm-onde {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 2;
+  animation: cm-onde 2.4s ease-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes cm-onde {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surcouche-mer .cm-onde {
+    animation: none;
+  }
+}
+.surcouche-mer .cm-eta rect {
+  fill: rgba(245, 233, 200, 0.94);
+  stroke: #5a3d1c;
+  stroke-width: 1;
+}
+.surcouche-mer .cm-eta text {
+  font: italic 11px Georgia, serif;
+  fill: #3a2410;
+  text-anchor: middle;
+}
+.surcouche-mer .cm-eta .cm-eta-heure {
+  font-style: normal;
+  font-weight: 700;
+}
+.barre-mer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem 0;
+}
+.carte-mer-plein {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 12, 8, 0.96);
+  padding: max(0.8rem, env(safe-area-inset-top)) 0.8rem max(0.8rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.carte-mer-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f0e2bd;
+  font-family: Georgia, serif;
+}
+.carte-mer-cadre {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #6a4a1a;
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+  background: #e8d5a8;
+}
+.carte-mer-plan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.carte-mer-plan img {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.carte-mer-boutons {
+  flex-wrap: wrap;
+}
+.carte-mer-boutons button {
+  white-space: nowrap;
+}
+.escale {
+  border: 1px solid #c9952e;
+  background: linear-gradient(180deg, rgba(201, 149, 46, 0.12), rgba(0, 0, 0, 0));
+}
+.escale h2 {
+  font-family: Georgia, serif;
+  margin: 0 0 0.2rem;
+}
+.escale-proprio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.escale-mer {
+  margin-top: 0.4rem;
+  font-style: italic;
 }
 .mer-prof {
   display: inline-grid;

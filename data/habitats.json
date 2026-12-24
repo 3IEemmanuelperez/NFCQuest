@@ -453,6 +453,20 @@
       "Élémentaire de l’air",
       "Élémentaire du feu",
       "Djinn"
+    ],
+    "ile": [
+      "Pirate",
+      "Capitaine pirate",
+      "Crabe géant",
+      "Requin de récif",
+      "Merrow",
+      "Combattant sahuagin",
+      "Harpie",
+      "Serpent constricteur géant",
+      "Crocodile",
+      "Guenaude marine",
+      "Panthère",
+      "Tirailleur thalasséen"
     ]
   },
   "nuit": [

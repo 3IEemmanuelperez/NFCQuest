@@ -23,6 +23,7 @@ import {
   type Trajet,
 } from './voyage';
 import { cleNom, nomTypeLieu, type Lieu, type TypeLieu } from './lieux';
+import type { TailleIle } from './navigation';
 import {
   formatXp,
   libelleAdversaires,
@@ -482,6 +483,8 @@ export interface NouveauLieu {
   type: TypeLieu;
   eau: boolean;
   climat?: Climat;
+  /** 6.60 : la taille d'une île. */
+  taille?: TailleIle;
 }
 
 /** Les lieux du carnet, le plus récemment visité en premier. */
@@ -527,6 +530,7 @@ export async function arriver(
           type: choix.nouveau.type,
           eau: choix.nouveau.eau,
           ...(choix.nouveau.climat ? { climat: choix.nouveau.climat } : {}),
+          ...(choix.nouveau.type === 'ile' ? { taille: choix.nouveau.taille ?? 'moyenne' } : {}),
           visites: [],
           creeLe: maintenant.toISOString(),
         };
@@ -578,6 +582,7 @@ export async function modifierLieu(db: BaseQuete, id: Id, modif: Partial<Omit<Li
     Object.assign(l, modif);
     if (modif.climat === undefined && 'climat' in modif) delete l.climat;
     if (modif.notes !== undefined && !modif.notes.trim()) delete l.notes;
+    if (modif.taille === undefined && 'taille' in modif) delete l.taille;
   });
 }
 

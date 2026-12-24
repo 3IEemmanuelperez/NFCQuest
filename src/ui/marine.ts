@@ -4,7 +4,7 @@
 // les nuages. Puis les maillages, avec leur profondeur : les îles (la courbure de la Terre les fait monter de
 // l'horizon), les navires, l'ancre ; et le gréement en fils. Tout est placé par rapport à la caméra (la mer fait
 // 160 km : les flottants y perdraient leur précision).
-import { construireAncre, construireGalion, construireIle, construirePavillons, ECUBIER, FLOTTANTS, type V3 } from './galion';
+import { construireAncre, construireChaloupe, construireGalion, construireIle, construirePavillons, ECUBIER, FLOTTANTS, type V3 } from './galion';
 import type { Ile, Pavillon } from '../domaine/navigation';
 
 // ---------------------------------------------------------------- la houle, la même en JS et en GLSL
@@ -23,7 +23,7 @@ const PERIODE = 2048;
 const kDe = (v: [number, number, number]) => [(v[0] * 2 * Math.PI) / PERIODE, (v[1] * 2 * Math.PI) / PERIODE] as const;
 
 /** La hauteur de la mer en (x, z) monde, à l'instant t (les quatre grandes vagues suffisent pour le navire). */
-export function hauteurMer(x: number, z: number, t: number, toutes = 4): number {
+export function hauteurMer(x: number, z: number, t: number, toutes = 4, houle = 1): number {
   let h = 0;
   for (let i = 0; i < toutes; i++) {
     const v = VAGUES[i]!;
@@ -31,7 +31,7 @@ export function hauteurMer(x: number, z: number, t: number, toutes = 4): number 
     const w = Math.sqrt(9.81 * Math.hypot(kx, kz));
     h += v[2] * Math.sin(kx * x + kz * z - w * t + i * 1.7);
   }
-  return h;
+  return h * houle;
 }
 
 const GLSL_VAGUES = (() => {
@@ -44,10 +44,11 @@ const GLSL_VAGUES = (() => {
     h += ${v[2].toFixed(3)} * sin(ph) * f; gx += ${(v[2] * kx).toFixed(6)} * cos(ph) * f; gz += ${(v[2] * kz).toFixed(6)} * cos(ph) * f; }`;
   });
   return `
+uniform float uHoule;
 vec3 vagues(vec2 p, float t, float d) {
   float h = 0.0; float gx = 0.0; float gz = 0.0;
 ${lignes.join('\n')}
-  return vec3(h, gx, gz);
+  return vec3(h, gx, gz) * uHoule;
 }`;
 })();
 
@@ -281,6 +282,10 @@ export interface Scene {
   iles: { ile: Ile; pos: V3 }[];
   sillage: [number, number, number, number][];
   maelstroms: [number, number, number, number][];
+  /** 6.60 : la force de la houle (1 : ordinaire ; le vent, l'orage, la tempête la creusent). */
+  houle?: number;
+  /** 6.60 : la chaloupe à l'eau, entre le navire et la plage. */
+  chaloupe?: { pos: V3; cap: number; roulis: number };
 }
 
 interface Prog {
@@ -325,6 +330,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
   const coque = tampon(galion.tri);
   const greement = tampon(galion.lignes);
   const ancre = tampon(construireAncre());
+  const chaloupe = tampon(construireChaloupe());
   const pavillons = new Map<Pavillon, ReturnType<typeof tampon>>();
   const pavillonDe = (p: Pavillon) => pavillons.get(p) ?? (pavillons.set(p, tampon(construirePavillons(p))), pavillons.get(p)!);
   const iles = new Map<string, ReturnType<typeof tampon>>();
@@ -397,6 +403,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform1f(U('uVis'), s.visibilite);
       gl.uniform1f(U('uNuit'), s.nuit);
       gl.uniform1f(U('uCouv'), s.couverture);
+      gl.uniform1f(U('uHoule'), s.houle ?? 1);
       const sil = new Float32Array(64);
       s.sillage.slice(0, 16).forEach((p, i) => sil.set(p, i * 4));
       gl.uniform4fv(U('uSillage'), sil);
@@ -422,6 +429,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform1f(M('uNuit'), s.nuit);
       gl.uniform2fv(M('uOff'), s.off);
       gl.uniform1f(M('uT'), s.t);
+      gl.uniform1f(M('uHoule'), s.houle ?? 1);
       const dessinerMaille = (t: { b: WebGLBuffer; n: number }, modele: M4, allure = 0, eau = 1) => {
         attacherMaille(t);
         gl.uniformMatrix4fv(M('uModel'), false, modele);
@@ -437,6 +445,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
         dessinerMaille(coque, modeles[i]!, n.allure);
         dessinerMaille(pavillonDe(n.pavillon), modeles[i]!, n.allure);
       });
+      if (s.chaloupe) dessinerMaille(chaloupe, modeleNavire(s.chaloupe.cap, 0, s.chaloupe.roulis, s.chaloupe.pos));
       // L'ancre, qui descend au bout de sa chaîne.
       const mm = modeles.at(-1)!;
       const ec = appliquer(mm, ECUBIER);

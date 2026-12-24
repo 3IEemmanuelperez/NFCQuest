@@ -429,6 +429,45 @@
     "a perfect circle of greener grass",
     "fresh carvings on an ancient rock"
    ]
+  },
+  "ile": {
+   "nom": "island",
+   "odeurs": [
+    "salt, kelp and frangipani blossom",
+    "coconut split open in the sun",
+    "smoke from a driftwood fire",
+    "seaweed drying on the shore",
+    "tar and rope from a wreck",
+    "overripe mango fallen in the sand",
+    "fish grilling on hot stones",
+    "warm rain on the jungle",
+    "spilled rum and black powder",
+    "white flowers that only open at dusk"
+   ],
+   "sons": [
+    "surf rolling over the pebbles",
+    "parrots squabbling in the palms",
+    "wind whistling through the coconut trees",
+    "crabs scratching at the sand",
+    "a waterfall hidden in the jungle",
+    "the distant cry of a monkey",
+    "waves slapping against the reefs",
+    "a drum, far away, at the heart of the island",
+    "a wreck creaking with every wave",
+    "gulls diving into the lagoon"
+   ],
+   "etranges": [
+    "footprints that come out of the sea and never go back",
+    "a cross chalked on a rock",
+    "a skeleton sitting with a spyglass pointed out to sea",
+    "a ship's bell hanging from a tree, with no ship",
+    "empty chests, all opened the same way",
+    "a fire still warm on a deserted beach",
+    "stone statues facing inland",
+    "a message in a bottle, in your own handwriting",
+    "a freshwater spring that smells of sulphur",
+    "the sand bears the mark of an enormous keel"
+   ]
   }
  },
  "communs": {

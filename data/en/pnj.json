@@ -612,6 +612,18 @@
    "talking drowned woman|talking drowned man",
    "water-mill miller",
    "gold panner"
+  ],
+  "ile": [
+   "castaway",
+   "pearl diver",
+   "treasure hunter",
+   "buccaneer",
+   "keeper of the little fort",
+   "herb healer",
+   "lookout perched in a palm tree",
+   "rum smuggler",
+   "beach hermit",
+   "lost cartographer"
   ]
  },
  "traits": [

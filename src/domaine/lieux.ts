@@ -4,6 +4,7 @@ import donneesEn from '../../data/en/lieux.json';
 import donneesEs from '../../data/es/lieux.json';
 import { choisir, choisirFrais, type Hasard } from './hasard';
 import type { Climat } from './meteo';
+import type { Pavillon, TailleIle } from './navigation';
 import type { Id } from './types';
 import { selonLangue } from '../i18n';
 
@@ -34,7 +35,14 @@ export interface Lieu {
   creeLe: string;
   /** Depuis la 1.2 : l'épingle du lieu sur chaque carte (id de carte → position, en fractions). */
   positions?: Record<string, { x: number; y: number }>;
+  /** 6.60 : une île a une taille, et peut avoir un propriétaire (la Compagnie, une nation, les pirates). */
+  taille?: TailleIle;
+  proprietaire?: ProprietaireIle;
+  /** 6.60 : l'île d'une mer (donjon) dont ce lieu est né. */
+  ile?: { donjonId: Id; id: string };
 }
+
+export type ProprietaireIle = 'compagnie' | Pavillon;
 
 export interface DetailAmbiance {
   sorte: 'odeur' | 'son' | 'etrange' | 'cloche';

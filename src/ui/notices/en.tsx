@@ -1239,6 +1239,21 @@ export const CHAPITRES: Chapitre[] = [
             seabed; “Go back up” brings you aboard. Requires WebGL.
           </li>
           <li>
+            <strong>🏝️ Islands and sea chart</strong> (Beta, 6.60): when creating the sea, you choose 1 to 4 levels.
+            Near an island, the ship anchors; “Lower the longboat” rows it to the beach (you watch it go). The
+            stop tells the island’s size (small, medium, large) and its master: about one island in three already
+            belongs to a nation or to pirates (its flag flies on the beach); a masterless island offers to become
+            yours (♛ the Fellowship). The island goes into the places notebook, with the new “island” type (which
+            you can also pick when arriving somewhere, with its size). “Mark on the chart” pins it at its exact
+            spot on the sea chart: a real pilot’s chart drawn by the app (parchment, compass roses, rhumb lines,
+            graduated frame, cartouche), to scale (160 km per level, levels in a square). It lives in the Atlas,
+            and full screen at the helm (“Sea chart”, one level at a time, zoom ×1, ×2, ×4). Islands already
+            sighted stay drawn. In the Atlas, “Pin my ship” shows it sailing in real time, with its route, the
+            arrival time at the marked island ahead of the bow and the ships met. The day’s weather applies at
+            sea too: clouds, rain, fog, wind and storm deepen the swell and veil the horizon. The camera follows
+            the turns, then settles back behind the ship.
+          </li>
+          <li>
             <strong>The town</strong> (Beta): an urban dungeon, always on a single
             level, small (21), medium (31) or large (41), at random, drawn or
             in CSV (15 sidewalk, 16 roadway, 17 crosswalk, 18 building, 19 door,

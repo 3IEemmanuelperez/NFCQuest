@@ -24,6 +24,7 @@ import { EcranEntree } from './EcranEntree';
 import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
 import { PortraitDe } from './portrait';
+import { TAILLES_ILE, type TailleIle } from '../domaine/navigation';
 import { t } from '../i18n';
 
 export function EcranLieu({
@@ -75,6 +76,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [fin, setFin] = useState<boolean>(); // fin du voyage, ou étape
   const [nom, setNom] = useState('');
   const [type, setType] = useState<TypeLieu>('village');
+  const [taille, setTaille] = useState<TailleIle>('moyenne');
   const [eau, setEau] = useState(false);
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
@@ -121,7 +123,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
     const lieu = await arriver(
       base,
       entreeId,
-      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}) } } : choix,
+      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}) } } : choix,
       !!fin,
     );
     if (choix === 'nouveau' && donjonId) {
@@ -174,6 +176,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
               </button>
             ))}
           </div>
+          {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
           <label class="case">
             <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
             {t('lieu.eau')}
@@ -336,6 +339,19 @@ function SurPlace({ onTexte, onDonjon }: { onTexte: (texte: string) => void; onD
           <li>{regleReposCourt()}</li>
         </ul>
       )}
+    </div>
+  );
+}
+
+/** 6.60 : la taille d'une île : petite, moyenne ou grande. */
+export function ChoixTailleIle({ valeur, onChange }: { valeur: TailleIle; onChange: (t: TailleIle) => void }) {
+  return (
+    <div class="univers-filtre" role="group" aria-label={t('lieu.tailleIle')}>
+      {TAILLES_ILE.map((x) => (
+        <button key={x} class={x === valeur ? 'puce actif' : 'puce'} onClick={() => onChange(x)}>
+          {t(`ile.taille.${x}`)}
+        </button>
+      ))}
     </div>
   );
 }

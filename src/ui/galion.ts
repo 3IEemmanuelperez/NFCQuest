@@ -3,7 +3,7 @@
 // le seuil de la voile (à partir de quelle allure elle est hissée), le haut de la voile (où elle se carre
 // quand on la cargue), son gonflement sous le vent, et son flottement (les pavillons claquent).
 // Repère du navire : x vers tribord, y vers le haut, z vers la proue ; en mètres. Ouvert sur 34 m de long.
-import type { Ile, Pavillon } from '../domaine/navigation';
+import { formeIle, proprietaireIle, type Ile, type Pavillon } from '../domaine/navigation';
 
 export type V3 = [number, number, number];
 export const FLOTTANTS = 14;
@@ -396,13 +396,14 @@ export function construireIle(ile: Ile): Float32Array {
   };
   const A = 48;
   const R = 22;
-  const bosses = Array.from({ length: 6 }, () => [h() * Math.PI * 2, 0.15 + h() * 0.25, 1 + Math.floor(h() * 3)] as const);
-  const forme = (a: number) => 1 + bosses.reduce((t, [ph, amp, f]) => t + Math.sin(a * f + ph) * amp * 0.5, 0);
+  // La forme, partagée avec la carte ; on consomme les mêmes tirages pour garder la suite (les palmiers).
+  for (let k = 0; k < 18; k++) h();
+  const forme = formeIle(ile);
   const pt = (i: number, j: number): V3 => {
     const a = (j / A) * Math.PI * 2;
     const f = forme(a);
     const t = i / R; // 0 : le sommet ; 1 : la plage ; au-delà, sous l'eau
-    const r = ile.r * f * Math.min(1.25, t * 1.15);
+    const r = (ile.r * f * Math.min(1.25, t * 1.15)) / 1.035;
     let y: number;
     if (t < 0.82) y = ile.h * Math.pow(1 - t / 0.82, 1.6) * (0.85 + 0.15 * Math.sin(a * 5 + i)) + 6;
     else y = 6 - ((t - 0.82) / 0.4) * 30;
@@ -440,5 +441,59 @@ export function construireIle(ile: Ile): Float32Array {
       m.tri(tete, [bout[0] + cote[0], bout[1], bout[2] + cote[2]], [bout[0] - cote[0], bout[1], bout[2] - cote[2]], [0.18, 0.5, 0.16]);
     }
   }
+  // 6.60 : une île qui a un maître arbore son pavillon sur la plage, au bout d'un mât, près d'un petit fortin.
+  const maitre = proprietaireIle(ile);
+  if (maitre) {
+    const a = h() * Math.PI * 2;
+    const r = ile.r * forme(a) * 0.86;
+    const [bx, bz] = [Math.sin(a) * r, -Math.cos(a) * r];
+    m.boite([bx - 4, 5, bz - 4], [bx + 4, 9, bz + 4], [0.62, 0.56, 0.46]);
+    for (const [dx, dz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]] as const) m.boite([bx + dx - 0.8, 9, bz + dz - 0.8], [bx + dx + 0.8, 10.2, bz + dz + 0.8], [0.58, 0.52, 0.42]);
+    const pied: V3 = [bx, 9, bz];
+    const tete: V3 = [bx, 24, bz];
+    m.fut(pied, tete, 0.22, 0.14, [0.35, 0.25, 0.15]);
+    const N = 12;
+    const M = 8;
+    for (let i = 0; i < N; i++)
+      for (let j = 0; j < M; j++) {
+        const q = (ii: number, jj: number): V3 => [bx, 24 - (jj / M) * 4.6, bz - (ii / N) * 7];
+        const e = (ii: number): Extra => [0, 0, 0, ii / N];
+        m.quad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), couleurPavillon(maitre, (i + 0.5) / N, (j + 0.5) / M), e(i), e(i + 1), e(i + 1), e(i));
+      }
+  }
+  return new Float32Array(m.s);
+}
+
+/** 6.60 : la chaloupe : une barque de six mètres, quatre rameurs, leurs avirons (la proue vers +z). */
+export function construireChaloupe(): Float32Array {
+  const m = new Maillage();
+  const Z = [-3, -2.2, -1, 0, 1, 2.2, 3];
+  const w = (z: number) => 1.05 * Math.sqrt(Math.max(0.02, 1 - Math.pow(z / 3.05, 2))) * (z < 0 ? 0.92 : 1);
+  const bas = (z: number) => -0.35 + Math.pow(z / 3, 2) * 0.35;
+  const plat = [0.52, 0.36, 0.2] as V3;
+  for (let k = 0; k < Z.length - 1; k++) {
+    const [z0, z1] = [Z[k]!, Z[k + 1]!];
+    for (const s of [1, -1]) {
+      const a: V3 = [w(z0) * s, 0.55, z0];
+      const b: V3 = [w(z1) * s, 0.55, z1];
+      const c: V3 = [w(z1) * 0.45 * s, bas(z1), z1];
+      const d: V3 = [w(z0) * 0.45 * s, bas(z0), z0];
+      if (s > 0) m.quad(a, b, c, d, plat);
+      else m.quad(a, d, c, b, plat);
+      // Le liston, plus sombre.
+      m.boite([Math.min(a[0], b[0]) - 0.04, 0.5, z0], [Math.max(a[0], b[0]) + 0.04, 0.62, z1], BOIS_SOMBRE);
+    }
+    m.quad([-w(z0) * 0.45, bas(z0), z0], [w(z0) * 0.45, bas(z0), z0], [w(z1) * 0.45, bas(z1), z1], [-w(z1) * 0.45, bas(z1), z1], BOIS_SOMBRE);
+  }
+  m.quad([-w(-3), 0.55, -3], [w(-3), 0.55, -3], [w(-3) * 0.45, bas(-3), -3], [-w(-3) * 0.45, bas(-3), -3], plat);
+  // Les bancs, les rameurs (chemise, bonnet, tête), les avirons qui plongent.
+  const chemises: V3[] = [[0.7, 0.15, 0.12], [0.85, 0.82, 0.72], [0.18, 0.28, 0.55], [0.7, 0.15, 0.12]];
+  [-1.6, -0.5, 0.6, 1.7].forEach((z, i) => {
+    m.boite([-w(z) * 0.95, 0.25, z - 0.18], [w(z) * 0.95, 0.33, z + 0.18], BOIS);
+    m.boite([-0.28, 0.33, z - 0.2], [0.28, 1.0, z + 0.15], chemises[i]!);
+    m.boite([-0.16, 1.0, z - 0.14], [0.16, 1.3, z + 0.14], [0.85, 0.62, 0.45]);
+    m.boite([-0.18, 1.28, z - 0.16], [0.18, 1.42, z + 0.16], i % 2 ? [0.6, 0.1, 0.1] : [0.15, 0.12, 0.1]);
+    for (const s of [1, -1]) m.fut([0.25 * s, 0.75, z + 0.25], [3.1 * s, -0.6, z - 0.9], 0.05, 0.05, BOIS);
+  });
   return new Float32Array(m.s);
 }

@@ -1,5 +1,8 @@
 // La carte du monde : une fenêtre plein écran, ouverte depuis l'accueil, Lieu ou Route.
 // On la parcourt du doigt (glisser, pincer, toucher deux fois), on y épingle les lieux du carnet.
+import { assurerCarteMer } from '../domaine/carteMer';
+import { enregistrerDonjon } from '../domaine/donjon';
+import { dessinerFondMer, positionNavireCarte, SurcoucheMer, useNavVivante } from './carteMer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ajouterCarte, ajouterPion, ajouterRepere, barreEchelle, BATAILLE, type Camp, CAMPS, type Carte, carteAOuvrir, choisirCarte, cotePion, devoiles, dimensionsReduites, type FamilleCarte, familleDe, FAMILLES_CARTES, effacerCarte, type ImagePrete, initialeDe, KM_PAR_MILE, placerLieu, lieuDuJour, lieuxDeLaCarte, lireImage, listerCartes, modifierCarte, modifierPion, modifierRepere, enMiles, nomDepuisFichier, nomSuivant, type Pion, type Position, trajet, remettreEnPlace, remplacerImage, type Repere, roundDe, terrainDe, estBataille, type TaillePion, TAILLES_PION, type Terrain, TERRAINS, exploration } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
@@ -251,7 +254,16 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
     let annule = false;
     (async () => {
       await choisirCarte(base, id);
-      const img = await lireImage(base, id);
+      let img = await lireImage(base, id);
+      // 6.60 : la carte d'une mer redessine son image si elle s'est perdue (après une restauration).
+      const merId = (await base.cartes.get(id))?.mer;
+      if (!img && merId) {
+        const dj = await base.donjons.get(merId);
+        if (dj?.mer?.nav) {
+          await assurerCarteMer(base, dj, dessinerFondMer);
+          img = await lireImage(base, id);
+        }
+      }
       setEpingles(await lieuxDeLaCarte(base, id));
       setLieuxTous(await listerLieux(base));
       if (annule) return;
@@ -431,6 +443,7 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
           ici={ici}
           choisi={choisi ?? choisiR ?? choisiP}
           viser={viser}
+          surcouche={carte.mer ? (s) => <SurcoucheMer carte={carte} donjonId={carte.mer!} s={s} /> : undefined}
           placement={mode.type === 'placer' || mode.type === 'placer-repere' || mode.type === 'placer-pion'}
           {...(reg.carteHabillage && !bataille
             ? { habillage: { univers: nomUnivers, couleur: couleur(carte), ...expl, ...(carte.echelleKm ? { echelleKm: carte.echelleKm } : {}) } }
@@ -560,6 +573,7 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
         </div>
       )}
 
+      {carte?.mer && url && mode.type === 'voir' && <BarreMer donjonId={carte.mer} onViser={(p) => setViser({ position: p, n: Date.now() })} />}
       {carte && url && mode.type !== 'nouvelle' && !bataille && (
         <div class="carte-bas">
           {mode.type === 'nommer-repere' ? (
@@ -715,6 +729,7 @@ function Visionneuse({
   pions = [],
   onPion,
   onTouche,
+  surcouche,
 }: {
   url: string;
   carte: Carte;
@@ -730,6 +745,8 @@ function Visionneuse({
   pions?: Pion[];
   onPion?: (id: string, p: Position) => void;
   onTouche: (p: Position, cible: string | undefined) => void;
+  /** 6.60 : ce qui se dessine par-dessus l'image (la mer : le navire, les îles), selon le zoom. */
+  surcouche?: ((s: number) => preact.ComponentChildren) | undefined;
 }) {
   const [legende, setLegende] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
@@ -898,6 +915,7 @@ function Visionneuse({
           }}
         >
           <img src={url} alt={carte.nom} draggable={false} width={carte.largeur} height={carte.hauteur} />
+          {surcouche?.(vue.s)}
           {brume && <Brume carte={carte} points={brume} chemin={chemin} />}
           {chemin.length > 1 && (
             <svg class="trace" width={carte.largeur} height={carte.hauteur} viewBox={`0 0 ${carte.largeur} ${carte.hauteur}`} aria-hidden="true">
@@ -1636,6 +1654,31 @@ function Reglages({ carte, univers, onFini }: { carte: Carte; univers: Univers[]
       <Bouton discret onClick={() => onFini(false)}>
         {t('commun.retour')}
       </Bouton>
+    </div>
+  );
+}
+
+/** 6.60 : sur la carte d'une mer, épingler son navire (il avance alors sous nos yeux) et viser sur lui. */
+function BarreMer({ donjonId, onViser }: { donjonId: string; onViser: (p: Position) => void }) {
+  const { d, nav } = useNavVivante(donjonId);
+  if (!d || !nav) return null;
+  const epingler = async () => {
+    const actuel = await base.donjons.get(donjonId);
+    if (!actuel?.mer?.nav) return;
+    const epingle = !actuel.mer.nav.epingle;
+    await enregistrerDonjon(base, { ...actuel, mer: { ...actuel.mer, nav: { ...actuel.mer.nav, epingle } } });
+    if (epingle) onViser(positionNavireCarte(nav));
+  };
+  return (
+    <div class="barre-mer">
+      <button class={nav.epingle ? 'choix mini actif' : 'choix mini'} aria-pressed={!!nav.epingle} onClick={() => void epingler()}>
+        ⛵ {nav.epingle ? t('carteMer.desepingler') : t('carteMer.epingler')}
+      </button>
+      {nav.epingle && (
+        <button class="choix mini" onClick={() => onViser(positionNavireCarte(nav))}>
+          {t('carteMer.centrer')}
+        </button>
+      )}
     </div>
   );
 }
