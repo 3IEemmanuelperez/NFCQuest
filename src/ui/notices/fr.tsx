@@ -1296,6 +1296,11 @@ export const CHAPITRES: Chapitre[] = [
             « Relancer », ou « Réparer l’app », qui recharge ses fichiers sans jamais toucher à tes quêtes.
           </li>
           <li>
+            <strong>Lieux achetables</strong> (6.66) : une case « Achetable » quand on crée un lieu (arrivée, ou
+            préparation à l’avance) et dans sa fiche. Le carnet le marque « à vendre » ; sa fiche propose « ♛ La
+            Compagnie l’achète » : il devient le sien (♛) et n’est plus à vendre.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

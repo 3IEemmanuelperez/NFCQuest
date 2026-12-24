@@ -1272,6 +1272,11 @@ export const CHAPITRES: Chapitre[] = [
             “Restart”, or “Repair the app”, which reloads its files without ever touching your quests.
           </li>
           <li>
+            <strong>Places that can be bought</strong> (6.66): a “Can be bought” box when creating a place (on arrival,
+            or prepared in advance) and in its sheet. The book marks it “for sale”; its sheet offers “♛ The Fellowship
+            buys it”: it becomes theirs (♛) and is no longer for sale.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

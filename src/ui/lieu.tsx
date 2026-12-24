@@ -78,6 +78,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [type, setType] = useState<TypeLieu>('village');
   const [taille, setTaille] = useState<TailleIle>('moyenne');
   const [eau, setEau] = useState(false);
+  const [achetable, setAchetable] = useState(false);
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
   const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
@@ -123,7 +124,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
     const lieu = await arriver(
       base,
       entreeId,
-      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}) } } : choix,
+      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}) } } : choix,
       !!fin,
     );
     if (choix === 'nouveau' && donjonId) {
@@ -180,6 +181,10 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
           <label class="case">
             <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
             {t('lieu.eau')}
+          </label>
+          <label class="case">
+            <input type="checkbox" checked={achetable} onChange={(e) => setAchetable((e.target as HTMLInputElement).checked)} />
+            {t('lieu.achetable')}
           </label>
           <label class="champ">
             {t('lieu.climat')}

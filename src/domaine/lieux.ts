@@ -40,6 +40,8 @@ export interface Lieu {
   proprietaire?: ProprietaireIle;
   /** 6.60 : l'île d'une mer (donjon) dont ce lieu est né. */
   ile?: { donjonId: Id; id: string };
+  /** 6.66 : le lieu peut s'acheter (une maison, une auberge, une île…). */
+  achetable?: boolean;
 }
 
 export type ProprietaireIle = 'compagnie' | Pavillon;

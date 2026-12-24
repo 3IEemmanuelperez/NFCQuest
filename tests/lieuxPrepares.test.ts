@@ -59,3 +59,24 @@ describe('6.65 · le chien de garde de la base', () => {
     expect(relancesRecentes('pas du json', 0)).toEqual([]);
   });
 });
+
+describe('6.66 · un lieu achetable', () => {
+  it('se prépare achetable, se décoche, et la Compagnie peut l’acheter', async () => {
+    const { acheterLieu, modifierLieu } = await import('../src/domaine/jeu');
+    const db = nouvelleBase();
+    const a = await preparerLieu(db, { nom: 'La Maison du Phare', type: 'village', eau: true, achetable: true });
+    expect(a.achetable).toBe(true);
+    const b = await preparerLieu(db, { nom: 'Le Moulin', type: 'village', eau: false });
+    expect(b.achetable).toBeUndefined();
+    await acheterLieu(db, b.id); // pas à vendre : rien ne change
+    expect((await db.lieux.get(b.id))!.proprietaire).toBeUndefined();
+    await acheterLieu(db, a.id);
+    const achete = (await db.lieux.get(a.id))!;
+    expect(achete.proprietaire).toBe('compagnie');
+    expect(achete.achetable).toBeUndefined();
+    await modifierLieu(db, b.id, { achetable: true });
+    expect((await db.lieux.get(b.id))!.achetable).toBe(true);
+    await modifierLieu(db, b.id, { achetable: false });
+    expect('achetable' in (await db.lieux.get(b.id))!).toBe(false);
+  });
+});

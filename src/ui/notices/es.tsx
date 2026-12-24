@@ -1304,6 +1304,11 @@ export const CHAPITRES: Chapitre[] = [
             la app», que recarga sus archivos sin tocar nunca tus misiones.
           </li>
           <li>
+            <strong>Lugares que se pueden comprar</strong> (6.66): una casilla «Se puede comprar» al crear un lugar (al
+            llegar, o preparado de antemano) y en su ficha. El libro lo marca «en venta»; su ficha propone «♛ La Compañía
+            lo compra»: pasa a ser suyo (♛) y deja de estar en venta.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

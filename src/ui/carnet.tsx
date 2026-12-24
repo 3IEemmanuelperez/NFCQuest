@@ -1,6 +1,6 @@
 // Carnet de lieux : tous les lieux, visités ou préparés à l'avance (6.65), toutes quêtes confondues, avec leurs notes.
 import { useEffect, useState } from 'preact/hooks';
-import { listerLieux, modifierLieu, preparerLieu } from '../domaine/jeu';
+import { acheterLieu, listerLieux, modifierLieu, preparerLieu } from '../domaine/jeu';
 import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/lieux';
 import type { TailleIle } from '../domaine/navigation';
 import { ChoixTailleIle } from './lieu';
@@ -74,6 +74,7 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
                     return l.visites.length === 0 ? t('carnetL.jamais', { type }) : tp('carnetL.visites', l.visites.length, { type });
                   })()}
                   {l.proprietaire === 'compagnie' ? ' · ♛' : ''}
+                  {l.achetable ? ` · ${t('carnetL.aVendre')}` : ''}
                 </span>
               </span>
             </button>
@@ -94,9 +95,10 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
   const [taille, setTaille] = useState<TailleIle>('moyenne');
   const [climat, setClimat] = useState<Climat | ''>('');
   const [eau, setEau] = useState(false);
+  const [achetable, setAchetable] = useState(false);
   const valider = async () => {
     if (!nom.trim()) return;
-    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}) }));
+    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}) }));
   };
   return (
     <Ecran titre={t('carnetL.preparer')}>
@@ -113,6 +115,10 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
         {t('carnetL.eau')}
+      </label>
+      <label class="case">
+        <input type="checkbox" checked={achetable} onChange={(e) => setAchetable((e.target as HTMLInputElement).checked)} />
+        {t('lieu.achetable')}
       </label>
       <label class="champ">
         {t('carnetL.climat')}
@@ -149,6 +155,7 @@ function FicheLieu({
   const [taille, setTaille] = useState<TailleIle>(lieu.taille ?? 'moyenne');
   const [climat, setClimat] = useState<Climat | ''>(lieu.climat ?? '');
   const [eau, setEau] = useState(lieu.eau);
+  const [achetable, setAchetable] = useState(!!lieu.achetable);
   const [notes, setNotes] = useState(lieu.notes ?? '');
   const [habitants, setHabitants] = useState<string[]>([]);
   /** 5.6 : son donjon (un de ceux de la liste des donjons). */
@@ -172,6 +179,7 @@ function FicheLieu({
       climat: climat || undefined,
       notes,
       taille: type === 'ile' ? taille : undefined,
+      achetable,
     });
     if (donjonId) {
       const [id, i] = donjonId.split('|');
@@ -198,6 +206,10 @@ function FicheLieu({
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
         {t('carnetL.eau')}
+      </label>
+      <label class="case">
+        <input type="checkbox" checked={achetable} onChange={(e) => setAchetable((e.target as HTMLInputElement).checked)} />
+        {t('lieu.achetable')}
       </label>
       <label class="champ">
         {t('carnetL.climat')}
@@ -234,6 +246,18 @@ function FicheLieu({
         value={notes}
         onInput={(e) => setNotes((e.target as HTMLTextAreaElement).value)}
       />
+      {achetable && lieu.achetable && lieu.proprietaire !== 'compagnie' && (
+        <Bouton
+          discret
+          onClick={async () => {
+            await acheterLieu(base, lieu.id);
+            onFermer();
+          }}
+        >
+          {t('carnetL.acheter')}
+        </Bouton>
+      )}
+      {lieu.proprietaire === 'compagnie' && type !== 'ile' && <p class="contexte">{t('carnetL.aLaCompagnie')}</p>}
       <Bouton onClick={enregistrer}>{t('carnetL.enregistrer')}</Bouton>
       {habitants.length > 0 && (
         <div class="bloc">

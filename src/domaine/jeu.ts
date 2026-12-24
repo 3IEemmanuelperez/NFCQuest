@@ -485,6 +485,8 @@ export interface NouveauLieu {
   climat?: Climat;
   /** 6.60 : la taille d'une île. */
   taille?: TailleIle;
+  /** 6.66 : le lieu peut s'acheter. */
+  achetable?: boolean;
 }
 
 /** Les lieux du carnet, le plus récemment visité en premier. */
@@ -511,6 +513,7 @@ export async function preparerLieu(db: BaseQuete, nouveau: NouveauLieu, maintena
     eau: nouveau.eau,
     ...(nouveau.climat ? { climat: nouveau.climat } : {}),
     ...(nouveau.type === 'ile' ? { taille: nouveau.taille ?? 'moyenne' } : {}),
+    ...(nouveau.achetable ? { achetable: true } : {}),
     visites: [],
     creeLe: maintenant.toISOString(),
   };
@@ -561,6 +564,7 @@ export async function arriver(
           eau: choix.nouveau.eau,
           ...(choix.nouveau.climat ? { climat: choix.nouveau.climat } : {}),
           ...(choix.nouveau.type === 'ile' ? { taille: choix.nouveau.taille ?? 'moyenne' } : {}),
+          ...(choix.nouveau.achetable ? { achetable: true } : {}),
           visites: [],
           creeLe: maintenant.toISOString(),
         };
@@ -613,6 +617,16 @@ export async function modifierLieu(db: BaseQuete, id: Id, modif: Partial<Omit<Li
     if (modif.climat === undefined && 'climat' in modif) delete l.climat;
     if (modif.notes !== undefined && !modif.notes.trim()) delete l.notes;
     if (modif.taille === undefined && 'taille' in modif) delete l.taille;
+    if ('achetable' in modif && !modif.achetable) delete l.achetable;
+  });
+}
+
+/** 6.66 : la Compagnie achète un lieu achetable ; il est à elle, il n'est plus à vendre. */
+export async function acheterLieu(db: BaseQuete, id: Id): Promise<void> {
+  await db.lieux.where('id').equals(id).modify((l) => {
+    if (!l.achetable) return;
+    l.proprietaire = 'compagnie';
+    delete l.achetable;
   });
 }
 
