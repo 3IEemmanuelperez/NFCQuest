@@ -1371,6 +1371,19 @@ export const CHAPITRES: Chapitre[] = [
             « # poste ».
           </li>
           <li>
+            <strong>Trois vaisseaux de plus</strong> (6.74). L’<strong>USS Questerprise</strong> : une grande soucoupe à la
+            proue, et nos quatre réacteurs carrés derrière elle, deux sur un bloc en haut, deux au bout de leurs pylônes ; ils
+            brûlent bleu. Il voyage de monde en monde comme la Questaberge (avec ses cinématiques), et se pilote au-dessus de
+            la Nature : au mât d’amarrage, « Lequel prendre ? » le propose avec les deux zeppelins (jusqu’à 300 km/h). Le
+            zeppelin steampunk devient le <strong>Questafière</strong>, avec son anneau-soleil de laiton porté par quatre bras,
+            qui tourne autour de l’enveloppe. Le <strong>Questanilus</strong>, sous-marin d’après le Nautilus de Jules Verne,
+            porte lui aussi son anneau : dans une Mer, « À la barre » fait choisir entre le galion et lui (à l’arrêt) ; en
+            surface, il se mène comme le galion ; « Plonger avec le Questanilus » le fait s’enfoncer sous nos yeux, et l’on se
+            retrouve au fond, derrière les baies du salon ; « Faire surface » le fait remonter. Chacun a sa cinématique de
+            départ et d’arrivée en voyage (badge Route), et son bouton dans le Garage : « Voir le décollage », « Voir
+            l’envol », « Voir la plongée ».
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

@@ -1345,6 +1345,18 @@ export const CHAPITRES: Chapitre[] = [
             posted monsters travel in the exported CSV, on “# lien” and “# poste” lines.
           </li>
           <li>
+            <strong>Three more craft</strong> (6.74). The <strong>USS Questerprise</strong>: a great saucer at the bow, and
+            our four square engines behind it, two on a block above, two at the end of their pylons; they burn blue. It
+            travels from world to world like the Questaberge (with its cinematics), and can be flown over Nature: at the
+            mooring mast, “Which one?” offers it alongside the two zeppelins (up to 300 km/h). The steampunk zeppelin becomes
+            the <strong>Questafière</strong>, with its brass sun-ring held by four arms, turning around the envelope. The
+            <strong>Questanilus</strong>, a submarine after Jules Verne’s Nautilus, carries its own ring: in a Sea, “At the
+            helm” lets you choose between the galleon and it (when stopped); on the surface it handles like the galleon;
+            “Dive with the Questanilus” sinks it before your eyes and you find yourself on the seabed, behind the saloon
+            windows; “Surface” brings it back up. Each has its departure and arrival cinematics when travelling (Route badge),
+            and its button in the Garage: “Watch the take-off”, “Watch it lift off”, “Watch the dive”.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

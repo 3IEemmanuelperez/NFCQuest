@@ -216,11 +216,11 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       ctx.fill();
     }
   } else ctx.putImageData(img, 0, 0);
-  const vapeur = nat.zepStyle === 'steampunk';
-  if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, vapeur);
+  const style = nat.zepStyle ?? 'moderne';
+  if (zep) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, style);
   // 6.70 : l'avion sur sa piste (le plus proche des deux devant l'autre).
   if (av) dessinerAvionAuSol(ctx, av, px, py, dir, eye, hm, n, nh, occlA, ciel.nuit);
-  if (zep && av && dZ < dA) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, vapeur);
+  if (zep && av && dZ < dA) dessinerZeppelinAuSol(ctx, zep, px, py, dir, eye, hm, n, nh, occlZ, ciel.nuit, style);
   // Le soleil ou la lune, sur leur arc (de l'est au matin à l'ouest le soir).
   // Sur la carte, 0 = l'est, π/2 = le sud, π = l'ouest : l'astre se lève à l'est, passe au sud, se couche à l'ouest.
   const jour = heure >= 6 && heure < 20;
@@ -253,9 +253,10 @@ function dessinerZeppelinAuSol(
   nh: number,
   occl: Int16Array,
   nuit: number,
-  /** 6.71 : la version steampunk (toile et laiton, coque de bois). */
-  vapeur = false,
+  /** 6.71 : la version steampunk (toile et laiton, coque de bois) ; 6.74 : le Questafière, ou l'USS Questerprise. */
+  style: 'moderne' | 'steampunk' | 'questerprise' = 'moderne',
 ) {
+  const vapeur = style === 'steampunk';
   const dx = zep.x - px;
   const dy = zep.y - py;
   const d = Math.hypot(dx, dy);
@@ -284,6 +285,39 @@ function dessinerZeppelinAuSol(
   ctx.beginPath();
   ctx.ellipse(cx, ysol, demiL * 0.9, Math.max(1, demiH * 0.22), 0, 0, Math.PI * 2);
   ctx.fill();
+  const k = 1 - nuit * 0.6;
+  const versDroite = Math.cos(zep.cap - Math.atan2(dy, dx) + Math.PI / 2) > 0 ? 1 : -1;
+  if (style === 'questerprise') {
+    // 6.74 : l'USS Questerprise, en sustentation : la soucoupe à la proue, le bloc et les réacteurs bleus derrière.
+    const proue = cx + versDroite * demiL * 0.42;
+    const arriere = cx - versDroite * demiL * 0.45;
+    const metal = (v: number) => `rgb(${Math.round(v * 0.94 * k)},${Math.round(v * 0.95 * k)},${Math.round(v * k)})`;
+    ctx.fillStyle = metal(150);
+    // Les deux réacteurs du bas, et le bloc du haut.
+    ctx.fillRect(Math.min(arriere, cx) - demiL * 0.05, yc + demiH * 0.55, Math.abs(cx - arriere) + demiL * 0.1, demiH * 0.35);
+    ctx.fillStyle = metal(200);
+    ctx.fillRect(Math.min(arriere, cx), yc - demiH * 0.75, Math.abs(cx - arriere) + demiL * 0.05, demiH * 0.6);
+    ctx.fillStyle = 'rgba(110,180,255,0.95)';
+    ctx.fillRect(arriere - versDroite * demiL * 0.04 - 1, yc - demiH * 0.6, 2 + demiL * 0.03, demiH * 0.3);
+    ctx.fillRect(arriere - versDroite * demiL * 0.06 - 1, yc + demiH * 0.6, 2 + demiL * 0.03, demiH * 0.25);
+    // La soucoupe : une lentille, son dôme, sa couronne de hublots.
+    const rs = demiL * (0.55 + 0.25 * (1 - flanc));
+    const g = ctx.createLinearGradient(0, yc - demiH * 0.5, 0, yc + demiH * 0.3);
+    g.addColorStop(0, metal(236));
+    g.addColorStop(1, metal(140));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(proue, yc - demiH * 0.15, rs, Math.max(1.5, demiH * 0.32), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = metal(210);
+    ctx.beginPath();
+    ctx.ellipse(proue, yc - demiH * 0.38, rs * 0.16, Math.max(1, demiH * 0.18), 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = nuit > 0.3 ? 'rgba(255,220,150,0.95)' : 'rgba(255,230,180,0.55)';
+    for (let i = -6; i <= 6; i++) ctx.fillRect(proue + (i / 7) * rs * 0.95, yc - demiH * 0.17, Math.max(0.8, rs * 0.03), Math.max(0.8, demiH * 0.06));
+    ctx.restore();
+    return;
+  }
   // Les amarres.
   ctx.strokeStyle = 'rgba(60,50,40,0.6)';
   ctx.lineWidth = Math.max(0.5, parCase * 0.03);
@@ -295,7 +329,6 @@ function dessinerZeppelinAuSol(
   ctx.stroke();
   // L'enveloppe : argent, éclairée par le haut.
   const g = ctx.createLinearGradient(0, yc - demiH, 0, yc + demiH);
-  const k = 1 - nuit * 0.6;
   const [c0, c1, c2] = vapeur
     ? [[214, 180, 128], [168, 134, 88], [104, 78, 48]]
     : [[235, 233, 222], [185, 184, 176], [120, 120, 118]];
@@ -317,8 +350,16 @@ function dessinerZeppelinAuSol(
     ctx.lineTo(x, yc + h);
     ctx.stroke();
   }
+  // 6.74 : l'anneau-soleil du Questafière, de laiton, autour de l'enveloppe.
+  if (vapeur) {
+    const xa = cx - versDroite * demiL * 0.28 * flanc;
+    ctx.strokeStyle = `rgb(${214 * k},${163 * k},${66 * k})`;
+    ctx.lineWidth = Math.max(1, parCase * 0.06);
+    ctx.beginPath();
+    ctx.ellipse(xa, yc, Math.max(1, demiH * 0.35 * (1 - flanc * 0.7) + 1), demiH * 1.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // Les empennages bleu nuit, côté poupe ; la nacelle, côté proue.
-  const versDroite = Math.cos(zep.cap - Math.atan2(dy, dx) + Math.PI / 2) > 0 ? 1 : -1;
   const poupe = cx - versDroite * demiL * 0.92;
   ctx.fillStyle = vapeur ? `rgb(${108 * k},${28 * k},${22 * k})` : `rgb(${30 * k},${40 * k},${82 * k})`;
   ctx.beginPath();
@@ -648,9 +689,9 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
   const pres = presDuZeppelin(nat);
   const presAvion = presDeLAvion(nat);
   const etages = nat.etages ?? 1;
-  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: 'moderne' | 'steampunk') => {
+  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: 'moderne' | 'steampunk' | 'questerprise') => {
     const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, ...(appareil === 'avion' ? { aBordAvion: true } : { aBord: true, zepStyle: zepStyle ?? 'moderne' }) } });
-    void noterDonjon(base, t(appareil === 'avion' ? 'avion.journalEmbarque' : 'zep.journalEmbarque', { nom: d.nom }), 'lieu');
+    void noterDonjon(base, t(appareil === 'avion' ? 'avion.journalEmbarque' : zepStyle === 'questerprise' ? 'qst.journalEmbarque' : 'zep.journalEmbarque', { nom: d.nom }), 'lieu');
     onEmbarquer?.(x, appareil);
   };
   return (
@@ -716,6 +757,8 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
           <div class="rangee">
             <Bouton onClick={() => void embarquer('zep', 'moderne')}>{t('zep.versionModerne')}</Bouton>
             <Bouton onClick={() => void embarquer('zep', 'steampunk')}>{t('zep.versionSteampunk')}</Bouton>
+            {/* 6.74 : l'USS Questerprise attend au même mât, et se pilote de même. */}
+            <Bouton onClick={() => void embarquer('zep', 'questerprise')}>{t('zep.versionQuesterprise')}</Bouton>
           </div>
         </div>
       ) : presAvion && onEmbarquer ? (

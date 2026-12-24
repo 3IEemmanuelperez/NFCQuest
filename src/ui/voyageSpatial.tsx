@@ -20,7 +20,7 @@ import {
   TOUCHER,
   type PhaseArrivee,
 } from '../domaine/voyageSpatial';
-import { armerNef, etendueNef, SORTIES_REACTEURS, type Nef, type VueNef } from './nef';
+import { armerNef, etendueDe, modeleQuestaberge, type ModeleVaisseau, type Nef, type VueNef } from './nef';
 import { couleursDuMonde, peindreMonde, rayonDuGlobe } from './monde';
 import { peindreCabine } from './cabine';
 import { hauteurDuSol, Paysage } from './paysage';
@@ -97,11 +97,22 @@ function pointDeFuite(aspect: number): { x: number; y: number } {
   return { x: 0.5 + (0.5 * c[0]) / (-c[2] * TAN * aspect), y: 0.5 - (0.5 * c[1]) / (-c[2] * TAN) };
 }
 
-const ETENDUE = etendueNef();
-const LONGUEUR = ETENDUE.max[2] - ETENDUE.min[2];
-const MILIEU = (ETENDUE.max[2] + ETENDUE.min[2]) / 2;
-/** Le point le plus bas : il touche le sol. */
-const CONTACT = -ETENDUE.min[1];
+/** 6.74 : la taille d'un vaisseau, pour le cadrer : sa longueur, son milieu, son point le plus bas (il touche le sol). */
+interface Geometrie {
+  LONGUEUR: number;
+  MILIEU: number;
+  CONTACT: number;
+}
+const geometries = new WeakMap<ModeleVaisseau, Geometrie>();
+function geometrie(m: ModeleVaisseau): Geometrie {
+  let g = geometries.get(m);
+  if (!g) {
+    const e = etendueDe(m.faces);
+    g = { LONGUEUR: e.max[2] - e.min[2], MILIEU: (e.max[2] + e.min[2]) / 2, CONTACT: -e.min[1] };
+    geometries.set(m, g);
+  }
+  return g;
+}
 
 interface Profil {
   vue: VueNef;
@@ -110,7 +121,8 @@ interface Profil {
 }
 
 /** De profil, un peu de trois quarts arrière (on voit l'anneau et les réacteurs), posée au point (x, yBas). */
-function vueProfil(W: number, H: number, x: number, yBas: number, tangage: number, lacet: number, tour: number, halo: number): Profil {
+function vueProfil(G: Geometrie, W: number, H: number, x: number, yBas: number, tangage: number, lacet: number, tour: number, halo: number): Profil {
+  const { LONGUEUR, CONTACT, MILIEU } = G;
   const aspect = W / H;
   const frac = aspect < 1 ? 0.8 : 0.42;
   const D = LONGUEUR / (frac * 2 * TAN * aspect);
@@ -161,8 +173,11 @@ export function CineSpatiale({
   sons,
   onFin,
   vaisseau,
+  modele: forme,
 }: {
   sens: 'depart' | 'arrivee';
+  /** 6.74 : le vaisseau qui voyage (la Questaberge si rien n'est dit). */
+  modele?: ModeleVaisseau;
   /** 6.69 : le nom du vaisseau (un vaisseau du Garage), dit avec le titre. */
   vaisseau?: string;
   /** Le monde où l'on se pose (arrivée), ou la destination (départ). */
@@ -175,6 +190,9 @@ export function CineSpatiale({
   onFin: () => void;
 }) {
   const reg = useReglages();
+  const modele = forme ?? modeleQuestaberge();
+  const G = geometrie(modele);
+  const { LONGUEUR, MILIEU } = G;
   const racine = useRef<HTMLDivElement>(null);
   const toileFond = useRef<HTMLCanvasElement>(null);
   const toileSol = useRef<HTMLCanvasElement>(null);
@@ -196,7 +214,7 @@ export function CineSpatiale({
     let fermee = false;
     let nef: Nef | undefined;
     try {
-      nef = armerNef(nefToile);
+      nef = armerNef(nefToile, undefined, modele);
     } catch {
       nef = undefined;
     }
@@ -465,14 +483,15 @@ export function CineSpatiale({
       if (!nef || pousse <= 0.02) return;
       ca.save();
       ca.globalCompositeOperation = 'lighter';
-      for (const [k, sortie] of SORTIES_REACTEURS.entries()) {
+      for (const [k, sortie] of modele.sorties.entries()) {
         const p0 = nef.ecran(vue, sortie);
         const p1 = nef.ecran(vue, [sortie[0], sortie[1], sortie[2] - (9 + 3 * Math.sin(s * 17 + k * 2)) * pousse]);
         if (!p0 || !p1) continue;
         const l = ca.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
-        l.addColorStop(0, `rgba(255,236,200,${0.85 * borne(pousse)})`);
-        l.addColorStop(0.35, `rgba(255,150,60,${0.55 * borne(pousse)})`);
-        l.addColorStop(1, 'rgba(255,80,20,0)');
+        const [c0, c1, c2] = modele.flamme ?? [[255, 236, 200], [255, 150, 60], [255, 80, 20]];
+        l.addColorStop(0, `rgba(${c0.join(',')},${0.85 * borne(pousse)})`);
+        l.addColorStop(0.35, `rgba(${c1.join(',')},${0.55 * borne(pousse)})`);
+        l.addColorStop(1, `rgba(${c2.join(',')},0)`);
         ca.strokeStyle = l;
         ca.lineCap = 'round';
         ca.lineWidth = ppu * 2.6;
@@ -529,7 +548,7 @@ export function CineSpatiale({
       const arret = descente ? 0 : lisse(u / 3.5);
       tour += dt * 0.26 * (1 - arret);
       const pousse = descente ? 1.05 - 0.4 * borne(1 - haut * 4) : Math.max(0, 0.6 * (1 - arret));
-      const { vue, ppu } = vueProfil(W, H, x, yBas, 0.11 * haut + 0.012 * Math.sin(u * 0.7) * ap, 0.44 + 0.08 * haut, tour, pousse);
+      const { vue, ppu } = vueProfil(G, W, H, x, yBas, 0.11 * haut + 0.012 * Math.sin(u * 0.7) * ap, 0.44 + 0.08 * haut, tour, pousse);
       ombreEtLueur(x, ySol, ppu, haut, pousse);
       soulever(x, ySol, ppu, descente ? borne(1 - haut * 4.5) * 1.2 : Math.max(0, 0.8 - u * 0.4), dt);
       nef?.dessinerVue(vue, derniere);
@@ -556,7 +575,7 @@ export function CineSpatiale({
       const yBas = ySol - m * (ySol + H * 0.8);
       tour += dt * (0.05 + 0.3 * lisse(u / 3));
       const pousse = 0.25 + 0.95 * lisse((u - 1.2) / 2);
-      const { vue, ppu } = vueProfil(W, H, x, yBas, 0.34 * Math.pow(m, 0.7), 0.44 - 0.1 * m, tour, pousse);
+      const { vue, ppu } = vueProfil(G, W, H, x, yBas, 0.34 * Math.pow(m, 0.7), 0.44 - 0.1 * m, tour, pousse);
       ombreEtLueur(xs, ySol, ppu, m, pousse);
       soulever(xs, ySol, ppu, u > 1.6 ? Math.max(0, 1.1 - m * 6) : 0, dt);
       nef?.dessinerVue(vue, u);

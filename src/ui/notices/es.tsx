@@ -1380,6 +1380,18 @@ export const CHAPITRES: Chapitre[] = [
             «# lien» y «# poste».
           </li>
           <li>
+            <strong>Tres naves más</strong> (6.74). El <strong>USS Questerprise</strong>: un gran platillo en la proa, y
+            nuestros cuatro reactores cuadrados tras él, dos en un bloque arriba, dos al final de sus pilones; arden en azul.
+            Viaja de mundo en mundo como la Questaberge (con sus cinemáticas), y se pilota sobre la Naturaleza: en el mástil
+            de amarre, «¿Cuál tomar?» lo propone junto a los dos zepelines (hasta 300 km/h). El zepelín steampunk se convierte
+            en el <strong>Questafière</strong>, con su anillo-sol de latón sostenido por cuatro brazos, que gira alrededor de
+            la envoltura. El <strong>Questanilus</strong>, submarino según el Nautilus de Julio Verne, lleva también su
+            anillo: en un Mar, «Al timón» permite elegir entre el galeón y él (parados); en la superficie se gobierna como el
+            galeón; «Sumergirse con el Questanilus» lo hunde ante nuestros ojos y nos encontramos en el fondo, tras los
+            ventanales del salón; «Salir a la superficie» lo hace subir. Cada uno tiene su cinemática de salida y de llegada
+            en los viajes (insignia Ruta), y su botón en el Garaje: «Ver el despegue», «Ver el ascenso», «Ver la inmersión».
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

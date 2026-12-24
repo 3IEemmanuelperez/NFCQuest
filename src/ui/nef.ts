@@ -383,6 +383,57 @@ export interface Nef {
 
 /** 6.68 : les réacteurs (centre de leur sortie, dans le repère de la Nef), pour y accrocher des flammes. */
 export const SORTIES_REACTEURS: V3[] = REACTEURS.map(([x, y]) => [x, y, POUPE - 1.8]);
+
+/**
+ * 6.74 : un vaisseau au format de la Nef (la Questaberge, l'USS Questerprise, le Questafière…) : ses faces, ses
+ * arêtes (pour le fil de fer), les sorties de ses réacteurs (pour les halos et les flammes), sa lumière.
+ */
+export interface ModeleVaisseau {
+  faces: Float32Array;
+  aretes?: Float32Array;
+  sorties: V3[];
+  /** La direction du soleil, dans le repère de la caméra. */
+  soleil?: V3;
+  /** 1 : du métal poli (ni joints ni grain de pierre). */
+  metal?: number;
+  /** La teinte des halos, et leur cœur. */
+  teinte?: V3;
+  coeur?: V3;
+  /** La taille d'un halo (5,2 pour la Questaberge). */
+  halo?: number;
+  /** Les couleurs des flammes des réacteurs (au départ, au milieu, au bout), de 0 à 255. */
+  flamme?: [V3, V3, V3];
+}
+let questaberge: ModeleVaisseau | undefined;
+/** La Questaberge, telle qu'elle a toujours été. */
+export function modeleQuestaberge(): ModeleVaisseau {
+  if (!questaberge) {
+    const { faces, aretes } = construire();
+    questaberge = { faces, aretes, sorties: SORTIES_REACTEURS };
+  }
+  return questaberge;
+}
+
+/** 6.74 : la boîte d'une maille au format de la Nef (ce qui tourne compté sur toute sa rotation). */
+export function etendueDe(faces: Float32Array): { min: V3; max: V3 } {
+  const min: V3 = [Infinity, Infinity, Infinity];
+  const max: V3 = [-Infinity, -Infinity, -Infinity];
+  let rayon = 0;
+  for (let i = 0; i < faces.length; i += 11) {
+    if (faces[i + 10]! > 0.5) {
+      rayon = Math.max(rayon, Math.hypot(faces[i]!, faces[i + 1]!));
+      min[2] = Math.min(min[2], faces[i + 2]!);
+      max[2] = Math.max(max[2], faces[i + 2]!);
+      continue;
+    }
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k]!, faces[i + k]!);
+      max[k] = Math.max(max[k]!, faces[i + k]!);
+    }
+  }
+  return { min: [Math.min(min[0], -rayon), Math.min(min[1], -rayon), min[2]], max: [Math.max(max[0], rayon), Math.max(max[1], rayon), max[2]] };
+}
+
 /** 6.68 : la boîte de la Nef, dans son repère (anneau compris, sur toute sa rotation). */
 export function etendueNef(): { min: V3; max: V3 } {
   const { faces } = construire();
@@ -400,7 +451,11 @@ export function etendueNef(): { min: V3; max: V3 } {
 }
 
 /** Prépare la Nef dans ce canevas. Sans WebGL, pas de Nef : le générique continue sans elle. */
-export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number], maille?: Float32Array): Nef | undefined {
+export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number], forme?: Float32Array | ModeleVaisseau): Nef | undefined {
+  // 6.70 : une maille nue (l'avion) ; 6.74 : ou un vaisseau complet (ses réacteurs, sa lumière).
+  const maille = forme instanceof Float32Array ? forme : undefined;
+  const modele = forme && !(forme instanceof Float32Array) ? forme : undefined;
+  const sorties = modele ? modele.sorties : maille ? [] : SORTIES_REACTEURS;
   const gl = toile.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return undefined;
   let nef: WebGLProgram, halo: WebGLProgram;
@@ -411,7 +466,7 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
     return undefined;
   }
   // 6.70 : une autre maille (l'avion), au même format ; sans fil de fer.
-  const { faces: points, aretes } = maille ? { faces: maille, aretes: new Float32Array(0) } : construire();
+  const { faces: points, aretes } = maille ? { faces: maille, aretes: new Float32Array(0) } : modele ? { faces: modele.faces, aretes: modele.aretes ?? new Float32Array(0) } : construire();
   const tampon = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
   gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
@@ -478,8 +533,8 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
     gl.uniform1f(U.vie, vie);
     gl.uniform1f(U.fil, fil ? 1 : 0);
     gl.uniform1f(U.trait, 0);
-    gl.uniform3fv(U.soleil, maille ? [0.35, 0.85, 0.4] : [0.78, -0.12, 0.42]);
-    gl.uniform1f(U.metal, maille ? 1 : 0);
+    gl.uniform3fv(U.soleil, modele?.soleil ?? (maille ? [0.35, 0.85, 0.4] : [0.78, -0.12, 0.42]));
+    gl.uniform1f(U.metal, modele?.metal ?? (maille ? 1 : 0));
     if (fil) {
       gl.uniform3fv(U.ph, fil);
       // Les faces, noires (elles cachent ce qui est derrière), un peu en retrait pour laisser passer les arêtes.
@@ -509,12 +564,12 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
     gl.enableVertexAttribArray(lieuQ);
     gl.vertexAttribPointer(lieuQ, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(H.P, px, py);
-    gl.uniform3fv(H.teinte, fil ?? [1, 0.42, 0.12]);
-    gl.uniform3fv(H.coeur, fil ? fil.map((v) => 0.5 + v * 0.5) : [1, 0.85, 0.6]);
-    for (const [x, y] of REACTEURS) {
-      const c = suivre(T, [droite, x], [haut, y], [cap, POUPE - 1.8]);
+    gl.uniform3fv(H.teinte, fil ?? modele?.teinte ?? [1, 0.42, 0.12]);
+    gl.uniform3fv(H.coeur, fil ? fil.map((v) => 0.5 + v * 0.5) : (modele?.coeur ?? [1, 0.85, 0.6]));
+    for (const [x, y, z] of sorties) {
+      const c = suivre(T, [droite, x], [haut, y], [cap, z]);
       if (c[2] > -0.5) continue;
-      const taille = Math.max((5.2 * py) / -c[2], (5 * dpr * 2) / ht);
+      const taille = Math.max(((modele?.halo ?? 5.2) * py) / -c[2], (5 * dpr * 2) / ht);
       gl.uniform3fv(H.C, c);
       gl.uniform2f(H.T, taille / aspect, taille);
       gl.uniform1f(H.F, o.halo);

@@ -4,6 +4,7 @@
 // les nuages. Puis les maillages, avec leur profondeur : les îles (la courbure de la Terre les fait monter de
 // l'horizon), les navires, l'ancre ; et le gréement en fils. Tout est placé par rapport à la caméra (la mer fait
 // 160 km : les flottants y perdraient leur précision).
+import { ANNEAU_QUESTANILUS, AXE_QUESTANILUS, construireAnneauQuestanilus, construireHeliceQuestanilus, construireQuestanilus, HELICE_QUESTANILUS } from './questanilus';
 import { construireAncre, construireChaloupe, construireGalion, construireIle, construirePavillons, ECUBIER, FLOTTANTS, type V3 } from './galion';
 import type { Ile, Pavillon } from '../domaine/navigation';
 
@@ -262,6 +263,8 @@ export interface NavireScene {
   tangage: number;
   pavillon: Pavillon;
   allure: number;
+  /** 6.74 : le Questanilus (et non le galion) : la rotation de son anneau, celle de son hélice. */
+  sousMarin?: { anneau: number; helice: number };
 }
 
 export interface Scene {
@@ -331,6 +334,10 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
   const greement = tampon(galion.lignes);
   const ancre = tampon(construireAncre());
   const chaloupe = tampon(construireChaloupe());
+  // 6.74 : le Questanilus, son anneau-soleil et son hélice.
+  const sousMarin = tampon(construireQuestanilus());
+  const anneauSM = tampon(construireAnneauQuestanilus());
+  const heliceSM = tampon(construireHeliceQuestanilus());
   const pavillons = new Map<Pavillon, ReturnType<typeof tampon>>();
   const pavillonDe = (p: Pavillon) => pavillons.get(p) ?? (pavillons.set(p, tampon(construirePavillons(p))), pavillons.get(p)!);
   const iles = new Map<string, ReturnType<typeof tampon>>();
@@ -442,16 +449,31 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       const navires = [...s.autres, s.moi];
       const modeles = navires.map((n) => modeleNavire(n.cap, n.tangage, n.roulis, n.pos));
       navires.forEach((n, i) => {
+        if (n.sousMarin) {
+          // 6.74 : le Questanilus ; son anneau tourne autour de la coque, son hélice à la poupe.
+          const md = modeles[i]!;
+          const tourner = (a: number, p: V3) => {
+            const c = Math.cos(a);
+            const sn = Math.sin(a);
+            return mult(md, new Float32Array([c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1, 0, p[0], p[1], p[2], 1]));
+          };
+          dessinerMaille(sousMarin, md);
+          dessinerMaille(anneauSM, tourner(n.sousMarin.anneau, [0, AXE_QUESTANILUS, ANNEAU_QUESTANILUS]));
+          dessinerMaille(heliceSM, tourner(n.sousMarin.helice, HELICE_QUESTANILUS));
+          return;
+        }
         dessinerMaille(coque, modeles[i]!, n.allure);
         dessinerMaille(pavillonDe(n.pavillon), modeles[i]!, n.allure);
       });
       if (s.chaloupe) dessinerMaille(chaloupe, modeleNavire(s.chaloupe.cap, 0, s.chaloupe.roulis, s.chaloupe.pos));
       // L'ancre, qui descend au bout de sa chaîne.
       const mm = modeles.at(-1)!;
-      const ec = appliquer(mm, ECUBIER);
+      const ec = appliquer(mm, s.moi.sousMarin ? [0, 0, 0] : ECUBIER);
       const fond = -Math.min(s.moi.profondeur, 3 + s.moi.ancre * s.moi.profondeur);
       const posAncre: V3 = [ec[0], s.moi.ancre > 0 ? fond : ec[1] - 0.4, ec[2]];
-      if (s.moi.ancre <= 0) {
+      if (s.moi.sousMarin) {
+        // Le Questanilus n'a ni ancre ni gréement.
+      } else if (s.moi.ancre <= 0) {
         // Rangée contre le bordé, sous l'écubier.
         dessinerMaille(ancre, modeleNavire(s.moi.cap + Math.PI / 2, 0, 0, [ec[0], ec[1] - 0.2, ec[2]], 0.8));
       } else dessinerMaille(ancre, modeleNavire(s.moi.cap + Math.PI / 2, 0.3, 0, posAncre, 0.8));
@@ -463,12 +485,12 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform1f(fil.u('uVis'), s.visibilite);
       gl.uniform1f(fil.u('uLum'), 1 - s.nuit * 0.6);
       navires.forEach((n, i) => {
-        if (Math.hypot(n.pos[0], n.pos[2]) > 2500) return;
+        if (Math.hypot(n.pos[0], n.pos[2]) > 2500 || n.sousMarin) return;
         attacherLigne(greement.b);
         gl.uniformMatrix4fv(fil.u('uModel'), false, modeles[i]!);
         gl.drawArrays(gl.LINES, 0, greement.n / 6);
       });
-      if (s.moi.ancre > 0) {
+      if (s.moi.ancre > 0 && !s.moi.sousMarin) {
         const pts: number[] = [];
         const n = 12;
         // La chaîne s'arrête à la surface : sous l'eau, on ne la voit plus.

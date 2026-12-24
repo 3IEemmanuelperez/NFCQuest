@@ -376,6 +376,15 @@ function PanneauEscale({
 
 type Escale = { ile: Ile; phase: 'aller' | 'terre' | 'retour'; debut: number };
 const DUREE_CANOT = 9;
+/** 6.74 : le Questanilus plonge (ou refait surface) en tant de secondes ; à 14 m sous l'eau, on ne le voit plus. */
+export const DUREE_PLONGEE = 7;
+const FOND_PLONGEE = 14;
+/** Sa plongée, de 0 (en surface) à 1 (disparu sous l'eau), au fil des secondes ; à l'envers pour remonter. */
+export function plongeeQuestanilus(u: number, remonter = false): number {
+  const f = Math.min(1, Math.max(0, u / DUREE_PLONGEE));
+  const e = f * f * (3 - 2 * f);
+  return remonter ? 1 - e : e;
+}
 
 export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon; onPlonger: (d: Donjon) => void; onSortir: () => void }) {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -391,6 +400,9 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   const barre = useRef(0);
   const orbite = useRef({ yaw: 0, glisse: false, x: 0, retour: 0 });
   const horloge = useRef(0);
+  /** 6.74 : la plongée du Questanilus (ou sa remontée) : quand elle a commencé, et dans quel sens. */
+  const plongee = useRef<{ debut: number; remonter: boolean } | undefined>(navRef.current.navire === 'questanilus' && navRef.current.remontee ? { debut: 0, remonter: true } : undefined);
+  const [plonge, setPlonge] = useState(false);
   // L'escale en chaloupe, et les îles marquées sur la carte.
   const escaleRef = useRef<Escale | undefined>(undefined);
   const [escale, setEscale] = useState<Escale>();
@@ -464,6 +476,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     let allureVue = navRef.current.allure;
     let ancre = navRef.current.allure === 0 ? 1 : 0;
     let camCap = navRef.current.cap;
+    let anneau = 0;
+    let helice = 0;
     const sillage: { x: number; y: number; t: number; v: number }[] = [];
     const t0 = performance.now();
     const boucle = (ms: number) => {
@@ -522,6 +536,22 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       const pil = (avantH + arriereH + tribH + babH) / 4;
       const tangage = Math.atan2(avantH - arriereH, 26) * 0.9;
       const roulis = Math.atan2(babH - tribH, 8) * 0.7 + allureVue * 0.025 + barre.current * Math.min(1, v / 2) * 0.05;
+      // 6.74 : le Questanilus : son anneau tourne toujours un peu, son hélice suit les machines ; il plonge.
+      const sm = n.navire === 'questanilus';
+      anneau += dt * (0.18 + allureVue * 0.3);
+      helice += dt * allureVue * 5;
+      const pl = plongee.current;
+      let enfonce = 0;
+      if (sm && pl) {
+        enfonce = plongeeQuestanilus(s - pl.debut, pl.remonter);
+        if (s - pl.debut >= DUREE_PLONGEE) {
+          plongee.current = undefined;
+          if (pl.remonter) {
+            navRef.current = { ...navRef.current, remontee: false };
+            void garder(navRef.current);
+          } else void finirPlongee();
+        }
+      }
       const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
       // Le gris du mauvais temps voile le ciel et éteint le soleil.
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
@@ -567,7 +597,18 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         visibilite: mt.visibilite,
         couverture: mt.couverture,
         houle: mt.houle,
-        moi: { pos: [relX(n.x), pil, relZ(n.y)], cap: n.cap, roulis, tangage, pavillon: n.pavillon, allure: allureVue, ancre, profondeur: 18 },
+        moi: {
+          pos: [relX(n.x), pil - enfonce * FOND_PLONGEE, relZ(n.y)],
+          cap: n.cap,
+          roulis: sm ? roulis * 0.5 : roulis,
+          // Il plonge le nez le premier ; il remonte le nez en l'air.
+          tangage: tangage - (pl ? (pl.remonter ? -1 : 1) * 0.07 * Math.sin(Math.PI * enfonce) : 0),
+          pavillon: n.pavillon,
+          allure: allureVue,
+          ancre,
+          profondeur: 18,
+          ...(sm ? { sousMarin: { anneau, helice } } : {}),
+        },
         autres: naviresEnVue(n, new Date())
           .filter((a) => distanceMer(n.x, n.y, a.x, a.y) < Math.min(9000, mt.visibilite * 1.2))
           .map((a) => ({ pos: [relX(a.x), hauteurMer(a.x, a.y, s, 4, mt.houle) * 0.8, relZ(a.y)] as V3, cap: a.cap, roulis: Math.sin(s * 0.7 + a.phase) * 0.04 * mt.houle, tangage: Math.sin(s * 0.5 + a.phase) * 0.03 * mt.houle, pavillon: a.pavillon, allure: a.suit ? allureVue : 3 })),
@@ -607,7 +648,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       }
       const a = Math.max(0, Math.min(3, n.allure + d)) as Allure;
       if (a !== n.allure) {
-        const texte = a === 0 ? t('marine.ancreJetee') : n.allure === 0 ? t('marine.ancreLevee') : t(`marine.allure.${a}`);
+        const sm = n.navire === 'questanilus';
+        const texte = sm ? (a === 0 ? t('questanilus.stoppe') : t(`questanilus.allure.${a}`)) : a === 0 ? t('marine.ancreJetee') : n.allure === 0 ? t('marine.ancreLevee') : t(`marine.allure.${a}`);
         setMessage(texte);
         if (a === 0 || n.allure === 0) void noterDonjon(base, `${initial.nom} : ${texte}`);
       }
@@ -661,6 +703,20 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     },
   };
 
+  /** Au fond : le navire attend (le galion à l'ancre), ou l'on y est (le Questanilus). */
+  async function finirPlongee() {
+    await garder(navRef.current);
+    const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
+    const n = { ...actuel.mer!.nav!, plongee: true, maj: new Date().toISOString() };
+    const d = await enregistrerDonjon(base, { ...actuel, mer: { ...actuel.mer!, nav: n } });
+    if (n.navire !== 'questanilus') void noterDonjon(base, t('mer.journalPlonge', { nom: initial.nom }), 'lieu');
+    onPlonger(d);
+  }
+  // 6.74 : il refait surface en arrivant.
+  useEffect(() => {
+    if (plongee.current?.remonter) setMessage(t('questanilus.refaitSurface'));
+  }, []);
+
   // L'escale : sortir la chaloupe, toucher terre (le lieu du carnet naît), rembarquer.
   const sortirChaloupe = async (ile: Ile) => {
     escaleRef.current = { ile, phase: 'aller', debut: horloge.current };
@@ -698,6 +754,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     setMessage(t('marine.marquee', { ile: ile.nom }));
   };
 
+  const sousMarin = nav.navire === 'questanilus';
   const etages = etagesDe(nav);
   const proche = ilePlusProche(nav);
   const voisins = naviresEnVue(nav, new Date())
@@ -744,7 +801,9 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           ↷
         </button>
       </div>
-      <p class="contexte marine-allure">{nav.allure === 0 ? t('marine.aLAncre') : t(`marine.allure.${nav.allure}`)}</p>
+      <p class="contexte marine-allure">
+        {sousMarin ? (nav.allure === 0 ? t('questanilus.stoppe') : t(`questanilus.allure.${nav.allure}`)) : nav.allure === 0 ? t('marine.aLAncre') : t(`marine.allure.${nav.allure}`)}
+      </p>
       {escale?.phase === 'terre' && (
         <PanneauEscale
           d={initial}
@@ -802,6 +861,25 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           </button>
         ))}
       </div>
+      {/* 6.74 : à la barre du galion, ou du Questanilus (on change de navire à l'arrêt). */}
+      <label class="champ marine-pavillon">
+        {t('questanilus.navire')}
+        <select
+          class="saisie"
+          value={nav.navire ?? 'galion'}
+          disabled={nav.allure !== 0 || !!escale || plonge}
+          onChange={(e) => {
+            const v = (e.target as HTMLSelectElement).value as 'galion' | 'questanilus';
+            changer((n) => ({ ...n, navire: v }));
+            setMessage(t(v === 'questanilus' ? 'questanilus.aLaBarre' : 'questanilus.galionALaBarre'));
+            void garder(navRef.current);
+          }}
+        >
+          <option value="galion">{t('questanilus.galion')}</option>
+          <option value="questanilus">Questanilus</option>
+        </select>
+      </label>
+      {!sousMarin && (
       <label class="champ marine-pavillon">
         {t('marine.pavillon')}
         <span class="rangee">
@@ -815,19 +893,24 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           </select>
         </span>
       </label>
+      )}
       <div class="rangee">
-        {nav.allure === 0 && !escale && (
+        {sousMarin && !escale && !plonge && (
           <Bouton
-            discret
-            onClick={async () => {
-              await garder(navRef.current);
-              const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
-              const n = { ...actuel.mer!.nav!, plongee: true, maj: new Date().toISOString() };
-              const d = await enregistrerDonjon(base, { ...actuel, mer: { ...actuel.mer!, nav: n } });
-              void noterDonjon(base, t('mer.journalPlonge', { nom: initial.nom }), 'lieu');
-              onPlonger(d);
+            onClick={() => {
+              // 6.74 : le Questanilus plonge : machines stoppées, il s'enfonce, et l'on se retrouve au fond.
+              changer((n) => ({ ...n, allure: 0 }));
+              plongee.current = { debut: horloge.current, remonter: false };
+              setPlonge(true);
+              setMessage(t('questanilus.plonge'));
+              void noterDonjon(base, t('questanilus.journalPlonge', { nom: initial.nom }), 'lieu');
             }}
           >
+            🌊 {t('questanilus.plonger')}
+          </Bouton>
+        )}
+        {!sousMarin && nav.allure === 0 && !escale && (
+          <Bouton discret onClick={() => void finirPlongee()}>
             🤿 {t('marine.plonger')}
           </Bouton>
         )}

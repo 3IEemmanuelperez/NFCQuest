@@ -1,0 +1,54 @@
+// 6.74 : la cinématique d'un véhicule du Garage, quel qu'il soit : le vaisseau spatial (la Questaberge, ou l'USS
+// Questerprise), l'avion, le dirigeable (le zeppelin, ou le Questafière et son anneau), le Questanilus.
+import type { AspectPlanete } from '../domaine/lieux';
+import type { Scene } from '../domaine/paysage';
+import type { FamilleVehicule } from '../domaine/vehicules';
+import { modeleQuesterprise } from './questerprise';
+import { CineAvion } from './voyageAvion';
+import { CineDirigeable } from './voyageDirigeable';
+import { CineQuestanilus } from './voyageQuestanilus';
+import { CineSpatiale, type SonsVoyage } from './voyageSpatial';
+
+export interface VehiculeCine {
+  id: string;
+  nom: string;
+  famille: FamilleVehicule;
+}
+
+/** Ce véhicule a-t-il sa cinématique ? (Sans véhicule : la Questaberge, oui.) */
+export function aUneCinematique(v: VehiculeCine | undefined): boolean {
+  if (!v) return true;
+  return v.famille === 'spatial' || v.famille === 'avion' || v.famille === 'dirigeable' || v.id === 'questanilus';
+}
+
+/** Le mot du bouton du Garage : on voit décoller un vaisseau, larguer un dirigeable, plonger le Questanilus. */
+export const cleRevoir = (v: VehiculeCine) => (v.id === 'questanilus' ? 'garage.plongee' : v.famille === 'dirigeable' ? 'garage.envol' : 'garage.decollage');
+
+export function CineVehicule({
+  sens,
+  vehicule,
+  nom,
+  scene,
+  sons,
+  aspect,
+  titre = true,
+  onFin,
+}: {
+  sens: 'depart' | 'arrivee';
+  vehicule: VehiculeCine | undefined;
+  nom: string;
+  scene: Scene;
+  sons?: SonsVoyage;
+  aspect?: AspectPlanete | undefined;
+  /** Dire le nom du véhicule avec le titre (en voyage, oui). */
+  titre?: boolean;
+  onFin: () => void;
+}) {
+  const v = vehicule;
+  const nomV = titre && v ? { vaisseau: v.nom } : {};
+  const commun = { sens, nom, scene, ...(sons ? { sons } : {}), onFin, ...nomV };
+  if (v?.famille === 'avion') return <CineAvion {...commun} />;
+  if (v?.famille === 'dirigeable') return <CineDirigeable {...commun} style={v.id === 'zeppelin-vapeur' ? 'steampunk' : 'moderne'} />;
+  if (v?.id === 'questanilus') return <CineQuestanilus {...commun} />;
+  return <CineSpatiale {...commun} aspect={aspect} {...(v?.id === 'questerprise' ? { modele: modeleQuesterprise() } : {})} />;
+}

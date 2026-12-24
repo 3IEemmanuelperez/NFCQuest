@@ -23,8 +23,8 @@ import { reglages } from '../domaine/reglages';
 import { sceneDuVoyage, type Scene } from '../domaine/paysage';
 import { lieuNomme } from '../domaine/voyageSpatial';
 import { trajetSpatial } from '../domaine/vehicules';
-import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
-import { CineAvion } from './voyageAvion';
+import { preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
+import { aUneCinematique, CineVehicule } from './cineVehicule';
 import { Bouton } from './commun';
 import { aUnDessous } from './donjon';
 import { donjonDuLieu, donjonsLiables, lierDonjon, nomChoixEntree, type ChoixEntree, type Donjon } from '../domaine/donjon';
@@ -123,19 +123,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         setType('planete');
       }
     };
-    return cine.avion ? (
-      <CineAvion sens="arrivee" nom={cine.nom} {...(trajet?.vehicule ? { vaisseau: trajet.vehicule.nom } : {})} scene={cine.scene} sons={cine.sons} onFin={fin} />
-    ) : (
-      <CineSpatiale
-        sens="arrivee"
-        nom={cine.nom}
-        {...(trajet?.vehicule ? { vaisseau: trajet.vehicule.nom } : {})}
-        aspect={cine.aspect}
-        scene={cine.scene}
-        sons={cine.sons}
-        onFin={fin}
-      />
-    );
+    return <CineVehicule sens="arrivee" vehicule={trajet?.vehicule} nom={cine.nom} aspect={cine.aspect} scene={cine.scene} sons={cine.sons} onFin={fin} />;
   }
 
   // 1. Destination atteinte, ou étape en chemin ?
@@ -146,7 +134,8 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         <Bouton
           onClick={() => {
             // 6.68 : en Questaberge, l'atterrissage d'abord (les sons s'accordent pendant ce toucher).
-            const enAvion = trajet.vehicule?.famille === 'avion';
+            // 6.70 : l'avion ; 6.74 : le dirigeable, le Questanilus (sans planète à créer).
+            const enAvion = !!trajet.vehicule && trajet.vehicule.famille !== 'spatial' && aUneCinematique(trajet.vehicule);
             if ((trajetSpatial(trajet) || enAvion) && reglages().voyageSpatial && etat.quete) {
               const connu = lieuNomme(carnet, trajet.destination);
               setCine({

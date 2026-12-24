@@ -2,6 +2,7 @@
 // relief de la Nature en maillage (ses couleurs d'altitude, ses pentes de roche, ses neiges, l'ombre du
 // zeppelin qui glisse dessus), les forêts, la tour du feu, l'eau qui reflète le ciel ; le zeppelin lui-même,
 // ses hélices qui tournent ; enfin des nuages doux, en billboards, que l'on traverse lentement.
+import { construireQuesterprise } from './questerprise';
 import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, type Nature } from '../domaine/nature';
 
 export type V3 = [number, number, number];
@@ -328,6 +329,101 @@ export function construireZeppelin(style: 'moderne' | 'steampunk' = 'moderne'): 
   return new Float32Array(m.s);
 }
 
+// ---------------------------------------------------------------- 6.74 : l'anneau du Questafière
+
+/** Le style d'un dirigeable (ou du vaisseau qu'on pilote comme lui) : le moderne, le Questafière, l'USS Questerprise. */
+export type StyleZep = 'moderne' | 'steampunk' | 'questerprise';
+/** Où tourne l'anneau-soleil du Questafière, le long de l'enveloppe (entre ses deux paires de moteurs). */
+export const ANNEAU_QUESTAFIERE = -13;
+const RA_ZEP = 13.4;
+
+/**
+ * 6.74 : l'anneau-soleil du Questafière, comme celui de la Questaberge : une couronne de laiton aux lampes
+ * dorées, seize rayons, et quatre bras qui la portent autour de l'enveloppe. Centré sur l'axe (x), il tourne.
+ */
+export function construireAnneauQuestafiere(): Float32Array {
+  const m = new Maille();
+  const laiton: V3 = [0.84, 0.64, 0.26];
+  const cuivre: V3 = [0.72, 0.38, 0.2];
+  const fer: V3 = [0.3, 0.29, 0.31];
+  const N = 64;
+  const pt = (i: number, r: number, x: number): V3 => [x, Math.cos((i / N) * 2 * Math.PI) * r, Math.sin((i / N) * 2 * Math.PI) * r];
+  const bord: [number, number][] = [[RA_ZEP - 0.6, -1], [RA_ZEP + 0.4, -1], [RA_ZEP + 0.7, 0], [RA_ZEP + 0.4, 1], [RA_ZEP - 0.6, 1]];
+  for (let i = 0; i < N; i++) {
+    bord.forEach(([a, x], n) => {
+      const [b, y] = bord[(n + 1) % bord.length]!;
+      m.quad(pt(i, a, x), pt(i + 1, a, x), pt(i + 1, b, y), pt(i, b, y), n === 4 ? fer : i % 4 === 0 ? cuivre : laiton);
+    });
+    if (i % 2) {
+      const e = (g: number, x: number) => pt(i + 0.5 + g * 0.17, RA_ZEP - 0.62, x);
+      m.quad(e(-1, -0.45), e(1, -0.45), e(1, 0.45), e(-1, 0.45), [1, 0.78, 0.45], 0.9);
+    }
+  }
+  // Les seize rayons, en pointe ; ils restent au-dessus du sol quand il est posé.
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * 2 * Math.PI;
+    const o: V3 = [0, Math.cos(a), Math.sin(a)];
+    const t: V3 = [0, -Math.sin(a), Math.cos(a)];
+    const long = i % 2 ? 1.1 : 2;
+    const p0 = (k: number): V3 => [0, o[1] * (RA_ZEP + 0.5) + t[1] * k, o[2] * (RA_ZEP + 0.5) + t[2] * k];
+    const pointe: V3 = [0, o[1] * (RA_ZEP + 0.5 + long), o[2] * (RA_ZEP + 0.5 + long)];
+    for (const x of [-0.5, 0.5]) m.tri([x, p0(-0.9)[1], p0(-0.9)[2]], [x, p0(0.9)[1], p0(0.9)[2]], [x * 0.2, pointe[1], pointe[2]], cuivre);
+    m.quad([-0.5, p0(-0.9)[1], p0(-0.9)[2]], [0.5, p0(-0.9)[1], p0(-0.9)[2]], [0.1, pointe[1], pointe[2]], [-0.1, pointe[1], pointe[2]], cuivre);
+    m.quad([0.5, p0(0.9)[1], p0(0.9)[2]], [-0.5, p0(0.9)[1], p0(0.9)[2]], [-0.1, pointe[1], pointe[2]], [0.1, pointe[1], pointe[2]], cuivre);
+  }
+  // Les quatre bras, de l'enveloppe à la couronne (le porteur).
+  const r0 = rayonEnveloppe(ANNEAU_QUESTAFIERE) - 0.6;
+  for (let i = 0; i < 4; i++) {
+    const a = ((i + 0.5) / 4) * 2 * Math.PI;
+    const o: V3 = [0, Math.cos(a), Math.sin(a)];
+    const t: V3 = [0, -Math.sin(a), Math.cos(a)];
+    const p = (r: number, k: number, x: number): V3 => [x, o[1] * r + t[1] * k, o[2] * r + t[2] * k];
+    for (const [k0, k1] of [[-0.5, 0.5]] as const) {
+      m.quad(p(r0, k0, -0.7), p(RA_ZEP - 0.5, k0, -0.7), p(RA_ZEP - 0.5, k1, -0.7), p(r0, k1, -0.7), fer);
+      m.quad(p(r0, k1, 0.7), p(RA_ZEP - 0.5, k1, 0.7), p(RA_ZEP - 0.5, k0, 0.7), p(r0, k0, 0.7), fer);
+      m.quad(p(r0, k0, 0.7), p(RA_ZEP - 0.5, k0, 0.7), p(RA_ZEP - 0.5, k0, -0.7), p(r0, k0, -0.7), fer);
+      m.quad(p(r0, k1, -0.7), p(RA_ZEP - 0.5, k1, -0.7), p(RA_ZEP - 0.5, k1, 0.7), p(r0, k1, 0.7), fer);
+    }
+  }
+  return new Float32Array(m.s);
+}
+
+/**
+ * 6.74 : d'un repère à l'autre. Ici (le pays vu d'en haut) : x vers la proue, y en haut, z sur le côté, la lueur
+ * dans la 4e couleur. La Nef (les cinématiques) : x sur le côté, z vers la proue, la lueur puis la rotation.
+ */
+export function aerienVersNef(a: Float32Array, tourne = 0, decalX = 0): Float32Array {
+  const n = a.length / 10;
+  const o = new Float32Array(n * 11);
+  for (let i = 0; i < n; i++) {
+    const s = i * 10;
+    o.set([a[s + 2]!, a[s + 1]!, a[s]! + decalX, a[s + 5]!, a[s + 4]!, a[s + 3]!, a[s + 6]!, a[s + 7]!, a[s + 8]!, a[s + 9]! > 0 ? 0.9 : 0, tourne], i * 11);
+  }
+  return o;
+}
+export function nefVersAerien(f: Float32Array, k = 1): Float32Array {
+  const n = f.length / 11;
+  const o = new Float32Array(n * 10);
+  for (let i = 0; i < n; i++) {
+    const s = i * 11;
+    o.set([f[s + 2]! * k, f[s + 1]! * k, f[s]! * k, f[s + 5]!, f[s + 4]!, f[s + 3]!, f[s + 6]!, f[s + 7]!, f[s + 8]!, f[s + 9]! > 0 ? Math.min(1, f[s + 9]! * 0.8) : 0], i * 10);
+  }
+  return o;
+}
+
+/** 6.74 : un dirigeable pour les cinématiques (au format de la Nef) ; le Questafière avec son anneau, qui tourne. */
+export function zeppelinPourNef(style: 'moderne' | 'steampunk'): Float32Array {
+  const corps = aerienVersNef(construireZeppelin(style));
+  if (style !== 'steampunk') return corps;
+  const anneau = aerienVersNef(construireAnneauQuestafiere(), 1);
+  // L'anneau se place sur l'axe (z de la Nef) : il tourne autour de lui.
+  for (let i = 0; i < anneau.length; i += 11) anneau[i + 2] = anneau[i + 2]! + ANNEAU_QUESTAFIERE;
+  const o = new Float32Array(corps.length + anneau.length);
+  o.set(corps);
+  o.set(anneau, corps.length);
+  return o;
+}
+
 /** Les quatre moteurs : leur position (x, côté z, hauteur y) ; l'hélice tourne à l'arrière de chacun. */
 export const MOTEURS: [number, number, number][] = [
   [-6, 13.5, -8],
@@ -446,14 +542,7 @@ export function construireAvion(): Float32Array {
  * onze nombres par sommet ; les hublots y luisent.
  */
 export function avionPourNef(): Float32Array {
-  const a = construireAvion();
-  const n = a.length / 10;
-  const o = new Float32Array(n * 11);
-  for (let i = 0; i < n; i++) {
-    const s = i * 10;
-    o.set([a[s + 2]!, a[s + 1]!, a[s]!, a[s + 5]!, a[s + 4]!, a[s + 3]!, a[s + 6]!, a[s + 7]!, a[s + 8]!, a[s + 9]! > 0 ? 0.9 : 0, 0], i * 11);
-  }
-  return o;
+  return aerienVersNef(construireAvion());
 }
 
 /** Les moteurs de l'avion : la position de l'hélice (x, côté z, hauteur y). */
@@ -616,8 +705,8 @@ export interface SceneAerienne {
   zep: { pos: V3; cap: number; tangage: number; roulis: number; helices: number };
   /** 6.70 : ce qu'on pilote (le zeppelin, par défaut, ou l'avion). */
   appareil?: 'zep' | 'avion';
-  /** 6.71 : le zeppelin moderne, ou sa version steampunk. */
-  zepStyle?: 'moderne' | 'steampunk';
+  /** 6.71 : le zeppelin moderne, ou sa version steampunk (6.74 : le Questafière) ; 6.74 : ou l'USS Questerprise. */
+  zepStyle?: StyleZep;
   /** 6.70 : l'autre, garé (au sol, ou amarré), s'il est là. */
   gare?: { appareil: 'zep' | 'avion'; pos: V3; cap: number; tangage: number };
   /** L'ombre au sol : sa force (0 à 1). */
@@ -770,6 +859,9 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
   const tZep = tampon(construireZeppelin());
   const tZepVapeur = tampon(construireZeppelin('steampunk'));
+  // 6.74 : l'anneau du Questafière, et l'USS Questerprise (un mètre et quart par unité de la Nef).
+  const tAnneau = tampon(construireAnneauQuestafiere());
+  const tQuesterprise = tampon(nefVersAerien(construireQuesterprise(), 1.25));
   const tHelice = tampon(construireHelice());
   const tAvion = tampon(construireAvion());
   const tHeliceAvion = tampon(construireHeliceAvion());
@@ -861,9 +953,22 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
       // Ce qu'on pilote, puis l'autre, garé.
       const dessinerAppareil = (quoi: 'zep' | 'avion', mz: M4, helices: number) => {
         gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
-        const corps = quoi === 'avion' ? tAvion : s.zepStyle === 'steampunk' ? tZepVapeur : tZep;
+        const vaisseau = quoi === 'zep' && s.zepStyle === 'questerprise';
+        const corps = quoi === 'avion' ? tAvion : vaisseau ? tQuesterprise : s.zepStyle === 'steampunk' ? tZepVapeur : tZep;
         lierMaille(maille, corps.b);
         gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
+        // 6.74 : l'anneau-soleil du Questafière, qui tourne autour de l'enveloppe.
+        if (quoi === 'zep' && s.zepStyle === 'steampunk') {
+          const a = s.t * 0.12 + helices * 0.04;
+          const c = Math.cos(a);
+          const sn = Math.sin(a);
+          gl.uniformMatrix4fv(maille.u('uModel'), false, mult(mz, new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, ANNEAU_QUESTAFIERE, 0, 0, 1])));
+          lierMaille(maille, tAnneau.b);
+          gl.drawArrays(gl.TRIANGLES, 0, tAnneau.n / 10);
+          gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
+        }
+        // L'USS Questerprise n'a ni aileron ni hélices.
+        if (vaisseau) return;
         // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.
         if (faces.tribord.t || faces.babord.t) {
           gl.useProgram(tex.p);

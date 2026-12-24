@@ -9,8 +9,8 @@ import { reglages } from '../domaine/reglages';
 import { sceneDuVoyage } from '../domaine/paysage';
 import { planeteNommee } from '../domaine/voyageSpatial';
 import { listerVehicules, MOYEN_DE_FAMILLE, prendreVehiculeVoulu, vehiculeDuTrajet, type Vehicule } from '../domaine/vehicules';
-import { CineSpatiale, preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
-import { CineAvion } from './voyageAvion';
+import { preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
+import { aUneCinematique, CineVehicule } from './cineVehicule';
 import type { Scene } from '../domaine/paysage';
 import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
 import type { Id } from '../domaine/types';
@@ -72,7 +72,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   /** 6.65 : les lieux du carnet (préparés ou visités), proposés comme destination. */
   const [lieux, setLieux] = useState<Lieu[]>([]);
   /** 6.68 : le décollage de la Questaberge, une fois le départ noté. */
-  const [cine, setCine] = useState<{ trajet: Trajet; scene: Scene; aspect?: Lieu['planete']; sons: SonsVoyage; avion?: boolean }>();
+  const [cine, setCine] = useState<{ trajet: Trajet; scene: Scene; aspect?: Lieu['planete']; sons: SonsVoyage }>();
   /** 6.69 : les véhicules du Garage, et celui qu'on a pris (s'il y en a un). */
   const [vehicules, setVehicules] = useState<Vehicule[]>([]);
   const [vehiculeId, setVehiculeId] = useState<string>();
@@ -149,8 +149,8 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const valider = async () => {
     // 6.68 : les sons du décollage s'accordent pendant le toucher.
     const spatial = (vehicule ? vehicule.famille === 'spatial' : moyen === 'questaberge') && reglages().voyageSpatial && !!etat.quete;
-    // 6.70 : un avion du Garage décolle, lui aussi.
-    const avion = vehicule?.famille === 'avion' && reglages().voyageSpatial && !!etat.quete;
+    // 6.70 : un avion du Garage décolle, lui aussi ; 6.74 : et le dirigeable, et le Questanilus.
+    const avion = !!vehicule && vehicule.famille !== 'spatial' && aUneCinematique(vehicule) && reglages().voyageSpatial && !!etat.quete;
     const sons = spatial || avion ? preparerSonsVoyage(false) : undefined;
     const ici = lieux.find((l) => l.id === etat.journee?.lieuId);
     const tr = await partir(base, entreeId, {
@@ -165,35 +165,19 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
     });
     if ((spatial || avion) && sons) {
       const scene = sceneDuVoyage(etat.quete!, etat.journee, ici ? { type: ici.type, eau: ici.eau, ...(ici.climat ? { climat: ici.climat } : {}) } : undefined);
-      setCine({ trajet: tr, scene, sons, ...(ici?.planete ? { aspect: ici.planete } : {}), ...(avion ? { avion: true } : {}) });
+      setCine({ trajet: tr, scene, sons, ...(ici?.planete ? { aspect: ici.planete } : {}) });
       return;
     }
     setTrajet(tr);
     onParti();
   };
 
-  if (cine?.avion) {
-    return (
-      <CineAvion
-        sens="depart"
-        nom={cine.trajet.destination}
-        {...(cine.trajet.vehicule ? { vaisseau: cine.trajet.vehicule.nom } : {})}
-        scene={cine.scene}
-        sons={cine.sons}
-        onFin={() => {
-          setTrajet(cine.trajet);
-          setCine(undefined);
-          onParti();
-        }}
-      />
-    );
-  }
   if (cine) {
     return (
-      <CineSpatiale
+      <CineVehicule
         sens="depart"
+        vehicule={cine.trajet.vehicule}
         nom={cine.trajet.destination}
-        {...(cine.trajet.vehicule ? { vaisseau: cine.trajet.vehicule.nom } : {})}
         aspect={cine.aspect}
         scene={cine.scene}
         sons={cine.sons}

@@ -128,6 +128,10 @@ export interface Navigation {
   /** 6.60 : la carte de l'Atlas de cette mer, et le navire épinglé dessus. */
   carteId?: string;
   epingle?: boolean;
+  /** 6.74 : le navire à la barre : le galion (par défaut), ou le Questanilus, qui plonge. */
+  navire?: 'galion' | 'questanilus';
+  /** 6.74 : le Questanilus remonte du fond : il refait surface en arrivant à la barre. */
+  remontee?: boolean;
 }
 
 /** Le nombre d'étages d'une mer. */

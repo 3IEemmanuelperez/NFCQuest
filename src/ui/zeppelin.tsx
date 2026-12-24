@@ -21,6 +21,8 @@ import { useReglages } from './reglages';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
+/** 6.74 : l'USS Questerprise se pilote comme le zeppelin, mais il file : jusqu'à 300 km/h. */
+export const ALLURES_QUESTERPRISE = [0, 60, 150, 300] as const;
 /** La hauteur de croisière au-dessus du relief, en mètres ; la nacelle touche le sol à 16 m sous le centre. */
 export const CROISIERE = 170;
 export const POSE = 16;
@@ -79,7 +81,10 @@ export function PartieZeppelin({
   // L'état du vol vit dans une ref (il change à chaque image) ; l'affichage se rafraîchit quatre fois par seconde.
   const A = appareil === 'avion';
   /** Les textes : ceux du zeppelin, ou ceux de l'avion. */
-  const k = (cle: string) => (A ? `avion.${cle}` : `zep.${cle}`) as 'zep.decollage';
+  /** 6.74 : l'USS Questerprise, piloté comme un dirigeable (ses textes à lui). */
+  const Q = !A && nat.zepStyle === 'questerprise';
+  const pre = A ? 'avion' : Q ? 'qst' : 'zep';
+  const k = (cle: string) => `${pre}.${cle}` as 'zep.decollage';
   const z0 = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
   const poseH = A ? POSE_AVION : POSE;
   const vol = useRef({
@@ -152,10 +157,10 @@ export function PartieZeppelin({
       setMessage(t('avion.atterrissage'));
       return;
     }
-    if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(t('zep.pasIci'));
+    if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(t(Q ? 'qst.pasIci' : 'zep.pasIci'));
     v.allure = 0;
     changerPhase('atterrissage');
-    setMessage(t('zep.atterrissage'));
+    setMessage(t(k('atterrissage')));
   };
   useEffect(() => {
     if (!envol) return;
@@ -301,10 +306,10 @@ export function PartieZeppelin({
       if (A) avionAvance(v, sol, s, dt);
       else {
         // La vitesse suit les moteurs, lentement (un dirigeable a de l'inertie).
-        const cible = v.phase === 'vol' ? (ALLURES_ZEP[v.allure as 0] / 3.6) : 0;
-        v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * 0.22));
+        const cible = v.phase === 'vol' ? ((Q ? ALLURES_QUESTERPRISE : ALLURES_ZEP)[v.allure as 0] / 3.6) : 0;
+        v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * (Q ? 0.5 : 0.22)));
         if (v.phase === 'vol' || v.phase === 'atterrissage') {
-          if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (Q ? 2.2 : 1) * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
           const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
           const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
           if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
@@ -312,7 +317,7 @@ export function PartieZeppelin({
             if (!auBord) {
               auBord = true;
               v.allure = 0;
-              setMessage(t('zep.bord'));
+              setMessage(t(k('bord')));
             }
           } else {
             auBord = false;
@@ -326,24 +331,24 @@ export function PartieZeppelin({
         if (v.phase === 'pose') v.y += (sol + POSE - v.y) * (1 - Math.exp(-dt * 2));
         else if (v.phase === 'decollage') {
           const visee = devant + CROISIERE;
-          v.y += Math.min(4, 0.6 + age * 0.35) * dt * Math.sign(visee - v.y);
+          v.y += Math.min(Q ? 11 : 4, (0.6 + age * 0.35) * (Q ? 3 : 1)) * dt * Math.sign(visee - v.y);
           if (v.y >= visee - 8) {
             changerPhase('vol');
             // Et il part : les moteurs se mettent en route, à l'allure de flânerie.
             v.allure = 1;
-            setMessage(t('zep.enRoute'));
+            setMessage(t(k('enRoute')));
           }
         } else if (v.phase === 'vol') {
           const visee = devant + CROISIERE;
           v.y += Math.max(-2.5, Math.min(3.5, (visee - v.y) * 0.25)) * dt;
           v.y = Math.max(v.y, sol + 40);
         } else if (v.phase === 'atterrissage') {
-          v.y -= Math.min(3.2, Math.max(0.6, (v.y - sol - POSE) * 0.06)) * dt;
+          v.y -= Math.min(Q ? 9 : 3.2, Math.max(0.6, (v.y - sol - POSE) * (Q ? 0.12 : 0.06))) * dt;
           if (v.y <= sol + POSE + 0.3) {
             v.y = sol + POSE;
             changerPhase('pose');
-            setMessage(t('zep.pose'));
-            void noterDonjon(base, t('zep.journalPose', { nom: initial.nom }), 'lieu');
+            setMessage(t(k('pose')));
+            void noterDonjon(base, t(k('journalPose') as 'zep.journalPose', { nom: initial.nom }), 'lieu');
             void garder();
           }
         }
@@ -437,7 +442,7 @@ export function PartieZeppelin({
     if (v.phase !== 'vol') return;
     const a = Math.max(0, Math.min(3, v.allure + d));
     if (A && a < 1) return;
-    if (a !== v.allure) setMessage(t(`${A ? 'avion' : 'zep'}.allure.${a as 1}` as 'zep.allure.1'));
+    if (a !== v.allure) setMessage(t(`${pre}.allure.${a as 1}` as 'zep.allure.1'));
     v.allure = a;
   };
   useEffect(() => {
@@ -537,12 +542,12 @@ export function PartieZeppelin({
         </button>
       </div>
       <p class="contexte marine-allure">
-        {t(`${A ? 'avion' : 'zep'}.phase.${hud.phase}` as 'zep.phase.vol')}
-        {enVol ? ` · ${t(`${A ? 'avion' : 'zep'}.allure.${hud.allure}` as 'zep.allure.1')}` : ''}
+        {t(`${pre}.phase.${hud.phase}` as 'zep.phase.vol')}
+        {enVol ? ` · ${t(`${pre}.allure.${hud.allure}` as 'zep.allure.1')}` : ''}
       </p>
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
-        {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : '🎈'} {t('zep.decoller')}</Bouton>}
+        {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : '🎈'} {t('zep.decoller')}</Bouton>}
         {pose && (
           <Bouton discret onClick={() => void debarquer()}>
             🚶 {t('zep.debarquer')}
@@ -556,9 +561,11 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
-        <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
-          🎨 {t('zep.aileron')}
-        </button>
+        {!Q && (
+          <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
+            🎨 {t('zep.aileron')}
+          </button>
+        )}
       </div>
       {aileron && (
         <PanneauAileron

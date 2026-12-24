@@ -9281,3 +9281,19 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
+
+/* 6.74 : à bord du Questanilus : la grande baie du salon, cerclée de laiton, ses rivets, la tôle autour. */
+.hublot-questanilus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 49% 48% at 50% 50%, transparent 90%, rgba(255, 214, 140, 0.55) 91.5%, #b8862f 93.5%, #6e4a17 97.5%, #1d2226 98.5%);
+}
+.hublot-questanilus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 8.6deg, rgba(240, 206, 130, 0.95) 8.6deg 10deg, transparent 10deg 15deg);
+  -webkit-mask: radial-gradient(ellipse 49% 48% at 50% 50%, transparent 94.6%, #000 95%, #000 96.2%, transparent 96.6%);
+  mask: radial-gradient(ellipse 49% 48% at 50% 50%, transparent 94.6%, #000 95%, #000 96.2%, transparent 96.6%);
+}

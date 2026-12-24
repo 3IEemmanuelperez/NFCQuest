@@ -51,7 +51,7 @@ interface Bulle {
 }
 
 /** Une image de la mer. `s` : le temps en secondes. */
-function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, m: Mer, px: number, py: number, dir: number, s: number, zs: Float32Array, ys: Int16Array, nb: Uint8Array) {
+function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, m: Mer, px: number, py: number, dir: number, s: number, zs: Float32Array, ys: Int16Array, nb: Uint8Array, yeux = YEUX) {
   const { hm, n } = m;
   const p = img.data;
   // Plus on est profond, plus l'eau est sombre et la lumière bleue.
@@ -80,7 +80,7 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, m: Mer, px: num
   }
 
   // 2. Le fond, colonne par colonne ; chaque colonne garde ce qu'elle a déjà couvert, pour cacher les algues.
-  const eye = hauteurEn(hm, n, px - 0.5, py - 0.5) + YEUX;
+  const eye = hauteurEn(hm, n, px - 0.5, py - 0.5) + yeux;
   const force = 1.15 - prof * 0.75;
   for (let col = 0; col < W; col++) {
     const rel = (col / (W - 1) - 0.5) * FOV;
@@ -272,6 +272,8 @@ const capDe = (dir: number) => t(CAPS[Math.round(((dir % (2 * Math.PI)) + 2 * Ma
 export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d?: Donjon) => void }) {
   const [d, setD] = useState(initial);
   const m = d.mer!;
+  /** 6.74 : à bord du Questanilus : on glisse au-dessus du fond, derrière les baies du salon. */
+  const sm = m.nav?.navire === 'questanilus';
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
   const toile = useRef<HTMLCanvasElement>(null);
@@ -304,7 +306,7 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
       v.dir += dd * 0.22;
       const s = ms / 1000;
       // Un léger tangage : la houle, même au fond.
-      dessiner(c, img, k, v.px, v.py, v.dir + Math.sin(s * 0.5) * 0.008, s, zs, ys, nb);
+      dessiner(c, img, k, v.px, v.py, v.dir + Math.sin(s * 0.5) * 0.008, s, zs, ys, nb, sm ? YEUX + 14 : YEUX);
       if (s > prochaine) {
         prochaine = s + 3 + Math.random() * 3;
         for (let b = 0; b < 5 + Math.floor(Math.random() * 5); b++) grappe.push({ x: W / 2 + 40 + Math.random() * 14, y: H + b * 9, r: 1.5 + Math.random() * 3, v: 30 + Math.random() * 25 });
@@ -333,7 +335,7 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
     <section class="ecran donjon nature mer">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        {t('mer.titre')} · {t('nature.regard', { cap: capDe(m.dir) })}
+        {t(sm ? 'questanilus.auFond' : 'mer.titre')} · {t('nature.regard', { cap: capDe(m.dir) })}
       </p>
       <div class="nature-boussole" aria-live="polite">
         <span class="mer-prof" aria-hidden="true">
@@ -346,6 +348,7 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
       </div>
       <div class="cadre-vue nature-cadre">
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('mer.vueAria')} />
+        {sm && <div class="hublot-questanilus" aria-hidden="true" />}
         {carte && <MiniCarteMer m={m} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
@@ -354,13 +357,14 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
         icone="retour"
         onClick={async () => {
           // 6.59 : on remonte à bord, le navire nous attend à l'ancre.
-          const x = d.mer?.nav ? { ...d, mer: { ...d.mer, nav: { ...d.mer.nav, plongee: false, maj: new Date().toISOString() } } } : d;
+          // 6.74 : le Questanilus, lui, refait surface (on le verra remonter, à la barre).
+          const x = d.mer?.nav ? { ...d, mer: { ...d.mer, nav: { ...d.mer.nav, plongee: false, maj: new Date().toISOString(), ...(sm ? { remontee: true } : {}) } } } : d;
           await enregistrerDonjon(base, x);
-          await noterDonjon(base, t('mer.journalRemonte', { nom: d.nom }), 'lieu');
+          await noterDonjon(base, t(sm ? 'questanilus.journalSurface' : 'mer.journalRemonte', { nom: d.nom }), 'lieu');
           onSortir(x);
         }}
       >
-        {t('mer.remonter')}
+        {t(sm ? 'questanilus.surface' : 'mer.remonter')}
       </Bouton>
     </section>
   );
