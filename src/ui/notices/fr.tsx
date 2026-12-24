@@ -1384,6 +1384,14 @@ export const CHAPITRES: Chapitre[] = [
             l’envol », « Voir la plongée ».
           </li>
           <li>
+            <strong>Le terrain d’envol</strong> (6.75). En arrivant au mât d’amarrage ou au bout de la piste, on les voit
+            de nos yeux : le dernier dirigeable pris sur la gauche (‹ › pour changer de version : le moderne, le
+            Questafière, l’USS Questerprise…), l’avion sur la droite, le nez face à sa piste. On touche l’un d’eux, ou son
+            bouton « Embarquer » : le dirigeable s’élève à la verticale, l’avion part droit devant lui. « Repartir à pied »
+            les laisse là. Dans la Nature, plus de compagnie vue de dos : on y est à la première personne, comme dans un
+            donjon.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

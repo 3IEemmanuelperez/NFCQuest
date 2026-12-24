@@ -380,3 +380,139 @@ export function angleDuFeu(nat: Pick<Nature, 'px' | 'py' | 'dir' | 'b'>): number
 /** Le relief en CSV (n lignes de n valeurs), pour le partager ou le reprendre. */
 export const hauteursVersCsv = (nat: Pick<Nature, 'n' | 'nh' | 'hm'>) =>
   Array.from({ length: lignesDe(nat) }, (_, y) => nat.hm.slice(y * nat.n, (y + 1) * nat.n).join(',')).join('\n') + '\n';
+
+/** 6.75 : la hauteur du regard au terrain d'envol (en mètres, au-dessus du sol). */
+export const OEIL_ENVOL = 4;
+/** 6.75 : une place au terrain d'envol (en cases), et son cap. */
+export interface PlaceEnvol {
+  x: number;
+  y: number;
+  cap: number;
+}
+
+/**
+ * 6.75 : de combien monter un œil (à h0 mètres, en o) pour voir le point c (à m mètres au-dessus de son sol)
+ * par-dessus le relief `haut` (en mètres) ; 0 s'il se voit déjà.
+ */
+export function hausseEnvol(haut: (x: number, y: number) => number, o: { x: number; y: number }, h0: number, c: { x: number; y: number }, m: number): number {
+  const hc = haut(c.x, c.y) + m;
+  let plus = 0;
+  for (let f = 0.02; f < 0.97; f += 0.03) {
+    const sol = haut(o.x + (c.x - o.x) * f, o.y + (c.y - o.y) * f) + 3;
+    const ligne = h0 + plus + (hc - h0 - plus) * f;
+    if (sol > ligne) plus += (sol - ligne) / (1 - f);
+  }
+  return plus;
+}
+
+/**
+ * 6.75 : le relief en mètres (un cran vaut 2,6 m) au point près, tel que la maille du pays le dessine : la hauteur de
+ * la case k y est posée à k cases du bord (et la mer à -14 m au bord du monde). Au ras du sol, c'est elle qu'on voit.
+ */
+export function reliefEnvol(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): (x: number, y: number) => number {
+  const nh = lignesDe(nat);
+  return (cx, cy) => {
+    const h = (Math.max(hauteurEn(nat.hm, nat.n, cx, cy, nh), EAU - 6) - EAU) * 2.6;
+    const f = Math.max(0, Math.min(1, Math.min(cx, cy, nat.n - 1 - cx, nh - 1 - cy) / 8));
+    const k = f * f * (3 - 2 * f);
+    return h * k - 14 * (1 - k);
+  };
+}
+
+/**
+ * 6.75 : le terrain d'envol, vu de nos yeux : le dirigeable sur la gauche, l'avion sur la droite.
+ * L'avion reste sur sa piste (elle est faite pour lui) : on cherche d'où le voir à droite du regard, le plus possible de
+ * dos (il décollera droit devant lui) ; le dirigeable reste où il est garé s'il tombe sur notre gauche, sinon il vient
+ * se poser devant nous, sur la gauche. À défaut, on cherche d'où voir les deux là où ils sont, en montant le moins.
+ * `large` : l'écran est en paysage (le champ est plus large).
+ */
+export function terrainDEnvol(
+  nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'px' | 'py' | 'dir'>,
+  garesZep: PlaceEnvol | undefined,
+  garesAvion: PlaceEnvol | undefined,
+  large: boolean,
+): { regard: number; oeil: { x: number; y: number }; plus: number; zep?: PlaceEnvol; av?: PlaceEnvol } | undefined {
+  const nh = lignesDe(nat);
+  const dedans = (x: number, y: number) => x > 2 && y > 2 && x < nat.n - 2 && y < nh - 2;
+  const haut = reliefEnvol(nat);
+  const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  const hausse = (o: { x: number; y: number }, c: { x: number; y: number }, m: number) => hausseEnvol(haut, o, haut(o.x, o.y) + OEIL_ENVOL, c, m);
+  // Pas de mur sous le nez : dans le champ, à moins de six cases, le sol reste sous nos yeux.
+  const champ = large ? 0.75 : 0.3;
+  const mur = (o: { x: number; y: number }, regard: number) => {
+    const h0 = haut(o.x, o.y) + OEIL_ENVOL;
+    let plus = 0;
+    for (const da of [-champ, -champ / 2, 0, champ / 2, champ])
+      for (const d of [0.6, 1.2, 2, 3, 4, 5, 6]) plus = Math.max(plus, haut(o.x + Math.cos(regard + da) * d, o.y + Math.sin(regard + da) * d) - h0 - d * 1.5);
+    return plus;
+  };
+  // De combien monter l'œil pour tout voir (les deux appareils, et par-dessus un mur trop proche).
+  const plusHaut = (o: { x: number; y: number }, regard: number, zep?: PlaceEnvol, av?: PlaceEnvol) =>
+    Math.max(mur(o, regard), zep ? hausse(o, zep, 20) : 0, av ? hausse(o, av, 2) : 0);
+  // Le dirigeable est grand : il reste où il est garé, sur notre gauche. L'avion vient sur la droite, tout près, le nez
+  // dans notre regard, une piste devant lui (s'il n'y est pas déjà) : il décollera droit devant lui.
+  const phi = large ? 0.3 : 0.1; // les angles (en radians) où on les veut, de part et d'autre du regard
+  const avionADroite = (oeil: { x: number; y: number }, regard: number): PlaceEnvol | undefined => {
+    if (garesAvion) {
+      const ecart = angle(Math.atan2(garesAvion.y - oeil.y, garesAvion.x - oeil.x) - regard);
+      const dist = Math.hypot(garesAvion.x - oeil.x, garesAvion.y - oeil.y);
+      if (ecart > 0.02 && ecart < champ * 0.8 && dist > (large ? 4 : 2.5) && dist < (large ? 8 : 7) && hausse(oeil, garesAvion, 2) < 8) return garesAvion;
+    }
+    for (const d of large ? [5, 6, 7, 8] : [3, 3.5, 4, 5, 6])
+      for (const psi of [phi, phi * 0.6, phi * 1.4]) {
+        const a = regard + psi;
+        const x = oeil.x + Math.cos(a) * d;
+        const y = oeil.y + Math.sin(a) * d;
+        if (Math.abs(haut(x, y) - haut(oeil.x, oeil.y)) > 15 || hausse(oeil, { x, y }, 2) >= 8) continue;
+        const cap = [0, 1, -1, 2, -2].map((k) => regard + k * (Math.PI / 12)).find((c) => pisteEn(nat, x, y, c, 5));
+        if (cap !== undefined) return { x, y, cap };
+      }
+    return undefined;
+  };
+  if (garesZep) {
+    let mieux: { note: number; regard: number; oeil: { x: number; y: number }; av?: PlaceEnvol } | undefined;
+    for (const r of large ? [9, 10, 11, 12, 14] : [9, 10, 11, 12, 14])
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * 2 * Math.PI;
+        const oeil = { x: garesZep.x + Math.cos(a) * r, y: garesZep.y + Math.sin(a) * r };
+        if (!dedans(oeil.x, oeil.y) || !peutSePoser(nat, oeil.x, oeil.y)) continue;
+        const regard = Math.atan2(garesZep.y - oeil.y, garesZep.x - oeil.x) + phi;
+        const note = Math.max(mur(oeil, regard), hausse(oeil, garesZep, 20)) + r * 0.5;
+        if (mieux && note >= mieux.note) continue;
+        const av = garesAvion ? avionADroite(oeil, regard) : undefined;
+        if (!garesAvion || av) mieux = { note, regard, oeil, ...(av ? { av } : {}) };
+      }
+    if (mieux) return { regard: mieux.regard, oeil: mieux.oeil, plus: plusHaut(mieux.oeil, mieux.regard, garesZep, mieux.av), zep: garesZep, ...(mieux.av ? { av: mieux.av } : {}) };
+  } else if (garesAvion) {
+    // L'avion seul : on se tient derrière lui, à le regarder partir.
+    let mieux: { note: number; regard: number; oeil: { x: number; y: number } } | undefined;
+    for (const r of [3, 4, 5, 6])
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * 2 * Math.PI;
+        const oeil = { x: garesAvion.x + Math.cos(a) * r, y: garesAvion.y + Math.sin(a) * r };
+        if (!dedans(oeil.x, oeil.y) || !peutSePoser(nat, oeil.x, oeil.y)) continue;
+        const regard = Math.atan2(garesAvion.y - oeil.y, garesAvion.x - oeil.x);
+        const note = mur(oeil, regard) + hausse(oeil, garesAvion, 2) + Math.abs(angle(garesAvion.cap - regard)) * 10 + r;
+        if (!mieux || note < mieux.note) mieux = { note, regard, oeil };
+      }
+    if (mieux) return { regard: mieux.regard, oeil: mieux.oeil, plus: plusHaut(mieux.oeil, mieux.regard, undefined, garesAvion), av: garesAvion };
+  }
+  // Sinon, là où ils sont garés : d'où les voir en montant le moins (le dirigeable à gauche, l'avion à droite).
+  const cible = garesZep && garesAvion ? { x: (garesZep.x + garesAvion.x) / 2, y: (garesZep.y + garesAvion.y) / 2 } : garesZep ?? garesAvion;
+  if (!cible) return undefined;
+  let mieux: { note: number; regard: number; oeil: { x: number; y: number } } | undefined;
+  for (const r of large ? [6, 8, 10, 12, 14] : [8, 10, 12, 14, 16])
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * 2 * Math.PI;
+      const oeil = { x: cible.x + Math.cos(a) * r, y: cible.y + Math.sin(a) * r };
+      if (!dedans(oeil.x, oeil.y) || !peutSePoser(nat, oeil.x, oeil.y)) continue;
+      const regard = Math.atan2(cible.y - oeil.y, cible.x - oeil.x);
+      // La droite du regard : (-fy, fx) ; l'avion doit y être.
+      if (garesZep && garesAvion && -Math.sin(regard) * (garesAvion.x - garesZep.x) + Math.cos(regard) * (garesAvion.y - garesZep.y) <= 0) continue;
+      // Ni trop près (ils ne tiendraient pas à l'écran) ; et monter le moins possible.
+      const pres = [garesZep, garesAvion].some((p) => p && Math.hypot(p.x - oeil.x, p.y - oeil.y) < (p === garesZep ? (large ? 7 : 9) : 3));
+      const note = plusHaut(oeil, regard, garesZep, garesAvion) + r * 2 + (pres ? 200 : 0);
+      if (!mieux || note < mieux.note) mieux = { note, regard, oeil };
+    }
+  return mieux ? { regard: mieux.regard, oeil: mieux.oeil, plus: plusHaut(mieux.oeil, mieux.regard, garesZep, garesAvion), ...(garesZep ? { zep: garesZep } : {}), ...(garesAvion ? { av: garesAvion } : {}) } : undefined;
+}

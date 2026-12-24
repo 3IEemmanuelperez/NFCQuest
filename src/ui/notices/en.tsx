@@ -1357,6 +1357,13 @@ export const CHAPITRES: Chapitre[] = [
             and its button in the Garage: “Watch the take-off”, “Watch it lift off”, “Watch the dive”.
           </li>
           <li>
+            <strong>The airfield</strong> (6.75). Reaching the mooring mast or the end of the runway, you see them through
+            your own eyes: the last airship you took on the left (‹ › to switch versions: the modern one, the
+            Questafière, the USS Questerprise…), the plane on the right, its nose facing its runway. Tap one, or its
+            “Board” button: the airship rises straight up, the plane takes off straight ahead. “Go on foot” leaves them be. In
+            the Nature, no more party seen from behind: you are there in first person, as in a dungeon.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

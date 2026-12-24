@@ -143,8 +143,22 @@ function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): { sommets: Floa
   return { sommets: new Float32Array(s), indices: new Uint16Array(idx) };
 }
 
+/** Un couloir sans arbres (en mètres) : du point a au point b, sur r de large de part et d'autre. */
+export interface Clairiere {
+  a: [number, number];
+  b: [number, number];
+  r: number;
+}
+function distanceAuSegment(x: number, z: number, c: Clairiere): number {
+  const dx = c.b[0] - c.a[0];
+  const dz = c.b[1] - c.a[1];
+  const l = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((x - c.a[0]) * dx + (z - c.a[1]) * dz) / l));
+  return Math.hypot(x - c.a[0] - dx * t, z - c.a[1] - dz * t);
+}
+
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
-function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): Float32Array {
+function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, clairieres: Clairiere[] = []): Float32Array {
   const m = new Maille();
   const n = nat.n;
   const nh = lignesDe(nat);
@@ -163,6 +177,7 @@ function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): Float32Array {
       if (bruit(x, y) > d * 0.9) continue;
       const wx = (x + bruit(y, x) - 0.5) * METRES_PAR_CASE;
       const wz = (y + bruit(x + 3, y) - 0.5) * METRES_PAR_CASE;
+      if (clairieres.some((c) => distanceAuSegment(wx, wz, c) < c.r)) continue;
       const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh)) - 1;
       const haut = 9 + bruit(x * 2, y) * 9;
       const r = haut * 0.32;
@@ -787,7 +802,12 @@ function semerNuages(L: number, P: number, couv: number): Float32Array {
   return new Float32Array(out);
 }
 
-export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'b'>, couverture: number): MoteurAerien | undefined {
+export function armerAerien(
+  toile: HTMLCanvasElement,
+  nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'b'>,
+  couverture: number,
+  clairieres: Clairiere[] = [],
+): MoteurAerien | undefined {
   const gl = toile.getContext('webgl', { antialias: true, alpha: false }) as WebGLRenderingContext | null;
   if (!gl) return undefined;
   const compiler = (vs: string, fs: string): Prog => {
@@ -853,7 +873,7 @@ export function armerAerien(toile: HTMLCanvasElement, nat: Pick<Nature, 'hm' | '
   const iRelief = gl.createBuffer()!;
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, relief.indices, gl.STATIC_DRAW);
-  const tForets = tampon(construireForets(nat));
+  const tForets = tampon(construireForets(nat, clairieres));
   const bx = (nat.b.x + 0.5) * METRES_PAR_CASE;
   const bz = (nat.b.y + 0.5) * METRES_PAR_CASE;
   const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));

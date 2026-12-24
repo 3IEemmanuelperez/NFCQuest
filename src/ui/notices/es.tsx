@@ -1392,6 +1392,14 @@ export const CHAPITRES: Chapitre[] = [
             en los viajes (insignia Ruta), y su botón en el Garaje: «Ver el despegue», «Ver el ascenso», «Ver la inmersión».
           </li>
           <li>
+            <strong>El campo de vuelo</strong> (6.75). Al llegar al mástil de amarre o al final de la pista, se ven con los
+            propios ojos: el último dirigible tomado a la izquierda (‹ › para cambiar de versión: el moderno, el
+            Questafière, el USS Questerprise…), el avión a la derecha, con el morro frente a su pista. Se toca uno, o su
+            botón «Embarcar»: el dirigible se eleva en vertical, el avión despega recto hacia delante. «Seguir a pie» los
+            deja allí. En la Naturaleza, se acabó el grupo visto de espaldas: se está en primera persona, como en una
+            mazmorra.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
