@@ -14,6 +14,8 @@ import { peindreMasquesHub } from './hub';
 import { glissement } from '../domaine/hub';
 import { LAMES, rayonIris, transitionAuTemps, zoomA } from '../domaine/transitions';
 import { sousTitreAffiche } from '../domaine/sousTitres';
+import { effetsDe } from '../domaine/effets';
+import { appliquerEffets } from './effets';
 
 /** 6.37 : la toile où l'on peint le plan noir du HUB avant de le poser sur l'image. */
 let toileMasque: HTMLCanvasElement | undefined;
@@ -174,6 +176,8 @@ function peindrePlan(x: CanvasRenderingContext2D, p: PlanPeint, k: number, tl: n
     x.restore();
     x.restore();
   }
+  // 6.64 : les effets du plan (teintes, Polaroïd, vignette, cinéma muet).
+  appliquerEffets(x, COTE, COTE, effetsDe(p.plan), tl);
   // 6.35 : le Démo Quest effect, ses bordures de rasters et son texte qui défile.
   if (p.plan.filtre === 'demo') peindreDemo(x, COTE, COTE, tl, (p.plan.scroll ?? '').replace(/\s+/g, ' '));
   if (legendes) {

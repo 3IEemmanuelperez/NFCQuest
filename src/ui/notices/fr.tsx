@@ -1274,6 +1274,15 @@ export const CHAPITRES: Chapitre[] = [
             garde nue.
           </li>
           <li>
+            <strong>✨ Les effets du banc de montage</strong> (6.64) : chaque plan a une seule entrée « Effets », qui
+            s’ouvre et se ferme (fermée, elle dit ceux qui sont allumés). On y combine : le <em>cinéma muet</em> (noir et
+            blanc un peu sépia et contrasté, à 18 images par seconde : rayures verticales qui vivent et meurent,
+            poussières, cheveux, grain, scintillement, l’image qui danse dans le projecteur, la vignette brûlée), le
+            <em>noir et blanc</em>, le <em>Polaroïd</em> (noirs laiteux levés vers le bleu-vert, hautes lumières chaudes,
+            contraste adouci, petit vignetage) et la <em>vignette</em>. Le HUB effect et le Démo Quest effect y sont
+            aussi (l’un ou l’autre). Tout se voit à la projection comme dans le film exporté.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

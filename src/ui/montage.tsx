@@ -274,6 +274,7 @@ import { t, tp } from '../i18n';
 import { Bouton } from './commun';
 import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoAuTemps, VideoVivante } from './video';
+import { AvecEffets, EntreeEffets } from './effets';
 import { AtelierVivant } from './combatVivant';
 import { demanderVivant, effacerCombatVivant, enregistrerCombatVivant, listerCombatsVivants, montageDuCombat, nombreActions, nombreMedias, type CombatVivant } from '../domaine/combatVivant';
 import { allerA, useNavigation } from './navigation';
@@ -530,6 +531,15 @@ function EditeurMontage({
   const [choisir, setChoisir] = useState(false);
   // 6.33 : le plan qui reçoit un second média.
   const [secondPour, setSecondPour] = useState<string>();
+  // 6.64 : les plans dont l'entrée « Effets » est ouverte.
+  const [effetsOuverts, setEffetsOuverts] = useState<Set<string>>(new Set());
+  const basculerOuvert = (id: string) =>
+    setEffetsOuverts((x) => {
+      const y = new Set(x);
+      if (y.has(id)) y.delete(id);
+      else y.add(id);
+      return y;
+    });
   // 6.51 : le plan dont on écrit les sous-titres.
   const [stPour, setStPour] = useState<string>();
   const ligne = (i: number, l: Partial<LigneGenerique>) => setM((x) => ({ ...x, generique: (x.generique ?? []).map((y, j) => (j === i ? { ...y, ...l } : y)) }));
@@ -750,31 +760,8 @@ function EditeurMontage({
                     {t('montage.second')}
                   </button>
                 )}
-                <button
-                  class={p.filtre === 'neon' ? 'choix mini mt-neon-bouton actif' : 'choix mini mt-neon-bouton'}
-                  aria-pressed={p.filtre === 'neon'}
-                  onClick={() => plan(p.id, { filtre: p.filtre === 'neon' ? 'aucun' : 'neon' })}
-                >
-                  {t('montage.neon')}
-                </button>
-                {/* 6.35 : le Démo Quest effect, et son texte qui défile (on y revient quand on veut). */}
-                <button
-                  class={p.filtre === 'demo' ? 'choix mini mt-demo-bouton actif' : 'choix mini mt-demo-bouton'}
-                  aria-pressed={p.filtre === 'demo'}
-                  onClick={() => plan(p.id, { filtre: p.filtre === 'demo' ? 'aucun' : 'demo', ...(p.scroll === undefined ? { scroll: t('montage.demo.defaut') } : {}) })}
-                >
-                  {t('montage.demo')}
-                </button>
-                {p.filtre === 'demo' && (
-                  <textarea
-                    class="saisie mt-scroll"
-                    rows={2}
-                    aria-label={t('montage.demo.texte')}
-                    placeholder={t('montage.demo.texte')}
-                    value={p.scroll ?? ''}
-                    onInput={(e) => plan(p.id, { scroll: (e.target as HTMLTextAreaElement).value })}
-                  />
-                )}
+                {/* 6.64 : une seule entrée « Effets », qui s'ouvre et se ferme ; on y combine les effets. */}
+                <EntreeEffets p={p} ouvert={effetsOuverts.has(p.id)} onOuvrir={() => basculerOuvert(p.id)} onPlan={(x) => plan(p.id, x)} />
                 <button class="choix mini mt-st-bouton" onClick={() => setStPour(p.id)}>
                   {p.sousTitres?.length ? tp('montage.st.compte', p.sousTitres.length) : t('montage.st.bouton')}
                 </button>
@@ -1213,8 +1200,10 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
       } else fond = plein(v.a, v.plan.nom);
       return (
         <div key={v.n} class={`mt-hub${sortie ? ' sortie' : ''}`}>
-          <div class={`mt-hub-fond${v.k % 2 ? ' inverse' : ''}`}>{fond}</div>
-          <CoucheHub k={v.k} duree={dureeDansMontage(m, v.k, v.a.video)} couleur={couleur} pause={pause} />
+          <AvecEffets plan={v.plan} pause={pause}>
+            <div class={`mt-hub-fond${v.k % 2 ? ' inverse' : ''}`}>{fond}</div>
+            <CoucheHub k={v.k} duree={dureeDansMontage(m, v.k, v.a.video)} couleur={couleur} pause={pause} />
+          </AvecEffets>
           {legende}
           {carton}
         </div>
@@ -1222,7 +1211,9 @@ function LecteurMontage({ m, videos, onFin }: { m: Montage; videos: Map<string, 
     }
     return (
       <div key={v.n} class={`mt-plein${demo ? ' mt-plein-demo' : ''}`}>
-        {corps}
+        <AvecEffets plan={v.plan} pause={pause}>
+          {corps}
+        </AvecEffets>
         {demo}
         {carton}
       </div>

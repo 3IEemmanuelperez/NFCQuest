@@ -1281,6 +1281,15 @@ export const CHAPITRES: Chapitre[] = [
             el texto que desfila donde Questaria saluda; sin él, la portada desnuda.
           </li>
           <li>
+            <strong>✨ Los efectos del banco de montaje</strong> (6.64): cada plano tiene una sola entrada «Efectos», que
+            se abre y se cierra (cerrada, dice los que están encendidos). Allí se combinan: el <em>cine mudo</em> (blanco
+            y negro algo sepia y contrastado, a 18 imágenes por segundo: rayas verticales que nacen y mueren, polvo,
+            pelos, grano, parpadeo, la imagen que baila en el proyector, la viñeta quemada), el <em>blanco y negro</em>,
+            el <em>Polaroid</em> (negros lechosos elevados hacia el verde azulado, luces cálidas, contraste suave, ligero
+            viñeteado) y la <em>viñeta</em>. El HUB effect y el Demo Quest effect también están (uno u otro). Todo se ve
+            en la proyección como en la película exportada.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

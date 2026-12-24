@@ -7268,6 +7268,106 @@ main.grimoire-ouvert > [data-colonne='des'] {
 .atelier-case.actif {
   outline: 2px solid #f0d78c;
 }
+.mt-effets,
+.mt-effets-image {
+  position: absolute;
+  inset: 0;
+}
+.mt-effets-image {
+  will-change: transform;
+}
+.eff-muet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.eff-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.35) 70%, rgba(0, 0, 0, 0.85) 100%);
+}
+.eff-vignette.douce {
+  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.42) 100%);
+}
+/* Le Polaroïd : des hautes lumières chaudes (lumière douce), des noirs levés vers le bleu-vert (éclaircir). */
+.eff-polaroid-chaud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(135deg, rgba(255, 190, 120, 0.42), rgba(255, 150, 110, 0.3));
+}
+.eff-polaroid-ombres {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+  background: rgb(38, 58, 62);
+}
+.mt-effets-entree {
+  margin: 0.4rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mt-effets-entree.ouverte {
+  border-color: rgba(232, 137, 58, 0.6);
+}
+.mt-effets-titre {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.mt-effets-titre > span:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mt-effets-resume {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+.mt-effets-liste {
+  padding: 0.5rem 0.6rem 0.6rem;
+}
+.mt-effets-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.mt-effets-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+}
+.mt-effet.eff-p-muet.actif {
+  background: linear-gradient(180deg, #d8d2c4, #8a8478);
+  color: #111;
+}
+.mt-effet.eff-p-nb.actif {
+  background: linear-gradient(90deg, #111, #eee);
+  color: #e8890b;
+}
+.mt-effet.eff-p-polaroid.actif {
+  background: linear-gradient(135deg, #f2c38a, #7fb0aa);
+  color: #1b1b1b;
+}
+.mt-effet.eff-p-vignette.actif {
+  background: radial-gradient(ellipse, #6b5a44 30%, #111 100%);
+}
 .groupe-dos {
   position: absolute;
   inset: 0;

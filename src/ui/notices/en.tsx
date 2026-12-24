@@ -1249,6 +1249,15 @@ export const CHAPITRES: Chapitre[] = [
             default) brings back the scrolling text where Questaria says hello; without it, the bare title page.
           </li>
           <li>
+            <strong>✨ Editing bench effects</strong> (6.64): each shot has a single “Effects” entry that opens and closes
+            (closed, it lists those switched on). You combine there: <em>silent film</em> (black and white, slightly sepia
+            and contrasty, at 18 frames per second: vertical scratches that come and go, dust, hairs, grain, flicker,
+            the picture dancing in the projector, the burnt vignette), <em>black &amp; white</em>, <em>Polaroid</em>
+            (milky blacks lifted towards teal, warm highlights, softened contrast, gentle vignetting) and
+            <em>vignette</em>. The HUB effect and the Demo Quest effect are there too (one or the other). Everything
+            shows in the screening as in the exported film.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
