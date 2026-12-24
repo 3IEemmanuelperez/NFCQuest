@@ -3,6 +3,9 @@
 // Le combat est gardé tel qu'il s'est joué (le texte de chaque action et ses médias), et se rejoue comme un
 // film du banc de montage : l'action en surimpression sur ses médias, un carton quand elle n'en a pas.
 import type { BaseQuete } from '../donnees/base';
+import { t } from '../i18n';
+import type { Chronique } from './chronique';
+import { libelleAdversaires, nomIssue, type Combat } from './combat';
 import { dureePlan, FOIS, type Montage, type PlanMontage } from './montage';
 import { MAX_SOUS_TITRE, PAS_SOUS_TITRE, type SousTitre } from './sousTitres';
 import type { VideoFiche } from './videos';
@@ -49,6 +52,44 @@ export function illustrer(cv: CombatVivant, plans: PlanMontage[], nouvelId: () =
   if (!dernier || !plans.length) return cv;
   const copies = plans.map((p) => ({ ...structuredClone(p), id: nouvelId(), ...(p.sorte === 'video' ? { fois: 1 } : {}) }));
   return { ...cv, temps: [...cv.temps.slice(0, -1), { ...dernier, plans: [...dernier.plans, ...copies] }] };
+}
+
+/** 6.63 : illustrer un temps choisi (pas seulement le dernier) : pour vivanter un combat après coup. */
+export function illustrerTemps(cv: CombatVivant, tempsId: string, plans: PlanMontage[], nouvelId: () => string = () => crypto.randomUUID()): CombatVivant {
+  if (!plans.length) return cv;
+  const copies = plans.map((p) => ({ ...structuredClone(p), id: nouvelId(), ...(p.sorte === 'video' ? { fois: 1 } : {}) }));
+  return { ...cv, temps: cv.temps.map((x) => (x.id === tempsId ? { ...x, plans: [...x.plans, ...copies] } : x)) };
+}
+
+/**
+ * 6.63 : « vivanter » un combat de quête, après coup : sa chronique devient un combat vivant, temps par temps
+ * (le début, chaque round, chaque coup, chaque soin, chaque coup manqué, chaque chute, puis l'issue). Il ne
+ * reste qu'à poser, tranquillement, une séquence ou une photo sur chacun.
+ */
+export function vivanterCombat(combat: Pick<Combat, 'adversaires' | 'issue' | 'le'> & { chronique?: Chronique }, nom: string, nouvelId: () => string = () => crypto.randomUUID()): CombatVivant {
+  let cv = nouveauCombatVivant(nom, new Date(combat.le), nouvelId());
+  cv = noterTemps(cv, 'round', t('vivant.ch.debut', { qui: libelleAdversaires(combat.adversaires) || t('jeu.adversairesInconnus') }), nouvelId());
+  const faits = combat.chronique?.faits ?? [];
+  for (let i = 0; i < faits.length; i++) {
+    const f = faits[i]!;
+    if (f.s === 'round') {
+      if (f.round > 0) cv = noterTemps(cv, 'round', t('vivant.ch.round', { n: f.round }), nouvelId());
+    } else if (f.s === 'd20') {
+      // Un d20 qui touche est raconté par le coup qui suit ; un coup manqué se raconte seul.
+      if (f.touche === false) {
+        const ligne = f.auteur ? t('vivant.ch.rate', { auteur: f.auteur, nat: f.nat }) : t('vivant.ch.rateSans', { nat: f.nat });
+        cv = noterTemps(cv, 'action', f.nat === 1 ? `${ligne} ${t('vivant.ch.echec')}` : ligne, nouvelId());
+      }
+    } else if (f.s === 'coup') {
+      const ligne = f.auteur ? t('vivant.ch.coup', { auteur: f.auteur, cible: f.cible, d: f.degats }) : t('vivant.ch.coupSans', { cible: f.cible, d: f.degats });
+      cv = noterTemps(cv, 'action', f.critique ? `${ligne} ${t('vivant.ch.critique')}` : ligne, nouvelId());
+      if (f.pvApres <= 0 && f.degats > 0) cv = completerTemps(cv, t('vivant.ch.tombe', { cible: f.cible }));
+    } else if (f.s === 'soin') {
+      cv = noterTemps(cv, 'action', f.auteur ? t('vivant.ch.soin', { auteur: f.auteur, cible: f.cible, n: f.montant }) : t('vivant.ch.soinSans', { cible: f.cible, n: f.montant }), nouvelId());
+    }
+  }
+  const issue = nomIssue(combat.issue);
+  return noterTemps(cv, 'fin', issue.charAt(0).toUpperCase() + issue.slice(1), nouvelId());
 }
 
 /** Retirer un média d'un temps. */

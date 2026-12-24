@@ -22,6 +22,8 @@ export interface EtatNavigation {
   /** 6.50 : ouvrir un onglet des Dés (le Songe), et le banc de montage dedans. */
   desVue?: 'songe' | 'stats' | undefined;
   banc?: boolean | undefined;
+  /** 6.63 : ouvrir l'atelier d'un combat vivant (un combat de quête qu'on vient de « vivanter »). */
+  atelierVivant?: string | undefined;
   /** 6.54 : ouvrir la fiche d'une créature (ou d'un antagoniste-héros) du Bestiaire depuis les Stats ; son retour y ramène. */
   ficheCreature?: string | undefined;
   ficheAntagoniste?: string | undefined;
@@ -34,7 +36,7 @@ const abonnes = new Set<(e: EtatNavigation) => void>();
 
 export function allerA(modif: Partial<Omit<EtatNavigation, 'jeton'>>) {
   // Une demande sans héros n'en rouvre pas un ancien.
-  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, nouveauHeros: undefined, atlasUnivers: undefined, desVue: undefined, banc: undefined, ficheCreature: undefined, ficheAntagoniste: undefined, ...modif, jeton: etat.jeton + 1 };
+  etat = { ...etat, herosId: undefined, ouvrirSorts: undefined, regle: undefined, nouveauHeros: undefined, atlasUnivers: undefined, desVue: undefined, banc: undefined, atelierVivant: undefined, ficheCreature: undefined, ficheAntagoniste: undefined, ...modif, jeton: etat.jeton + 1 };
   for (const f of abonnes) f(etat);
   window.scrollTo?.(0, 0);
   // 6.12 : en mode grimoire, c'est la colonne visée qui remonte.

@@ -274,6 +274,7 @@ import { t, tp } from '../i18n';
 import { Bouton } from './commun';
 import { CoucheSonge, ordreHasard, type Couche } from './songe';
 import { VideoAuTemps, VideoVivante } from './video';
+import { AtelierVivant } from './combatVivant';
 import { demanderVivant, effacerCombatVivant, enregistrerCombatVivant, listerCombatsVivants, montageDuCombat, nombreActions, nombreMedias, type CombatVivant } from '../domaine/combatVivant';
 import { allerA, useNavigation } from './navigation';
 import { useReglages } from './reglages';
@@ -358,7 +359,9 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
   // 6.34 : le montage qu'on exporte en film.
   const [exporte, setExporte] = useState<Montage>();
   // 6.33 : l'établi et la projection prennent tout l'écran du Songe.
-  const ouvert = Boolean(edite || joue || exporte);
+  // 6.63 : l'atelier d'un combat vivant (le parcourir, après coup, temps par temps).
+  const [atelier, setAtelier] = useState<CombatVivant>();
+  const ouvert = Boolean(edite || joue || exporte || atelier);
   useEffect(() => {
     onOuvert?.(ouvert);
     if (ouvert) window.scrollTo({ top: 0 });
@@ -375,8 +378,23 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
   // Relu à chaque retour (un combat vivant vient peut-être de finir dans l'onglet Combat).
   const nav = useNavigation();
   useEffect(relire, [nav.jeton]);
+  useEffect(() => {
+    if (!nav.atelierVivant) return;
+    void base.combatsVivants.get(nav.atelierVivant).then((c) => c && setAtelier(c));
+  }, [nav.jeton]);
   if (exporte && videos) return <ExportFilm m={exporte} videos={videos} onFin={() => setExporte(undefined)} />;
   if (joue && videos) return <LecteurMontage m={joue} videos={videos} onFin={() => setJoue(undefined)} />;
+  if (atelier)
+    return (
+      <AtelierVivant
+        initial={atelier}
+        onRejouer={(c) => videos && setJoue(montageDuCombat(c, videos))}
+        onFini={() => {
+          setAtelier(undefined);
+          relire();
+        }}
+      />
+    );
   if (edite && videos)
     return (
       <EditeurMontage
@@ -445,6 +463,9 @@ export function BancDeMontage({ figures, onOuvert }: { figures: Photo[]; onOuver
               <span class="rangee">
                 <Bouton icone="songe" desactive={!videos} onClick={() => setJoue(montageDuCombat(c, videos))}>
                   {t('vivant.rejouer')}
+                </Bouton>
+                <Bouton discret onClick={() => setAtelier(c)}>
+                  {t('vivant.illustrer')}
                 </Bouton>
                 <Bouton discret desactive={!videos} onClick={() => setExporte(montageDuCombat(c, videos))}>
                   {t('montage.exporter')}

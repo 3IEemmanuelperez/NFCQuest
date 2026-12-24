@@ -7223,6 +7223,51 @@ main.grimoire-ouvert > [data-colonne='des'] {
   height: 100%;
   object-fit: cover;
 }
+.vivanter {
+  border: 1px solid #c9952e;
+}
+.atelier-pas {
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0.4rem 0;
+}
+.atelier-compte {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.atelier-temps .atelier-ligne {
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  margin: 0;
+}
+.atelier-temps.round {
+  border-left: 3px solid #c9952e;
+}
+.atelier-temps.fin {
+  border-left: 3px solid #5fa15a;
+}
+.atelier-frise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+}
+.atelier-case {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+}
+.atelier-case.illustre {
+  background: rgba(201, 149, 46, 0.35);
+}
+.atelier-case.actif {
+  outline: 2px solid #f0d78c;
+}
 .groupe-dos {
   position: absolute;
   inset: 0;

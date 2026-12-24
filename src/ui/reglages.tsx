@@ -18,7 +18,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -93,6 +93,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             <Case k="paysageParallaxe" />
             {/* 6.62 : la Compagnie qui marche, en sprites. */}
             <Case k="groupeAnime" />
+            {/* 6.63 : le scroll de la page de garde. */}
+            <Case k="scrollGarde" />
+            <p class="contexte">{t('reglages.scrollGarde.aide')}</p>
             <p class="contexte">{t('reglages.groupeAnime.aide')}</p>
             {/* 6.43 : le mode veilleuse. */}
             <Case k="veilleuse" />

@@ -1,7 +1,7 @@
 // 6.53 : les combats vivants. Le choix des médias d'une action (les plans des films du banc, avec leurs
 // réglages, ou les photos et vidéos des fiches), et le panneau qui montre ce que l'action a reçu.
 import { useEffect, useState } from 'preact/hooks';
-import { ajouterTexte, changerFois, ecrireTexte, retirerTexte, type CombatVivant } from '../domaine/combatVivant';
+import { ajouterTexte, changerFois, ecrireTexte, enregistrerCombatVivant, illustrerTemps, retirerPlan, retirerTexte, type CombatVivant } from '../domaine/combatVivant';
 import { dureePlan, FOIS, listerMontages, type Montage, type PlanMontage } from '../domaine/montage';
 import { MAX_SOUS_TITRE } from '../domaine/sousTitres';
 import type { Photo } from '../domaine/questadex';
@@ -120,19 +120,22 @@ export function PanneauVivant({
   onPoser,
   onRetirer,
   onMaj,
+  tempsId,
 }: {
   cv: CombatVivant;
   onPoser: () => void;
   onRetirer: (tempsId: string, planId: string) => void;
   onMaj: (f: (c: CombatVivant) => CombatVivant) => void;
+  /** 6.63 : le temps à illustrer (par défaut, le dernier : le combat qui se joue). */
+  tempsId?: string | undefined;
 }) {
   const videos = useVideos();
-  const dernier = cv.temps.at(-1);
+  const dernier = tempsId ? cv.temps.find((x) => x.id === tempsId) : cv.temps.at(-1);
   if (!dernier) return null;
   const textes = dernier.textes ?? [];
   return (
     <div class="cv-panneau">
-      <p class="champ-titre">{t(dernier.sorte === 'fin' ? 'vivant.pourFin' : 'vivant.pourAction')}</p>
+      <p class="champ-titre">{t(dernier.sorte === 'fin' ? 'vivant.pourFin' : dernier.sorte === 'round' ? 'vivant.pourRound' : 'vivant.pourAction')}</p>
       {dernier.plans.length ? (
         <div class="cv-poses">
           {dernier.plans.map((p) => {
@@ -190,6 +193,74 @@ export function PanneauVivant({
           + {t('vivant.texte')}
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 6.63 : l'atelier d'un combat vivant : on le parcourt temps par temps, tranquillement, après coup, et l'on pose
+ * sur chacun ses séquences, ses photos, ses sous-titres. Tout est gardé à chaque geste.
+ */
+export function AtelierVivant({ initial, onRejouer, onFini }: { initial: CombatVivant; onRejouer: (cv: CombatVivant) => void; onFini: () => void }) {
+  const [cv, setCv] = useState(initial);
+  const [i, setI] = useState(() => Math.max(0, initial.temps.findIndex((x) => !x.plans.length)));
+  const [choix, setChoix] = useState(false);
+  const maj = (f: (c: CombatVivant) => CombatVivant) =>
+    setCv((c) => {
+      const n = f(c);
+      void enregistrerCombatVivant(base, n);
+      return n;
+    });
+  const temps = cv.temps[i];
+  if (!temps) return null;
+  return (
+    <div class="bloc atelier-vivant">
+      <h2>⚔ {cv.nom}</h2>
+      <p class="contexte">{t('vivant.atelierAide')}</p>
+      <div class="rangee atelier-pas">
+        <button class="choix mini" disabled={i === 0} onClick={() => setI(i - 1)} aria-label={t('vivant.precedent')}>
+          ◀
+        </button>
+        <span class="atelier-compte">{t('vivant.tempsN', { n: i + 1, total: cv.temps.length })}</span>
+        <button class="choix mini" disabled={i >= cv.temps.length - 1} onClick={() => setI(i + 1)} aria-label={t('vivant.suivant')}>
+          ▶
+        </button>
+      </div>
+      <div class={`carte atelier-temps ${temps.sorte}`}>
+        {temps.lignes.map((l, k) => (
+          <p key={k} class={k ? 'contexte' : 'atelier-ligne'}>
+            {l}
+          </p>
+        ))}
+      </div>
+      <PanneauVivant cv={cv} tempsId={temps.id} onPoser={() => setChoix(true)} onRetirer={(tid, pid) => maj((c) => retirerPlan(c, tid, pid))} onMaj={maj} />
+      <div class="rangee">
+        {i < cv.temps.length - 1 ? (
+          <Bouton onClick={() => setI(i + 1)}>{t('vivant.suivant')}</Bouton>
+        ) : (
+          <Bouton icone="songe" onClick={() => onRejouer(cv)}>
+            {t('vivant.rejouer')}
+          </Bouton>
+        )}
+        <Bouton discret onClick={onFini}>
+          {t('vivant.atelierFini')}
+        </Bouton>
+      </div>
+      <div class="atelier-frise">
+        {cv.temps.map((x, k) => (
+          <button key={x.id} class={`atelier-case ${x.sorte}${k === i ? ' actif' : ''}${x.plans.length ? ' illustre' : ''}`} onClick={() => setI(k)} title={x.lignes[0]}>
+            {x.sorte === 'round' ? '◆' : x.sorte === 'fin' ? '★' : '•'}
+          </button>
+        ))}
+      </div>
+      {choix && (
+        <ChoixMedias
+          onFini={(l) => {
+            maj((c) => illustrerTemps(c, temps.id, l));
+            setChoix(false);
+          }}
+        />
+      )}
     </div>
   );
 }

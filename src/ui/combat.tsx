@@ -5,6 +5,7 @@ import {
   FPS,
   ISSUES,
   issueDonneXp,
+  libelleAdversaires,
   libelleFp,
   nomIssue,
   noteFp0,
@@ -31,11 +32,14 @@ import {
   type ResultatCombat,
 } from '../domaine/jeu';
 import { libelleMeteo } from '../domaine/meteo';
+import { enregistrerCombatVivant, vivanterCombat } from '../domaine/combatVivant';
 import { NOMS_MOMENTS, type Id } from '../domaine/types';
 import { nomTerrain } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { libelleBourse } from '../domaine/trouvailles';
 import { Bouton } from './commun';
+import { allerA } from './navigation';
+import { useReglages } from './reglages';
 import { EcranEntree } from './EcranEntree';
 import { RencontreDuCombat } from './aventureJeu';
 import { t } from '../i18n';
@@ -61,9 +65,13 @@ export function EcranCombat({ entreeId, onTermine }: { entreeId: Id; onTermine: 
               setVersion((v) => v + 1);
             }}
           />
+          <VivanterCombat entreeId={entreeId} version={version} />
           </>
         ) : resultat ? (
-          <BilanCombat resultat={resultat} onCorriger={() => setEdition(true)} />
+          <>
+            <BilanCombat resultat={resultat} onCorriger={() => setEdition(true)} />
+            <VivanterCombat entreeId={entreeId} version={version} />
+          </>
         ) : null
       }
       onTermine={onTermine}
@@ -482,6 +490,51 @@ export function CarteHeros({ onChange }: { onChange?: () => void }) {
         <Bouton discret onClick={() => setBonus(true)}>
           {t('combat.xpBonus')}
         </Bouton>
+      )}
+    </div>
+  );
+}
+
+/**
+ * 6.63 : « vivanter » un combat de quête, après coup et tranquillement : sa chronique devient un combat vivant,
+ * que l'on illustre temps par temps dans l'atelier (Dés · Songe · banc de montage). En Bêta, comme les combats vivants.
+ */
+function VivanterCombat({ entreeId, version }: { entreeId: Id; version: number }) {
+  const beta = useReglages().beta;
+  const [combat, setCombat] = useState<Combat>();
+  const [vivant, setVivant] = useState(false);
+  useEffect(() => {
+    void combatDeLEntree(base, entreeId).then(async (c) => {
+      setCombat(c);
+      setVivant(!!c?.vivantId && !!(await base.combatsVivants.get(c.vivantId)));
+    });
+  }, [entreeId, version]);
+  if (!beta || !combat) return null;
+  const ouvrir = (id: string) => allerA({ onglet: 'des', desVue: 'songe', banc: true, atelierVivant: id });
+  return (
+    <div class="carte vivanter">
+      <p class="meteo-titre">⚔ {t('vivant.vivanterTitre')}</p>
+      {vivant ? (
+        <>
+          <p class="contexte">{t('vivant.dejaVivant')}</p>
+          <Bouton onClick={() => ouvrir(combat.vivantId!)}>{t('vivant.illustrer')}</Bouton>
+        </>
+      ) : (
+        <>
+          <p class="contexte">{combat.chronique ? t('vivant.vivanterAide') : t('vivant.vivanterSansChronique')}</p>
+          <Bouton
+            onClick={async () => {
+              const d = new Date(combat.le);
+              const qui = libelleAdversaires(combat.adversaires) || t('jeu.adversairesInconnus');
+              const cv = vivanterCombat(combat, t('vivant.nomQuete', { qui, date: d.toLocaleDateString() }));
+              await enregistrerCombatVivant(base, cv);
+              await base.combats.update(combat.id, { vivantId: cv.id });
+              ouvrir(cv.id);
+            }}
+          >
+            {t('vivant.vivanter')}
+          </Bouton>
+        </>
       )}
     </div>
   );

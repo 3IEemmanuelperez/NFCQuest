@@ -6,6 +6,7 @@ import { useState } from "preact/hooks";
 import logo from "../assets/questaria-logo.svg";
 import { t } from "../i18n";
 import { ScrollGarde } from "./scrollGarde";
+import { useReglages } from "./reglages";
 
 export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
   const [sortie, setSortie] = useState(false);
@@ -14,6 +15,7 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
     setSortie(true);
     setTimeout(onEntrer, 450); // le temps du fondu
   };
+  const reglages = useReglages();
   return (
     <div
       class={sortie ? "demarrage sortie" : "demarrage"}
@@ -37,7 +39,8 @@ export function Demarrage({ onEntrer }: { onEntrer: () => void }) {
         <p class="demarrage-version">{t("demarrage.version", { version: __APP_VERSION__ })}</p>
         <p class="demarrage-auteurs">Emmanuel PEREZ - Claude AI</p>
       </div>
-      <ScrollGarde />
+      {/* 6.63 : le scroll est une option d'affichage (décoché par défaut : la page nue, élégante). */}
+      {reglages.scrollGarde && <ScrollGarde />}
       <p class="demarrage-entrer">{t("demarrage.toucher")}</p>
     </div>
   );

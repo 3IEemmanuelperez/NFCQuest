@@ -142,7 +142,7 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           La <strong>page de garde</strong> (Questaria, Quest everywhere, as you
           want) s’affiche à l’ouverture, et revient si l’app n’a reçu aucun
-          badge depuis deux minutes. En bas, un scroll à la manière des
+          badge depuis deux minutes. En bas, si on le coche dans les Réglages (6.63), un scroll à la manière des
           démos des années 80 fait défiler « Bonjour » et « Paix » dans les six
           langues de Questaria, en trois modèles qui s’enchaînent au hasard
           (les barres de raster, la vague, le miroir), sans fin. Touche-la
@@ -1261,6 +1261,17 @@ export const CHAPITRES: Chapitre[] = [
             marche » (coché par défaut ; décoché, le paysage seul). Sur le zeppelin, « Aileron » peint une image
             de son choix sur chaque côté de l’aileron du haut (une image du téléphone ou une photo prise sur le
             moment, recadrée en rectangle au centre, cerclée d’or) ; « Retirer » rend la peinture d’origine.
+          </li>
+          <li>
+            <strong>⚔ Vivanter un combat de quête</strong> (Bêta, 6.63) : un combat noté en quête garde maintenant la
+            chronique de sa mêlée. Sur sa fiche de combat (à la fin, ou plus tard depuis le Journal), « Vivanter ce
+            combat » en fait un combat vivant : chaque round, chaque coup, chaque soin, chaque coup manqué, chaque
+            chute, puis l’issue. L’atelier s’ouvre (Dés · Songe · banc de montage) : on le parcourt temps par temps
+            (◀ ▶, ou la frise), tranquillement, et l’on pose sur chacun ses séquences, ses photos, ses sous-titres ;
+            tout est gardé à chaque geste. « Illustrer » rouvre l’atelier de n’importe quel combat vivant. Un combat
+            sans chronique (noté à la main) n’a que son début et son issue. Réglages : « Le scroll de la page de
+            garde » (décoché par défaut) rend le texte qui défile où Questaria dit bonjour ; sans lui, la page de
+            garde nue.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

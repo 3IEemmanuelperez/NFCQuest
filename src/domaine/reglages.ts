@@ -77,6 +77,8 @@ export interface Reglages {
   donjonCouleurs: boolean;
   /** 6.62 : la Compagnie en sprites qui marchent (le bandeau du voyage, la Nature, vue de dos). */
   groupeAnime: boolean;
+  /** 6.63 : le scroll façon démo des années 80 sur la page de garde (décoché par défaut). */
+  scrollGarde: boolean;
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
   beta: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
@@ -113,6 +115,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   beta: false,
   donjonCouleurs: false,
   groupeAnime: true,
+  scrollGarde: false,
   langue: 'fr',
 };
 
@@ -166,6 +169,7 @@ const CLES: Record<keyof Reglages, string> = {
   beta: 'nfcquest.beta',
   donjonCouleurs: 'nfcquest.donjonCouleurs',
   groupeAnime: 'nfcquest.groupeAnime',
+  scrollGarde: 'nfcquest.scrollGarde',
   langue: 'nfcquest.langue',
 };
 
@@ -194,6 +198,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   beta: ['oui', 'non'],
   donjonCouleurs: ['oui', 'non'],
   groupeAnime: ['oui', 'non'],
+  scrollGarde: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {

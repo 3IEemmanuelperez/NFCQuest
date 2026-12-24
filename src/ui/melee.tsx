@@ -1115,6 +1115,7 @@ function Suivi({
         : {}),
       ...(rounds ? { rounds } : {}),
       ...(bilan ? { bilan } : {}),
+      ...(chronique ? { chronique } : {}),
     });
     if (id) onCombatNote(id);
   };

@@ -147,7 +147,7 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           La <strong>portada</strong> (Questaria, Gestas por todas partes, como
           quieras) aparece al abrir la app y vuelve si la app no ha recibido
-          ninguna insignia en dos minutos. Abajo, un scroll al estilo de las
+          ninguna insignia en dos minutos. Abajo, si se marca en los Ajustes (6.63), un scroll al estilo de las
           demos de los años 80 hace desfilar «Hola» y «Paz» en los seis
           idiomas de Questaria, en tres modelos que se suceden al azar (las
           barras de raster, la ola, el espejo), sin fin. Tócala para entrar:
@@ -1269,6 +1269,16 @@ export const CHAPITRES: Chapitre[] = [
             (marcado por defecto; desmarcado, el paisaje solo). En el zepelín, «Aleta» pinta una imagen a elección en
             cada lado de la aleta superior (una imagen del teléfono o una foto hecha en el momento, recortada en
             rectángulo al centro, ribeteada de oro); «Quitar» devuelve la pintura original.
+          </li>
+          <li>
+            <strong>⚔ Dar vida a un combate de gesta</strong> (Beta, 6.63): un combate anotado en gesta guarda ahora la
+            crónica de su refriega. En su ficha de combate (al final, o más tarde desde el Diario), «Dar vida a este
+            combate» lo convierte en un combate vivo: cada asalto, cada golpe, cada curación, cada fallo, cada caída,
+            y luego el desenlace. Se abre el taller (Dados · Sueño · banco de montaje): se recorre momento a momento
+            (◀ ▶, o el friso), con calma, y se ponen en cada uno sus secuencias, fotos y subtítulos; todo se guarda a
+            cada gesto. «Ilustrar» reabre el taller de cualquier combate vivo. Un combate sin crónica (anotado a mano)
+            solo tiene su inicio y su desenlace. Ajustes: «El scroll de la portada» (desmarcado por defecto) devuelve
+            el texto que desfila donde Questaria saluda; sin él, la portada desnuda.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o

@@ -144,7 +144,7 @@ export const CHAPITRES: Chapitre[] = [
         <li>
           The <strong>title page</strong> (Questaria, Quest everywhere, as you
           want) shows when the app opens, and comes back if the app has
-          received no badge for two minutes. At the bottom, a scroller in the
+          received no badge for two minutes. At the bottom, if ticked in the Settings (6.63), a scroller in the
           style of 1980s demos runs “Hello” and “Peace” in Questaria’s six
           languages, in three styles that follow one another at random
           (raster bars, the wave, the mirror), endlessly. Tap it to enter:
@@ -1237,6 +1237,16 @@ export const CHAPITRES: Chapitre[] = [
             unticked, the landscape alone). On the zeppelin, “Tail fin” paints a picture of your choice on each side
             of the top fin (a picture from the phone or a photo taken on the spot, cropped to a centred rectangle,
             ringed with gold); “Remove” brings back the original paint.
+          </li>
+          <li>
+            <strong>⚔ Bringing a quest battle to life</strong> (Beta, 6.63): a battle recorded during a quest now keeps
+            the chronicle of its melee. On its battle sheet (at the end, or later from the Journal), “Bring this
+            battle to life” turns it into a living battle: each round, each blow, each heal, each miss, each fall,
+            then the outcome. The workshop opens (Dice · Dream · editing bench): you go through it beat by beat
+            (◀ ▶, or the strip), at your own pace, and lay your clips, photos and subtitles on each; everything is
+            saved as you go. “Illustrate” reopens the workshop of any living battle. A battle without a chronicle
+            (recorded by hand) only has its start and its outcome. Settings: “The title page scroller” (unticked by
+            default) brings back the scrolling text where Questaria says hello; without it, the bare title page.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
