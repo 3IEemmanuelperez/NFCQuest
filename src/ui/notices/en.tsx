@@ -1258,6 +1258,20 @@ export const CHAPITRES: Chapitre[] = [
             shows in the screening as in the exported film.
           </li>
           <li>
+            <strong>Preparing places in advance</strong> (6.65): in the Book of places, “Prepare a place” creates a place
+            without having been there (name, type, island size, water, climate; the rest in its sheet). It is “never
+            visited”. With the Road badge, your places are offered under the destination (those containing what you
+            type; ✦ marks a prepared place); on arrival, the Place badge recognises it: “Arriving at … for the first
+            time”.
+          </li>
+          <li>
+            <strong>Black screen, silent buttons</strong> (6.65): on iPhone, Safari can leave your data asleep without
+            saying so. Questaria now checks that it answers, at start-up, when coming back to the app and on the first
+            touch after a while; otherwise it reopens it, then reloads the page (twice at most). If nothing helps, a
+            message says what to do. And if the app does not start at all, a rescue appears after 10 seconds:
+            “Restart”, or “Repair the app”, which reloads its files without ever touching your quests.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

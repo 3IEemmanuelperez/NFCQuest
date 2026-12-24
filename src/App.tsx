@@ -50,7 +50,8 @@ import { t } from './i18n';
 import { ReposNuit } from './ui/compagnie';
 import { EcranMatin, QuiTAccompagne } from './ui/quetes';
 import { AppliquerJet, OngletCombat, useBattlemapCombat, useCombat } from './ui/melee';
-import { Attente, ErreursGlobales, Garde } from './ui/Oups';
+import { Attente, BaseMuette, ErreursGlobales, Garde } from './ui/Oups';
+import { installerVeille } from './donnees/veille';
 import { allerA, useNavigation, type Onglet } from './ui/navigation';
 import { TableauDeBord } from './ui/TableauDeBord';
 import { EcranDonjons } from './ui/donjon';
@@ -183,6 +184,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   const [demarrage, setDemarrage] = useState(
     () => lecture.kind === 'aucun' && doitAccueillir(Date.now(), dernierBadge()),
   );
+  // 6.65 : le chien de garde de la base (muette sur iPhone : écran noir, boutons sans effet).
+  useEffect(() => installerVeille(), []);
   // Retour dans l'app après 2 minutes d'absence, sans badge entre-temps : l'écran se représente.
   useEffect(() => {
     let cacheeLe: number | undefined;
@@ -231,6 +234,7 @@ export function App({ lecture }: { lecture: LectureBadge }) {
       {/* 6.36 : la photo de fond de l'écran qu'on regarde (si on l'a voulue). */}
       <FondDEcran ecran={ecranDuMoment(nav.onglet, nav.haut, ouvert)} />
       <ErreursGlobales />
+      <BaseMuette />
       {majDispo && (
         <button class="carte maj" onClick={() => updateServiceWorker(true)}>
           <Ico n="relancer" />

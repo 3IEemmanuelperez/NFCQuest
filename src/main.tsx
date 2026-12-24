@@ -21,3 +21,5 @@ if (lecture.kind !== 'aucun') {
 }
 
 render(<App lecture={lecture} />, document.getElementById('app')!);
+// 6.65 : l'app est bien partie ; le secours de la page (index.html) ne s'affichera pas.
+(window as { questariaPrete?: boolean }).questariaPrete = true;

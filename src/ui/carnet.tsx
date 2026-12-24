@@ -1,6 +1,6 @@
-// Carnet de lieux : tous les lieux visités, toutes quêtes confondues, avec leurs notes.
+// Carnet de lieux : tous les lieux, visités ou préparés à l'avance (6.65), toutes quêtes confondues, avec leurs notes.
 import { useEffect, useState } from 'preact/hooks';
-import { listerLieux, modifierLieu } from '../domaine/jeu';
+import { listerLieux, modifierLieu, preparerLieu } from '../domaine/jeu';
 import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/lieux';
 import type { TailleIle } from '../domaine/navigation';
 import { ChoixTailleIle } from './lieu';
@@ -16,6 +16,7 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
   const [lieux, setLieux] = useState<Lieu[]>();
   const [quetes, setQuetes] = useState(new Map<string, Quete>());
   const [ouvert, setOuvert] = useState<Lieu>();
+  const [preparer, setPreparer] = useState(false);
 
   const charger = async () => {
     setLieux(await listerLieux(base));
@@ -26,6 +27,19 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
   }, []);
 
   if (!lieux) return null;
+
+  if (preparer) {
+    return (
+      <PreparerLieu
+        onAnnuler={() => setPreparer(false)}
+        onPrepare={async (lieu) => {
+          setPreparer(false);
+          await charger();
+          setOuvert(lieu);
+        }}
+      />
+    );
+  }
 
   if (ouvert) {
     return (
@@ -42,6 +56,9 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
 
   return (
     <Ecran titre={t('carnetL.titre')}>
+      <Bouton discret icone="ajouter" onClick={() => setPreparer(true)}>
+        {t('carnetL.preparer')}
+      </Bouton>
       {lieux.length === 0 ? (
         <p class="contexte">{t('carnetL.vide')}</p>
       ) : (
@@ -52,7 +69,10 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
               <span class="ligne-texte">
                 <span class="ligne-resume">{l.nom}</span>
                 <span class="ligne-joueur">
-                  {tp('carnetL.visites', l.visites.length, { type: l.type === 'ile' && l.taille ? `${nomTypeLieu(l.type)} (${t(`ile.taille.${l.taille}`)})` : nomTypeLieu(l.type) })}
+                  {(() => {
+                    const type = l.type === 'ile' && l.taille ? `${nomTypeLieu(l.type)} (${t(`ile.taille.${l.taille}`)})` : nomTypeLieu(l.type);
+                    return l.visites.length === 0 ? t('carnetL.jamais', { type }) : tp('carnetL.visites', l.visites.length, { type });
+                  })()}
                   {l.proprietaire === 'compagnie' ? ' · ♛' : ''}
                 </span>
               </span>
@@ -61,6 +81,54 @@ export function EcranCarnet({ onTermine }: { onTermine: () => void }) {
         </div>
       )}
       <Bouton discret onClick={onTermine}>
+        {t('commun.retour')}
+      </Bouton>
+    </Ecran>
+  );
+}
+
+/** 6.65 : un lieu préparé à l'avance (nom, type, eau, climat) ; le reste se complète dans sa fiche. */
+function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepare: (lieu: Lieu) => void }) {
+  const [nom, setNom] = useState('');
+  const [type, setType] = useState<TypeLieu>('village');
+  const [taille, setTaille] = useState<TailleIle>('moyenne');
+  const [climat, setClimat] = useState<Climat | ''>('');
+  const [eau, setEau] = useState(false);
+  const valider = async () => {
+    if (!nom.trim()) return;
+    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}) }));
+  };
+  return (
+    <Ecran titre={t('carnetL.preparer')}>
+      <p class="contexte">{t('carnetL.preparerAide')}</p>
+      <input class="saisie" placeholder={t('lieu.nom')} value={nom} onInput={(e) => setNom((e.target as HTMLInputElement).value)} />
+      <div class="grille-choix">
+        {TYPES_LIEU.map((x) => (
+          <button key={x} class={x === type ? 'choix actif' : 'choix'} onClick={() => setType(x)}>
+            {nomTypeLieu(x)}
+          </button>
+        ))}
+      </div>
+      {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
+      <label class="case">
+        <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
+        {t('carnetL.eau')}
+      </label>
+      <label class="champ">
+        {t('carnetL.climat')}
+        <select class="saisie" value={climat} onChange={(e) => setClimat((e.target as HTMLSelectElement).value as Climat | '')}>
+          <option value="">{t('carnetL.climatQuete')}</option>
+          {CLIMATS.map((c) => (
+            <option key={c} value={c}>
+              {nomClimat(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Bouton desactive={!nom.trim()} onClick={valider}>
+        {t('carnetL.preparerOk')}
+      </Bouton>
+      <Bouton discret onClick={onAnnuler}>
         {t('commun.retour')}
       </Bouton>
     </Ecran>
@@ -175,6 +243,7 @@ function FicheLieu({
       )}
       <div class="bloc">
         <h3>{t('carnetL.visitesTitre')}</h3>
+        {lieu.visites.length === 0 && <p class="ligne-joueur">{t('carnetL.pasEncore')}</p>}
         {lieu.visites.map((v) => (
           <p key={v.le} class="ligne-joueur">
             {t('carnetL.visite', { quete: quetes.get(v.queteId)?.titre ?? t('carnetL.quete'), jour: v.jour })}

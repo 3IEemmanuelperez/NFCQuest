@@ -3,7 +3,8 @@ import { aventureEnCours } from '../domaine/aventure';
 import { joursPour, type VoyagePrepare } from '../domaine/voyagesEtoiles';
 import { ligneTrajet } from './voyagesEtoiles';
 import { useEffect, useState } from 'preact/hooks';
-import { faireHalte, lireEtat, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
+import { destinationsProposees, faireHalte, lireEtat, listerLieux, partir, type EtatJeu, type ResultatHalte } from '../domaine/jeu';
+import type { Lieu } from '../domaine/lieux';
 import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
 import type { Id } from '../domaine/types';
 import { NOMS_MOMENTS } from '../domaine/types';
@@ -61,10 +62,13 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   const [trajet, setTrajet] = useState<Trajet>();
   /** 6.42 : le voyage que prévoit le chapitre de l'aventure en cours. */
   const [prevu, setPrevu] = useState<VoyagePrepare>();
+  /** 6.65 : les lieux du carnet (préparés ou visités), proposés comme destination. */
+  const [lieux, setLieux] = useState<Lieu[]>([]);
 
   useEffect(() => {
     lireEtat(base).then(async (e) => {
       setEtat(e);
+      setLieux(await listerLieux(base));
       const t = e.quete?.trajet;
       const v = t && resteKm(t) > 0 ? undefined : (await aventureEnCours(base))?.chapitre.voyage;
       if (v) {
@@ -145,6 +149,25 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         value={destination}
         onInput={(e) => setDestination((e.target as HTMLInputElement).value)}
       />
+      {(() => {
+        const ici = etat.journee?.lieuId;
+        const proposes = destinationsProposees(lieux, destination, ici);
+        return (
+          proposes.length > 0 && (
+            <>
+              <p class="contexte">{t('route.lieuxConnus')}</p>
+              <div class="grille-choix">
+                {proposes.map((l) => (
+                  <button key={l.id} class="choix" onClick={() => setDestination(l.nom)}>
+                    {l.nom}
+                    {l.visites.length === 0 ? '\u00a0✦' : ''}
+                  </button>
+                ))}
+              </div>
+            </>
+          )
+        );
+      })()}
       <Bouton discret icone="carte" onClick={() => ouvrirCarte()}>
         {t('route.voirCarte')}
       </Bouton>

@@ -494,6 +494,36 @@ export async function listerLieux(db: BaseQuete): Promise<Lieu[]> {
   return lieux.sort((a, b) => derniere(b).localeCompare(derniere(a)));
 }
 
+/**
+ * 6.65 : préparer un lieu à l'avance, depuis le Carnet de lieux, sans y être allé.
+ * Il attend, jamais visité, dans les destinations de la route ; un nom déjà connu (aux accents près) le désigne.
+ */
+export async function preparerLieu(db: BaseQuete, nouveau: NouveauLieu, maintenant = new Date()): Promise<Lieu> {
+  const nom = nouveau.nom.trim();
+  if (!nom) throw new Error(t('lieu.donneNom'));
+  const cle = cleNom(nom);
+  const deja = (await db.lieux.toArray()).find((l) => cleNom(l.nom) === cle);
+  if (deja) return deja;
+  const lieu: Lieu = {
+    id: crypto.randomUUID(),
+    nom,
+    type: nouveau.type,
+    eau: nouveau.eau,
+    ...(nouveau.climat ? { climat: nouveau.climat } : {}),
+    ...(nouveau.type === 'ile' ? { taille: nouveau.taille ?? 'moyenne' } : {}),
+    visites: [],
+    creeLe: maintenant.toISOString(),
+  };
+  await db.lieux.add(lieu);
+  return lieu;
+}
+
+/** 6.65 : les lieux proposés comme destination (ceux dont le nom contient ce qu'on tape), hors celui qu'on quitte. */
+export function destinationsProposees(lieux: Lieu[], saisie: string, ici?: Id, max = 8): Lieu[] {
+  const cle = cleNom(saisie);
+  return lieux.filter((l) => l.id !== ici && (!cle || cleNom(l.nom).includes(cle)) && cleNom(l.nom) !== cle).slice(0, max);
+}
+
 export async function lieuActuel(db: BaseQuete): Promise<Lieu | undefined> {
   const { journee } = await lireEtat(db);
   return journee?.lieuId ? db.lieux.get(journee.lieuId) : undefined;

@@ -4,6 +4,7 @@ import { useErrorBoundary } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Ico } from './icones';
 import { connexionPerdue, reouvrirBase } from '../donnees/base';
+import { surBaseMuette } from '../donnees/veille';
 import { t } from '../i18n';
 
 /** 5.5.2 : la base s'était endormie (Safari) ; elle est déjà rouverte, il reste à recharger l'écran. */
@@ -95,6 +96,25 @@ export function Attente() {
         <strong>{t('oups.attente.titre')}</strong>
       </p>
       <p class="contexte">{t('oups.attente.texte', { version: __APP_VERSION__ })}</p>
+    </div>
+  );
+}
+
+/** 6.65 : la base ne répond plus, même après réouverture et rechargement : on le dit, et quoi faire. */
+export function BaseMuette() {
+  const [etat, setEtat] = useState<'muette' | 'bloquee'>();
+  useEffect(() => surBaseMuette(setEtat), []);
+  if (!etat) return null;
+  return (
+    <div class="carte oups" role="alert">
+      <p>
+        <strong>{t('oups.muette.titre')}</strong>
+      </p>
+      <p class="contexte">{t(etat === 'bloquee' ? 'oups.bloquee.texte' : 'oups.muette.texte')}</p>
+      <button class="choix" onClick={() => location.reload()}>
+        <Ico n="relancer" />
+        {t('oups.reprendre')}
+      </button>
     </div>
   );
 }

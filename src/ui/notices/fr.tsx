@@ -1283,6 +1283,19 @@ export const CHAPITRES: Chapitre[] = [
             aussi (l’un ou l’autre). Tout se voit à la projection comme dans le film exporté.
           </li>
           <li>
+            <strong>Préparer des lieux à l’avance</strong> (6.65) : dans le Carnet de lieux, « Préparer un lieu » crée un
+            lieu sans y être allé (nom, type, taille d’une île, eau, climat ; le reste dans sa fiche). Il est « jamais
+            visité ». Au badge Route, tes lieux sont proposés sous la destination (ceux qui contiennent ce que tu tapes ;
+            ✦ marque un lieu préparé) ; à l’arrivée, le badge Lieu le reconnaît : « Arrivée à …, pour la première fois ».
+          </li>
+          <li>
+            <strong>Écran noir, boutons muets</strong> (6.65) : sur iPhone, Safari peut laisser tes données endormies sans
+            le dire. Questaria vérifie maintenant qu’elles répondent, au démarrage, au retour dans l’app et au premier
+            toucher après un moment ; sinon, il les rouvre, puis recharge la page (deux fois au plus). Si rien n’y fait,
+            un message dit quoi faire. Et si l’app ne démarre pas du tout, un secours apparaît au bout de 10 secondes :
+            « Relancer », ou « Réparer l’app », qui recharge ses fichiers sans jamais toucher à tes quêtes.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

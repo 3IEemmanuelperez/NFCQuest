@@ -150,7 +150,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
       />
       {connu ? (
         <Bouton onClick={() => valider({ lieuId: connu.id })}>
-          {t('lieu.retour', { nom: connu.nom, type: nomTypeLieu(connu.type) })}
+          {t(connu.visites.length === 0 ? 'lieu.premiere' : 'lieu.retour', { nom: connu.nom, type: nomTypeLieu(connu.type) })}
         </Bouton>
       ) : (
         suggestions.length > 0 && (

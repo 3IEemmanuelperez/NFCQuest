@@ -13,5 +13,33 @@
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // 6.65 : si l'app n'a pas démarré au bout de 10 s (écran noir), un secours en HTML pur : relancer,
+      // ou réparer l'app (oublier ses fichiers en cache, jamais les données de jeu).
+      setTimeout(function () {
+        if (window.questariaPrete) return;
+        var l = (navigator.language || 'fr').slice(0, 2);
+        var o = {
+          fr: ['Questaria ne démarre pas.', 'Tes données ne risquent rien. Essaie « Relancer » ; si l’écran reste noir, « Réparer l’app » recharge ses fichiers (sans toucher à tes quêtes).', 'Relancer', 'Réparer l’app'],
+          es: ['Questaria no arranca.', 'Tus datos no corren ningún riesgo. Prueba «Relanzar»; si la pantalla sigue negra, «Reparar la app» vuelve a cargar sus archivos (sin tocar tus misiones).', 'Relanzar', 'Reparar la app'],
+          en: ['Questaria is not starting.', 'Your data is safe. Try “Restart”; if the screen stays black, “Repair the app” reloads its files (without touching your quests).', 'Restart', 'Repair the app'],
+        };
+        var x = o[l] || o.en;
+        var d = document.createElement('div');
+        d.setAttribute('role', 'alert');
+        d.style.cssText = 'position:fixed;inset:auto 16px 40px 16px;padding:18px;border-radius:14px;background:#221f2b;color:#eee;font:16px system-ui,sans-serif;z-index:99999;box-shadow:0 6px 30px #000a';
+        var b = 'margin:12px 8px 0 0;padding:10px 14px;border-radius:10px;border:1px solid #e6c77c;background:none;color:#e6c77c;font:inherit';
+        d.innerHTML = '<strong>' + x[0] + '</strong><p style="opacity:.8;margin:8px 0 0">' + x[1] + '</p>' +
+          '<button id="sec-relancer" style="' + b + '">' + x[2] + '</button><button id="sec-reparer" style="' + b + '">' + x[3] + '</button>';
+        document.body.appendChild(d);
+        document.getElementById('sec-relancer').onclick = function () { location.reload(); };
+        document.getElementById('sec-reparer').onclick = function () {
+          var fin = function () { location.reload(); };
+          var sw = navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : Promise.resolve();
+          var ca = window.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }) : Promise.resolve();
+          Promise.all([sw, ca]).then(fin, fin);
+        };
+      }, 10000);
+    </script>
   </body>
 </html>

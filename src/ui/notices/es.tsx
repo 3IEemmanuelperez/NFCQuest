@@ -1290,6 +1290,20 @@ export const CHAPITRES: Chapitre[] = [
             en la proyección como en la película exportada.
           </li>
           <li>
+            <strong>Preparar lugares de antemano</strong> (6.65): en el Libro de lugares, «Preparar un lugar» crea un
+            lugar sin haber estado allí (nombre, tipo, tamaño de una isla, agua, clima; el resto en su ficha). Queda
+            «nunca visitado». Con la insignia Camino, tus lugares se proponen bajo el destino (los que contienen lo que
+            escribes; ✦ marca un lugar preparado); al llegar, la insignia Lugar lo reconoce: «Llegada a … por primera
+            vez».
+          </li>
+          <li>
+            <strong>Pantalla negra, botones mudos</strong> (6.65): en iPhone, Safari puede dejar tus datos dormidos sin
+            avisar. Questaria comprueba ahora que responden, al arrancar, al volver a la app y al primer toque tras un
+            rato; si no, los reabre y luego recarga la página (dos veces como máximo). Si nada funciona, un mensaje dice
+            qué hacer. Y si la app no arranca en absoluto, aparece un auxilio a los 10 segundos: «Relanzar», o «Reparar
+            la app», que recarga sus archivos sin tocar nunca tus misiones.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
