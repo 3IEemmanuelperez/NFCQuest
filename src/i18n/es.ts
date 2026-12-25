@@ -3692,7 +3692,6 @@ export const es: Dictionnaire = {
   'zep.monter': "Subir",
   'zep.altitudeVisee': "Crucero a {m} m sobre el relieve",
   'envol.titre': "El campo de vuelo",
-  'envol.vueAria': "El campo de vuelo: el dirigible a la izquierda, el avión a la derecha",
   'envol.precedent': "Dirigible anterior",
   'envol.suivant': "Dirigible siguiente",
   'envol.avion': "El avión",

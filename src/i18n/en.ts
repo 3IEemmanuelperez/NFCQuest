@@ -3692,7 +3692,6 @@ export const en: Dictionnaire = {
   'zep.monter': "Go higher",
   'zep.altitudeVisee': "Cruising {m} m above the ground",
   'envol.titre': "The airfield",
-  'envol.vueAria': "The airfield: the airship on the left, the plane on the right",
   'envol.precedent': "Previous airship",
   'envol.suivant': "Next airship",
   'envol.avion': "The plane",

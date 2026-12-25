@@ -1250,7 +1250,7 @@ export const CHAPITRES: Chapitre[] = [
             un solo gran país, ordenado en cuadro como el mar (se pasa de uno a otro a pie, sin borde); con tres
             niveles, el cuarto restante es un mar interior. Un zepelín de los años locos está amarrado cerca del
             punto A: se le ve flotar sobre la hierba, y está en el mapa. Caminar hasta él propone «Embarcar»:
-            despega solo, la cámara lo mira de costado dejar el suelo y luego se desliza detrás de él. En vuelo, en
+            se toma el mando ya en el aire, hacia 100 m, visto desde atrás (6.80.2). En vuelo, en
             3D, visto desde atrás: ↶ ↷ (mantenidos) lo hacen virar, ▲ ▼ regulan los motores (12, 24, 40 km/h:
             estamos aquí para soñar), y sigue el relieve desde lo alto. Deslizar sobre la vista hace girar la
             cámara; «Vista trasera» la devuelve. «Posarse» lo deja en tierra firme (ni agua ni rocas); posado,
@@ -1341,9 +1341,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>El avión</strong> (6.70, Beta con la Naturaleza): en una Naturaleza, junto al zepelín amarrado, el
-            Albatros espera al final de su pista, cerca del punto A. «Subir a bordo»: a todo gas, rueda, se eleva y sube,
-            visto de lado y luego desde atrás. ↶ ↷ lo hacen girar (se inclina), ▲ ▼ ajustan su crucero (180, 260 o
-            320 km/h). «Posarse»: baja en aproximación, en línea recta; sobre una pista (terreno llano, transitable y lo
+            Albatros espera al final de su pista, cerca del punto A. «Subir a bordo»: se toma el mando ya en vuelo, unos instantes
+            después de la pista. ↶ ↷ lo hacen girar (se inclina), ▲ ▼ ajustan su crucero (180, 260 o 320 km/h en el
+            indicador; desde la 6.80.2 avanza cinco veces más despacio en el mapa, para tener tiempo de mirar y de jugar
+            con las cámaras). «Posarse»: baja en aproximación, en línea recta; sobre una pista (terreno llano, transitable y lo
             bastante largo) toca tierra, frena y se detiene; si no, motor y al aire. La imagen de la aleta se pinta también
             en su deriva.
           </li>
@@ -1392,11 +1393,10 @@ export const CHAPITRES: Chapitre[] = [
             en los viajes (insignia Ruta), y su botón en el Garaje: «Ver el despegue», «Ver el ascenso», «Ver la inmersión».
           </li>
           <li>
-            <strong>El campo de vuelo</strong> (6.75). Al llegar al mástil de amarre o al final de la pista, se ven con los
-            propios ojos: el último dirigible tomado a la izquierda (‹ › para cambiar de versión: el Quest of Air, el
-            Questafière, el USS Questerprise…), el avión a la derecha, con el morro frente a su pista. Se toca uno, o su
-            botón «Embarcar»: el dirigible se eleva en vertical, el avión despega recto hacia delante. «Seguir a pie» los
-            deja allí. En la Naturaleza, se acabó el grupo visto de espaldas: se está en primera persona, como en una
+            <strong>El campo de vuelo</strong> (6.75). Al llegar al mástil de amarre o al final de la pista, un panel
+            propone la elección (6.80.2): el dirigible (‹ › para cambiar de versión: el Quest of Air, el Questafière,
+            el USS Questerprise…) o el avión. «Embarcar»: se toma el mando ya en el aire, lejos del relieve. «Seguir a
+            pie» los deja allí. En la Naturaleza, se acabó el grupo visto de espaldas: se está en primera persona, como en una
             mazmorra.
           </li>
           <li>

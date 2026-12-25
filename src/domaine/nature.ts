@@ -389,46 +389,9 @@ export function angleDuFeu(nat: Pick<Nature, 'px' | 'py' | 'dir' | 'b'>): number
 export const hauteursVersCsv = (nat: Pick<Nature, 'n' | 'nh' | 'hm'>) =>
   Array.from({ length: lignesDe(nat) }, (_, y) => nat.hm.slice(y * nat.n, (y + 1) * nat.n).join(',')).join('\n') + '\n';
 
-/** 6.75 : la hauteur du regard au terrain d'envol (en mètres, au-dessus du sol). */
-export const OEIL_ENVOL = 4;
 /** 6.75 : une place au terrain d'envol (en cases), et son cap. */
 export interface PlaceEnvol {
   x: number;
   y: number;
   cap: number;
-}
-
-/**
- * 6.81 : le terrain d'envol, mis en scène : un pré plat, des collines au loin pour l'horizon, et toujours la même
- * vue : le dirigeable devant nous sur la gauche, l'avion sur la droite, le nez face à sa piste. Le vrai relief n'y
- * entre pas (il cachait l'un ou l'autre) ; les appareils décollent ensuite d'où ils sont garés.
- */
-export const COTE_ENVOL = 49;
-export function terrainEnvol(): Pick<Nature, 'hm' | 'n' | 'nh' | 'b'> {
-  const n = COTE_ENVOL;
-  const c = (n - 1) / 2;
-  const hm: number[] = [];
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      // Le pré, puis, au-delà de quinze cases, des collines douces qui montent vers le bord.
-      const d = Math.hypot(x - c, y - c);
-      const colline = Math.max(0, d - 15) * (5 + 3 * Math.sin(x * 0.7) * Math.cos(y * 0.6));
-      hm.push(Math.min(200, Math.round(82 + colline)));
-    }
-  // Le mât d'amarrage, dans notre dos : on ne le voit pas.
-  return { hm, n, nh: n, b: { x: Math.round(c), y: Math.round(c) + 6 } };
-}
-/** La scène : notre œil (en cases), le regard, et les places du dirigeable et de l'avion. */
-export function sceneEnvol(large: boolean): { oeil: { x: number; y: number }; regard: number; zep: PlaceEnvol; av: PlaceEnvol } {
-  const c = (COTE_ENVOL - 1) / 2;
-  const oeil = { x: c, y: c + 4 };
-  // On regarde vers le nord (y décroissant) ; la gauche, c'est x décroissant.
-  const regard = -Math.PI / 2;
-  const [dz, lz, da, la] = large ? [8, 3.6, 3.6, 1.3] : [11, 2.2, 5.2, 0.55];
-  return {
-    oeil,
-    regard,
-    zep: { x: oeil.x - lz, y: oeil.y - dz, cap: regard + (large ? Math.PI / 2 : 2.4) },
-    av: { x: oeil.x + la, y: oeil.y - da, cap: regard },
-  };
 }

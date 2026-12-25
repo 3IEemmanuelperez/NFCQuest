@@ -1218,8 +1218,8 @@ export const CHAPITRES: Chapitre[] = [
             form one big land, laid out in a square like the sea (you walk from one to the next, no edge between
             them); with three levels, the remaining quarter is an inland sea. A Roaring Twenties zeppelin is
             moored near point A: you see it floating above the grass, and it is on the map. Walking up to it
-            offers “Step aboard”: it takes off by itself, the camera watches it leave the ground from the side,
-            then glides behind it. In flight, in 3D, seen from behind: ↶ ↷ (held) turn it, ▲ ▼ set the engines
+            offers “Step aboard”: you take the helm already airborne, at about 100 m, seen from behind (6.80.2).
+            In flight, in 3D, seen from behind: ↶ ↷ (held) turn it, ▲ ▼ set the engines
             (12, 24, 40 km/h: we are here to dream), and it follows the land from on high. Dragging on the view
             swings the camera; “Rear view” brings it back. “Land” sets it down on solid ground (neither water nor
             rock); landed, “Take off” or “Disembark”: you go on foot, the zeppelin stays moored where you left it,
@@ -1309,8 +1309,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>The aeroplane</strong> (6.70, Beta with Nature): in a Nature map, next to the moored zeppelin, the
-            Albatross waits at the end of its strip, near point A. “Climb aboard”: full throttle, it rolls, lifts off and
-            climbs, seen side-on then from behind. ↶ ↷ turn it (it banks), ▲ ▼ set its cruise (180, 260 or 320 km/h).
+            Albatross waits at the end of its strip, near point A. “Climb aboard”: you take the controls already in flight, a
+            few moments after the strip. ↶ ↷ turn it (it banks), ▲ ▼ set its cruise (180, 260 or 320 km/h on the dial;
+            since 6.80.2 it moves five times slower on the map, so there is time to look around and play with the
+            cameras).
             “Land”: it glides straight down on approach; over a strip (flat, passable and long enough ground) it touches
             down, brakes and stops; otherwise it goes around. The fin image is painted on its tail too.
           </li>
@@ -1357,10 +1359,10 @@ export const CHAPITRES: Chapitre[] = [
             and its button in the Garage: “Watch the take-off”, “Watch it lift off”, “Watch the dive”.
           </li>
           <li>
-            <strong>The airfield</strong> (6.75). Reaching the mooring mast or the end of the runway, you see them through
-            your own eyes: the last airship you took on the left (‹ › to switch versions: the Quest of Air, the
-            Questafière, the USS Questerprise…), the plane on the right, its nose facing its runway. Tap one, or its
-            “Board” button: the airship rises straight up, the plane takes off straight ahead. “Go on foot” leaves them be. In
+            <strong>The airfield</strong> (6.75). Reaching the mooring mast or the end of the runway, a panel offers
+            the choice (6.80.2): the airship (‹ › to switch versions: the Quest of Air, the Questafière, the USS
+            Questerprise…) or the plane. “Board”: you take the helm already airborne, clear of the land. “Go on foot”
+            leaves them be. In
             the Nature, no more party seen from behind: you are there in first person, as in a dungeon.
           </li>
           <li>

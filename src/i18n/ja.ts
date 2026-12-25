@@ -3438,7 +3438,6 @@ export const ja: Dictionnaire = {
   'zep.monter': "上げる",
   'zep.altitudeVisee': "地表から{m} mで巡航",
   'envol.titre': "飛行場",
-  'envol.vueAria': "飛行場：左に飛行船、右に飛行機",
   'envol.precedent': "前の飛行船",
   'envol.suivant': "次の飛行船",
   'envol.avion': "飛行機",

@@ -3690,7 +3690,6 @@ export const fr = {
   'zep.monter': "Monter",
   'zep.altitudeVisee': "Croisière à {m} m au-dessus du relief",
   'envol.titre': "Le terrain d’envol",
-  'envol.vueAria': "Le terrain d’envol : le dirigeable à gauche, l’avion à droite",
   'envol.precedent': "Le dirigeable précédent",
   'envol.suivant': "Le dirigeable suivant",
   'envol.avion': "L’avion",

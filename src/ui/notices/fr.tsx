@@ -1242,8 +1242,8 @@ export const CHAPITRES: Chapitre[] = [
             forment un seul grand pays, rangé en carré comme la mer (on passe de l’un à l’autre à pied, sans
             bord) ; avec trois étages, le quart restant est une mer intérieure. Un zeppelin des années folles est
             amarré près du point A : on le voit flotter au-dessus de l’herbe, et il est sur la carte. Marcher
-            jusqu’à lui propose « Embarquer » : il décolle de lui-même, la caméra le regarde de flanc quitter le
-            sol puis se glisse derrière lui. En vol, en 3D, vu de derrière : ↶ ↷ (gardés) le font virer,
+            jusqu’à lui propose « Embarquer » : on le prend en main déjà en l’air, vers 100 m, vu de derrière
+            (6.80.2). En vol, en 3D, vu de derrière : ↶ ↷ (gardés) le font virer,
             ▲ ▼ règlent les moteurs (12, 24, 40 km/h : on est là pour rêver), il suit le relief de haut. Glisser
             sur la vue fait tourner la caméra ; « Vue arrière » la ramène. « Se poser » le pose sur la terre
             ferme (ni l’eau ni les rochers) ; posé, « Décoller » ou « Débarquer » : on repart à pied, le zeppelin
@@ -1332,8 +1332,10 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>L’avion</strong> (6.70, Bêta avec la Nature) : dans une Nature, à côté du zeppelin amarré, l’Albatros
-            attend au bout de sa piste, près du point A. « Monter à bord » : pleins gaz, il roule, s’arrache et grimpe,
-            vu de flanc puis de derrière. ↶ ↷ le font virer (il penche), ▲ ▼ règlent sa croisière (180, 260 ou 320 km/h).
+            attend au bout de sa piste, près du point A. « Monter à bord » : on le prend en main déjà en vol, quelques
+            instants après la piste. ↶ ↷ le font virer (il penche), ▲ ▼ règlent sa croisière (180, 260 ou 320 km/h au
+            compteur ; depuis la 6.80.2, il avance cinq fois moins vite sur la carte, pour avoir le temps de regarder et de
+            jouer avec les caméras).
             « Se poser » : il descend en approche, tout droit ; sur une piste (un terrain plat, praticable et assez long),
             il touche, freine et s’arrête ; sinon, il remet les gaz. L’image de l’aileron se peint aussi sur sa dérive.
           </li>
@@ -1384,11 +1386,10 @@ export const CHAPITRES: Chapitre[] = [
             l’envol », « Voir la plongée ».
           </li>
           <li>
-            <strong>Le terrain d’envol</strong> (6.75). En arrivant au mât d’amarrage ou au bout de la piste, on les voit
-            de nos yeux : le dernier dirigeable pris sur la gauche (‹ › pour changer de version : le Quest of Air, le
-            Questafière, l’USS Questerprise…), l’avion sur la droite, le nez face à sa piste. On touche l’un d’eux, ou son
-            bouton « Embarquer » : le dirigeable s’élève à la verticale, l’avion part droit devant lui. « Repartir à pied »
-            les laisse là. Dans la Nature, plus de compagnie vue de dos : on y est à la première personne, comme dans un
+            <strong>Le terrain d’envol</strong> (6.75). En arrivant au mât d’amarrage ou au bout de la piste, un panneau
+            propose le choix (6.80.2) : le dirigeable (‹ › pour changer de version : le Quest of Air, le Questafière,
+            l’USS Questerprise…) ou l’avion. « Embarquer » : on le prend en main déjà en l’air, loin du relief.
+            « Repartir à pied » les laisse là. Dans la Nature, plus de compagnie vue de dos : on y est à la première personne, comme dans un
             donjon.
           </li>
           <li>

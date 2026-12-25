@@ -7,11 +7,11 @@ import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
-import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, OEIL_ENVOL, sceneEnvol, terrainEnvol, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
+import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
-import { armerAerien, POSE_AVION, solEn, type Clairiere, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
+import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
 import { COTES_AILERON, lireAileron } from '../domaine/aileron';
 import { imageDe, PanneauAileron } from './aileron';
@@ -77,6 +77,8 @@ export function angleCamera(n: number, repos: { haut: number; dist: number }): {
   }
 }
 const VIRAGE_AVION = (9 * Math.PI) / 180;
+/** 6.81 : sur la carte, l'avion avance cinq fois moins vite que ne le dit son compteur (on a le temps de regarder). */
+export const ECHELLE_AVION = 1 / 5;
 const ROTATION = 40;
 /** Au sol, l'avion à train classique repose queue basse. */
 const ASSIETTE_SOL = 0.19;
@@ -208,12 +210,17 @@ export function PartieZeppelin({
     vol.current.debutPhase = horloge.current;
   };
   const decoller = () => {
-    if (vol.current.phase !== 'pose') return;
-    changerPhase('decollage');
-    vol.current.yDepart = vol.current.y;
-    // La caméra se met de flanc, tout près, pour le voir quitter le sol ; elle reviendra derrière en montant.
-    Object.assign(camera.current, A ? { yaw: 1.2, haut: 0.1, dist: 38, retour: false } : { yaw: 1.35, haut: 0.16, dist: 92, retour: false });
-    setMessage(tq('decollage'));
+    const v = vol.current;
+    if (v.phase !== 'pose') return;
+    // 6.81 : on le prend en main déjà en l'air, là où le relief ne peut plus le gêner : le dirigeable vers
+    // 100 m, l'avion vraiment en vol, quelques instants après avoir quitté la piste.
+    const sol = solEn(nat, v.x, v.z);
+    v.y = sol + (A ? 150 : 100);
+    v.allure = 1;
+    v.vitesse = (A ? ALLURES_AVION[1] : Q ? ALLURES_QUESTERPRISE[1] : M ? ALLURES_MONTGOLFIERE[1] : ALLURES_ZEP[1]) / 3.6;
+    v.tangage = A ? 0.05 : 0;
+    changerPhase('vol');
+    setMessage(tq('enRoute'));
     void noterDonjon(base, tq('journalDecolle', { nom: initial.nom }), 'lieu');
   };
   const seposer = () => {
@@ -232,9 +239,7 @@ export function PartieZeppelin({
     setMessage(tq('atterrissage'));
   };
   useEffect(() => {
-    if (!envol) return;
-    const id = setTimeout(decoller, 1400);
-    return () => clearTimeout(id);
+    if (envol) decoller();
   }, []);
 
   useEffect(() => {
@@ -281,8 +286,9 @@ export function PartieZeppelin({
     const avionAvance = (v: typeof vol.current, sol: number, s: number, dt: number) => {
       const lisser = (x: number, cible: number, k: number) => x + (cible - x) * (1 - Math.exp(-dt * k));
       const avancer = () => {
-        const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
-        const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
+        const pas = v.vitesse * ECHELLE_AVION * dt;
+        const nx = v.x + Math.cos(v.cap) * pas;
+        const nz = v.z + Math.sin(v.cap) * pas;
         if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
           // Au bord du pays : en l'air, il vire de lui-même ; au sol, il s'arrête.
           if (v.phase === 'vol' || v.phase === 'atterrissage') v.cap = (v.cap + VIRAGE_AVION * 1.6 * dt) % (2 * Math.PI);
@@ -293,8 +299,8 @@ export function PartieZeppelin({
           }
           if (v.phase !== 'vol' && v.phase !== 'atterrissage') return;
         } else auBord = false;
-        v.x += Math.cos(v.cap) * v.vitesse * dt;
-        v.z += Math.sin(v.cap) * v.vitesse * dt;
+        v.x = nx;
+        v.z = nz;
       };
       let roulisCible = 0;
       const ici = () => solEn(nat, v.x, v.z);
@@ -696,8 +702,8 @@ const NOM_STYLE = {
 const AU_TERRAIN = 14;
 
 /**
- * 6.75 : le terrain d'envol, en vue à la première personne. Devant nous, le dirigeable à gauche (celui du
- * dernier vol ; ‹ › pour changer) et l'avion à droite. On touche celui qu'on prend : il décolle.
+ * 6.75, simplifié en 6.81 : le terrain d'envol est un simple panneau de choix. Le dirigeable (‹ › pour en
+ * changer) ou l'avion : on embarque, et on le prend en main déjà en l'air, à l'abri du relief.
  */
 export function ChoixEnvol({
   nat,
@@ -705,123 +711,19 @@ export function ChoixEnvol({
   onRepartir,
 }: {
   nat: Nature;
-  /** On prend l'un (de là où on l'a vu : sa place au terrain), dans le style choisi. */
+  /** On prend l'un (de sa place au terrain), dans le style choisi. */
   onChoisir: (appareil: 'zep' | 'avion', style: StyleZep, place: PlaceEnvol) => void;
   onRepartir: () => void;
 }) {
-  const toile = useRef<HTMLCanvasElement>(null);
   const [style, setStyle] = useState<StyleZep>(nat.zepStyle ?? 'moderne');
-  const styleRef = useRef(style);
-  styleRef.current = style;
-  const [erreur, setErreur] = useState(false);
   const loin = (p: { x: number; y: number } | undefined) => !p || Math.hypot(p.x - nat.px, p.y - nat.py) > AU_TERRAIN;
-  const zepIci = !!nat.zep?.pose && !loin(nat.zep);
-  const avIci = !!nat.av?.pose && !loin(nat.av);
-  // 6.81 : toujours la même scène, sur un pré plat : le dirigeable devant nous à gauche, l'avion à droite.
-  // (Ils décollent ensuite d'où ils sont garés.)
-  const [scene] = useState(() => sceneEnvol(innerWidth > innerHeight));
-  const zep = zepIci ? scene.zep : undefined;
-  const av = avIci ? scene.av : undefined;
-  /** D'où il décollera vraiment : sa place au terrain. */
-  const vraie = (p: { x: number; y: number; cap: number }): PlaceEnvol => ({ x: p.x, y: p.y, cap: p.cap });
-
-  useEffect(() => {
-    const c = toile.current;
-    if (!c) return;
-    let m: MoteurAerien | undefined;
-    const M = METRES_PAR_CASE;
-    const pre = terrainEnvol();
-    // Pas un sapin entre nous et eux (ni sur nous).
-    const ici: [number, number] = [scene.oeil.x * M, scene.oeil.y * M];
-    const couloirs: Clairiere[] = [{ a: ici, b: [ici[0], ici[1] - 14 * M], r: 9 * M }];
-    try {
-      m = armerAerien(c, pre, 0.35, couloirs);
-    } catch (e) {
-      console.error(e);
-    }
-    if (!m) {
-      setErreur(true);
-      return;
-    }
-    const moteur = m;
-    const sol = (x: number, y: number) => solEn(pre, x * M, y * M);
-    const posZ: V3 | undefined = zep ? [zep.x * M, sol(zep.x, zep.y) + POSE, zep.y * M] : undefined;
-    const posA: V3 | undefined = av ? [av.x * M, sol(av.x, av.y) + POSE_AVION, av.y * M] : undefined;
-    // Nous, debout, à hauteur d'homme.
-    const cx = scene.oeil.x * M;
-    const cz = scene.oeil.y * M;
-    const cy = sol(scene.oeil.x, scene.oeil.y) + OEIL_ENVOL;
-    // Le haut du dirigeable sous le titre, l'avion au-dessus des boutons : on vise entre les deux.
-    const vises = [posZ, posA].filter((p): p is V3 => !!p);
-    const mx = vises.reduce((a, p) => a + p[0], 0) / vises.length;
-    const mz = vises.reduce((a, p) => a + p[2], 0) / vises.length;
-    const dh = Math.max(1, Math.hypot(mx - cx, mz - cz));
-    const tanY = Math.tan((55 * Math.PI) / 360);
-    const bas = innerWidth > innerHeight ? 0.72 : 0.66;
-    const penche = (p: V3, ecran: number) => Math.atan2(p[1] - cy, Math.max(1, Math.hypot(p[0] - cx, p[2] - cz))) - Math.atan((0.5 - ecran) * 2 * tanY);
-    const site = posZ && posA ? (penche([posZ[0], posZ[1] + 14, posZ[2]], 0.16) + penche(posA, bas)) / 2 : posZ ? penche(posZ, 0.35) : penche(posA!, bas * 0.75);
-    const cible: V3 = [mx, cy + Math.tan(site) * dh, mz];
-    const t0 = performance.now();
-    let id = 0;
-    const boucle = () => {
-      id = requestAnimationFrame(boucle);
-      if (document.hidden) return;
-      const s = (performance.now() - t0) / 1000;
-      const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
-      const principal = posZ ? 'zep' : 'avion';
-      const pZ = (posZ ?? posA)!;
-      const scene: SceneAerienne = {
-        t: s,
-        cam: [cx, cy, cz],
-        cible,
-        soleil: as.dir,
-        coulSoleil: as.coul,
-        zenith: as.zenith,
-        horizon: as.horizon,
-        nuit: as.nuit,
-        visibilite: 6000,
-        couverture: 0.35,
-        zep: {
-          pos: principal === 'zep' ? [pZ[0], pZ[1] + Math.sin(s * 0.6) * 0.15, pZ[2]] : pZ,
-          cap: (principal === 'zep' ? zep! : av!).cap,
-          tangage: principal === 'zep' ? 0 : ASSIETTE_SOL,
-          roulis: 0,
-          helices: 0,
-        },
-        appareil: principal,
-        zepStyle: styleRef.current,
-        ...(posZ && posA ? { gare: { appareil: 'avion' as const, pos: posA, cap: av!.cap, tangage: ASSIETTE_SOL } } : {}),
-        ombre: 0.5 * (1 - as.nuit),
-        feu: Math.sin(s * 7.3) * 0.5 + Math.sin(s * 3.1) * 0.5,
-      };
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      moteur.dessiner(scene, Math.round(c.clientWidth * dpr), Math.round(c.clientHeight * dpr));
-    };
-    id = requestAnimationFrame(boucle);
-    return () => {
-      cancelAnimationFrame(id);
-      moteur.detruire();
-    };
-  }, []);
-
+  const zep = nat.zep?.pose && !loin(nat.zep) ? nat.zep : undefined;
+  const av = nat.av?.pose && !loin(nat.av) ? nat.av : undefined;
+  const place = (p: { x: number; y: number; cap: number }): PlaceEnvol => ({ x: p.x, y: p.y, cap: p.cap });
   const changer = (pas: number) => setStyle((s) => STYLES_ENVOL[(STYLES_ENVOL.indexOf(s) + pas + STYLES_ENVOL.length) % STYLES_ENVOL.length]!);
   return (
-    <div class="envol">
-      <canvas
-        ref={toile}
-        class="envol-toile"
-        role="img"
-        aria-label={t('envol.vueAria')}
-        onClick={(e) => {
-          // Toucher la moitié gauche prend le dirigeable, la droite l'avion (s'ils sont là).
-          const r = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect();
-          const gauche = e.clientX - r.left < r.width / 2;
-          if (zep && (gauche || !av)) onChoisir('zep', style, vraie(nat.zep!));
-          else if (av) onChoisir('avion', style, vraie(nat.av!));
-        }}
-      />
-      {erreur && <p class="carte info">{t('marine.pasDeWebgl')}</p>}
-      <p class="envol-titre">{t('envol.titre')}</p>
+    <div class="carte envol">
+      <p class="meteo-titre">{t('envol.titre')}</p>
       <div class="envol-choix">
         {zep && (
           <div class="envol-appareil">
@@ -829,22 +731,22 @@ export function ChoixEnvol({
               <button class="choix mini" aria-label={t('envol.precedent')} onClick={() => changer(-1)}>
                 ‹
               </button>
-              <span class="envol-nom">{t(NOM_STYLE[style])}</span>
+              <span class="envol-nom">
+                {VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t(NOM_STYLE[style])}
+              </span>
               <button class="choix mini" aria-label={t('envol.suivant')} onClick={() => changer(1)}>
                 ›
               </button>
             </div>
-            <Bouton onClick={() => onChoisir('zep', style, vraie(nat.zep!))}>
-              {VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t('envol.prendre')}
-            </Bouton>
+            <Bouton onClick={() => onChoisir('zep', style, place(zep))}>{t('envol.prendre')}</Bouton>
           </div>
         )}
         {av && (
           <div class="envol-appareil">
             <div class="envol-ligne">
-              <span class="envol-nom">{t('envol.avion')}</span>
+              <span class="envol-nom">✈︎ {t('envol.avion')}</span>
             </div>
-            <Bouton onClick={() => onChoisir('avion', style, vraie(nat.av!))}>✈︎ {t('envol.prendre')}</Bouton>
+            <Bouton onClick={() => onChoisir('avion', style, place(av))}>{t('envol.prendre')}</Bouton>
           </div>
         )}
       </div>
