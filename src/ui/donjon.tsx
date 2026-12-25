@@ -144,6 +144,7 @@ import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { PartieNature } from './nature';
 import { PartieZeppelin } from './zeppelin';
+import { PartieEspace } from './espace';
 import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
 import { PartieMarine } from './aLaBarre';
@@ -2833,7 +2834,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
 
 export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -2937,6 +2938,20 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     );
   // 6.61 : à bord du zeppelin, on survole la Nature ; à pied, on la parcourt.
   // 6.70 : ou de l'avion.
+  // 6.84 : dans l'espace, autour de notre planète.
+  if (vue.type === 'jeu' && vue.d.nature?.espace?.actif)
+    return (
+      <PartieEspace
+        key={`${vue.d.id}-espace-${vue.cle ?? 0}`}
+        initial={vue.d}
+        {...(vue.espace === 'arrivee' ? { arrivee: true } : {})}
+        onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : { espace: 'retour' as const }) })}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
   if (vue.type === 'jeu' && (vue.d.nature?.aBord || vue.d.nature?.aBordAvion))
     return (
       <PartieZeppelin
@@ -2945,8 +2960,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         initial={vue.d}
         {...(vue.envol ? { envol: true } : {})}
         {...(vue.atterrir ? { atterrir: true } : {})}
+        {...(vue.espace === 'retour' ? { depuisEspace: true } : {})}
         // 6.82 : vers une plateforme de montagne (un massif régénéré), ou de retour au pays.
-        onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : {}) })}
+        onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : mode === 'espace' ? { espace: 'arrivee' as const } : {}) })}
         onDebarquer={(d) => setVue({ type: 'jeu', d })}
         onSortir={() => {
           void recharger();

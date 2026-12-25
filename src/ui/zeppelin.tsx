@@ -14,6 +14,8 @@ import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
 import { nouvelleAscension } from '../domaine/bivouac';
+import { etatDeDepart, genererSysteme, graineDe } from '../domaine/espace';
+import { genererMonde } from './monde';
 import { altitudeCran, classeAtterrissage, genererMassif, PLAFOND_DIRIGEABLE, type ClasseAltitude } from '../domaine/nature';
 import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
@@ -111,12 +113,15 @@ export function PartieZeppelin({
   appareil = 'zep',
   atterrir,
   onChangerCarte,
+  depuisEspace,
 }: {
   initial: Donjon;
   /** 6.82 : on arrive au-dessus d'une plateforme de montagne (un massif régénéré) : on s'y pose aussitôt. */
   atterrir?: boolean;
   /** 6.82 : on change de carte (vers un massif, ou de retour au pays) : la partie se relance sur la nouvelle. */
-  onChangerCarte?: (d: Donjon, mode: 'atterrir' | 'reprendre') => void;
+  onChangerCarte?: (d: Donjon, mode: 'atterrir' | 'reprendre' | 'espace') => void;
+  /** 6.84 : on revient de l'espace, au-dessus de notre planète. */
+  depuisEspace?: boolean;
   /** 6.70 : le zeppelin, ou l'avion. */
   appareil?: 'zep' | 'avion';
   /** On vient d'embarquer : il décolle de lui-même. */
@@ -203,13 +208,15 @@ export function PartieZeppelin({
   const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
   const meteoRef = useRef(tempsEnMer(undefined));
   useEffect(() => {
+    if (nat.planete) return;
     void lireEtat(base).then((e) => {
       const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, Math.random).type;
       setTypeMeteo(m);
       meteoRef.current = tempsEnMer(m);
     });
   }, []);
-  const meteoVue = meteoDuDonjon(typeMeteo, reg.donjonMeteos);
+  // 6.84 : sur un autre astre, pas de notre météo.
+  const meteoVue = nat.planete ? undefined : meteoDuDonjon(typeMeteo, reg.donjonMeteos);
 
   /** Le zeppelin, tel qu'il est maintenant, dans la nature (en cases). */
   const naturePresente = (): Nature => {
@@ -258,6 +265,21 @@ export function PartieZeppelin({
     const d = await enregistrerDonjon(base, { ...initial, nature: { ...r, aBord: true } });
     onChangerCarte?.(d, 'reprendre');
   };
+  /** 6.84 : partir dans l'espace : on monte à travers nos nuages (une transition), et l'on se retrouve en orbite. */
+  const [versEspace, setVersEspace] = useState(false);
+  const partirDansLEspace = () => {
+    const v = vol.current;
+    setVersEspace(true);
+    setTimeout(async () => {
+      const sys = genererSysteme(graineDe(initial.id), initial.nom, genererMonde);
+      const style = nat.zepStyle ?? 'questerprise';
+      const espace = { ...etatDeDepart(sys, style, nat.espace), style };
+      const ici = naturePresente();
+      void noterDonjon(base, t('espace.journalDepart', { nom: initial.nom }), 'lieu');
+      const d = await enregistrerDonjon(base, { ...initial, nature: { ...ici, zep: { ...ici.zep!, alt: v.y }, espace } });
+      onChangerCarte?.(d, 'espace');
+    }, 2600);
+  };
   const decoller = () => {
     const v = vol.current;
     if (v.phase !== 'pose') return;
@@ -300,8 +322,10 @@ export function PartieZeppelin({
       // On arrive au-dessus de la plateforme : on s'y pose.
       vol.current.allure = 0;
       changerPhase('atterrissage');
-      if (nat.massif) setMessage(t('massif.descente', { classe: t(`massif.classe.${nat.massif.classe}`).toLocaleLowerCase(), m: nat.massif.plateforme.toLocaleString() }));
-    } else if (nat.massif === undefined && z0.alt && !z0.pose) setMessage(t('massif.retour'));
+      if (nat.planete) setMessage(t('espace.descente', { nom: nat.planete.nom, m: nat.massif?.plateforme.toLocaleString() ?? '' }));
+      else if (nat.massif) setMessage(t('massif.descente', { classe: t(`massif.classe.${nat.massif.classe}`).toLocaleLowerCase(), m: nat.massif.plateforme.toLocaleString() }));
+    } else if (depuisEspace) setMessage(t('espace.retourMaison'));
+    else if (nat.massif === undefined && z0.alt && !z0.pose) setMessage(t('massif.retour'));
   }, []);
 
   useEffect(() => {
@@ -565,9 +589,11 @@ export function PartieZeppelin({
           : [v.x + Math.cos(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw)), v.y - 4, v.z + Math.sin(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw))],
         soleil: as.dir,
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
-        zenith: melanger(as.zenith, gris, mt.gris),
-        horizon: melanger(as.horizon, gris, mt.gris * 0.85),
-        nuit: as.nuit,
+        // 6.84 : le ciel d'un autre astre (sans air : noir et étoilé), sa lumière à lui ; et pas de mer.
+        zenith: nat.planete ? melanger(nat.planete.ciel.zenith, [0, 0, 0], as.nuit * 0.85) : melanger(as.zenith, gris, mt.gris),
+        horizon: nat.planete ? melanger(nat.planete.ciel.horizon, [0, 0, 0], as.nuit * 0.8) : melanger(as.horizon, gris, mt.gris * 0.85),
+        nuit: nat.planete?.ciel.sansAir ? Math.max(0.7, as.nuit) : as.nuit,
+        ...(nat.planete ? { sansEau: true, ...(nat.planete.ciel.sansAir ? { sansNuages: true } : {}) } : {}),
         // 6.82 : sur un massif, la brume des hauteurs cache les lointains (et les bords du monde).
         visibilite: Math.min(nat.massif ? 4000 : 9000, mt.visibilite * 0.6),
         couverture: mt.couverture,
@@ -695,6 +721,8 @@ export function PartieZeppelin({
       <div class="cadre-vue marine-cadre" {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={tq('vueAria')} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
+        {versEspace && <div class="transition-espace" aria-hidden="true" />}
+        {depuisEspace && <div class="arrivee-espace" aria-hidden="true" />}
         {meteoVue && !erreur && (!dedans || visite.current.type === 'montgolfiere') && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
@@ -733,6 +761,7 @@ export function PartieZeppelin({
       </p>
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
+        {enVol && Q && !nat.massif && onChangerCarte && <Bouton onClick={partirDansLEspace}>🌌 {t('espace.partir')}</Bouton>}
         {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : M ? '🔥' : '🎈'} {t('zep.decoller')}</Bouton>}
         {pose && (
           <Bouton discret onClick={() => void debarquer()}>

@@ -1483,6 +1483,19 @@ export const CHAPITRES: Chapitre[] = [
             catalejo. «Volver a la plataforma» deja la ascensión en espera.
           </li>
           <li>
+            <strong>🌌 El espacio</strong> (6.84). Volando en una nave (el USS Questerprise, el Quest of the Stars, el Quest
+            of Shadows), «Partir al espacio» atraviesa nuestras nubes y ya estamos en órbita: las estrellas, la Vía Láctea,
+            nuestra estrella y un sistema de 5 a 9 planetas, siempre el mismo para una misma mazmorra (telúricos, oceánicos,
+            helados, desérticos, volcánicos, frondosos, gigantes gaseosos; lunas, anillos, campos de asteroides). Se pilota
+            libremente (◀ ▶ viran, ▲ ▼ encabritan o pican, el dedo gira la cámara), la potencia de 0 a 100 % y la duración
+            de un viaje de un planeta al siguiente, de 1 a 20 minutos, según el ánimo. Un astro se descubre al acercarse:
+            se convierte en un lugar de tipo planeta (y el diario lo anota); «Destinos» pone rumbo a un astro ya descubierto.
+            Muy cerca, una ventana propone posarse (nunca en un gigante gaseoso): una plataforma sobre un relieve con sus
+            colores, como en la montaña (6.82); se puede desembarcar, caminar, intentar la ascensión (6.83); «Despegar»
+            devuelve al espacio. Sobre nuestro mundo, «Volver» nos lleva de nuevo sobre el país. El interior y el catalejo
+            (6.81) también funcionan en el espacio.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

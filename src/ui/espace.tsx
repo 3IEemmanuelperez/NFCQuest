@@ -1,0 +1,403 @@
+// 6.84 : en vol dans l'espace. Le vaisseau, vu de derrière (ou de l'intérieur, sur sa passerelle), au milieu des
+// étoiles ; ◀ ▶ virent, ▲ ▼ cabrent ou piquent, les gaz de 0 à 100 %, et la durée d'un voyage (de 1 à 20 minutes
+// d'une planète à sa voisine), selon l'humeur. On découvre les astres en s'en approchant ; tout près, une fenêtre
+// propose de se poser.
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
+import {
+  aDecouvrir,
+  avantDe,
+  classeDuCorps,
+  cielDe,
+  DUREE_MAX,
+  DUREE_MIN,
+  genererSysteme,
+  peutSePoserSur,
+  plusProche,
+  RAYONS_POSER,
+  teinteDe,
+  vitesse,
+  voler,
+  type Corps,
+  type EtatEspace,
+  type V3,
+} from '../domaine/espace';
+import { interieurDe } from '../domaine/interieurs';
+import type { Lieu } from '../domaine/lieux';
+import { altitudeCran, genererMassif, type Nature } from '../domaine/nature';
+import { base } from '../donnees/base';
+import { t } from '../i18n';
+import { Bouton } from './commun';
+import { genererMonde } from './monde';
+import { armerEspace, type MoteurEspace } from './moteurEspace';
+import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
+
+/** Le nom d'une sorte d'astre. */
+export const nomSorte = (c: Pick<Corps, 'sorte'>) => t(`espace.sorte.${c.sorte}` as 'espace.sorte.lune');
+
+const km = (d: number) => (d >= 1000 ? `${(d / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} Mm` : `${Math.round(d).toLocaleString()} km`);
+
+/** Un hasard qui se répète, tiré d'une graine (le relief d'un astre est toujours le même). */
+const hasardDe = (g: number) => {
+  let n = (g % 2147483646) + 1;
+  return () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+};
+
+export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { initial: Donjon; arrivee?: boolean; onChangerCarte: (d: Donjon, mode: 'atterrir' | 'retourEspace') => void; onSortir: () => void }) {
+  const nat = initial.nature!;
+  const sys = useMemo(() => genererSysteme(nat.espace!.graine, initial.nom, genererMonde), []);
+  const etat = useRef<EtatEspace>(nat.espace!);
+  const toile = useRef<HTMLCanvasElement>(null);
+  const tourne = useRef({ cap: 0, site: 0 });
+  const [vise, setVise] = useState<string>();
+  const viseRef = useRef<string | undefined>(undefined);
+  viseRef.current = vise;
+  const [hud, setHud] = useState({ v: 0, proche: sys.corps[0]!.nom, sorte: sys.corps[0]!, dist: 0 });
+  const [message, setMessage] = useState<string>(arrivee ? t('espace.arrivee') : undefined!);
+  const [poser, setPoser] = useState<Corps>();
+  // On repart d'un astre : il ne nous redemande pas de nous y poser tant qu'on ne s'en est pas éloigné.
+  const refuse = useRef<string | undefined>(
+    (() => {
+      const p = plusProche(sys, nat.espace!.pos).corps;
+      return peutSePoserSur(p, nat.espace!.pos) ? p.id : undefined;
+    })(),
+  );
+  const [destinations, setDestinations] = useState(false);
+  const [, rafraichir] = useState(0);
+  const visite = useRef(nouvelleVisite(interieurDe('zep', nat.espace!.style)));
+  const [dedans, setDedans] = useState(false);
+  const [fondu, setFondu] = useState(0);
+  const camera = useRef({ yaw: 0, haut: 0.18, glisse: false, x: 0, y: 0 });
+
+  const garder = () => enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+  useEffect(() => {
+    const id = setInterval(() => void garder(), 3000);
+    return () => {
+      clearInterval(id);
+      void garder();
+    };
+  }, []);
+
+  /** Une découverte : l'astre devient un Lieu de type planète. */
+  const decouvrir = async (c: Corps) => {
+    const e = etat.current;
+    if (e.decouvertes.includes(c.id)) return;
+    etat.current = { ...e, decouvertes: [...e.decouvertes, c.id] };
+    setMessage(t('espace.decouverte', { nom: c.nom, sorte: nomSorte(c) }));
+    if (c.maison) return;
+    const lieu: Lieu = {
+      id: crypto.randomUUID(),
+      nom: c.nom,
+      type: 'planete',
+      eau: c.sorte === 'oceane',
+      planete: c.sorte === 'lune' ? 'desertique' : c.sorte,
+      monde: c.monde,
+      notes: t('espace.noteLieu', { sorte: nomSorte(c), systeme: initial.nom }),
+      visites: [],
+      creeLe: new Date().toISOString(),
+    };
+    await base.lieux.add(lieu);
+    etat.current = { ...etat.current, lieux: { ...etat.current.lieux, [c.id]: lieu.id } };
+    void noterDonjon(base, t('espace.journalDecouverte', { nom: c.nom, sorte: nomSorte(c) }), 'lieu');
+  };
+
+  /** Se poser : sur notre planète, on rentre ; ailleurs, une plateforme sur un terrain à ses couleurs. */
+  const sePoser = async (c: Corps) => {
+    setPoser(undefined);
+    const e = { ...etat.current, gaz: 0 };
+    if (c.maison) {
+      void noterDonjon(base, t('espace.journalRetour', { nom: initial.nom }), 'lieu');
+      const d = await enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: { ...e, actif: false }, aBord: true } });
+      onChangerCarte(d, 'retourEspace');
+      return;
+    }
+    const cl = classeDuCorps(c);
+    const m = genererMassif(hasardDe(c.monde.graine), cl, 700);
+    const hp = m.hm[m.a.y * m.n + m.a.x]!;
+    const plateforme = Math.round(altitudeCran(hp, m.mpc, m.socle));
+    const retour: Nature = { ...nat, espace: e };
+    const sol: Nature = {
+      ...m,
+      zepStyle: e.style as Nature['zepStyle'],
+      zep: { x: m.a.x + 0.5, y: m.a.y + 0.5, cap: e.cap, pose: false, alt: plateforme + 45 },
+      aBord: true,
+      massif: { classe: cl, plateforme, retour },
+      planete: { corpsId: c.id, nom: c.nom, sorte: c.sorte, teinte: teinteDe(c), ciel: cielDe(c) },
+    };
+    void noterDonjon(base, t('espace.journalPose', { nom: c.nom, sorte: nomSorte(c) }), 'lieu');
+    const d = await enregistrerDonjon(base, { ...initial, nature: sol });
+    onChangerCarte(d, 'atterrir');
+  };
+
+  useEffect(() => {
+    const c = toile.current;
+    if (!c) return;
+    let m: MoteurEspace | undefined;
+    try {
+      m = armerEspace(c, sys);
+    } catch (e) {
+      console.error(e);
+    }
+    if (!m) return;
+    const moteur = m;
+    let id = 0;
+    let avant = performance.now();
+    const t0 = avant;
+    let affiche = 0;
+    const boucle = (ms: number) => {
+      id = requestAnimationFrame(boucle);
+      if (document.hidden) {
+        avant = ms;
+        return;
+      }
+      const dt = Math.min(0.1, (ms - avant) / 1000);
+      avant = ms;
+      const cible = viseRef.current ? sys.corps.find((x) => x.id === viseRef.current) : undefined;
+      etat.current = voler(etat.current, sys, dt, tourne.current, cible?.pos);
+      const e = etat.current;
+      const a = avantDe(e.cap, e.site);
+      const vis = visite.current;
+      let cam: V3;
+      let dir: V3;
+      let champ = (55 * Math.PI) / 180;
+      if (vis.actif) {
+        // Dedans : nos yeux sur la passerelle (en mètres), le vaisseau tourné selon son cap et son site.
+        tournerTete(vis, dt);
+        const rg = regardDe(vis);
+        const cs = Math.cos(e.site);
+        const ss = Math.sin(e.site);
+        const ax: V3 = a;
+        const ay: V3 = [-ss * Math.cos(e.cap), cs, -ss * Math.sin(e.cap)];
+        const az: V3 = [-Math.sin(e.cap), 0, Math.cos(e.cap)];
+        const loc = (v: V3): V3 => [ax[0] * v[0] + ay[0] * v[1] + az[0] * v[2], ax[1] * v[0] + ay[1] * v[1] + az[1] * v[2], ax[2] * v[0] + ay[2] * v[1] + az[2] * v[2]];
+        const o = loc(rg.oeil);
+        cam = [e.pos[0] + o[0] * 0.001, e.pos[1] + o[1] * 0.001, e.pos[2] + o[2] * 0.001];
+        dir = loc(rg.dir);
+        champ = rg.champ;
+      } else {
+        // Derrière le vaisseau, un peu au-dessus (le doigt fait tourner la caméra autour de lui).
+        const k = camera.current;
+        const g = e.cap + Math.PI + k.yaw;
+        const dist = 0.13;
+        cam = [e.pos[0] + Math.cos(g) * Math.cos(k.haut) * dist + a[0] * 0.0, e.pos[1] + Math.sin(k.haut + e.site * 0.8) * dist, e.pos[2] + Math.sin(g) * Math.cos(k.haut) * dist];
+        const vers: V3 = [e.pos[0] + a[0] * 0.03 - cam[0], e.pos[1] + a[1] * 0.03 - cam[1], e.pos[2] + a[2] * 0.03 - cam[2]];
+        dir = vers;
+        if (!k.glisse) k.yaw *= Math.pow(0.4, dt);
+      }
+      const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
+      const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
+      moteur.dessiner({ t: (ms - t0) / 1000, cam, avant: dir, champ, vaisseau: { pos: e.pos, cap: e.cap, site: e.site, style: e.style }, interieur: vis.actif }, L, H);
+      if (vis.actif) {
+        const etoile: V3 = [-e.pos[0], -e.pos[1], -e.pos[2]];
+        const l = Math.hypot(...etoile) || 1;
+        // Le soleil, dans le repère du vaisseau (à plat).
+        const s: V3 = [(etoile[0] * Math.cos(e.cap) + etoile[2] * Math.sin(e.cap)) / l, etoile[1] / l, (-etoile[0] * Math.sin(e.cap) + etoile[2] * Math.cos(e.cap)) / l];
+        dessinerVisite(vis, { soleil: s, coulSoleil: [1, 0.93, 0.8], ciel: [0.05, 0.06, 0.1], nuit: 0.7, t: (ms - t0) / 1000 }, L, H);
+      }
+      if (ms - affiche > 300) {
+        affiche = ms;
+        const p = plusProche(sys, e.pos);
+        setHud({ v: vitesse(e.gaz, e.duree, p.surface), proche: p.corps.nom, sorte: p.corps, dist: p.surface });
+        for (const c2 of aDecouvrir(sys, e)) void decouvrir(c2);
+        // Tout près d'un astre où l'on peut se poser : la fenêtre (une fois, tant qu'on ne s'éloigne pas).
+        const pc = p.corps;
+        const loin = Math.hypot(e.pos[0] - pc.pos[0], e.pos[1] - pc.pos[1], e.pos[2] - pc.pos[2]) > pc.rayon * RAYONS_POSER * 1.6;
+        if (loin && refuse.current === pc.id) refuse.current = undefined;
+        if (peutSePoserSur(pc, e.pos) && refuse.current !== pc.id) setPoser((x) => x ?? pc);
+      }
+    };
+    id = requestAnimationFrame(boucle);
+    return () => {
+      cancelAnimationFrame(id);
+      moteur.detruire();
+    };
+  }, []);
+
+  useEffect(() => {
+    const bas = (e: KeyboardEvent) => {
+      if (visite.current.actif) return;
+      const k = tourne.current;
+      if (e.key === 'ArrowLeft') k.cap = -1;
+      else if (e.key === 'ArrowRight') k.cap = 1;
+      else if (e.key === 'ArrowUp') k.site = 1;
+      else if (e.key === 'ArrowDown') k.site = -1;
+      else if (e.key === '+' || e.key === 'PageUp') gaz(1);
+      else if (e.key === '-' || e.key === 'PageDown') gaz(-1);
+      else return;
+      if (e.key.startsWith('Arrow')) setVise(undefined);
+      e.preventDefault();
+    };
+    const haut = (e: KeyboardEvent) => {
+      const k = tourne.current;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') k.cap = 0;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') k.site = 0;
+    };
+    addEventListener('keydown', bas);
+    addEventListener('keyup', haut);
+    return () => {
+      removeEventListener('keydown', bas);
+      removeEventListener('keyup', haut);
+    };
+  }, []);
+
+  const gaz = (d: number) => {
+    const e = etat.current;
+    etat.current = { ...e, gaz: Math.max(0, Math.min(10, e.gaz + d)) };
+    rafraichir((x) => x + 1);
+  };
+  const tenir = (axe: 'cap' | 'site', s: number) => ({
+    onPointerDown: (ev: PointerEvent) => {
+      ev.preventDefault();
+      tourne.current[axe] = s;
+      setVise(undefined);
+    },
+    onPointerUp: () => (tourne.current[axe] = 0),
+    onPointerLeave: () => (tourne.current[axe] = 0),
+    onPointerCancel: () => (tourne.current[axe] = 0),
+    onContextMenu: (ev: Event) => ev.preventDefault(),
+  });
+  const glisser = {
+    onPointerDown: (ev: PointerEvent) => {
+      Object.assign(camera.current, { glisse: true, x: ev.clientX, y: ev.clientY });
+      (ev.target as HTMLElement).setPointerCapture?.(ev.pointerId);
+    },
+    onPointerMove: (ev: PointerEvent) => {
+      const k = camera.current;
+      if (!k.glisse) return;
+      k.yaw += (ev.clientX - k.x) * 0.01;
+      k.haut = Math.max(-1.2, Math.min(1.3, k.haut + (ev.clientY - k.y) * 0.006));
+      k.x = ev.clientX;
+      k.y = ev.clientY;
+    },
+    onPointerUp: () => (camera.current.glisse = false),
+  };
+
+  const e = etat.current;
+  const connus = sys.corps.filter((c) => e.decouvertes.includes(c.id));
+  return (
+    <section class="ecran donjon espace">
+      <h1>{initial.nom}</h1>
+      <div class="marine-infos">
+        <p>
+          <strong>{hud.v >= 1 ? `${hud.v.toFixed(1)} km/s` : `${Math.round(hud.v * 1000)} m/s`}</strong> · {t('espace.gaz', { n: e.gaz * 10 })}
+        </p>
+        <p class="contexte">
+          {t('espace.proche', { nom: hud.proche, sorte: nomSorte(hud.sorte), d: km(Math.max(0, hud.dist)) })}
+          {vise ? ` · 🧭 ${sys.corps.find((c) => c.id === vise)?.nom}` : ''}
+        </p>
+      </div>
+      <div class="cadre-vue marine-cadre" {...glisser}>
+        <canvas ref={toile} class="marine-vue" role="img" aria-label={t('espace.vueAria')} />
+        {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
+        {arrivee && <div class="arrivee-espace" aria-hidden="true" />}
+        {message && <p class="message-donjon">{message}</p>}
+      </div>
+      {poser && (
+        <div class="carte">
+          <p class="meteo-titre">🪐 {t(poser.maison ? 'espace.rentrerQuestion' : 'espace.poserQuestion', { nom: poser.nom, sorte: nomSorte(poser) })}</p>
+          <div class="rangee">
+            <Bouton onClick={() => void sePoser(poser)}>{t(poser.maison ? 'espace.rentrer' : 'espace.poser')}</Bouton>
+            <Bouton
+              discret
+              onClick={() => {
+                refuse.current = poser.id;
+                setPoser(undefined);
+              }}
+            >
+              {t('espace.plusTard')}
+            </Bouton>
+          </div>
+        </div>
+      )}
+      {dedans ? (
+        <CommandesInterieur
+          visite={visite.current}
+          onChange={(f) => {
+            if (f) setFondu((x) => x + 1);
+            rafraichir((x) => x + 1);
+          }}
+          onSortir={() => {
+            visite.current.actif = false;
+            setDedans(false);
+          }}
+        />
+      ) : (
+        <>
+          <div class="marine-commandes">
+            <button aria-label={t('espace.gauche')} {...tenir('cap', -1)}>
+              ◀
+            </button>
+            <button aria-label={t('espace.cabrer')} {...tenir('site', 1)}>
+              ▲
+            </button>
+            <button aria-label={t('espace.piquer')} {...tenir('site', -1)}>
+              ▼
+            </button>
+            <button aria-label={t('espace.droite')} {...tenir('cap', 1)}>
+              ▶
+            </button>
+          </div>
+          <div class="marine-reglages">
+            <span class="double-reglage" role="group" aria-label={t('espace.gazAria')}>
+              <button class="choix mini" aria-label={t('espace.moinsGaz')} onClick={() => gaz(-1)} disabled={e.gaz === 0}>
+                −
+              </button>
+              <span class="double-reglage-nom">🔥 {e.gaz * 10} %</span>
+              <button class="choix mini" aria-label={t('espace.plusGaz')} onClick={() => gaz(1)} disabled={e.gaz === 10}>
+                +
+              </button>
+            </span>
+            <span class="double-reglage" role="group" aria-label={t('espace.dureeAria')}>
+              <button class="choix mini" aria-label={t('espace.plusVite')} onClick={() => ((etat.current = { ...e, duree: Math.max(DUREE_MIN, e.duree - 1) }), rafraichir((x) => x + 1))} disabled={e.duree <= DUREE_MIN}>
+                −
+              </button>
+              <span class="double-reglage-nom">⏱ {t('espace.duree', { n: e.duree })}</span>
+              <button class="choix mini" aria-label={t('espace.plusLent')} onClick={() => ((etat.current = { ...e, duree: Math.min(DUREE_MAX, e.duree + 1) }), rafraichir((x) => x + 1))} disabled={e.duree >= DUREE_MAX}>
+                +
+              </button>
+            </span>
+          </div>
+          <div class="rangee marine-options">
+            <button
+              class="choix mini"
+              onClick={() => {
+                tourne.current = { cap: 0, site: 0 };
+                entrer(visite.current);
+                setDedans(true);
+                setFondu((x) => x + 1);
+              }}
+            >
+              🪟 {t('interieur.entrer')}
+            </button>
+            <button class={destinations ? 'choix mini actif' : 'choix mini'} aria-pressed={destinations} onClick={() => setDestinations(!destinations)}>
+              🧭 {t('espace.destinations')}
+            </button>
+          </div>
+          {destinations && (
+            <div class="carte espace-destinations">
+              <p class="contexte">{t('espace.destinationsAide')}</p>
+              {connus.map((c) => (
+                <button key={c.id} class={vise === c.id ? 'choix actif' : 'choix'} onClick={() => setVise(vise === c.id ? undefined : c.id)}>
+                  {c.maison ? '🏠' : c.sorte === 'gazeuse' ? '🪐' : c.sorte === 'lune' ? '🌑' : '🌍'} {c.nom} · {nomSorte(c)}
+                  {c.anneaux ? ' · ◯' : ''}
+                  {c.asteroides ? ' · ☄' : ''} · {km(Math.max(0, Math.hypot(e.pos[0] - c.pos[0], e.pos[1] - c.pos[1], e.pos[2] - c.pos[2]) - c.rayon))}
+                </button>
+              ))}
+              <p class="contexte">{t('espace.restent', { n: sys.corps.length - connus.length })}</p>
+            </div>
+          )}
+        </>
+      )}
+      <Bouton
+        discret
+        icone="retour"
+        onClick={async () => {
+          await garder();
+          onSortir();
+        }}
+      >
+        {t('nature.sortir')}
+      </Bouton>
+    </section>
+  );
+}

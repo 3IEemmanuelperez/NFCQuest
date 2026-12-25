@@ -1480,6 +1480,19 @@ export const CHAPITRES: Chapitre[] = [
             la tête et sort la longue-vue. « Revenir à la plateforme » laisse l’ascension en attente.
           </li>
           <li>
+            <strong>🌌 L’espace</strong> (6.84). En vol à bord d’un vaisseau (l’USS Questerprise, le Quest of the Stars,
+            le Quest of Shadows), « Partir dans l’espace » traverse nos nuages et nous voilà en orbite : les étoiles, la Voie
+            lactée, notre étoile, et un système de 5 à 9 planètes, toujours le même pour un même donjon (telluriques,
+            océanes, glacées, désertiques, volcaniques, luxuriantes, géantes gazeuses ; des lunes, des anneaux, des champs
+            d’astéroïdes). On pilote librement (◀ ▶ virent, ▲ ▼ cabrent ou piquent, le doigt fait tourner la caméra), les
+            gaz de 0 à 100 %, et la durée d’un voyage d’une planète à sa voisine, de 1 à 20 minutes, selon l’humeur. On
+            découvre un astre en s’en approchant : il devient un lieu de type planète (et le journal le note) ;
+            « Destinations » met le cap sur un astre déjà découvert. Tout près, une fenêtre propose de se poser (jamais sur une géante
+            gazeuse) : une plateforme sur un relief à ses couleurs, comme en montagne (6.82) ; on peut y débarquer, marcher,
+            tenter l’ascension (6.83) ; « Décoller » ramène dans l’espace. Sur notre monde, « Rentrer » nous ramène au-dessus
+            du pays. L’intérieur et la longue-vue (6.81) marchent aussi dans l’espace.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

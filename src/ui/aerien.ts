@@ -5,6 +5,7 @@
 import { construireQuesterprise } from './questerprise';
 import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, VAISSEAUX_PILOTES, type Nature, type StyleDirigeable } from '../domaine/nature';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
+import type { Teinte } from '../domaine/espace';
 
 export type V3 = [number, number, number];
 type M4 = Float32Array;
@@ -99,9 +100,16 @@ const bruit = (x: number, y: number) => {
 };
 
 /** La couleur du relief : sous l'eau, la grève, les prés, les forêts, la lande, la roche, la neige. */
-export function couleurRelief(h: number, pente: number, x: number, y: number): V3 {
+export function couleurRelief(h: number, pente: number, x: number, y: number, teinte?: Teinte): V3 {
   const v = (bruit(x, y) - 0.5) * 0.08;
   let c: V3;
+  // 6.84 : le sol d'un autre astre : ses couleurs à lui (des basses terres aux hautes, sa roche, sa neige).
+  if (teinte) {
+    c = mix3(teinte.bas, teinte.haut, Math.max(0, Math.min(1, (h - EAU) / (ROC - EAU))));
+    if (pente > 0.9) c = mix3(c, teinte.roche, Math.min(1, (pente - 0.9) * 1.5));
+    if (teinte.neige && (h > 228 || (h > 212 && pente < 0.6))) c = mix3(c, teinte.neige, Math.min(1, (h - 212) / 16));
+    return [c[0] + v, c[1] + v, c[2] + v * 0.6];
+  }
   if (h <= EAU) c = mix3([0.55, 0.5, 0.36], [0.2, 0.32, 0.36], Math.min(1, (EAU - h) / 25));
   else if (h < EAU + 6) c = [0.82, 0.75, 0.52];
   else if (h < BAS) c = mix3([0.42, 0.62, 0.26], [0.3, 0.52, 0.2], (h - EAU) / (BAS - EAU));
@@ -115,7 +123,7 @@ export function couleurRelief(h: number, pente: number, x: number, y: number): V
 }
 
 /** Le relief : une grille (décimée pour rester légère), ses normales, ses couleurs ; un ourlet sous les bords. */
-function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>): { sommets: Float32Array; indices: Uint16Array } {
+function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete'>): { sommets: Float32Array; indices: Uint16Array } {
   const n = nat.n;
   const nh = lignesDe(nat);
   const pas = Math.max(1, Math.ceil(Math.max(n, nh) / 150));
@@ -136,7 +144,7 @@ function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>
       const gz = (H(x, y + 1) - H(x, y - 1)) * mpc;
       const nn = norm([-gx, 2 * METRES_PAR_CASE, -gz]);
       const pente = Math.hypot(gx, gz) / (2 * METRES_PAR_CASE);
-      const c = couleurRelief(h, pente, x, y);
+      const c = couleurRelief(h, pente, x, y, nat.planete?.teinte);
       s.push(x * METRES_PAR_CASE, yy, y * METRES_PAR_CASE, ...nn, ...c, 0);
     }
   const idx: number[] = [];
@@ -163,7 +171,9 @@ function distanceAuSegment(x: number, z: number, c: Clairiere): number {
 }
 
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
-function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>, clairieres: Clairiere[] = []): Float32Array {
+function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete'>, clairieres: Clairiere[] = []): Float32Array {
+  // 6.84 : pas de forêts sur une lune, un désert, un monde de glace ou de laves.
+  if (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte)) return new Float32Array(0);
   const m = new Maille();
   const n = nat.n;
   const nh = lignesDe(nat);
@@ -799,6 +809,10 @@ export interface SceneAerienne {
   /** 6.81 : l'angle de vue vertical (radians ; 55° par défaut), et l'on est dedans : l'appareil ne se dessine pas. */
   champ?: number;
   interieur?: boolean;
+  /** 6.84 : sur un astre sans mer, pas d'eau du tout. */
+  sansEau?: boolean;
+  /** 6.84 : sur un astre sans air, pas un nuage. */
+  sansNuages?: boolean;
 }
 
 export interface MoteurAerien {
@@ -1111,12 +1125,14 @@ export function armerAerien(
       // 3. L'eau, par-dessus le fond, un peu transparente.
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(eau.p);
-      communs(eau);
-      gl.uniformMatrix4fv(eau.u('uVP'), false, vp);
-      gl.uniformMatrix4fv(eau.u('uModel'), false, identite);
-      lierMaille(eau, tEau.b);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      if (!s.sansEau) {
+        gl.useProgram(eau.p);
+        communs(eau);
+        gl.uniformMatrix4fv(eau.u('uVP'), false, vp);
+        gl.uniformMatrix4fv(eau.u('uModel'), false, identite);
+        lierMaille(eau, tEau.b);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
 
       // 4. Les nuages bas, doux, sans écrire la profondeur.
       gl.depthMask(false);
@@ -1139,7 +1155,8 @@ export function armerAerien(
       gl.vertexAttribPointer(ao, 2, gl.FLOAT, false, 24, 12);
       gl.enableVertexAttribArray(at);
       gl.vertexAttribPointer(at, 1, gl.FLOAT, false, 24, 20);
-      gl.drawArrays(gl.TRIANGLES, 0, tNuages.n / 6);
+      // 6.84 : sur un astre sans air, pas un nuage.
+      if (!s.sansNuages) gl.drawArrays(gl.TRIANGLES, 0, tNuages.n / 6);
       gl.disableVertexAttribArray(ac);
       gl.disableVertexAttribArray(ao);
       gl.disableVertexAttribArray(at);

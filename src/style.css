@@ -9429,6 +9429,113 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0.5rem 0;
 }
 
+/* 6.84 : l'espace : la montée à travers les nuages, l'arrivée en orbite, les destinations. */
+.transition-espace {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+  overflow: hidden;
+  animation: vers-espace 2.6s ease-in forwards;
+}
+/* Les nuages qu'on traverse : des volutes qui grossissent et filent vers le bas. */
+.transition-espace::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(closest-side at 30% 40%, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(closest-side at 70% 35%, rgba(240, 244, 250, 0.9), transparent),
+    radial-gradient(closest-side at 50% 65%, rgba(250, 250, 255, 0.95), transparent),
+    radial-gradient(closest-side at 20% 75%, rgba(230, 236, 246, 0.85), transparent),
+    radial-gradient(closest-side at 82% 70%, rgba(255, 255, 255, 0.9), transparent);
+  animation: nuages-espace 2.6s ease-in forwards;
+}
+/* Puis les premières étoiles. */
+.transition-espace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(1px 1px at 12% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 33% 72%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 58% 34%, #fff, transparent),
+    radial-gradient(1px 1px at 76% 58%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 14%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 22% 88%, #fff, transparent),
+    radial-gradient(1px 1px at 64% 82%, #fff, transparent),
+    radial-gradient(1px 1px at 45% 8%, #fff, transparent);
+  animation: etoiles-espace 2.6s ease-in forwards;
+}
+@keyframes vers-espace {
+  0% {
+    background: rgba(150, 185, 225, 0);
+  }
+  30% {
+    background: rgba(200, 215, 235, 0.9);
+  }
+  65% {
+    background: rgba(20, 34, 72, 1);
+  }
+  100% {
+    background: rgba(0, 0, 0, 1);
+  }
+}
+@keyframes nuages-espace {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(-10%);
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.6;
+    transform: scale(1.8) translateY(25%);
+  }
+  80% {
+    opacity: 0;
+    transform: scale(2.4) translateY(45%);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes etoiles-espace {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.arrivee-espace {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  background: #000;
+  animation: arrivee-espace 2.2s ease-out forwards;
+}
+@keyframes arrivee-espace {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.espace-destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.espace-destinations .choix {
+  text-align: left;
+}
+
 /* 6.79 : le générateur de planètes, dans sa fenêtre ; la planète sur mesure d'un lieu. */
 .generateur-fond {
   position: fixed;

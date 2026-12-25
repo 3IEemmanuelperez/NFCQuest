@@ -3,6 +3,7 @@
 // On part d'un point A et l'on va chercher, au loin, le point B : une tour où brûle un feu. Le relief est tiré au
 // hasard à chaque nouveau donjon (déplacement du point milieu, « diamant-carré »), ou lu dans un fichier CSV.
 import type { Ascension } from './bivouac';
+import type { Ciel, EtatEspace, SorteCorps, Teinte } from './espace';
 import type { Hasard } from './hasard';
 
 /** Les seuils d'altitude (0 à 255), comme sur le PicoCalc : l'eau, les basses terres, les collines, la roche. */
@@ -70,6 +71,10 @@ export interface Nature {
   massif?: { classe: Exclude<ClasseAltitude, 'sol'>; plateforme: number; retour: Nature };
   /** 6.83 : l'ascension de Bivouac, préparée dès l'atterrissage sur la plateforme. */
   ascension?: Ascension;
+  /** 6.84 : l'espace, autour de cette Nature (notre planète) : où l'on en est, ce qu'on a découvert. */
+  espace?: EtatEspace;
+  /** 6.84 : cette Nature est le sol d'un autre astre : son nom, ses couleurs, son ciel. */
+  planete?: { corpsId: string; nom: string; sorte: SorteCorps; teinte: Teinte; ciel: Ciel };
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */

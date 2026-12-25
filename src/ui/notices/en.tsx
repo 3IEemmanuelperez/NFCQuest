@@ -1448,6 +1448,18 @@ export const CHAPITRES: Chapitre[] = [
             where you turn your head and use the spyglass. “Back to the platform” keeps the ascent waiting.
           </li>
           <li>
+            <strong>🌌 Space</strong> (6.84). Flying a starship (the USS Questerprise, the Quest of the Stars, the Quest of
+            Shadows), “Head into space” goes up through our clouds and there we are in orbit: the stars, the Milky Way, our
+            star, and a system of 5 to 9 planets, always the same for a given dungeon (rocky, ocean, ice, desert, volcanic,
+            lush, gas giants; moons, rings, asteroid fields). Fly freely (◀ ▶ turn, ▲ ▼ pitch up or down, drag to orbit the
+            camera), throttle from 0 to 100 %, and choose the travel time from one planet to the next, 1 to 20 minutes,
+            as the mood takes you. A body is discovered by getting close: it becomes a place of type planet (and the log
+            records it); “Destinations” sets course for a discovered body. Up close, a window offers to land (never on a gas
+            giant): a platform on terrain in its own colours, as in the mountains (6.82); you can disembark, walk, attempt
+            the ascent (6.83); “Take off” brings you back to space. Above our world, “Return” takes you back over the land.
+            The interior and the spyglass (6.81) work in space too.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
