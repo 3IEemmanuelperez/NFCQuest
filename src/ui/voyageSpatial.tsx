@@ -3,7 +3,7 @@
 // passe au-dessus de nous, puis on la suit, réacteurs en face), 9 secondes dans la cabine, 73 secondes de
 // descente vue de profil dans le paysage du monde, puis la Compagnie descend. Deux touchers : posé.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { AspectPlanete } from '../domaine/lieux';
+import type { AspectPlanete, MondePlanete } from '../domaine/lieux';
 import { graineDe, lumiere, type Scene } from '../domaine/paysage';
 import {
   altitude,
@@ -174,7 +174,10 @@ export function CineSpatiale({
   onFin,
   vaisseau,
   modele: forme,
+  monde: surMesure,
 }: {
+  /** 6.79 : la planète sur mesure, si elle en est une (sinon, celle de son aspect). */
+  monde?: MondePlanete | undefined;
   sens: 'depart' | 'arrivee';
   /** 6.74 : le vaisseau qui voyage (la Questaberge si rien n'est dit). */
   modele?: ModeleVaisseau;
@@ -219,7 +222,7 @@ export function CineSpatiale({
       nef = undefined;
     }
     const nuit = borne(1 - lumiere(sceneMonde.heure) * 1.25);
-    const monde = couleursDuMonde(aspect ?? 'tellurique');
+    const monde = couleursDuMonde(aspect ?? 'tellurique', surMesure);
     const libelles = { alt: t('cine.alt'), vit: t('cine.vit'), horizon: t('cine.horizon'), chaleur: t('cine.chaleur'), flux: t('cine.flux') };
 
     // La planète, peinte d'abord petite (tout de suite), puis en grand, par tranches.
@@ -227,8 +230,8 @@ export function CineSpatiale({
     const grande = document.createElement('canvas');
     let grandePrete = false;
     if (sens === 'arrivee') {
-      void peindreMonde(petite, aspect ?? 'tellurique', nom, 200).then(() =>
-        peindreMonde(grande, aspect ?? 'tellurique', nom, 820, () => fermee).then(() => (grandePrete = !fermee)),
+      void peindreMonde(petite, aspect ?? 'tellurique', nom, 200, undefined, surMesure).then(() =>
+        peindreMonde(grande, aspect ?? 'tellurique', nom, 820, () => fermee, surMesure).then(() => (grandePrete = !fermee)),
       );
     }
     let sprites: HTMLImageElement[] | undefined;
@@ -393,7 +396,7 @@ export function CineSpatiale({
       const pc = { x: W * f.x, y: H * f.y };
       const source = grandePrete ? grande : petite;
       if (source.width) {
-        const R = rayonDuGlobe(aspect ?? 'tellurique');
+        const R = rayonDuGlobe(aspect ?? 'tellurique', surMesure);
         const taille = d / R;
         cf.drawImage(source, pc.x - taille / 2, pc.y - taille / 2, taille, taille);
       }

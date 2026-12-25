@@ -9436,3 +9436,64 @@ main.grimoire-ouvert > [data-colonne='des'] {
     margin: 0;
   }
 }
+
+/* 6.79 : le générateur de planètes, dans sa fenêtre ; la planète sur mesure d'un lieu. */
+.generateur-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 2300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(0.8rem + env(safe-area-inset-top)) 0.8rem calc(0.8rem + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.72);
+  overflow-y: auto;
+}
+.generateur {
+  width: min(28rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: center;
+}
+.generateur h2,
+.generateur p {
+  margin: 0;
+}
+.generateur-cadre {
+  display: flex;
+  justify-content: center;
+  padding: 0.6rem 0;
+  border-radius: 0.8rem;
+  background: radial-gradient(circle at 50% 50%, #0c1430 0%, #03050c 75%);
+}
+.generateur-globe {
+  width: min(16rem, 70vw);
+  height: min(16rem, 70vw);
+  transition: opacity 0.25s;
+}
+.generateur-globe.en-cours {
+  opacity: 0.55;
+}
+.generateur-legende {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.generateur .univers-filtre {
+  justify-content: center;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.planete-sur-mesure {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.3rem 0;
+}
+.petit-globe {
+  border-radius: 50%;
+  background: #03050c;
+  flex: 0 0 auto;
+}

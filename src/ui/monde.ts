@@ -1,29 +1,13 @@
 // 6.68 : les planètes où se pose la Questaberge, peintes une fois, pixel à pixel, selon leur aspect :
 // mers et terres, glaces, sables, laves qui luisent dans la nuit, ou bandes d'une géante à anneaux.
 // La même graine (le nom du lieu) donne toujours le même monde.
-import type { AspectPlanete } from '../domaine/lieux';
+import { ASPECTS_PLANETE, type AspectPlanete, type MondePlanete, type PalettePlanete } from '../domaine/lieux';
 
 type Rgb = [number, number, number];
 
-interface Palette {
-  /** Les creux (mers), du plus profond au moins profond. */
-  creux: [Rgb, Rgb];
-  /** Les terres, des basses aux hautes. */
-  terres: [Rgb, Rgb];
-  /** Au-dessus de ce niveau (0 à 1), c'est la terre. */
-  niveau: number;
-  nuages: number;
-  nuage: Rgb;
-  brume: Rgb;
-  /** Des calottes de glace aux pôles. */
-  calottes?: boolean;
-  /** Les creux luisent (laves), même du côté de la nuit. */
-  luisent?: boolean;
-  /** Une géante : des bandes, et des anneaux. */
-  bandes?: Rgb[];
-}
+type Palette = PalettePlanete;
 
-const PALETTES: Record<AspectPlanete, Palette> = {
+export const PALETTES: Record<AspectPlanete, Palette> = {
   tellurique: { creux: [[18, 42, 92], [44, 92, 150]], terres: [[74, 112, 58], [168, 142, 98]], niveau: 0.52, nuages: 0.5, nuage: [246, 244, 238], brume: [120, 172, 255], calottes: true },
   oceane: { creux: [[10, 52, 110], [36, 140, 182]], terres: [[214, 196, 140], [70, 140, 80]], niveau: 0.64, nuages: 0.62, nuage: [250, 252, 255], brume: [110, 200, 255] },
   glacee: { creux: [[40, 74, 120], [126, 168, 206]], terres: [[206, 224, 238], [248, 252, 255]], niveau: 0.42, nuages: 0.28, nuage: [236, 244, 252], brume: [190, 226, 255], calottes: true },
@@ -78,21 +62,26 @@ function bruiteur(n: number) {
 }
 
 /** Le rayon du globe dans sa toile (la géante laisse la place à ses anneaux). */
-export const rayonDuGlobe = (aspect: AspectPlanete) => (aspect === 'gazeuse' ? 0.5 : 0.86);
+export const rayonDuGlobe = (aspect: AspectPlanete, monde?: MondePlanete) => {
+  const P = monde?.palette ?? PALETTES[aspect];
+  return P.bandes || P.anneaux ? 0.5 : 0.86;
+};
 
 /**
  * Peint le monde dans la toile (carrée, `cote` pixels), par tranches de lignes pour ne pas figer l'écran :
  * la promesse se tient quand tout est peint. `annule` arrête en route.
  */
-export async function peindreMonde(toile: HTMLCanvasElement, aspect: AspectPlanete, nom: string, cote = 640, annule?: () => boolean): Promise<void> {
+export async function peindreMonde(toile: HTMLCanvasElement, aspect: AspectPlanete, nom: string, cote = 640, annule?: () => boolean, monde?: MondePlanete): Promise<void> {
   const g = toile.getContext('2d');
   if (!g) return;
-  const P = PALETTES[aspect];
-  const fbm = bruiteur(graineDuNom(nom) || 1138);
-  const r = graine(graineDuNom(nom) ^ 0x5eed);
+  // 6.79 : une planète sur mesure a sa palette et sa graine ; sinon, celles de son aspect et de son nom.
+  const P = monde?.palette ?? PALETTES[aspect];
+  const n0g = monde ? monde.graine : graineDuNom(nom);
+  const fbm = bruiteur(n0g || 1138);
+  const r = graine(n0g ^ 0x5eed);
   const decal = [r() * 40, r() * 40, r() * 40];
   const image = new ImageData(cote, cote);
-  const R = rayonDuGlobe(aspect);
+  const R = rayonDuGlobe(aspect, monde);
   const L: Rgb = [0.78, 0.2, 0.32];
   const n0 = Math.hypot(...L);
   const Lx = L[0] / n0, Ly = L[1] / n0, Lz = L[2] / n0;
@@ -169,13 +158,14 @@ export async function peindreMonde(toile: HTMLCanvasElement, aspect: AspectPlane
   const globe = document.createElement('canvas');
   globe.width = globe.height = cote;
   globe.getContext('2d')!.putImageData(image, 0, 0);
-  if (P.bandes) anneaux(g, cote, R, 'derriere');
+  const coulAnneaux = P.anneaux ?? (P.bandes ? ANNEAUX : undefined);
+  if (coulAnneaux) anneaux(g, cote, R, 'derriere', coulAnneaux);
   g.drawImage(globe, 0, 0);
-  if (P.bandes) anneaux(g, cote, R, 'devant');
+  if (coulAnneaux) anneaux(g, cote, R, 'devant', coulAnneaux);
 }
 
 /** Les anneaux, inclinés : la moitié haute passe derrière le globe, la basse devant. */
-function anneaux(g: CanvasRenderingContext2D, cote: number, R: number, cote2: 'derriere' | 'devant') {
+function anneaux(g: CanvasRenderingContext2D, cote: number, R: number, cote2: 'derriere' | 'devant', A: Rgb = ANNEAUX) {
   const c = cote / 2;
   g.save();
   g.translate(c, c);
@@ -189,7 +179,7 @@ function anneaux(g: CanvasRenderingContext2D, cote: number, R: number, cote2: 'd
   for (let k = 0; k < 26; k++) {
     const rr = r0 + ((r1 - r0) * k) / 26;
     const a = 0.18 + 0.32 * Math.abs(Math.sin(k * 1.7)) * (k === 17 ? 0.15 : 1);
-    g.strokeStyle = `rgba(${ANNEAUX[0]}, ${ANNEAUX[1]}, ${ANNEAUX[2]}, ${a})`;
+    g.strokeStyle = `rgba(${A[0]}, ${A[1]}, ${A[2]}, ${a})`;
     g.lineWidth = ((r1 - r0) / 26) * 1.1;
     g.beginPath();
     g.arc(0, 0, rr, 0, Math.PI * 2);
@@ -199,9 +189,98 @@ function anneaux(g: CanvasRenderingContext2D, cote: number, R: number, cote2: 'd
 }
 
 /** 6.68 : les couleurs du monde vues de la cabine : son ciel, sa brume, son sol. */
-export function couleursDuMonde(aspect: AspectPlanete): { ciel: Rgb; brume: Rgb; sol: Rgb; sol2: Rgb } {
-  const P = PALETTES[aspect];
+export function couleursDuMonde(aspect: AspectPlanete, monde?: MondePlanete): { ciel: Rgb; brume: Rgb; sol: Rgb; sol2: Rgb } {
+  const P = monde?.palette ?? PALETTES[aspect];
   const sol = P.bandes ? P.bandes[0]! : P.niveau > 0.6 ? P.creux[1] : P.terres[0];
   const sol2 = P.bandes ? P.bandes[1]! : P.niveau > 0.6 ? P.creux[0] : P.terres[1];
   return { ciel: melange(P.brume, [20, 30, 70], 0.55), brume: P.brume, sol, sol2 };
+}
+
+// ---------------------------------------------------------------- 6.79 : le générateur de planètes
+
+/** Une couleur d'une teinte (0 à 360), d'une saturation et d'une lumière (0 à 1). */
+function hsl(h: number, s: number, l: number): Rgb {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+}
+/** La teinte, la saturation, la lumière d'une couleur. */
+function versHsl([r0, g0, b0]: Rgb): [number, number, number] {
+  const r = r0 / 255, g = g0 / 255, b = b0 / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : max === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60;
+  return [h, s, l];
+}
+/** Une couleur un peu changée : sa teinte tourne, sa saturation et sa lumière bougent. */
+function varier(c: Rgb, h: () => number, tour: number, ampl = 1): Rgb {
+  const [hh, ss, ll] = versHsl(c);
+  return hsl((hh + tour + (h() - 0.5) * 30 * ampl + 360) % 360, borne(ss + (h() - 0.5) * 0.3 * ampl), Math.min(0.92, Math.max(0.06, ll + (h() - 0.5) * 0.2 * ampl)));
+}
+
+/**
+ * 6.79 : une planète sur mesure. D'après un aspect : sa palette, changée (les teintes tournent, la mer monte ou
+ * descend, plus ou moins de nuages, des glaces ou des anneaux en plus). Sans aspect : n'importe quel monde, des
+ * couleurs tirées au hasard, une géante une fois sur six. `h` : le hasard (de 0 à 1).
+ */
+export function genererMonde(h: () => number, base?: AspectPlanete): MondePlanete {
+  const graineM = Math.floor(h() * 4294967295) >>> 0;
+  if (base) {
+    const P = PALETTES[base];
+    const tour = (h() - 0.5) * 90;
+    const palette: PalettePlanete = {
+      creux: [varier(P.creux[0], h, tour), varier(P.creux[1], h, tour)],
+      terres: [varier(P.terres[0], h, tour), varier(P.terres[1], h, tour)],
+      niveau: borne(P.niveau + (h() - 0.5) * 0.18),
+      nuages: borne(P.nuages + (h() - 0.5) * 0.4),
+      nuage: P.nuage,
+      brume: varier(P.brume, h, tour * 0.6, 0.6),
+      ...(P.calottes !== h() < 0.2 ? { calottes: true } : {}),
+      ...(P.luisent ? { luisent: true } : {}),
+      ...(P.bandes ? { bandes: P.bandes.map((c) => varier(c, h, tour, 0.7)) } : {}),
+      ...(P.bandes || h() < 0.18 ? { anneaux: varier(ANNEAUX, h, tour, 1.4) } : {}),
+    };
+    return { base, palette, graine: graineM };
+  }
+  // N'importe quel monde.
+  const geante = h() < 1 / 6;
+  const hMer = h() * 360;
+  const hTerre = h() * 360;
+  const luisent = !geante && h() < 0.15;
+  const palette: PalettePlanete = geante
+    ? (() => {
+        const t0 = h() * 360;
+        const bandes = Array.from({ length: 6 }, (_, i) => hsl((t0 + (h() - 0.5) * 50 + 360) % 360, 0.25 + h() * 0.45, i % 2 ? 0.45 + h() * 0.15 : 0.65 + h() * 0.2));
+        return { creux: [[0, 0, 0], [0, 0, 0]], terres: [[0, 0, 0], [0, 0, 0]], niveau: 0, nuages: 0, nuage: [255, 255, 255], brume: hsl(t0, 0.6, 0.75), bandes, anneaux: hsl((t0 + 20) % 360, 0.3, 0.75) } as PalettePlanete;
+      })()
+    : {
+        creux: luisent ? [hsl(10 + h() * 30, 1, 0.5), hsl(30 + h() * 25, 1, 0.62)] : [hsl(hMer, 0.4 + h() * 0.5, 0.14 + h() * 0.1), hsl(hMer + (h() - 0.5) * 30, 0.45 + h() * 0.4, 0.36 + h() * 0.15)],
+        terres: luisent ? [hsl(hTerre, 0.15, 0.1), hsl(hTerre, 0.2, 0.25)] : [hsl(hTerre, 0.25 + h() * 0.5, 0.22 + h() * 0.15), hsl(hTerre + (h() - 0.5) * 80, 0.2 + h() * 0.5, 0.45 + h() * 0.3)],
+        niveau: 0.32 + h() * 0.38,
+        nuages: h() < 0.2 ? 0 : h() * 0.8,
+        nuage: hsl(hMer, 0.15 * h(), 0.88 + h() * 0.08),
+        brume: hsl((hMer + 360 + (h() - 0.5) * 60) % 360, 0.5 + h() * 0.5, 0.65 + h() * 0.15),
+        ...(h() < 0.4 ? { calottes: true } : {}),
+        ...(luisent ? { luisent: true } : {}),
+        ...(h() < 0.22 ? { anneaux: hsl(h() * 360, 0.3, 0.72) } : {}),
+      };
+  // Le paysage où l'on se pose : celui de l'aspect qui lui ressemble le plus.
+  const baseM: AspectPlanete = geante
+    ? 'gazeuse'
+    : luisent
+      ? 'volcanique'
+      : palette.calottes && palette.niveau < 0.45
+        ? 'glacee'
+        : palette.niveau > 0.6
+          ? 'oceane'
+          : palette.nuages > 0.55
+            ? 'luxuriante'
+            : palette.nuages < 0.15
+              ? 'desertique'
+              : ASPECTS_PLANETE[0];
+  return { base: baseM, palette, graine: graineM };
 }

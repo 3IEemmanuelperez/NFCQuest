@@ -26,6 +26,34 @@ export interface Visite {
 export const ASPECTS_PLANETE = ['tellurique', 'oceane', 'glacee', 'desertique', 'volcanique', 'luxuriante', 'gazeuse'] as const;
 export type AspectPlanete = (typeof ASPECTS_PLANETE)[number];
 
+type Rgb = [number, number, number];
+/** 6.79 : de quoi peindre un globe : ses mers, ses terres, ses nuages, ses glaces, ses laves, ses bandes, ses anneaux. */
+export interface PalettePlanete {
+  /** Les creux (mers), du plus profond au moins profond. */
+  creux: [Rgb, Rgb];
+  /** Les terres, des basses aux hautes. */
+  terres: [Rgb, Rgb];
+  /** Au-dessus de ce niveau (0 à 1), c'est la terre. */
+  niveau: number;
+  nuages: number;
+  nuage: Rgb;
+  brume: Rgb;
+  /** Des calottes de glace aux pôles. */
+  calottes?: boolean;
+  /** Les creux luisent (laves), même du côté de la nuit. */
+  luisent?: boolean;
+  /** Une géante : des bandes. */
+  bandes?: Rgb[];
+  /** Des anneaux, de cette couleur (les géantes en ont toujours). */
+  anneaux?: Rgb;
+}
+/** 6.79 : une planète sur mesure, sortie du générateur : son paysage (celui d'un aspect), sa palette, sa graine. */
+export interface MondePlanete {
+  base: AspectPlanete;
+  palette: PalettePlanete;
+  graine: number;
+}
+
 export interface Lieu {
   /** Depuis la 2.0 : l'élément d'Aventure dont il est né. */
   prepare?: string;
@@ -48,6 +76,8 @@ export interface Lieu {
   achetable?: boolean;
   /** 6.68 : une planète a un aspect (tellurique, océane, glacée…), qui peint son globe et son paysage. */
   planete?: AspectPlanete;
+  /** 6.79 : une planète sur mesure (son aspect reste celui de son paysage). */
+  monde?: MondePlanete;
 }
 
 export type ProprietaireIle = 'compagnie' | Pavillon;

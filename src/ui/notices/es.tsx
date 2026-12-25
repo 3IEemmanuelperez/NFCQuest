@@ -1430,6 +1430,14 @@ export const CHAPITRES: Chapitre[] = [
             uno tiene su ficha en el Garaje y su cinemática de viaje (insignia Ruta).
           </li>
           <li>
+            <strong>El generador de planetas</strong> (6.79). Al crear (o editar) un lugar de tipo planeta, la etiqueta
+            «✨ A medida» abre su ventana: un globo generado al azar, que se renueva a voluntad («🎲 Otro», «↶ La
+            anterior»). Se genera «cualquier mundo» (mares y tierras de todos los colores, hielos, lavas que brillan,
+            gigantes con bandas, anillos) o a partir de un aspecto (sus colores cambiados, el mar que sube o baja, más o
+            menos nubes). «Quedarse con este planeta» se lo da al lugar: su pequeño globo aparece, y es el que se ve al
+            llegar en Questaberge (su paisaje es el del aspecto indicado). Elegir un aspecto normal lo quita.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

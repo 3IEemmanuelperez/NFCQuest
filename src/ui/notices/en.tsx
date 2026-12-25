@@ -1394,6 +1394,14 @@ export const CHAPITRES: Chapitre[] = [
             Questerprise). Each has its sheet in the Garage and its travel cinematic (Route badge).
           </li>
           <li>
+            <strong>The planet generator</strong> (6.79). When creating (or editing) a planet-type place, the “✨ Custom”
+            chip opens its window: a globe drawn at random, renewed at will (“🎲 Another one”, “↶ The previous one”). Draw
+            “any world” (seas and lands of every colour, ice, glowing lava, banded giants, rings) or from an aspect (its
+            colours shifted, the sea rising or falling, more or fewer clouds). “Keep this planet” gives it to the place:
+            its small globe shows, and it is the one you see when arriving by Questaberge (its landscape is that of the
+            aspect shown). Picking an ordinary aspect removes it.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

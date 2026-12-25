@@ -1423,6 +1423,15 @@ export const CHAPITRES: Chapitre[] = [
             sa fiche au Garage et sa cinématique en voyage (badge Route).
           </li>
           <li>
+            <strong>Le générateur de planètes</strong> (6.79). En créant (ou en modifiant) un lieu de type planète, la
+            puce « ✨ Sur mesure » ouvre sa fenêtre : un globe tiré au hasard, qu’on renouvelle à volonté (« 🎲 Une autre
+            », « ↶ La précédente »). On tire « n’importe quel monde » (des mers et des terres de toutes les couleurs, des
+            glaces, des laves qui luisent, des géantes à bandes, des anneaux) ou d’après un aspect (ses couleurs changées,
+            la mer qui monte ou descend, plus ou moins de nuages). « Garder cette planète » la donne au lieu : son petit
+            globe s’affiche, et c’est elle qu’on voit à l’arrivée en Questaberge (son paysage est celui de l’aspect
+            indiqué). Choisir un aspect ordinaire la retire.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

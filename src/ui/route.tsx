@@ -72,7 +72,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   /** 6.65 : les lieux du carnet (préparés ou visités), proposés comme destination. */
   const [lieux, setLieux] = useState<Lieu[]>([]);
   /** 6.68 : le décollage de la Questaberge, une fois le départ noté. */
-  const [cine, setCine] = useState<{ trajet: Trajet; scene: Scene; aspect?: Lieu['planete']; sons: SonsVoyage }>();
+  const [cine, setCine] = useState<{ trajet: Trajet; scene: Scene; aspect?: Lieu['planete']; monde?: Lieu['monde']; sons: SonsVoyage }>();
   /** 6.69 : les véhicules du Garage, et celui qu'on a pris (s'il y en a un). */
   const [vehicules, setVehicules] = useState<Vehicule[]>([]);
   const [vehiculeId, setVehiculeId] = useState<string>();
@@ -165,7 +165,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
     });
     if ((spatial || avion) && sons) {
       const scene = sceneDuVoyage(etat.quete!, etat.journee, ici ? { type: ici.type, eau: ici.eau, ...(ici.climat ? { climat: ici.climat } : {}) } : undefined);
-      setCine({ trajet: tr, scene, sons, ...(ici?.planete ? { aspect: ici.planete } : {}) });
+      setCine({ trajet: tr, scene, sons, ...(ici?.planete ? { aspect: ici.planete } : {}), ...(ici?.monde ? { monde: ici.monde } : {}) });
       return;
     }
     setTrajet(tr);
@@ -179,6 +179,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
         vehicule={cine.trajet.vehicule}
         nom={cine.trajet.destination}
         aspect={cine.aspect}
+        monde={cine.monde}
         scene={cine.scene}
         sons={cine.sons}
         onFin={() => {

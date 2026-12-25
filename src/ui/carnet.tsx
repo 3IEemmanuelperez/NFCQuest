@@ -4,7 +4,7 @@ import { acheterLieu, listerLieux, modifierLieu, preparerLieu } from '../domaine
 import { nomTypeLieu, TYPES_LIEU, type Lieu, type TypeLieu } from '../domaine/lieux';
 import type { TailleIle } from '../domaine/navigation';
 import { ChoixAspectPlanete, ChoixTailleIle } from './lieu';
-import type { AspectPlanete } from '../domaine/lieux';
+import type { AspectPlanete, MondePlanete } from '../domaine/lieux';
 import { CineSpatiale, preparerSonsVoyage, sceneHorsQuete, type SonsVoyage } from './voyageSpatial';
 import { CLIMATS, nomClimat, type Climat } from '../domaine/meteo';
 import type { Quete } from '../domaine/types';
@@ -99,9 +99,10 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
   const [eau, setEau] = useState(false);
   const [achetable, setAchetable] = useState(false);
   const [aspect, setAspect] = useState<AspectPlanete>('tellurique');
+  const [monde, setMonde] = useState<MondePlanete>();
   const valider = async () => {
     if (!nom.trim()) return;
-    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect } : {}) }));
+    onPrepare(await preparerLieu(base, { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect, ...(monde ? { monde } : {}) } : {}) }));
   };
   return (
     <Ecran titre={t('carnetL.preparer')}>
@@ -115,7 +116,7 @@ function PreparerLieu({ onAnnuler, onPrepare }: { onAnnuler: () => void; onPrepa
         ))}
       </div>
       {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
-      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
+      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} monde={monde} onMonde={setMonde} nom={nom} />}
       <label class="case">
         <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
         {t('carnetL.eau')}
@@ -161,6 +162,7 @@ function FicheLieu({
   const [eau, setEau] = useState(lieu.eau);
   const [achetable, setAchetable] = useState(!!lieu.achetable);
   const [aspect, setAspect] = useState<AspectPlanete>(lieu.planete ?? 'tellurique');
+  const [monde, setMonde] = useState<MondePlanete | undefined>(lieu.monde);
   /** 6.68 : revoir l'atterrissage de la Questaberge sur cette planète. */
   const [revoir, setRevoir] = useState<SonsVoyage>();
   const [notes, setNotes] = useState(lieu.notes ?? '');
@@ -188,6 +190,7 @@ function FicheLieu({
       taille: type === 'ile' ? taille : undefined,
       achetable,
       planete: type === 'planete' ? aspect : undefined,
+      monde: type === 'planete' ? monde : undefined,
     });
     if (donjonId) {
       const [id, i] = donjonId.split('|');
@@ -208,7 +211,7 @@ function FicheLieu({
         ))}
       </div>
       {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
-      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
+      {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} monde={monde} onMonde={setMonde} nom={nom || lieu.nom} />}
       {type === 'ile' && lieu.proprietaire && (
         <p class="contexte">{lieu.proprietaire === 'compagnie' ? t('marine.aLaCompagnie') : t('marine.appartient', { qui: t(`pavillon.${lieu.proprietaire}`) })}</p>
       )}
@@ -261,7 +264,7 @@ function FicheLieu({
         </Bouton>
       )}
       {revoir && (
-        <CineSpatiale sens="arrivee" nom={nom.trim() || lieu.nom} aspect={aspect} scene={sceneHorsQuete(lieu.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />
+        <CineSpatiale sens="arrivee" nom={nom.trim() || lieu.nom} aspect={aspect} monde={monde} scene={sceneHorsQuete(lieu.nom)} sons={revoir} onFin={() => setRevoir(undefined)} />
       )}
       {achetable && lieu.achetable && lieu.proprietaire !== 'compagnie' && (
         <Bouton

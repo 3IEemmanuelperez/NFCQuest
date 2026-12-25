@@ -11,6 +11,7 @@ import {
   TYPES_LIEU,
   ASPECTS_PLANETE,
   type AspectPlanete,
+  type MondePlanete,
   type DetailAmbiance,
   type Lieu,
   type TypeLieu,
@@ -33,6 +34,7 @@ import { ouvrirCarte } from './carte';
 import { LieuxDeLAventure } from './aventureJeu';
 import { PortraitDe } from './portrait';
 import { TAILLES_ILE, type TailleIle } from '../domaine/navigation';
+import { GenerateurPlanete, PetitGlobe } from './generateurPlanete';
 import { t } from '../i18n';
 
 export function EcranLieu({
@@ -89,7 +91,9 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
   const [achetable, setAchetable] = useState(false);
   const [aspect, setAspect] = useState<AspectPlanete>('tellurique');
   /** 6.68 : l'atterrissage de la Questaberge, avant d'arriver. */
-  const [cine, setCine] = useState<{ nom: string; aspect: AspectPlanete; connu?: Lieu; sons: SonsVoyage; scene: Scene; avion?: boolean }>();
+  const [cine, setCine] = useState<{ nom: string; aspect: AspectPlanete; monde?: MondePlanete; connu?: Lieu; sons: SonsVoyage; scene: Scene; avion?: boolean }>();
+  /** 6.79 : la planète sur mesure (sortie du générateur), si on en a fait une. */
+  const [monde, setMonde] = useState<MondePlanete>();
   const [climat, setClimat] = useState<Climat | ''>('');
   /** 5.6 : un donjon déjà créé, à mettre sous le nouveau lieu. */
   const [donjons, setDonjons] = useState<ChoixEntree[]>([]);
@@ -123,7 +127,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
         setType('planete');
       }
     };
-    return <CineVehicule sens="arrivee" vehicule={trajet?.vehicule} nom={cine.nom} aspect={cine.aspect} scene={cine.scene} sons={cine.sons} onFin={fin} />;
+    return <CineVehicule sens="arrivee" vehicule={trajet?.vehicule} nom={cine.nom} aspect={cine.aspect} monde={cine.monde} scene={cine.scene} sons={cine.sons} onFin={fin} />;
   }
 
   // 1. Destination atteinte, ou étape en chemin ?
@@ -142,6 +146,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
                 ...(enAvion ? { avion: true } : {}),
                 nom: connu?.nom ?? trajet.destination,
                 aspect: connu?.planete ?? 'tellurique',
+                ...(connu?.monde ? { monde: connu.monde } : {}),
                 ...(connu ? { connu } : {}),
                 sons: preparerSonsVoyage(true),
                 scene: sceneDuVoyage(etat.quete, etat.journee, undefined),
@@ -167,7 +172,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
     const lieu = await arriver(
       base,
       entreeId,
-      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect } : {}) } } : choix,
+      choix === 'nouveau' ? { nouveau: { nom, type, eau, ...(climat ? { climat } : {}), ...(type === 'ile' ? { taille } : {}), ...(achetable ? { achetable } : {}), ...(type === 'planete' ? { planete: aspect, ...(monde ? { monde } : {}) } : {}) } } : choix,
       !!fin,
     );
     if (choix === 'nouveau' && donjonId) {
@@ -221,7 +226,7 @@ function Arrivee({ entreeId, onArrive }: { entreeId: Id; onArrive: () => void })
             ))}
           </div>
           {type === 'ile' && <ChoixTailleIle valeur={taille} onChange={setTaille} />}
-          {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} />}
+          {type === 'planete' && <ChoixAspectPlanete valeur={aspect} onChange={setAspect} monde={monde} onMonde={setMonde} nom={nom} />}
           <label class="case">
             <input type="checkbox" checked={eau} onChange={(e) => setEau((e.target as HTMLInputElement).checked)} />
             {t('lieu.eau')}
@@ -405,15 +410,67 @@ export function ChoixTailleIle({ valeur, onChange }: { valeur: TailleIle; onChan
   );
 }
 
-/** 6.68 : l'aspect d'une planète (il peint son globe et le paysage où l'on se pose). */
-export function ChoixAspectPlanete({ valeur, onChange }: { valeur: AspectPlanete; onChange: (a: AspectPlanete) => void }) {
+/**
+ * 6.68 : l'aspect d'une planète (il peint son globe et le paysage où l'on se pose). 6.79 : « Sur mesure » ouvre le
+ * générateur de planètes ; la planète gardée vaut pour le lieu (choisir un aspect la retire).
+ */
+export function ChoixAspectPlanete({
+  valeur,
+  onChange,
+  monde,
+  onMonde,
+  nom = '',
+}: {
+  valeur: AspectPlanete;
+  onChange: (a: AspectPlanete) => void;
+  monde?: MondePlanete | undefined;
+  onMonde?: (m: MondePlanete | undefined) => void;
+  nom?: string;
+}) {
+  const [generateur, setGenerateur] = useState(false);
   return (
-    <div class="univers-filtre" role="group" aria-label={t('planete.aspect')}>
-      {ASPECTS_PLANETE.map((x) => (
-        <button key={x} class={x === valeur ? 'puce actif' : 'puce'} onClick={() => onChange(x)}>
-          {t(`planete.${x}`)}
-        </button>
-      ))}
-    </div>
+    <>
+      <div class="univers-filtre" role="group" aria-label={t('planete.aspect')}>
+        {ASPECTS_PLANETE.map((x) => (
+          <button
+            key={x}
+            class={x === valeur && !monde ? 'puce actif' : 'puce'}
+            onClick={() => {
+              onChange(x);
+              onMonde?.(undefined);
+            }}
+          >
+            {t(`planete.${x}`)}
+          </button>
+        ))}
+        {onMonde && (
+          <button class={monde ? 'puce actif' : 'puce'} onClick={() => setGenerateur(true)}>
+            ✨ {t('planete.surMesure')}
+          </button>
+        )}
+      </div>
+      {monde && (
+        <div class="planete-sur-mesure">
+          <PetitGlobe monde={monde} nom={nom} />
+          <span class="contexte">{t('planete.paysage', { aspect: t(`planete.${monde.base}`) })}</span>
+          <button class="choix mini" onClick={() => setGenerateur(true)}>
+            {t('planete.retoucher')}
+          </button>
+        </div>
+      )}
+      {generateur && onMonde && (
+        <GenerateurPlanete
+          nom={nom}
+          depart={monde}
+          aspectDepart={valeur}
+          onFermer={() => setGenerateur(false)}
+          onGarder={(m) => {
+            onChange(m.base);
+            onMonde(m);
+            setGenerateur(false);
+          }}
+        />
+      )}
+    </>
   );
 }
