@@ -3591,6 +3591,8 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'vue.pleinEcran': "Voir en plein écran",
+  'vue.quitterPleinEcran': "Quitter le plein écran",
   'espace.descente': "Descente vers {nom}. Une plateforme nous attend, à {m} m : on s’y pose.",
   'espace.partir': "Partir dans l’espace",
   'espace.arrivee': "Les nuages s’effacent… Nous voici en orbite. Les étoiles, enfin.",

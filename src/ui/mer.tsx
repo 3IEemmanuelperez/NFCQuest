@@ -10,6 +10,7 @@ import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Bouton } from './commun';
 import { CroixMarche } from './nature';
+import { usePleinEcran } from './pleinEcran';
 
 const W = 320;
 const H = 240;
@@ -277,6 +278,7 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
   const toile = useRef<HTMLCanvasElement>(null);
+  const pe = usePleinEcran();
   const vue = useRef({ px: m.px, py: m.py, dir: m.dir });
   const cible = useRef(m);
   cible.current = m;
@@ -346,8 +348,9 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
           {t('nature.carte')}
         </button>
       </div>
-      <div class="cadre-vue nature-cadre">
+      <div class={`cadre-vue nature-cadre${pe.classe}`}>
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('mer.vueAria')} />
+        {pe.boutons}
         {sm && <div class="hublot-questanilus" aria-hidden="true" />}
         {carte && <MiniCarteMer m={m} />}
         {message && <p class="message-donjon">{message}</p>}

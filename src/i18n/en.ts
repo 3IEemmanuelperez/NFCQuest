@@ -3593,6 +3593,8 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'vue.pleinEcran': "View full screen",
+  'vue.quitterPleinEcran': "Exit full screen",
   'espace.descente': "Descending towards {nom}. A platform awaits us at {m} m: we land there.",
   'espace.partir': "Head into space",
   'espace.arrivee': "The clouds fall away… Here we are in orbit. The stars, at last.",

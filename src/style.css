@@ -9429,6 +9429,63 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0.5rem 0;
 }
 
+/* 6.85 : les vues en 3D en plein écran. Les vues pilotées (WebGL) prennent tout l'écran ; les vues à pied (4:3,
+   pixelisées) s'agrandissent au plus grand, centrées sur du noir. */
+.vue-agrandir {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 3;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(10, 8, 14, 0.5);
+  color: #fff;
+  cursor: pointer;
+}
+.cadre-vue.plein-ecran {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  margin: 0;
+  max-width: none;
+  border-radius: 0;
+  background: #000;
+}
+.cadre-vue.plein-ecran .marine-vue,
+.cadre-vue.plein-ecran .interieur-toile {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.cadre-vue.nature-cadre.plein-ecran {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, calc(100dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax #000;
+}
+.cadre-vue.plein-ecran .nature-vue {
+  border-radius: 0;
+}
+.cadre-vue.plein-ecran .message-donjon {
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.6rem));
+  font-size: 1rem;
+}
+.vue-fermer {
+  z-index: 3;
+}
+html.vue-pleine,
+html.vue-pleine body {
+  overflow: hidden;
+}
+
 /* 6.84 : l'espace : la montée à travers les nuages, l'arrivée en orbite, les destinations. */
 .transition-espace {
   position: fixed;

@@ -51,6 +51,7 @@ import { POINTS_DE_VUE, versMonde } from '../domaine/interieurs';
 import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
 import { cielA } from './nature';
 import { useReglages } from './reglages';
+import { usePleinEcran } from './pleinEcran';
 
 /** La navigation du donjon (créée à la première mise à l'eau). */
 export const navigationDe = (d: Donjon): Navigation => d.mer?.nav ?? nouvelleNavigation(Math.random);
@@ -414,6 +415,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   // L'escale en chaloupe, et les îles marquées sur la carte.
   const escaleRef = useRef<Escale | undefined>(undefined);
   const [escale, setEscale] = useState<Escale>();
+  const pe = usePleinEcran(Boolean(escale));
   const [lieuEscale, setLieuEscale] = useState<Lieu>();
   const [marquees, setMarquees] = useState<string[]>([]);
   // La météo du jour (celle de la quête ; sans quête, une météo de saison).
@@ -807,8 +809,9 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           <p class="contexte">{vueIle && proche ? t('marine.ile', { ile: proche.ile.nom, d: km(proche.plage), cap: capDegres(proche.cap) }) : t('marine.horizon')}</p>
         </div>
       </div>
-      <div class="cadre-vue marine-cadre" {...glisser}>
+      <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('marine.vueAria')} />}
+        {pe.boutons}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {meteoVue && !erreur && (!dedans || POINTS_DE_VUE.navire[visite.current.pdv]!.niveau >= 0) && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}

@@ -31,6 +31,7 @@ import { Bouton } from './commun';
 import { genererMonde } from './monde';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
+import { usePleinEcran } from './pleinEcran';
 
 /** Le nom d'une sorte d'astre. */
 export const nomSorte = (c: Pick<Corps, 'sorte'>) => t(`espace.sorte.${c.sorte}` as 'espace.sorte.lune');
@@ -55,6 +56,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const [hud, setHud] = useState({ v: 0, proche: sys.corps[0]!.nom, sorte: sys.corps[0]!, dist: 0 });
   const [message, setMessage] = useState<string>(arrivee ? t('espace.arrivee') : undefined!);
   const [poser, setPoser] = useState<Corps>();
+  const pe = usePleinEcran(Boolean(poser));
   // On repart d'un astre : il ne nous redemande pas de nous y poser tant qu'on ne s'en est pas éloigné.
   const refuse = useRef<string | undefined>(
     (() => {
@@ -286,8 +288,9 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           {vise ? ` · 🧭 ${sys.corps.find((c) => c.id === vise)?.nom}` : ''}
         </p>
       </div>
-      <div class="cadre-vue marine-cadre" {...glisser}>
+      <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         <canvas ref={toile} class="marine-vue" role="img" aria-label={t('espace.vueAria')} />
+        {pe.boutons}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {arrivee && <div class="arrivee-espace" aria-hidden="true" />}
         {message && <p class="message-donjon">{message}</p>}

@@ -1493,6 +1493,13 @@ export const CHAPITRES: Chapitre[] = [
             du pays. L’intérieur et la longue-vue (6.81) marchent aussi dans l’espace.
           </li>
           <li>
+            <strong>⤢ Plein écran</strong> (6.85) : les vues en 3D (à bord du zeppelin, de la montgolfière, de l’avion,
+            d’un vaisseau, à la barre, dans l’espace, la marche en nature et en mer, les tableaux de Bivouac) ont, en bas à
+            droite, un bouton qui les ouvre en plein écran, comme le bandeau du voyage. L’appareil continue sa route et le
+            doigt tourne toujours la caméra ; ✕ (ou Échap) la remet à sa place. Une fenêtre qui s’ouvre (une rencontre,
+            « Se poser ? ») la referme d’elle-même, pour qu’on la voie.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

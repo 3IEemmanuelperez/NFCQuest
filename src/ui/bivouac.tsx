@@ -38,6 +38,7 @@ import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
 import { POSE } from './zeppelin';
+import { usePleinEcran } from './pleinEcran';
 
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const signe = (n: number) => (n >= 0 ? `+${n}` : `−${-n}`);
@@ -76,6 +77,7 @@ export function Tableau({ nat, asc }: { nat: Nature; asc: Ascension }) {
   const tete = useRef({ yaw: 0, site: 0, zoom: 1, tourne: { yaw: 0, site: 0 } });
   const [zoom, setZoom] = useState(1);
   const p = pointsDeLaVoie(nat, asc);
+  const pe = usePleinEcran();
   const cle = `${asc.section}-${asc.etape}`;
   useEffect(() => {
     // À chaque étape, on regarde vers le sommet (vers le haut sur la paroi).
@@ -191,7 +193,8 @@ export function Tableau({ nat, asc }: { nat: Nature; asc: Ascension }) {
   };
   return (
     <>
-      <div class="cadre-vue marine-cadre">
+      <div class={`cadre-vue marine-cadre${pe.classe}`}>
+        {pe.boutons}
         <canvas
           ref={toile}
           class="marine-vue"

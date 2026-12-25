@@ -3593,6 +3593,8 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'vue.pleinEcran': "Ver a pantalla completa",
+  'vue.quitterPleinEcran': "Salir de la pantalla completa",
   'espace.descente': "Descenso hacia {nom}. Una plataforma nos espera a {m} m: nos posamos en ella.",
   'espace.partir': "Partir al espacio",
   'espace.arrivee': "Las nubes se desvanecen… Ya estamos en órbita. Las estrellas, por fin.",

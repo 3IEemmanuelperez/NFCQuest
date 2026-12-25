@@ -3339,6 +3339,8 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'vue.pleinEcran': "全画面で見る",
+  'vue.quitterPleinEcran': "全画面を終了",
   'espace.descente': "{nom}へ降下中。標高{m}mの台地が待っている。そこに着陸する。",
   'espace.partir': "宇宙へ出発",
   'espace.arrivee': "雲が消えていく……軌道に到着。ついに星々だ。",

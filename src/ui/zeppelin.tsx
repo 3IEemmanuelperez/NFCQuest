@@ -24,6 +24,7 @@ import { imageDe, PanneauAileron } from './aileron';
 import { Bouton } from './commun';
 import { Intemperies } from './intemperies';
 import { useReglages } from './reglages';
+import { usePleinEcran } from './pleinEcran';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
@@ -267,6 +268,7 @@ export function PartieZeppelin({
   };
   /** 6.84 : partir dans l'espace : on monte à travers nos nuages (une transition), et l'on se retrouve en orbite. */
   const [versEspace, setVersEspace] = useState(false);
+  const pe = usePleinEcran();
   const partirDansLEspace = () => {
     const v = vol.current;
     setVersEspace(true);
@@ -718,9 +720,10 @@ export function PartieZeppelin({
           )}
         </div>
       </div>
-      <div class="cadre-vue marine-cadre" {...glisser}>
+      <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={tq('vueAria')} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
+        {pe.boutons}
         {versEspace && <div class="transition-espace" aria-hidden="true" />}
         {depuisEspace && <div class="arrivee-espace" aria-hidden="true" />}
         {meteoVue && !erreur && (!dedans || visite.current.type === 'montgolfiere') && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}

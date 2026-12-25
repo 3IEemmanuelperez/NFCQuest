@@ -41,6 +41,7 @@ import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
 import { useReglages } from './reglages';
+import { usePleinEcran } from './pleinEcran';
 
 // ---------------------------------------------------------------- le moteur
 
@@ -623,6 +624,7 @@ export function PartieNature({
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
   const [rencontre, setRencontre] = useState<Rencontre>();
+  const pe = usePleinEcran(Boolean(rencontre));
   /** 6.83 : l'écran de Bivouac (l'ascension du massif). */
   const [bivouac, setBivouac] = useState(false);
   /** 6.75 : la case d'où l'on a quitté le terrain d'envol à pied (la scène ne s'y rouvre pas). */
@@ -745,8 +747,9 @@ export function PartieNature({
           </button>
         )}
       </div>
-      <div class="cadre-vue nature-cadre">
+      <div class={`cadre-vue nature-cadre${pe.classe}`}>
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
+        {pe.boutons}
         {message && <p class="message-donjon">{message}</p>}
       </div>
 

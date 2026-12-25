@@ -1496,6 +1496,13 @@ export const CHAPITRES: Chapitre[] = [
             (6.81) también funcionan en el espacio.
           </li>
           <li>
+            <strong>⤢ Pantalla completa</strong> (6.85): las vistas en 3D (a bordo del zepelín, el globo, el avión, una nave,
+            al timón, en el espacio, la marcha en la naturaleza y en el mar, los cuadros de Bivouac) tienen abajo a la
+            derecha un botón que las abre a pantalla completa, como la franja del viaje. El vehículo sigue su ruta y el dedo
+            sigue girando la cámara; ✕ (o Escape) la devuelve a su sitio. Una ventana que se abre (un encuentro, «¿Posarse?»)
+            la cierra sola, para que se vea.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

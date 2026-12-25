@@ -1460,6 +1460,12 @@ export const CHAPITRES: Chapitre[] = [
             The interior and the spyglass (6.81) work in space too.
           </li>
           <li>
+            <strong>⤢ Full screen</strong> (6.85): the 3D views (aboard the zeppelin, the balloon, the plane, a starship, at
+            the helm, in space, walking in nature and at sea, the Bivouac tableaux) have a button at the bottom right that
+            opens them full screen, like the travel banner. The vehicle keeps going and dragging still turns the camera; ✕
+            (or Escape) puts it back. A window that opens (an encounter, “Land?”) closes it by itself, so you can see it.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
