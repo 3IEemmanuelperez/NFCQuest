@@ -9373,6 +9373,7 @@ main.grimoire-ouvert > [data-colonne='des'] {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.4rem;
 }
@@ -9386,8 +9387,20 @@ main.grimoire-ouvert > [data-colonne='des'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  gap: 0.15rem;
   width: 100%;
+}
+.envol-ligne .envol-nom {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.envol-appareil > .bouton {
+  width: 100%;
+  margin: 0;
+  white-space: nowrap;
 }
 .envol-ligne .bouton {
   flex: 1;

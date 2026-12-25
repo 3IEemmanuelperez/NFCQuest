@@ -7,7 +7,7 @@ import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
-import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, OEIL_ENVOL, reliefEnvol, terrainDEnvol, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
+import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, OEIL_ENVOL, sceneEnvol, terrainEnvol, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
@@ -717,32 +717,25 @@ export function ChoixEnvol({
   const loin = (p: { x: number; y: number } | undefined) => !p || Math.hypot(p.x - nat.px, p.y - nat.py) > AU_TERRAIN;
   const zepIci = !!nat.zep?.pose && !loin(nat.zep);
   const avIci = !!nat.av?.pose && !loin(nat.av);
-  // Mis en scène devant nous (le dirigeable à gauche, l'avion à droite) ; sinon, là où ils sont garés.
-  const [scene] = useState(() => {
-    const large = innerWidth > innerHeight;
-    const zep = zepIci ? { x: nat.zep!.x, y: nat.zep!.y, cap: nat.zep!.cap } : undefined;
-    const av = avIci ? { x: nat.av!.x, y: nat.av!.y, cap: nat.av!.cap } : undefined;
-    const t = terrainDEnvol(nat, zep, av, large);
-    if (t) return t;
-    const c = (zep ?? av)!;
-    return { regard: Math.atan2(c.y - nat.py, c.x - nat.px), oeil: { x: nat.px, y: nat.py }, plus: 0, ...(zep ? { zep } : {}), ...(av ? { av } : {}) };
-  });
-  const zep = scene.zep;
-  const av = scene.av;
+  // 6.81 : toujours la même scène, sur un pré plat : le dirigeable devant nous à gauche, l'avion à droite.
+  // (Ils décollent ensuite d'où ils sont garés.)
+  const [scene] = useState(() => sceneEnvol(innerWidth > innerHeight));
+  const zep = zepIci ? scene.zep : undefined;
+  const av = avIci ? scene.av : undefined;
+  /** D'où il décollera vraiment : sa place au terrain. */
+  const vraie = (p: { x: number; y: number; cap: number }): PlaceEnvol => ({ x: p.x, y: p.y, cap: p.cap });
 
   useEffect(() => {
     const c = toile.current;
     if (!c) return;
     let m: MoteurAerien | undefined;
-    const M0 = METRES_PAR_CASE;
-    // Pas un sapin entre nous et eux (ni sur nous) : on veut les voir.
-    const ici: [number, number] = [scene.oeil.x * M0, scene.oeil.y * M0];
-    const couloirs: Clairiere[] = [
-      { a: ici, b: ici, r: 30 },
-      ...[zep, av].filter((p): p is PlaceEnvol => !!p).map((p): Clairiere => ({ a: ici, b: [p.x * M0, p.y * M0], r: 25 })),
-    ];
+    const M = METRES_PAR_CASE;
+    const pre = terrainEnvol();
+    // Pas un sapin entre nous et eux (ni sur nous).
+    const ici: [number, number] = [scene.oeil.x * M, scene.oeil.y * M];
+    const couloirs: Clairiere[] = [{ a: ici, b: [ici[0], ici[1] - 14 * M], r: 9 * M }];
     try {
-      m = armerAerien(c, nat, 0.35, couloirs);
+      m = armerAerien(c, pre, 0.35, couloirs);
     } catch (e) {
       console.error(e);
     }
@@ -751,29 +744,22 @@ export function ChoixEnvol({
       return;
     }
     const moteur = m;
-    const M = METRES_PAR_CASE;
-    // Au ras du sol, on suit la maille telle qu'elle est dessinée (pas d'appareil enfoncé ni d'œil dans la colline).
-    const relief = reliefEnvol(nat);
-    const posZ: V3 | undefined = zep ? [zep.x * M, relief(zep.x, zep.y) + POSE, zep.y * M] : undefined;
-    const posA: V3 | undefined = av ? [av.x * M, relief(av.x, av.y) + POSE_AVION, av.y * M] : undefined;
-    // Nous, debout, à hauteur d'homme ; le regard droit devant, un peu levé vers le dirigeable.
+    const sol = (x: number, y: number) => solEn(pre, x * M, y * M);
+    const posZ: V3 | undefined = zep ? [zep.x * M, sol(zep.x, zep.y) + POSE, zep.y * M] : undefined;
+    const posA: V3 | undefined = av ? [av.x * M, sol(av.x, av.y) + POSE_AVION, av.y * M] : undefined;
+    // Nous, debout, à hauteur d'homme.
     const cx = scene.oeil.x * M;
     const cz = scene.oeil.y * M;
-    // Une butte entre nous et l'un d'eux ? On monte d'autant (on doit les voir).
-    const h0 = relief(scene.oeil.x, scene.oeil.y) + OEIL_ENVOL;
-    const cy = h0 + scene.plus;
-    // On vise le milieu des deux, un peu en dessous : qu'ils se tiennent au-dessus des boutons.
-    const vises = [posZ ? ([posZ[0], posZ[1] + 4, posZ[2]] as V3) : undefined, posA ? ([posA[0], posA[1] + 1, posA[2]] as V3) : undefined].filter(
-      (p): p is V3 => !!p,
-    );
+    const cy = sol(scene.oeil.x, scene.oeil.y) + OEIL_ENVOL;
+    // Le haut du dirigeable sous le titre, l'avion au-dessus des boutons : on vise entre les deux.
+    const vises = [posZ, posA].filter((p): p is V3 => !!p);
     const mx = vises.reduce((a, p) => a + p[0], 0) / vises.length;
     const mz = vises.reduce((a, p) => a + p[2], 0) / vises.length;
     const dh = Math.max(1, Math.hypot(mx - cx, mz - cz));
-    // Le haut du dirigeable sous le titre, l'avion au-dessus des boutons : on penche le regard entre les deux.
     const tanY = Math.tan((55 * Math.PI) / 360);
-    const bas = innerWidth > innerHeight ? 0.72 : 0.7;
+    const bas = innerWidth > innerHeight ? 0.72 : 0.66;
     const penche = (p: V3, ecran: number) => Math.atan2(p[1] - cy, Math.max(1, Math.hypot(p[0] - cx, p[2] - cz))) - Math.atan((0.5 - ecran) * 2 * tanY);
-    const site = posZ && posA ? (penche([posZ[0], posZ[1] + 14, posZ[2]], 0.12) + penche(posA, bas)) / 2 : posZ ? penche(posZ, 0.35) : penche(posA!, bas * 0.75);
+    const site = posZ && posA ? (penche([posZ[0], posZ[1] + 14, posZ[2]], 0.16) + penche(posA, bas)) / 2 : posZ ? penche(posZ, 0.35) : penche(posA!, bas * 0.75);
     const cible: V3 = [mx, cy + Math.tan(site) * dh, mz];
     const t0 = performance.now();
     let id = 0;
@@ -830,8 +816,8 @@ export function ChoixEnvol({
           // Toucher la moitié gauche prend le dirigeable, la droite l'avion (s'ils sont là).
           const r = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect();
           const gauche = e.clientX - r.left < r.width / 2;
-          if (zep && (gauche || !av)) onChoisir('zep', style, zep);
-          else if (av) onChoisir('avion', style, av);
+          if (zep && (gauche || !av)) onChoisir('zep', style, vraie(nat.zep!));
+          else if (av) onChoisir('avion', style, vraie(nat.av!));
         }}
       />
       {erreur && <p class="carte info">{t('marine.pasDeWebgl')}</p>}
@@ -839,24 +825,26 @@ export function ChoixEnvol({
       <div class="envol-choix">
         {zep && (
           <div class="envol-appareil">
-            <span class="envol-nom">{t(NOM_STYLE[style])}</span>
             <div class="envol-ligne">
               <button class="choix mini" aria-label={t('envol.precedent')} onClick={() => changer(-1)}>
                 ‹
               </button>
-              <Bouton onClick={() => onChoisir('zep', style, zep)}>{VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t('envol.prendre')}</Bouton>
+              <span class="envol-nom">{t(NOM_STYLE[style])}</span>
               <button class="choix mini" aria-label={t('envol.suivant')} onClick={() => changer(1)}>
                 ›
               </button>
             </div>
+            <Bouton onClick={() => onChoisir('zep', style, vraie(nat.zep!))}>
+              {VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t('envol.prendre')}
+            </Bouton>
           </div>
         )}
         {av && (
           <div class="envol-appareil">
-            <span class="envol-nom">{t('envol.avion')}</span>
             <div class="envol-ligne">
-              <Bouton onClick={() => onChoisir('avion', style, av)}>✈︎ {t('envol.prendre')}</Bouton>
+              <span class="envol-nom">{t('envol.avion')}</span>
             </div>
+            <Bouton onClick={() => onChoisir('avion', style, vraie(nat.av!))}>✈︎ {t('envol.prendre')}</Bouton>
           </div>
         )}
       </div>

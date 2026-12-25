@@ -1,49 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { hausseEnvol, nouvelleNature, pisteEn, placerAvion, placerZeppelin, terrainDEnvol } from '../src/domaine/nature';
+import { COTE_ENVOL, EAU, sceneEnvol, terrainEnvol } from '../src/domaine/nature';
 
-// 6.75 : le terrain d'envol, vu de nos yeux (le dirigeable à gauche, l'avion à droite).
-const pays = (g: number) => {
-  let k = g;
-  const hasard = () => ((k = (k * 16807) % 2147483647), k / 2147483647);
-  let nat = nouvelleNature(hasard, 65, undefined, 1)!;
-  nat = { ...nat, zep: placerZeppelin(nat) };
-  nat = { ...nat, av: placerAvion(nat) };
-  return { ...nat, px: nat.zep!.x + 1, py: nat.zep!.y };
-};
+// 6.75, simplifié en 6.81 : le terrain d'envol mis en scène sur un pré plat.
 // De quel côté du regard est un point : < 0 à gauche, > 0 à droite.
 const cote = (o: { x: number; y: number }, regard: number, p: { x: number; y: number }) => -Math.sin(regard) * (p.x - o.x) + Math.cos(regard) * (p.y - o.y);
 
 describe("Le terrain d'envol", () => {
-  it('trouve toujours d’où les voir, le dirigeable à gauche et l’avion à droite', () => {
-    for (let g = 1; g <= 12; g++)
-      for (const large of [false, true]) {
-        const nat = pays(g);
-        const s = terrainDEnvol(nat, nat.zep, nat.av, large);
-        expect(s).toBeDefined();
-        expect(s!.zep).toBeDefined();
-        expect(s!.av).toBeDefined();
-        expect(s!.plus).toBeGreaterThanOrEqual(0);
-        expect(cote(s!.oeil, s!.regard, s!.zep!)).toBeLessThan(0);
-        expect(cote(s!.oeil, s!.regard, s!.av!)).toBeGreaterThan(0);
-        // L'avion qu'on a déplacé a une piste devant lui ; le dirigeable reste où il est garé.
-        if (s!.av !== nat.av) expect(pisteEn(nat, s!.av!.x, s!.av!.y, s!.av!.cap, 5)).toBe(true);
-        expect(s!.zep).toBe(nat.zep);
-      }
+  it('le dirigeable devant nous à gauche, l’avion à droite, le nez dans notre regard, en portrait comme en paysage', () => {
+    for (const large of [false, true]) {
+      const s = sceneEnvol(large);
+      expect(cote(s.oeil, s.regard, s.zep)).toBeLessThan(0);
+      expect(cote(s.oeil, s.regard, s.av)).toBeGreaterThan(0);
+      expect(s.av.cap).toBeCloseTo(s.regard);
+      // Devant nous, le dirigeable plus loin que l'avion.
+      const devant = (p: { x: number; y: number }) => Math.cos(s.regard) * (p.x - s.oeil.x) + Math.sin(s.regard) * (p.y - s.oeil.y);
+      expect(devant(s.zep)).toBeGreaterThan(devant(s.av));
+      expect(devant(s.av)).toBeGreaterThan(2);
+    }
   });
 
-  it('un seul appareil : on le regarde, lui', () => {
-    const nat = pays(3);
-    expect(terrainDEnvol(nat, nat.zep, undefined, false)?.av).toBeUndefined();
-    expect(terrainDEnvol(nat, undefined, nat.av, false)?.av).toBe(nat.av);
-    expect(terrainDEnvol(nat, undefined, undefined, false)).toBeUndefined();
-  });
-
-  it('monte l’œil juste ce qu’il faut par-dessus une butte', () => {
-    const plat = () => 0;
-    expect(hausseEnvol(plat, { x: 0, y: 0 }, 4, { x: 10, y: 0 }, 4)).toBe(0);
-    const butte = (x: number) => (Math.abs(x - 5) < 1 ? 30 : 0);
-    const h = hausseEnvol(butte, { x: 0, y: 0 }, 4, { x: 10, y: 0 }, 2);
-    expect(h).toBeGreaterThan(20);
-    expect(h).toBeLessThan(80);
+  it('un pré plat autour de nous, au-dessus de l’eau ; des collines au loin', () => {
+    const p = terrainEnvol();
+    expect(p.hm).toHaveLength(COTE_ENVOL * COTE_ENVOL);
+    const s = sceneEnvol(false);
+    const h = (x: number, y: number) => p.hm[Math.round(y) * COTE_ENVOL + Math.round(x)]!;
+    for (const q of [s.oeil, s.zep, s.av]) expect(h(q.x, q.y)).toBe(h(s.oeil.x, s.oeil.y));
+    expect(h(s.oeil.x, s.oeil.y)).toBeGreaterThan(EAU);
+    expect(Math.max(...p.hm)).toBeGreaterThan(h(s.oeil.x, s.oeil.y) + 30);
   });
 });
