@@ -50,8 +50,9 @@ export interface Nature {
   dir: number;
   /** Le feu est atteint. */
   arrive?: boolean;
-  /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. */
-  zep?: { x: number; y: number; cap: number; pose: boolean };
+  /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. 6.82 : son altitude
+   * (en mètres), quand on le retrouve en l'air (en revenant d'une montagne). */
+  zep?: { x: number; y: number; cap: number; pose: boolean; alt?: number };
   aBord?: boolean;
   /** 6.71 : le zeppelin moderne (par défaut), ou sa version steampunk (choisie en montant à bord). */
   zepStyle?: StyleDirigeable;
@@ -60,6 +61,12 @@ export interface Nature {
   aBordAvion?: boolean;
   /** 6.61 : la carte de cette Nature dans l'Atlas. */
   carteId?: string;
+  /** 6.82 : les mètres d'un cran de hauteur (2,6 par défaut) : les massifs des hautes montagnes voient plus grand. */
+  mpc?: number;
+  /** 6.82 : l'altitude (en mètres) ajoutée à tout le relief : un massif est perché sur son socle. */
+  socle?: number;
+  /** 6.82 : cette Nature est un massif régénéré sous le dirigeable (sa classe), et le pays où l'on reviendra. */
+  massif?: { classe: ClasseAltitude; plateforme: number; retour: Nature };
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */
@@ -394,4 +401,115 @@ export interface PlaceEnvol {
   x: number;
   y: number;
   cap: number;
+}
+
+// ---------------------------------------------------------------- 6.82 : les plateformes des hautes montagnes
+
+/** Le plafond du zeppelin et de la montgolfière (en mètres au-dessus de la mer). */
+export const PLAFOND_DIRIGEABLE = 3000;
+/** Plus près du sol que cela, on se pose sur le vrai relief (le rayon a touché le sol). */
+export const RAYON_SOL = 250;
+
+/** 6.82 : quand on se pose, un rayon part vers le bas : Sol, ou une plateforme de montagne selon notre altitude. */
+export type ClasseAltitude = 'sol' | 'bas' | 'moyen' | 'haut' | 'tresHaut';
+export const CLASSES_ALTITUDE: ClasseAltitude[] = ['sol', 'bas', 'moyen', 'haut', 'tresHaut'];
+/** Les seuils (altitude au-dessus de la mer) : en dessous de 700 m, la basse montagne ; puis 1 300 m, 2 100 m. */
+const SEUILS: [ClasseAltitude, number][] = [
+  ['bas', 700],
+  ['moyen', 1300],
+  ['haut', 2100],
+];
+/** De combien les sommets d'un massif dépassent sa plateforme, selon la classe. */
+const SURPLOMB: Record<Exclude<ClasseAltitude, 'sol'>, number> = { bas: 140, moyen: 220, haut: 300, tresHaut: 380 };
+/** Jusqu'où descendent les vallées du massif, sous la plateforme (puis la brume). */
+const VALLEES: Record<Exclude<ClasseAltitude, 'sol'>, number> = { bas: 300, moyen: 500, haut: 650, tresHaut: 800 };
+
+/** La classe d'un atterrissage : notre altitude (au-dessus de la mer), et notre hauteur au-dessus du sol. */
+export function classeAtterrissage(altitude: number, auDessusDuSol: number): ClasseAltitude {
+  if (auDessusDuSol <= RAYON_SOL) return 'sol';
+  for (const [c, s] of SEUILS) if (altitude < s) return c;
+  return 'tresHaut';
+}
+
+/** L'altitude (en mètres) d'un cran de hauteur, avec l'échelle d'une Nature. */
+export const altitudeCran = (h: number, mpc = 2.6, socle = 0) => socle + (Math.max(h, EAU - 6) - EAU) * mpc;
+
+const lisse = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * 6.82 : un massif régénéré sous le dirigeable. D'abord la plateforme (au centre, plate, à l'altitude `plateforme`
+ * en mètres), puis on comble : un rebord qui tombe, une couronne de sommets (certains plus hauts que nous, de la roche
+ * et des neiges), et des pentes qui descendent au loin jusqu'à la mer. L'échelle (les mètres d'un cran) suit la
+ * classe : plus on est haut, plus le paysage voit grand.
+ */
+export function genererMassif(h: Hasard, classe: Exclude<ClasseAltitude, 'sol'>, plateforme: number): Nature {
+  const n = 65;
+  const c = (n - 1) / 2;
+  const P = Math.max(60, plateforme);
+  // L'échelle : du fond des vallées (un cran au-dessus de l'eau) jusqu'aux plus hauts sommets (255).
+  const FOND = EAU + 5;
+  const mpc = (VALLEES[classe] + SURPLOMB[classe]) / (255 - FOND);
+  const socle = P - VALLEES[classe] - (FOND - EAU) * mpc;
+  const hp = Math.round(EAU + (P - socle) / mpc);
+  // Deux bruits, très lissés : des pentes de montagne, pas des aiguilles.
+  const adoucir = (v: number[], passes: number) => {
+    let g = v.slice();
+    for (let p = 0; p < passes; p++) {
+      const o = g.slice();
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          let s = 0;
+          let k = 0;
+          for (let dy = -2; dy <= 2; dy++)
+            for (let dx = -2; dx <= 2; dx++) {
+              const a = x + dx;
+              const b = y + dy;
+              if (a < 0 || b < 0 || a >= n || b >= n) continue;
+              s += o[b * n + a]!;
+              k++;
+            }
+          g[y * n + x] = s / k;
+        }
+    }
+    const mn = Math.min(...g);
+    const mx = Math.max(...g);
+    return g.map((x) => (x - mn) / (mx - mn || 1));
+  };
+  const bruit = adoucir(genererRelief(n, h, 0.62), 2);
+  const bruit2 = adoucir(genererRelief(n, h, 0.5), 3);
+  const hm: number[] = [];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const d = Math.hypot(x - c, y - c);
+      const b = bruit[y * n + x]!;
+      const b2 = bruit2[y * n + x]!;
+      if (d <= 3.3) {
+        hm.push(hp);
+        continue;
+      }
+      // Le rebord, puis les pentes qui descendent vers les vallées lointaines.
+      const rebord = hp - (6 + 8 * b2) * lisse(3.3, 7, d);
+      const fond = rebord + (FOND + 20 * b2 - rebord) * lisse(9, 30, d);
+      // La couronne de sommets : par endroits plus hauts que la plateforme (la roche, les neiges), ailleurs des cols.
+      const couronne = lisse(6, 13, d) * (1 - lisse(21, 31, d));
+      const sommet = hp - 25 + (255 - hp + 40) * (0.25 * b + 0.75 * b * b2 * 1.5);
+      hm.push(Math.max(FOND - 3, Math.min(255, Math.round(Math.max(fond, fond + (sommet - fond) * couronne)))));
+    }
+  const a = { x: Math.round(c), y: Math.round(c) };
+  // Le but (le feu) : le point praticable le plus haut, loin de la plateforme (un jour, l'entrée d'un donjon).
+  let b = { x: a.x + 6, y: a.y };
+  let meilleur = -1;
+  for (let y = 2; y < n - 2; y++)
+    for (let x = 2; x < n - 2; x++) {
+      const v = hm[y * n + x]!;
+      if (v <= EAU || v >= ROC || Math.hypot(x - c, y - c) < 8) continue;
+      if (v > meilleur) {
+        meilleur = v;
+        b = { x, y };
+      }
+    }
+  return { n, hm, a, b, px: a.x + 0.5, py: a.y + 0.5, dir: 0, mpc, socle };
 }

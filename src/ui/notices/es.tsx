@@ -1459,6 +1459,16 @@ export const CHAPITRES: Chapitre[] = [
             devuelve a la vista de pilotaje.
           </li>
           <li>
+            <strong>⛰ Las plataformas de alta montaña</strong> (6.82). El zepelín y la Questagolfière suben ahora hasta 3 000 m
+            de altitud (por encima de 800 m, + y − de la altitud van de 100 en 100 m; suben más deprisa para los grandes
+            cambios). Bajo la brújula: la altitud sobre el mar y la clase del momento: Suelo, Montaña baja, media, alta o muy
+            alta. «Posarse» lanza un rayo hacia abajo: a menos de 250 m del relieve, se posa en el suelo como antes; más arriba,
+            se regenera un macizo bajo nosotros, a nuestra altitud: primero una plataforma llana y transitable, luego cumbres
+            (roca y nieve, algunas más altas que nosotros) y valles que se pierden en la bruma de las alturas; cuanto más alto
+            se vuela, más grandioso es el paisaje. Allí nos posamos, se puede desembarcar y caminar por el macizo; «Despegar»
+            devuelve sobre el país, donde se dejó, a la misma altitud. El diario anota cada plataforma.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

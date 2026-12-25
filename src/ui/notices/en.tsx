@@ -1425,6 +1425,16 @@ export const CHAPITRES: Chapitre[] = [
             piloting view.
           </li>
           <li>
+            <strong>⛰ The high-mountain platforms</strong> (6.82). The zeppelin and the Questagolfière now climb up to
+            3,000 m above sea level (above 800 m, + and − of the altitude go in 100 m steps; they climb faster for big
+            changes). Under the compass: the altitude above sea level and the current class: Ground, Low, Middle, High or
+            Very high mountains. “Land” sends a beam downwards: within 250 m of the land, you set down on the ground as before;
+            higher up, a mountain range is regenerated below you, at your altitude: first a flat, walkable platform, then
+            peaks (rock and snow, some higher than you) and valleys fading into the mist of the heights; the higher you fly,
+            the grander the landscape. You set down there, you can disembark and walk on the range; “Take off” brings you back
+            above the land, where you left it, at the same altitude. The journal records each platform.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

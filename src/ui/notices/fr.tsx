@@ -1455,6 +1455,17 @@ export const CHAPITRES: Chapitre[] = [
             grossit ×2, ×4 ou ×6 (− et + pour changer). « Quitter l’intérieur » ramène à la vue du pilotage.
           </li>
           <li>
+            <strong>⛰ Les plateformes des hautes montagnes</strong> (6.82). Le zeppelin et la Questagolfière montent
+            désormais jusqu’à 3 000 m d’altitude (au-delà de 800 m, + et − de l’altitude vont par paliers de 100 m ; ils
+            montent plus vite pour les grands écarts). Sous la boussole, l’altitude au-dessus de la mer et la classe du
+            moment : Sol, Basse, Moyenne, Haute ou Très haute montagne. « Se poser » envoie un rayon vers le bas : à moins de
+            250 m du relief, on se pose sur le sol comme avant ; plus haut, un massif se régénère sous nous, à notre
+            altitude : d’abord une plateforme plate et praticable, puis des sommets (de la roche et des neiges, certains
+            plus hauts que nous) et des vallées qui se perdent dans la brume des hauteurs ; plus on vole haut, plus le
+            paysage voit grand. On s’y pose, on peut débarquer et marcher sur le massif ; « Décoller » ramène au-dessus du
+            pays, là où on l’avait quitté, à la même altitude. Le journal note chaque plateforme.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

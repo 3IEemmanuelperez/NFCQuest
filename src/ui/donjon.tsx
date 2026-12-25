@@ -2833,7 +2833,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
 
 export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -2940,10 +2940,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   if (vue.type === 'jeu' && (vue.d.nature?.aBord || vue.d.nature?.aBordAvion))
     return (
       <PartieZeppelin
-        key={`${vue.d.id}-${vue.d.nature.aBordAvion ? 'avion' : 'zep'}`}
+        key={`${vue.d.id}-${vue.d.nature.aBordAvion ? 'avion' : 'zep'}-${vue.cle ?? 0}`}
         appareil={vue.d.nature.aBordAvion ? 'avion' : 'zep'}
         initial={vue.d}
         {...(vue.envol ? { envol: true } : {})}
+        {...(vue.atterrir ? { atterrir: true } : {})}
+        // 6.82 : vers une plateforme de montagne (un massif régénéré), ou de retour au pays.
+        onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : {}) })}
         onDebarquer={(d) => setVue({ type: 'jeu', d })}
         onSortir={() => {
           void recharger();

@@ -13,6 +13,7 @@ import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
+import { altitudeCran, classeAtterrissage, genererMassif, PLAFOND_DIRIGEABLE, type ClasseAltitude } from '../domaine/nature';
 import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
 import { COTES_AILERON, lireAileron } from '../domaine/aileron';
@@ -107,8 +108,14 @@ export function PartieZeppelin({
   onDebarquer,
   onSortir,
   appareil = 'zep',
+  atterrir,
+  onChangerCarte,
 }: {
   initial: Donjon;
+  /** 6.82 : on arrive au-dessus d'une plateforme de montagne (un massif régénéré) : on s'y pose aussitôt. */
+  atterrir?: boolean;
+  /** 6.82 : on change de carte (vers un massif, ou de retour au pays) : la partie se relance sur la nouvelle. */
+  onChangerCarte?: (d: Donjon, mode: 'atterrir' | 'reprendre') => void;
   /** 6.70 : le zeppelin, ou l'avion. */
   appareil?: 'zep' | 'avion';
   /** On vient d'embarquer : il décolle de lui-même. */
@@ -137,12 +144,16 @@ export function PartieZeppelin({
   const noms = Q ? nomsVaisseau(nat.zepStyle!) : {};
   /** Un texte de ce qu'on pilote, avec le nom du vaisseau s'il en faut un. */
   const tq = (cle: string, v: Record<string, string | number> = {}) => t(k(cle), { ...noms, ...v } as never);
-  const z0 = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
+  const z0: { x: number; y: number; cap: number; pose: boolean; alt?: number } = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
   const poseH = A ? POSE_AVION : POSE;
+  /** 6.82 : le zeppelin et la montgolfière montent jusqu'à 3 000 m, et se posent sur les plateformes des montagnes. */
+  const DIRIG = !A && !Q;
+  const ajoutMax = A ? 1200 : DIRIG ? PLAFOND_DIRIGEABLE - CROISIERE : 630;
+  const sol0 = solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE);
   const vol = useRef({
     x: z0.x * METRES_PAR_CASE,
     z: z0.y * METRES_PAR_CASE,
-    y: solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE) + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
+    y: z0.alt ?? sol0 + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
     cap: z0.cap,
     allure: 0,
     vitesse: 0,
@@ -154,9 +165,9 @@ export function PartieZeppelin({
     roulis: 0,
     tangage: A && z0.pose ? ASSIETTE_SOL : 0,
     /** 6.76 : ce qu'on ajoute (ou retire) à l'altitude de croisière, en mètres ; jamais sous le plancher. */
-    ajout: 0,
+    ajout: z0.alt && !z0.pose ? Math.max(40 - CROISIERE, Math.min(ajoutMax, Math.round((z0.alt - sol0 - CROISIERE) / 30) * 30)) : 0,
   });
-  const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
+  const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, mer: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
   /** 6.81 : la visite de l'intérieur (steampunk), pendant que l'appareil continue sa route. */
   const visite = useRef(nouvelleVisite(interieurDe(A ? 'avion' : 'zep', nat.zepStyle)));
@@ -174,11 +185,13 @@ export function PartieZeppelin({
     Object.assign(camera.current, { retour: true, but: angleCamera(n, CAM) });
   };
   /** 6.76 : monter ou descendre (en vol), par paliers ; le plancher et le plafond tiennent. */
-  const [ajout, setAjout] = useState(0);
+  const [ajout, setAjout] = useState(vol.current.ajout);
   const altitude = (d: number) => {
     const v = vol.current;
     if (v.phase !== 'vol') return;
-    const [bas, haut, pas] = A ? [60 - CROISIERE_AVION, 1200, 60] : [40 - CROISIERE, 630, 30];
+    // Au-delà de 800 m, le dirigeable monte par paliers de 100 m.
+    const grand = DIRIG && (d > 0 ? v.ajout >= 630 : v.ajout > 630);
+    const [bas, haut, pas] = A ? [60 - CROISIERE_AVION, ajoutMax, 60] : [40 - CROISIERE, ajoutMax, grand ? 100 : 30];
     const a = Math.max(bas, Math.min(haut, v.ajout + d * pas));
     if (a === v.ajout) return;
     v.ajout = a;
@@ -216,9 +229,36 @@ export function PartieZeppelin({
     vol.current.phase = p;
     vol.current.debutPhase = horloge.current;
   };
+  /** 6.82 : vers un massif régénéré : la plateforme d'abord, à 45 m sous nous ; la partie se relance au-dessus d'elle. */
+  const versPlateforme = async (cl: Exclude<ClasseAltitude, 'sol'>) => {
+    const v = vol.current;
+    v.allure = 0;
+    const m = genererMassif(Math.random, cl, v.y - 45);
+    const hp = m.hm[m.a.y * m.n + m.a.x]!;
+    const plateforme = Math.round(altitudeCran(hp, m.mpc, m.socle));
+    const retour: Nature = { ...naturePresente(), zep: { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: false, alt: v.y }, aBord: true };
+    const massif: Nature = {
+      ...m,
+      ...(nat.zepStyle ? { zepStyle: nat.zepStyle } : {}),
+      zep: { x: m.a.x + 0.5, y: m.a.y + 0.5, cap: v.cap, pose: false, alt: plateforme + 45 },
+      aBord: true,
+      massif: { classe: cl, plateforme, retour },
+    };
+    void noterDonjon(base, t('massif.journal', { nom: initial.nom, classe: t(`massif.classe.${cl}`).toLocaleLowerCase(), m: plateforme.toLocaleString() }), 'lieu');
+    const d = await enregistrerDonjon(base, { ...initial, nature: massif });
+    onChangerCarte?.(d, 'atterrir');
+  };
+  /** 6.82 : quitter le massif : on retrouve le pays, et le dirigeable en l'air, là où il l'avait laissé. */
+  const quitterMassif = async () => {
+    const r = nat.massif!.retour;
+    void noterDonjon(base, t('massif.journalRetour', { nom: initial.nom }), 'lieu');
+    const d = await enregistrerDonjon(base, { ...initial, nature: { ...r, aBord: true } });
+    onChangerCarte?.(d, 'reprendre');
+  };
   const decoller = () => {
     const v = vol.current;
     if (v.phase !== 'pose') return;
+    if (nat.massif && onChangerCarte && !A) return void quitterMassif();
     // 6.81 : on le prend en main déjà en l'air, là où le relief ne peut plus le gêner : le dirigeable vers
     // 100 m, l'avion vraiment en vol, quelques instants après avoir quitté la piste.
     const sol = solEn(nat, v.x, v.z);
@@ -240,6 +280,12 @@ export function PartieZeppelin({
       setMessage(t('avion.atterrissage'));
       return;
     }
+    // 6.82 : le rayon sonde le vide sous nous : près du sol, on se pose sur le relief ; plus haut, une plateforme
+    // de montagne se régénère sous nous, à notre altitude.
+    if (DIRIG && onChangerCarte) {
+      const cl = classeAtterrissage(v.y, v.y - solEn(nat, v.x, v.z));
+      if (cl !== 'sol') return void versPlateforme(cl);
+    }
     if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(tq('pasIci'));
     v.allure = 0;
     changerPhase('atterrissage');
@@ -247,6 +293,12 @@ export function PartieZeppelin({
   };
   useEffect(() => {
     if (envol) decoller();
+    else if (atterrir && vol.current.phase === 'vol') {
+      // On arrive au-dessus de la plateforme : on s'y pose.
+      vol.current.allure = 0;
+      changerPhase('atterrissage');
+      if (nat.massif) setMessage(t('massif.descente', { classe: t(`massif.classe.${nat.massif.classe}`).toLocaleLowerCase(), m: nat.massif.plateforme.toLocaleString() }));
+    } else if (nat.massif === undefined && z0.alt && !z0.pose) setMessage(t('massif.retour'));
   }, []);
 
   useEffect(() => {
@@ -421,8 +473,11 @@ export function PartieZeppelin({
             setMessage(tq('enRoute'));
           }
         } else if (v.phase === 'vol') {
-          const visee = devant + CROISIERE + v.ajout;
-          v.y += Math.max(-2.5, Math.min(3.5, (visee - v.y) * 0.25)) * dt;
+          const visee = DIRIG ? Math.min(PLAFOND_DIRIGEABLE, devant + CROISIERE + v.ajout) : devant + CROISIERE + v.ajout;
+          // Pour les grands écarts (vers les hautes montagnes), il monte et descend plus vite.
+          const montee = DIRIG ? Math.min(16, 3.5 + Math.max(0, visee - v.y) * 0.012) : 3.5;
+          const descente = DIRIG ? Math.min(12, 2.5 + Math.max(0, v.y - visee) * 0.01) : 2.5;
+          v.y += Math.max(-descente, Math.min(montee, (visee - v.y) * 0.25)) * dt;
           v.y = Math.max(v.y, sol + 40);
         } else if (v.phase === 'atterrissage') {
           v.y -= Math.min(Q ? 9 : 3.2, Math.max(0.6, (v.y - sol - POSE) * (Q ? 0.12 : 0.06))) * dt;
@@ -510,7 +565,8 @@ export function PartieZeppelin({
         zenith: melanger(as.zenith, gris, mt.gris),
         horizon: melanger(as.horizon, gris, mt.gris * 0.85),
         nuit: as.nuit,
-        visibilite: Math.min(9000, mt.visibilite * 0.6),
+        // 6.82 : sur un massif, la brume des hauteurs cache les lointains (et les bords du monde).
+        visibilite: Math.min(nat.massif ? 1500 : 9000, mt.visibilite * 0.6),
         couverture: mt.couverture,
         zep: { pos: [v.x, v.y, v.z], cap: v.cap, tangage, roulis, helices },
         appareil,
@@ -529,7 +585,7 @@ export function PartieZeppelin({
       if (b) peindreBoussole(b, v.cap + Math.PI / 2);
       if (ms - affiche > 250) {
         affiche = ms;
-        setHud({ phase: v.phase, allure: v.allure, alt: Math.round(v.y - sol), kmh: Math.round(v.vitesse * 3.6), cap: v.cap, x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE });
+        setHud({ phase: v.phase, allure: v.allure, alt: Math.round(v.y - sol), mer: Math.round(v.y), kmh: Math.round(v.vitesse * 3.6), cap: v.cap, x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE });
       }
     };
     id = requestAnimationFrame(boucle);
@@ -625,6 +681,12 @@ export function PartieZeppelin({
             {typeMeteo ? ` · ${nomType(typeMeteo)}` : ''}
           </p>
           <p class="contexte">{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: feu.toLocaleString() })}</p>
+          {DIRIG && (
+            <p class="contexte">
+              ⛰ {t('massif.altitudeMer', { m: hud.mer.toLocaleString() })}
+              {hud.phase === 'vol' ? ` · ${t(`massif.classe.${classeAtterrissage(hud.mer, hud.alt)}`)}` : nat.massif ? ` · ${t(`massif.classe.${nat.massif.classe}`)}` : ''}
+            </p>
+          )}
         </div>
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
@@ -692,7 +754,7 @@ export function PartieZeppelin({
             −
           </button>
           <span class="double-reglage-nom">{(A ? CROISIERE_AVION : CROISIERE) + ajout} m</span>
-          <button class="choix mini" aria-label={t('zep.monter')} onClick={() => altitude(1)} disabled={!enVol || ajout >= (A ? 1200 : 630)}>
+          <button class="choix mini" aria-label={t('zep.monter')} onClick={() => altitude(1)} disabled={!enVol || ajout >= ajoutMax}>
             +
           </button>
         </span>

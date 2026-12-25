@@ -11,12 +11,14 @@ type M4 = Float32Array;
 
 /** L'échelle des hauteurs : un cran de la carte (0 à 255) vaut tant de mètres ; l'eau est à zéro. */
 export const METRES_PAR_CRAN = 2.6;
-export const altitudeSol = (h: number) => (Math.max(h, EAU - 6) - EAU) * METRES_PAR_CRAN;
+export const altitudeSol = (h: number, mpc = METRES_PAR_CRAN, socle = 0) => socle + (Math.max(h, EAU - 6) - EAU) * mpc;
 /** Le sol (en mètres) sous un point du monde (x est, z sud, en mètres). */
-export function solEn(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, x: number, z: number): number {
+export function solEn(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>, x: number, z: number): number {
   const cx = x / METRES_PAR_CASE - 0.5;
   const cz = z / METRES_PAR_CASE - 0.5;
-  return adoucirBord(altitudeSol(hauteurEn(nat.hm, nat.n, cx, cz, lignesDe(nat))), Math.min(cx, cz, nat.n - 1 - cx, lignesDe(nat) - 1 - cz));
+  const y = altitudeSol(hauteurEn(nat.hm, nat.n, cx, cz, lignesDe(nat)), nat.mpc, nat.socle);
+  // 6.82 : un massif (perché, sur son socle) ne plonge pas dans la mer à ses bords : la brume les cache.
+  return nat.socle !== undefined ? y : adoucirBord(y, Math.min(cx, cz, nat.n - 1 - cx, lignesDe(nat) - 1 - cz));
 }
 
 /** Au bord du monde, le relief descend doucement dans la mer (sur huit cases), au lieu d'une falaise coupée net. */
@@ -113,7 +115,7 @@ export function couleurRelief(h: number, pente: number, x: number, y: number): V
 }
 
 /** Le relief : une grille (décimée pour rester légère), ses normales, ses couleurs ; un ourlet sous les bords. */
-function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): { sommets: Float32Array; indices: Uint16Array } {
+function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>): { sommets: Float32Array; indices: Uint16Array } {
   const n = nat.n;
   const nh = lignesDe(nat);
   const pas = Math.max(1, Math.ceil(Math.max(n, nh) / 150));
@@ -127,9 +129,11 @@ function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh'>): { sommets: Floa
       const y = j * pas;
       const h = H(x, y);
       // Au bord du monde, le relief plonge dans la mer (pour qu'on ne voie pas une falaise coupée net).
-      const yy = adoucirBord(altitudeSol(h), Math.min(x, y, n - 1 - x, nh - 1 - y));
-      const gx = (H(x + 1, y) - H(x - 1, y)) * METRES_PAR_CRAN;
-      const gz = (H(x, y + 1) - H(x, y - 1)) * METRES_PAR_CRAN;
+      const y0 = altitudeSol(h, nat.mpc, nat.socle);
+      const yy = nat.socle !== undefined ? y0 : adoucirBord(y0, Math.min(x, y, n - 1 - x, nh - 1 - y));
+      const mpc = nat.mpc ?? METRES_PAR_CRAN;
+      const gx = (H(x + 1, y) - H(x - 1, y)) * mpc;
+      const gz = (H(x, y + 1) - H(x, y - 1)) * mpc;
       const nn = norm([-gx, 2 * METRES_PAR_CASE, -gz]);
       const pente = Math.hypot(gx, gz) / (2 * METRES_PAR_CASE);
       const c = couleurRelief(h, pente, x, y);
@@ -159,7 +163,7 @@ function distanceAuSegment(x: number, z: number, c: Clairiere): number {
 }
 
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
-function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, clairieres: Clairiere[] = []): Float32Array {
+function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle'>, clairieres: Clairiere[] = []): Float32Array {
   const m = new Maille();
   const n = nat.n;
   const nh = lignesDe(nat);
@@ -179,7 +183,7 @@ function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, clairieres: Clai
       const wx = (x + bruit(y, x) - 0.5) * METRES_PAR_CASE;
       const wz = (y + bruit(x + 3, y) - 0.5) * METRES_PAR_CASE;
       if (clairieres.some((c) => distanceAuSegment(wx, wz, c) < c.r)) continue;
-      const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh)) - 1;
+      const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh), nat.mpc, nat.socle) - 1;
       const haut = 9 + bruit(x * 2, y) * 9;
       const r = haut * 0.32;
       const vert = mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], bruit(y * 3, x));
