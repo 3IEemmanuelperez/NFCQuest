@@ -1509,6 +1509,16 @@ export const CHAPITRES: Chapitre[] = [
             sont dans le jeu. Une règle de Questaria : vingt tours sans une mise à mort, et la partie est nulle.
           </li>
           <li>
+            <strong>🌀 Les galaxies et l’hyperespace</strong> (6.87). Dans l’espace, le bouton « 🌀 Hyperespace » liste
+            huit galaxies, toujours les mêmes pour un même donjon, rangées par distance : deux proches, deux distantes, deux
+            lointaines, deux très lointaines. Le saut se vit en temps réel : 5, 10, 20 ou 30 minutes (pour rentrer, la
+            distance d’où l’on vient) ; on file dans le tunnel de lumière, on peut sortir et revenir, le vaisseau poursuit sa
+            course. Et pendant le voyage, Orbites vous attend, en hologrammes. À l’arrivée, une autre galaxie : son ciel, son
+            étoile, son système de planètes à découvrir et où se poser ; au loin, la nôtre, petite tache pâle. Les astres
+            découverts deviennent des lieux, comme chez nous ; pour rentrer sur notre monde, un saut vers « notre
+            galaxie ».
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

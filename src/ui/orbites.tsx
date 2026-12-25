@@ -203,6 +203,7 @@ export function Orbites({ habit, onFermer }: { habit: HabitOrbites; onFermer: ()
           </div>
         </div>
       )}
+      {p && p.gagnant === undefined && p.trait === 0 && !p.poussee && actionsPossibles(p).length > 0 && choisie === undefined && recit.length === 0 && <p class="contexte orbites-fiche">{t('orbites.aide')}</p>}
       {sel && (
         <p class="orbites-fiche">
           {ESPECES[sel.espece].icone} <strong>{nomDe(sel)}</strong> · {t('orbites.caracs', { ...ESPECES[sel.espece] })}
@@ -219,7 +220,6 @@ export function Orbites({ habit, onFermer }: { habit: HabitOrbites; onFermer: ()
             {t('orbites.nouvelle')}
           </button>
         )}
-        {p && p.gagnant === undefined && p.trait === 0 && !p.poussee && actionsPossibles(p).length > 0 && mode === 'ordi' && choisie === undefined && <span class="contexte">{t('orbites.aide')}</span>}
         <button class={regles ? 'choix mini actif' : 'choix mini'} aria-pressed={regles} onClick={() => setRegles(!regles)}>
           {t('orbites.regles')}
         </button>

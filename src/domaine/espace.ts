@@ -36,6 +36,16 @@ export interface Systeme {
   graine: number;
   etoile: { rayon: number; couleur: Rgb };
   corps: Corps[];
+  /** 6.87 : le ciel de sa galaxie (l'écharpe, son cœur, son axe ; au loin, la nôtre). */
+  ciel?: CielGalaxie;
+}
+
+export interface CielGalaxie {
+  voie: Rgb;
+  coeur: Rgb;
+  axe: V3;
+  /** Une autre galaxie, petite tache au loin (direction, éclat). */
+  lointaine?: { dir: V3; eclat: number };
 }
 
 /** Où l'on en est dans l'espace (gardé dans la Nature d'où l'on est parti). */
@@ -56,6 +66,12 @@ export interface EtatEspace {
   lieux: Record<string, string>;
   /** Le style du vaisseau. */
   style: string;
+  /** 6.87 : la galaxie où l'on est (absente : la nôtre), celles déjà visitées, un saut en cours, et la sortie
+   * d'hyperespace toute fraîche (pour l'annoncer). */
+  galaxie?: string;
+  visitees?: string[];
+  saut?: { vers: string; debut: number; fin: number };
+  sortie?: boolean;
 }
 
 /** L'écart moyen entre deux planètes voisines (km). */
@@ -114,7 +130,8 @@ type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
  * Le système d'une Nature : toujours le même pour la même graine. Notre planète (tellurique, avec le nom de la
  * Nature), et ses voisines ; les géantes plutôt au loin, avec anneaux souvent ; des lunes ; des ceintures.
  */
-export function genererSysteme(g: number, nomMaison: string, monde: FabriqueMonde): Systeme {
+export function genererSysteme(g: number, nomMaison: string | undefined, monde: FabriqueMonde, options: { prefixe?: string; etoile?: Rgb; ciel?: CielGalaxie } = {}): Systeme {
+  const pre = options.prefixe ?? '';
   const h = graine(g);
   const n = 5 + Math.floor(h() * 5);
   const maison = 1 + Math.floor(h() * 2);
@@ -132,8 +149,8 @@ export function genererSysteme(g: number, nomMaison: string, monde: FabriqueMond
     const m = monde(h, sorte);
     const avecAnneaux = geante ? h() < 0.7 : h() < 0.15;
     const p: Corps = {
-      id: `c${i}`,
-      nom: i === maison ? nomMaison : nomAuHasard(h),
+      id: `${pre}c${i}`,
+      nom: i === maison && nomMaison ? nomMaison : nomAuHasard(h),
       sorte,
       rayon,
       pos,
@@ -141,7 +158,7 @@ export function genererSysteme(g: number, nomMaison: string, monde: FabriqueMond
       posable: !geante,
       ...(avecAnneaux ? { anneaux: { interieur: rayon * (1.35 + h() * 0.2), exterieur: rayon * (2.0 + h() * 0.6), couleur: (m.palette.anneaux ?? [222, 200, 168]) as Rgb } } : {}),
       ...(h() < 0.3 ? { asteroides: true } : {}),
-      ...(i === maison ? { maison: true } : {}),
+      ...(i === maison && nomMaison ? { maison: true } : {}),
     };
     corps.push(p);
     // Les lunes : une à trois pour une géante, parfois une pour une planète rocheuse.
@@ -150,7 +167,7 @@ export function genererSysteme(g: number, nomMaison: string, monde: FabriqueMond
       const d = rayon * (p.anneaux ? 3.2 : 2.6) + rayon * (1.6 + h() * 1.4) * (k + 1);
       const b = h() * Math.PI * 2;
       corps.push({
-        id: `c${i}l${k}`,
+        id: `${pre}c${i}l${k}`,
         nom: `${p.nom} ${ROMAINS[k]}`,
         sorte: 'lune',
         rayon: 28 + h() * 34,
@@ -161,28 +178,35 @@ export function genererSysteme(g: number, nomMaison: string, monde: FabriqueMond
       });
     }
   }
-  return { graine: g, etoile: { rayon: 2600, couleur: [255, 236, 200] }, corps };
+  return { graine: g, etoile: { rayon: 2600, couleur: options.etoile ?? [255, 236, 200] }, corps, ...(options.ciel ? { ciel: options.ciel } : {}) };
 }
 
 export const maisonDe = (s: Systeme) => s.corps.find((c) => c.maison)!;
 
 /** Le départ : en orbite haute au-dessus de notre planète, le dos tourné vers elle. */
 export function etatDeDepart(s: Systeme, style: string, avant?: EtatEspace): EtatEspace {
-  const m = maisonDe(s);
+  return etatPres(s, maisonDe(s), style, avant);
+}
+
+/** En orbite haute près d'un astre, côté jour, lui sur le côté (le départ, ou la sortie d'un saut). */
+export function etatPres(s: Systeme, m: Corps, style: string, avant?: EtatEspace): EtatEspace {
   const dir = norm([m.pos[0], 0, m.pos[2]]);
   // Côté jour, entre notre monde et l'étoile : en sortant des nuages, on le voit, éclairé, sur le côté.
   const pos: V3 = [m.pos[0] - dir[0] * m.rayon * 3.4, m.pos[1] + m.rayon * 0.5, m.pos[2] - dir[2] * m.rayon * 3.4];
   return {
     actif: true,
-    graine: s.graine,
+    // (La graine reste celle de notre système : c'est d'elle que naissent les galaxies voisines.)
+    graine: avant?.graine ?? s.graine,
     pos,
     cap: Math.atan2(dir[2], dir[0]) + 0.42,
     site: -0.1,
     gaz: 0,
     duree: avant?.duree ?? 5,
-    decouvertes: avant?.decouvertes ?? [m.id],
+    decouvertes: avant ? (avant.decouvertes.includes(m.id) ? avant.decouvertes : [...avant.decouvertes, m.id]) : [m.id],
     lieux: avant?.lieux ?? {},
     style,
+    ...(avant?.galaxie ? { galaxie: avant.galaxie } : {}),
+    ...(avant?.visitees ? { visitees: avant.visitees } : {}),
   };
 }
 

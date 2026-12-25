@@ -11,7 +11,6 @@ import {
   cielDe,
   DUREE_MAX,
   DUREE_MIN,
-  genererSysteme,
   peutSePoserSur,
   plusProche,
   RAYONS_POSER,
@@ -29,6 +28,9 @@ import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Bouton } from './commun';
 import { genererMonde } from './monde';
+import { arrivee as arriveeSaut, dureeSaut, galaxieDe, galaxiesDe, lancerSaut, MAISON, systemeDe, type Galaxie } from '../domaine/galaxies';
+import { Hyperespace } from './hyperespace';
+import { Orbites } from './orbites';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
@@ -36,6 +38,7 @@ import { usePleinEcran } from './pleinEcran';
 /** Le nom d'une sorte d'astre. */
 export const nomSorte = (c: Pick<Corps, 'sorte'>) => t(`espace.sorte.${c.sorte}` as 'espace.sorte.lune');
 
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const km = (d: number) => (d >= 1000 ? `${(d / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 })} Mm` : `${Math.round(d).toLocaleString()} km`);
 
 /** Un hasard qui se répète, tiré d'une graine (le relief d'un astre est toujours le même). */
@@ -46,7 +49,10 @@ const hasardDe = (g: number) => {
 
 export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { initial: Donjon; arrivee?: boolean; onChangerCarte: (d: Donjon, mode: 'atterrir' | 'retourEspace') => void; onSortir: () => void }) {
   const nat = initial.nature!;
-  const sys = useMemo(() => genererSysteme(nat.espace!.graine, initial.nom, genererMonde), []);
+  const sys = useMemo(() => systemeDe(nat.espace!.graine, nat.espace!.galaxie, initial.nom, genererMonde), []);
+  const galaxies = useMemo(() => galaxiesDe(nat.espace!.graine), []);
+  const ici = galaxieDe(nat.espace!.graine, nat.espace!.galaxie);
+  const nomGalaxie = (g: Galaxie) => (g.nom ? t('galaxie.nom', { nom: g.nom }) : t('galaxie.notre'));
   const etat = useRef<EtatEspace>(nat.espace!);
   const toile = useRef<HTMLCanvasElement>(null);
   const tourne = useRef({ cap: 0, site: 0 });
@@ -54,7 +60,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const viseRef = useRef<string | undefined>(undefined);
   viseRef.current = vise;
   const [hud, setHud] = useState({ v: 0, proche: sys.corps[0]!.nom, sorte: sys.corps[0]!, dist: 0 });
-  const [message, setMessage] = useState<string>(arrivee ? t('espace.arrivee') : undefined!);
+  const [message, setMessage] = useState<string>(nat.espace!.sortie ? t('galaxie.sortie', { nom: nomGalaxie(ici) }) : arrivee ? t('espace.arrivee') : undefined!);
+  /** 6.87 : l'hyperespace : la liste des galaxies, le saut choisi (à confirmer), le saut en cours, le plateau. */
+  const [hyper, setHyper] = useState(false);
+  const [versSaut, setVersSaut] = useState<Galaxie>();
+  const [saut, setSaut] = useState(nat.espace!.saut);
+  const [reste, setReste] = useState(0);
+  const [jeu, setJeu] = useState(false);
+  const sortie = useRef(Boolean(nat.espace!.sortie));
   const [poser, setPoser] = useState<Corps>();
   const pe = usePleinEcran(Boolean(poser));
   // On repart d'un astre : il ne nous redemande pas de nous y poser tant qu'on ne s'en est pas éloigné.
@@ -71,7 +84,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const [fondu, setFondu] = useState(0);
   const camera = useRef({ yaw: 0, haut: 0.18, glisse: false, x: 0, y: 0 });
 
-  const garder = () => enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+  const garder = () => {
+    // La sortie d'hyperespace n'est annoncée qu'une fois.
+    if (etat.current.sortie) {
+      const { sortie: _, ...e } = etat.current;
+      etat.current = e;
+    }
+    return enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+  };
   useEffect(() => {
     const id = setInterval(() => void garder(), 3000);
     return () => {
@@ -94,7 +114,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       eau: c.sorte === 'oceane',
       planete: c.sorte === 'lune' ? 'desertique' : c.sorte,
       monde: c.monde,
-      notes: t('espace.noteLieu', { sorte: nomSorte(c), systeme: initial.nom }),
+      notes: ici.nom ? t('galaxie.noteLieu', { sorte: nomSorte(c), galaxie: nomGalaxie(ici) }) : t('espace.noteLieu', { sorte: nomSorte(c), systeme: initial.nom }),
       visites: [],
       creeLe: new Date().toISOString(),
     };
@@ -102,6 +122,38 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     etat.current = { ...etat.current, lieux: { ...etat.current.lieux, [c.id]: lieu.id } };
     void noterDonjon(base, t('espace.journalDecouverte', { nom: c.nom, sorte: nomSorte(c) }), 'lieu');
   };
+
+  /** 6.87 : sauter dans l'hyperespace (le voyage se vit en temps réel ; on peut sortir et revenir, il continue). */
+  const sauter = async (g: Galaxie) => {
+    setVersSaut(undefined);
+    setHyper(false);
+    setPoser(undefined);
+    if (visite.current.actif) (visite.current.actif = false), setDedans(false);
+    etat.current = lancerSaut(etat.current, etat.current.graine, g.id, Date.now());
+    setSaut(etat.current.saut);
+    void noterDonjon(base, t('galaxie.journalSaut', { de: nomGalaxie(ici), vers: nomGalaxie(g), n: dureeSaut(ici, g) }), 'lieu');
+    await garder();
+  };
+  // Le compte à rebours ; à l'heure dite, la sortie d'hyperespace, dans l'autre galaxie.
+  useEffect(() => {
+    if (!saut) return;
+    let fini = false;
+    const tic = async () => {
+      const r = saut.fin - Date.now();
+      setReste(Math.max(0, r));
+      if (r > 0 || fini) return;
+      fini = true;
+      const vers = galaxieDe(etat.current.graine, saut.vers);
+      const sys2 = systemeDe(etat.current.graine, saut.vers === MAISON ? undefined : saut.vers, initial.nom, genererMonde);
+      etat.current = arriveeSaut(etat.current, sys2, saut.vers);
+      void noterDonjon(base, t('galaxie.journalArrivee', { nom: nomGalaxie(vers) }), 'lieu');
+      const d = await enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+      onChangerCarte(d, 'retourEspace');
+    };
+    void tic();
+    const id = setInterval(() => void tic(), 1000);
+    return () => clearInterval(id);
+  }, [saut]);
 
   /** Se poser : sur notre planète, on rentre ; ailleurs, une plateforme sur un terrain à ses couleurs. */
   const sePoser = async (c: Corps) => {
@@ -155,7 +207,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       const dt = Math.min(0.1, (ms - avant) / 1000);
       avant = ms;
       const cible = viseRef.current ? sys.corps.find((x) => x.id === viseRef.current) : undefined;
-      etat.current = voler(etat.current, sys, dt, tourne.current, cible?.pos);
+      if (!etat.current.saut) etat.current = voler(etat.current, sys, dt, tourne.current, cible?.pos);
       const e = etat.current;
       const a = avantDe(e.cap, e.site);
       const vis = visite.current;
@@ -196,7 +248,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         const s: V3 = [(etoile[0] * Math.cos(e.cap) + etoile[2] * Math.sin(e.cap)) / l, etoile[1] / l, (-etoile[0] * Math.sin(e.cap) + etoile[2] * Math.cos(e.cap)) / l];
         dessinerVisite(vis, { soleil: s, coulSoleil: [1, 0.93, 0.8], ciel: [0.05, 0.06, 0.1], nuit: 0.7, t: (ms - t0) / 1000 }, L, H);
       }
-      if (ms - affiche > 300) {
+      if (ms - affiche > 300 && !etat.current.saut) {
         affiche = ms;
         const p = plusProche(sys, e.pos);
         setHud({ v: vitesse(e.gaz, e.duree, p.surface), proche: p.corps.nom, sorte: p.corps, dist: p.surface });
@@ -279,6 +331,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   return (
     <section class="ecran donjon espace">
       <h1>{initial.nom}</h1>
+      {ici.nom && <p class="contexte espace-galaxie">🌌 {majuscule(nomGalaxie(ici))} · {t(`galaxie.classe.${ici.classe}` as 'galaxie.classe.proche')}</p>}
       <div class="marine-infos">
         <p>
           <strong>{hud.v >= 1 ? `${hud.v.toFixed(1)} km/s` : `${Math.round(hud.v * 1000)} m/s`}</strong> · {t('espace.gaz', { n: e.gaz * 10 })}
@@ -293,9 +346,20 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         {pe.boutons}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {arrivee && <div class="arrivee-espace" aria-hidden="true" />}
+        {saut && <Hyperespace debut={saut.debut} />}
+        {sortie.current && <div class="sortie-hyperespace" aria-hidden="true" />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
-      {poser && (
+      {saut && (
+        <div class="carte hyper-saut">
+          <p class="meteo-titre">🌀 {t('galaxie.enRoute', { nom: nomGalaxie(galaxieDe(etat.current.graine, saut.vers)) })}</p>
+          <p class="hyper-reste">{t('galaxie.reste', { t: `${Math.floor(reste / 60000)}:${String(Math.floor((reste % 60000) / 1000)).padStart(2, '0')}` })}</p>
+          <p class="contexte">{t('galaxie.patience')}</p>
+          <Bouton onClick={() => setJeu(true)}>♟️ {t('orbites.ouvrir')}</Bouton>
+        </div>
+      )}
+      {jeu && <Orbites habit="holo" onFermer={() => setJeu(false)} />}
+      {poser && !saut && (
         <div class="carte">
           <p class="meteo-titre">🪐 {t(poser.maison ? 'espace.rentrerQuestion' : 'espace.poserQuestion', { nom: poser.nom, sorte: nomSorte(poser) })}</p>
           <div class="rangee">
@@ -312,7 +376,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           </div>
         </div>
       )}
-      {dedans ? (
+      {saut ? null : dedans ? (
         <CommandesInterieur
           visite={visite.current}
           onChange={(f) => {
@@ -375,7 +439,37 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             <button class={destinations ? 'choix mini actif' : 'choix mini'} aria-pressed={destinations} onClick={() => setDestinations(!destinations)}>
               🧭 {t('espace.destinations')}
             </button>
+            <button class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
+              🌀 {t('galaxie.hyperespace')}
+            </button>
           </div>
+          {hyper && (
+            <div class="carte espace-destinations">
+              {versSaut ? (
+                <>
+                  <p class="meteo-titre">{t('galaxie.confirmer', { nom: nomGalaxie(versSaut), n: dureeSaut(ici, versSaut) })}</p>
+                  <div class="rangee">
+                    <Bouton onClick={() => void sauter(versSaut)}>🌀 {t('galaxie.lancer')}</Bouton>
+                    <Bouton discret onClick={() => setVersSaut(undefined)}>
+                      {t('espace.plusTard')}
+                    </Bouton>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p class="contexte">{t('galaxie.aide')}</p>
+                  {galaxies
+                    .filter((g) => g.id !== ici.id)
+                    .map((g) => (
+                      <button key={g.id} class="choix" onClick={() => setVersSaut(g)}>
+                        {g.classe === 'maison' ? '🏠' : '🌌'} {majuscule(nomGalaxie(g))} · {g.classe === 'maison' ? t('galaxie.retour') : t(`galaxie.classe.${g.classe}` as 'galaxie.classe.proche')} · ⏱ {t('espace.duree', { n: dureeSaut(ici, g) })}
+                        {(etat.current.visitees ?? []).includes(g.id) ? ' · ✓' : ''}
+                      </button>
+                    ))}
+                </>
+              )}
+            </div>
+          )}
           {destinations && (
             <div class="carte espace-destinations">
               <p class="contexte">{t('espace.destinationsAide')}</p>

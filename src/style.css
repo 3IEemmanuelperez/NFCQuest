@@ -9801,6 +9801,45 @@ html.vue-pleine body {
     opacity: 0;
   }
 }
+/* 6.87 : l'hyperespace : les traits de lumière par-dessus la vue, l'éclair de sortie, le compte à rebours. */
+.hyperespace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.cadre-vue.plein-ecran .hyperespace {
+  border-radius: 0;
+}
+.sortie-hyperespace {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  background: #fff;
+  animation: sortie-hyperespace 1.4s ease-out forwards;
+}
+@keyframes sortie-hyperespace {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hyper-saut {
+  text-align: center;
+}
+.hyper-reste {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0.3rem 0;
+}
+.espace-galaxie {
+  margin-top: -0.4rem;
+}
 .espace-destinations {
   display: flex;
   flex-direction: column;

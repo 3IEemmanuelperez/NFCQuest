@@ -1475,6 +1475,15 @@ export const CHAPITRES: Chapitre[] = [
             kill, and the game is a draw.
           </li>
           <li>
+            <strong>🌀 Galaxies and hyperspace</strong> (6.87). In space, the “🌀 Hyperspace” button lists eight galaxies,
+            always the same for a given dungeon, sorted by distance: two near, two distant, two far, two far, far away. The
+            jump happens in real time: 5, 10, 20 or 30 minutes (to come home, the distance you come from); you race down the
+            tunnel of light, you can leave and come back, the ship keeps going. And during the journey, Orbits awaits you, in
+            holograms. On arrival, another galaxy: its sky, its star, its system of planets to discover and land on; far
+            away, ours, a small pale smudge. Discovered bodies become places, as at home; to get back to our world, jump to
+            “our galaxy”.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

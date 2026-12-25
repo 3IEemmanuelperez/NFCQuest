@@ -36,6 +36,7 @@ precision highp float;
 varying vec2 vNdc;
 uniform vec3 uAvant; uniform vec3 uDroite; uniform vec3 uHaut; uniform float uTanX; uniform float uTanY;
 uniform vec3 uSoleil; uniform vec3 uCoulEtoile; uniform float uTaille;
+uniform vec3 uVoie; uniform vec3 uCoeur; uniform vec3 uAxe; uniform vec3 uLoinDir; uniform float uLoinEclat;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float bruit(vec3 p) {
   vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -54,12 +55,19 @@ void main() {
   vec3 d = normalize(uAvant + uDroite * vNdc.x * uTanX + uHaut * vNdc.y * uTanY);
   vec3 c = vec3(0.004, 0.005, 0.012);
   // La Voie lactée : une écharpe autour du ciel, nuageuse, plus dense en son cœur.
-  vec3 nv = normalize(vec3(0.3, 0.86, 0.4));
+  vec3 nv = normalize(uAxe);
   float b = dot(d, nv);
   float ech = exp(-b * b * 18.0);
   float n = bruit(d * 6.0) * 0.6 + bruit(d * 15.0) * 0.3 + bruit(d * 40.0) * 0.1;
-  c += vec3(0.32, 0.3, 0.42) * ech * (0.25 + 0.75 * n) * 0.55;
-  c += vec3(0.5, 0.42, 0.35) * exp(-b * b * 70.0) * n * 0.35;
+  c += uVoie * ech * (0.25 + 0.75 * n) * 0.55;
+  c += uCoeur * exp(-b * b * 70.0) * n * 0.35;
+  // 6.87 : au loin, une autre galaxie (la nôtre, vue d'ailleurs) : une petite spirale pâle.
+  if (uLoinEclat > 0.0) {
+    float l = 1.0 - max(dot(d, uLoinDir), 0.0);
+    vec3 q = d - uLoinDir;
+    float tache = exp(-l * 9000.0) * (0.6 + 0.4 * bruit(d * 260.0)) + exp(-l * 1600.0) * 0.25 * bruit(d * 120.0 + q * 40.0);
+    c += vec3(0.9, 0.85, 1.0) * tache * uLoinEclat;
+  }
   // Les étoiles : trois couches (les plus fines dans l'écharpe).
   float s = etoiles(d, 220.0, 0.93) * 0.8 + etoiles(d, 90.0, 0.965) * 1.1 + etoiles(d, 400.0, 0.9 - ech * 0.12) * 0.45;
   float teinte = h3(floor(d * 220.0));
@@ -361,6 +369,12 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
       gl.uniform1f(fond.u('uTanY'), tanY);
       gl.uniform3fv(fond.u('uSoleil'), soleilVue);
       gl.uniform3fv(fond.u('uCoulEtoile'), coulEtoile);
+      const ciel = sys.ciel ?? { voie: [82, 76, 107], coeur: [128, 107, 89], axe: [0.3, 0.86, 0.4] as V3 };
+      gl.uniform3fv(fond.u('uVoie'), c01(ciel.voie).map((x) => x * 1.0));
+      gl.uniform3fv(fond.u('uCoeur'), c01(ciel.coeur));
+      gl.uniform3fv(fond.u('uAxe'), ciel.axe);
+      gl.uniform3fv(fond.u('uLoinDir'), ciel.lointaine?.dir ?? [0, 1, 0]);
+      gl.uniform1f(fond.u('uLoinEclat'), ciel.lointaine?.eclat ?? 0);
       gl.uniform1f(fond.u('uTaille'), Math.max(0.00002, 1 - Math.cos(Math.atan(sys.etoile.rayon / Math.max(1, dEtoile)))));
       gl.bindBuffer(gl.ARRAY_BUFFER, tFond.b);
       lier(fond, [['aPos', 2, 0]], 8);

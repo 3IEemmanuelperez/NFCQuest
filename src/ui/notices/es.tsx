@@ -1512,6 +1512,15 @@ export const CHAPITRES: Chapitre[] = [
             veinte turnos sin una muerte, y la partida queda en tablas.
           </li>
           <li>
+            <strong>🌀 Las galaxias y el hiperespacio</strong> (6.87). En el espacio, el botón «🌀 Hiperespacio» muestra ocho
+            galaxias, siempre las mismas para una misma mazmorra, ordenadas por distancia: dos cercanas, dos distantes, dos
+            lejanas, dos muy, muy lejanas. El salto se vive en tiempo real: 5, 10, 20 o 30 minutos (para volver, la distancia
+            de donde se viene); se corre por el túnel de luz, se puede salir y volver, la nave sigue su curso. Y durante el
+            viaje, Órbitas te espera, en hologramas. A la llegada, otra galaxia: su cielo, su estrella, su sistema de planetas
+            por descubrir y donde posarse; a lo lejos, la nuestra, una pequeña mancha pálida. Los astros descubiertos se
+            convierten en lugares, como en casa; para volver a nuestro mundo, un salto hacia «nuestra galaxia».
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
