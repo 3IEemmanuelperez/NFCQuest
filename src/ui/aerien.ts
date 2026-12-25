@@ -6,6 +6,8 @@ import { construireQuesterprise } from './questerprise';
 import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, VAISSEAUX_PILOTES, type Nature, type StyleDirigeable } from '../domaine/nature';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 import type { Teinte } from '../domaine/espace';
+import type { CielReel } from '../domaine/cielReel';
+import { armerCielReel } from './cielGL';
 
 export type V3 = [number, number, number];
 type M4 = Float32Array;
@@ -671,6 +673,8 @@ void main() { vNdc = aPos; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 const CIEL = `
 uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNuit; uniform float uCouv; uniform float uT;
+uniform float uReel; uniform vec3 uGal;
+float gNuage;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -679,14 +683,23 @@ vec3 ciel(vec3 d) {
   float h = max(d.y, 0.0);
   vec3 c = mix(uHorizon, uZenith, pow(h, 0.55));
   float s = max(dot(d, uSoleil), 0.0);
-  c += uCoulSoleil * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.22) * (1.0 - uNuit * 0.85);
+  // (Avec le vrai ciel, la nuit, la lune se dessine à part, avec sa phase.)
+  c += uCoulSoleil * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.22) * (1.0 - uNuit * 0.85) * (1.0 - uReel * uNuit);
+  // 6.88 : la Voie lactée, une écharpe laiteuse autour du pôle galactique.
+  if (uReel > 0.5 && uNuit > 0.05) {
+    float b = dot(d, uGal);
+    float n = bruit(d.xz * 9.0 + d.y * 5.0) * 0.6 + bruit(d.xz * 23.0 - d.y * 11.0) * 0.4;
+    c += vec3(0.16, 0.16, 0.2) * exp(-b * b * 22.0) * (0.3 + 0.7 * n) * uNuit * uNuit * smoothstep(0.0, 0.25, d.y);
+  }
+  gNuage = 0.0;
   if (d.y > 0.01) {
     vec2 q = d.xz / d.y * 0.6 + vec2(uT * 0.004, uT * 0.002);
     float n = fbm(q * 1.3);
     float nuage = smoothstep(0.62 - uCouv * 0.38, 0.95, n) * smoothstep(0.0, 0.18, d.y);
     vec3 cn = mix(vec3(1.0), uHorizon, 0.25) * (0.6 + 0.5 * pow(s, 3.0)) * (1.0 - uNuit * 0.8);
     c = mix(c, cn, nuage * 0.85);
-    if (uNuit > 0.3) { vec2 e = floor(d.xz / (d.y + 0.2) * 180.0); float st = step(0.997, h21(e)); c += st * uNuit * (1.0 - nuage) * vec3(0.9); }
+    gNuage = nuage * 0.85;
+    if (uNuit > 0.3) { vec2 e = floor(d.xz / (d.y + 0.2) * 180.0); float st = step(0.997, h21(e)); c += st * uNuit * (1.0 - nuage) * vec3(0.9) * (1.0 - uReel); }
   }
   return c;
 }`;
@@ -701,7 +714,8 @@ void main() {
   vec3 c = ciel(d);
   // Sous l'horizon (au-delà du monde), la mer lointaine se fond dans la brume.
   if (d.y < 0.0) c = mix(uHorizon, uHorizon * vec3(0.55, 0.7, 0.85), min(1.0, -d.y * 4.0));
-  gl_FragColor = vec4(c, 1.0);
+  // 6.88 : posé sur les astres déjà dessinés, le ciel ne les cache que sous ses nuages (et sous l'horizon).
+  gl_FragColor = vec4(c, uReel > 0.5 ? (d.y < 0.0 ? 1.0 : gNuage) : 1.0);
 }`;
 
 const VS_MAILLE = `
@@ -813,6 +827,8 @@ export interface SceneAerienne {
   sansEau?: boolean;
   /** 6.84 : sur un astre sans air, pas un nuage. */
   sansNuages?: boolean;
+  /** 6.88 : le vrai ciel de cet instant (étoiles, planètes, lune, Voie lactée). */
+  cielReel?: CielReel;
 }
 
 export interface MoteurAerien {
@@ -914,6 +930,7 @@ export function armerAerien(
     return { p, u: (n) => (cu.has(n) ? cu.get(n)! : (cu.set(n, gl.getUniformLocation(p, n)), cu.get(n)!)), a: (n) => gl.getAttribLocation(p, n) };
   };
   const ciel = compiler(VS_PLEIN, FS_CIEL);
+  const cielReel = armerCielReel(gl);
   const maille = compiler(VS_MAILLE, FS_MAILLE);
   const eau = compiler(VS_MAILLE, FS_EAU);
   const nuage = compiler(VS_NUAGE, FS_NUAGE);
@@ -1024,10 +1041,22 @@ export function armerAerien(
         gl.uniform1f(U('uT'), s.t);
         gl.uniform1f(U('uVis'), s.visibilite);
         gl.uniform3fv(U('uCam'), s.cam);
+        gl.uniform1f(U('uReel'), s.cielReel ? 1 : 0);
+        gl.uniform3fv(U('uGal'), s.cielReel?.galaxie ?? [0, 1, 0]);
       };
+      // 0. 6.88 : le vrai ciel, d'abord, à l'infini ; le ciel se pose dessus.
+      if (s.cielReel) {
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        cielReel.dessiner(vp, s.cielReel, { voile: s.cielReel.nuit * (1 - s.couverture * 0.55), echelle: Math.min(2, devicePixelRatio || 1), champ: fov, H, jour: 1 - s.nuit });
+      }
       // 1. Le ciel.
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
+      if (s.cielReel) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
       gl.useProgram(ciel.p);
       communs(ciel);
       gl.uniform3fv(ciel.u('uDroite'), droite);
@@ -1041,6 +1070,7 @@ export function armerAerien(
       gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.disableVertexAttribArray(ap);
+      gl.disable(gl.BLEND);
 
       // 2. Le relief, les forêts, la tour, le zeppelin.
       gl.enable(gl.DEPTH_TEST);

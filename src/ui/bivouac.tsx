@@ -33,7 +33,8 @@ import { chargerBestiaireComplet } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
-import { astres } from './aLaBarre';
+import { astres, astresMaintenant } from './aLaBarre';
+import { cielActuel } from './cielVivant';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -121,7 +122,8 @@ export function Tableau({ nat, asc }: { nat: Nature; asc: Ascension }) {
       const g = vue.cap + h.yaw;
       const cible: V3 = [cam[0] + Math.cos(g) * Math.cos(h.site) * 100, cam[1] + Math.sin(h.site) * 100, cam[2] + Math.sin(g) * Math.cos(h.site) * 100];
       const now = new Date();
-      const as = astres(now.getHours() + now.getMinutes() / 60);
+      const cr = nat.planete ? undefined : cielActuel();
+      const as = cr ? astresMaintenant(cr) : astres(now.getHours() + now.getMinutes() / 60);
       const zep = nat.zep;
       const scene: SceneAerienne = {
         t: (ms - t0) / 1000,
@@ -130,6 +132,7 @@ export function Tableau({ nat, asc }: { nat: Nature; asc: Ascension }) {
         champ: champ(h.zoom),
         interieur: true,
         soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul,
         zenith: as.zenith,
         horizon: as.horizon,

@@ -1,4 +1,5 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
+import { lieuDe } from '../domaine/cielReel';
 import { useEffect, useState } from 'preact/hooks';
 import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages, STYLES_PAYSAGE } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
@@ -19,7 +20,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -28,6 +29,55 @@ function Case({ k }: { k: CaseReglage }) {
       <input type="checkbox" checked={r[k]} onChange={(e) => changerReglage(k, (e.target as HTMLInputElement).checked)} />
       {t(`reglages.${k}`)}
     </label>
+  );
+}
+
+/** 6.88 : d'où l'on regarde le ciel : la position du téléphone, ou une latitude et une longitude à la main. */
+function LieuDuCiel() {
+  const r = useReglages();
+  const l = lieuDe(r.cielLieu);
+  const [lat, setLat] = useState(String(l.lat));
+  const [lon, setLon] = useState(String(l.lon));
+  const [etat, setEtat] = useState<string>();
+  const garder = (a: string, b: string) => {
+    const v = `${Number(a.replace(',', '.'))},${Number(b.replace(',', '.'))}`;
+    if (lieuDe(v).lat === Number(a.replace(',', '.'))) changerReglage('cielLieu', `${lieuDe(v).lat},${lieuDe(v).lon}`);
+  };
+  const ici = () => {
+    if (!navigator.geolocation) return setEtat(t('reglages.cielLieu.impossible'));
+    setEtat(t('reglages.cielLieu.recherche'));
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        // Au dixième de degré (une dizaine de kilomètres) : assez pour le ciel, et rien de plus précis n'est gardé.
+        const a = Math.round(p.coords.latitude * 10) / 10;
+        const b = Math.round(p.coords.longitude * 10) / 10;
+        setLat(String(a));
+        setLon(String(b));
+        changerReglage('cielLieu', `${a},${b}`);
+        setEtat(t('reglages.cielLieu.trouve'));
+      },
+      () => setEtat(t('reglages.cielLieu.impossible')),
+      { maximumAge: 3600000, timeout: 15000 },
+    );
+  };
+  return (
+    <>
+      <p class="contexte">{t('reglages.cielLieu', { lat: Math.abs(l.lat), ns: l.lat >= 0 ? 'N' : 'S', lon: Math.abs(l.lon), eo: l.lon >= 0 ? 'E' : 'O' })}</p>
+      <div class="rangee">
+        <label class="champ-court">
+          {t('reglages.cielLieu.lat')}
+          <input inputMode="decimal" value={lat} onInput={(e) => setLat((e.target as HTMLInputElement).value)} onChange={() => garder(lat, lon)} />
+        </label>
+        <label class="champ-court">
+          {t('reglages.cielLieu.lon')}
+          <input inputMode="decimal" value={lon} onInput={(e) => setLon((e.target as HTMLInputElement).value)} onChange={() => garder(lat, lon)} />
+        </label>
+      </div>
+      <Bouton discret onClick={ici}>
+        📍 {t('reglages.cielLieu.ici')}
+      </Bouton>
+      {etat && <p class="contexte">{etat}</p>}
+    </>
   );
 }
 
@@ -159,6 +209,12 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <Case k="voyageSpatial" />
         {r.voyageSpatial && <Case k="voyageSpatialSon" />}
         <p class="contexte">{t('reglages.voyageSpatial.aide')}</p>
+
+        {/* 6.88 : le vrai ciel. */}
+        <h2>{t('reglages.ciel')}</h2>
+        <Case k="cielReel" />
+        <p class="contexte">{t('reglages.cielReel.aide')}</p>
+        {r.cielReel && <LieuDuCiel />}
 
         <h2>{t('reglages.bestiaire')}</h2>
         <Case k="ficheRepliee" />

@@ -1,6 +1,9 @@
 // 6.59 : à la barre (en Bêta) : le galion sur la mer infinie, vu de derrière. ↶ ↷ la barre (le doigt gardé),
 // ▲ on hisse plus de toile, ▼ on cargue, et à zéro on jette l'ancre. Glisser sur la vue fait tourner la caméra
 // autour du navire ; elle revient d'elle-même dans son sillage. La boussole, en 3D, penchée vers l'avant.
+import { CarteDuCiel } from './carteDuCiel';
+import { heureEquivalente, type CielReel } from '../domaine/cielReel';
+import { cielActuel } from './cielVivant';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assurerCarteMer, dimensionsCarteMer, disposition, ilesMarquees, lieuDeLIle, lieuPourIle, marquerIle, prendreIle, proprietaireDe } from '../domaine/carteMer';
 import { lireImage } from '../domaine/cartes';
@@ -8,7 +11,7 @@ import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { lireEtat } from '../domaine/jeu';
 import type { Lieu, ProprietaireIle } from '../domaine/lieux';
-import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
+import { hasardDeLaDemiJournee, nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
 import {
   ALLURES,
   capDegres,
@@ -47,7 +50,7 @@ import { Bouton } from './commun';
 import { couleurPavillon, type V3 } from './galion';
 import { Intemperies } from './intemperies';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
-import { POINTS_DE_VUE, versMonde } from '../domaine/interieurs';
+import { versMonde } from '../domaine/interieurs';
 import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
 import { cielA } from './nature';
 import { useReglages } from './reglages';
@@ -98,6 +101,21 @@ export function astres(heure: number) {
   const bas = Math.max(0, 1 - el * 2.5);
   const coul: V3 = jour ? [1.25, 1.12 - bas * 0.35, 0.95 - bas * 0.55] : [0.35, 0.4, 0.55];
   return { dir, coul, zenith: c.haut.map((v) => v / 255) as V3, horizon: c.bas.map((v) => v / 255) as V3, nuit: c.nuit };
+}
+
+/** 6.88 : les astres de maintenant : avec le vrai ciel, le soleil (ou la lune) à sa vraie place, et les couleurs
+ * du ciel qui suivent sa vraie hauteur (couchers tôt l'hiver, tard l'été) ; sinon, l'horloge comme avant. */
+export function astresMaintenant(c: CielReel | undefined = cielActuel()) {
+  const now = new Date();
+  if (!c) return astres(now.getHours() + now.getMinutes() / 60);
+  const as = astres(heureEquivalente(c));
+  const norm = (v: V3): V3 => {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  };
+  if (c.hauteurSoleil > -4) return { ...as, dir: norm([c.soleil[0], Math.max(0.04, c.soleil[1]), c.soleil[2]]) };
+  if (c.hauteurLune > 3) return { ...as, dir: norm([c.lune[0], Math.max(0.2, c.lune[1]), c.lune[2]]), coul: as.coul.map((x) => x * (0.45 + 0.55 * c.eclairee)) as V3 };
+  return { ...as, coul: as.coul.map((x) => x * 0.55) as V3 };
 }
 
 /** La boussole en 3D : une rose des vents sur un disque de laiton, vue de derrière, penchée vers l'avant. */
@@ -243,7 +261,7 @@ export const nomProprietaire = (p: ProprietaireIle) => (p === 'compagnie' ? t('m
  * 6.60 : la carte marine en plein écran, à la barre : l'étage où l'on est (ou un autre), zoomable,
  * notre navire dessus avec sa route, son heure d'arrivée, les navires croisés. La même carte que dans l'Atlas.
  */
-function CarteMerPlein({ d, nav, onFermer }: { d: Donjon; nav: Navigation; onFermer: () => void }) {
+function CarteMerPlein({ d, nav, onFermer, onCiel }: { d: Donjon; nav: Navigation; onFermer: () => void; onCiel?: () => void }) {
   const [url, setUrl] = useState<string>();
   const [carteId, setCarteId] = useState<string>();
   const [vu, setVu] = useState(nav.etage);
@@ -284,9 +302,17 @@ function CarteMerPlein({ d, nav, onFermer }: { d: Donjon; nav: Navigation; onFer
     <div class="carte-mer-plein" role="dialog" aria-label={t('marine.carte')}>
       <div class="carte-mer-haut">
         <strong>{d.nom}</strong>
-        <button class="choix mini" onClick={onFermer} aria-label={t('commun.fermer')}>
-          ✕
-        </button>
+        <span class="rangee">
+          {/* 6.88 : la carte du ciel de maintenant. */}
+          {onCiel && (
+            <button class="choix mini" onClick={onCiel}>
+              ✶ {t('ciel.titre')}
+            </button>
+          )}
+          <button class="choix mini" onClick={onFermer} aria-label={t('commun.fermer')}>
+            ✕
+          </button>
+        </span>
       </div>
       <div ref={boite} class="carte-mer-cadre" style={{ height: `${W}px` }}>
         {url ? (
@@ -396,6 +422,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   const reg = useReglages();
   const [erreur, setErreur] = useState(false);
   const [carte, setCarte] = useState(false);
+  /** 6.88 : la carte du ciel (dans la fenêtre de la carte). */
+  const [cielVu, setCielVu] = useState(false);
   const [message, setMessage] = useState<string>();
   // Ce qui change à chaque image vit dans des refs ; l'affichage se rafraîchit quatre fois par seconde.
   const navRef = useRef<Navigation>(navigationDe(initial));
@@ -423,7 +451,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   const meteoRef = useRef(tempsEnMer(undefined));
   useEffect(() => {
     void lireEtat(base).then((e) => {
-      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tropical', saisonReelle(new Date()), undefined, Math.random).type;
+      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tropical', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type;
       setTypeMeteo(m);
       meteoRef.current = tempsEnMer(m);
     });
@@ -562,7 +590,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           } else void finirPlongee();
         }
       }
-      const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
+      const cr = cielActuel();
+      const as = astresMaintenant(cr);
       // Le gris du mauvais temps voile le ciel et éteint le soleil.
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
       const e = etageDe(n.graine, n.etage, etagesDe(n));
@@ -615,6 +644,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         avant: dedansVue ? dedansVue.avant : [fx * dist + fx * 8, 5.5 - 15, fz * dist + fz * 8],
         ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
         soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
         zenith: melanger(as.zenith, gris, mt.gris),
         horizon: melanger(as.horizon, gris, mt.gris * 0.85),
@@ -812,8 +842,9 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('marine.vueAria')} />}
         {pe.boutons}
+        {/* 6.88 : la pluie et la neige tombent dehors : dedans, on les voit par les hublots et les fenêtres. */}
+        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
-        {meteoVue && !erreur && (!dedans || POINTS_DE_VUE.navire[visite.current.pdv]!.niveau >= 0) && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
       {maelstrom && <p class="carte info">🌀 {t('marine.maelstromProche', { d: km(maelstrom.d), n: maelstrom.m.vers + 1, cap: capDegres(relevement(nav.x, nav.y, maelstrom.m.x, maelstrom.m.y)) })}</p>}
@@ -988,7 +1019,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           {t('marine.quitter')}
         </Bouton>
       </div>
-      {carte && <CarteMerPlein d={dRef.current} nav={nav} onFermer={() => setCarte(false)} />}
+      {carte && !cielVu && <CarteMerPlein d={dRef.current} nav={nav} onFermer={() => setCarte(false)} {...(reg.cielReel ? { onCiel: () => setCielVu(true) } : {})} />}
+      {carte && cielVu && <CarteDuCiel onFermer={() => (setCarte(false), setCielVu(false))} onCarte={() => setCielVu(false)} />}
     </section>
   );
 }

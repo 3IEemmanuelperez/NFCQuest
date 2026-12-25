@@ -186,3 +186,15 @@ export function effetsRegles(m: Meteo, climat: Climat): string[] {
   }
   return effets;
 }
+
+/** 6.88 : un hasard qui ne change pas de toute la demi-journée réelle : sans journée de quête, la météo d'un donjon
+ *  reste la même d'une vue à l'autre (après un atterrissage, en débarquant, en revenant), au lieu d'être retirée. */
+export function hasardDeLaDemiJournee(date: Date = new Date()): () => number {
+  let n = (date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate()) * 2 + (date.getHours() >= 12 ? 1 : 0);
+  return () => {
+    n = (n + 0x6d2b79f5) | 0;
+    let x = Math.imul(n ^ (n >>> 15), 1 | n);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}

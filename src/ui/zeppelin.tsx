@@ -2,15 +2,17 @@
 // vu de derrière : ↶ ↷ (le doigt gardé) le font virer, ▲ ▼ règlent les moteurs (jusqu'à 40 km/h, pas plus : on
 // est là pour rêver). Il se pose où la terre le permet, et repart ; au décollage, la caméra le regarde de flanc
 // monter dans le ciel, puis se glisse derrière lui. Glisser sur la vue la fait tourner ; « Vue arrière » la ramène.
+import { CarteDuCiel } from './carteDuCiel';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
-import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
+import { hasardDeLaDemiJournee, nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
 import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
-import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { astres, astresMaintenant, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { cielActuel } from './cielVivant';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
 import { nouvelleAscension } from '../domaine/bivouac';
@@ -138,6 +140,8 @@ export function PartieZeppelin({
   const [erreur, setErreur] = useState(false);
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
+  /** 6.88 : la carte du ciel (dans la fenêtre de la carte). */
+  const [cielVu, setCielVu] = useState(false);
   const [aileron, setAileron] = useState(false);
   const moteurRef = useRef<MoteurAerien | undefined>(undefined);
   // L'état du vol vit dans une ref (il change à chaque image) ; l'affichage se rafraîchit quatre fois par seconde.
@@ -212,7 +216,7 @@ export function PartieZeppelin({
   useEffect(() => {
     if (nat.planete) return;
     void lireEtat(base).then((e) => {
-      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, Math.random).type;
+      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type;
       setTypeMeteo(m);
       meteoRef.current = tempsEnMer(m);
     });
@@ -580,7 +584,9 @@ export function PartieZeppelin({
       const roulis = A ? v.roulis : -barre.current * Math.min(1, v.vitesse / 6) * 0.06 + Math.sin(s * 0.5) * 0.008;
       const tangage = A ? v.tangage : Math.sin(s * 0.37) * 0.012 + (v.phase === 'decollage' ? 0.04 : v.phase === 'atterrissage' ? -0.025 : 0);
       const mt = meteoRef.current;
-      const as = astres(new Date().getHours() + new Date().getMinutes() / 60);
+      // 6.88 : le vrai ciel (pas sur un autre astre).
+      const cr = nat.planete ? undefined : cielActuel();
+      const as = cr ? astresMaintenant(cr) : astres(new Date().getHours() + new Date().getMinutes() / 60);
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
       const scene: SceneAerienne = {
         t: s,
@@ -593,6 +599,7 @@ export function PartieZeppelin({
           ? [v.x + Math.cos(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw)), v.y, v.z + Math.sin(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw))]
           : [v.x + Math.cos(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw)), v.y - 4, v.z + Math.sin(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw))],
         soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
         // 6.84 : le ciel d'un autre astre (sans air : noir et étoilé), sa lumière à lui ; et pas de mer.
         zenith: nat.planete ? melanger(nat.planete.ciel.zenith, [0, 0, 0], as.nuit * 0.85) : melanger(as.zenith, gris, mt.gris),
@@ -725,11 +732,12 @@ export function PartieZeppelin({
       </div>
       <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={tq('vueAria')} />}
+        {/* 6.88 : la pluie et la neige tombent dehors : dedans, on les voit par les fenêtres (l'intérieur se dessine par-dessus). */}
+        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {pe.boutons}
         {versEspace && <div class="transition-espace" aria-hidden="true" />}
         {depuisEspace && <div class="arrivee-espace" aria-hidden="true" />}
-        {meteoVue && !erreur && (!dedans || visite.current.type === 'montgolfiere') && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
       {dedans ? (
@@ -847,7 +855,8 @@ export function PartieZeppelin({
       >
         {t('nature.sortir')}
       </Bouton>
-      {carte && <CarteNaturePlein d={{ ...initial, nature: naturePresente() }} onFermer={() => setCarte(false)} />}
+      {carte && !cielVu && <CarteNaturePlein d={{ ...initial, nature: naturePresente() }} onFermer={() => setCarte(false)} {...(reg.cielReel && !nat.planete ? { onCiel: () => setCielVu(true) } : {})} />}
+      {carte && cielVu && <CarteDuCiel onFermer={() => (setCarte(false), setCielVu(false))} onCarte={() => setCielVu(false)} />}
     </section>
   );
 }

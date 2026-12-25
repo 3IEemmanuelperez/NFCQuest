@@ -4,6 +4,8 @@
 // les nuages. Puis les maillages, avec leur profondeur : les îles (la courbure de la Terre les fait monter de
 // l'horizon), les navires, l'ancre ; et le gréement en fils. Tout est placé par rapport à la caméra (la mer fait
 // 160 km : les flottants y perdraient leur précision).
+import type { CielReel } from '../domaine/cielReel';
+import { armerCielReel } from './cielGL';
 import { ANNEAU_QUESTANILUS, AXE_QUESTANILUS, construireAnneauQuestanilus, construireHeliceQuestanilus, construireQuestanilus, HELICE_QUESTANILUS } from './questanilus';
 import { construireAncre, construireChaloupe, construireGalion, construireIle, construirePavillons, ECUBIER, FLOTTANTS, type V3 } from './galion';
 import type { Ile, Pavillon } from '../domaine/navigation';
@@ -69,6 +71,8 @@ uniform float uCamH; uniform vec2 uOff; uniform float uT;
 uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon;
 uniform vec3 uEauFond; uniform vec3 uEauClaire; uniform float uVis; uniform float uNuit; uniform float uCouv;
 uniform vec4 uSillage[16]; uniform vec4 uMael[2]; uniform vec4 uNavire;
+uniform float uReel; uniform vec3 uGal;
+float gNuage;
 ${GLSL_VAGUES}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float bruit(vec2 p) {
@@ -80,14 +84,22 @@ vec3 ciel(vec3 d) {
   float y = max(d.y, 0.0);
   vec3 c = mix(uHorizon, uZenith, pow(y, 0.45));
   float s = max(dot(d, uSoleil), 0.0);
-  c += uCoulSoleil * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.22 + pow(s, 3.0) * 0.06);
+  c += uCoulSoleil * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.22 + pow(s, 3.0) * 0.06) * (1.0 - uReel * uNuit);
+  // 6.88 : la Voie lactée.
+  if (uReel > 0.5 && uNuit > 0.05) {
+    float b = dot(d, uGal);
+    float n = bruit(d.xz * 9.0 + d.y * 5.0) * 0.6 + bruit(d.xz * 23.0 - d.y * 11.0) * 0.4;
+    c += vec3(0.16, 0.16, 0.2) * exp(-b * b * 22.0) * (0.3 + 0.7 * n) * uNuit * uNuit * smoothstep(0.0, 0.25, d.y);
+  }
+  gNuage = 0.0;
   if (d.y > 0.005) {
     vec2 uv = d.xz / (d.y + 0.08) * 0.9 + vec2(uT * 0.004, uT * 0.0015);
     float n = fbm(uv * 1.7);
     float nuage = smoothstep(uCouv, uCouv + 0.28, n) * smoothstep(0.0, 0.18, d.y);
     vec3 cn = mix(vec3(1.0), uHorizon * 0.8, 0.25 + uNuit * 0.6) * (0.75 + 0.35 * fbm(uv * 4.0 + 3.0));
     c = mix(c, cn, nuage * 0.85);
-    if (uNuit > 0.4) { float e = hash(floor(d.xz / (d.y + 0.2) * 300.0)); c += vec3(step(0.997, e)) * (uNuit - 0.4) * (1.0 - nuage); }
+    gNuage = nuage * 0.85;
+    if (uNuit > 0.4) { float e = hash(floor(d.xz / (d.y + 0.2) * 300.0)); c += vec3(step(0.997, e)) * (uNuit - 0.4) * (1.0 - nuage) * (1.0 - uReel); }
   }
   return c;
 }
@@ -143,7 +155,8 @@ void main() {
     col = mix(col, vec3(0.92, 0.95, 0.97) * (0.55 + 0.45 * (1.0 - uNuit)), clamp(ecume, 0.0, 0.9));
     col = mix(col, uHorizon, 1.0 - exp(-t / uVis));
   }
-  gl_FragColor = vec4(col, 1.0);
+  // 6.88 : le ciel laisse passer les astres déjà dessinés, sauf sous ses nuages ; la mer les cache.
+  gl_FragColor = vec4(col, uReel > 0.5 && dir.y >= -0.0005 ? gNuage : 1.0);
 }`;
 
 const VS_MAILLE = `
@@ -294,6 +307,8 @@ export interface Scene {
   /** 6.81 : l'angle de vue vertical (radians ; 55° par défaut), et l'on est à bord, dedans : notre navire ne se dessine pas. */
   champ?: number;
   interieur?: boolean;
+  /** 6.88 : le vrai ciel de cet instant. */
+  cielReel?: CielReel;
 }
 
 interface Prog {
@@ -325,6 +340,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
     return { p, u: (n) => (cu.has(n) ? cu.get(n)! : (cu.set(n, gl.getUniformLocation(p, n)), cu.get(n)!)), a: (n) => gl.getAttribLocation(p, n) };
   };
   const ocean = compiler(VS_PLEIN, FS_OCEAN);
+  const cielReel = armerCielReel(gl);
   const maille = compiler(VS_MAILLE, FS_MAILLE);
   const fil = compiler(VS_LIGNE, FS_LIGNE);
   const tampon = (d: Float32Array) => {
@@ -399,9 +415,19 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       const vue = new Float32Array([droite[0], haut[0], -avant[0], 0, droite[1], haut[1], -avant[1], 0, droite[2], haut[2], -avant[2], 0, -dot(droite, [0, s.camH, 0]), -dot(haut, [0, s.camH, 0]), dot(avant, [0, s.camH, 0]), 1]);
       const vp = mult(perspective(fov, asp, 1.5, 90000), vue);
 
+      // 0. 6.88 : le vrai ciel, à l'infini ; le ciel et l'océan se posent dessus.
+      if (s.cielReel) {
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        cielReel.dessiner(vp, s.cielReel, { voile: s.cielReel.nuit * 0.95, echelle: Math.min(2, devicePixelRatio || 1), champ: fov, H, jour: 1 - s.nuit });
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
       // 1. Le ciel et l'océan.
       gl.disable(gl.DEPTH_TEST);
       gl.useProgram(ocean.p);
+      gl.uniform1f(ocean.u('uReel'), s.cielReel ? 1 : 0);
+      gl.uniform3fv(ocean.u('uGal'), s.cielReel?.galaxie ?? [0, 1, 0]);
       gl.bindBuffer(gl.ARRAY_BUFFER, plein.b);
       const ap = ocean.a('aPos');
       gl.enableVertexAttribArray(ap);
@@ -434,6 +460,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform4fv(U('uNavire'), [s.moi.pos[0], s.moi.pos[2], 0, Math.min(1, s.moi.allure / 3)]);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.disableVertexAttribArray(ap);
+      gl.disable(gl.BLEND);
 
       // 2. Les maillages.
       gl.enable(gl.DEPTH_TEST);

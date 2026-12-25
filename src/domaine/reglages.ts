@@ -88,6 +88,12 @@ export interface Reglages {
   modulesCaches: ModuleCachable[];
   /** 6.56 : la Bêta : les nouveautés à l'essai (la ville, les combats vivants, le marais, la nature) se montrent. */
   beta: boolean;
+  /** 6.88 : le vrai ciel (étoiles, lune, planètes, soleil à leur place réelle) dans les vues en 3D. */
+  cielReel: boolean;
+  /** 6.88 : où l'on regarde le ciel (latitude, longitude) : par défaut, Paris. */
+  cielLieu: string;
+  /** 6.88 : sur la carte du ciel, les tracés et noms réels de toutes les constellations. */
+  cielNomsReels: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
   langue: Langue;
 }
@@ -126,6 +132,9 @@ export const REGLAGES_DEFAUT: Reglages = {
   modulesCaches: [],
   voyageSpatial: true,
   voyageSpatialSon: true,
+  cielReel: true,
+  cielLieu: '48.85,2.35',
+  cielNomsReels: false,
   langue: 'fr',
 };
 
@@ -184,6 +193,9 @@ const CLES: Record<keyof Reglages, string> = {
   voyageSpatial: 'nfcquest.voyageSpatial',
   voyageSpatialSon: 'nfcquest.voyageSpatialSon',
   langue: 'nfcquest.langue',
+  cielReel: 'nfcquest.cielReel',
+  cielLieu: 'nfcquest.cielLieu',
+  cielNomsReels: 'nfcquest.cielNomsReels',
 };
 
 // Les anciennes clés gardent leurs anciennes valeurs (« non », « ferme »).
@@ -214,6 +226,8 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   scrollGarde: ['oui', 'non'],
   voyageSpatial: ['oui', 'non'],
   voyageSpatialSon: ['oui', 'non'],
+  cielReel: ['oui', 'non'],
+  cielNomsReels: ['oui', 'non'],
 };
 
 function stockage(): Storage | undefined {
@@ -241,6 +255,7 @@ export function lireReglages(): Reglages {
       else if (k === 'modulesCaches') r.modulesCaches = normaliserCaches(v.split(','));
       else if (k === 'donjonMeteos') r.donjonMeteos = METEOS_DONJON.filter((m) => v.split(',').includes(m));
       else if (k === 'paysageStyle' && (STYLES_PAYSAGE as string[]).includes(v)) r.paysageStyle = v as StylePaysage;
+      else if (k === 'cielLieu' && /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(v)) r.cielLieu = v;
       else if (k === 'langue' && LANGUES.some((l) => l.code === v && l.prete)) r.langue = v as Langue;
     }
   } catch {

@@ -1521,6 +1521,20 @@ export const CHAPITRES: Chapitre[] = [
             convierten en lugares, como en casa; para volver a nuestro mundo, un salto hacia «nuestra galaxia».
           </li>
           <li>
+            <strong>✶ El cielo real</strong> (6.88), primer paso del módulo «Cielo y Meteógrafo» de Quest and Dragon. En las
+            vistas 3D (el zepelín y el avión, el mar al timón, la marcha en la naturaleza, los cuadros de Bivouac), levanta la
+            vista: el cielo es el que verías fuera en este instante, a tu latitud. Las estrellas reales (hasta la magnitud 5,
+            con sus colores), la luna en su lugar y en su fase, los planetas, la Vía Láctea; los colores del día siguen al sol
+            real (atardeceres tempranos en invierno, noche cerrada cuando baja 18° bajo el horizonte). Las nubes, la lluvia y la
+            nieve ocultan las estrellas. En la ventana del mapa, «✶ El cielo» abre el mapa del cielo de ahora: el cenit en el
+            centro, el horizonte en el borde, las constelaciones de Questaria trazadas en oro (el Carro, la Estrella del Vigía,
+            la Corona Rota, el Paladín); toca una para leer su leyenda y su referencia. Una casilla muestra los trazos y nombres
+            reales de las 88 constelaciones. En los Ajustes, «El cielo»: el cielo real (activado) y el lugar desde donde se mira
+            (París por defecto, o tu posición). De paso: la lluvia y la nieve caen ahora tras las ventanas de los interiores y
+            al caminar, y ya no cambian de una vista a otra. Datos del cielo: d3-celestial, © 2015 Olaf Frohn (licencia
+            BSD-3-Clause), según Hipparcos y la UAI.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

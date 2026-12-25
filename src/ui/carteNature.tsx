@@ -311,7 +311,7 @@ export function SurcoucheNature({ carte, donjonId, s, natFournie }: { carte: Pic
 }
 
 /** La carte de la Nature en plein écran (à pied comme à bord) : tout le pays, zoomable sur nous. */
-export function CarteNaturePlein({ d, onFermer }: { d: Donjon; onFermer: () => void }) {
+export function CarteNaturePlein({ d, onFermer, onCiel }: { d: Donjon; onFermer: () => void; onCiel?: () => void }) {
   const nat = d.nature!;
   const [url, setUrl] = useState<string>();
   const [carteId, setCarteId] = useState<string>();
@@ -348,9 +348,17 @@ export function CarteNaturePlein({ d, onFermer }: { d: Donjon; onFermer: () => v
     <div class="carte-mer-plein" role="dialog" aria-label={t('nature.carte')}>
       <div class="carte-mer-haut">
         <strong>{d.nom}</strong>
-        <button class="choix mini" onClick={onFermer} aria-label={t('commun.fermer')}>
-          ✕
-        </button>
+        <span class="rangee">
+          {/* 6.88 : la carte du ciel de maintenant. */}
+          {onCiel && (
+            <button class="choix mini" onClick={onCiel}>
+              ✶ {t('ciel.titre')}
+            </button>
+          )}
+          <button class="choix mini" onClick={onFermer} aria-label={t('commun.fermer')}>
+            ✕
+          </button>
+        </span>
       </div>
       <div ref={boite} class="carte-mer-cadre" style={{ height: `${Hc}px` }}>
         {url ? (

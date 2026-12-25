@@ -1484,6 +1484,19 @@ export const CHAPITRES: Chapitre[] = [
             “our galaxy”.
           </li>
           <li>
+            <strong>✶ The real sky</strong> (6.88), first step of Quest and Dragon’s “Sky and Meteograph” module. In the 3D
+            views (the zeppelin and the plane, the sea at the helm, walking in nature, the Bivouac tableaux), look up: the sky
+            is the one you would see outside right now, at your latitude. The real stars (down to magnitude 5, with their
+            colours), the moon in its place and phase, the planets, the Milky Way; daylight colours follow the real sun (early
+            sunsets in winter, full night when it sinks 18° below the horizon). Clouds, rain and snow hide the stars. In the map
+            window, “✶ The sky” opens the sky chart for right now: the zenith at the centre, the horizon at the edge,
+            Questaria’s constellations drawn in gold (the Chariot, the Watch Star, the Broken Crown, the Paladin); tap one to
+            read its legend and landmark. A box shows the real lines and names of the 88 constellations. In the Settings,
+            “The sky”: the real sky (on), and where you watch from (Paris by default, or your location). Along the way: rain
+            and snow now fall behind the windows of interiors and while walking, and no longer change from one view to the
+            next. Sky data: d3-celestial, © 2015 Olaf Frohn (BSD-3-Clause licence), from Hipparcos and the IAU.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

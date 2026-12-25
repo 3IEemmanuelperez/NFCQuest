@@ -2,6 +2,13 @@
 // du PicoCalc. Le ciel suit l'heure du téléphone (le soleil, la lune, les étoiles), le relief se colore selon
 // l'altitude et se fond dans la brume au loin ; au bout, la tour du point B et son feu. On marche comme dans le
 // crawler, pas à pas, et un doigt gardé sur une flèche fait marcher sans s'arrêter.
+import { meteoDuDonjon } from '../domaine/intemperies';
+import { lireEtat } from '../domaine/jeu';
+import { hasardDeLaDemiJournee, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
+import { Intemperies } from './intemperies';
+import { CarteDuCiel } from './carteDuCiel';
+import { heureEquivalente, type CielReel } from '../domaine/cielReel';
+import { cielActuel } from './cielVivant';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { NOMS_DIFFICULTES, type Bestiaire, type Rencontre } from '../domaine/bestiaire';
 import { libelleFp, type Fp } from '../domaine/combat';
@@ -86,8 +93,58 @@ function couleurSol(h: number, x: number, y: number): Rgb {
   return [236, 240, 246];
 }
 
+/** 6.88 : les vrais astres sur l'image (un pixel par radian ici vaut W / FOV, à l'horizontale comme en hauteur). */
+function peindreCielReel(p: Uint8ClampedArray, cr: CielReel, dir: number, degage: number) {
+  const k = W / FOV;
+  const point = (v: readonly number[], f: (x: number, y: number) => void) => {
+    if (v[1]! <= 0.005) return;
+    const rel = Math.atan2(Math.sin(Math.atan2(v[2]!, v[0]!) - dir), Math.cos(Math.atan2(v[2]!, v[0]!) - dir));
+    if (Math.abs(rel) > FOV / 2 + 0.05) return;
+    const y = HORIZON - Math.asin(Math.min(1, v[1]!)) * k;
+    if (y < 0) return;
+    f(W / 2 + rel * k, y);
+  };
+  const ajouter = (x: number, y: number, r: number, g: number, b: number) => {
+    const xi = Math.round(x);
+    const yi = Math.round(y);
+    if (xi < 0 || xi >= W || yi < 0 || yi >= HORIZON) return;
+    const i = (yi * W + xi) * 4;
+    p[i] = Math.min(255, p[i]! + r);
+    p[i + 1] = Math.min(255, p[i + 1]! + g);
+    p[i + 2] = Math.min(255, p[i + 2]! + b);
+  };
+  // Sous un ciel couvert (pluie, neige, brouillard), les étoiles se cachent, et la lune n'est plus qu'une lueur.
+  const voile = cr.nuit * degage;
+  if (voile > 0.05) {
+    const e = cr.etoiles;
+    for (let i = 0; i < e.length; i += 7) {
+      const mag = e[i + 3]!;
+      const v = Math.max(0, Math.min(255, (5.6 - mag) * 60)) * Math.min(1, voile * 1.6 - mag * 0.1);
+      if (v < 12) continue;
+      point([e[i]!, e[i + 1]!, e[i + 2]!], (x, y) => ajouter(x, y, v * e[i + 4]!, v * e[i + 5]!, v * e[i + 6]!));
+    }
+    for (const pl of cr.planetes) point(pl.dir, (x, y) => ajouter(x, y, 240 * voile, 230 * voile, 200 * voile));
+  }
+  // La lune : un petit disque, éclairé du côté du soleil.
+  point(cr.lune, (x, y) => {
+    const s = cr.soleil;
+    const cote = Math.sign(Math.sin(Math.atan2(s[2], s[0]) - Math.atan2(cr.lune[2], cr.lune[0]))) || 1;
+    const R = 3.2;
+    const e = 1 - 2 * cr.eclairee;
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -4; dx <= 4; dx++) {
+        const r2 = (dx * dx + dy * dy) / (R * R);
+        if (r2 > 1) continue;
+        const u = (dx / R) * cote;
+        const lim = e * Math.sqrt(Math.max(0, 1 - (dy * dy) / (R * R)));
+        const lit = (u > lim ? 1 : 0.06) * (0.15 + 0.85 * degage);
+        ajouter(x + dx, y + dy, 235 * lit, 232 * lit, 215 * lit);
+      }
+  });
+}
+
 /** Dessiner une image : le ciel, ses astres, le relief colonne par colonne, puis la tour et son feu. */
-function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px: number, py: number, dir: number, heure: number, temps: number) {
+function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px: number, py: number, dir: number, heure: number, temps: number, cr?: CielReel, degage = 1) {
   const { hm, n } = nat;
   const nh = lignesDe(nat);
   const p = img.data;
@@ -103,8 +160,10 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       p[i + 3] = 255;
     }
   }
+  // 6.88 : le vrai ciel : les vraies étoiles, les planètes et la lune, à leur place (le nord est en haut de la carte).
+  if (cr) peindreCielReel(p, cr, dir, degage);
   // Les étoiles, la nuit : toujours les mêmes, qui tournent avec le regard.
-  if (ciel.nuit > 0.2)
+  else if (ciel.nuit > 0.2)
     for (let k = 0; k < 90; k++) {
       const a = (k * 2.399963) % (2 * Math.PI);
       const rel = Math.atan2(Math.sin(a - dir), Math.cos(a - dir));
@@ -610,6 +669,16 @@ export function PartieNature({
   onDonjon?: (d: Donjon) => void;
 }) {
   const reg = useReglages();
+  // 6.88 : la météo du moment tombe aussi quand on marche (la même que vue du zeppelin, sans la retirer).
+  const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
+  useEffect(() => {
+    if (d.nature?.planete) return;
+    void lireEtat(base).then((e) => setTypeMeteo((e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type));
+  }, []);
+  const meteoVue = meteoDuDonjon(typeMeteo, reg.donjonMeteos);
+  /** La part de ciel dégagé, pour les étoiles. */
+  const degage = useRef(1);
+  degage.current = !typeMeteo ? 1 : ['clair', 'canicule'].includes(typeMeteo) ? 1 : typeMeteo === 'vent' ? 0.7 : 0;
   // 6.61 : une Nature d'avant le zeppelin le reçoit, amarré près du point A.
   // 6.70 : et l'avion, au bout d'une piste.
   const [d, setD] = useState(() => {
@@ -623,6 +692,8 @@ export function PartieNature({
   const nat = d.nature!;
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
+  /** 6.88 : la carte du ciel (dans la fenêtre de la carte). */
+  const [cielVu, setCielVu] = useState(false);
   const [rencontre, setRencontre] = useState<Rencontre>();
   const pe = usePleinEcran(Boolean(rencontre));
   /** 6.83 : l'écran de Bivouac (l'ascension du massif). */
@@ -660,7 +731,8 @@ export function PartieNature({
       v.py += (k.py - v.py) * f;
       v.dir += dd * f;
       const maintenant = new Date();
-      dessiner(c, img, k, v.px, v.py, v.dir, maintenant.getHours() + maintenant.getMinutes() / 60, ms);
+      const cr = k.planete ? undefined : cielActuel();
+      dessiner(c, img, k, v.px, v.py, v.dir, cr ? heureEquivalente(cr) : maintenant.getHours() + maintenant.getMinutes() / 60, ms, cr, degage.current);
     };
     id = requestAnimationFrame(boucle);
     return () => cancelAnimationFrame(id);
@@ -749,6 +821,7 @@ export function PartieNature({
       </div>
       <div class={`cadre-vue nature-cadre${pe.classe}`}>
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
+        {meteoVue && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {pe.boutons}
         {message && <p class="message-donjon">{message}</p>}
       </div>
@@ -811,7 +884,8 @@ export function PartieNature({
       >
         {t('nature.sortir')}
       </Bouton>
-      {carte && <CarteNaturePlein d={d} onFermer={() => setCarte(false)} />}
+      {carte && !cielVu && <CarteNaturePlein d={d} onFermer={() => setCarte(false)} {...(reg.cielReel && !nat.planete ? { onCiel: () => setCielVu(true) } : {})} />}
+      {carte && cielVu && <CarteDuCiel onFermer={() => (setCarte(false), setCielVu(false))} onCarte={() => setCielVu(false)} />}
     </section>
   );
 }

@@ -1519,6 +1519,20 @@ export const CHAPITRES: Chapitre[] = [
             galaxie ».
           </li>
           <li>
+            <strong>✶ Le vrai ciel</strong> (6.88), premier pas du module « Ciel et Météograph » de Quest and Dragon. Dans les
+            vues en 3D (le zeppelin et l’avion, la mer à la barre, la marche en nature, les tableaux de Bivouac), levez la
+            tête : le ciel est celui que vous verriez dehors à cet instant, à votre latitude. Les vraies étoiles (jusqu’à la
+            magnitude 5, avec leurs couleurs), la lune à sa place et dans sa phase, les planètes, la Voie lactée ; les couleurs
+            du jour suivent le vrai soleil (couchers tôt l’hiver, nuit noire quand il passe sous l’horizon de 18°). Les nuages,
+            la pluie et la neige cachent les étoiles. Dans la fenêtre de la carte, « ✶ Le ciel » ouvre la carte du
+            ciel de maintenant : le zénith au centre, l’horizon au bord, les constellations de Questaria tracées en or (le
+            Chariot, l’Étoile du Guet, la Couronne Brisée, le Paladin) ; touchez-en une pour lire sa légende et son repère.
+            Une case montre les tracés et noms réels des 88 constellations. Dans les Réglages, « Le ciel » : le vrai
+            ciel (activé), et le lieu d’où l’on regarde (Paris par défaut, ou votre position). Au passage : la pluie et la neige
+            tombent maintenant derrière les fenêtres des intérieurs, quand on marche, et ne changent plus d’une vue à l’autre.
+            Données du ciel : d3-celestial, © 2015 Olaf Frohn (licence BSD-3-Clause), d’après Hipparcos et la IAU.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
