@@ -9497,3 +9497,41 @@ main.grimoire-ouvert > [data-colonne='des'] {
   background: #03050c;
   flex: 0 0 auto;
 }
+
+/* 6.80 : le modèle 3D d'un véhicule, qui tourne ; l'import (le bouton porte le champ de fichier, caché). */
+.modele-3d {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.modele-3d h3,
+.modele-3d p {
+  margin: 0;
+}
+.apercu-3d {
+  width: 100%;
+  height: min(16rem, 60vw);
+  border-radius: 0.8rem;
+  background: radial-gradient(circle at 50% 40%, #1c2638 0%, #070a12 80%);
+  touch-action: pan-y;
+}
+label.bouton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+label.bouton.desactive {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

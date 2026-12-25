@@ -1402,6 +1402,15 @@ export const CHAPITRES: Chapitre[] = [
             aspect shown). Picking an ordinary aspect removes it.
           </li>
           <li>
+            <strong>3D models</strong> (6.80). In the Garage, a vehicle's sheet shows its 3D model, turning (spin it with
+            your finger). “⬇ Export for Blender (.glb)” gives it as a glTF file, with its colours: Blender opens it via File
+            → Import → glTF. On a vehicle of your own, “⬆ Import a 3D model” takes a .glb (best), a .gltf with its .bin,
+            or an .obj with its .mtl (selected together): material and vertex colours come through, not textures; beyond
+            30,000 triangles it is reduced to 15,000; it is centred and sized like a ship. “Turn the bow” and “Stand it
+            up” set it the right way before keeping it. In space cinematics, it takes the ship's place. To import onto a
+            built-in vehicle, first create one from it.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

@@ -1432,6 +1432,16 @@ export const CHAPITRES: Chapitre[] = [
             indiqué). Choisir un aspect ordinaire la retire.
           </li>
           <li>
+            <strong>Les modèles 3D</strong> (6.80). Au Garage, la fiche d’un véhicule montre son modèle 3D, qui tourne (on
+            le fait tourner du doigt). « ⬇ Exporter pour Blender (.glb) » le donne en fichier glTF, avec ses couleurs :
+            Blender l’ouvre par Fichier → Importer → glTF. Sur un véhicule à soi, « ⬆ Importer un modèle 3D » prend un
+            .glb (le mieux), un .gltf avec son .bin, ou un .obj avec son .mtl (sélectionnés ensemble) : les couleurs des
+            matières et des sommets passent, pas les textures ; au-delà de 30 000 triangles, il est réduit à 15 000 ; il
+            est centré et mis à la taille d’un vaisseau. « Tourner la proue » et « Redresser » le mettent dans le bon sens
+            avant de le garder. Dans les cinématiques spatiales, il prend la place du vaisseau. Pour importer sur un
+            véhicule d’origine, on en crée d’abord un à partir de lui.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

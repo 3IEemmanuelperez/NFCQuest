@@ -1,5 +1,6 @@
 // 6.69 : le Garage. Les véhicules d'origine (la Questaberge, le zeppelin, l'avion) et les siens, leur fiche,
 // la création pas à pas (comme une créature), et « Voyager avec » : le badge Route s'ouvre, véhicule choisi.
+import { PanneauModele3D } from './modeles3d';
 import { useEffect, useState } from 'preact/hooks';
 import {
   aUnMoteur,
@@ -59,6 +60,10 @@ export function EcranGarage({ onTermine, onVoyager }: { onTermine: () => void; o
           await charger();
         }}
         onVoyager={() => onVoyager(ouvert.id)}
+        onChange={(x) => {
+          setOuvert(x);
+          void charger();
+        }}
       />
     );
   }
@@ -165,8 +170,11 @@ function FicheVehicule({
   onCopier,
   onSupprimer,
   onVoyager,
+  onChange,
 }: {
   v: Vehicule;
+  /** 6.80 : la fiche a changé (un modèle 3D importé ou retiré). */
+  onChange: (v: Vehicule) => void;
   onFermer: () => void;
   onModifier: () => void;
   onCopier: () => void;
@@ -178,6 +186,7 @@ function FicheVehicule({
   return (
     <Ecran titre={v.nom} photo={<PortraitDe famille="vehicule" cibleId={v.id} nom={v.nom} />}>
       <CorpsVehicule v={v} />
+      <PanneauModele3D v={v} onChange={onChange} />
       <Bouton icone="route" onClick={onVoyager}>
         {t('garage.voyager')}
       </Bouton>

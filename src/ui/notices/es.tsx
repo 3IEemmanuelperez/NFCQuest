@@ -1438,6 +1438,15 @@ export const CHAPITRES: Chapitre[] = [
             llegar en Questaberge (su paisaje es el del aspecto indicado). Elegir un aspecto normal lo quita.
           </li>
           <li>
+            <strong>Los modelos 3D</strong> (6.80). En el Garaje, la ficha de un vehículo muestra su modelo 3D, girando (se
+            gira con el dedo). «⬇ Exportar para Blender (.glb)» lo da como archivo glTF, con sus colores: Blender lo abre
+            con Archivo → Importar → glTF. En un vehículo propio, «⬆ Importar un modelo 3D» toma un .glb (lo mejor), un
+            .gltf con su .bin, o un .obj con su .mtl (seleccionados juntos): pasan los colores de materiales y vértices, no
+            las texturas; por encima de 30 000 triángulos se reduce a 15 000; se centra y se ajusta al tamaño de una nave.
+            «Girar la proa» y «Enderezar» lo orientan antes de guardarlo. En las cinemáticas espaciales, ocupa el lugar de
+            la nave. Para importar sobre un vehículo de origen, primero se crea uno a partir de él.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
