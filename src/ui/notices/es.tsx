@@ -1408,6 +1408,16 @@ export const CHAPITRES: Chapitre[] = [
             teclado: Re Pág y Av Pág. Y en el campamento, de vez en cuando, se oye a lo lejos un búho (por el osobúho).
           </li>
           <li>
+            <strong>El Quest of the Seas</strong> (6.77). El barco pirata negro: tres palos, velas negras ribeteadas de claro
+            y desgarradas abajo por las batallas, un casco de brea con tablazón gris desvaída, dos hileras de cañones
+            asomando por las portas, la cofa del vigía, una calavera en la proa con ojos de brasa, faroles rojos a lo largo
+            de las bordas, y la bandera negra en el tope y en la popa. En sus foques, los cuatro cuadrados rojos de
+            Questaria. En un Mar, «Al timón» lo propone junto al galeón y al Questanilus (parado): se maneja como el galeón,
+            sus velas se izan una a una al forzar la marcha, y sigue navegando en tiempo real, aunque no estemos, por un mar
+            que nunca termina. Tiene su ficha en el Garaje, y su cinemática de viaje (insignia Ruta): al partir, iza sus
+            velas y toma el viento; al llegar, sale de la bruma y aferra el trapo. En el Garaje: «Ver zarpar».
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

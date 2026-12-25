@@ -30,6 +30,10 @@ export const RATTRAPAGE_MAX = 30 * 24 * 3600;
 export const PAVILLONS = ['angleterre', 'france', 'espagne', 'provinces-unies', 'portugal', 'pirate', 'flibustier'] as const;
 export type Pavillon = (typeof PAVILLONS)[number];
 
+/** 6.77 : les navires qu'on peut prendre à la barre. */
+export const NAVIRES_MER = ['galion', 'questanilus', 'questacorsaire'] as const;
+export type NavireMer = (typeof NAVIRES_MER)[number];
+
 export interface Ile {
   id: string;
   nom: string;
@@ -128,8 +132,8 @@ export interface Navigation {
   /** 6.60 : la carte de l'Atlas de cette mer, et le navire épinglé dessus. */
   carteId?: string;
   epingle?: boolean;
-  /** 6.74 : le navire à la barre : le galion (par défaut), ou le Questanilus, qui plonge. */
-  navire?: 'galion' | 'questanilus';
+  /** 6.74 : le navire à la barre : le galion (par défaut), ou le Questanilus, qui plonge ; 6.77 : ou le Quest of the Seas. */
+  navire?: NavireMer;
   /** 6.74 : le Questanilus remonte du fond : il refait surface en arrivant à la barre. */
   remontee?: boolean;
 }

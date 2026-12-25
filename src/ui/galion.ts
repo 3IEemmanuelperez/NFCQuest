@@ -101,7 +101,61 @@ const FER: V3 = [0.18, 0.18, 0.2];
 const OR: C4 = [1, 0.78, 0.36, 1];
 const CORDE: V3 = [0.16, 0.12, 0.08];
 
-const teinteCoque = (y: number): V3 => (y < 0 ? GOUDRON : y < 0.7 ? BOIS : y < 1.2 ? OCRE : y < 2.6 ? BOIS : BOIS_SOMBRE);
+/**
+ * 6.77 : les teintes d'un navire. Le galion des flibustiers (bois chaud, voiles de lin) ; le Quest of the Seas, le navire
+ * pirate noir (coque de goudron aux bordages gris délavés, voiles noires ourlées de pâle, fanaux rouges).
+ */
+interface Teintes {
+  goudron: V3;
+  bois: V3;
+  boisSombre: V3;
+  ocre: V3;
+  pont: V3;
+  pont2: V3;
+  toile: V3;
+  toile2: V3;
+  or: C4;
+  fanal: C4;
+  /** Un ourlet pâle autour des voiles, et un bas de voile déchiqueté. */
+  ourlet?: V3;
+}
+const TEINTES_GALION: Teintes = {
+  goudron: GOUDRON,
+  bois: BOIS,
+  boisSombre: BOIS_SOMBRE,
+  ocre: OCRE,
+  pont: PONT,
+  pont2: [0.55, 0.43, 0.28],
+  toile: TOILE,
+  toile2: [0.86, 0.82, 0.72],
+  or: OR,
+  fanal: [1, 0.82, 0.45, 1],
+};
+const TEINTES_CORSAIRE: Teintes = {
+  goudron: [0.05, 0.05, 0.06],
+  bois: [0.1, 0.1, 0.11],
+  boisSombre: [0.07, 0.07, 0.08],
+  ocre: [0.42, 0.42, 0.44],
+  pont: [0.36, 0.35, 0.34],
+  pont2: [0.26, 0.25, 0.25],
+  toile: [0.07, 0.07, 0.08],
+  toile2: [0.11, 0.11, 0.12],
+  or: [0.95, 0.35, 0.18, 1],
+  fanal: [1, 0.3, 0.12, 1],
+  ourlet: [0.82, 0.8, 0.76],
+};
+let T: Teintes = TEINTES_GALION;
+
+const teinteCoque = (y: number): V3 => {
+  if (T.ourlet) {
+    // Le Quest of the Seas : noir de goudron, et ses bordages gris délavés, rang après rang, comme peints à la brosse sèche.
+    if (y < 0) return T.goudron;
+    if (y > 0.75 && y < 1.15) return T.ocre;
+    const rang = Math.floor((y + 3) * 2.2);
+    return mix(T.bois, [0.3, 0.3, 0.31], rang % 3 === 0 ? 0.55 : rang % 3 === 1 ? 0.18 : 0);
+  }
+  return y < 0 ? T.goudron : y < 0.7 ? T.bois : y < 1.2 ? T.ocre : y < 2.6 ? T.bois : T.boisSombre;
+};
 
 /** Les mâts : misaine, grand mât, artimon (z, hauteur au-dessus du pont). */
 export const MATS: [number, number][] = [
@@ -116,14 +170,39 @@ export const ECUBIER: V3 = [1.6, pont(12.5) - 0.3, 12.5];
 function voileCarree(m: Maillage, z: number, haut: number, bas: number, demi: number, seuil: number) {
   const N = 6;
   const M = 5;
-  const pt = (i: number, j: number): [V3, Extra] => {
-    const u = i / N;
-    const v = j / M;
+  // Le Quest of the Seas : le bas de ses voiles est déchiqueté (de vieilles batailles).
+  const dechire = (u: number) => (T.ourlet ? (Math.abs(Math.sin(u * 23.7 + z * 1.3)) * 0.55 + (Math.sin(u * 61 + haut) > 0.6 ? 0.45 : 0)) * (haut - bas) * 0.08 : 0);
+  /** Un point de la voile en (u, v) (de 0 à 1), avancé de `devant` mètres (l'ourlet, des deux côtés). */
+  const puv = (u: number, v: number, devant = 0): [V3, Extra] => {
     const g = Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.15 + 0.85 * v));
     // Le bas de la voile s'élargit un peu (la ralingue).
     const x = (u * 2 - 1) * demi * (1 + v * 0.12);
-    return [[x, haut - (haut - bas) * v, z + 0.3], [seuil, haut, g * 1.8, 0]];
+    const y = haut - (haut - bas) * v + (v >= 1 ? dechire(u) : 0);
+    return [[x, y, z + 0.3 + devant], [seuil, haut, g * 1.8, 0]];
   };
+  const pt = (i: number, j: number): [V3, Extra] => puv(i / N, j / M);
+  if (T.ourlet) {
+    // L'ourlet pâle : une bande fine tout autour, cousue des deux côtés de la toile.
+    const bu = 0.035;
+    const bv = 0.05;
+    const bande = (u0: number, v0: number, u1: number, v1: number, iu: number, iv: number) => {
+      for (const dv of [0.12, -0.12]) {
+        const [a, ea] = puv(u0, v0, dv);
+        const [b, eb] = puv(u1, v1, dv);
+        const [c, ec] = puv(u1 + iu, v1 + iv, dv);
+        const [d, ed] = puv(u0 + iu, v0 + iv, dv);
+        m.quad(a, b, c, d, T.ourlet!, ea, eb, ec, ed);
+      }
+    };
+    for (let i = 0; i < N; i++) {
+      bande(i / N, 0, (i + 1) / N, 0, 0, bv);
+      bande(i / N, 1, (i + 1) / N, 1, 0, -bv);
+    }
+    for (let j = 0; j < M; j++) {
+      bande(0, j / M, 0, (j + 1) / M, bu, 0);
+      bande(1, j / M, 1, (j + 1) / M, -bu, 0);
+    }
+  }
   for (let i = 0; i < N; i++)
     for (let j = 0; j < M; j++) {
       const [a, ea] = pt(i, j);
@@ -132,11 +211,11 @@ function voileCarree(m: Maillage, z: number, haut: number, bas: number, demi: nu
       const [d, ed] = pt(i, j + 1);
       // Les laizes de toile (verticales), un peu plus sombres sur les bords où la voile se creuse moins.
       const creux = Math.sin((Math.PI * (i + 0.5)) / N) * Math.sin(Math.PI * (0.15 + (0.85 * (j + 0.5)) / M));
-      const teinte = mix(TOILE, [0.86, 0.82, 0.72], (i % 2) * 0.14);
+      const teinte = mix(T.toile, T.toile2, (i % 2) * (T.ourlet ? 1 : 0.14));
       m.quad(a, b, c, d, teinte.map((x) => x * (0.9 + 0.1 * creux)) as V3, ea, eb, ec, ed);
     }
   // La vergue.
-  m.fut([-demi - 0.6, haut + 0.15, z + 0.2], [demi + 0.6, haut + 0.15, z + 0.2], 0.17, 0.17, BOIS_SOMBRE);
+  m.fut([-demi - 0.6, haut + 0.15, z + 0.2], [demi + 0.6, haut + 0.15, z + 0.2], 0.17, 0.17, T.boisSombre);
 }
 
 /** Une voile aurique ou un foc : triangle ou trapèze dans le plan du navire, gonflé vers tribord. */
@@ -156,14 +235,65 @@ function voileLongitudinale(m: Maillage, coins: V3[], seuil: number) {
       const [p2, e2] = P((i + 1) / N, j / N);
       const [p3, e3] = P((i + 1) / N, (j + 1) / N);
       const [p4, e4] = P(i / N, (j + 1) / N);
-      m.quad(p1, p2, p3, p4, TOILE, e1, e2, e3, e4);
+      m.quad(p1, p2, p3, p4, T.toile, e1, e2, e3, e4);
     }
+  if (T.ourlet) {
+    // L'ourlet pâle : une bande fine tout autour, des deux côtés de la toile.
+    const bord = (u: number, v: number, dx: number): [V3, Extra] => {
+      const [pp, ee] = P(u, v);
+      return [[pp[0] + dx, pp[1], pp[2]], ee];
+    };
+    const bande = (u0: number, v0: number, u1: number, v1: number, iu: number, iv: number) => {
+      for (const dx of [0.12, -0.12]) {
+        const [p1, e1] = bord(u0, v0, dx);
+        const [p2, e2] = bord(u1, v1, dx);
+        const [p3, e3] = bord(u1 + iu, v1 + iv, dx);
+        const [p4, e4] = bord(u0 + iu, v0 + iv, dx);
+        m.quad(p1, p2, p3, p4, T.ourlet!, e1, e2, e3, e4);
+      }
+    };
+    for (let i = 0; i < N; i++) {
+      bande(i / N, 0, (i + 1) / N, 0, 0, 0.04);
+      bande(i / N, 1, (i + 1) / N, 1, 0, -0.04);
+      bande(0, i / N, 0, (i + 1) / N, 0.03, 0);
+      bande(1, i / N, 1, (i + 1) / N, -0.03, 0);
+    }
+    // Les quatre carrés rouges de Questaria, cousus près du point d'écoute (des deux côtés de la toile).
+    const [pc, ec] = P(0.22, 0.78);
+    const k = 0.32;
+    for (const [dy, dz] of [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [1, 1],
+    ] as const)
+      for (const sx of [0.04, -0.09]) {
+        const y0 = pc[1] + dy * k * 1.08;
+        const z0 = pc[2] - 0.25 + dz * k * 1.08;
+        const q: V3[] = [
+          [pc[0] + sx, y0, z0],
+          [pc[0] + sx, y0, z0 + k],
+          [pc[0] + sx, y0 + k, z0 + k],
+          [pc[0] + sx, y0 + k, z0],
+        ];
+        m.quad(q[0]!, q[1]!, q[2]!, q[3]!, [0.78, 0.1, 0.1], ec, ec, ec, ec);
+      }
+  }
 }
 
 const mix = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 
 /** Le galion, sans ses pavillons (ils dépendent de la nation). */
-export function construireGalion(): { tri: Float32Array; lignes: Float32Array } {
+export function construireGalion(corsaire = false): { tri: Float32Array; lignes: Float32Array } {
+  T = corsaire ? TEINTES_CORSAIRE : TEINTES_GALION;
+  try {
+    return construireNavire(corsaire);
+  } finally {
+    T = TEINTES_GALION;
+  }
+}
+
+function construireNavire(corsaire: boolean): { tri: Float32Array; lignes: Float32Array } {
   const m = new Maillage();
   const Z: number[] = [];
   for (let k = 0; k <= 30; k++) Z.push(POUPE + ((PROUE - POUPE) * k) / 30);
@@ -184,11 +314,11 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
     // Le pont, et ses bordages.
     const wa = largeur(Z[k]!) * 0.93;
     const wb = largeur(Z[k + 1]!) * 0.93;
-    m.quad([-wa, pont(Z[k]!), Z[k]!], [wa, pont(Z[k]!), Z[k]!], [wb, pont(Z[k + 1]!), Z[k + 1]!], [-wb, pont(Z[k + 1]!), Z[k + 1]!], mix(PONT, [0.55, 0.43, 0.28], k % 2 ? 0.3 : 0));
+    m.quad([-wa, pont(Z[k]!), Z[k]!], [wa, pont(Z[k]!), Z[k]!], [wb, pont(Z[k + 1]!), Z[k + 1]!], [-wb, pont(Z[k + 1]!), Z[k + 1]!], mix(T.pont, T.pont2, k % 2 ? 0.3 : 0));
   }
   // Le tableau arrière : fermé, et sa galerie de fenêtres dorées.
   const pp = profil(POUPE);
-  for (let j = 0; j < pp.length - 1; j++) m.quad([pp[j]![0], pp[j]![1], POUPE], [-pp[j]![0], pp[j]![1], POUPE], [-pp[j + 1]![0], pp[j + 1]![1], POUPE], [pp[j + 1]![0], pp[j + 1]![1], POUPE], BOIS_SOMBRE);
+  for (let j = 0; j < pp.length - 1; j++) m.quad([pp[j]![0], pp[j]![1], POUPE], [-pp[j]![0], pp[j]![1], POUPE], [-pp[j + 1]![0], pp[j + 1]![1], POUPE], [pp[j + 1]![0], pp[j + 1]![1], POUPE], T.boisSombre);
   // La proue : la coque se referme sur l'étrave.
   const pr = profil(PROUE);
   const etrave: V3 = [0, pont(PROUE) + 0.4, PROUE + 0.8];
@@ -199,7 +329,7 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
     for (const s of [1, -1]) {
       const w = largeur(z) * 1.025;
       m.quad([w * s, 1.35, z - 0.35], [w * s, 1.35, z + 0.35], [w * s, 0.8, z + 0.35], [w * s, 0.8, z - 0.35], [0.05, 0.04, 0.04]);
-      m.quad([w * s * 1.01, 1.5, z - 0.38], [w * s * 1.01, 1.5, z + 0.38], [w * s * 1.01, 1.35, z + 0.38], [w * s * 1.01, 1.35, z - 0.38], OCRE);
+      m.quad([w * s * 1.01, 1.5, z - 0.38], [w * s * 1.01, 1.5, z + 0.38], [w * s * 1.01, 1.35, z + 0.38], [w * s * 1.01, 1.35, z - 0.38], T.ocre);
     }
   // Le château arrière : ses murailles, son pont, sa porte, ses fenêtres, ses fanaux.
   for (let k = 0; k < Z.length - 1; k++) {
@@ -211,22 +341,22 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
       const b: V3 = [largeur(z1) * 0.9 * s, pont(z1), z1];
       const c: V3 = [largeur(z1) * 0.9 * s, CHATEAU, z1];
       const d: V3 = [largeur(z0) * 0.9 * s, CHATEAU, z0];
-      if (s > 0) m.quad(a, b, c, d, BOIS);
-      else m.quad(a, d, c, b, BOIS);
+      if (s > 0) m.quad(a, b, c, d, T.bois);
+      else m.quad(a, d, c, b, T.bois);
       // Les fenêtres du château, sur les flancs.
-      if (k % 2 === 0) m.quad([largeur(z0) * 0.91 * s, CHATEAU - 0.6, z0 + 0.2], [largeur(z0) * 0.91 * s, CHATEAU - 0.6, z0 + 0.7], [largeur(z0) * 0.91 * s, CHATEAU - 1.3, z0 + 0.7], [largeur(z0) * 0.91 * s, CHATEAU - 1.3, z0 + 0.2], OR);
+      if (k % 2 === 0) m.quad([largeur(z0) * 0.91 * s, CHATEAU - 0.6, z0 + 0.2], [largeur(z0) * 0.91 * s, CHATEAU - 0.6, z0 + 0.7], [largeur(z0) * 0.91 * s, CHATEAU - 1.3, z0 + 0.7], [largeur(z0) * 0.91 * s, CHATEAU - 1.3, z0 + 0.2], T.or);
     }
-    m.quad([-largeur(z0) * 0.9, CHATEAU, z0], [largeur(z0) * 0.9, CHATEAU, z0], [largeur(z1) * 0.9, CHATEAU, z1], [-largeur(z1) * 0.9, CHATEAU, z1], PONT);
+    m.quad([-largeur(z0) * 0.9, CHATEAU, z0], [largeur(z0) * 0.9, CHATEAU, z0], [largeur(z1) * 0.9, CHATEAU, z1], [-largeur(z1) * 0.9, CHATEAU, z1], T.pont);
   }
   const zc = -9.2;
-  m.quad([-largeur(zc) * 0.9, pont(zc), zc], [largeur(zc) * 0.9, pont(zc), zc], [largeur(zc) * 0.9, CHATEAU, zc], [-largeur(zc) * 0.9, CHATEAU, zc], BOIS);
-  m.quad([-0.6, pont(zc), zc + 0.05], [0.6, pont(zc), zc + 0.05], [0.6, pont(zc) + 1.9, zc + 0.05], [-0.6, pont(zc) + 1.9, zc + 0.05], [0.12, 0.07, 0.04]);
+  m.quad([-largeur(zc) * 0.9, pont(zc), zc], [largeur(zc) * 0.9, pont(zc), zc], [largeur(zc) * 0.9, CHATEAU, zc], [-largeur(zc) * 0.9, CHATEAU, zc], T.bois);
+  m.quad([-0.6, pont(zc), zc + 0.05], [0.6, pont(zc), zc + 0.05], [0.6, pont(zc) + 1.9, zc + 0.05], [-0.6, pont(zc) + 1.9, zc + 0.05], (T.ourlet ? [0.03, 0.03, 0.03] : [0.12, 0.07, 0.04]));
   const wp = largeur(POUPE) * 0.9;
-  m.quad([wp, pont(POUPE), POUPE - 0.02], [-wp, pont(POUPE), POUPE - 0.02], [-wp, CHATEAU + 0.8, POUPE - 0.02], [wp, CHATEAU + 0.8, POUPE - 0.02], BOIS_SOMBRE);
-  for (let k = -2; k <= 2; k++) m.quad([k * 0.75 + 0.28, CHATEAU - 0.4, POUPE - 0.06], [k * 0.75 - 0.28, CHATEAU - 0.4, POUPE - 0.06], [k * 0.75 - 0.28, CHATEAU - 1.4, POUPE - 0.06], [k * 0.75 + 0.28, CHATEAU - 1.4, POUPE - 0.06], OR);
-  m.quad([wp * 0.9, CHATEAU + 0.8, POUPE - 0.08], [-wp * 0.9, CHATEAU + 0.8, POUPE - 0.08], [-wp * 0.9, CHATEAU + 0.55, POUPE - 0.08], [wp * 0.9, CHATEAU + 0.55, POUPE - 0.08], [0.85, 0.66, 0.24, 0]);
+  m.quad([wp, pont(POUPE), POUPE - 0.02], [-wp, pont(POUPE), POUPE - 0.02], [-wp, CHATEAU + 0.8, POUPE - 0.02], [wp, CHATEAU + 0.8, POUPE - 0.02], T.boisSombre);
+  for (let k = -2; k <= 2; k++) m.quad([k * 0.75 + 0.28, CHATEAU - 0.4, POUPE - 0.06], [k * 0.75 - 0.28, CHATEAU - 0.4, POUPE - 0.06], [k * 0.75 - 0.28, CHATEAU - 1.4, POUPE - 0.06], [k * 0.75 + 0.28, CHATEAU - 1.4, POUPE - 0.06], T.or);
+  m.quad([wp * 0.9, CHATEAU + 0.8, POUPE - 0.08], [-wp * 0.9, CHATEAU + 0.8, POUPE - 0.08], [-wp * 0.9, CHATEAU + 0.55, POUPE - 0.08], [wp * 0.9, CHATEAU + 0.55, POUPE - 0.08], (T.ourlet ? [0.5, 0.5, 0.52, 0] : [0.85, 0.66, 0.24, 0]));
   for (const [x, y, z] of [[0, CHATEAU + 1.6, POUPE - 0.3], [2.6, CHATEAU + 1.1, POUPE + 0.1], [-2.6, CHATEAU + 1.1, POUPE + 0.1]] as V3[]) {
-    m.boite([x - 0.22, y - 0.35, z - 0.22], [x + 0.22, y + 0.35, z + 0.22], [1, 0.82, 0.45, 1]);
+    m.boite([x - 0.22, y - 0.35, z - 0.22], [x + 0.22, y + 0.35, z + 0.22], T.fanal);
     m.fut([x, y - 0.35, z], [x, y - 1.2, z + 0.3], 0.05, 0.05, FER);
   }
   // Le gaillard d'avant.
@@ -239,23 +369,23 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
       const b: V3 = [largeur(z1) * 0.9 * s, pont(z1), z1];
       const c: V3 = [largeur(z1) * 0.9 * s, pont(z1) + 1.5, z1];
       const d: V3 = [largeur(z0) * 0.9 * s, pont(z0) + 1.5, z0];
-      if (s > 0) m.quad(a, b, c, d, BOIS);
-      else m.quad(a, d, c, b, BOIS);
+      if (s > 0) m.quad(a, b, c, d, T.bois);
+      else m.quad(a, d, c, b, T.bois);
     }
-    m.quad([-largeur(z0) * 0.9, pont(z0) + 1.5, z0], [largeur(z0) * 0.9, pont(z0) + 1.5, z0], [largeur(z1) * 0.9, pont(z1) + 1.5, z1], [-largeur(z1) * 0.9, pont(z1) + 1.5, z1], PONT);
+    m.quad([-largeur(z0) * 0.9, pont(z0) + 1.5, z0], [largeur(z0) * 0.9, pont(z0) + 1.5, z0], [largeur(z1) * 0.9, pont(z1) + 1.5, z1], [-largeur(z1) * 0.9, pont(z1) + 1.5, z1], T.pont);
   }
   // La figure de proue, dorée.
-  m.tri([0, pont(PROUE) + 0.3, PROUE + 0.7], [0.25, pont(PROUE) - 0.8, PROUE + 1.6], [-0.25, pont(PROUE) - 0.8, PROUE + 1.6], OR);
+  m.tri([0, pont(PROUE) + 0.3, PROUE + 0.7], [0.25, pont(PROUE) - 0.8, PROUE + 1.6], [-0.25, pont(PROUE) - 0.8, PROUE + 1.6], T.or);
   // Le beaupré et son bout-dehors.
   const pied: V3 = [0, pont(14) + 0.4, 14];
   const bout: V3 = [0, pont(14) + 5.2, 26];
-  m.fut(pied, bout, 0.3, 0.16, BOIS_SOMBRE);
+  m.fut(pied, bout, 0.3, 0.16, T.boisSombre);
   // Les mâts, leurs hunes, leurs voiles carrées (basse voile, hunier, perroquet).
   MATS.forEach(([z, h], k) => {
     const y0 = pont(z);
-    m.fut([0, y0 - 0.5, z], [0, y0 + h, z], 0.42, 0.18, BOIS_SOMBRE);
-    m.boite([-1.4, y0 + h * 0.5, z - 1], [1.4, y0 + h * 0.5 + 0.35, z + 1], BOIS_SOMBRE);
-    m.boite([-0.8, y0 + h * 0.8, z - 0.5], [0.8, y0 + h * 0.8 + 0.2, z + 0.5], BOIS_SOMBRE);
+    m.fut([0, y0 - 0.5, z], [0, y0 + h, z], 0.42, 0.18, T.boisSombre);
+    m.boite([-1.4, y0 + h * 0.5, z - 1], [1.4, y0 + h * 0.5 + 0.35, z + 1], T.boisSombre);
+    m.boite([-0.8, y0 + h * 0.8, z - 0.5], [0.8, y0 + h * 0.8 + 0.2, z + 0.5], T.boisSombre);
     const e = h / 29;
     if (k < 2) {
       voileCarree(m, z, y0 + 11 * e + 1.5, y0 + 3.2 * e + 1, 7.4 * e + 0.6, 1);
@@ -264,7 +394,7 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
     } else {
       // L'artimon : une brigantine aurique en arrière du mât, et un petit hunier carré.
       voileLongitudinale(m, [[0, y0 + 12, z - 0.3], [0, y0 + 10, z - 8], [0, y0 + 2.8, z - 8.4], [0, y0 + 2.8, z - 0.3]], 1);
-      m.fut([0, y0 + 12.2, z - 0.3], [0, y0 + 10.2, z - 8.2], 0.12, 0.1, BOIS_SOMBRE);
+      m.fut([0, y0 + 12.2, z - 0.3], [0, y0 + 10.2, z - 8.2], 0.12, 0.1, T.boisSombre);
       voileCarree(m, z, y0 + 18.5, y0 + 13, 4.2, 2);
     }
     // Les haubans : du ton de la hune aux porte-haubans, de chaque bord.
@@ -284,8 +414,42 @@ export function construireGalion(): { tri: Float32Array; lignes: Float32Array } 
   voileLongitudinale(m, [[0, pont(zm) + hm * 0.78, zm + 0.5], [0, pont(14) + 4.6, 24.6], [0, pont(14) + 1.5, 16]], 2);
   voileLongitudinale(m, [[0, pont(zm) + hm * 0.48, zm + 0.5], [0, pont(14) + 2.8, 21.5], [0, pont(14) + 0.8, 14.5]], 1);
   // Les mâts de pavillon : en tête du grand mât, et la hampe de poupe.
-  m.fut([0, pont(zg) + hg, zg], [0, pont(zg) + hg + 1.6, zg], 0.08, 0.06, BOIS_SOMBRE);
-  m.fut([0, CHATEAU, POUPE + 0.3], [0, CHATEAU + 4.2, POUPE - 1.2], 0.07, 0.05, BOIS_SOMBRE);
+  m.fut([0, pont(zg) + hg, zg], [0, pont(zg) + hg + 1.6, zg], 0.08, 0.06, T.boisSombre);
+  m.fut([0, CHATEAU, POUPE + 0.3], [0, CHATEAU + 4.2, POUPE - 1.2], 0.07, 0.05, T.boisSombre);
+  if (corsaire) {
+    // 6.77 : le Quest of the Seas. Ses canons sortent des sabords, deux rangées par bord.
+    for (let z = -8; z <= 8.5; z += 2.4)
+      for (const s of [1, -1]) {
+        const w = largeur(z) * 1.02;
+        m.fut([w * s * 0.96, 1.07, z], [w * s + s * 1.1, 1.12, z], 0.2, 0.15, [0.04, 0.04, 0.05]);
+        m.fut([w * s + s * 1.05, 1.12, z], [w * s + s * 1.18, 1.12, z], 0.22, 0.22, [0.03, 0.03, 0.03]);
+      }
+    // La hune de vigie, ronde, en tête du grand mât.
+    const [zv, hv] = MATS[1]!;
+    const yv = pont(zv) + hv * 0.8 + 0.2;
+    for (let k = 0; k < 10; k++) {
+      const a0 = (k / 10) * Math.PI * 2;
+      const a1 = ((k + 1) / 10) * Math.PI * 2;
+      m.quad([Math.cos(a0) * 1.1, yv, zv + Math.sin(a0) * 1.1], [Math.cos(a1) * 1.1, yv, zv + Math.sin(a1) * 1.1], [Math.cos(a1) * 1.1, yv + 1.1, zv + Math.sin(a1) * 1.1], [Math.cos(a0) * 1.1, yv + 1.1, zv + Math.sin(a0) * 1.1], [0.09, 0.09, 0.1]);
+    }
+    // À la proue, une tête de mort d'os blanchi, sous le beaupré ; dans ses orbites, deux braises.
+    const yf = pont(PROUE) - 0.2;
+    const zf = PROUE + 1.15;
+    m.boite([-0.42, yf - 0.4, zf - 0.35], [0.42, yf + 0.45, zf + 0.35], [0.8, 0.77, 0.68]);
+    m.boite([-0.3, yf - 0.75, zf - 0.25], [0.3, yf - 0.4, zf + 0.3], [0.74, 0.71, 0.62]);
+    for (const sx of [-0.17, 0.17]) m.boite([sx - 0.1, yf - 0.05, zf + 0.33], [sx + 0.1, yf + 0.15, zf + 0.38], [1, 0.25, 0.08, 1]);
+    // Des fanaux rouges au long des bastingages : la nuit, on le voit venir de loin.
+    for (const [x, z] of [
+      [3.2, -4],
+      [-3.2, -4],
+      [3.4, 5],
+      [-3.4, 5],
+    ] as [number, number][]) {
+      const y = pont(z) + 1.4;
+      m.boite([x - 0.16, y - 0.25, z - 0.16], [x + 0.16, y + 0.25, z + 0.16], T.fanal);
+      m.fut([x, y - 0.25, z], [x * 0.97, pont(z) + 0.9, z], 0.04, 0.04, FER);
+    }
+  }
   return { tri: new Float32Array(m.s), lignes: new Float32Array(m.l) };
 }
 

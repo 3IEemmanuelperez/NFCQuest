@@ -1372,6 +1372,17 @@ export const CHAPITRES: Chapitre[] = [
             Page Down. And at the campsite, now and then, an owl hoots far away (for the owlbear).
           </li>
           <li>
+            <strong>The Quest of the Seas</strong> (6.77). The black pirate ship: three masts, black sails edged in pale and
+            torn at the foot by battles, a tar-black hull with faded grey planking, two rows of cannons out of the gunports,
+            the lookout's top, a skull at the bow with ember eyes, red lanterns along the rails, and the black flag at the
+            masthead and the stern. On its jibs, the four red squares of Questaria. In a Sea, “At the helm” offers it
+            alongside the galleon and the Questanilus (when stopped): it handles like the galleon, its sails go up one by
+            one as you crowd on speed, and it sails on in real time, even when you are away, over a sea that never ends. It
+            has its sheet in the Garage, and its cinematic when travelling (Route badge): setting out, it hoists its sails
+            and catches the wind; arriving, it comes out of the fog and furls its canvas. In the Garage: “Watch it set
+            sail”.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

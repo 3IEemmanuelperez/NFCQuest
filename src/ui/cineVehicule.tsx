@@ -1,5 +1,6 @@
 // 6.74 : la cinématique d'un véhicule du Garage, quel qu'il soit : le vaisseau spatial (la Questaberge, ou l'USS
 // Questerprise), l'avion, le dirigeable (le zeppelin, ou le Questafière et son anneau), le Questanilus.
+import { CineCorsaire } from './voyageCorsaire';
 import type { AspectPlanete } from '../domaine/lieux';
 import type { Scene } from '../domaine/paysage';
 import type { FamilleVehicule } from '../domaine/vehicules';
@@ -18,11 +19,11 @@ export interface VehiculeCine {
 /** Ce véhicule a-t-il sa cinématique ? (Sans véhicule : la Questaberge, oui.) */
 export function aUneCinematique(v: VehiculeCine | undefined): boolean {
   if (!v) return true;
-  return v.famille === 'spatial' || v.famille === 'avion' || v.famille === 'dirigeable' || v.id === 'questanilus';
+  return v.famille === 'spatial' || v.famille === 'avion' || v.famille === 'dirigeable' || v.id === 'questanilus' || v.id === 'questacorsaire';
 }
 
 /** Le mot du bouton du Garage : on voit décoller un vaisseau, larguer un dirigeable, plonger le Questanilus. */
-export const cleRevoir = (v: VehiculeCine) => (v.id === 'questanilus' ? 'garage.plongee' : v.famille === 'dirigeable' ? 'garage.envol' : 'garage.decollage');
+export const cleRevoir = (v: VehiculeCine) => (v.id === 'questanilus' ? 'garage.plongee' : v.id === 'questacorsaire' ? 'garage.appareillage' : v.famille === 'dirigeable' ? 'garage.envol' : 'garage.decollage');
 
 export function CineVehicule({
   sens,
@@ -50,5 +51,6 @@ export function CineVehicule({
   if (v?.famille === 'avion') return <CineAvion {...commun} />;
   if (v?.famille === 'dirigeable') return <CineDirigeable {...commun} style={v.id === 'zeppelin-vapeur' ? 'steampunk' : 'moderne'} />;
   if (v?.id === 'questanilus') return <CineQuestanilus {...commun} />;
+  if (v?.id === 'questacorsaire') return <CineCorsaire {...commun} />;
   return <CineSpatiale {...commun} aspect={aspect} {...(v?.id === 'questerprise' ? { modele: modeleQuesterprise() } : {})} />;
 }

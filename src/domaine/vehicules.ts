@@ -203,6 +203,29 @@ export function vehiculesIntegres(): Vehicule[] {
       integre: true,
       creeLe: ORIGINE,
     },
+    // 6.77 : le Quest of the Seas, le navire pirate noir, voiles noires et pavillon noir.
+    {
+      id: 'questacorsaire',
+      nom: 'Quest of the Seas',
+      famille: 'navire',
+      epoque: 'medievale',
+      description: t('vehicule.questacorsaire.description'),
+      vitesse: 15,
+      equipage: 40,
+      passagers: 20,
+      cargaison: 100,
+      ca: 15,
+      pv: 500,
+      seuil: 15,
+      cout: t('vehicule.horsDePrix'),
+      motorisation: t('vehicule.questacorsaire.moteur'),
+      carburant: t('vehicule.questacorsaire.carburant'),
+      autonomie: 0,
+      plafond: 0,
+      armes: [{ nom: t('vehicule.questacorsaire.canons'), attaque: 6, degats: '8d10', typeDegats: t('vehicule.questacorsaire.contondant'), portee: t('vehicule.questacorsaire.portee') }],
+      integre: true,
+      creeLe: ORIGINE,
+    },
   ];
 }
 

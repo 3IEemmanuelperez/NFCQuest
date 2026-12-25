@@ -22,11 +22,11 @@ import { MOYENS } from '../src/domaine/voyage';
 const nouvelleBase = () => new BaseQuete(`garage-${crypto.randomUUID()}`);
 
 describe('6.69 · le Garage', () => {
-  it('le Garage d’origine : la Questaberge, l’USS Questerprise, les zeppelins, l’avion, le Questanilus', async () => {
+  it('le Garage d’origine : la Questaberge, l’USS Questerprise, les zeppelins, l’avion, le Questanilus, le Quest of the Seas', async () => {
     const vs = await listerVehicules(nouvelleBase());
-    expect(vs.map((v) => v.id)).toEqual(['questaberge', 'questerprise', 'zeppelin', 'zeppelin-vapeur', 'avion', 'questanilus']);
+    expect(vs.map((v) => v.id)).toEqual(['questaberge', 'questerprise', 'zeppelin', 'zeppelin-vapeur', 'avion', 'questanilus', 'questacorsaire']);
     expect(vs.every((v) => v.integre)).toBe(true);
-    expect(vs.map((v) => v.famille)).toEqual(['spatial', 'spatial', 'dirigeable', 'dirigeable', 'avion', 'navire']);
+    expect(vs.map((v) => v.famille)).toEqual(['spatial', 'spatial', 'dirigeable', 'dirigeable', 'avion', 'navire', 'navire']);
   });
 
   it('chaque famille a son moyen de voyage', () => {
@@ -47,7 +47,7 @@ describe('6.69 · le Garage', () => {
     expect(relu.ca).toBe(1);
     await supprimerVehicule(db, 'questaberge');
     await supprimerVehicule(db, a.id);
-    expect((await listerVehicules(db)).map((x) => x.id)).toEqual(['questaberge', 'questerprise', 'zeppelin', 'zeppelin-vapeur', 'avion', 'questanilus']);
+    expect((await listerVehicules(db)).map((x) => x.id)).toEqual(['questaberge', 'questerprise', 'zeppelin', 'zeppelin-vapeur', 'avion', 'questanilus', 'questacorsaire']);
     await expect(enregistrerVehicule(db, vehiculesIntegres()[0]!)).rejects.toThrow();
   });
 

@@ -1400,6 +1400,17 @@ export const CHAPITRES: Chapitre[] = [
             Page précédente et Page suivante. Et au campement, par vagues, on entend au loin un hibou (pour l’hibours).
           </li>
           <li>
+            <strong>Le Quest of the Seas</strong> (6.77). Le navire pirate noir : trois mâts, des voiles noires ourlées de pâle
+            et déchirées en bas par les batailles, une coque de goudron aux bordages gris délavés, deux rangées de canons
+            qui sortent des sabords, la hune de vigie, une tête de mort à la proue aux yeux de braise, des fanaux rouges le
+            long des bastingages, et le pavillon noir en tête de mât et à la poupe. Sur ses focs, les quatre carrés rouges
+            de Questaria. Dans une Mer, « À la barre » le propose avec le galion et le Questanilus (à l’arrêt) : il se mène
+            comme le galion, ses voiles se hissent une à une quand on force l’allure, et il fait route en temps réel, même
+            quand on n’est pas là, sur une mer qui ne finit jamais. Il a sa fiche au Garage, et sa cinématique en voyage
+            (badge Route) : au départ, il hisse ses voiles et prend le vent ; à l’arrivée, il sort de la brume et cargue
+            sa toile. Au Garage : « Voir l’appareillage ».
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

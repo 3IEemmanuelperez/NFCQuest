@@ -37,6 +37,7 @@ import {
   type Ile,
   type Navigation,
   type Pavillon,
+  type NavireMer,
 } from '../domaine/navigation';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
@@ -608,6 +609,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           ancre,
           profondeur: 18,
           ...(sm ? { sousMarin: { anneau, helice } } : {}),
+          ...(n.navire === 'questacorsaire' ? { corsaire: true } : {}),
         },
         autres: naviresEnVue(n, new Date())
           .filter((a) => distanceMer(n.x, n.y, a.x, a.y) < Math.min(9000, mt.visibilite * 1.2))
@@ -869,17 +871,18 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           value={nav.navire ?? 'galion'}
           disabled={nav.allure !== 0 || !!escale || plonge}
           onChange={(e) => {
-            const v = (e.target as HTMLSelectElement).value as 'galion' | 'questanilus';
+            const v = (e.target as HTMLSelectElement).value as NavireMer;
             changer((n) => ({ ...n, navire: v }));
-            setMessage(t(v === 'questanilus' ? 'questanilus.aLaBarre' : 'questanilus.galionALaBarre'));
+            setMessage(t(v === 'questanilus' ? 'questanilus.aLaBarre' : v === 'questacorsaire' ? 'corsaire.aLaBarre' : 'questanilus.galionALaBarre'));
             void garder(navRef.current);
           }}
         >
           <option value="galion">{t('questanilus.galion')}</option>
           <option value="questanilus">Questanilus</option>
+          <option value="questacorsaire">Quest of the Seas</option>
         </select>
       </label>
-      {!sousMarin && (
+      {!sousMarin && nav.navire !== 'questacorsaire' && (
       <label class="champ marine-pavillon">
         {t('marine.pavillon')}
         <span class="rangee">

@@ -265,6 +265,8 @@ export interface NavireScene {
   allure: number;
   /** 6.74 : le Questanilus (et non le galion) : la rotation de son anneau, celle de son hélice. */
   sousMarin?: { anneau: number; helice: number };
+  /** 6.77 : le Quest of the Seas, le navire pirate noir (et non le galion). */
+  corsaire?: boolean;
 }
 
 export interface Scene {
@@ -332,6 +334,15 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
   const galion = construireGalion();
   const coque = tampon(galion.tri);
   const greement = tampon(galion.lignes);
+  // 6.77 : le Quest of the Seas, construit à la demande (on ne le voit que si on le prend).
+  let corsaire: { coque: ReturnType<typeof tampon>; greement: ReturnType<typeof tampon> } | undefined;
+  const corsaireDe = () => {
+    if (!corsaire) {
+      const c = construireGalion(true);
+      corsaire = { coque: tampon(c.tri), greement: tampon(c.lignes) };
+    }
+    return corsaire;
+  };
   const ancre = tampon(construireAncre());
   const chaloupe = tampon(construireChaloupe());
   // 6.74 : le Questanilus, son anneau-soleil et son hélice.
@@ -462,8 +473,8 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
           dessinerMaille(heliceSM, tourner(n.sousMarin.helice, HELICE_QUESTANILUS));
           return;
         }
-        dessinerMaille(coque, modeles[i]!, n.allure);
-        dessinerMaille(pavillonDe(n.pavillon), modeles[i]!, n.allure);
+        dessinerMaille(n.corsaire ? corsaireDe().coque : coque, modeles[i]!, n.allure);
+        dessinerMaille(pavillonDe(n.corsaire ? 'pirate' : n.pavillon), modeles[i]!, n.allure);
       });
       if (s.chaloupe) dessinerMaille(chaloupe, modeleNavire(s.chaloupe.cap, 0, s.chaloupe.roulis, s.chaloupe.pos));
       // L'ancre, qui descend au bout de sa chaîne.
@@ -486,9 +497,10 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform1f(fil.u('uLum'), 1 - s.nuit * 0.6);
       navires.forEach((n, i) => {
         if (Math.hypot(n.pos[0], n.pos[2]) > 2500 || n.sousMarin) return;
-        attacherLigne(greement.b);
+        const g = n.corsaire ? corsaireDe().greement : greement;
+        attacherLigne(g.b);
         gl.uniformMatrix4fv(fil.u('uModel'), false, modeles[i]!);
-        gl.drawArrays(gl.LINES, 0, greement.n / 6);
+        gl.drawArrays(gl.LINES, 0, g.n / 6);
       });
       if (s.moi.ancre > 0 && !s.moi.sousMarin) {
         const pts: number[] = [];
