@@ -27,6 +27,7 @@ import {
   type PlaceEnvol,
   type Nature,
   type Obstacle,
+  type StyleDirigeable,
 } from '../domaine/nature';
 import { rencontreDuDonjon } from '../domaine/peuplement';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
@@ -34,7 +35,7 @@ import { chargerBestiaireComplet, type Univers } from '../domaine/univers';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { CarteNaturePlein } from './carteNature';
-import { ChoixEnvol } from './zeppelin';
+import { ChoixEnvol, journalEmbarque } from './zeppelin';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -255,7 +256,7 @@ function dessinerZeppelinAuSol(
   occl: Int16Array,
   nuit: number,
   /** 6.71 : la version steampunk (toile et laiton, coque de bois) ; 6.74 : le Questafière, ou l'USS Questerprise. */
-  style: 'moderne' | 'steampunk' | 'questerprise' = 'moderne',
+  style: StyleDirigeable = 'moderne',
 ) {
   const vapeur = style === 'steampunk';
   const dx = zep.x - px;
@@ -288,6 +289,56 @@ function dessinerZeppelinAuSol(
   ctx.fill();
   const k = 1 - nuit * 0.6;
   const versDroite = Math.cos(zep.cap - Math.atan2(dy, dx) + Math.PI / 2) > 0 ? 1 : -1;
+  if (style === 'montgolfiere') {
+    // 6.78 : la Questagolfière, posée : la nacelle au sol, l'enveloppe gonflée au-dessus, rouge et or.
+    const r = parCase * 0.5;
+    const ye = ysol - parCase * 1.35;
+    const g = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+    for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, i % 2 ? `rgb(${Math.round(240 * k)},${Math.round(190 * k)},${Math.round(70 * k)})` : `rgb(${Math.round(200 * k)},${Math.round(45 * k)},${Math.round(36 * k)})`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, ye, r, r * 1.08, 0, Math.PI, 0);
+    ctx.quadraticCurveTo(cx + r, ye + r * 0.9, cx + r * 0.22, ye + r * 1.25);
+    ctx.lineTo(cx - r * 0.22, ye + r * 1.25);
+    ctx.quadraticCurveTo(cx - r, ye + r * 0.9, cx - r, ye);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(40,30,20,0.7)';
+    ctx.lineWidth = Math.max(0.5, parCase * 0.015);
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.2, ye + r * 1.25);
+    ctx.lineTo(cx - r * 0.1, ysol - parCase * 0.07);
+    ctx.moveTo(cx + r * 0.2, ye + r * 1.25);
+    ctx.lineTo(cx + r * 0.1, ysol - parCase * 0.07);
+    ctx.stroke();
+    ctx.fillStyle = `rgb(${Math.round(150 * k)},${Math.round(108 * k)},${Math.round(60 * k)})`;
+    ctx.fillRect(cx - r * 0.12, ysol - parCase * 0.07, r * 0.24, parCase * 0.07);
+    ctx.restore();
+    return;
+  }
+  if (style === 'etoiles' || style === 'ombres') {
+    // 6.78 : un corsaire de l'espace, en sustentation : une longue coque sombre, sa tour arrière, ses tuyères.
+    const noir = style === 'ombres';
+    const proue = cx + versDroite * demiL;
+    const poupe = cx - versDroite * demiL * 0.95;
+    const coque = (v: number) => (noir ? `rgb(${Math.round(v * 0.28 * k)},${Math.round(v * 0.28 * k)},${Math.round(v * 0.32 * k)})` : `rgb(${Math.round(v * 0.62 * k)},${Math.round(v * 0.68 * k)},${Math.round(v * 0.74 * k)})`);
+    ctx.fillStyle = coque(150);
+    ctx.beginPath();
+    ctx.moveTo(poupe, yc - demiH * 0.35);
+    ctx.lineTo(proue, yc - demiH * 0.15);
+    ctx.lineTo(cx + versDroite * demiL * 0.6, yc + demiH * 0.55);
+    ctx.lineTo(poupe, yc + demiH * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = coque(190);
+    const tx = poupe + versDroite * demiL * 0.05;
+    ctx.fillRect(Math.min(tx, tx + versDroite * demiL * 0.42), yc - demiH * 1.2, demiL * 0.42, demiH * 0.9);
+    ctx.fillStyle = noir ? 'rgba(255,80,50,0.95)' : 'rgba(255,190,90,0.95)';
+    ctx.fillRect(Math.min(tx, tx + versDroite * demiL * 0.42) + demiL * 0.04, yc - demiH * 0.95, demiL * 0.34, Math.max(1, demiH * 0.12));
+    ctx.fillStyle = noir ? 'rgba(255,70,40,0.9)' : 'rgba(255,150,60,0.9)';
+    ctx.fillRect(poupe - versDroite * demiL * 0.03 - 1, yc - demiH * 0.2, 2 + demiL * 0.03, demiH * 0.5);
+    ctx.restore();
+    return;
+  }
   if (style === 'questerprise') {
     // 6.74 : l'USS Questerprise, en sustentation : la soucoupe à la proue, le bloc et les réacteurs bleus derrière.
     const proue = cx + versDroite * demiL * 0.42;
@@ -635,7 +686,7 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
   const cleTerrain = `${nat.px},${nat.py}`;
   const terrain = (pres || presAvion) && terrainQuitte !== cleTerrain;
   const etages = nat.etages ?? 1;
-  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: 'moderne' | 'steampunk' | 'questerprise', place?: PlaceEnvol) => {
+  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: StyleDirigeable, place?: PlaceEnvol) => {
     // 6.75 : il décolle de là où on l'a vu, au terrain d'envol.
     const pose = place ? { ...place, pose: true } : undefined;
     const x = await enregistrerDonjon(base, {
@@ -645,7 +696,7 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
         ...(appareil === 'avion' ? { aBordAvion: true, ...(pose ? { av: pose } : {}) } : { aBord: true, zepStyle: zepStyle ?? 'moderne', ...(pose ? { zep: pose } : {}) }),
       },
     });
-    void noterDonjon(base, t(appareil === 'avion' ? 'avion.journalEmbarque' : zepStyle === 'questerprise' ? 'qst.journalEmbarque' : 'zep.journalEmbarque', { nom: d.nom }), 'lieu');
+    void noterDonjon(base, journalEmbarque(appareil, zepStyle, d.nom), 'lieu');
     onEmbarquer?.(x, appareil);
   };
   return (

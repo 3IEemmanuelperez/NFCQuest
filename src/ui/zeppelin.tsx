@@ -7,7 +7,7 @@ import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { nomType, saisonReelle, tirerMeteo, type TypeMeteo } from '../domaine/meteo';
-import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, OEIL_ENVOL, reliefEnvol, terrainDEnvol, type Nature, type PlaceEnvol } from '../domaine/nature';
+import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, OEIL_ENVOL, reliefEnvol, terrainDEnvol, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
@@ -23,6 +23,28 @@ import { useReglages } from './reglages';
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
 /** 6.74 : l'USS Questerprise se pilote comme le zeppelin, mais il file : jusqu'à 300 km/h. */
 export const ALLURES_QUESTERPRISE = [0, 60, 150, 300] as const;
+/** 6.78 : la Questagolfière va où le vent la porte : de l'immobilité au grand vent, en km/h. */
+export const ALLURES_MONTGOLFIERE = [0, 8, 15, 25] as const;
+
+/** 6.78 : le nom d'un vaisseau de l'espace, sous ses formes (en tête de phrase, dans la phrase, « du », le titre). */
+export function nomsVaisseau(style: StyleZep): Record<'Vaisseau' | 'vaisseau' | 'duVaisseau' | 'titre', string> {
+  const st = style === 'etoiles' || style === 'ombres' ? style : 'questerprise';
+  return {
+    Vaisseau: t(`qst.nom.${st}.Le` as 'qst.titre'),
+    vaisseau: t(`qst.nom.${st}.le` as 'qst.titre'),
+    duVaisseau: t(`qst.nom.${st}.du` as 'qst.titre'),
+    titre: t(`qst.nom.${st}.titre` as 'qst.titre'),
+  };
+}
+/** 6.78 : les textes d'un dirigeable selon ce qu'on a pris : zeppelin, vaisseau de l'espace, montgolfière. */
+export const prefixeDirigeable = (style: StyleZep | undefined): 'zep' | 'qst' | 'mgf' =>
+  style && VAISSEAUX_PILOTES.includes(style) ? 'qst' : style === 'montgolfiere' ? 'mgf' : 'zep';
+/** La ligne du journal quand la Compagnie embarque. */
+export function journalEmbarque(appareil: 'zep' | 'avion', style: StyleZep | undefined, nom: string): string {
+  if (appareil === 'avion') return t('avion.journalEmbarque', { nom });
+  const pre = prefixeDirigeable(style);
+  return t(`${pre}.journalEmbarque` as 'zep.journalEmbarque', { nom, ...(pre === 'qst' ? nomsVaisseau(style!) : {}) } as never);
+}
 /** La hauteur de croisière au-dessus du relief, en mètres ; la nacelle touche le sol à 16 m sous le centre. */
 export const CROISIERE = 170;
 export const POSE = 16;
@@ -103,9 +125,14 @@ export function PartieZeppelin({
   const A = appareil === 'avion';
   /** Les textes : ceux du zeppelin, ou ceux de l'avion. */
   /** 6.74 : l'USS Questerprise, piloté comme un dirigeable (ses textes à lui). */
-  const Q = !A && nat.zepStyle === 'questerprise';
-  const pre = A ? 'avion' : Q ? 'qst' : 'zep';
+  const Q = !A && VAISSEAUX_PILOTES.includes(nat.zepStyle ?? 'moderne');
+  /** 6.78 : la Questagolfière (la montgolfière) : lente, menée par le vent, sans hélices. */
+  const M = !A && nat.zepStyle === 'montgolfiere';
+  const pre = A ? 'avion' : prefixeDirigeable(nat.zepStyle);
   const k = (cle: string) => `${pre}.${cle}` as 'zep.decollage';
+  const noms = Q ? nomsVaisseau(nat.zepStyle!) : {};
+  /** Un texte de ce qu'on pilote, avec le nom du vaisseau s'il en faut un. */
+  const tq = (cle: string, v: Record<string, string | number> = {}) => t(k(cle), { ...noms, ...v } as never);
   const z0 = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
   const poseH = A ? POSE_AVION : POSE;
   const vol = useRef({
@@ -128,7 +155,7 @@ export function PartieZeppelin({
   const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
   // La caméra au repos : derrière, un peu au-dessus (l'avion est plus petit, on s'en approche).
-  const CAM = A ? { haut: 0.2, dist: 52 } : { haut: 0.32, dist: 150 };
+  const CAM = A ? { haut: 0.2, dist: 52 } : M ? { haut: 0.2, dist: 72 } : { haut: 0.32, dist: 150 };
   const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false, but: { yaw: 0, haut: CAM.haut, dist: CAM.dist } });
   /** 6.76 : l'angle de caméra choisi (0 : derrière ; de 1 à 4 d'un côté, de -1 à -4 de l'autre). */
   const [angle, setAngle] = useState(0);
@@ -186,8 +213,8 @@ export function PartieZeppelin({
     vol.current.yDepart = vol.current.y;
     // La caméra se met de flanc, tout près, pour le voir quitter le sol ; elle reviendra derrière en montant.
     Object.assign(camera.current, A ? { yaw: 1.2, haut: 0.1, dist: 38, retour: false } : { yaw: 1.35, haut: 0.16, dist: 92, retour: false });
-    setMessage(t(k('decollage')));
-    void noterDonjon(base, t(k('journalDecolle') as 'zep.journalDecolle', { nom: initial.nom }), 'lieu');
+    setMessage(tq('decollage'));
+    void noterDonjon(base, tq('journalDecolle', { nom: initial.nom }), 'lieu');
   };
   const seposer = () => {
     const v = vol.current;
@@ -199,10 +226,10 @@ export function PartieZeppelin({
       setMessage(t('avion.atterrissage'));
       return;
     }
-    if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(t(Q ? 'qst.pasIci' : 'zep.pasIci'));
+    if (!peutSePoser(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return setMessage(tq('pasIci'));
     v.allure = 0;
     changerPhase('atterrissage');
-    setMessage(t(k('atterrissage')));
+    setMessage(tq('atterrissage'));
   };
   useEffect(() => {
     if (!envol) return;
@@ -348,10 +375,10 @@ export function PartieZeppelin({
       if (A) avionAvance(v, sol, s, dt);
       else {
         // La vitesse suit les moteurs, lentement (un dirigeable a de l'inertie).
-        const cible = v.phase === 'vol' ? ((Q ? ALLURES_QUESTERPRISE : ALLURES_ZEP)[v.allure as 0] / 3.6) : 0;
-        v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * (Q ? 0.5 : 0.22)));
+        const cible = v.phase === 'vol' ? ((Q ? ALLURES_QUESTERPRISE : M ? ALLURES_MONTGOLFIERE : ALLURES_ZEP)[v.allure as 0] / 3.6) : 0;
+        v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * (Q ? 0.5 : M ? 0.15 : 0.22)));
         if (v.phase === 'vol' || v.phase === 'atterrissage') {
-          if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (Q ? 2.2 : 1) * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (Q ? 2.2 : M ? 0.6 : 1) * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
           const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
           const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
           if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
@@ -359,7 +386,7 @@ export function PartieZeppelin({
             if (!auBord) {
               auBord = true;
               v.allure = 0;
-              setMessage(t(k('bord')));
+              setMessage(tq('bord'));
             }
           } else {
             auBord = false;
@@ -378,7 +405,7 @@ export function PartieZeppelin({
             changerPhase('vol');
             // Et il part : les moteurs se mettent en route, à l'allure de flânerie.
             v.allure = 1;
-            setMessage(t(k('enRoute')));
+            setMessage(tq('enRoute'));
           }
         } else if (v.phase === 'vol') {
           const visee = devant + CROISIERE + v.ajout;
@@ -389,8 +416,8 @@ export function PartieZeppelin({
           if (v.y <= sol + POSE + 0.3) {
             v.y = sol + POSE;
             changerPhase('pose');
-            setMessage(t(k('pose')));
-            void noterDonjon(base, t(k('journalPose') as 'zep.journalPose', { nom: initial.nom }), 'lieu');
+            setMessage(tq('pose'));
+            void noterDonjon(base, tq('journalPose', { nom: initial.nom }), 'lieu');
             void garder();
           }
         }
@@ -543,7 +570,7 @@ export function PartieZeppelin({
     const ap = (A ? actuel.av : actuel.zep)!;
     const p = caseDeDebarquement(actuel, ap.x, ap.y, ap.cap);
     const d = await enregistrerDonjon(base, { ...initial, nature: { ...actuel, ...(A ? { aBordAvion: false } : { aBord: false }), px: p.x, py: p.y, dir: ap.cap } });
-    void noterDonjon(base, t(k('journalDebarque') as 'zep.journalDebarque', { nom: initial.nom }), 'lieu');
+    void noterDonjon(base, tq('journalDebarque', { nom: initial.nom }), 'lieu');
     onDebarquer(d);
   };
 
@@ -561,14 +588,14 @@ export function PartieZeppelin({
             <strong>{t('zep.altitude', { m: hud.alt })}</strong> · {t('zep.kmh', { n: hud.kmh })}
           </p>
           <p class="contexte">
-            {etages > 1 ? t('zep.etage', { n: ROMAINS[etageNature(nat, hud.x, hud.y)] ?? '' }) : t(k('titre'))}
+            {etages > 1 ? t('zep.etage', { n: ROMAINS[etageNature(nat, hud.x, hud.y)] ?? '' }) : tq('titre')}
             {typeMeteo ? ` · ${nomType(typeMeteo)}` : ''}
           </p>
           <p class="contexte">{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: feu.toLocaleString() })}</p>
         </div>
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
-        {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t(k('vueAria'))} />}
+        {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={tq('vueAria')} />}
         {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
@@ -592,7 +619,7 @@ export function PartieZeppelin({
       </p>
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
-        {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : '🎈'} {t('zep.decoller')}</Bouton>}
+        {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : M ? '🔥' : '🎈'} {t('zep.decoller')}</Bouton>}
         {pose && (
           <Bouton discret onClick={() => void debarquer()}>
             🚶 {t('zep.debarquer')}
@@ -625,7 +652,7 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
-        {!Q && (
+        {!Q && !M && (
           <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
             🎨 {t('zep.aileron')}
           </button>
@@ -656,8 +683,15 @@ export function PartieZeppelin({
 
 // ---------------------------------------------------------------- 6.75 : le terrain d'envol
 
-const STYLES_ENVOL: StyleZep[] = ['moderne', 'steampunk', 'questerprise'];
-const NOM_STYLE = { moderne: 'zep.versionModerne', steampunk: 'zep.versionSteampunk', questerprise: 'zep.versionQuesterprise' } as const;
+const STYLES_ENVOL: StyleZep[] = ['moderne', 'steampunk', 'montgolfiere', 'questerprise', 'etoiles', 'ombres'];
+const NOM_STYLE = {
+  moderne: 'zep.versionModerne',
+  steampunk: 'zep.versionSteampunk',
+  questerprise: 'zep.versionQuesterprise',
+  montgolfiere: 'zep.versionMontgolfiere',
+  etoiles: 'zep.versionEtoiles',
+  ombres: 'zep.versionOmbres',
+} as const;
 /** Un appareil est au terrain s'il est posé à moins de tant de cases de nous. */
 const AU_TERRAIN = 14;
 
@@ -810,7 +844,7 @@ export function ChoixEnvol({
               <button class="choix mini" aria-label={t('envol.precedent')} onClick={() => changer(-1)}>
                 ‹
               </button>
-              <Bouton onClick={() => onChoisir('zep', style, zep)}>{style === 'questerprise' ? '🛸' : '🎈'} {t('envol.prendre')}</Bouton>
+              <Bouton onClick={() => onChoisir('zep', style, zep)}>{VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t('envol.prendre')}</Bouton>
               <button class="choix mini" aria-label={t('envol.suivant')} onClick={() => changer(1)}>
                 ›
               </button>

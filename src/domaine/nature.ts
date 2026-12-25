@@ -11,6 +11,14 @@ export const MOYEN = 170;
 export const ROC = 215;
 /** Une case de la carte vaut 20 mètres. */
 export const METRES_PAR_CASE = 20;
+
+/**
+ * Ce qu'on prend au mât d'amarrage : le Quest of Air (le zeppelin moderne), le Questafière (steampunk), l'USS
+ * Questerprise ; 6.78 : la Questagolfière (la montgolfière), le Quest of the Stars et le Quest of Shadows.
+ */
+export type StyleDirigeable = 'moderne' | 'steampunk' | 'questerprise' | 'montgolfiere' | 'etoiles' | 'ombres';
+/** 6.78 : les vaisseaux de l'espace qu'on pilote comme un dirigeable (vite, et sans hélices). */
+export const VAISSEAUX_PILOTES: readonly StyleDirigeable[] = ['questerprise', 'etoiles', 'ombres'];
 /** Arrivé au feu : à moins d'une case et demie. */
 export const RAYON_ARRIVEE = 1.5;
 /** Un pas : une case ; un tour : un douzième de cercle (30°), pour bien regarder le paysage. */
@@ -46,7 +54,7 @@ export interface Nature {
   zep?: { x: number; y: number; cap: number; pose: boolean };
   aBord?: boolean;
   /** 6.71 : le zeppelin moderne (par défaut), ou sa version steampunk (choisie en montant à bord). */
-  zepStyle?: 'moderne' | 'steampunk' | 'questerprise';
+  zepStyle?: StyleDirigeable;
   /** 6.70 : l'avion (un bimoteur d'après-guerre) : où il est, son cap, au sol ou en l'air ; et nous à bord. */
   av?: { x: number; y: number; cap: number; pose: boolean };
   aBordAvion?: boolean;

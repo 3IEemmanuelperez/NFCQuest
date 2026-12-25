@@ -58,14 +58,16 @@ function etendue(m: Float32Array): { min: V3; max: V3 } {
   return { min, max };
 }
 
-type StyleDirigeable = 'moderne' | 'steampunk';
+type StyleDirigeable = 'moderne' | 'steampunk' | 'montgolfiere';
 const MAILLES: Partial<Record<StyleDirigeable, { m: Float32Array; LONGUEUR: number; MILIEU: number; CONTACT: number }>> = {};
 function maille(style: StyleDirigeable) {
   let g = MAILLES[style];
   if (!g) {
     const m = zeppelinPourNef(style);
     const e = etendue(m);
-    g = { m, LONGUEUR: e.max[2] - e.min[2], MILIEU: (e.max[2] + e.min[2]) / 2, CONTACT: -e.min[1] };
+    // 6.78 : la montgolfière est plus haute que longue : on la cadre sur sa hauteur.
+    const long = e.max[2] - e.min[2];
+    g = { m, LONGUEUR: style === 'montgolfiere' ? Math.max(long, (e.max[1] - e.min[1]) * 1.3) : long, MILIEU: (e.max[2] + e.min[2]) / 2, CONTACT: -e.min[1] };
     MAILLES[style] = g;
   }
   return g;
@@ -246,7 +248,7 @@ export function CineDirigeable({
     };
     /** Les hélices : un disque flou qui tourne (et des pales qu'on voit quand elles ralentissent). */
     const helices = (vue: VueNef, ppu: number, regime: number, s: number) => {
-      if (!nef) return;
+      if (!nef || style === 'montgolfiere') return;
       for (const [x, z, y] of MOTEURS) {
         const p = nef.ecran(vue, [z, y, x - 3.4]);
         if (!p) continue;
@@ -284,7 +286,7 @@ export function CineDirigeable({
     };
     const porte = (vue: VueNef, ppu: number, a: number) => {
       if (!nef || a <= 0.01) return undefined;
-      const p = nef.ecran(vue, style === 'steampunk' ? [-4.4, -15.4, 14] : [-2.7, -13.2, 22]);
+      const p = nef.ecran(vue, style === 'steampunk' ? [-4.4, -15.4, 14] : style === 'montgolfiere' ? [-1.05, -15.3, 0] : [-2.7, -13.2, 22]);
       if (!p) return undefined;
       const w = ppu * 1.1, h = ppu * 2;
       ca.fillStyle = `rgba(255,224,170,${0.85 * a})`;

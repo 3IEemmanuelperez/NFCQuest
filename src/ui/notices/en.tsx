@@ -1358,7 +1358,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>The airfield</strong> (6.75). Reaching the mooring mast or the end of the runway, you see them through
-            your own eyes: the last airship you took on the left (‹ › to switch versions: the modern one, the
+            your own eyes: the last airship you took on the left (‹ › to switch versions: the Quest of Air, the
             Questafière, the USS Questerprise…), the plane on the right, its nose facing its runway. Tap one, or its
             “Board” button: the airship rises straight up, the plane takes off straight ahead. “Go on foot” leaves them be. In
             the Nature, no more party seen from behind: you are there in first person, as in a dungeon.
@@ -1381,6 +1381,17 @@ export const CHAPITRES: Chapitre[] = [
             has its sheet in the Garage, and its cinematic when travelling (Route badge): setting out, it hoists its sails
             and catches the wind; arriving, it comes out of the fog and furls its canvas. In the Garage: “Watch it set
             sail”.
+          </li>
+          <li>
+            <strong>Three more craft</strong> (6.78). The modern zeppelin is now called the <strong>Quest of Air</strong>.
+            The <strong>Questagolfière</strong> is a hot-air balloon: sixteen red and gold gores, a midnight-blue belt with
+            our four red squares sewn on, the wicker basket and its burner. It rises straight up and goes where the wind
+            takes it (25 km/h at most), unhurried. And two space corsairs, in homage to the great mangaka of star pirates,
+            designed by us: the <strong>Quest of the Stars</strong> (a long keeled hull, a stern castle with amber
+            windows, a spire, wings edged in blood red, three orange nozzles) and the <strong>Quest of Shadows</strong> (a
+            great black wedge-shaped cruiser, its turrets, its tower with red windows, our four square nozzles burning
+            red). At the airfield, ‹ › offers them all; you fly them above the Nature (the corsairs are as fast as the USS
+            Questerprise). Each has its sheet in the Garage and its travel cinematic (Route badge).
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

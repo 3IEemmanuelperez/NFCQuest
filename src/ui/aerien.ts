@@ -3,7 +3,8 @@
 // zeppelin qui glisse dessus), les forêts, la tour du feu, l'eau qui reflète le ciel ; le zeppelin lui-même,
 // ses hélices qui tournent ; enfin des nuages doux, en billboards, que l'on traverse lentement.
 import { construireQuesterprise } from './questerprise';
-import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, type Nature } from '../domaine/nature';
+import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, VAISSEAUX_PILOTES, type Nature, type StyleDirigeable } from '../domaine/nature';
+import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 
 export type V3 = [number, number, number];
 type M4 = Float32Array;
@@ -347,7 +348,7 @@ export function construireZeppelin(style: 'moderne' | 'steampunk' = 'moderne'): 
 // ---------------------------------------------------------------- 6.74 : l'anneau du Questafière
 
 /** Le style d'un dirigeable (ou du vaisseau qu'on pilote comme lui) : le moderne, le Questafière, l'USS Questerprise. */
-export type StyleZep = 'moderne' | 'steampunk' | 'questerprise';
+export type StyleZep = StyleDirigeable;
 /** Où tourne l'anneau-soleil du Questafière, le long de l'enveloppe (entre ses deux paires de moteurs). */
 export const ANNEAU_QUESTAFIERE = -13;
 const RA_ZEP = 13.4;
@@ -427,7 +428,8 @@ export function nefVersAerien(f: Float32Array, k = 1): Float32Array {
 }
 
 /** 6.74 : un dirigeable pour les cinématiques (au format de la Nef) ; le Questafière avec son anneau, qui tourne. */
-export function zeppelinPourNef(style: 'moderne' | 'steampunk'): Float32Array {
+export function zeppelinPourNef(style: 'moderne' | 'steampunk' | 'montgolfiere'): Float32Array {
+  if (style === 'montgolfiere') return aerienVersNef(construireMontgolfiere());
   const corps = aerienVersNef(construireZeppelin(style));
   if (style !== 'steampunk') return corps;
   const anneau = aerienVersNef(construireAnneauQuestafiere(), 1);
@@ -437,6 +439,69 @@ export function zeppelinPourNef(style: 'moderne' | 'steampunk'): Float32Array {
   o.set(corps);
   o.set(anneau, corps.length);
   return o;
+}
+
+/**
+ * 6.78 : la Questagolfière, la montgolfière. Une enveloppe en goutte d'eau renversée, seize fuseaux rouges et or,
+ * une ceinture et une couronne bleu nuit ; la nacelle d'osier, ses suspentes, le brûleur et sa flamme. Origine au
+ * cœur de l'enveloppe : posée, la nacelle touche le sol (POSE plus bas).
+ */
+export function construireMontgolfiere(): Float32Array {
+  const m = new Maille();
+  const G = 16;
+  // Le profil de l'enveloppe : (hauteur, rayon), de la bouche au sommet.
+  const profil: [number, number][] = [
+    [-9, 2.2], [-7.5, 4.2], [-5.5, 6.6], [-3, 8.6], [0, 9.8], [3, 10.2], [6, 9.6], [8.5, 8], [10.5, 5.6], [11.8, 3], [12.4, 0.01],
+  ];
+  const rouge: V3 = [0.8, 0.18, 0.14];
+  const or: V3 = [0.96, 0.76, 0.28];
+  const nuit: V3 = [0.12, 0.16, 0.36];
+  const pt = (j: number, k: number): V3 => {
+    const [y, r] = profil[j]!;
+    // Les fuseaux bombent un peu entre leurs coutures.
+    const a = (k / (G * 2)) * Math.PI * 2;
+    const bombe = k % 2 ? 1.035 : 1;
+    return [Math.cos(a) * r * bombe, y, Math.sin(a) * r * bombe];
+  };
+  for (let j = 0; j < profil.length - 1; j++)
+    for (let k = 0; k < G * 2; k++) {
+      const fuseau = Math.floor(k / 2);
+      const col: V3 = j === 3 || j >= profil.length - 3 ? nuit : fuseau % 2 ? or : rouge;
+      m.quad(pt(j, k), pt(j + 1, k), pt(j + 1, k + 1), pt(j, k + 1), col);
+    }
+  // Les quatre carrés de Questaria, cousus sur la ceinture, de chaque côté.
+  for (const a of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    for (const [dy, dl] of [[0, 0], [0, 1], [1, 0], [1, 1]] as const) {
+      const r = 10.55;
+      const y0 = 1.2 + dy * 1.1;
+      const l0 = -1.05 + dl * 1.1;
+      const P = (l: number, y: number): V3 => [c * r - sn * l, y, sn * r + c * l];
+      m.quad(P(l0, y0), P(l0 + 0.9, y0), P(l0 + 0.9, y0 + 0.9), P(l0, y0 + 0.9), [0.85, 0.12, 0.1]);
+    }
+  }
+  // La nacelle d'osier, son bord de cuir.
+  const osier: V3 = [0.62, 0.45, 0.24];
+  m.boite([-1, -16, -1], [1, -14.7, 1], osier);
+  m.boite([-1.08, -14.85, -1.08], [1.08, -14.6, 1.08], [0.35, 0.22, 0.12]);
+  // Le cadre du brûleur, et sa flamme qui danse (elle luit).
+  m.boite([-0.5, -12.9, -0.5], [0.5, -12.6, 0.5], [0.3, 0.3, 0.32]);
+  m.tri([-0.35, -12.6, 0], [0.35, -12.6, 0], [0, -9.8, 0], [1, 0.62, 0.18], 1.6);
+  m.tri([0, -12.6, -0.35], [0, -12.6, 0.35], [0, -9.8, 0], [1, 0.62, 0.18], 1.6);
+  m.tri([-0.2, -12.6, 0], [0.2, -12.6, 0], [0, -11.2, 0], [0.55, 0.75, 1], 1.8);
+  // Les suspentes : de la nacelle à la bouche de l'enveloppe, et du brûleur aux coins.
+  const corde: V3 = [0.25, 0.2, 0.15];
+  const fil = (a: V3, b: V3) => {
+    const e = 0.05;
+    m.quad([a[0] - e, a[1], a[2]], [a[0] + e, a[1], a[2]], [b[0] + e, b[1], b[2]], [b[0] - e, b[1], b[2]], corde);
+    m.quad([a[0], a[1], a[2] - e], [a[0], a[1], a[2] + e], [b[0], b[1], b[2] + e], [b[0], b[1], b[2] - e], corde);
+  };
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    fil([x * 0.95, -14.7, z * 0.95], [x * 1.5, -9, z * 1.5]);
+    fil([x * 0.95, -14.7, z * 0.95], [x * 0.45, -12.75, z * 0.45]);
+  }
+  return new Float32Array(m.s);
 }
 
 /** Les quatre moteurs : leur position (x, côté z, hauteur y) ; l'hélice tourne à l'arrière de chacun. */
@@ -882,6 +947,10 @@ export function armerAerien(
   // 6.74 : l'anneau du Questafière, et l'USS Questerprise (un mètre et quart par unité de la Nef).
   const tAnneau = tampon(construireAnneauQuestafiere());
   const tQuesterprise = tampon(nefVersAerien(construireQuesterprise(), 1.25));
+  // 6.78 : la Questagolfière, et les deux corsaires de l'espace (construits à la demande).
+  const tMontgolfiere = tampon(construireMontgolfiere());
+  const corsaires: Partial<Record<'etoiles' | 'ombres', ReturnType<typeof tampon>>> = {};
+  const corsaire = (c: 'etoiles' | 'ombres') => (corsaires[c] ??= tampon(nefVersAerien(c === 'etoiles' ? construireQuestOfTheStars() : construireQuestOfShadows(), 1.25)));
   const tHelice = tampon(construireHelice());
   const tAvion = tampon(construireAvion());
   const tHeliceAvion = tampon(construireHeliceAvion());
@@ -959,7 +1028,7 @@ export function armerAerien(
       communs(maille);
       gl.uniformMatrix4fv(maille.u('uVP'), false, vp);
       gl.uniform4fv(maille.u('uOmbre'), [s.zep.pos[0], s.zep.pos[2], s.zep.cap, s.ombre]);
-      gl.uniform2fv(maille.u('uOmbreT'), s.appareil === 'avion' ? [11, 15] : [48, 14]);
+      gl.uniform2fv(maille.u('uOmbreT'), s.appareil === 'avion' ? [11, 15] : s.zepStyle === 'montgolfiere' ? [10, 10] : [48, 14]);
       gl.uniform1f(maille.u('uFeu'), s.feu);
       gl.uniformMatrix4fv(maille.u('uModel'), false, identite);
       lierMaille(maille, tRelief.b);
@@ -973,8 +1042,11 @@ export function armerAerien(
       // Ce qu'on pilote, puis l'autre, garé.
       const dessinerAppareil = (quoi: 'zep' | 'avion', mz: M4, helices: number) => {
         gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
-        const vaisseau = quoi === 'zep' && s.zepStyle === 'questerprise';
-        const corps = quoi === 'avion' ? tAvion : vaisseau ? tQuesterprise : s.zepStyle === 'steampunk' ? tZepVapeur : tZep;
+        const st = s.zepStyle ?? 'moderne';
+        const vaisseau = quoi === 'zep' && VAISSEAUX_PILOTES.includes(st);
+        const ballon = quoi === 'zep' && st === 'montgolfiere';
+        const corps =
+          quoi === 'avion' ? tAvion : st === 'etoiles' || st === 'ombres' ? corsaire(st) : st === 'questerprise' ? tQuesterprise : ballon ? tMontgolfiere : st === 'steampunk' ? tZepVapeur : tZep;
         lierMaille(maille, corps.b);
         gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
         // 6.74 : l'anneau-soleil du Questafière, qui tourne autour de l'enveloppe.
@@ -987,8 +1059,8 @@ export function armerAerien(
           gl.drawArrays(gl.TRIANGLES, 0, tAnneau.n / 10);
           gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
         }
-        // L'USS Questerprise n'a ni aileron ni hélices.
-        if (vaisseau) return;
+        // Les vaisseaux de l'espace et la montgolfière n'ont ni aileron ni hélices.
+        if (vaisseau || ballon) return;
         // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.
         if (faces.tribord.t || faces.babord.t) {
           gl.useProgram(tex.p);

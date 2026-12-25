@@ -1,5 +1,6 @@
 // 6.74 : la cinématique d'un véhicule du Garage, quel qu'il soit : le vaisseau spatial (la Questaberge, ou l'USS
 // Questerprise), l'avion, le dirigeable (le zeppelin, ou le Questafière et son anneau), le Questanilus.
+import { modeleQuestOfShadows, modeleQuestOfTheStars } from './corsairesEspace';
 import { CineCorsaire } from './voyageCorsaire';
 import type { AspectPlanete } from '../domaine/lieux';
 import type { Scene } from '../domaine/paysage';
@@ -49,8 +50,9 @@ export function CineVehicule({
   const nomV = titre && v ? { vaisseau: v.nom } : {};
   const commun = { sens, nom, scene, ...(sons ? { sons } : {}), onFin, ...nomV };
   if (v?.famille === 'avion') return <CineAvion {...commun} />;
-  if (v?.famille === 'dirigeable') return <CineDirigeable {...commun} style={v.id === 'zeppelin-vapeur' ? 'steampunk' : 'moderne'} />;
+  if (v?.famille === 'dirigeable') return <CineDirigeable {...commun} style={v.id === 'zeppelin-vapeur' ? 'steampunk' : v.id === 'questagolfiere' ? 'montgolfiere' : 'moderne'} />;
   if (v?.id === 'questanilus') return <CineQuestanilus {...commun} />;
   if (v?.id === 'questacorsaire') return <CineCorsaire {...commun} />;
-  return <CineSpatiale {...commun} aspect={aspect} {...(v?.id === 'questerprise' ? { modele: modeleQuesterprise() } : {})} />;
+  const modele = v?.id === 'questerprise' ? modeleQuesterprise() : v?.id === 'quest-of-the-stars' ? modeleQuestOfTheStars() : v?.id === 'quest-of-shadows' ? modeleQuestOfShadows() : undefined;
+  return <CineSpatiale {...commun} aspect={aspect} {...(modele ? { modele } : {})} />;
 }

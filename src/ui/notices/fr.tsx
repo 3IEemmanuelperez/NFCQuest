@@ -1385,7 +1385,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Le terrain d’envol</strong> (6.75). En arrivant au mât d’amarrage ou au bout de la piste, on les voit
-            de nos yeux : le dernier dirigeable pris sur la gauche (‹ › pour changer de version : le moderne, le
+            de nos yeux : le dernier dirigeable pris sur la gauche (‹ › pour changer de version : le Quest of Air, le
             Questafière, l’USS Questerprise…), l’avion sur la droite, le nez face à sa piste. On touche l’un d’eux, ou son
             bouton « Embarquer » : le dirigeable s’élève à la verticale, l’avion part droit devant lui. « Repartir à pied »
             les laisse là. Dans la Nature, plus de compagnie vue de dos : on y est à la première personne, comme dans un
@@ -1409,6 +1409,18 @@ export const CHAPITRES: Chapitre[] = [
             quand on n’est pas là, sur une mer qui ne finit jamais. Il a sa fiche au Garage, et sa cinématique en voyage
             (badge Route) : au départ, il hisse ses voiles et prend le vent ; à l’arrivée, il sort de la brume et cargue
             sa toile. Au Garage : « Voir l’appareillage ».
+          </li>
+          <li>
+            <strong>Trois appareils de plus</strong> (6.78). Le zeppelin moderne s’appelle désormais le{' '}
+            <strong>Quest of Air</strong>. La <strong>Questagolfière</strong> est une montgolfière : seize fuseaux rouges
+            et or, une ceinture bleu nuit où sont cousus nos quatre carrés rouges, la nacelle d’osier et son brûleur. Elle
+            s’élève à la verticale et va où le vent la porte (au plus 25 km/h), sans hâte. Et deux corsaires de l’espace,
+            en hommage au grand mangaka des pirates des étoiles, dessinés par nous : le <strong>Quest of the Stars</strong>{' '}
+            (une longue coque à quille, un château arrière aux fenêtres d’ambre, une flèche, des ailes filetées de rouge
+            sang, trois tuyères orange) et le <strong>Quest of Shadows</strong> (un grand croiseur noir en coin, ses
+            tourelles, sa tour aux baies rouges, nos quatre tuyères carrées qui brûlent rouge). Au terrain d’envol, ‹ › les
+            propose tous ; on les pilote au-dessus de la Nature (les corsaires filent comme l’USS Questerprise). Chacun a
+            sa fiche au Garage et sa cinématique en voyage (badge Route).
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

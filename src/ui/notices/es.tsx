@@ -1393,7 +1393,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>El campo de vuelo</strong> (6.75). Al llegar al mástil de amarre o al final de la pista, se ven con los
-            propios ojos: el último dirigible tomado a la izquierda (‹ › para cambiar de versión: el moderno, el
+            propios ojos: el último dirigible tomado a la izquierda (‹ › para cambiar de versión: el Quest of Air, el
             Questafière, el USS Questerprise…), el avión a la derecha, con el morro frente a su pista. Se toca uno, o su
             botón «Embarcar»: el dirigible se eleva en vertical, el avión despega recto hacia delante. «Seguir a pie» los
             deja allí. En la Naturaleza, se acabó el grupo visto de espaldas: se está en primera persona, como en una
@@ -1416,6 +1416,18 @@ export const CHAPITRES: Chapitre[] = [
             sus velas se izan una a una al forzar la marcha, y sigue navegando en tiempo real, aunque no estemos, por un mar
             que nunca termina. Tiene su ficha en el Garaje, y su cinemática de viaje (insignia Ruta): al partir, iza sus
             velas y toma el viento; al llegar, sale de la bruma y aferra el trapo. En el Garaje: «Ver zarpar».
+          </li>
+          <li>
+            <strong>Tres aparatos más</strong> (6.78). El zepelín moderno se llama ahora el <strong>Quest of Air</strong>.
+            La <strong>Questagolfière</strong> es un globo aerostático: dieciséis husos rojos y dorados, un cinturón azul
+            noche con nuestros cuatro cuadrados rojos cosidos, la barquilla de mimbre y su quemador. Se eleva en vertical y
+            va adonde la lleva el viento (25 km/h como mucho), sin prisa. Y dos corsarios del espacio, en homenaje al gran
+            mangaka de los piratas de las estrellas, diseñados por nosotros: el <strong>Quest of the Stars</strong> (un
+            largo casco con quilla, un castillo de popa con ventanas de ámbar, una aguja, alas ribeteadas de rojo sangre,
+            tres toberas naranjas) y el <strong>Quest of Shadows</strong> (un gran crucero negro en cuña, sus torretas, su
+            torre de ventanales rojos, nuestras cuatro toberas cuadradas que arden en rojo). En el aeródromo, ‹ › los
+            propone todos; se pilotan sobre la Naturaleza (los corsarios van tan rápido como el USS Questerprise). Cada
+            uno tiene su ficha en el Garaje y su cinemática de viaje (insignia Ruta).
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
