@@ -2,6 +2,7 @@
 // vue à la première personne par lancer de rayons (le relief devant, les collines et les montagnes derrière).
 // On part d'un point A et l'on va chercher, au loin, le point B : une tour où brûle un feu. Le relief est tiré au
 // hasard à chaque nouveau donjon (déplacement du point milieu, « diamant-carré »), ou lu dans un fichier CSV.
+import type { Ascension } from './bivouac';
 import type { Hasard } from './hasard';
 
 /** Les seuils d'altitude (0 à 255), comme sur le PicoCalc : l'eau, les basses terres, les collines, la roche. */
@@ -66,7 +67,9 @@ export interface Nature {
   /** 6.82 : l'altitude (en mètres) ajoutée à tout le relief : un massif est perché sur son socle. */
   socle?: number;
   /** 6.82 : cette Nature est un massif régénéré sous le dirigeable (sa classe), et le pays où l'on reviendra. */
-  massif?: { classe: ClasseAltitude; plateforme: number; retour: Nature };
+  massif?: { classe: Exclude<ClasseAltitude, 'sol'>; plateforme: number; retour: Nature };
+  /** 6.83 : l'ascension de Bivouac, préparée dès l'atterrissage sur la plateforme. */
+  ascension?: Ascension;
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */
@@ -420,7 +423,7 @@ const SEUILS: [ClasseAltitude, number][] = [
   ['haut', 2100],
 ];
 /** De combien les sommets d'un massif dépassent sa plateforme, selon la classe. */
-const SURPLOMB: Record<Exclude<ClasseAltitude, 'sol'>, number> = { bas: 140, moyen: 220, haut: 300, tresHaut: 380 };
+const SURPLOMB: Record<Exclude<ClasseAltitude, 'sol'>, number> = { bas: 200, moyen: 300, haut: 420, tresHaut: 520 };
 /** Jusqu'où descendent les vallées du massif, sous la plateforme (puis la brume). */
 const VALLEES: Record<Exclude<ClasseAltitude, 'sol'>, number> = { bas: 300, moyen: 500, haut: 650, tresHaut: 800 };
 
@@ -446,70 +449,46 @@ const lisse = (a: number, b: number, x: number) => {
  * classe : plus on est haut, plus le paysage voit grand.
  */
 export function genererMassif(h: Hasard, classe: Exclude<ClasseAltitude, 'sol'>, plateforme: number): Nature {
-  const n = 65;
+  // Un grand pays (2,5 km de côté) : notre montagne au milieu, la plateforme sur son épaule, des vallées tout
+  // autour, et, au loin, une couronne de sommets pour l'horizon.
+  const n = 129;
   const c = (n - 1) / 2;
   const P = Math.max(60, plateforme);
-  // L'échelle : du fond des vallées (un cran au-dessus de l'eau) jusqu'aux plus hauts sommets (255).
+  const V = VALLEES[classe];
+  const S = SURPLOMB[classe];
+  // L'échelle : du fond des vallées (un cran au-dessus de l'eau) jusqu'au sommet (250).
   const FOND = EAU + 5;
-  const mpc = (VALLEES[classe] + SURPLOMB[classe]) / (255 - FOND);
-  const socle = P - VALLEES[classe] - (FOND - EAU) * mpc;
-  const hp = Math.round(EAU + (P - socle) / mpc);
-  // Deux bruits, très lissés : des pentes de montagne, pas des aiguilles.
-  const adoucir = (v: number[], passes: number) => {
-    let g = v.slice();
-    for (let p = 0; p < passes; p++) {
-      const o = g.slice();
-      for (let y = 0; y < n; y++)
-        for (let x = 0; x < n; x++) {
-          let s = 0;
-          let k = 0;
-          for (let dy = -2; dy <= 2; dy++)
-            for (let dx = -2; dx <= 2; dx++) {
-              const a = x + dx;
-              const b = y + dy;
-              if (a < 0 || b < 0 || a >= n || b >= n) continue;
-              s += o[b * n + a]!;
-              k++;
-            }
-          g[y * n + x] = s / k;
-        }
-    }
-    const mn = Math.min(...g);
-    const mx = Math.max(...g);
-    return g.map((x) => (x - mn) / (mx - mn || 1));
-  };
-  const bruit = adoucir(genererRelief(n, h, 0.62), 2);
-  const bruit2 = adoucir(genererRelief(n, h, 0.5), 3);
+  const mpc = (V + S) / (250 - FOND);
+  const socle = P - V - (FOND - EAU) * mpc;
+  // Le sommet de notre montagne, à quatorze cases de la plateforme, dans une direction au hasard.
+  const th = h() * Math.PI * 2;
+  const DP = 14;
+  const sx = c + Math.cos(th) * DP;
+  const sy = c + Math.sin(th) * DP;
+  // Son profil : la plateforme tombe pile à l'altitude voulue, sur son flanc.
+  const R1 = DP / Math.pow(-Math.log(V / (V + S)), 1 / 1.6);
+  const bruit = genererRelief(n, h, 0.6);
+  const bruit2 = genererRelief(n, h, 0.5);
   const hm: number[] = [];
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
-      const d = Math.hypot(x - c, y - c);
-      const b = bruit[y * n + x]!;
-      const b2 = bruit2[y * n + x]!;
-      if (d <= 3.3) {
-        hm.push(hp);
-        continue;
-      }
-      // Le rebord, puis les pentes qui descendent vers les vallées lointaines.
-      const rebord = hp - (6 + 8 * b2) * lisse(3.3, 7, d);
-      const fond = rebord + (FOND + 20 * b2 - rebord) * lisse(9, 30, d);
-      // La couronne de sommets : par endroits plus hauts que la plateforme (la roche, les neiges), ailleurs des cols.
-      const couronne = lisse(6, 13, d) * (1 - lisse(21, 31, d));
-      const sommet = hp - 25 + (255 - hp + 40) * (0.25 * b + 0.75 * b * b2 * 1.5);
-      hm.push(Math.max(FOND - 3, Math.min(255, Math.round(Math.max(fond, fond + (sommet - fond) * couronne)))));
+      const b = bruit[y * n + x]! / 255;
+      const b2 = bruit2[y * n + x]! / 255;
+      const dp = Math.hypot(x - sx, y - sy);
+      const dc = Math.hypot(x - c, y - c);
+      // Notre montagne (en mètres au-dessus du fond des vallées), un peu ridée.
+      let m = (V + S) * Math.exp(-Math.pow(dp / R1, 1.6)) * (0.92 + 0.16 * b);
+      // La couronne lointaine : des sommets, parfois plus hauts que la plateforme.
+      const couronne = lisse(34, 46, dc) * (1 - lisse(56, 63, dc));
+      m = Math.max(m, couronne * (V + S * 0.6) * (0.25 + 0.75 * b * (0.6 + 0.8 * b2)));
+      // Les vallées : un peu de relief.
+      m = Math.max(m, V * 0.12 * b2);
+      // La plateforme : plate, à l'altitude voulue, et ses abords adoucis.
+      const pl = 1 - lisse(3.3, 5.5, dc);
+      m = m + (V - m) * pl;
+      hm.push(Math.max(FOND - 3, Math.min(255, Math.round(FOND + m / mpc))));
     }
   const a = { x: Math.round(c), y: Math.round(c) };
-  // Le but (le feu) : le point praticable le plus haut, loin de la plateforme (un jour, l'entrée d'un donjon).
-  let b = { x: a.x + 6, y: a.y };
-  let meilleur = -1;
-  for (let y = 2; y < n - 2; y++)
-    for (let x = 2; x < n - 2; x++) {
-      const v = hm[y * n + x]!;
-      if (v <= EAU || v >= ROC || Math.hypot(x - c, y - c) < 8) continue;
-      if (v > meilleur) {
-        meilleur = v;
-        b = { x, y };
-      }
-    }
-  return { n, hm, a, b, px: a.x + 0.5, py: a.y + 0.5, dir: 0, mpc, socle };
+  const b = { x: Math.round(sx), y: Math.round(sy) };
+  return { n, hm, a, b, px: a.x + 0.5, py: a.y + 0.5, dir: th, mpc, socle };
 }

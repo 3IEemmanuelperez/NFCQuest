@@ -2960,6 +2960,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         key={`${vue.d.id}-pied`}
         initial={vue.d}
         onEmbarquer={(d) => setVue({ type: 'jeu', d, envol: true })}
+        onDonjon={(d) => setVue({ type: 'jeu', d })}
         onSortir={() => {
           void recharger();
           setVue({ type: 'liste' });

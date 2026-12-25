@@ -1435,6 +1435,19 @@ export const CHAPITRES: Chapitre[] = [
             above the land, where you left it, at the same altitude. The journal records each platform.
           </li>
           <li>
+            <strong>🧗 Bivouac</strong> (6.83), a tribute to Éric Escoffier’s game. Once you have set down on a mountain
+            platform (6.82), the ascent is already prepared: “Ascent” opens it. Choose the rope leader (they roll the dice,
+            the others belay: +1 per hero, up to +2) and the pace (real time, or fast: one minute for an hour). Then: a walk
+            and its three paths (the scree shortcut and its trap, the beast trail and its encounter, the long quiet way that
+            rests you); the slope, in 2 to 4 stages; another walk; the rock face, sheer, in 2 to 5 stages; and the summit,
+            where a slab hides the entrance to a generated dungeon, harder on the highest mountains. At each climbing stage,
+            the mountain decides: one roll (Dexterity or Athletics, your choice) low down, both higher up, rising DCs; a bonus
+            or penalty can be added. A failure is a slip (1d6 per stage climbed, halved if the rope holds; fail by 10 and you
+            drop back a stage). During climbs: traps (rocks, ice), never monsters. Each stage takes time; at night (8 pm to
+            7 am) you pitch the tent and wait for day. Between rolls, the tableau: the mountain through your own eyes, alive,
+            where you turn your head and use the spyglass. “Back to the platform” keeps the ascent waiting.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

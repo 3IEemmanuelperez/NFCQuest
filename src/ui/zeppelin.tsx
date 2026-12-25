@@ -13,6 +13,7 @@ import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
+import { nouvelleAscension } from '../domaine/bivouac';
 import { altitudeCran, classeAtterrissage, genererMassif, PLAFOND_DIRIGEABLE, type ClasseAltitude } from '../domaine/nature';
 import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
@@ -243,6 +244,8 @@ export function PartieZeppelin({
       zep: { x: m.a.x + 0.5, y: m.a.y + 0.5, cap: v.cap, pose: false, alt: plateforme + 45 },
       aBord: true,
       massif: { classe: cl, plateforme, retour },
+      // 6.83 : l'ascension de Bivouac est préparée dès l'atterrissage.
+      ascension: nouvelleAscension(cl, Math.random),
     };
     void noterDonjon(base, t('massif.journal', { nom: initial.nom, classe: t(`massif.classe.${cl}`).toLocaleLowerCase(), m: plateforme.toLocaleString() }), 'lieu');
     const d = await enregistrerDonjon(base, { ...initial, nature: massif });
@@ -566,7 +569,7 @@ export function PartieZeppelin({
         horizon: melanger(as.horizon, gris, mt.gris * 0.85),
         nuit: as.nuit,
         // 6.82 : sur un massif, la brume des hauteurs cache les lointains (et les bords du monde).
-        visibilite: Math.min(nat.massif ? 1500 : 9000, mt.visibilite * 0.6),
+        visibilite: Math.min(nat.massif ? 4000 : 9000, mt.visibilite * 0.6),
         couverture: mt.couverture,
         zep: { pos: [v.x, v.y, v.z], cap: v.cap, tangage, roulis, helices },
         appareil,

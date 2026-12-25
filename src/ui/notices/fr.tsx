@@ -1466,6 +1466,20 @@ export const CHAPITRES: Chapitre[] = [
             pays, là où on l’avait quitté, à la même altitude. Le journal note chaque plateforme.
           </li>
           <li>
+            <strong>🧗 Bivouac</strong> (6.83), en hommage au jeu d’Éric Escoffier. Posé sur une plateforme de montagne
+            (6.82), l’ascension est déjà prête : « Ascension » l’ouvre. On choisit le premier de cordée (il lance les dés,
+            les autres l’assurent : +1 par héros, jusqu’à +2) et le rythme (le temps réel, ou accéléré : une minute pour une
+            heure). Puis : une marche et ses trois chemins (le raccourci des éboulis et son piège, le sentier des bêtes et sa
+            rencontre, le long chemin tranquille qui repose) ; la pente, en 2 à 4 étapes ; une marche encore ; la paroi, à la
+            verticale, en 2 à 5 étapes ; enfin le sommet, où une dalle cache l’entrée d’un donjon généré, plus dur sur les
+            plus hautes montagnes. À chaque étape de grimpe, la montagne décide : un jet (Dextérité ou Athlétisme, au choix)
+            en bas, les deux plus haut, des DD qui montent ; un bonus ou malus s’ajoute au jet. Un échec, c’est une glissade
+            (1d6 par étape gravie, la moitié si la cordée retient ; raté de 10, on redescend d’une étape). Pendant les grimpes,
+            des pièges (pierres, glace), jamais de monstres. Chaque étape prend du temps ; la nuit (de 20 h à 7 h), on monte
+            la tente et l’on attend le jour. Entre les jets, le tableau : la montagne vue de vos yeux, vivante, où l’on tourne
+            la tête et sort la longue-vue. « Revenir à la plateforme » laisse l’ascension en attente.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

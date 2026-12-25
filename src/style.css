@@ -9419,6 +9419,16 @@ main.grimoire-ouvert > [data-colonne='des'] {
   font-size: 0.95rem;
 }
 
+/* 6.83 : Bivouac : les trois chemins de la marche, le récit des jets. */
+.bivouac-chemins {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.bivouac-message {
+  margin: 0.5rem 0;
+}
+
 /* 6.79 : le générateur de planètes, dans sa fenêtre ; la planète sur mesure d'un lieu. */
 .generateur-fond {
   position: fixed;

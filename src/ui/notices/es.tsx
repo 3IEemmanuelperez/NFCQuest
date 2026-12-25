@@ -1469,6 +1469,20 @@ export const CHAPITRES: Chapitre[] = [
             devuelve sobre el país, donde se dejó, a la misma altitud. El diario anota cada plataforma.
           </li>
           <li>
+            <strong>🧗 Bivouac</strong> (6.83), en homenaje al juego de Éric Escoffier. Posados en una plataforma de montaña
+            (6.82), la ascensión ya está preparada: «Ascensión» la abre. Se elige la cabeza de cordada (lanza los dados, los
+            demás la aseguran: +1 por héroe, hasta +2) y el ritmo (tiempo real, o acelerado: un minuto por una hora). Luego:
+            una marcha y sus tres caminos (el atajo de los pedregales y su trampa, la senda de las bestias y su encuentro, el
+            largo camino tranquilo que descansa); la pendiente, en 2 a 4 etapas; otra marcha; la pared, vertical, en 2 a 5
+            etapas; por fin la cumbre, donde una losa oculta la entrada de una mazmorra generada, más dura en las montañas más
+            altas. En cada etapa de escalada, la montaña decide: una tirada (Destreza o Atletismo, a elegir) abajo, las dos
+            más arriba, con CD que suben; se puede añadir un bonificador o penalizador. Un fallo es un resbalón (1d6 por etapa
+            subida, la mitad si la cordada sujeta; fallar por 10 hace bajar una etapa). Durante las escaladas, trampas
+            (piedras, hielo), nunca monstruos. Cada etapa lleva tiempo; de noche (de 20 h a 7 h) se monta la tienda y se
+            espera el día. Entre tiradas, el cuadro: la montaña vista con tus ojos, viva, donde se gira la cabeza y se saca el
+            catalejo. «Volver a la plataforma» deja la ascensión en espera.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

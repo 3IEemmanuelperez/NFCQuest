@@ -36,6 +36,7 @@ import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { CarteNaturePlein } from './carteNature';
 import { ChoixEnvol, journalEmbarque } from './zeppelin';
+import { EcranBivouac } from './bivouac';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -595,7 +596,18 @@ export function CroixMarche({ onGeste }: { onGeste: (g: GesteMarche) => void }) 
 
 // ---------------------------------------------------------------- la partie
 
-export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donjon; onSortir: () => void; onEmbarquer?: (d: Donjon, appareil: 'zep' | 'avion') => void }) {
+export function PartieNature({
+  initial,
+  onSortir,
+  onEmbarquer,
+  onDonjon,
+}: {
+  initial: Donjon;
+  onSortir: () => void;
+  onEmbarquer?: (d: Donjon, appareil: 'zep' | 'avion') => void;
+  /** 6.83 : au sommet de l'ascension, on entre dans le donjon. */
+  onDonjon?: (d: Donjon) => void;
+}) {
   const reg = useReglages();
   // 6.61 : une Nature d'avant le zeppelin le reçoit, amarré près du point A.
   // 6.70 : et l'avion, au bout d'une piste.
@@ -603,13 +615,16 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
     if (!initial.nature) return initial;
     let nat = initial.nature;
     if (!nat.zep) nat = { ...nat, zep: placerZeppelin(nat) };
-    if (!nat.av) nat = { ...nat, av: placerAvion(nat) };
+    // 6.82 : pas d'avion sur un massif (on y est venu en dirigeable).
+    if (!nat.av && !nat.massif) nat = { ...nat, av: placerAvion(nat) };
     return nat === initial.nature ? initial : { ...initial, nature: nat };
   });
   const nat = d.nature!;
   const [message, setMessage] = useState<string>();
   const [carte, setCarte] = useState(false);
   const [rencontre, setRencontre] = useState<Rencontre>();
+  /** 6.83 : l'écran de Bivouac (l'ascension du massif). */
+  const [bivouac, setBivouac] = useState(false);
   /** 6.75 : la case d'où l'on a quitté le terrain d'envol à pied (la scène ne s'y rouvre pas). */
   const [terrainQuitte, setTerrainQuitte] = useState<string>();
   const [b, setB] = useState<Bestiaire & { univers: Univers[] }>();
@@ -699,6 +714,16 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
     void noterDonjon(base, journalEmbarque(appareil, zepStyle, d.nom), 'lieu');
     onEmbarquer?.(x, appareil);
   };
+  // 6.83 : Bivouac : l'ascension, du massif jusqu'au sommet.
+  if (bivouac && nat.massif)
+    return (
+      <EcranBivouac
+        d={d}
+        onChange={(x) => setD(x)}
+        onDonjon={(x) => onDonjon?.(x)}
+        onQuitter={() => setBivouac(false)}
+      />
+    );
   return (
     <section class="ecran donjon nature">
       <h1>{d.nom}</h1>
@@ -714,6 +739,11 @@ export function PartieNature({ initial, onSortir, onEmbarquer }: { initial: Donj
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
+        {nat.massif && (
+          <button class="choix mini" onClick={() => setBivouac(true)}>
+            🧗 {nat.ascension?.premier ? t('bivouac.reprendre') : t('bivouac.ascension')}
+          </button>
+        )}
       </div>
       <div class="cadre-vue nature-cadre">
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
