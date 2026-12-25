@@ -1500,6 +1500,15 @@ export const CHAPITRES: Chapitre[] = [
             « Se poser ? ») la referme d’elle-même, pour qu’on la voie.
           </li>
           <li>
+            <strong>♟️ Orbites</strong> (6.86) : un jeu de plateau pour se détendre en voyage, à bord du zeppelin (bouton « ♟️
+            Orbites », dans un habit de bois et de laiton). Un plateau rond de trois orbites (le cœur, puis deux anneaux de
+            douze cases), huit créatures tirées au hasard, quatre par camp, chacune avec son attaque, sa défense et son
+            mouvement. À son tour, deux actions obligatoires : se déplacer de tout son mouvement, ou attaquer une voisine ;
+            l’attaque se règle aux dés (mise à mort, poussée, contre-poussée, contre-mise à mort), et quand il ne reste qu’une
+            créature de chaque côté, c’est jusqu’à la mort. Contre l’ordinateur, ou à deux sur le même téléphone ; les règles
+            sont dans le jeu. Une règle de Questaria : vingt tours sans une mise à mort, et la partie est nulle.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

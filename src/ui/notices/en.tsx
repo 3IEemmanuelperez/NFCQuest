@@ -1466,6 +1466,15 @@ export const CHAPITRES: Chapitre[] = [
             (or Escape) puts it back. A window that opens (an encounter, “Land?”) closes it by itself, so you can see it.
           </li>
           <li>
+            <strong>♟️ Orbits</strong> (6.86): a board game to relax while travelling, aboard the zeppelin (“♟️ Orbits”
+            button, dressed in wood and brass). A round board of three orbits (the heart, then two rings of twelve cells),
+            eight creatures drawn at random, four per side, each with its attack, defence and movement. On your turn, two
+            mandatory actions: move the full movement, or attack a neighbour; attacks are settled with dice (kill, push,
+            counter-push, counter-kill), and when only one creature remains on each side, it is to the death. Against the
+            computer, or two players on the same phone; the rules are in the game. A Questaria rule: twenty turns without a
+            kill, and the game is a draw.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

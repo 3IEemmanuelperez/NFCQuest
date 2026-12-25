@@ -9429,6 +9429,223 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0.5rem 0;
 }
 
+/* 6.86 : Orbites, le jeu de plateau du bord. Deux habits : laiton (le zeppelin), holo (les vaisseaux). */
+.orbites {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow-y: auto;
+  padding: max(0.8rem, env(safe-area-inset-top)) 0.9rem max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.orbites-tete {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.orbites-tete h2 {
+  margin: 0;
+  letter-spacing: 0.12em;
+}
+.orbites-fermer {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  cursor: pointer;
+}
+.orbites-statut,
+.orbites-fiche,
+.orbites-recit,
+.orbites-accueil,
+.orbites-regles,
+.orbites-bas {
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  text-align: center;
+}
+.orbites-recit.ancien {
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+.orbites-regles {
+  text-align: left;
+  font-size: 0.9rem;
+}
+.orbites-bas {
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+.orbites-plateau {
+  position: relative;
+  width: min(92vw, 460px, 62dvh);
+  aspect-ratio: 1;
+  flex: none;
+}
+.orbites-plateau svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.orbites-case {
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+.orbites-marque {
+  pointer-events: none;
+  stroke-width: 1;
+}
+.orbites-marque.possible {
+  fill: rgba(90, 255, 170, 0.85);
+  stroke: #eafff4;
+}
+.orbites-marque.poussee {
+  fill: rgba(255, 210, 74, 0.9);
+  stroke: #fff6d6;
+}
+.orbites-laiton .orbites-marque.possible {
+  fill: #9cc26a;
+  stroke: #2a170b;
+}
+.orbites-holo .orbites-marque {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.orbites-laiton .choix {
+  background: rgba(58, 34, 16, 0.85);
+  border-color: #c9a25a;
+}
+.orbites-holo .choix {
+  background: rgba(8, 34, 58, 0.8);
+  border-color: rgba(120, 220, 255, 0.6);
+}
+.orbites-piece {
+  position: absolute;
+  width: 13%;
+  height: 13%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: min(6.5vw, 30px);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    left 0.45s ease,
+    top 0.45s ease;
+}
+.orbites-piece.choisie {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.orbites-piece.cible {
+  outline: 3px dashed #ff5a4a;
+  outline-offset: 2px;
+}
+.orbites-piece.poussee {
+  outline: 3px dotted #ffd24a;
+  outline-offset: 2px;
+}
+
+/* L'habit holo : la nuit, des lignes de lumière, des créatures en hologrammes qui frémissent. */
+.orbites-holo {
+  color: #cfefff;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 220, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 45%, #0b2236, #02060c 75%);
+}
+.orbites-holo .orbites-case {
+  stroke: rgba(120, 220, 255, 0.75);
+}
+.orbites-holo .orbites-case.claire {
+  fill: rgba(90, 200, 255, 0.2);
+}
+.orbites-holo .orbites-case.sombre {
+  fill: rgba(10, 40, 70, 0.55);
+}
+.orbites-holo .orbites-case.coeur {
+  fill: rgba(170, 235, 255, 0.35);
+}
+.orbites-holo .orbites-plateau svg {
+  filter: drop-shadow(0 0 6px rgba(80, 200, 255, 0.55));
+}
+.orbites-holo .orbites-piece {
+  background: radial-gradient(circle, rgba(120, 220, 255, 0.25), transparent 70%);
+  animation: holo-fremit 2.8s infinite;
+}
+.orbites-holo .orbites-piece span {
+  filter: grayscale(1) brightness(1.5) sepia(1) hue-rotate(160deg) saturate(4) drop-shadow(0 0 4px #5cf);
+  opacity: 0.88;
+}
+.orbites-holo .orbites-piece.camp1 span {
+  filter: grayscale(1) brightness(1.4) sepia(1) hue-rotate(-25deg) saturate(5) drop-shadow(0 0 4px #f74);
+}
+@keyframes holo-fremit {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  53% {
+    opacity: 1;
+  }
+}
+
+/* L'habit laiton : une table de noyer, un plateau de laiton et d'ébène, des créatures sur des médailles. */
+.orbites-laiton {
+  color: #f3e2bd;
+  background:
+    repeating-linear-gradient(95deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #4a2c16, #2a170b);
+}
+.orbites-laiton .orbites-case {
+  stroke: #e2c27a;
+}
+.orbites-laiton .orbites-case.claire {
+  fill: #b8862f;
+}
+.orbites-laiton .orbites-case.sombre {
+  fill: #3a2414;
+}
+.orbites-laiton .orbites-case.coeur {
+  fill: #d9b25e;
+}
+.orbites-laiton .orbites-plateau svg {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+.orbites-laiton .orbites-piece {
+  background: radial-gradient(circle at 35% 30%, #f6dc9a, #a8782a 60%, #5a3b12);
+  border-color: #f0d590;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.orbites-laiton .orbites-piece.camp1 {
+  background: radial-gradient(circle at 35% 30%, #c98a5a, #6e3a1c 60%, #2a1308);
+  border-color: #c0703c;
+}
+.orbites-laiton .orbites-piece span {
+  filter: sepia(0.7) saturate(1.2);
+}
+.orbites .choix {
+  color: inherit;
+}
+
 /* 6.85 : les vues en 3D en plein écran. Les vues pilotées (WebGL) prennent tout l'écran ; les vues à pied (4:3,
    pixelisées) s'agrandissent au plus grand, centrées sur du noir. */
 .vue-agrandir {

@@ -1503,6 +1503,15 @@ export const CHAPITRES: Chapitre[] = [
             la cierra sola, para que se vea.
           </li>
           <li>
+            <strong>♟️ Órbitas</strong> (6.86): un juego de tablero para relajarse de viaje, a bordo del zepelín (botón
+            «♟️ Órbitas», vestido de madera y latón). Un tablero redondo de tres órbitas (el corazón, luego dos anillos de doce
+            casillas), ocho criaturas al azar, cuatro por bando, cada una con su ataque, su defensa y su movimiento. En tu
+            turno, dos acciones obligatorias: moverse todo su movimiento, o atacar a una vecina; el ataque se resuelve con
+            dados (muerte, empuje, contraempuje, contramuerte), y cuando solo queda una criatura de cada lado, es hasta la
+            muerte. Contra el ordenador, o a dos en el mismo teléfono; las reglas están en el juego. Una regla de Questaria:
+            veinte turnos sin una muerte, y la partida queda en tablas.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

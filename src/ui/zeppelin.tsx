@@ -25,6 +25,7 @@ import { Bouton } from './commun';
 import { Intemperies } from './intemperies';
 import { useReglages } from './reglages';
 import { usePleinEcran } from './pleinEcran';
+import { Orbites } from './orbites';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
@@ -269,6 +270,8 @@ export function PartieZeppelin({
   /** 6.84 : partir dans l'espace : on monte à travers nos nuages (une transition), et l'on se retrouve en orbite. */
   const [versEspace, setVersEspace] = useState(false);
   const pe = usePleinEcran();
+  /** 6.86 : le jeu de plateau du bord (dans le zeppelin seulement). */
+  const [jeu, setJeu] = useState(false);
   const partirDansLEspace = () => {
     const v = vol.current;
     setVersEspace(true);
@@ -812,6 +815,11 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
+        {DIRIG && !M && (
+          <button class="choix mini" onClick={() => setJeu(true)}>
+            ♟️ {t('orbites.ouvrir')}
+          </button>
+        )}
         {!Q && !M && (
           <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
             🎨 {t('zep.aileron')}
@@ -820,6 +828,7 @@ export function PartieZeppelin({
       </div>
         </>
       )}
+      {jeu && <Orbites habit="laiton" onFermer={() => setJeu(false)} />}
       {aileron && (
         <PanneauAileron
           onChange={(c, url) => {
