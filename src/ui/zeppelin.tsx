@@ -11,6 +11,8 @@ import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peut
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { astres, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
+import { interieurDe, versMonde } from '../domaine/interieurs';
 import { armerAerien, POSE_AVION, solEn, type MoteurAerien, type SceneAerienne, type StyleZep, type V3 } from './aerien';
 import { CarteNaturePlein } from './carteNature';
 import { COTES_AILERON, lireAileron } from '../domaine/aileron';
@@ -156,6 +158,11 @@ export function PartieZeppelin({
   });
   const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
+  /** 6.81 : la visite de l'intérieur (steampunk), pendant que l'appareil continue sa route. */
+  const visite = useRef(nouvelleVisite(interieurDe(A ? 'avion' : 'zep', nat.zepStyle)));
+  const [dedans, setDedans] = useState(false);
+  const [fondu, setFondu] = useState(0);
+  const [, rafraichir] = useState(0);
   // La caméra au repos : derrière, un peu au-dessus (l'avion est plus petit, on s'en approche).
   const CAM = A ? { haut: 0.2, dist: 52 } : M ? { haut: 0.2, dist: 72 } : { haut: 0.32, dist: 150 };
   const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false, but: { yaw: 0, haut: CAM.haut, dist: CAM.dist } });
@@ -469,6 +476,20 @@ export function PartieZeppelin({
         const ligne = cy + (v.y - cy) * f;
         if (g > ligne) cy += Math.min(160, (g - ligne) * 1.3);
       }
+      // 6.81 : dedans, le dehors se dessine depuis nos yeux, avec le même regard que l'intérieur (et sans l'appareil).
+      const vis = visite.current;
+      let dedansVue: { cam: V3; cible: V3; champ: number; f: [number, number]; r: [number, number] } | undefined;
+      if (vis.actif) {
+        tournerTete(vis, dt);
+        const f: [number, number] = [Math.cos(v.cap), Math.sin(v.cap)];
+        const r: [number, number] = [-Math.sin(v.cap), Math.cos(v.cap)];
+        const rg = regardDe(vis);
+        const o = ORIGINE_INTERIEUR[vis.type];
+        const p = versMonde([o[0] + rg.oeil[0], o[1] + rg.oeil[1], o[2] + rg.oeil[2]], f, r);
+        const d = versMonde(rg.dir, f, r);
+        const cam: V3 = [v.x + p[0], v.y + p[1], v.z + p[2]];
+        dedansVue = { cam, cible: [cam[0] + d[0] * 100, cam[1] + d[1] * 100, cam[2] + d[2] * 100], champ: rg.champ, f, r };
+      }
       const roulis = A ? v.roulis : -barre.current * Math.min(1, v.vitesse / 6) * 0.06 + Math.sin(s * 0.5) * 0.008;
       const tangage = A ? v.tangage : Math.sin(s * 0.37) * 0.012 + (v.phase === 'decollage' ? 0.04 : v.phase === 'atterrissage' ? -0.025 : 0);
       const mt = meteoRef.current;
@@ -476,9 +497,12 @@ export function PartieZeppelin({
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
       const scene: SceneAerienne = {
         t: s,
-        cam: [cx, cy, cz],
+        cam: dedansVue ? dedansVue.cam : [cx, cy, cz],
+        ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
         // Le regard vise un peu devant la proue (de derrière) ; de flanc, droit sur le zeppelin.
-        cible: A
+        cible: dedansVue
+          ? dedansVue.cible
+          : A
           ? [v.x + Math.cos(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw)), v.y, v.z + Math.sin(v.cap) * 10 * Math.max(0, Math.cos(cam.yaw))]
           : [v.x + Math.cos(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw)), v.y - 4, v.z + Math.sin(v.cap) * 25 * Math.max(0, Math.cos(cam.yaw))],
         soleil: as.dir,
@@ -499,6 +523,8 @@ export function PartieZeppelin({
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
       moteur.dessiner(scene, L, H);
+      if (dedansVue)
+        dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s }, L, H);
       const b = boussole.current?.getContext('2d');
       if (b) peindreBoussole(b, v.cap + Math.PI / 2);
       if (ms - affiche > 250) {
@@ -523,6 +549,7 @@ export function PartieZeppelin({
   };
   useEffect(() => {
     const bas = (e: KeyboardEvent) => {
+      if (visite.current.actif) return;
       if (e.key === 'ArrowLeft') barre.current = -1;
       else if (e.key === 'ArrowRight') barre.current = 1;
       else if (e.key === 'ArrowUp' && !e.repeat) moteurs(1);
@@ -602,9 +629,25 @@ export function PartieZeppelin({
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={tq('vueAria')} />}
-        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
+        {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
+        {meteoVue && !erreur && (!dedans || visite.current.type === 'montgolfiere') && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
+      {dedans ? (
+        <CommandesInterieur
+          visite={visite.current}
+          onChange={(f) => {
+            if (f) setFondu((x) => x + 1);
+            rafraichir((x) => x + 1);
+          }}
+          onSortir={() => {
+            visite.current.actif = false;
+            setDedans(false);
+            setMessage(undefined);
+          }}
+        />
+      ) : (
+        <>
       <div class="marine-commandes">
         <button aria-label={t('zep.gauche')} disabled={!enVol && hud.phase !== 'atterrissage'} {...tenir(-1)}>
           ↶
@@ -655,6 +698,20 @@ export function PartieZeppelin({
         </span>
       </div>
       <div class="rangee marine-options">
+        <button
+          class="choix mini"
+          onClick={() => {
+            barre.current = 0;
+            entrer(visite.current);
+            setDedans(true);
+            setFondu((x) => x + 1);
+            const bienvenue = t('interieur.bienvenue', { lieu: t(`interieur.nom.${visite.current.type}` as 'interieur.nom.dirigeable') });
+            setMessage(bienvenue);
+            setTimeout(() => setMessage((m) => (m === bienvenue ? undefined : m)), 4500);
+          }}
+        >
+          🪟 {t('interieur.entrer')}
+        </button>
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
@@ -664,6 +721,8 @@ export function PartieZeppelin({
           </button>
         )}
       </div>
+        </>
+      )}
       {aileron && (
         <PanneauAileron
           onChange={(c, url) => {

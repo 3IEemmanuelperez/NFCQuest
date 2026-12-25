@@ -792,6 +792,9 @@ export interface SceneAerienne {
   /** L'ombre au sol : sa force (0 à 1). */
   ombre: number;
   feu: number;
+  /** 6.81 : l'angle de vue vertical (radians ; 55° par défaut), et l'on est dedans : l'appareil ne se dessine pas. */
+  champ?: number;
+  interieur?: boolean;
 }
 
 export interface MoteurAerien {
@@ -985,7 +988,7 @@ export function armerAerien(
       }
       gl.viewport(0, 0, L, H);
       const asp = L / H;
-      const fov = (55 * Math.PI) / 180;
+      const fov = s.champ ?? (55 * Math.PI) / 180;
       const tanY = Math.tan(fov / 2);
       const avant = norm([s.cible[0] - s.cam[0], s.cible[1] - s.cam[1], s.cible[2] - s.cam[2]]);
       const droite = norm(cr(avant, [0, 1, 0]));
@@ -1098,7 +1101,7 @@ export function armerAerien(
           gl.drawArrays(gl.TRIANGLES, 0, helice.n / 10);
         });
       };
-      dessinerAppareil(s.appareil ?? 'zep', modele(s.zep.cap, s.zep.tangage, s.zep.roulis, s.zep.pos), s.zep.helices);
+      if (!s.interieur) dessinerAppareil(s.appareil ?? 'zep', modele(s.zep.cap, s.zep.tangage, s.zep.roulis, s.zep.pos), s.zep.helices);
       if (s.gare) dessinerAppareil(s.gare.appareil, modele(s.gare.cap, s.gare.tangage, 0, s.gare.pos), 0);
 
       // 3. L'eau, par-dessus le fond, un peu transparente.

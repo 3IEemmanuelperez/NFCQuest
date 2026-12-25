@@ -9373,6 +9373,52 @@ main.grimoire-ouvert > [data-colonne='des'] {
   white-space: nowrap;
 }
 
+/* 6.81 : les intérieurs steampunk : la toile de l'intérieur sur la vue du dehors, la longue-vue, le fondu. */
+.interieur-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  touch-action: none;
+}
+.longue-vue {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side at 50% 50%, transparent 0, transparent 90%, rgba(120, 84, 30, 0.95) 92%, rgba(214, 170, 82, 0.95) 94.5%, rgba(90, 60, 20, 0.98) 97%, #000 99%, #000 100%);
+}
+.interieur-fondu {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  animation: interieur-fondu 0.45s ease-out;
+}
+.interieur-fondu.fini {
+  animation: none;
+}
+@keyframes interieur-fondu {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.interieur-commandes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.interieur-pdv .envol-nom {
+  font-size: 0.95rem;
+}
+
 /* 6.79 : le générateur de planètes, dans sa fenêtre ; la planète sur mesure d'un lieu. */
 .generateur-fond {
   position: fixed;

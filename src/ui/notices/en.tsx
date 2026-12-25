@@ -1413,6 +1413,18 @@ export const CHAPITRES: Chapitre[] = [
             built-in vehicle, first create one from it.
           </li>
           <li>
+            <strong>🪟 The interiors</strong> (6.81). In flight in the Nature (airships, hot-air balloon, plane, starships) and at
+            the helm (ships), “Interior” takes you aboard, in first person, while the vehicle keeps on its way. Five
+            steampunk interiors, all wood, brass and leather: an airship’s gondola (the control car, the bow windows, the
+            lounge, the smoking room, the spiral stairs and the observation gallery), the balloon’s wicker basket (under the
+            burner and the envelope), the plane’s cabin (the cockpit, the seats and their portholes, the aisle), a ship’s
+            deck (the helm, the forecastle, the bulwarks, the taffrail, the captain’s cabin) and a starship’s bridge (the
+            captain’s chair, the helm, the stations, the observatory under its dome). ‹ › move from one viewpoint to the
+            next; ◀ ▲ ▼ ▶ (or the keyboard arrows, or a finger on the view) turn your head. Through the windows, the real
+            landscape goes by. The spyglass magnifies ×2, ×4 or ×6 (− and + to change). “Leave the interior” brings back the
+            piloting view.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

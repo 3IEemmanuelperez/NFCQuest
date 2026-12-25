@@ -291,6 +291,9 @@ export interface Scene {
   houle?: number;
   /** 6.60 : la chaloupe à l'eau, entre le navire et la plage. */
   chaloupe?: { pos: V3; cap: number; roulis: number };
+  /** 6.81 : l'angle de vue vertical (radians ; 55° par défaut), et l'on est à bord, dedans : notre navire ne se dessine pas. */
+  champ?: number;
+  interieur?: boolean;
 }
 
 interface Prog {
@@ -387,7 +390,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       }
       gl.viewport(0, 0, L, H);
       const asp = L / H;
-      const fov = (55 * Math.PI) / 180;
+      const fov = s.champ ?? (55 * Math.PI) / 180;
       const tanY = Math.tan(fov / 2);
       const avant = norm(s.avant);
       const droite = norm(cr(avant, [0, 1, 0]));
@@ -457,7 +460,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
         gl.drawArrays(gl.TRIANGLES, 0, t.n / FLOTTANTS);
       };
       for (const { ile, pos } of s.iles) dessinerMaille(ileDe(ile), new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, pos[0], pos[1], pos[2], 1]), 0, 0);
-      const navires = [...s.autres, s.moi];
+      const navires = s.interieur ? [...s.autres] : [...s.autres, s.moi];
       const modeles = navires.map((n) => modeleNavire(n.cap, n.tangage, n.roulis, n.pos));
       navires.forEach((n, i) => {
         if (n.sousMarin) {
@@ -478,12 +481,12 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       });
       if (s.chaloupe) dessinerMaille(chaloupe, modeleNavire(s.chaloupe.cap, 0, s.chaloupe.roulis, s.chaloupe.pos));
       // L'ancre, qui descend au bout de sa chaîne.
-      const mm = modeles.at(-1)!;
+      const mm = s.interieur ? modeleNavire(s.moi.cap, s.moi.tangage, s.moi.roulis, s.moi.pos) : modeles.at(-1)!;
       const ec = appliquer(mm, s.moi.sousMarin ? [0, 0, 0] : ECUBIER);
       const fond = -Math.min(s.moi.profondeur, 3 + s.moi.ancre * s.moi.profondeur);
       const posAncre: V3 = [ec[0], s.moi.ancre > 0 ? fond : ec[1] - 0.4, ec[2]];
-      if (s.moi.sousMarin) {
-        // Le Questanilus n'a ni ancre ni gréement.
+      if (s.moi.sousMarin || s.interieur) {
+        // Le Questanilus n'a ni ancre ni gréement (et, de l'intérieur, on ne voit pas la nôtre).
       } else if (s.moi.ancre <= 0) {
         // Rangée contre le bordé, sous l'écubier.
         dessinerMaille(ancre, modeleNavire(s.moi.cap + Math.PI / 2, 0, 0, [ec[0], ec[1] - 0.2, ec[2]], 0.8));
@@ -502,7 +505,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
         gl.uniformMatrix4fv(fil.u('uModel'), false, modeles[i]!);
         gl.drawArrays(gl.LINES, 0, g.n / 6);
       });
-      if (s.moi.ancre > 0 && !s.moi.sousMarin) {
+      if (s.moi.ancre > 0 && !s.moi.sousMarin && !s.interieur) {
         const pts: number[] = [];
         const n = 12;
         // La chaîne s'arrête à la surface : sous l'eau, on ne la voit plus.

@@ -46,6 +46,8 @@ import { dessinerFondMer, SurcoucheMer } from './carteMer';
 import { Bouton } from './commun';
 import { couleurPavillon, type V3 } from './galion';
 import { Intemperies } from './intemperies';
+import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
+import { POINTS_DE_VUE, versMonde } from '../domaine/interieurs';
 import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
 import { cielA } from './nature';
 import { useReglages } from './reglages';
@@ -399,6 +401,11 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   const [nav, setNav] = useState(navRef.current);
   const dRef = useRef(initial);
   const barre = useRef(0);
+  /** 6.81 : la visite du navire (le pont, la chambre du capitaine), pendant qu'il fait route. */
+  const visite = useRef(nouvelleVisite('navire'));
+  const [dedans, setDedans] = useState(false);
+  const [fondu, setFondu] = useState(0);
+  const [, rafraichir] = useState(0);
   const orbite = useRef({ yaw: 0, glisse: false, x: 0, retour: 0 });
   const horloge = useRef(0);
   /** 6.74 : la plongée du Questanilus (ou sa remontée) : quand elle a commencé, et dans quel sens. */
@@ -523,8 +530,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       const fx = Math.sin(regard);
       const fz = -Math.cos(regard);
       const dist = 52;
-      const camX = n.x - fx * dist;
-      const camZ = n.y - fz * dist;
+      let camX = n.x - fx * dist;
+      let camZ = n.y - fz * dist;
       // La houle sous le navire : il pilonne, tangue, roule ; il gîte un peu sous la toile et dans les virages.
       const mt = meteoRef.current;
       const hm = (dx: number, dz: number) => hauteurMer(n.x + dx, n.y + dz, s, 4, mt.houle);
@@ -557,6 +564,20 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       // Le gris du mauvais temps voile le ciel et éteint le soleil.
       const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
       const e = etageDe(n.graine, n.etage, etagesDe(n));
+      // 6.81 : dedans, le dehors se dessine depuis nos yeux, avec le même regard que l'intérieur (sans notre navire).
+      const vis = visite.current;
+      let dedansVue: { h: number; avant: V3; champ: number; f: [number, number]; r: [number, number] } | undefined;
+      if (vis.actif) {
+        tournerTete(vis, dt);
+        const f: [number, number] = [Math.sin(n.cap), -Math.cos(n.cap)];
+        const r: [number, number] = [Math.cos(n.cap), Math.sin(n.cap)];
+        const rg = regardDe(vis);
+        const o = ORIGINE_INTERIEUR[vis.type];
+        const q = versMonde([o[0] + rg.oeil[0], o[1] + rg.oeil[1], o[2] + rg.oeil[2]], f, r);
+        camX = n.x + q[0];
+        camZ = n.y + q[2];
+        dedansVue = { h: pil + q[1], avant: versMonde(rg.dir, f, r), champ: rg.champ, f, r };
+      }
       const relX = (x: number) => ecart(camX, x);
       const relZ = (z: number) => ecart(camZ, z);
       // La chaloupe : du flanc du navire à la grève (et retour), à la rame.
@@ -587,9 +608,10 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       }
       const scene: Scene = {
         t: s,
-        camH: 15,
+        camH: dedansVue ? dedansVue.h : 15,
         off: [((camX % 2048) + 2048) % 2048, ((camZ % 2048) + 2048) % 2048],
-        avant: [fx * dist + fx * 8, 5.5 - 15, fz * dist + fz * 8],
+        avant: dedansVue ? dedansVue.avant : [fx * dist + fx * 8, 5.5 - 15, fz * dist + fz * 8],
+        ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
         soleil: as.dir,
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
         zenith: melanger(as.zenith, gris, mt.gris),
@@ -622,6 +644,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
       moteur.dessiner(scene, L, H);
+      if (dedansVue) dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s }, L, H);
       const b = boussole.current?.getContext('2d');
       if (b) peindreBoussole(b, n.cap);
       if (ms - affiche > 250) {
@@ -659,6 +682,7 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
     });
   useEffect(() => {
     const bas = (e: KeyboardEvent) => {
+      if (visite.current.actif) return;
       if (e.key === 'ArrowLeft') barre.current = -1;
       else if (e.key === 'ArrowRight') barre.current = 1;
       else if (e.key === 'ArrowUp' && !e.repeat) toile_(1);
@@ -785,10 +809,26 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       </div>
       <div class="cadre-vue marine-cadre" {...glisser}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('marine.vueAria')} />}
-        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
+        {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
+        {meteoVue && !erreur && (!dedans || POINTS_DE_VUE.navire[visite.current.pdv]!.niveau >= 0) && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {message && <p class="message-donjon">{message}</p>}
       </div>
       {maelstrom && <p class="carte info">🌀 {t('marine.maelstromProche', { d: km(maelstrom.d), n: maelstrom.m.vers + 1, cap: capDegres(relevement(nav.x, nav.y, maelstrom.m.x, maelstrom.m.y)) })}</p>}
+      {dedans ? (
+        <CommandesInterieur
+          visite={visite.current}
+          onChange={(f) => {
+            if (f) setFondu((x) => x + 1);
+            rafraichir((x) => x + 1);
+          }}
+          onSortir={() => {
+            visite.current.actif = false;
+            setDedans(false);
+            setMessage(undefined);
+          }}
+        />
+      ) : (
+        <>
       <div class="marine-commandes">
         <button aria-label={t('marine.babord')} {...tenir(-1)}>
           ↶
@@ -806,6 +846,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
       <p class="contexte marine-allure">
         {sousMarin ? (nav.allure === 0 ? t('questanilus.stoppe') : t(`questanilus.allure.${nav.allure}`)) : nav.allure === 0 ? t('marine.aLAncre') : t(`marine.allure.${nav.allure}`)}
       </p>
+        </>
+      )}
       {escale?.phase === 'terre' && (
         <PanneauEscale
           d={initial}
@@ -854,6 +896,21 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
         )}
       </div>
       <div class="rangee marine-options">
+        {!dedans && (
+          <button
+            class="choix mini"
+            onClick={() => {
+              barre.current = 0;
+              entrer(visite.current);
+              setDedans(true);
+              setFondu((x) => x + 1);
+              setMessage(t('interieur.bienvenue', { lieu: t('interieur.nom.navire') }));
+              setTimeout(() => setMessage((m) => (m === t('interieur.bienvenue', { lieu: t('interieur.nom.navire') }) ? undefined : m)), 4500);
+            }}
+          >
+            🪟 {t('interieur.entrer')}
+          </button>
+        )}
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('marine.carte')}
         </button>

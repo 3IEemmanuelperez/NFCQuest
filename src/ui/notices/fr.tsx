@@ -1443,6 +1443,18 @@ export const CHAPITRES: Chapitre[] = [
             véhicule d’origine, on en crée d’abord un à partir de lui.
           </li>
           <li>
+            <strong>🪟 Les intérieurs</strong> (6.81). En vol dans la Nature (dirigeables, montgolfière, avion, vaisseaux) et à la
+            barre (navires), « Intérieur » fait entrer à bord, à la première personne, pendant que le véhicule poursuit sa
+            route. Cinq intérieurs steampunk, tout en bois, en laiton et en cuir : la gondole d’un dirigeable (le poste de
+            pilotage, la verrière de proue, le salon, le fumoir, l’escalier en colimaçon et la galerie d’observation), la
+            nacelle d’osier de la montgolfière (sous le brûleur et l’enveloppe), la cabine de l’avion (le poste, les
+            fauteuils et leurs hublots, l’allée), le pont d’un navire (la barre, le gaillard d’avant, les pavois, le
+            couronnement, la chambre du capitaine) et la passerelle d’un vaisseau (le fauteuil du capitaine, la barre, les
+            postes, l’observatoire sous sa coupole). ‹ › passent d’un point de vue à l’autre ; ◀ ▲ ▼ ▶ (ou les flèches du
+            clavier, ou le doigt sur la vue) tournent la tête. Par les fenêtres, le vrai paysage défile. La longue-vue
+            grossit ×2, ×4 ou ×6 (− et + pour changer). « Quitter l’intérieur » ramène à la vue du pilotage.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

@@ -1447,6 +1447,18 @@ export const CHAPITRES: Chapitre[] = [
             la nave. Para importar sobre un vehículo de origen, primero se crea uno a partir de él.
           </li>
           <li>
+            <strong>🪟 Los interiores</strong> (6.81). En vuelo en la Naturaleza (dirigibles, globo, avión, naves) y al timón
+            (navíos), «Interior» te lleva a bordo, en primera persona, mientras el vehículo sigue su ruta. Cinco interiores
+            steampunk, todo madera, latón y cuero: la góndola de un dirigible (el puesto de pilotaje, la cristalera de proa,
+            el salón, el fumadero, la escalera de caracol y la galería de observación), la barquilla de mimbre del globo
+            (bajo el quemador y la envoltura), la cabina del avión (el puesto, los asientos y sus ojos de buey, el pasillo),
+            la cubierta de un navío (el timón, el castillo de proa, las bordas, el coronamiento, la cámara del capitán) y el
+            puente de una nave (el sillón del capitán, el timón, los puestos, el observatorio bajo su cúpula). ‹ › pasan de
+            un punto de vista a otro; ◀ ▲ ▼ ▶ (o las flechas del teclado, o el dedo sobre la vista) giran la cabeza. Por las
+            ventanas pasa el paisaje real. El catalejo aumenta ×2, ×4 o ×6 (− y + para cambiar). «Salir del interior»
+            devuelve a la vista de pilotaje.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
