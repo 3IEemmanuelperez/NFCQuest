@@ -34,10 +34,17 @@ export function usePleinEcran(fermerSi = false) {
     };
   }, [plein]);
   const arreter = (e: Event) => e.stopPropagation();
+  // 6.91.1 : deux sorties : la croix en haut à droite, et un bouton en bas, toujours à portée du pouce (en portrait,
+  // le haut de l'écran peut être difficile à atteindre, ou caché par les barres de Safari).
   const boutons = plein ? (
-    <button class="paysage-fermer vue-fermer" onPointerDown={arreter} onClick={() => setPlein(false)} aria-label={t('vue.quitterPleinEcran')}>
-      <Ico n="annuler" />
-    </button>
+    <>
+      <button class="paysage-fermer vue-fermer" onPointerDown={arreter} onClick={() => setPlein(false)} aria-label={t('vue.quitterPleinEcran')}>
+        <Ico n="annuler" />
+      </button>
+      <button class="vue-quitter" onPointerDown={arreter} onClick={() => setPlein(false)}>
+        ✕ {t('vue.quitterPleinEcran')}
+      </button>
+    </>
   ) : (
     <button class="vue-agrandir" onPointerDown={arreter} onClick={() => setPlein(true)} aria-label={t('vue.pleinEcran')}>
       <Agrandir />

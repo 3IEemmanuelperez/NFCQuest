@@ -9764,11 +9764,27 @@ main.grimoire-ouvert > [data-colonne='des'] {
   border-radius: 0;
 }
 .cadre-vue.plein-ecran .message-donjon {
-  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.6rem));
   font-size: 1rem;
 }
 .vue-fermer {
   z-index: 3;
+}
+.vue-quitter {
+  position: absolute;
+  left: 50%;
+  bottom: max(0.9rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+  transform: translateX(-50%);
+  z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  background: rgba(10, 8, 14, 0.55);
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.cadre-vue.plein-ecran .message-donjon {
+  bottom: max(3.6rem, calc(env(safe-area-inset-bottom) + 3.2rem));
 }
 html.vue-pleine,
 html.vue-pleine body {
