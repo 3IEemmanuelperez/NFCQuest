@@ -1530,6 +1530,13 @@ export const CHAPITRES: Chapitre[] = [
             sky, the moon and its course, the one-hour forecast, then twelve hours). Progress is in the Statistics, page 3.
           </li>
           <li>
+            <strong>🎈 The Questafière’s gondola</strong> (6.93): the Questafière has an interior of its own, all curves and
+            glass. Arched ribs, and between them tall windows that rise above your shoulders; overhead, the belly of the
+            envelope. At the front, a glass bubble like a cockpit, its struts radiating from a brass hub: sit in the lookout
+            and watch the land roll by beneath your feet. At the stern, a great porthole. The Quest of Air keeps its gondola,
+            and the Questafière looks the same from outside.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

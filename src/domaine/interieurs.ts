@@ -2,9 +2,9 @@
 // en point de vue (‹ ›), on tourne la tête, et l'on sort la longue-vue (×2, ×4, ×6). Rien que de la première
 // personne, comme dans un donjon. Ici, les données : quel intérieur pour quel véhicule, et ses points de vue.
 
-/** Les cinq intérieurs génériques. */
-export type TypeInterieur = 'dirigeable' | 'montgolfiere' | 'avion' | 'navire' | 'spatial';
-export const TYPES_INTERIEUR: TypeInterieur[] = ['dirigeable', 'montgolfiere', 'avion', 'navire', 'spatial'];
+/** Les intérieurs génériques (6.93 : et la gondole du Questafière, à lui seul). */
+export type TypeInterieur = 'dirigeable' | 'questafiere' | 'montgolfiere' | 'avion' | 'navire' | 'spatial';
+export const TYPES_INTERIEUR: TypeInterieur[] = ['dirigeable', 'questafiere', 'montgolfiere', 'avion', 'navire', 'spatial'];
 
 /** Un point de vue : où l'on se tient (en mètres, dans le repère du véhicule : x vers l'avant, y vers le haut,
  * z vers tribord), vers où l'on regarde en arrivant (0 : l'avant ; + : vers tribord), et son étage. */
@@ -33,6 +33,15 @@ export const POINTS_DE_VUE: Record<TypeInterieur, PointDeVue[]> = {
     { id: 'poupe', pos: [-5.6, OEIL, 0], regard: Math.PI, site: -0.15, niveau: 0 },
     { id: 'escalier', pos: [-0.6, OEIL, 0], regard: -2.6, niveau: 0 },
     { id: 'galerie', pos: [0, 3.4 + OEIL, 0], regard: D, site: -0.05, niveau: 1 },
+  ],
+  // 6.93 : la gondole du Questafière, toute en courbes et en verre ; la bulle de proue et son belvédère.
+  questafiere: [
+    { id: 'pilotage', pos: [2.5, OEIL, 0], regard: 0, site: -0.1, niveau: 0 },
+    { id: 'belvedere', pos: [4.8, ASSIS, 0], regard: 0, site: -0.3, niveau: 0 },
+    { id: 'babord', pos: [-0.6, OEIL, 0.5], regard: -D, site: -0.1, niveau: 0 },
+    { id: 'tribord', pos: [0.6, OEIL, -0.5], regard: D, site: -0.1, niveau: 0 },
+    { id: 'salon', pos: [-4.8, OEIL, 0], regard: 0, site: -0.06, niveau: 0 },
+    { id: 'poupe', pos: [-3.2, OEIL, 0], regard: Math.PI, site: 0.02, niveau: 0 },
   ],
   // La nacelle d'osier, à ciel ouvert : le brûleur au-dessus, l'enveloppe tout en haut.
   montgolfiere: [
@@ -90,6 +99,7 @@ export function interieurDe(appareil: 'zep' | 'avion' | 'navire', style?: string
   if (appareil === 'avion') return 'avion';
   if (appareil === 'navire') return 'navire';
   if (style === 'montgolfiere') return 'montgolfiere';
+  if (style === 'steampunk') return 'questafiere';
   if (style === 'questerprise' || style === 'etoiles' || style === 'ombres') return 'spatial';
   return 'dirigeable';
 }

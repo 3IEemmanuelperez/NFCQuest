@@ -16,6 +16,8 @@ const FER = 4;
 const OSIER = 5;
 const LAMPE = 6;
 const CADRAN = 7;
+/** 6.93 : le verre (dessiné à part, par-dessus, presque transparent). */
+const VERRE = 8;
 
 // Les teintes.
 const ACAJOU: V3 = [0.42, 0.2, 0.11];
@@ -577,6 +579,216 @@ function navire(g: Geo) {
   g.cadran([-10.9, 1.7, -2.9], X, 0.16);
 }
 
+// ---------------------------------------------------------------- 6.93 : la gondole du Questafière
+// Une coque bombée, toute en courbes : des membrures cintrées, et entre elles de grandes vitres qui montent
+// jusqu'au-dessus des épaules. À l'avant, une bulle de verre comme un cockpit : des montants qui rayonnent
+// d'un moyeu de laiton ; on y descend dans le belvédère, et l'on voit le pays défiler sous ses pieds.
+
+/** La section de la coque : une ellipse (demi-largeur A, demi-hauteur B, centre à C au-dessus du plancher). */
+export const QF = { A: 2.7, B: 1.9, C: 1.4, XA: -6.5, XB: 4.6, LB: 3.0, XF: 5.3 } as const;
+/** Le facteur de la bulle de proue : 1 jusqu'à XB, puis il se referme jusqu'au nez. */
+export const echelleQF = (x: number) => (x <= QF.XB ? 1 : Math.sqrt(Math.max(0, 1 - ((x - QF.XB) / QF.LB) ** 2)));
+/** Un point de la coque : à l'abscisse x, à l'angle φ (0 : la quille, π : le faîte ; + : tribord). */
+export const pointQF = (x: number, phi: number): V3 => {
+  const e = echelleQF(x);
+  return [x, QF.C - QF.B * e * Math.cos(phi), QF.A * e * Math.sin(phi)];
+};
+/** L'angle où la coque rencontre le plancher, à l'abscisse x. */
+const phiPlancher = (x: number) => Math.acos(Math.min(1, QF.C / (QF.B * echelleQF(x))));
+/** La normale (vers le dehors) de la coque, approchée par le centre de la section. */
+const normaleQF = (p: V3): V3 => norm([0, (p[1] - QF.C) / (QF.B * QF.B), p[2] / (QF.A * QF.A)]);
+
+function questafiere(g: Geo, verre: Geo) {
+  const { XA, XB, LB, XF, C } = QF;
+  const VITRE_BAS = Math.acos((C - 0.85) / QF.B);
+  const VITRE_HAUT = Math.acos((C - 3.0) / QF.B);
+  const F0 = phiPlancher(XA);
+  const coque = (x0: number, x1: number, p0: number, p1: number, col: V3, m: number, geo: Geo, n = 4) => {
+    for (const s of [-1, 1])
+      for (let k = 0; k < n; k++) {
+        const a = s * (p0 + ((p1 - p0) * k) / n);
+        const b = s * (p0 + ((p1 - p0) * (k + 1)) / n);
+        const P = [pointQF(x0, a), pointQF(x1, a), pointQF(x1, b), pointQF(x0, b)] as const;
+        geo.quad(P[0], P[1], P[2], P[3], normaleQF(pointQF((x0 + x1) / 2, (a + b) / 2)), col, m);
+      }
+  };
+  // Le plancher, le tapis du salon.
+  const W0 = QF.A * Math.sin(F0);
+  g.plancher(XA, XB, -W0, W0, 0, CHENE);
+  g.boite([-2.9, 0, -1.2], [1.6, 0.012, 1.2], VELOURS, TISSU);
+  // Le plancher qui s'avance dans la bulle (il se resserre avec elle), et son nez de laiton.
+  const nP = 5;
+  for (let k = 0; k < nP; k++) {
+    const x0 = XB + ((XF - XB) * k) / nP;
+    const x1 = XB + ((XF - XB) * (k + 1)) / nP;
+    const w0 = pointQF(x0, phiPlancher(x0))[2];
+    const w1 = pointQF(x1, phiPlancher(x1))[2];
+    g.quad([x0, 0, -w0], [x1, 0, -w1], [x1, 0, w1], [x0, 0, w0], [0, 1, 0], CHENE, BOIS);
+  }
+  const wF = pointQF(XF, phiPlancher(XF))[2];
+  g.boite([XF - 0.06, -0.08, -wF], [XF, 0.01, wF], CUIVRE, LAITON);
+  // Sous le nez du plancher, la cloison qui ferme la cale (en éventail, jusqu'au verre).
+  {
+    const f = phiPlancher(XF);
+    const n = 12;
+    for (let k = 0; k < n; k++) {
+      const a = -f + ((2 * f) * k) / n;
+      const b = -f + ((2 * f) * (k + 1)) / n;
+      g.tri([XF, 0, 0], pointQF(XF, a), pointQF(XF, b), X, NOYER, BOIS);
+    }
+  }
+  // Les flancs : neuf travées entre des membrures cintrées ; en bas un lambris, puis la grande vitre qui monte
+  // par-dessus l'épaule, et au faîte le plafond lambrissé.
+  const n = 9;
+  const pas = (XB - XA) / n;
+  for (let i = 0; i < n; i++) {
+    const x0 = XA + i * pas;
+    const x1 = x0 + pas;
+    coque(x0, x1, F0, VITRE_BAS, ACAJOU, BOIS, g, 2);
+    coque(x0, x1, VITRE_BAS, VITRE_HAUT, [0.6, 0.75, 0.8], VERRE, verre, 6);
+    coque(x0, x1, VITRE_HAUT, Math.PI, NOYER, BOIS, g, 3);
+  }
+  // Les membrures : de l'acajou cintré, cerclé de laiton là où il tient la vitre.
+  const arc = (x: number, p0: number, p1: number, r: number, col: V3, m: number, k = 14) => {
+    for (const s of [-1, 1])
+      for (let j = 0; j < k; j++) g.tube(pointQF(x, s * (p0 + ((p1 - p0) * j) / k)), pointQF(x, s * (p0 + ((p1 - p0) * (j + 1)) / k)), r, col, m);
+  };
+  for (let i = 0; i <= n; i++) {
+    const x = XA + i * pas;
+    arc(x, F0, Math.PI, i === n ? 0.09 : 0.06, i === n ? CUIVRE : ACAJOU, i === n ? LAITON : BOIS);
+  }
+  // Les lisses de laiton qui bordent la vitre, d'un bout à l'autre.
+  for (const s of [-1, 1])
+    for (const ph of [VITRE_BAS, VITRE_HAUT]) g.tube(pointQF(XA, s * ph), pointQF(XB, s * ph), 0.03);
+  // Le plafond : trois poutres, des tuyaux de laiton, les lampes.
+  for (const z of [-0.8, 0, 0.8]) {
+    const y = C + QF.B * Math.sqrt(1 - (z / QF.A) ** 2) - 0.08;
+    g.boite([XA, y - 0.1, z - 0.07], [XB, y + 0.05, z + 0.07], ACAJOU, BOIS);
+  }
+  g.tube([XA, 3.05, -1.15], [XB, 3.05, -1.15], 0.03);
+  g.tube([XA, 3.05, 1.15], [XB, 3.05, 1.15], 0.03, [0.72, 0.38, 0.2]);
+  for (const x of [-4.6, -1.4, 1.8]) g.lampe([x, 2.75, 0]);
+  // La bulle de proue, comme un cockpit : du verre partout, des montants qui rayonnent du moyeu, un cercle.
+  const nX = 12;
+  const nPhi = 32;
+  const XH = XB + LB * Math.sqrt(1 - 0.24 * 0.24);
+  const xs = (j: number) => XB + ((XH - XB) * j) / nX;
+  for (let j = 0; j < nX; j++)
+    for (let k = 0; k < nPhi; k++) {
+      const a = (k / nPhi) * Math.PI * 2;
+      const b = ((k + 1) / nPhi) * Math.PI * 2;
+      const P = [pointQF(xs(j), a), pointQF(xs(j + 1), a), pointQF(xs(j + 1), b), pointQF(xs(j), b)] as const;
+      const m = pointQF((xs(j) + xs(j + 1)) / 2, (a + b) / 2);
+      verre.quad(P[0], P[1], P[2], P[3], norm([(m[0] - XB) / (LB * LB), (m[1] - C) / (QF.B * QF.B), m[2] / (QF.A * QF.A)]), [0.6, 0.75, 0.8], VERRE);
+    }
+  // Le moyeu : un anneau de laiton autour du nez, et sa petite vitre ronde.
+  const anneauQF = (x: number, r: number, col: V3, m: number) => {
+    for (let k = 0; k < nPhi; k++) g.tube(pointQF(x, (k / nPhi) * Math.PI * 2), pointQF(x, ((k + 1) / nPhi) * Math.PI * 2), r, col, m);
+  };
+  anneauQF(XH, 0.07, CUIVRE, LAITON);
+  {
+    const k = 16;
+    const nez: V3 = [XB + LB, C, 0];
+    for (let i = 0; i < k; i++) verre.tri(nez, pointQF(XH, (i / k) * Math.PI * 2), pointQF(XH, ((i + 1) / k) * Math.PI * 2), X, [0.6, 0.75, 0.8], VERRE);
+  }
+  // Les huit montants rayonnants (de la grande membrure au moyeu), et le cercle à mi-course.
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+    for (let j = 0; j < nX; j++) g.tube(pointQF(xs(j), a), pointQF(xs(j + 1), a), 0.05, NOYER, BOIS);
+  }
+  anneauQF(XB + LB * Math.sqrt(1 - 0.62 * 0.62), 0.04, CUIVRE, LAITON);
+  // La rambarde du belvédère, au bord du plancher.
+  {
+    const nR = 10;
+    let avant: V3 | undefined;
+    for (let k = 0; k <= nR; k++) {
+      const z = -wF + 0.1 + ((2 * wF - 0.2) * k) / nR;
+      const x = XF - 0.12 - 0.25 * (z / wF) ** 2;
+      const p: V3 = [x, 0.75, z];
+      if (k % 2 === 0) g.tube([x, 0, z], p, 0.018);
+      if (avant) g.tube(avant, p, 0.03);
+      avant = p;
+    }
+  }
+  // La poupe : une cloison bombée et son grand œil-de-bœuf, aux rayons de laiton.
+  {
+    const c: V3 = [XA, 1.7, 0];
+    const R = 0.9;
+    const k = 40;
+    const bord = (ph: number): V3 => {
+      // Du centre de l'œil, vers la coque ou le plancher : là où la cloison s'arrête.
+      const dz = Math.sin(ph);
+      const dy = Math.cos(ph);
+      const a = (dz / QF.A) ** 2 + (dy / QF.B) ** 2;
+      const b = 2 * ((c[1] - C) * dy) / (QF.B * QF.B);
+      const cc = ((c[1] - C) / QF.B) ** 2 - 1;
+      let t = (-b + Math.sqrt(b * b - 4 * a * cc)) / (2 * a);
+      if (dy < 0) t = Math.min(t, -c[1] / dy);
+      return [XA, c[1] + dy * t, dz * t];
+    };
+    for (let i = 0; i < k; i++) {
+      const a = (i / k) * Math.PI * 2;
+      const b = ((i + 1) / k) * Math.PI * 2;
+      const i0: V3 = [XA, c[1] + Math.cos(a) * R, Math.sin(a) * R];
+      const i1: V3 = [XA, c[1] + Math.cos(b) * R, Math.sin(b) * R];
+      g.quad(i0, bord(a), bord(b), i1, X, ACAJOU, BOIS);
+      verre.tri(c, i0, i1, X, [0.6, 0.75, 0.8], VERRE);
+    }
+    g.anneau([XA + 0.03, c[1], 0], X, R, 0.06, CUIVRE, LAITON, 28);
+    g.anneau([XA + 0.03, c[1], 0], X, 0.22, 0.04, CUIVRE, LAITON, 14);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      g.tube([XA + 0.03, c[1] + Math.cos(a) * 0.22, Math.sin(a) * 0.22], [XA + 0.03, c[1] + Math.cos(a) * R, Math.sin(a) * R], 0.022);
+    }
+  }
+  // La passerelle : la barre, le télégraphe, deux pupitres sous les vitres.
+  g.boite([3.35, 0, -0.18], [3.65, 0.72, 0.18], ACAJOU, BOIS);
+  g.roue([3.5, 0.95, 0], MX, 0.34);
+  g.cyl([2.9, 0, 1.0], [2.9, 1.0, 1.0], 0.07, CUIVRE, LAITON, 10);
+  g.boule([2.9, 1.12, 1.0], 0.16, CUIVRE, LAITON);
+  g.console([3.2, 0, -1.85], Math.PI / 2, 1.4, 3);
+  g.console([3.2, 0, 1.85], -Math.PI / 2, 1.4, 3);
+  // Le belvédère : deux fauteuils face à la bulle, pour rester là à regarder.
+  g.fauteuil([4.75, 0, -0.62], -0.12, CUIR_ROUGE);
+  g.fauteuil([4.75, 0, 0.62], 0.12, CUIR_ROUGE);
+  g.table([4.35, 0, 0], 0.22, 0.55);
+  // Le salon : des fauteuils tournés vers les vitres, la table des cartes.
+  for (const x of [-2.2, 0.6]) {
+    g.fauteuil([x, 0, -1.25], -Math.PI / 2 + 0.35);
+    g.fauteuil([x, 0, 1.25], Math.PI / 2 - 0.35);
+  }
+  g.table([-0.8, 0, 0], 0.55);
+  g.boite([-1.1, 0.76, -0.3], [-0.5, 0.765, 0.3], IVOIRE, CADRAN);
+  // Le fumoir : la banquette de cuir sous l'œil-de-bœuf, un bar.
+  g.boite([XA + 0.05, 0, -1.6], [XA + 0.7, 0.45, 1.6], CUIR_ROUGE, CUIR);
+  g.boite([-4.6, 0, 1.3], [-3.6, 1.05, 1.75], ACAJOU, BOIS);
+  g.boite([-4.65, 1.05, 1.25], [-3.55, 1.1, 1.8], CUIVRE, LAITON);
+  g.table([-4.9, 0, -0.8], 0.4, 0.6);
+  // Au-dessus des vitres : le ventre de l'enveloppe (sa toile rapiécée, ses membrures de laiton), et les haubans
+  // qui pendent la gondole. Le même fuseau que dehors (aerien.ts), vu d'en dessous.
+  const ORX = 20;
+  const ORY = 14.7;
+  const rayon = (xv: number) => {
+    const u = xv / 46;
+    return Math.abs(u) >= 1 ? 0 : 11.5 * Math.pow(1 - u * u, 0.55) * (1 + 0.06 * u);
+  };
+  const env = (x: number, a: number): V3 => [x, Math.cos(a) * rayon(x + ORX) + ORY, Math.sin(a) * rayon(x + ORX)];
+  const nE = 16;
+  const nA = 12;
+  for (let i = 0; i < nE; i++)
+    for (let k = 0; k < nA; k++) {
+      const x0 = -16 + (34 * i) / nE;
+      const x1 = -16 + (34 * (i + 1)) / nE;
+      const a0 = Math.PI - 1.2 + (2.4 * k) / nA;
+      const a1 = Math.PI - 1.2 + (2.4 * (k + 1)) / nA;
+      const col: V3 = k % 3 === 0 ? [0.8, 0.6, 0.24] : (i * 7 + k * 3) % 11 === 0 ? [0.48, 0.34, 0.22] : k % 2 ? [0.7, 0.58, 0.4] : [0.76, 0.64, 0.45];
+      const c = env((x0 + x1) / 2, (a0 + a1) / 2);
+      g.quad(env(x0, a0), env(x1, a0), env(x1, a1), env(x0, a1), norm([0, c[1] - ORY, c[2]]), col, k % 3 === 0 ? LAITON : TISSU);
+    }
+  for (const x of [-5.2, -1.2, 2.8])
+    for (const z of [-1.1, 1.1]) g.tube([x, 3.1, z], [x + 0.6, env(x + 0.6, Math.PI + z * 0.15)[1], z * 1.6], 0.02, [0.55, 0.45, 0.32], FER);
+}
+
 // ---------------------------------------------------------------- La passerelle d'un vaisseau
 
 function passerelle(g: Geo) {
@@ -654,11 +866,19 @@ function passerelle(g: Geo) {
 export function geometrie(type: TypeInterieur): Float32Array {
   const g = new Geo();
   if (type === 'dirigeable') gondole(g);
+  else if (type === 'questafiere') questafiere(g, new Geo());
   else if (type === 'montgolfiere') nacelle(g);
   else if (type === 'avion') avion(g);
   else if (type === 'navire') navire(g);
   else passerelle(g);
   return new Float32Array(g.v);
+}
+
+/** 6.93 : les vitres d'un intérieur (le Questafière seul en a ; ailleurs, de simples ouvertures). */
+export function geometrieVerre(type: TypeInterieur): Float32Array {
+  const verre = new Geo();
+  if (type === 'questafiere') questafiere(new Geo(), verre);
+  return new Float32Array(verre.v);
 }
 
 // ---------------------------------------------------------------- Le dessin
@@ -716,6 +936,17 @@ void main() {
     // Une lampe, une flamme : elle brille d'elle-même, et vacille.
     float vac = 0.85 + 0.15 * sin(uT * 9.0 + vPos.x * 3.0) * sin(uT * 5.3 + vPos.z * 2.0);
     gl_FragColor = vec4(c * (1.1 + uNuit * 0.4) * vac, 1.0);
+    return;
+  } else if (m == 8) {
+    // 6.93 : le verre. Presque rien de face, un reflet du ciel sur les courbes, l'éclat du soleil ; la nuit,
+    // les lampes de la pièce s'y mirent.
+    float fr = pow(1.0 - abs(dot(n, v)), 3.0);
+    vec3 ls = normalize(uSoleil);
+    float sp = pow(max(dot(reflect(-ls, n), v), 0.0), 80.0) * (1.0 - uNuit);
+    vec3 refl = mix(uCiel, vec3(1.0, 0.72, 0.42) * 0.5, uNuit * 0.8);
+    float a = min(0.55, 0.04 + 0.3 * fr + uNuit * 0.05);
+    vec3 cv = refl * a + uCoulSoleil * sp * 0.8;
+    gl_FragColor = vec4(cv, max(a, max(cv.r, max(cv.g, cv.b))));
     return;
   } else if (m == 7) {
     // Un cadran : de l'ivoire, des graduations.
@@ -799,7 +1030,29 @@ export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): M
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, donnees, gl.STATIC_DRAW);
   const n = donnees.length / FLOTTANTS;
+  // 6.93 : les vitres, à part (dessinées après, par transparence).
+  const verre = geometrieVerre(type);
+  const bv = verre.length ? gl.createBuffer() : null;
+  if (bv) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bv);
+    gl.bufferData(gl.ARRAY_BUFFER, verre, gl.STATIC_DRAW);
+  }
+  const nv = verre.length / FLOTTANTS;
   const U = (s: string) => gl.getUniformLocation(p, s);
+  const attributs = () => {
+    const st = FLOTTANTS * 4;
+    for (const [nom, k, o] of [
+      ['aPos', 3, 0],
+      ['aNor', 3, 12],
+      ['aCol', 3, 24],
+      ['aMat', 1, 36],
+    ] as const) {
+      const a = gl.getAttribLocation(p, nom);
+      if (a < 0) continue;
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, k, gl.FLOAT, false, st, o);
+    }
+  };
   return {
     dessiner(r, l, L, H) {
       if (toile.width !== L || toile.height !== H) {
@@ -812,18 +1065,7 @@ export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): M
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      const st = FLOTTANTS * 4;
-      for (const [nom, k, o] of [
-        ['aPos', 3, 0],
-        ['aNor', 3, 12],
-        ['aCol', 3, 24],
-        ['aMat', 1, 36],
-      ] as const) {
-        const a = gl.getAttribLocation(p, nom);
-        if (a < 0) continue;
-        gl.enableVertexAttribArray(a);
-        gl.vertexAttribPointer(a, k, gl.FLOAT, false, st, o);
-      }
+      attributs();
       gl.uniformMatrix4fv(U('uVP'), false, vueProjection(r, L / H));
       gl.uniform3fv(U('uSoleil'), l.soleil);
       gl.uniform3fv(U('uCoulSoleil'), l.coulSoleil);
@@ -831,10 +1073,23 @@ export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): M
       gl.uniform3fv(U('uOeil'), r.oeil);
       gl.uniform1f(U('uNuit'), l.nuit);
       gl.uniform1f(U('uT'), l.t);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
       gl.drawArrays(gl.TRIANGLES, 0, n);
+      if (bv) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bv);
+        attributs();
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.drawArrays(gl.TRIANGLES, 0, nv);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
     },
     detruire() {
       gl.deleteBuffer(b);
+      if (bv) gl.deleteBuffer(bv);
       gl.deleteProgram(p);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },

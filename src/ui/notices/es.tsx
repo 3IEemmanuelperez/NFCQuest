@@ -1570,6 +1570,13 @@ export const CHAPITRES: Chapitre[] = [
             doce horas). Los progresos están en las Estadísticas, página 3.
           </li>
           <li>
+            <strong>🎈 La góndola del Questafière</strong> (6.93): el Questafière tiene su propio interior, todo curvas y
+            cristal. Cuadernas curvadas y, entre ellas, grandes ventanales que suben por encima de los hombros; arriba, el
+            vientre de la envoltura. Delante, una burbuja de cristal como una cabina, con montantes que irradian de un cubo de
+            latón: uno se sienta en el mirador y ve pasar el país bajo sus pies. En la popa, un gran ojo de buey. El Quest of
+            Air conserva su góndola, y el Questafière, por fuera, no cambia.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -1569,6 +1569,13 @@ export const CHAPITRES: Chapitre[] = [
             douze heures). Les progrès sont dans les Statistiques, page 3.
           </li>
           <li>
+            <strong>🎈 La gondole du Questafière</strong> (6.93) : le Questafière a son intérieur à lui, tout en courbes et en
+            verre. Des membrures cintrées, et entre elles de grandes vitres qui montent jusqu’au-dessus des épaules ; au-dessus,
+            le ventre de l’enveloppe. À l’avant, une bulle de verre comme un cockpit, aux montants qui rayonnent d’un moyeu de
+            laiton : on s’assoit dans le belvédère et l’on regarde le pays défiler sous ses pieds. À la poupe, un grand
+            œil-de-bœuf. Le Quest of Air garde sa gondole, et le Questafière, dehors, ne change pas.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

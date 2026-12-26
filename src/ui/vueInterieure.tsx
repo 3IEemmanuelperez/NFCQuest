@@ -30,6 +30,7 @@ export const nouvelleVisite = (type: TypeInterieur): Visite => ({ actif: false, 
  * l'enveloppe, la nacelle sous la montgolfière, le pont au-dessus de l'eau. */
 export const ORIGINE_INTERIEUR: Record<TypeInterieur, V3> = {
   dirigeable: [20, -RAYON_ENVELOPPE - 3.2, 0],
+  questafiere: [20, -RAYON_ENVELOPPE - 3.2, 0],
   montgolfiere: [0, -16, 0],
   avion: [0, -1, 0],
   navire: [0, 3, 0],
