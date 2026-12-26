@@ -11,7 +11,9 @@ import { hasardDeLaDemiJournee, nomType, saisonReelle, tirerMeteo, type TypeMete
 import { distanceAuFeu, etageNature, lignesDe, METRES_PAR_CASE, obstacleEn, peutSePoser, pisteEn, VAISSEAUX_PILOTES, type Nature, type PlaceEnvol } from '../domaine/nature';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
-import { astres, astresMaintenant, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { astres, astresMaintenant, EscaleDuCiel, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { doitRecentrer, ileSous, ilePlusProche, natureDeMer, versMer } from '../domaine/volMer';
+import type { Navigation } from '../domaine/navigation';
 import { cielActuel } from './cielVivant';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
@@ -123,7 +125,7 @@ export function PartieZeppelin({
   /** 6.82 : on arrive au-dessus d'une plateforme de montagne (un massif régénéré) : on s'y pose aussitôt. */
   atterrir?: boolean;
   /** 6.82 : on change de carte (vers un massif, ou de retour au pays) : la partie se relance sur la nouvelle. */
-  onChangerCarte?: (d: Donjon, mode: 'atterrir' | 'reprendre' | 'espace') => void;
+  onChangerCarte?: (d: Donjon, mode: 'atterrir' | 'reprendre' | 'espace' | 'navire') => void;
   /** 6.84 : on revient de l'espace, au-dessus de notre planète. */
   depuisEspace?: boolean;
   /** 6.70 : le zeppelin, ou l'avion. */
@@ -316,7 +318,7 @@ export function PartieZeppelin({
     }
     // 6.82 : le rayon sonde le vide sous nous : près du sol, on se pose sur le relief ; plus haut, une plateforme
     // de montagne se régénère sous nous, à notre altitude.
-    if (DIRIG && onChangerCarte) {
+    if (DIRIG && onChangerCarte && !nat.merVol) {
       const cl = classeAtterrissage(v.y, v.y - solEn(nat, v.x, v.z));
       if (cl !== 'sol') return void versPlateforme(cl);
     }
@@ -334,7 +336,7 @@ export function PartieZeppelin({
       if (nat.planete) setMessage(t('espace.descente', { nom: nat.planete.nom, m: nat.massif?.plateforme.toLocaleString() ?? '' }));
       else if (nat.massif) setMessage(t('massif.descente', { classe: t(`massif.classe.${nat.massif.classe}`).toLocaleLowerCase(), m: nat.massif.plateforme.toLocaleString() }));
     } else if (depuisEspace) setMessage(t('espace.retourMaison'));
-    else if (nat.massif === undefined && z0.alt && !z0.pose) setMessage(t('massif.retour'));
+    else if (nat.massif === undefined && !nat.merVol && z0.alt && !z0.pose) setMessage(t('massif.retour'));
   }, []);
 
   useEffect(() => {
@@ -704,6 +706,39 @@ export function PartieZeppelin({
     onDebarquer(d);
   };
 
+  // 6.89 : en mer : l'île sous nous, la plus proche, l'escale ; la fenêtre de mer se recentre en vol.
+  const [navMer, setNavMer] = useState<Navigation>();
+  useEffect(() => {
+    if (nat.merVol) void base.donjons.get(initial.id).then((x) => setNavMer(x?.mer?.nav ?? initial.mer?.nav));
+  }, []);
+  const [escaleVol, setEscaleVol] = useState(false);
+  const ileIci = navMer && nat.merVol ? ileSous(navMer, nat, hud.x, hud.y) : undefined;
+  const procheVol = navMer && nat.merVol ? ilePlusProche(navMer, nat, hud.x, hud.y) : undefined;
+  const recentrage = useRef(false);
+  useEffect(() => {
+    if (!nat.merVol || !navMer || !onChangerCarte) return;
+    const id = setInterval(async () => {
+      const v = vol.current;
+      if (recentrage.current || v.phase !== 'vol' || !doitRecentrer(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE)) return;
+      recentrage.current = true;
+      const p = versMer(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE);
+      const fen = natureDeMer(navMer, nat.merVol!.etage, p.x, p.y, nat.merVol!.ileNavire);
+      const c = fen.n / 2;
+      const ici = { x: c, y: c, cap: v.cap, pose: false, alt: v.y };
+      const suite: Nature = { ...fen, ...(nat.zepStyle ? { zepStyle: nat.zepStyle } : {}), ...(A ? { av: ici, aBordAvion: true } : { zep: ici, aBord: true }) };
+      const d = await enregistrerDonjon(base, { ...initial, nature: suite });
+      onChangerCarte(d, 'reprendre');
+    }, 1000);
+    return () => clearInterval(id);
+  }, [navMer]);
+  /** Rejoindre le navire, à l'ancre devant l'île : on retrouve la barre. */
+  const rejoindreNavire = async () => {
+    const { nature: _, ...reste } = initial;
+    void noterDonjon(base, t('volMer.journalNavire', { nom: initial.nom }), 'lieu');
+    const d = await enregistrerDonjon(base, reste as Donjon);
+    onChangerCarte?.(d, 'navire');
+  };
+
   const enVol = hud.phase === 'vol';
   const pose = hud.phase === 'pose';
   const etages = nat.etages ?? 1;
@@ -721,11 +756,19 @@ export function PartieZeppelin({
             {etages > 1 ? t('zep.etage', { n: ROMAINS[etageNature(nat, hud.x, hud.y)] ?? '' }) : tq('titre')}
             {typeMeteo ? ` · ${nomType(typeMeteo)}` : ''}
           </p>
-          <p class="contexte">{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: feu.toLocaleString() })}</p>
+          {nat.merVol ? (
+            procheVol && (
+              <p class="contexte">
+                🏝️ {ileIci ? t('volMer.au-dessus', { ile: ileIci.nom }) : t('volMer.proche', { ile: procheVol.ile.nom, milles: Math.max(0.1, procheVol.distance / 1852).toLocaleString(undefined, { maximumFractionDigits: 1 }), cap: Math.round((procheVol.relevement * 180) / Math.PI) })}
+              </p>
+            )
+          ) : (
+            <p class="contexte">{nat.arrive ? t('nature.feuAtteint') : t('nature.feu', { m: feu.toLocaleString() })}</p>
+          )}
           {DIRIG && (
             <p class="contexte">
               ⛰ {t('massif.altitudeMer', { m: hud.mer.toLocaleString() })}
-              {hud.phase === 'vol' ? ` · ${t(`massif.classe.${classeAtterrissage(hud.mer, hud.alt)}`)}` : nat.massif ? ` · ${t(`massif.classe.${nat.massif.classe}`)}` : ''}
+              {nat.merVol ? '' : hud.phase === 'vol' ? ` · ${t(`massif.classe.${classeAtterrissage(hud.mer, hud.alt)}`)}` : nat.massif ? ` · ${t(`massif.classe.${nat.massif.classe}`)}` : ''}
             </p>
           )}
         </div>
@@ -775,11 +818,17 @@ export function PartieZeppelin({
       </p>
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
-        {enVol && Q && !nat.massif && onChangerCarte && <Bouton onClick={partirDansLEspace}>🌌 {t('espace.partir')}</Bouton>}
+        {enVol && Q && !nat.massif && !nat.merVol && onChangerCarte && <Bouton onClick={partirDansLEspace}>🌌 {t('espace.partir')}</Bouton>}
         {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : M ? '🔥' : '🎈'} {t('zep.decoller')}</Bouton>}
-        {pose && (
+        {pose && !nat.merVol && (
           <Bouton discret onClick={() => void debarquer()}>
             🚶 {t('zep.debarquer')}
+          </Bouton>
+        )}
+        {/* 6.89 : en mer, se poser sur une île, c'est une escale. */}
+        {pose && nat.merVol && ileIci && !escaleVol && (
+          <Bouton discret onClick={() => setEscaleVol(true)}>
+            🏝️ {t('volMer.escale', { ile: ileIci.nom })}
           </Bouton>
         )}
       </div>
@@ -837,6 +886,13 @@ export function PartieZeppelin({
         </>
       )}
       {jeu && <Orbites habit="laiton" onFermer={() => setJeu(false)} />}
+      {escaleVol && ileIci && pose && (
+        <EscaleDuCiel d={initial} ile={ileIci} onRembarquer={() => setEscaleVol(false)}>
+          {ileIci.id === nat.merVol?.ileNavire && (
+            <Bouton onClick={() => void rejoindreNavire()}>⛵ {t('volMer.rejoindre')}</Bouton>
+          )}
+        </EscaleDuCiel>
+      )}
       {aileron && (
         <PanneauAileron
           onChange={(c, url) => {

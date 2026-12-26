@@ -1,6 +1,10 @@
 // 6.59 : à la barre (en Bêta) : le galion sur la mer infinie, vu de derrière. ↶ ↷ la barre (le doigt gardé),
 // ▲ on hisse plus de toile, ▼ on cargue, et à zéro on jette l'ancre. Glisser sur la vue fait tourner la caméra
 // autour du navire ; elle revient d'elle-même dans son sillage. La boussole, en 3D, penchée vers l'avant.
+import type { ComponentChildren } from 'preact';
+import { envolDepuisIle } from '../domaine/volMer';
+import type { Nature } from '../domaine/nature';
+import { ChoixEnvol, journalEmbarque } from './zeppelin';
 import { CarteDuCiel } from './carteDuCiel';
 import { heureEquivalente, type CielReel } from '../domaine/cielReel';
 import { cielActuel } from './cielVivant';
@@ -356,6 +360,8 @@ function PanneauEscale({
   onPrendre,
   onMarquer,
   onRembarquer,
+  duCiel,
+  enPlus,
 }: {
   d: Donjon;
   ile: Ile;
@@ -364,6 +370,9 @@ function PanneauEscale({
   onPrendre: () => void;
   onMarquer: () => void;
   onRembarquer: () => void;
+  /** 6.89 : vu du ciel : remonter à bord de l'appareil (au lieu de la chaloupe), et d'autres boutons. */
+  duCiel?: boolean;
+  enPlus?: ComponentChildren;
 }) {
   const [refus, setRefus] = useState(false);
   const proprio = proprietaireDe(ile, lieu);
@@ -395,8 +404,9 @@ function PanneauEscale({
             📍 {t('marine.marquer')}
           </Bouton>
         )}
+        {enPlus}
         <Bouton discret onClick={onRembarquer}>
-          🚣 {t('marine.rembarquer')}
+          {duCiel ? `🎈 ${t('volMer.remonter')}` : `🚣 ${t('marine.rembarquer')}`}
         </Bouton>
       </div>
       <p class="contexte escale-mer">{t('marine.escaleDe', { nom: d.nom })}</p>
@@ -405,6 +415,40 @@ function PanneauEscale({
 }
 
 type Escale = { ile: Ile; phase: 'aller' | 'terre' | 'retour'; debut: number };
+
+/** 6.89 : l'escale vue du ciel : posé sur une île, la même escale qu'en bateau (le lieu du carnet, la prendre, la marquer). */
+export function EscaleDuCiel({ d, ile, onRembarquer, children }: { d: Donjon; ile: Ile; onRembarquer: () => void; children?: ComponentChildren }) {
+  const [lieu, setLieu] = useState<Lieu>();
+  const [marquees, setMarquees] = useState<string[]>([]);
+  useEffect(() => {
+    void (async () => {
+      setLieu(await lieuPourIle(base, d.id, ile));
+      setMarquees(await ilesMarquees(base, d));
+      void noterDonjon(base, `${d.nom} : ${t('volMer.accoste', { ile: ile.nom })}`, 'lieu');
+    })();
+  }, [ile.id]);
+  return (
+    <PanneauEscale
+      d={d}
+      ile={ile}
+      lieu={lieu}
+      marquee={marquees.includes(ile.id)}
+      duCiel
+      enPlus={children}
+      onPrendre={async () => {
+        setLieu(await prendreIle(base, d.id, ile));
+        void noterDonjon(base, `${d.nom} : ${t('marine.ileAPrise', { ile: ile.nom })}`, 'lieu');
+      }}
+      onMarquer={async () => {
+        const actuel = (await base.donjons.get(d.id)) ?? d;
+        const { d: d2, carteId } = await assurerCarteMer(base, actuel, dessinerFondMer);
+        setLieu(await marquerIle(base, d2, carteId, ile));
+        setMarquees(await ilesMarquees(base, d2));
+      }}
+      onRembarquer={onRembarquer}
+    />
+  );
+}
 const DUREE_CANOT = 9;
 /** 6.74 : le Questanilus plonge (ou refait surface) en tant de secondes ; à 14 m sous l'eau, on ne le voit plus. */
 export const DUREE_PLONGEE = 7;
@@ -416,7 +460,7 @@ export function plongeeQuestanilus(u: number, remonter = false): number {
   return remonter ? 1 - e : e;
 }
 
-export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon; onPlonger: (d: Donjon) => void; onSortir: () => void }) {
+export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initial: Donjon; onPlonger: (d: Donjon) => void; onEnvol?: (d: Donjon) => void; onSortir: () => void }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const boussole = useRef<HTMLCanvasElement>(null);
   const reg = useReglages();
@@ -445,6 +489,8 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
   const [escale, setEscale] = useState<Escale>();
   const pe = usePleinEcran(Boolean(escale));
   const [lieuEscale, setLieuEscale] = useState<Lieu>();
+  /** 6.89 : le terrain d'envol de l'île de l'escale (une fenêtre de mer prête). */
+  const [envol, setEnvol] = useState<Nature>();
   const [marquees, setMarquees] = useState<string[]>([]);
   // La météo du jour (celle de la quête ; sans quête, une météo de saison).
   const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
@@ -890,11 +936,36 @@ export function PartieMarine({ initial, onPlonger, onSortir }: { initial: Donjon
           marquee={marquees.includes(escale.ile.id)}
           onPrendre={() => void prendre(escale.ile)}
           onMarquer={() => void marquer(escale.ile)}
+          {...(onEnvol
+            ? {
+                enPlus: (
+                  <Bouton discret onClick={() => setEnvol(envolDepuisIle(navRef.current, escale.ile))}>
+                    🎈 {t('volMer.envoler')}
+                  </Bouton>
+                ),
+              }
+            : {})}
           onRembarquer={() => {
             escaleRef.current = { ...escale, phase: 'retour', debut: horloge.current };
             setEscale(escaleRef.current);
             setMessage(t('marine.retourBord'));
           }}
+        />
+      )}
+      {/* 6.89 : de l'escale, s'envoler : le terrain d'envol de l'île. */}
+      {envol && escale?.phase === 'terre' && (
+        <ChoixEnvol
+          nat={envol}
+          onChoisir={async (appareil, style, place) => {
+            await garder(navRef.current);
+            const pose = { ...place, pose: true };
+            const nature: Nature = { ...envol, ...(appareil === 'avion' ? { aBordAvion: true, av: pose } : { aBord: true, zepStyle: style, zep: pose }) };
+            const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
+            const d = await enregistrerDonjon(base, { ...actuel, nature });
+            void noterDonjon(base, journalEmbarque(appareil, style, initial.nom), 'lieu');
+            onEnvol?.(d);
+          }}
+          onRepartir={() => setEnvol(undefined)}
         />
       )}
       {escale && escale.phase !== 'terre' && <p class="contexte marine-allure">🚣 {escale.phase === 'aller' ? t('marine.versLaGreve', { ile: escale.ile.nom }) : t('marine.retourBord')}</p>}

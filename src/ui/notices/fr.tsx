@@ -1533,6 +1533,14 @@ export const CHAPITRES: Chapitre[] = [
             Données du ciel : d3-celestial, © 2015 Olaf Frohn (licence BSD-3-Clause), d’après Hipparcos et la IAU.
           </li>
           <li>
+            <strong>🎈 Les appareils volants en mer</strong> (6.89). À l’escale, la chaloupe sur la grève, « 🎈 S’envoler »
+            ouvre le terrain d’envol de l’île : le zeppelin (ou la montgolfière, un vaisseau) et l’avion, comme en nature. On
+            survole la mer et ses îles, à leur vraie place et avec leur vraie forme ; le paysage se recentre sous l’appareil à
+            mesure qu’on vole, et le tableau de bord indique l’île la plus proche (sa distance en milles et son cap). Se poser
+            sur une île, c’est une escale, comme en bateau : le lieu du carnet, la prendre, la marquer sur la carte. Sur l’île
+            du navire, « ⛵ Rejoindre le navire » ramène à la barre.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

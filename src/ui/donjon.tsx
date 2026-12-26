@@ -2911,19 +2911,22 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
 
   // 6.57 : un donjon Mer, un donjon Nature : chacun sa vue.
   // 6.59 : à la surface, à la barre du galion ; plongé, sur le fond.
-  if (vue.type === 'jeu' && vue.d.mer && !vue.d.mer.nav?.plongee)
+  // 6.89 : en vol au-dessus de la mer, c'est la vue du zeppelin (plus bas).
+  const enVolMer = vue.type === 'jeu' && !!vue.d.nature?.merVol && !!(vue.d.nature.aBord || vue.d.nature.aBordAvion);
+  if (vue.type === 'jeu' && vue.d.mer && !vue.d.mer.nav?.plongee && !enVolMer)
     return (
       <PartieMarine
         key={`${vue.d.id}-barre`}
         initial={vue.d}
         onPlonger={(d) => setVue({ type: 'jeu', d })}
+        onEnvol={(d) => setVue({ type: 'jeu', d, envol: true })}
         onSortir={() => {
           void recharger();
           setVue({ type: 'liste' });
         }}
       />
     );
-  if (vue.type === 'jeu' && vue.d.mer)
+  if (vue.type === 'jeu' && vue.d.mer && !enVolMer)
     return (
       <PartieMer
         key={`${vue.d.id}-fond`}
@@ -2963,6 +2966,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         {...(vue.espace === 'retour' ? { depuisEspace: true } : {})}
         // 6.82 : vers une plateforme de montagne (un massif régénéré), ou de retour au pays.
         onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : mode === 'espace' ? { espace: 'arrivee' as const } : {}) })}
+        // (6.89 : mode « navire » : on a rejoint le bord, la Nature de vol n'est plus : la vue de la barre revient.)
         onDebarquer={(d) => setVue({ type: 'jeu', d })}
         onSortir={() => {
           void recharger();

@@ -1497,6 +1497,14 @@ export const CHAPITRES: Chapitre[] = [
             next. Sky data: d3-celestial, © 2015 Olaf Frohn (BSD-3-Clause licence), from Hipparcos and the IAU.
           </li>
           <li>
+            <strong>🎈 Flying at sea</strong> (6.89). At a stopover, with the longboat on the beach, “🎈 Take to the air” opens
+            the island’s airfield: the zeppelin (or the balloon, a starship) and the plane, as in nature. You fly over the sea
+            and its islands, in their real places and with their real shapes; the landscape recentres under the aircraft as you
+            fly, and the dashboard shows the nearest island (its distance in miles and its heading). Landing on an island is a
+            stopover, just as by ship: the place in the logbook, claim it, mark it on the map. On the ship’s island, “⛵ Rejoin
+            the ship” takes you back to the helm.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

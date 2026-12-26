@@ -1535,6 +1535,14 @@ export const CHAPITRES: Chapitre[] = [
             BSD-3-Clause), según Hipparcos y la UAI.
           </li>
           <li>
+            <strong>🎈 Los aparatos voladores en el mar</strong> (6.89). En la escala, con la chalupa en la playa, «🎈 Echar a
+            volar» abre el aeródromo de la isla: el zepelín (o el globo, una nave) y el avión, como en la naturaleza. Se
+            sobrevuela el mar y sus islas, en su lugar real y con su forma real; el paisaje se recentra bajo el aparato según
+            se vuela, y el tablero indica la isla más cercana (su distancia en millas y su rumbo). Posarse en una isla es una
+            escala, como en barco: el lugar en el cuaderno, tomarla, marcarla en el mapa. En la isla del navío, «⛵ Volver al
+            navío» lleva de nuevo al timón.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

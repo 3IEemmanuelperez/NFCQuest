@@ -2,6 +2,7 @@
 // vue à la première personne par lancer de rayons (le relief devant, les collines et les montagnes derrière).
 // On part d'un point A et l'on va chercher, au loin, le point B : une tour où brûle un feu. Le relief est tiré au
 // hasard à chaque nouveau donjon (déplacement du point milieu, « diamant-carré »), ou lu dans un fichier CSV.
+import type { VolMer } from './volMer';
 import type { Ascension } from './bivouac';
 import type { Ciel, EtatEspace, SorteCorps, Teinte } from './espace';
 import type { Hasard } from './hasard';
@@ -59,7 +60,7 @@ export interface Nature {
   /** 6.71 : le zeppelin moderne (par défaut), ou sa version steampunk (choisie en montant à bord). */
   zepStyle?: StyleDirigeable;
   /** 6.70 : l'avion (un bimoteur d'après-guerre) : où il est, son cap, au sol ou en l'air ; et nous à bord. */
-  av?: { x: number; y: number; cap: number; pose: boolean };
+  av?: { x: number; y: number; cap: number; pose: boolean; alt?: number };
   aBordAvion?: boolean;
   /** 6.61 : la carte de cette Nature dans l'Atlas. */
   carteId?: string;
@@ -75,6 +76,8 @@ export interface Nature {
   espace?: EtatEspace;
   /** 6.84 : cette Nature est le sol d'un autre astre : son nom, ses couleurs, son ciel. */
   planete?: { corpsId: string; nom: string; sorte: SorteCorps; teinte: Teinte; ciel: Ciel };
+  /** 6.89 : cette Nature est une fenêtre de mer, survolée depuis un donjon Mer (son étage, son centre, l'île du navire). */
+  merVol?: VolMer;
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */
