@@ -63,8 +63,8 @@ export function sceneHorsQuete(nom: string): Scene {
 /** La longueur de la Questaberge (en unités de la Nef), pour laquelle l'approche est cadrée. */
 const LONGUEUR_REPERE = 78;
 
-/** Derrière la Questaberge, qui file vers la planète. 6.97 : `k`, un vaisseau plus grand (à sa taille réelle) : on
- * se tient d'autant plus loin, il garde sa place à l'écran. */
+/** Derrière la Questaberge, qui file vers la planète. 6.97 : `k`, un vaisseau plus grand ou plus petit (à sa taille
+ * réelle) : on se tient d'autant plus loin ou plus près, il garde sa place à l'écran. */
 function vueApproche(u: number, aspect: number, k = 1): VueNef {
   const cap = capApproche(aspect);
   const droite0 = unite(croix(cap, [0, 1, 0]));
@@ -104,6 +104,9 @@ function pointDeFuite(aspect: number): { x: number; y: number } {
 /** 6.74 : la taille d'un vaisseau, pour le cadrer : sa longueur, son milieu, son point le plus bas (il touche le sol). */
 interface Geometrie {
   LONGUEUR: number;
+  /** 6.97.1 : sa taille pour l'approche : sa longueur, ou sa largeur et sa hauteur si elles l'emportent (un chasseur
+   * aux grandes ailes, qu'on voit de dos). */
+  ENCOMBREMENT: number;
   MILIEU: number;
   CONTACT: number;
 }
@@ -112,7 +115,8 @@ function geometrie(m: ModeleVaisseau): Geometrie {
   let g = geometries.get(m);
   if (!g) {
     const e = etendueDe(m.faces);
-    g = { LONGUEUR: e.max[2] - e.min[2], MILIEU: (e.max[2] + e.min[2]) / 2, CONTACT: -e.min[1] };
+    const LONGUEUR = e.max[2] - e.min[2];
+    g = { LONGUEUR, ENCOMBREMENT: Math.max(LONGUEUR, 1.6 * Math.max(e.max[0] - e.min[0], e.max[1] - e.min[1])), MILIEU: (e.max[2] + e.min[2]) / 2, CONTACT: -e.min[1] };
     geometries.set(m, g);
   }
   return g;
@@ -404,7 +408,8 @@ export function CineSpatiale({
         const taille = d / R;
         cf.drawImage(source, pc.x - taille / 2, pc.y - taille / 2, taille, taille);
       }
-      nef?.dessinerVue(vueApproche(u, W / H, Math.max(1, G.LONGUEUR / LONGUEUR_REPERE)), u);
+      // 6.97.1 : plus petit aussi (un chasseur de huit mètres) : on s'approche d'autant.
+      nef?.dessinerVue(vueApproche(u, W / H, Math.max(0.05, G.ENCOMBREMENT / LONGUEUR_REPERE)), u);
       // L'atmosphère qui envahit tout : on y entre.
       const b = monde.brume;
       const a = lisse((u - 22.5) / 3.5);
