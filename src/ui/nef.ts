@@ -467,6 +467,11 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
   }
   // 6.70 : une autre maille (l'avion), au même format ; sans fil de fer.
   const { faces: points, aretes } = maille ? { faces: maille, aretes: new Float32Array(0) } : modele ? { faces: modele.faces, aretes: modele.aretes ?? new Float32Array(0) } : construire();
+  // 6.97 : la portée du vaisseau (sa plus grande distance au centre) : un vaisseau à sa taille réelle peut dépasser
+  // la Questaberge de beaucoup ; les plans proche et lointain s'écartent d'autant.
+  let portee = 0;
+  for (let i = 0; i < points.length; i += 11) portee = Math.max(portee, Math.hypot(points[i]!, points[i + 1]!, points[i + 2]!));
+  const marge = Math.max(90, portee * 1.1);
   const tampon = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
   gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
@@ -607,8 +612,8 @@ export function armerNef(toile: HTMLCanvasElement, fil?: [number, number, number
       peindre({
         droite: v.droite, haut: v.haut, cap: v.cap, T: v.T, tour: v.tour, dist,
         vie: v.vie ?? 1,
-        pres: Math.max(0.4, dist - 90),
-        loin: dist + 120,
+        pres: Math.max(0.4, dist - marge),
+        loin: dist + marge + 30,
         halo: v.halo * souffle * (v.vie ?? 1) * 0.75,
         tan,
       });

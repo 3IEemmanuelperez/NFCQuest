@@ -1559,6 +1559,12 @@ export const CHAPITRES: Chapitre[] = [
             medium (129 × 129 squares, 2.6 km), on a single level.
           </li>
           <li>
+            <strong>📐 3D models at their real size</strong> (6.97): when importing a 3D model, a “Keep the file’s real size (in
+            metres)” box. Ticked, the ship keeps the size it has in Blender instead of being reset to the size of a vehicle
+            (75 m); its sheet shows its length, next to the Questaberge’s (97 m). In the cinematics, the camera pulls back
+            accordingly to show it whole.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

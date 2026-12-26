@@ -1599,6 +1599,12 @@ export const CHAPITRES: Chapitre[] = [
             l’Atlas. Deux tailles : petit (65 × 65 cases, 1,3 km) et moyen (129 × 129 cases, 2,6 km), sur un seul étage.
           </li>
           <li>
+            <strong>📐 Les modèles 3D à leur taille réelle</strong> (6.97) : à l’import d’un modèle 3D, une case « Garder la taille
+            réelle du fichier (en mètres) ». Cochée, le vaisseau garde la taille qu’il a dans Blender, au lieu d’être remis à la
+            taille d’un véhicule (75 m) ; la fiche affiche sa longueur, à côté de celle de la Questaberge (97 m). Dans les
+            cinématiques, la caméra recule d’autant pour le montrer en entier.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

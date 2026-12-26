@@ -78,3 +78,15 @@ describe('Les modèles 3D', () => {
     expect(() => lireFichier3D('a.fbx', json)).toThrow('format');
   });
 });
+
+describe('6.97 : la taille réelle', () => {
+  it('le plus long côté, et un modèle remis à sa taille réelle (des mètres en unités de la Nef)', async () => {
+    const { plusLongCote, poser, METRES_PAR_UNITE, LONGUEUR_MODELE } = await import('../src/domaine/modele3d');
+    // Un vaisseau de 340 m de long (sur z), 150 m de large.
+    const t = { p: Float32Array.from([-75, 0, -170, 75, 0, -170, 0, 40, 170]), c: Float32Array.from([1, 1, 1]) };
+    expect(plusLongCote(t)).toBe(340);
+    expect(plusLongCote(poser(t))).toBeCloseTo(LONGUEUR_MODELE);
+    const reel = poser(t, 340 / METRES_PAR_UNITE);
+    expect(plusLongCote(reel) * METRES_PAR_UNITE).toBeCloseTo(340);
+  });
+});

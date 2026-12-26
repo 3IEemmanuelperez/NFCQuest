@@ -3593,6 +3593,8 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'modele3d.tailleReelle': "Conservar el tamaño real del archivo (en metros)",
+  'modele3d.longueur': "Longitud: {m} m (la Questaberge mide 97).",
   'desert.titre': "Desierto",
   'desert.aide': "Grandes dunas de arena trazadas al azar, inselbergs de roca, ni una gota de agua. Se parte a pie del reg donde espera la caravana, hasta el fuego del punto B; los aparatos voladores también están allí.",
   'desert.petit': "Pequeño",

@@ -1602,6 +1602,12 @@ export const CHAPITRES: Chapitre[] = [
             nivel.
           </li>
           <li>
+            <strong>📐 Los modelos 3D a su tamaño real</strong> (6.97): al importar un modelo 3D, una casilla «Conservar el tamaño
+            real del archivo (en metros)». Marcada, la nave conserva el tamaño que tiene en Blender, en vez de ajustarse al de
+            un vehículo (75 m); su ficha muestra su longitud, junto a la de la Questaberge (97 m). En las cinemáticas, la cámara
+            retrocede lo necesario para mostrarla entera.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

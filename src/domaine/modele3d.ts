@@ -301,6 +301,21 @@ export function reduire(t: Triangles, cible: number): Triangles {
   return meilleur;
 }
 
+/** 6.97 : une unité de la Nef, en mètres. */
+export const METRES_PAR_UNITE = 1.25;
+
+/** 6.97 : le plus long côté d'un modèle (dans ses unités : des mètres pour un glTF venu de Blender). */
+export function plusLongCote(t: Triangles): number {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < t.p.length; i += 3)
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k]!, t.p[i + k]!);
+      max[k] = Math.max(max[k]!, t.p[i + k]!);
+    }
+  return Math.max(max[0]! - min[0]!, max[1]! - min[1]!, max[2]! - min[2]!, 0);
+}
+
 /** Centrer, et mettre à la taille d'un véhicule (le plus long côté fait LONGUEUR_MODELE). */
 export function poser(t: Triangles, longueur = LONGUEUR_MODELE): Triangles {
   const min = [Infinity, Infinity, Infinity];

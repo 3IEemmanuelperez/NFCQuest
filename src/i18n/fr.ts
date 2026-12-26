@@ -3591,6 +3591,8 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'modele3d.tailleReelle': "Garder la taille réelle du fichier (en mètres)",
+  'modele3d.longueur': "Longueur : {m} m (la Questaberge en fait 97).",
   'desert.titre': "Désert",
   'desert.aide': "De grandes dunes de sable tirées au hasard, des inselbergs de roche, pas une goutte d’eau. On part à pied du reg où attend la caravane, jusqu’au feu du point B ; les appareils volants sont là aussi.",
   'desert.petit': "Petit",

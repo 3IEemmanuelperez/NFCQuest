@@ -3593,6 +3593,8 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'modele3d.tailleReelle': "Keep the file’s real size (in metres)",
+  'modele3d.longueur': "Length: {m} m (the Questaberge is 97).",
   'desert.titre': "Desert",
   'desert.aide': "Great sand dunes drawn at random, rocky inselbergs, not a drop of water. You set off on foot from the gravel plain where the caravan waits, to the fire at point B; the flying craft are there too.",
   'desert.petit': "Small",

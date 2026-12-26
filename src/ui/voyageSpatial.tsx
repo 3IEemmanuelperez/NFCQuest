@@ -60,8 +60,12 @@ export function sceneHorsQuete(nom: string): Scene {
 
 // ------------------------------------------------------------------ les prises de vue
 
-/** Derrière la Questaberge, qui file vers la planète. */
-function vueApproche(u: number, aspect: number): VueNef {
+/** La longueur de la Questaberge (en unités de la Nef), pour laquelle l'approche est cadrée. */
+const LONGUEUR_REPERE = 78;
+
+/** Derrière la Questaberge, qui file vers la planète. 6.97 : `k`, un vaisseau plus grand (à sa taille réelle) : on
+ * se tient d'autant plus loin, il garde sa place à l'écran. */
+function vueApproche(u: number, aspect: number, k = 1): VueNef {
   const cap = capApproche(aspect);
   const droite0 = unite(croix(cap, [0, 1, 0]));
   const haut0 = croix(droite0, cap);
@@ -70,12 +74,12 @@ function vueApproche(u: number, aspect: number): VueNef {
   const haut = plus(plus([0, 0, 0], haut0, Math.cos(g)), droite0, -Math.sin(g));
   let T: V3;
   // Elle arrive de derrière nous, nous passe au-dessus, puis se place devant : on la suit.
-  const A: V3 = [5, 14, 96];
+  const A: V3 = [5 * k, 14 * k, 96 * k];
   // Un peu à gauche et en dessous de nous : on voit son flanc, son pont, et ses réacteurs en face.
   // En paysage (écran large), elle se tient plus près : elle garde sa taille.
-  const loin = aspect > 1 ? 88 : 125;
+  const loin = (aspect > 1 ? 88 : 125) * k;
   const demi = loin * TAN * aspect;
-  const suivi = (v: number): V3 => [-demi * 0.28 + demi * 0.08 * Math.sin(0.22 * (v - 6)), -14 * (loin / 125) - 1.5 * Math.sin(0.17 * v), -loin - 2.4 * (v - 6)];
+  const suivi = (v: number): V3 => [-demi * 0.28 + demi * 0.08 * Math.sin(0.22 * (v - 6)), -14 * (loin / 125) - 1.5 * k * Math.sin(0.17 * v), -loin - 2.4 * k * (v - 6)];
   if (u < 6) {
     const x = u / 6;
     const e = 1 - Math.pow(1 - x, 2.2);
@@ -83,7 +87,7 @@ function vueApproche(u: number, aspect: number): VueNef {
     T = [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e, A[2] + (B[2] - A[2]) * e];
   } else T = suivi(u);
   // Les dernières secondes : elle plonge vers le monde.
-  if (u > 21) T = plus(T, cap, 760 * Math.pow((u - 21) / 5, 2.3));
+  if (u > 21) T = plus(T, cap, 760 * k * Math.pow((u - 21) / 5, 2.3));
   return { droite, haut, cap, T, tour: 0.4 + 0.08 * u, halo: lisse((u - 1.5) / 2) * 1.05, champ: 50 };
 }
 
@@ -400,7 +404,7 @@ export function CineSpatiale({
         const taille = d / R;
         cf.drawImage(source, pc.x - taille / 2, pc.y - taille / 2, taille, taille);
       }
-      nef?.dessinerVue(vueApproche(u, W / H), u);
+      nef?.dessinerVue(vueApproche(u, W / H, Math.max(1, G.LONGUEUR / LONGUEUR_REPERE)), u);
       // L'atmosphère qui envahit tout : on y entre.
       const b = monde.brume;
       const a = lisse((u - 22.5) / 3.5);

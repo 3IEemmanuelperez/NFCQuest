@@ -3339,6 +3339,8 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'modele3d.tailleReelle': "ファイルの実寸を保つ（メートル）",
+  'modele3d.longueur': "全長：{m} m（クエスタベルジュは97 m）。",
   'desert.titre': "砂漠",
   'desert.aide': "ランダムに描かれる大砂丘、岩のインゼルベルク、水は一滴もない。隊商が待つ礫の平原から徒歩で出発し、B地点の火を目指す。空飛ぶ乗り物もある。",
   'desert.petit': "小",

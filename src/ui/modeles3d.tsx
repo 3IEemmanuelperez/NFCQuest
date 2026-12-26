@@ -7,7 +7,10 @@ import {
   deplier,
   depuisMaille,
   lireFichier3D,
+  LONGUEUR_MODELE,
+  METRES_PAR_UNITE,
   nbTriangles,
+  plusLongCote,
   poser,
   reduire,
   tourner,
@@ -203,7 +206,8 @@ function messageErreur(e: unknown): string {
 
 /** Le panneau « Modèle 3D » de la fiche d'un véhicule. */
 export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Vehicule) => void }) {
-  const [enCours, setEnCours] = useState<{ nom: string; t: Triangles; avant: number }>();
+  /** 6.97 : `metres`, la taille du fichier (son plus long côté) ; `reelle` : on la garde, au lieu de la taille d'un véhicule. */
+  const [enCours, setEnCours] = useState<{ nom: string; t: Triangles; avant: number; metres: number; reelle: boolean }>();
   const [erreur, setErreur] = useState<string>();
   const [occupe, setOccupe] = useState(false);
   const [effacer, setEffacer] = useState(false);
@@ -224,7 +228,7 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
       // Laisser l'écran respirer avant la réduction (elle peut prendre un moment).
       await new Promise((ok) => setTimeout(ok, 30));
       const reduit = n > TRIANGLES_MAX ? reduire(brut, TRIANGLES_VISES) : brut;
-      setEnCours({ nom: principal.name, t: poser(reduit), avant: n });
+      setEnCours({ nom: principal.name, t: poser(reduit), avant: n, metres: plusLongCote(reduit), reelle: false });
     } catch (e) {
       setErreur(messageErreur(e));
     } finally {
@@ -255,6 +259,20 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
               ? t('modele3d.reduit', { nom: enCours.nom, avant: enCours.avant.toLocaleString(), apres: nbTriangles(enCours.t).toLocaleString() })
               : t('modele3d.lu', { nom: enCours.nom, n: nbTriangles(enCours.t).toLocaleString() })}
           </p>
+          {/* 6.97 : garder la taille réelle du fichier (en mètres), au lieu de la taille d'un véhicule. */}
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={enCours.reelle}
+              disabled={!(enCours.metres > 0)}
+              onChange={(e) => {
+                const reelle = (e.currentTarget as HTMLInputElement).checked;
+                setEnCours({ ...enCours, reelle, t: poser(enCours.t, reelle ? enCours.metres / METRES_PAR_UNITE : LONGUEUR_MODELE) });
+              }}
+            />
+            {t('modele3d.tailleReelle')}
+          </label>
+          <p class="contexte">{t('modele3d.longueur', { m: Math.round(plusLongCote(enCours.t) * METRES_PAR_UNITE).toLocaleString() })}</p>
           <p class="contexte">{t('modele3d.orienter')}</p>
           <div class="rangee">
             <Bouton discret onClick={() => setEnCours({ ...enCours, t: tourner(enCours.t, 'vertical') })}>
@@ -274,6 +292,7 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
       ) : (
         <>
           {v.modele3d && <p class="contexte">{t('modele3d.importe', { nom: v.modele3d.nom, n: (v.modele3d.c.length / 3).toLocaleString() })}</p>}
+          {v.modele3d && actuel && <p class="contexte">{t('modele3d.longueur', { m: Math.round(plusLongCote(actuel) * METRES_PAR_UNITE).toLocaleString() })}</p>}
           {actuel && (
             <Bouton discret onClick={() => telecharger(`${v.nom || 'Questaria'}.glb`, versGlb(actuel, 1.25, v.nom))}>
               ⬇ {t('modele3d.exporter')}
