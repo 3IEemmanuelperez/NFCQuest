@@ -4,6 +4,7 @@
 // par les fenêtres (de simples ouvertures), on voit le vrai paysage, dessiné par le moteur du dehors avec le
 // même regard. Repère du véhicule : x vers l'avant, y vers le haut, z vers tribord ; en mètres.
 import type { TypeInterieur } from '../domaine/interieurs';
+import type { Interieur3D } from '../domaine/modele3d';
 
 export type V3 = [number, number, number];
 
@@ -256,6 +257,7 @@ class Geo {
 function cr(a: V3, b: V3): V3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
+const croix = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 function norm(a: V3): V3 {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
@@ -893,7 +895,7 @@ const FS = `
 precision mediump float;
 varying vec3 vPos; varying vec3 vNor; varying vec3 vCol; varying float vMat;
 uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uCiel; uniform vec3 uOeil;
-uniform float uNuit; uniform float uT;
+uniform float uNuit; uniform float uT; uniform vec3 uTeinteLampes;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -943,7 +945,7 @@ void main() {
     float fr = pow(1.0 - abs(dot(n, v)), 3.0);
     vec3 ls = normalize(uSoleil);
     float sp = pow(max(dot(reflect(-ls, n), v), 0.0), 80.0) * (1.0 - uNuit);
-    vec3 refl = mix(uCiel, vec3(1.0, 0.72, 0.42) * 0.5, uNuit * 0.8);
+    vec3 refl = mix(uCiel, uTeinteLampes * 0.5, uNuit * 0.8);
     float a = min(0.55, 0.04 + 0.3 * fr + uNuit * 0.05);
     vec3 cv = refl * a + uCoulSoleil * sp * 0.8;
     gl_FragColor = vec4(cv, max(a, max(cv.r, max(cv.g, cv.b))));
@@ -957,7 +959,7 @@ void main() {
   float jour = 1.0 - uNuit;
   float diffus = max(dot(n, l), 0.0) * jour * 0.75;
   // La lumière de la pièce : le jour qui entre par les fenêtres (le ciel) et les lampes, chaudes, plus fortes la nuit.
-  vec3 lampes = vec3(1.0, 0.72, 0.42) * (0.28 + uNuit * 0.35);
+  vec3 lampes = uTeinteLampes * (0.28 + uNuit * 0.35);
   vec3 ambiant = uCiel * (0.35 * jour + 0.04) * (0.6 + 0.4 * n.y * 0.5 + 0.2) + lampes;
   vec3 col = c * (ambiant + uCoulSoleil * diffus);
   vec3 r = reflect(-l, n);
@@ -983,6 +985,8 @@ export interface LumiereInterieure {
   ciel: V3;
   nuit: number;
   t: number;
+  /** 6.98 : la couleur des lampes de la pièce (chaude par défaut ; plus froide dans un vaisseau importé). */
+  lampes?: V3;
 }
 
 export interface MoteurInterieur {
@@ -1011,7 +1015,26 @@ export function vueProjection(r: RegardInterieur, asp: number, pres = 0.05, loin
 }
 
 /** Arme le moteur sur une toile transparente (qu'on pose sur la vue du dehors). */
-export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): MoteurInterieur | undefined {
+/** 6.98 : la géométrie d'un intérieur importé (glTF : x babord-tribord inversé, y en haut, z la proue), dans notre
+ * repère (x l'avant, y le haut, z tribord) : le métal des parois, les lumières qui brillent d'elles-mêmes, le verre. */
+export function geometrieImportee(i: Interieur3D): { opaque: Float32Array; verre: Float32Array } {
+  const g = new Geo();
+  const v = new Geo();
+  const P = (j: number): V3 => [i.p[j + 2]!, i.p[j + 1]!, -i.p[j]!];
+  for (let t = 0; t < i.k.length; t++) {
+    const a = P(t * 9), b = P(t * 9 + 3), c = P(t * 9 + 6);
+    const n = norm(croix([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]));
+    const col: V3 = [i.c[t * 3]! / 255, i.c[t * 3 + 1]! / 255, i.c[t * 3 + 2]! / 255];
+    const k = i.k[t];
+    if (k === 1) v.tri(a, b, c, n, col, VERRE);
+    else g.tri(a, b, c, n, col, k === 2 ? LAMPE : FER);
+  }
+  return { opaque: new Float32Array(g.v), verre: new Float32Array(v.v) };
+}
+/** 6.98 : un point de vue importé, dans notre repère. */
+export const vueVersRepere = (pos: V3): V3 => [pos[2], pos[1], -pos[0]];
+
+export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur, importe?: { opaque: Float32Array; verre: Float32Array }): MoteurInterieur | undefined {
   const gl = toile.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) return undefined;
   const sh = (t: number, src: string) => {
@@ -1025,13 +1048,13 @@ export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): M
   gl.attachShader(p, sh(gl.VERTEX_SHADER, VS));
   gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(p);
-  const donnees = geometrie(type);
+  const donnees = importe?.opaque ?? geometrie(type);
   const b = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, donnees, gl.STATIC_DRAW);
   const n = donnees.length / FLOTTANTS;
   // 6.93 : les vitres, à part (dessinées après, par transparence).
-  const verre = geometrieVerre(type);
+  const verre = importe?.verre ?? geometrieVerre(type);
   const bv = verre.length ? gl.createBuffer() : null;
   if (bv) {
     gl.bindBuffer(gl.ARRAY_BUFFER, bv);
@@ -1072,6 +1095,7 @@ export function armerInterieur(toile: HTMLCanvasElement, type: TypeInterieur): M
       gl.uniform3fv(U('uCiel'), l.ciel);
       gl.uniform3fv(U('uOeil'), r.oeil);
       gl.uniform1f(U('uNuit'), l.nuit);
+      gl.uniform3fv(U('uTeinteLampes'), l.lampes ?? [1, 0.72, 0.42]);
       gl.uniform1f(U('uT'), l.t);
       gl.disable(gl.BLEND);
       gl.depthMask(true);

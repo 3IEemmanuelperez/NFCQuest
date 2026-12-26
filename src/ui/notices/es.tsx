@@ -1608,6 +1608,15 @@ export const CHAPITRES: Chapitre[] = [
             retrocede lo necesario para mostrarla entera.
           </li>
           <li>
+            <strong>🚪 El interior de tu nave</strong> (6.98): en el Garaje, en la ficha de una nave propia, bajo su modelo 3D, un
+            «Interior 3D» que se importa aparte: un segundo archivo (.glb, .gltf u .obj), hecho en Blender en metros, con la
+            proa hacia delante. Cada cámara del archivo se convierte en un punto de vista, con su nombre; un material
+            transparente hace una ventana por la que se ve el espacio (estrellas, un sol, un planeta, que giran con la cabeza);
+            un material emisivo brilla por sí mismo (pantallas, pilotos). «Visitar el interior»: ‹ › de un punto de vista a
+            otro, el dedo o las flechas para girar la cabeza, el catalejo, la pantalla completa. Hasta 60 000 triángulos. La
+            nave se mima, por fuera y por dentro.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

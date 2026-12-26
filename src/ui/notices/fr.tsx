@@ -1605,6 +1605,15 @@ export const CHAPITRES: Chapitre[] = [
             cinématiques, la caméra recule d’autant pour le montrer en entier.
           </li>
           <li>
+            <strong>🚪 L’intérieur de son vaisseau</strong> (6.98) : au Garage, sur la fiche d’un vaisseau à soi, sous son modèle 3D,
+            un « Intérieur 3D » à importer à part : un second fichier (.glb, .gltf ou .obj), fait dans Blender en mètres, la
+            proue vers l’avant. Chaque caméra du fichier devient un point de vue, avec son nom ; une matière transparente fait une
+            vitre, par où l’on voit l’espace (des étoiles, un soleil, une planète, qui tournent avec la tête) ; une matière
+            émissive brille d’elle-même (écrans, voyants, plafonniers). « Visiter l’intérieur » : ‹ › d’un point de vue à
+            l’autre, le doigt ou les flèches pour tourner la tête, la longue-vue, le plein écran. Jusqu’à 60 000 triangles. Le
+            vaisseau, on le bichonne : dehors comme dedans.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

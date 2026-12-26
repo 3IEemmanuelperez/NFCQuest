@@ -3,7 +3,7 @@
 // (×2, ×4, ×6). Le véhicule continue sa route pendant qu'on visite.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { borneSite, champ, directionRegard, POINTS_DE_VUE, pointSuivant, ZOOMS, type TypeInterieur } from '../domaine/interieurs';
+import { borneSite, champ, directionRegard, POINTS_DE_VUE, ZOOMS, type PointDeVue, type TypeInterieur } from '../domaine/interieurs';
 import { armerInterieur, type LumiereInterieure, type MoteurInterieur, type RegardInterieur, type V3 } from './interieur';
 import { Bouton } from './commun';
 
@@ -22,6 +22,16 @@ export interface Visite {
   /** La tête qui tourne (les flèches tenues) : -1, 0 ou 1. */
   tourne: { yaw: number; site: number };
   moteur?: MoteurInterieur;
+  /** 6.98 : un intérieur importé : sa géométrie, ses points de vue et leurs noms. */
+  perso?: { geo: { opaque: Float32Array; verre: Float32Array }; pdvs: PointDeVue[]; noms: string[] };
+}
+
+/** Les points de vue de la visite (ceux de l'intérieur importé, s'il y en a un). */
+const pdvsDe = (v: Visite): PointDeVue[] => v.perso?.pdvs ?? POINTS_DE_VUE[v.type];
+/** Le nom d'un point de vue. */
+function nomPdv(v: Visite, i: number): string {
+  if (v.perso) return v.perso.noms[i] || t('interieur.vueN', { n: i + 1 });
+  return t(`interieur.pdv.${v.type}.${POINTS_DE_VUE[v.type][i]!.id}` as 'interieur.pdv.dirigeable.pilotage');
 }
 
 export const nouvelleVisite = (type: TypeInterieur): Visite => ({ actif: false, type, pdv: 0, yaw: 0, site: 0, zoom: 1, tourne: { yaw: 0, site: 0 } });
@@ -39,7 +49,7 @@ export const ORIGINE_INTERIEUR: Record<TypeInterieur, V3> = {
 
 /** Où l'on se tient et ce que l'on regarde (repère du véhicule). */
 export function regardDe(v: Visite): RegardInterieur {
-  const p = POINTS_DE_VUE[v.type][v.pdv]!;
+  const p = pdvsDe(v)[v.pdv]!;
   return { oeil: p.pos, dir: directionRegard(v.yaw, v.site), champ: champ(v.zoom) };
 }
 
@@ -60,8 +70,8 @@ export function dessinerVisite(v: Visite, l: LumiereInterieure, L: number, H: nu
 }
 
 /** Aller à un point de vue : on y arrive en regardant là où il regarde. */
-function allerA(v: Visite, i: number) {
-  const p = POINTS_DE_VUE[v.type][i]!;
+export function allerA(v: Visite, i: number) {
+  const p = pdvsDe(v)[i]!;
   v.pdv = i;
   v.yaw = p.regard;
   v.site = p.site ?? 0;
@@ -74,7 +84,7 @@ export function ToileInterieure({ visite, fondu }: { visite: Visite; fondu: numb
   useEffect(() => {
     const c = toile.current;
     if (!c) return;
-    const m = armerInterieur(c, visite.type);
+    const m = armerInterieur(c, visite.type, visite.perso?.geo);
     if (!m) {
       setErreur(true);
       return;
@@ -84,7 +94,7 @@ export function ToileInterieure({ visite, fondu }: { visite: Visite; fondu: numb
       visite.moteur = undefined;
       m.detruire();
     };
-  }, [visite.type]);
+  }, [visite.type, visite.perso]);
   const glisse = useRef<{ x: number; y: number } | undefined>(undefined);
   return (
     <>
@@ -92,7 +102,7 @@ export function ToileInterieure({ visite, fondu }: { visite: Visite; fondu: numb
         ref={toile}
         class="interieur-toile"
         role="img"
-        aria-label={t('interieur.aria', { lieu: t(`interieur.pdv.${visite.type}.${POINTS_DE_VUE[visite.type][visite.pdv]!.id}` as 'interieur.pdv.dirigeable.pilotage') })}
+        aria-label={t('interieur.aria', { lieu: nomPdv(visite, visite.pdv) })}
         onPointerDown={(e) => {
           e.stopPropagation();
           glisse.current = { x: e.clientX, y: e.clientY };
@@ -121,10 +131,9 @@ export function ToileInterieure({ visite, fondu }: { visite: Visite; fondu: numb
 
 /** Les commandes de la visite (sous la vue, à la place de celles du pilotage). */
 export function CommandesInterieur({ visite, onChange, onSortir }: { visite: Visite; onChange: (fondu?: boolean) => void; onSortir: () => void }) {
-  const type = visite.type;
-  const p = POINTS_DE_VUE[type][visite.pdv]!;
+  const n = pdvsDe(visite).length;
   const changer = (pas: number) => {
-    allerA(visite, pointSuivant(type, visite.pdv, pas));
+    allerA(visite, (((visite.pdv + pas) % n) + n) % n);
     onChange(true);
   };
   const zoomer = (pas: number) => {
@@ -173,8 +182,8 @@ export function CommandesInterieur({ visite, onChange, onSortir }: { visite: Vis
           ‹
         </button>
         <span class="envol-nom">
-          {t(`interieur.pdv.${type}.${p.id}` as 'interieur.pdv.dirigeable.pilotage')}
-          <span class="contexte"> · {visite.pdv + 1}/{POINTS_DE_VUE[type].length}</span>
+          {nomPdv(visite, visite.pdv)}
+          <span class="contexte"> · {visite.pdv + 1}/{n}</span>
         </span>
         <button class="choix mini" aria-label={t('interieur.suivant')} onClick={() => changer(1)}>
           ›

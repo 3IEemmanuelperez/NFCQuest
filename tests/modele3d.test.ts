@@ -90,3 +90,43 @@ describe('6.97 : la taille réelle', () => {
     expect(plusLongCote(reel) * METRES_PAR_UNITE).toBeCloseTo(340);
   });
 });
+
+describe('6.98 : les intérieurs importés', () => {
+  it('lit les vitres, les lumières et les caméras (points de vue) d’un glTF', async () => {
+    const { lireGltf, compacterInterieur, vuesInterieur } = await import('../src/domaine/modele3d');
+    const { geometrieImportee, vueVersRepere } = await import('../src/ui/interieur');
+    // Trois triangles (un par matière), et une caméra à 1,2 m de haut qui regarde vers la proue (+Z), tournée d'un demi-tour.
+    const pos = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 2, 1, 0, 2, 0, 1, 2]);
+    const bin = new Uint8Array(pos.buffer);
+    const uri = `data:application/octet-stream;base64,${btoa(String.fromCharCode(...bin))}`;
+    const vue = (o: number) => ({ bufferView: 0, byteOffset: o * 36, componentType: 5126, count: 3, type: 'VEC3' });
+    const json = {
+      buffers: [{ uri, byteLength: bin.length }],
+      bufferViews: [{ buffer: 0, byteLength: bin.length }],
+      accessors: [vue(0), vue(1), vue(2)],
+      materials: [
+        { pbrMetallicRoughness: { baseColorFactor: [0.5, 0.5, 0.5, 1] } },
+        { pbrMetallicRoughness: { baseColorFactor: [0.8, 0.9, 1, 0.15] }, alphaMode: 'BLEND' },
+        { pbrMetallicRoughness: { baseColorFactor: [0, 0, 0, 1] }, emissiveFactor: [0.2, 1, 0.3] },
+      ],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }, { attributes: { POSITION: 1 }, material: 1 }, { attributes: { POSITION: 2 }, material: 2 }] }],
+      cameras: [{ type: 'perspective' }],
+      nodes: [{ mesh: 0 }, { name: 'Vue 1 Siège', camera: 0, translation: [0, 1.2, 0], rotation: [0, 1, 0, 0] }],
+      scenes: [{ nodes: [0, 1] }],
+    };
+    const t = lireGltf(json as never);
+    expect(Array.from(t.k!)).toEqual([0, 1, 2]);
+    expect(t.vues).toHaveLength(1);
+    expect(t.vues![0]!.pos).toEqual([0, 1.2, 0]);
+    expect(t.vues![0]!.dir[2]).toBeCloseTo(1);
+    const i = compacterInterieur('i.glb', t);
+    expect(i.vues[0]!.nom).toBe('Vue 1 Siège');
+    const g = geometrieImportee(i);
+    expect(g.opaque.length).toBe(2 * 3 * 10);
+    expect(g.verre.length).toBe(3 * 10);
+    // Dans notre repère : la proue (glTF +Z) devient l'avant (x).
+    expect(vueVersRepere([0, 0, 1])).toEqual([1, 0, -0]);
+    // Sans caméra : un point de vue au milieu, à hauteur d'yeux.
+    expect(vuesInterieur({ ...i, vues: [] })).toHaveLength(1);
+  });
+});

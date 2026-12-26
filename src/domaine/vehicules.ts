@@ -5,7 +5,7 @@
 import type { BaseQuete } from '../donnees/base';
 import { locale, t } from '../i18n';
 import type { Moyen } from './voyage';
-import type { Modele3D } from './modele3d';
+import type { Interieur3D, Modele3D } from './modele3d';
 
 export const FAMILLES_VEHICULE = ['spatial', 'avion', 'dirigeable', 'navire', 'terrestre'] as const;
 export type FamilleVehicule = (typeof FAMILLES_VEHICULE)[number];
@@ -49,6 +49,8 @@ export interface Vehicule {
   armes: ArmeVehicule[];
   /** 6.80 : son modèle 3D, importé (fait dans Blender ou ailleurs). */
   modele3d?: Modele3D;
+  /** 6.98 : son intérieur, importé à part (un autre fichier 3D, avec ses points de vue). */
+  interieur3d?: Interieur3D;
   /** Ceux du Garage d'origine (on ne les efface pas ; on en part pour créer le sien). */
   integre?: true;
   creeLe: string;

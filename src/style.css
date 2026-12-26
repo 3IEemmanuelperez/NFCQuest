@@ -10120,3 +10120,27 @@ label.bouton.desactive {
   overflow: hidden;
   pointer-events: none;
 }
+
+/* 6.98 : la visite de l'intérieur importé d'un vaisseau (au Garage) : l'espace derrière, l'intérieur par-dessus. */
+.modele-3d-interieur {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.visite-3d-cadre {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #03040a;
+}
+.cadre-vue.visite-3d-cadre.plein-ecran {
+  aspect-ratio: auto;
+  max-height: none;
+}
+.visite-3d-espace {
+  pointer-events: none;
+}

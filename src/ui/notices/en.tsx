@@ -1565,6 +1565,14 @@ export const CHAPITRES: Chapitre[] = [
             accordingly to show it whole.
           </li>
           <li>
+            <strong>🚪 Your ship’s interior</strong> (6.98): in the Garage, on the sheet of a ship of your own, below its 3D model,
+            a “3D interior” imported separately: a second file (.glb, .gltf or .obj), made in Blender in metres, the bow facing
+            forward. Each camera in the file becomes a viewpoint, with its name; a transparent material makes a window you see
+            space through (stars, a sun, a planet, turning with your head); an emissive material glows by itself (screens,
+            lights). “Visit the interior”: ‹ › from one viewpoint to the next, finger or arrows to turn your head, the spyglass,
+            full screen. Up to 60,000 triangles. Your ship deserves care, inside and out.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

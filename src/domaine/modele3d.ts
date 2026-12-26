@@ -8,6 +8,27 @@
 export interface Triangles {
   p: Float32Array;
   c: Float32Array;
+  /** 6.98 : la sorte de chaque triangle (0 : opaque, 1 : verre, 2 : lumière), si le fichier le dit. */
+  k?: Uint8Array;
+  /** 6.98 : les points de vue (les caméras, ou les objets « Vue… » du fichier), dans son repère glTF. */
+  vues?: Vue3D[];
+}
+
+/** 6.98 : un point de vue d'un intérieur : où l'on se tient, vers où l'on regarde (glTF : Y en haut, Z la proue). */
+export interface Vue3D {
+  nom: string;
+  pos: [number, number, number];
+  dir: [number, number, number];
+}
+
+/** 6.98 : un intérieur importé, à part du vaisseau : en mètres, tel qu'il a été fait. */
+export interface Interieur3D {
+  nom: string;
+  p: number[];
+  c: number[];
+  /** 0 : opaque, 1 : verre (on voit au travers), 2 : lumière (écrans, voyants, plafonniers). */
+  k: number[];
+  vues: Vue3D[];
 }
 
 /** Un modèle importé, tel que la fiche le garde : compact (positions arrondies, couleurs en 0 à 255). */
@@ -34,12 +55,12 @@ interface Gltf {
   asset?: { version?: string };
   scene?: number;
   scenes?: { nodes?: number[] }[];
-  nodes?: { mesh?: number; children?: number[]; matrix?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }[];
+  nodes?: { name?: string; mesh?: number; camera?: number; children?: number[]; matrix?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }[];
   meshes?: { primitives: { attributes: Record<string, number>; indices?: number; material?: number; mode?: number }[] }[];
   accessors?: { bufferView?: number; byteOffset?: number; componentType: number; normalized?: boolean; count: number; type: string }[];
   bufferViews?: { buffer: number; byteOffset?: number; byteLength: number; byteStride?: number }[];
   buffers?: { uri?: string; byteLength: number }[];
-  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] }; emissiveFactor?: number[] }[];
+  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] }; emissiveFactor?: number[]; alphaMode?: string; extensions?: { KHR_materials_emissive_strength?: { emissiveStrength?: number } } }[];
   extensionsRequired?: string[];
 }
 
@@ -120,6 +141,8 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
   };
   const p: number[] = [];
   const c: number[] = [];
+  const k: number[] = [];
+  const vues: Vue3D[] = [];
   const poser = (m: M4, x: number, y: number, z: number) => [m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, m[1]! * x + m[5]! * y + m[9]! * z + m[13]!, m[2]! * x + m[6]! * y + m[10]! * z + m[14]!];
   const maillage = (im: number, m: M4) => {
     for (const pr of json.meshes?.[im]?.primitives ?? []) {
@@ -128,6 +151,11 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
       const coul = pr.attributes.COLOR_0 !== undefined ? lire(pr.attributes.COLOR_0) : undefined;
       const mat = pr.material !== undefined ? json.materials?.[pr.material] : undefined;
       const base = mat?.pbrMetallicRoughness?.baseColorFactor ?? [0.8, 0.8, 0.8, 1];
+      // 6.98 : le verre (transparent) et les lumières (émissives) ; une lumière prend sa couleur d'émission.
+      const em = mat?.emissiveFactor ?? [0, 0, 0];
+      const lumiere = Math.max(em[0]!, em[1]!, em[2]!) * (mat?.extensions?.KHR_materials_emissive_strength?.emissiveStrength ?? 1) >= 0.25;
+      const verre = mat?.alphaMode === 'BLEND' || (base[3] ?? 1) < 0.9;
+      const sorte = verre ? 1 : lumiere ? 2 : 0;
       const nbS = pos.length / 3;
       const idx = pr.indices !== undefined ? lire(pr.indices).v : Float32Array.from({ length: nbS }, (_, i) => i);
       for (let t = 0; t + 2 < idx.length; t += 3) {
@@ -144,7 +172,9 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
         }
         // glTF compte ses couleurs en lumière linéaire ; nous, en couleurs d'écran.
         const ecran = (x: number) => Math.pow(Math.min(1, Math.max(0, x)), 1 / 2.2);
-        c.push(ecran(coul ? (r / 3) * base[0]! : base[0]!), ecran(coul ? (g / 3) * base[1]! : base[1]!), ecran(coul ? (b / 3) * base[2]! : base[2]!));
+        if (sorte === 2 && !coul) c.push(ecran(Math.min(1, em[0]!)), ecran(Math.min(1, em[1]!)), ecran(Math.min(1, em[2]!)));
+        else c.push(ecran(coul ? (r / 3) * base[0]! : base[0]!), ecran(coul ? (g / 3) * base[1]! : base[1]!), ecran(coul ? (b / 3) * base[2]! : base[2]!));
+        k.push(sorte);
       }
     }
   };
@@ -155,13 +185,19 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
     if (!n) return;
     const m = mult(parent, trs(n));
     if (n.mesh !== undefined) maillage(n.mesh, m);
+    // 6.98 : une caméra (ou un objet nommé « Vue… ») : un point de vue ; elle regarde vers son -Z.
+    if (n.camera !== undefined || /^vue/i.test(n.name ?? '')) {
+      const d = [-m[8]!, -m[9]!, -m[10]!];
+      const l = Math.hypot(d[0]!, d[1]!, d[2]!) || 1;
+      vues.push({ nom: n.name ?? `Vue ${vues.length + 1}`, pos: [m[12]!, m[13]!, m[14]!], dir: [d[0]! / l, d[1]! / l, d[2]! / l] });
+    }
     for (const e of n.children ?? []) noeud(e, m, vus);
   };
   const scene = json.scenes?.[json.scene ?? 0];
   if (scene?.nodes?.length) for (const i of scene.nodes) noeud(i, IDENTITE);
   else if (json.nodes?.length) json.nodes.forEach((_, i) => noeud(i, IDENTITE));
   else (json.meshes ?? []).forEach((_, i) => maillage(i, IDENTITE));
-  return { p: new Float32Array(p), c: new Float32Array(c) };
+  return { p: new Float32Array(p), c: new Float32Array(c), ...(k.some((x) => x) ? { k: Uint8Array.from(k) } : {}), ...(vues.length ? { vues } : {}) };
 }
 
 /** Un .glb : son en-tête, son morceau JSON, son morceau binaire. */
@@ -457,4 +493,33 @@ export function versGlb(t: Triangles, echelle = 1.25, nom = 'Questaria'): Uint8A
   o.set(new Uint8Array(nor.buffer), b0 + 8 + long);
   o.set(new Uint8Array(col.buffer), b0 + 8 + long * 2);
   return o;
+}
+
+// ------------------------------------------------------------------ 6.98 : les intérieurs importés
+
+/** Au-delà, un intérieur est refusé (on ne le réduit pas : il perdrait ses vitres et ses lumières). */
+export const TRIANGLES_INTERIEUR_MAX = 60000;
+
+/** L'intérieur tel que la fiche le garde (en mètres, arrondi au millimètre). */
+export function compacterInterieur(nom: string, t: Triangles): Interieur3D {
+  return {
+    nom,
+    p: Array.from(t.p, (x) => Math.round(x * 1000) / 1000),
+    c: Array.from(t.c, (x) => Math.round(Math.min(1, Math.max(0, x)) * 255)),
+    k: t.k ? Array.from(t.k) : new Array<number>(nbTriangles(t)).fill(0),
+    vues: t.vues ?? [],
+  };
+}
+
+/** Les points de vue d'un intérieur ; sans caméra dans le fichier, un seul : au milieu, à hauteur d'yeux, vers la proue. */
+export function vuesInterieur(i: Interieur3D): Vue3D[] {
+  if (i.vues.length) return i.vues;
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let j = 0; j < i.p.length; j += 3)
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k]!, i.p[j + k]!);
+      max[k] = Math.max(max[k]!, i.p[j + k]!);
+    }
+  return [{ nom: '', pos: [(min[0]! + max[0]!) / 2, Math.min(max[1]!, min[1]! + 1.65), (min[2]! + max[2]!) / 2], dir: [0, 0, 1] }];
 }

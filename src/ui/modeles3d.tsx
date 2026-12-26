@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   compacter,
+  compacterInterieur,
   deplier,
   depuisMaille,
   lireFichier3D,
@@ -14,6 +15,7 @@ import {
   poser,
   reduire,
   tourner,
+  TRIANGLES_INTERIEUR_MAX,
   TRIANGLES_MAX,
   TRIANGLES_VISES,
   versGlb,
@@ -21,6 +23,7 @@ import {
   type Triangles,
 } from '../domaine/modele3d';
 import { enregistrerVehicule, type Vehicule } from '../domaine/vehicules';
+import { VisiteInterieur3D } from './visiteInterieur3d';
 import { base } from '../donnees/base';
 import { aerienVersNef, construireAvion, zeppelinPourNef } from './aerien';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
@@ -325,6 +328,84 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
             </>
           )}
         </>
+      )}
+      {erreur && <p class="carte info">{erreur}</p>}
+      {!v.integre && <PanneauInterieur3D v={v} onChange={onChange} />}
+    </div>
+  );
+}
+
+/** 6.98 : l'intérieur du vaisseau, importé à part (un second fichier 3D, avec ses caméras pour points de vue). */
+function PanneauInterieur3D({ v, onChange }: { v: Vehicule; onChange: (v: Vehicule) => void }) {
+  const [erreur, setErreur] = useState<string>();
+  const [occupe, setOccupe] = useState(false);
+  const [visite, setVisite] = useState(false);
+  const [effacer, setEffacer] = useState(false);
+  const ouvrir = async (fichiers: FileList | null) => {
+    setErreur(undefined);
+    if (!fichiers?.length) return;
+    const liste = [...fichiers];
+    const principal = liste.find((f) => /\.(glb|gltf|obj)$/i.test(f.name));
+    if (!principal) return setErreur(t('modele3d.erreurFormat'));
+    setOccupe(true);
+    try {
+      const autres: Record<string, Uint8Array> = {};
+      for (const f of liste) if (f !== principal) autres[f.name] = new Uint8Array(await f.arrayBuffer());
+      const brut = lireFichier3D(principal.name, new Uint8Array(await principal.arrayBuffer()), autres);
+      const n = nbTriangles(brut);
+      if (!n) throw new Error('vide');
+      if (n > TRIANGLES_INTERIEUR_MAX) return setErreur(t('modele3d.interieurTropLourd', { n: n.toLocaleString(), max: TRIANGLES_INTERIEUR_MAX.toLocaleString() }));
+      const x = await enregistrerVehicule(base, { ...v, interieur3d: compacterInterieur(principal.name, brut) });
+      onChange(x);
+      setVisite(true);
+    } catch (e) {
+      setErreur(messageErreur(e));
+    } finally {
+      setOccupe(false);
+    }
+  };
+  const retirer = async () => {
+    const { interieur3d: _i, ...reste } = v;
+    const x = await enregistrerVehicule(base, reste);
+    setEffacer(false);
+    setVisite(false);
+    onChange(x);
+  };
+  const i = v.interieur3d;
+  return (
+    <div class="modele-3d-interieur">
+      <h3>{t('modele3d.interieurTitre')}</h3>
+      {i ? (
+        <>
+          <p class="contexte">{t('modele3d.interieurImporte', { nom: i.nom, n: i.k.length.toLocaleString(), vues: Math.max(1, i.vues.length) })}</p>
+          {visite ? (
+            <VisiteInterieur3D interieur={i} onFermer={() => setVisite(false)} />
+          ) : (
+            <Bouton onClick={() => setVisite(true)}>🚪 {t('modele3d.visiter')}</Bouton>
+          )}
+        </>
+      ) : (
+        <p class="contexte">{t('modele3d.interieurAucun')}</p>
+      )}
+      <label class={occupe ? 'bouton discret desactive' : 'bouton discret'}>
+        ⬆ {occupe ? t('modele3d.lecture') : t('modele3d.interieurImporter')}
+        <input
+          type="file"
+          multiple
+          accept=".glb,.gltf,.obj,.bin,.mtl,model/gltf-binary,model/gltf+json"
+          class="cache"
+          disabled={occupe}
+          onChange={(e) => {
+            const el = e.currentTarget as HTMLInputElement;
+            void ouvrir(el.files).then(() => (el.value = ''));
+          }}
+        />
+      </label>
+      <p class="contexte">{t('modele3d.interieurAide')}</p>
+      {i && (
+        <Bouton discret onClick={() => (effacer ? void retirer() : setEffacer(true))}>
+          {effacer ? t('modele3d.retirerVraiment') : t('modele3d.interieurRetirer')}
+        </Bouton>
       )}
       {erreur && <p class="carte info">{erreur}</p>}
     </div>
