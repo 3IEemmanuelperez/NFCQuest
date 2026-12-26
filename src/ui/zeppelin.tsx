@@ -218,7 +218,10 @@ export function PartieZeppelin({
   useEffect(() => {
     if (nat.planete) return;
     void lireEtat(base).then((e) => {
-      const m = (e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type;
+      // 6.96 : au désert, son climat à lui (aride), pas le temps de la journée.
+      const m = nat.desert
+        ? tirerMeteo('aride', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type
+        : ((e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type);
       setTypeMeteo(m);
       meteoRef.current = tempsEnMer(m);
     });
@@ -607,7 +610,7 @@ export function PartieZeppelin({
         zenith: nat.planete ? melanger(nat.planete.ciel.zenith, [0, 0, 0], as.nuit * 0.85) : melanger(as.zenith, gris, mt.gris),
         horizon: nat.planete ? melanger(nat.planete.ciel.horizon, [0, 0, 0], as.nuit * 0.8) : melanger(as.horizon, gris, mt.gris * 0.85),
         nuit: nat.planete?.ciel.sansAir ? Math.max(0.7, as.nuit) : as.nuit,
-        ...(nat.planete ? { sansEau: true, ...(nat.planete.ciel.sansAir ? { sansNuages: true } : {}) } : {}),
+        ...(nat.planete ? { sansEau: true, ...(nat.planete.ciel.sansAir ? { sansNuages: true } : {}) } : nat.desert ? { sansEau: true } : {}),
         // 6.82 : sur un massif, la brume des hauteurs cache les lointains (et les bords du monde).
         visibilite: Math.min(nat.massif ? 4000 : 9000, mt.visibilite * 0.6),
         couverture: mt.couverture,

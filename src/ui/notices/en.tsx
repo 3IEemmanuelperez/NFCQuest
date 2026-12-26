@@ -1551,6 +1551,14 @@ export const CHAPITRES: Chapitre[] = [
             Autumn near volcanic ones, Spring elsewhere.
           </li>
           <li>
+            <strong>🏜 Desert</strong> (6.96, Beta): a new open dungeon, like Nature, but in the desert. Great dunes drawn at
+            random, with winding crests (a long windward slope, a steep lee slope, flat corridors between them), a few rocky
+            inselbergs, and not a drop of water. You set off on foot from a reg, a gravel plain where the caravan, the airship
+            and the plane wait, to the fire at point B. All the flying craft are available there. The desert has its own
+            climate (arid), a sand-coloured heat haze, and its map in the Atlas. Two sizes: small (65 × 65 squares, 1.3 km) and
+            medium (129 × 129 squares, 2.6 km), on a single level.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

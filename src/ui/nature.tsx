@@ -93,6 +93,13 @@ function couleurSol(h: number, x: number, y: number): Rgb {
   return [236, 240, 246];
 }
 
+/** 6.96 : le sable du désert : des creux ocre aux crêtes dorées ; la roche des inselbergs. */
+function couleurSable(h: number, x: number, y: number): Rgb {
+  if (h >= ROC) return [150, 98, 70];
+  const grain = ((x * 7 + y * 13) % 5) * 2;
+  return melange([196, 146, 92], [238, 200, 140], Math.max(0, Math.min(1, (h - 70) / 110))).map((v) => v + grain) as Rgb;
+}
+
 /** 6.88 : les vrais astres sur l'image (un pixel par radian ici vaut W / FOV, à l'horizontale comme en hauteur). */
 function peindreCielReel(p: Uint8ClampedArray, cr: CielReel, dir: number, degage: number) {
   const k = W / FOV;
@@ -174,7 +181,8 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       const v = 150 + ((k * 53) % 100) * ciel.nuit;
       p[i] = p[i + 1] = p[i + 2] = v;
     }
-  const brume = ciel.bas;
+  // 6.96 : au désert, une brume de chaleur, couleur de sable.
+  const brume = nat.desert ? melange(ciel.bas, [236, 206, 160], 0.4 * (1 - ciel.nuit)) : ciel.bas;
   const eye = hauteurEn(hm, n, px, py, nh) + YEUX;
   const dB = Math.hypot(nat.b.x + 0.5 - px, nat.b.y + 0.5 - py);
   const occl = new Int16Array(W).fill(H);
@@ -223,7 +231,7 @@ function dessiner(ctx: CanvasRenderingContext2D, img: ImageData, nat: Nature, px
       if (y < ybuf) {
         // L'ombre des pentes : le versant tourné vers l'ouest s'éclaire, l'autre s'assombrit.
         const pente = hh - (z < 24 ? hauteurEn(hm, n, wx - 1.5, wy - 0.5, nh) : hauteurCase(hm, n, cx - 1, cy, nh));
-        let c = couleurSol(hh, cx, cy);
+        let c = nat.desert ? couleurSable(hh, cx, cy) : couleurSol(hh, cx, cy);
         const ombre = Math.max(0.6, Math.min(1.3, 1 + pente / 45));
         c = [c[0] * ombre, c[1] * ombre, c[2] * ombre];
         // La brume au loin, et la nuit qui assombrit tout.
@@ -673,6 +681,8 @@ export function PartieNature({
   const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
   useEffect(() => {
     if (d.nature?.planete) return;
+    // 6.96 : au désert, son climat à lui (aride), pas le temps de la journée.
+    if (d.nature?.desert) return setTypeMeteo(tirerMeteo('aride', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type);
     void lireEtat(base).then((e) => setTypeMeteo((e.etat === 'E0' ? undefined : e.journee?.meteo?.type) ?? tirerMeteo('tempere', saisonReelle(new Date()), undefined, hasardDeLaDemiJournee()).type));
   }, []);
   const meteoVue = meteoDuDonjon(typeMeteo, reg.donjonMeteos);
@@ -802,7 +812,7 @@ export function PartieNature({
     <section class="ecran donjon nature">
       <h1>{d.nom}</h1>
       <p class="contexte">
-        {t('nature.titre')}
+        {t(nat.desert ? 'desert.titre' : 'nature.titre')}
         {etages > 1 ? ` · ${t('zep.etage', { n: ['I', 'II', 'III', 'IV'][etageNature(nat, nat.px, nat.py)] ?? '' })}` : ''} · {t('nature.regard', { cap: capDe(nat.dir) })}
       </p>
       <div class="nature-boussole" aria-live="polite">

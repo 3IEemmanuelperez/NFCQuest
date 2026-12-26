@@ -46,6 +46,13 @@ function teinte(h: number): Rgb {
   return [255, 255, 255];
 }
 
+/** 6.96 : le désert sur la carte : le sable, plus doré sur les crêtes ; la roche des inselbergs. */
+function teinteDesert(h: number): Rgb {
+  if (h >= ROC) return [168, 120, 92];
+  const f = Math.max(0, Math.min(1, (h - 70) / 110));
+  return [210 + 28 * f, 168 + 34 * f, 112 + 30 * f];
+}
+
 /** Un relief agrandi en douceur (Catmull-Rom, d'abord les lignes, puis les colonnes) : des pentes sans facettes. */
 function agrandir(nat: Pick<Nature, 'hm' | 'n' | 'nh'>, W: number, H: number): Float32Array {
   const n = nat.n;
@@ -95,7 +102,7 @@ export async function dessinerFondNature(nat: Nature, nom: string): Promise<Imag
       const h = hz[i]!;
       const hx = (hz[y * W + Math.min(W - 1, x + 1)]! - hz[y * W + Math.max(0, x - 1)]!) * ex;
       const hy = (hz[Math.min(H - 1, y + 1) * W + x]! - hz[Math.max(0, y - 1) * W + x]!) * ex;
-      let c0 = teinte(h);
+      let c0 = nat.desert ? teinteDesert(h) : teinte(h);
       if (h > EAU) {
         const l = (-hx * lx - hy * ly + lz) / Math.sqrt(hx * hx + hy * hy + 1);
         const k = 0.62 + 0.58 * Math.max(0, l);

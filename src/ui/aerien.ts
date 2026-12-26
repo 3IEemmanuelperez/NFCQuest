@@ -102,6 +102,9 @@ const bruit = (x: number, y: number) => {
 };
 
 /** La couleur du relief : sous l'eau, la grève, les prés, les forêts, la lande, la roche, la neige. */
+/** 6.96 : les couleurs du désert : le sable des creux, celui des crêtes, la roche des inselbergs. */
+export const TEINTE_DESERT: Teinte = { bas: [0.74, 0.55, 0.34], haut: [0.93, 0.78, 0.53], roche: [0.68, 0.47, 0.3] };
+
 export function couleurRelief(h: number, pente: number, x: number, y: number, teinte?: Teinte): V3 {
   const v = (bruit(x, y) - 0.5) * 0.08;
   let c: V3;
@@ -125,7 +128,7 @@ export function couleurRelief(h: number, pente: number, x: number, y: number, te
 }
 
 /** Le relief : une grille (décimée pour rester légère), ses normales, ses couleurs ; un ourlet sous les bords. */
-function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete'>): { sommets: Float32Array; indices: Uint16Array } {
+function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>): { sommets: Float32Array; indices: Uint16Array } {
   const n = nat.n;
   const nh = lignesDe(nat);
   const pas = Math.max(1, Math.ceil(Math.max(n, nh) / 150));
@@ -146,7 +149,7 @@ function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' 
       const gz = (H(x, y + 1) - H(x, y - 1)) * mpc;
       const nn = norm([-gx, 2 * METRES_PAR_CASE, -gz]);
       const pente = Math.hypot(gx, gz) / (2 * METRES_PAR_CASE);
-      const c = couleurRelief(h, pente, x, y, nat.planete?.teinte);
+      const c = couleurRelief(h, pente, x, y, nat.planete?.teinte ?? (nat.desert ? TEINTE_DESERT : undefined));
       s.push(x * METRES_PAR_CASE, yy, y * METRES_PAR_CASE, ...nn, ...c, 0);
     }
   const idx: number[] = [];
@@ -173,9 +176,9 @@ function distanceAuSegment(x: number, z: number, c: Clairiere): number {
 }
 
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
-function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete'>, clairieres: Clairiere[] = []): Float32Array {
-  // 6.84 : pas de forêts sur une lune, un désert, un monde de glace ou de laves.
-  if (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte)) return new Float32Array(0);
+function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>, clairieres: Clairiere[] = []): Float32Array {
+  // 6.84 : pas de forêts sur une lune, un désert, un monde de glace ou de laves (6.96 : ni dans nos déserts).
+  if (nat.desert || (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte))) return new Float32Array(0);
   const m = new Maille();
   const n = nat.n;
   const nh = lignesDe(nat);

@@ -1593,6 +1593,15 @@ export const CHAPITRES: Chapitre[] = [
             Primavera en los demás.
           </li>
           <li>
+            <strong>🏜 Desierto</strong> (6.96, Beta): una nueva mazmorra abierta, como la Naturaleza, pero en el desierto.
+            Grandes dunas trazadas al azar, de crestas sinuosas (una larga ladera a barlovento, una ladera empinada a sotavento,
+            pasillos llanos entre ellas), algunos inselbergs de roca y ni una gota de agua. Se parte a pie de un reg, una
+            llanura de grava donde esperan la caravana, el dirigible y el avión, hasta el fuego del punto B. Todos los aparatos
+            voladores están disponibles. El desierto tiene su propio clima (árido), una calima del color de la arena y su mapa
+            en el Atlas. Dos tamaños: pequeño (65 × 65 casillas, 1,3 km) y mediano (129 × 129 casillas, 2,6 km), en un solo
+            nivel.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

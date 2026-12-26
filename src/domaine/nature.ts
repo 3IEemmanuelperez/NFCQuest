@@ -78,6 +78,8 @@ export interface Nature {
   planete?: { corpsId: string; nom: string; sorte: SorteCorps; teinte: Teinte; ciel: Ciel };
   /** 6.89 : cette Nature est une fenêtre de mer, survolée depuis un donjon Mer (son étage, son centre, l'île du navire). */
   merVol?: VolMer;
+  /** 6.96 : un désert : de grandes dunes de sable, pas d'eau, pas d'arbres ; la caravane posée sur un reg. */
+  desert?: boolean;
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */
@@ -276,14 +278,95 @@ export function genererPays(n: number, etages: number, h: Hasard): { hm: number[
   return { hm, largeur: N, hauteur };
 }
 
-/** Une nature neuve : un relief au hasard (on retire tant que A et B ne se trouvent pas), ou celui d'un fichier. */
-export function nouvelleNature(h: Hasard, n: number, hm?: number[], etages = 1): Nature | undefined {
-  const nb = hm ? 1 : Math.max(1, Math.min(4, Math.round(etages)));
+// ---------------------------------------------------------------- 6.96 : le désert
+
+/** Les tailles d'un désert : petit (65 × 65) et moyen (129 × 129), sur un seul étage. */
+export const TAILLES_DESERT = [65, 129] as const;
+
+/**
+ * 6.96 : un champ de grandes dunes. Des crêtes transversales au vent, sinueuses (le relief déforme leur tracé), au
+ * versant au vent long et doux, au versant sous le vent court et raide ; entre elles, des couloirs plats ; leur
+ * hauteur varie d'un endroit à l'autre. Ici et là, un inselberg de roche (infranchissable). Jamais d'eau.
+ */
+export function genererDunes(n: number, h: Hasard): number[] {
+  const fond = genererRelief(n, h, 0.5);
+  const tordre = genererRelief(n, h, 0.62);
+  const force = genererRelief(n, h, 0.55);
+  const vent = h() * Math.PI;
+  const ux = Math.cos(vent);
+  const uy = Math.sin(vent);
+  // La longueur d'onde : 20 à 26 cases (400 à 520 m) entre deux crêtes.
+  const L = 20 + h() * 6;
+  const brut = new Float64Array(n * n);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const i = y * n + x;
+      const le = (x * ux + y * uy) / L + ((tordre[i]! - 128) / 255) * 1.8 + 0.3 * Math.sin((-x * uy + y * ux) / (L * 1.9));
+      const f = le - Math.floor(le);
+      // Le couloir (0 → 0,2), le versant au vent (0,2 → 0,75), la crête, le versant sous le vent (0,75 → 1).
+      const profil = f < 0.2 ? 0 : f < 0.75 ? Math.pow((f - 0.2) / 0.55, 1.4) : Math.pow(1 - (f - 0.75) / 0.25, 1.7);
+      const a = 0.35 + 0.65 * (force[i]! / 255);
+      brut[i] = 70 + (fond[i]! / 255) * 34 + profil * a * 52;
+    }
+  // Un lissage léger : des crêtes nettes, mais pas en escalier.
+  const hm = new Array<number>(n * n);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      let s = 0;
+      let k = 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const a = Math.min(n - 1, Math.max(0, x + dx));
+          const b = Math.min(n - 1, Math.max(0, y + dy));
+          const w = dx || dy ? 1 : 3;
+          s += brut[b * n + a]! * w;
+          k += w;
+        }
+      hm[y * n + x] = Math.round(Math.max(EAU + 6, Math.min(ROC - 4, s / k)));
+    }
+  // Les inselbergs : une à trois buttes de roche, aux flancs raides.
+  const nb = 1 + Math.floor(h() * 3);
+  for (let k = 0; k < nb; k++) {
+    const cx = n * (0.2 + h() * 0.6);
+    const cy = n * (0.2 + h() * 0.6);
+    // Une butte à sommet plat, plus large que haute, au contour un peu irrégulier.
+    const r = 3 + h() * (n / 22);
+    const lobes = h() * Math.PI * 2;
+    for (let y = Math.max(0, Math.floor(cy - r * 1.8)); y < Math.min(n, cy + r * 1.8); y++)
+      for (let x = Math.max(0, Math.floor(cx - r * 1.8)); x < Math.min(n, cx + r * 1.8); x++) {
+        const ang = Math.atan2(y - cy, x - cx);
+        const d = Math.hypot(x - cx, y - cy) / (r * (1 + 0.18 * Math.sin(3 * ang + lobes)));
+        const i = y * n + x;
+        if (d < 1) hm[i] = Math.max(hm[i]!, ROC + 2);
+        else if (d < 1.6) hm[i] = Math.max(hm[i]!, Math.round(hm[i]! + (ROC - 2 - hm[i]!) * ((1.6 - d) / 0.6) ** 1.5));
+      }
+  }
+  return hm;
+}
+
+/** 6.96 : un reg (une plaine de gravier plate) autour d'un point : on y pose la caravane, le dirigeable, l'avion. */
+export function aplanirAutour(hm: number[], n: number, c: Point, r: number, nh = n) {
+  const h0 = hauteurCase(hm, n, c.x, c.y, nh);
+  for (let y = Math.max(0, Math.floor(c.y - r * 1.8)); y < Math.min(nh, c.y + r * 1.8); y++)
+    for (let x = Math.max(0, Math.floor(c.x - r * 1.8)); x < Math.min(n, c.x + r * 1.8); x++) {
+      const d = Math.hypot(x - c.x, y - c.y) / r;
+      if (d >= 1.8) continue;
+      const i = y * n + x;
+      const k = d < 1 ? 1 : 1 - (d - 1) / 0.8;
+      hm[i] = Math.round(hm[i]! + (h0 - hm[i]!) * k * k * (3 - 2 * k));
+    }
+}
+
+/** Une nature neuve : un relief au hasard (on retire tant que A et B ne se trouvent pas), ou celui d'un fichier.
+ * 6.96 : ou un désert (de grandes dunes, sur un seul étage). */
+export function nouvelleNature(h: Hasard, n: number, hm?: number[], etages = 1, desert = false): Nature | undefined {
+  const nb = hm || desert ? 1 : Math.max(1, Math.min(4, Math.round(etages)));
   for (let essai = 0; essai < (hm ? 1 : 20); essai++) {
-    const pays = hm ? { hm, largeur: n, hauteur: n } : genererPays(n, nb, h);
+    const pays = hm ? { hm, largeur: n, hauteur: n } : desert ? { hm: genererDunes(n, h), largeur: n, hauteur: n } : genererPays(n, nb, h);
     const ab = placerAB(pays.hm, pays.largeur, h, pays.hauteur);
     if (!ab) continue;
     const { a, b } = ab;
+    if (desert) aplanirAutour(pays.hm, pays.largeur, a, 9, pays.hauteur);
     const nat: Nature = {
       n: pays.largeur,
       ...(pays.hauteur !== pays.largeur ? { nh: pays.hauteur } : {}),
@@ -294,6 +377,7 @@ export function nouvelleNature(h: Hasard, n: number, hm?: number[], etages = 1):
       px: a.x + 0.5,
       py: a.y + 0.5,
       dir: Math.atan2(b.y - a.y, b.x - a.x),
+      ...(desert ? { desert: true } : {}),
     };
     return { ...nat, zep: placerZeppelin(nat) };
   }

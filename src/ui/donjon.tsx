@@ -150,7 +150,7 @@ import { PartieMer } from './mer';
 import { PartieMarine } from './aLaBarre';
 import { nouvelleMer, TAILLES_MER } from '../domaine/mer';
 import { nouvelleNavigation } from '../domaine/navigation';
-import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_NATURE } from '../domaine/nature';
+import { hauteursVersCsv, lireHauteurs, nouvelleNature, TAILLES_DESERT, TAILLES_NATURE } from '../domaine/nature';
 import { FACTEUR_RENCONTRES } from '../domaine/reglages';
 import { PortraitDe } from './portrait';
 import { locale, nommes, t, table, tp, type Cle } from '../i18n';
@@ -2856,6 +2856,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const [tailleNature, setTailleNature] = useState(0);
   /** 6.61 : le nombre d'étages de la Nature (d'un seul tenant). */
   const [etagesNature, setEtagesNature] = useState(1);
+  /** 6.96 : le désert : petit ou moyen. */
+  const [tailleDesert, setTailleDesert] = useState(0);
   const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
@@ -3076,6 +3078,16 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     setErreur(undefined);
     setVue({ type: 'jeu', d });
   };
+  // 6.96 : un désert au hasard : de grandes dunes, la caravane sur un reg, le feu de B au loin.
+  const partirDesert = async (n: number) => {
+    const nat = nouvelleNature(Math.random, n, undefined, 1, true);
+    if (!nat) return setErreur(t('nature.pasDeChemin'));
+    const d: Donjon = { ...nouveauDonjon({ largeur: nat.n, hauteur: nat.n, cases: 'O'.repeat(nat.n * nat.n) }, choisir(t('desert.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), nature: nat };
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('desert.journalDepart', { nom: d.nom }), 'lieu');
+    setErreur(undefined);
+    setVue({ type: 'jeu', d });
+  };
   const plonger = async (n: number) => {
     const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, choisir(t('mer.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), mer: { ...nouvelleMer(Math.random, n), nav: nouvelleNavigation(Math.random, 'flibustier', new Date(), etagesMer) } };
     await enregistrerDonjon(base, d);
@@ -3261,6 +3273,22 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
           )}
           {beta && (
             <div class="proposition">
+              <span class="proposition-titre">🏜 {t('desert.titre')}</span>
+              <span class="proposition-texte">{t('desert.aide')}</span>
+              <div class="univers-filtre">
+                {TAILLES_DESERT.map((n, i) => (
+                  <button key={n} class={tailleDesert === i ? 'puce actif' : 'puce'} onClick={() => setTailleDesert(i)}>
+                    {t(i ? 'desert.moyen' : 'desert.petit')}
+                  </button>
+                ))}
+              </div>
+              <div class="rangee">
+                <Bouton onClick={() => void partirDesert(TAILLES_DESERT[tailleDesert]!)}>{t('desert.partir')}</Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
               <span class="proposition-titre">🌊 {t('mer.titre')}</span>
               <span class="proposition-texte">{t('mer.aide')}</span>
               <div class="univers-filtre">
@@ -3308,7 +3336,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-texte">
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
-                  {d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
+                  {d.nature?.desert ? `🏜 ${t('desert.titre')} · ` : d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
                   {t('liste.etage', { n: d.etage })}

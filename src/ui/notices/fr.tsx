@@ -1591,6 +1591,14 @@ export const CHAPITRES: Chapitre[] = [
             près des chaudes (désertiques, luxuriantes), l’Automne près des volcaniques, le Printemps ailleurs.
           </li>
           <li>
+            <strong>🏜 Désert</strong> (6.96, Bêta) : un nouveau donjon ouvert, comme la Nature, mais au désert. De grandes dunes
+            tirées au hasard, aux crêtes sinueuses (un long versant au vent, un versant raide sous le vent, des couloirs plats
+            entre elles), quelques inselbergs de roche, et pas une goutte d’eau. On part à pied d’un reg, une plaine de gravier
+            où attendent la caravane, le dirigeable et l’avion, jusqu’au feu du point B. Tous les appareils volants y sont
+            disponibles. Le désert a son propre climat (aride), une brume de chaleur couleur de sable, et sa carte dans
+            l’Atlas. Deux tailles : petit (65 × 65 cases, 1,3 km) et moyen (129 × 129 cases, 2,6 km), sur un seul étage.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
