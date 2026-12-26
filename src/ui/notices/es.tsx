@@ -1585,6 +1585,14 @@ export const CHAPITRES: Chapitre[] = [
             tras la llegada, o desmarcar la música.
           </li>
           <li>
+            <strong>🛰️ Una estación por planeta, y Las cuatro estaciones</strong> (6.95): cada planeta tiene ahora su estación
+            en órbita, cada una con su nombre; a la vista de un planeta, siempre se puede atracar y quedarse en el muelle tanto
+            tiempo como se quiera, pues la estación sirve de campamento. Las estaciones de los planetas descubiertos aparecen en
+            los Destinos. La música del atraque sigue al mundo que guarda la estación: el Invierno de Vivaldi cerca de los
+            planetas helados, el Verano cerca de los cálidos (desérticos, exuberantes), el Otoño cerca de los volcánicos, la
+            Primavera en los demás.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

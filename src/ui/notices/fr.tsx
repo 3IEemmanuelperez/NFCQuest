@@ -1584,6 +1584,13 @@ export const CHAPITRES: Chapitre[] = [
             l’arrivée, ou décocher la musique.
           </li>
           <li>
+            <strong>🛰️ Une station par planète, et les Quatre Saisons</strong> (6.95) : chaque planète a désormais sa station en
+            orbite, chacune avec son nom ; en vue d’une planète, on peut toujours s’amarrer et rester à quai aussi longtemps
+            qu’on veut, la station servant de camp. Les stations des planètes découvertes apparaissent dans les Destinations.
+            La musique de l’amarrage suit le monde que garde la station : l’Hiver de Vivaldi près des planètes glacées, l’Été
+            près des chaudes (désertiques, luxuriantes), l’Automne près des volcaniques, le Printemps ailleurs.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

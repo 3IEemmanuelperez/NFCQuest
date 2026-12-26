@@ -15,11 +15,13 @@ import {
   plusProche,
   PORTEE_AMARRAGE,
   RAYONS_POSER,
+  stationProche,
   teinteDe,
   vitesse,
   voler,
   type Corps,
   type EtatEspace,
+  type Station,
   type V3,
 } from '../domaine/espace';
 import { interieurDe } from '../domaine/interieurs';
@@ -36,6 +38,7 @@ import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
+import { saisonDe } from '../domaine/melodie';
 
 /** Le nom d'une sorte d'astre. */
 export const nomSorte = (c: Pick<Corps, 'sorte'>) => t(`espace.sorte.${c.sorte}` as 'espace.sorte.lune');
@@ -129,32 +132,36 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   };
 
   /** 6.91 : la station : la proposition de s'amarrer, l'amarrage en cours (calcul puis approche), amarrés. */
-  const [offreStation, setOffreStation] = useState(false);
-  const refuseStation = useRef(Boolean(nat.espace!.amarre));
-  const amarrage = useRef<{ debut: number; de: V3 } | undefined>(undefined);
+  /** 6.95 : une station par planète : celle qu'on nous propose (la plus proche), celle qu'on a refusée. */
+  const [offreStation, setOffreStation] = useState<Station>();
+  const refuseStation = useRef<string | undefined>(nat.espace!.amarre);
+  const amarrage = useRef<{ debut: number; de: V3; station: Station } | undefined>(undefined);
   const [enAmarrage, setEnAmarrage] = useState(false);
   const [amarre, setAmarre] = useState(nat.espace!.amarre);
+  const stationAmarree = amarre ? sys.stations.find((st) => st.id === amarre) : undefined;
+  /** 6.95 : la saison de Vivaldi qui va au monde que garde la station. */
+  const saisonStation = (st: Station) => saisonDe(sys.corps.find((c) => c.id === st.autour)?.sorte);
   // 6.94 : la musique de l'amarrage se prépare dès que la station le propose ; elle se tait si l'on s'en va.
   useEffect(() => {
-    if (offreStation) preparerAmarrage(base);
+    if (offreStation) preparerAmarrage(base, saisonStation(offreStation));
   }, [offreStation]);
   useEffect(() => () => taireAmarrage(1), []);
-  const amarrer = () => {
-    setOffreStation(false);
+  const amarrer = (st: Station) => {
+    setOffreStation(undefined);
     setVise(undefined);
     if (visite.current.actif) (visite.current.actif = false), setDedans(false);
-    amarrage.current = { debut: performance.now(), de: [...etat.current.pos] as V3 };
+    amarrage.current = { debut: performance.now(), de: [...etat.current.pos] as V3, station: st };
     setEnAmarrage(true);
     setMessage(t('station.calcul'));
     setTimeout(() => setEnAmarrage(false), (CALCUL + APPROCHE) * 1000 + 200);
     // 6.94 : la phase automatique, sur fond de musique classique.
-    void jouerAmarrage(base, CALCUL + APPROCHE);
+    void jouerAmarrage(base, CALCUL + APPROCHE, saisonStation(st));
   };
   const larguer = () => {
-    const { amarre: _, ...e } = etat.current;
+    const { amarre: quittee, ...e } = etat.current;
     // On recule un peu, dans l'axe du mât.
     etat.current = { ...e, pos: [e.pos[0] + 0.8, e.pos[1], e.pos[2]], cap: 0 };
-    refuseStation.current = true;
+    refuseStation.current = quittee;
     taireAmarrage();
     setAmarre(undefined);
     setMessage(t('station.largues'));
@@ -244,15 +251,16 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       }
       const dt = Math.min(0.1, (ms - avant) / 1000);
       avant = ms;
-      const cible = viseRef.current === 'station' ? sys.station : viseRef.current ? sys.corps.find((x) => x.id === viseRef.current) : undefined;
+      const cible = viseRef.current ? (sys.stations.find((x) => x.id === viseRef.current) ?? sys.corps.find((x) => x.id === viseRef.current)) : undefined;
       // 6.91 : l'amarrage automatique : le calcul, puis l'approche jusqu'au port ; amarrés, on ne bouge plus.
       const am = amarrage.current;
-      if (am && sys.station) {
+      if (am) {
+        const station = am.station;
         const tt = (performance.now() - am.debut) / 1000;
         if (tt > CALCUL) {
           const k = Math.min(1, (tt - CALCUL) / APPROCHE);
           const e3 = k * k * (3 - 2 * k);
-          const fin: V3 = [sys.station.port[0] + 0.07, sys.station.port[1], sys.station.port[2]];
+          const fin: V3 = [station.port[0] + 0.07, station.port[1], station.port[2]];
           // Une courbe douce : on passe un peu au large, puis on glisse dans l'axe du mât.
           const large: V3 = [fin[0] + 0.6, fin[1] + 0.15, fin[2]];
           const b = (u: number, i: number) => (1 - u) * (1 - u) * am.de[i]! + 2 * (1 - u) * u * large[i]! + u * u * fin[i]!;
@@ -264,10 +272,10 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           etat.current = { ...etat.current, pos, cap: etat.current.cap + Math.atan2(Math.sin(cap - etat.current.cap), Math.cos(cap - etat.current.cap)) * Math.min(1, dt * 2), site: etat.current.site * (1 - Math.min(1, dt * 2)), gaz: 0 };
           if (k >= 1) {
             amarrage.current = undefined;
-            etat.current = { ...etat.current, pos: fin, cap: Math.PI, site: 0, amarre: sys.station.id };
-            setAmarre(sys.station.id);
-            setMessage(t('station.amarres', { nom: sys.station.nom }));
-            void noterDonjon(base, t('station.journal', { nom: sys.station.nom }), 'lieu');
+            etat.current = { ...etat.current, pos: fin, cap: Math.PI, site: 0, amarre: station.id };
+            setAmarre(station.id);
+            setMessage(t('station.amarres', { nom: station.nom }));
+            void noterDonjon(base, t('station.journal', { nom: station.nom }), 'lieu');
             void garder();
           }
         }
@@ -322,12 +330,12 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         const loin = Math.hypot(e.pos[0] - pc.pos[0], e.pos[1] - pc.pos[1], e.pos[2] - pc.pos[2]) > pc.rayon * RAYONS_POSER * 1.6;
         if (loin && refuse.current === pc.id) refuse.current = undefined;
         if (peutSePoserSur(pc, e.pos) && refuse.current !== pc.id && !e.amarre && !amarrage.current) setPoser((x) => x ?? pc);
-        // 6.91 : près de la station, on propose de s'amarrer.
-        const st = sys.station;
-        if (st && !e.amarre && !amarrage.current) {
-          const ds = Math.hypot(e.pos[0] - st.pos[0], e.pos[1] - st.pos[1], e.pos[2] - st.pos[2]);
-          if (ds > PORTEE_AMARRAGE * 1.5) refuseStation.current = false;
-          setOffreStation(ds < PORTEE_AMARRAGE && !refuseStation.current);
+        // 6.91 : près d'une station (6.95 : il y en a une près de chaque planète), on propose de s'amarrer.
+        const sp = stationProche(sys, e.pos);
+        if (sp && !e.amarre && !amarrage.current) {
+          if (sp.dist > PORTEE_AMARRAGE * 1.5 && refuseStation.current === sp.station.id) refuseStation.current = undefined;
+          const offre = sp.dist < PORTEE_AMARRAGE && refuseStation.current !== sp.station.id ? sp.station : undefined;
+          setOffreStation((x) => (x?.id === offre?.id ? x : offre));
         }
       }
     };
@@ -409,7 +417,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         </p>
         <p class="contexte">
           {t('espace.proche', { nom: hud.proche, sorte: nomSorte(hud.sorte), d: km(Math.max(0, hud.dist)) })}
-          {vise ? ` · 🧭 ${sys.corps.find((c) => c.id === vise)?.nom}` : ''}
+          {vise ? ` · 🧭 ${sys.corps.find((c) => c.id === vise)?.nom ?? t('station.nom', { nom: sys.stations.find((st) => st.id === vise)?.nom ?? '' })}` : ''}
         </p>
       </div>
       <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
@@ -430,16 +438,16 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         </div>
       )}
       {jeu && <Orbites habit="holo" onFermer={() => setJeu(false)} />}
-      {offreStation && !saut && !amarre && !enAmarrage && sys.station && (
+      {offreStation && !saut && !amarre && !enAmarrage && (
         <div class="carte">
-          <p class="meteo-titre">🛰️ {t('station.question', { nom: sys.station.nom })}</p>
+          <p class="meteo-titre">🛰️ {t('station.question', { nom: offreStation.nom })}</p>
           <div class="rangee">
-            <Bouton onClick={amarrer}>⚓ {t('station.amarrer')}</Bouton>
+            <Bouton onClick={() => amarrer(offreStation)}>⚓ {t('station.amarrer')}</Bouton>
             <Bouton
               discret
               onClick={() => {
-                refuseStation.current = true;
-                setOffreStation(false);
+                refuseStation.current = offreStation.id;
+                setOffreStation(undefined);
               }}
             >
               {t('espace.plusTard')}
@@ -448,9 +456,9 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         </div>
       )}
       {enAmarrage && <p class="contexte marine-allure">🛰️ {t('station.enCours')}</p>}
-      {amarre && sys.station && (
+      {amarre && stationAmarree && (
         <div class="carte station-camp">
-          <p class="meteo-titre">⚓ {t('station.amarres', { nom: sys.station.nom })}</p>
+          <p class="meteo-titre">⚓ {t('station.amarres', { nom: stationAmarree.nom })}</p>
           <p>{t('station.camp')}</p>
           <Bouton discret onClick={larguer}>
             {t('station.larguer')}
@@ -571,11 +579,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           {destinations && (
             <div class="carte espace-destinations">
               <p class="contexte">{t('espace.destinationsAide')}</p>
-              {sys.station && (
-                <button class={vise === 'station' ? 'choix actif' : 'choix'} onClick={() => setVise(vise === 'station' ? undefined : 'station')}>
-                  🛰️ {t('station.nom', { nom: sys.station.nom })} · {km(Math.max(0, Math.hypot(e.pos[0] - sys.station.pos[0], e.pos[1] - sys.station.pos[1], e.pos[2] - sys.station.pos[2])))}
-                </button>
-              )}
+              {/* 6.95 : les stations des planètes déjà découvertes (et celle de chez nous). */}
+              {sys.stations
+                .filter((st) => st.id === sys.stations[0]?.id || connus.some((c) => c.id === st.autour))
+                .map((st) => (
+                  <button key={st.id} class={vise === st.id ? 'choix actif' : 'choix'} onClick={() => setVise(vise === st.id ? undefined : st.id)}>
+                    🛰️ {t('station.nom', { nom: st.nom })} · {sys.corps.find((c) => c.id === st.autour)?.nom} · {km(Math.max(0, Math.hypot(e.pos[0] - st.pos[0], e.pos[1] - st.pos[1], e.pos[2] - st.pos[2])))}
+                  </button>
+                ))}
               {connus.map((c) => (
                 <button key={c.id} class={vise === c.id ? 'choix actif' : 'choix'} onClick={() => setVise(vise === c.id ? undefined : c.id)}>
                   {c.maison ? '🏠' : c.sorte === 'gazeuse' ? '🪐' : c.sorte === 'lune' ? '🌑' : '🌍'} {c.nom} · {nomSorte(c)}

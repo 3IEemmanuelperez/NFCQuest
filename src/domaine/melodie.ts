@@ -444,3 +444,180 @@ export async function composerPrintemps(pause: () => Promise<void> = suite): Pro
   }
   return finir(son, 1, pause);
 }
+
+// ---------------------------------------------------------------- 6.95 : les quatre saisons, selon la planète
+
+// L'Hiver pour les planètes glacées, l'Été pour les chaudes (désertiques, luxuriantes), l'Automne pour les mondes de
+// roche et de feu, le Printemps pour les autres. Les mêmes instruments que le Printemps ; chaque pièce est écrite
+// partie par partie : une suite de notes (ou d'accords), leur durée en temps, leur nuance.
+
+export type Saison = 'printemps' | 'ete' | 'automne' | 'hiver';
+
+/** Une note, un accord (« F3+C4 ») ou un silence (« »), sa durée en temps, sa nuance (1 : forte). */
+type Evt = [string, number, number?];
+interface Partie {
+  instrument: 'cordes' | 'clavecin';
+  volume: number;
+  place: number;
+  /** Les notes détachées (raccourcies), comme des croches battues. */
+  detache?: boolean;
+  notes: Evt[];
+}
+
+/** Répète une figure n fois. */
+const fois = (n: number, figure: Evt[]): Evt[] => Array.from({ length: n }, () => figure).flat();
+/** n notes égales (des croches battues, des doubles de trémolo). */
+const battu = (note: string, n: number, valeur: number, force = 1): Evt[] => Array.from({ length: n }, () => [note, valeur, force] as Evt);
+/** Une gamme qui descend (ou monte), note à note, sur les degrés donnés. */
+function gamme(degres: string[], depuis: string, n: number, valeur: number, sens: -1 | 1, force = 1): Evt[] {
+  const oct0 = Number(depuis.slice(-1));
+  let i = degres.indexOf(depuis.slice(0, -1));
+  let oct = oct0;
+  const ordre = (x: string) => DEMI_TONS[x[0]!]! + (x[1] === '#' ? 1 : x[1] === 'b' ? -1 : 0);
+  const sortie: Evt[] = [];
+  for (let k = 0; k < n; k++) {
+    sortie.push([degres[i]! + oct, valeur, force]);
+    const j = (i + sens + degres.length) % degres.length;
+    if (sens < 0 && ordre(degres[j]!) > ordre(degres[i]!)) oct--;
+    if (sens > 0 && ordre(degres[j]!) < ordre(degres[i]!)) oct++;
+    i = j;
+  }
+  return sortie;
+}
+
+export const dureePartie = (p: { notes: Evt[] }) => p.notes.reduce((s, [, d]) => s + d, 0);
+
+async function jouerParties(parties: Partie[], noire: number, pause: () => Promise<void>): Promise<Son> {
+  const duree = Math.max(...parties.map(dureePartie)) * noire;
+  const son = vide(duree + 3.5);
+  const poser = poseur(son, false);
+  let graine = 1;
+  for (const p of parties) {
+    let temps = 0;
+    p.notes.forEach(([quoi, d, force = 1], i) => {
+      const fin = i === p.notes.length - 1;
+      const s = d * noire + (fin ? 1.2 : 0);
+      if (quoi)
+        for (const nom of quoi.split('+')) {
+          const f = frequence(nom);
+          if (p.instrument === 'clavecin') poser(temps * noire, 2, p.volume * force, p.place, clavecin(f, graine++));
+          else poser(temps * noire, s + 0.02, p.volume * force, p.place, cordes(f, s, graine++, Boolean(p.detache) && !fin));
+        }
+      temps += d;
+    });
+    await pause();
+  }
+  return finir(son, 1, pause);
+}
+
+// L'Hiver (fa mineur, Allegro non molto) : on grelotte. Des croches battues qui s'empilent une partie après
+// l'autre, en dissonances qui frissonnent ; le premier violon tremble sur ses notes tenues ; puis la cadence, et
+// une grande descente glacée.
+const NOIRE_HIVER = 60 / 84;
+export const PIECE_HIVER: Partie[] = [
+  {
+    instrument: 'cordes', volume: 0.2, place: 0.55, detache: true,
+    notes: [...battu('F2+F3', 16, 0.5, 0.55), ...battu('F2+F3', 8, 0.5, 0.75), ...battu('Db3', 8, 0.5, 0.85), ...battu('C3', 8, 0.5, 0.95), ...battu('F2+F3', 8, 0.5, 1), ...battu('C2+C3', 8, 0.5, 1), ['F2+F3', 4, 0.9]],
+  },
+  {
+    instrument: 'cordes', volume: 0.11, place: 0.4, detache: true,
+    notes: [['', 2], ...battu('Ab3', 12, 0.5, 0.6), ...battu('Ab3', 8, 0.5, 0.8), ...battu('F3+Bb3', 8, 0.5, 0.9), ...battu('E3+Bb3', 8, 0.5, 1), ...battu('Ab3+C4', 8, 0.5, 1), ...battu('E3+Bb3', 8, 0.5, 1), ['Ab3+C4', 4, 0.9]],
+  },
+  {
+    instrument: 'cordes', volume: 0.13, place: 0.2, detache: true,
+    notes: [['', 4], ...battu('C4', 4, 0.5, 0.65), ...battu('Db4', 4, 0.5, 0.75), ...battu('C4', 8, 0.5, 0.85), ...battu('Db4+F4', 8, 0.5, 0.95), ...battu('C4+G4', 8, 0.5, 1), ...battu('C4+F4', 8, 0.5, 1), ...battu('C4+G4', 8, 0.5, 1), ['C4+F4', 4, 0.9]],
+  },
+  {
+    // Le premier violon : il entre en tremblant (des doubles rapides sur deux notes voisines), puis la descente.
+    instrument: 'cordes', volume: 0.24, place: -0.25,
+    notes: [
+      ['', 8],
+      ...fois(16, [['E5', 0.125, 0.7], ['F5', 0.125, 0.7]]),
+      ...fois(16, [['Ab5', 0.125, 0.85], ['Bb5', 0.125, 0.85]]),
+      ...fois(16, [['E5', 0.125, 0.95], ['F5', 0.125, 0.95]]),
+      ...fois(16, [['C6', 0.125, 1], ['Db6', 0.125, 1]]),
+      ...gamme(['F', 'G', 'Ab', 'Bb', 'C', 'Db', 'E'], 'F6', 15, 0.25, -1),
+      ['F4', 0.25],
+      ['F4+Ab4+C5', 4, 0.9],
+    ],
+  },
+  { instrument: 'clavecin', volume: 0.1, place: 0.1, notes: [['', 8], ['F3+Ab3+C4', 4], ['Db3+F3+Bb3', 4], ['C3+E3+G3+Bb3', 4], ['F3+Ab3+C4', 4], ['C3+E3+G3+Bb3', 4], ['F2+F3+Ab3+C4', 4]] },
+];
+
+// L'Été (sol mineur, Presto, l'orage) : tout l'orchestre en trémolo sur un sol, puis les gammes qui dévalent,
+// les éclairs en arpèges, et l'accord final. Trois temps par mesure.
+const NOIRE_ETE = 60 / 150;
+const GAMME_SOL = ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F#'];
+export const PIECE_ETE: Partie[] = [
+  {
+    instrument: 'cordes', volume: 0.26, place: -0.25, detache: true,
+    notes: [
+      ...battu('G4', 12, 0.25, 0.75), ...battu('G4', 12, 0.25, 1),
+      ...gamme(GAMME_SOL, 'G6', 22, 0.25, -1), ['A4', 0.25], ['G4', 0.25],
+      ...battu('D5', 12, 0.25, 0.8), ...battu('D5', 12, 0.25, 1),
+      ...gamme(GAMME_SOL, 'D6', 22, 0.25, -1), ['F#4', 0.25], ['G4', 0.25],
+      ...fois(2, [['G5', 0.25], ['D5', 0.25], ['Bb4', 0.25], ['G4', 0.25], ['Bb4', 0.25], ['D5', 0.25]]),
+      ...fois(2, [['F#5', 0.25], ['D5', 0.25], ['A4', 0.25], ['F#4', 0.25], ['A4', 0.25], ['D5', 0.25]]),
+      ...gamme(GAMME_SOL, 'G6', 12, 0.25, -1), ...gamme(GAMME_SOL, 'G5', 11, 0.25, -1), ['F#4', 0.25],
+      ['G4', 3, 0.95],
+    ],
+  },
+  {
+    instrument: 'cordes', volume: 0.15, place: 0.2, detache: true,
+    notes: [
+      ...battu('G3+D4', 24, 0.25, 0.85), ...battu('Bb3+D4', 24, 0.25, 0.9),
+      ...battu('A3+D4', 24, 0.25, 0.9), ...battu('A3+C4', 24, 0.25, 0.95),
+      ...battu('G3+Bb3', 12, 0.25), ...battu('F#3+A3', 12, 0.25),
+      ...battu('G3+Bb3', 12, 0.25), ...battu('F#3+C4', 12, 0.25),
+      ['G3+Bb3+D4', 3, 0.95],
+    ],
+  },
+  {
+    instrument: 'cordes', volume: 0.2, place: 0.55, detache: true,
+    notes: [...battu('G2+G3', 24, 0.25, 0.9), ...battu('G2+G3', 24, 0.25), ...battu('F#2+D3', 24, 0.25), ...battu('D2+D3', 24, 0.25), ...battu('G2', 12, 0.25), ...battu('D2', 12, 0.25), ...battu('Eb2', 12, 0.25), ...battu('D2', 12, 0.25), ['G1+G2', 3, 0.95]],
+  },
+  { instrument: 'clavecin', volume: 0.09, place: 0.1, notes: [...fois(4, [['G3+Bb3+D4', 3]]), ...fois(4, [['D3+F#3+A3', 3]]), ['G3+Bb3+D4', 3], ['D3+F#3+A3', 3], ['C3+Eb3+G3', 3], ['D3+F#3+C4', 3], ['G2+G3+Bb3+D4', 3]] },
+];
+
+// L'Automne (fa majeur, Allegro) : la danse des paysans aux vendanges. Une phrase de trois mesures, tonique et
+// dominante en croches, énoncée forte puis reprise piano en écho, et la cadence.
+const NOIRE_AUTOMNE = 60 / 112;
+const PHRASE_AUTOMNE = (f: number): Evt[] => [
+  ['A5', 0.5, f], ['A5', 0.5, f], ['A5', 0.5, f], ['G5', 0.25, f], ['F5', 0.25, f], ['C6', 1, f], ['C6', 0.5, f], ['A5', 0.5, f],
+  ['G5', 0.5, f], ['G5', 0.5, f], ['G5', 0.5, f], ['F5', 0.25, f], ['E5', 0.25, f], ['Bb5', 1, f], ['Bb5', 0.5, f], ['G5', 0.5, f],
+  ['A5', 0.5, f], ['C6', 0.5, f], ['Bb5', 0.5, f], ['A5', 0.5, f], ['G5', 0.5, f], ['E5', 0.5, f], ['F5', 1, f],
+];
+const BASSE_AUTOMNE = (f: number): Evt[] => [...battu('F3', 8, 0.5, f), ...battu('C3', 8, 0.5, f), ...battu('F3', 4, 0.5, f), ...battu('C3', 2, 0.5, f), ['F2+F3', 1, f]];
+export const PIECE_AUTOMNE: Partie[] = [
+  { instrument: 'cordes', volume: 0.3, place: -0.25, detache: true, notes: [...PHRASE_AUTOMNE(1), ...PHRASE_AUTOMNE(0.42), ['A5', 0.5], ['G5', 0.5], ['F5', 0.5], ['E5', 0.5], ['F5', 4, 0.85]] },
+  { instrument: 'cordes', volume: 0.16, place: 0.2, detache: true, notes: [...PHRASE_AUTOMNE(1).map(([n, d, f]) => [n ? tierceDessousFa(n) : n, d, f] as Evt), ...PHRASE_AUTOMNE(0.42).map(([n, d, f]) => [n ? tierceDessousFa(n) : n, d, f] as Evt), ['F5', 0.5], ['E5', 0.5], ['D5', 0.5], ['C5', 0.5], ['A4+C5', 4, 0.85]] },
+  { instrument: 'cordes', volume: 0.19, place: 0.55, detache: true, notes: [...BASSE_AUTOMNE(1), ...BASSE_AUTOMNE(0.45), ...battu('C3', 4, 0.5), ['F2+F3', 4, 0.85]] },
+  { instrument: 'cordes', volume: 0.08, place: 0.4, notes: [['A4+C5', 4], ['G4+Bb4', 4], ['A4+C5', 2], ['G4+C5', 1], ['A4', 1, 1], ['A4+C5', 4, 0.45], ['G4+Bb4', 4, 0.45], ['A4+C5', 2, 0.45], ['G4+C5', 1, 0.45], ['A4', 1, 0.45], ['G4+Bb4', 2], ['A4+C5', 4, 0.85]] },
+  { instrument: 'clavecin', volume: 0.1, place: 0.1, notes: [...fois(2, [['F3+A3+C4', 2], ['F3+A3+C4', 2], ['C3+E3+G3+Bb3', 2], ['C3+E3+G3+Bb3', 2], ['F3+A3+C4', 2], ['C3+E3+G3', 1], ['F3+A3+C4', 1]]), ['C3+E3+G3+Bb3', 2], ['F2+F3+A3+C4', 4]] },
+];
+/** La tierce au-dessous, dans la gamme de fa majeur. */
+function tierceDessousFa(nom: string): string {
+  const g = ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'];
+  const oct = Number(nom.slice(-1));
+  const i = g.indexOf(nom.slice(0, -1));
+  const n = g[(i + 5) % 7]!;
+  const ordre = (x: string) => DEMI_TONS[x[0]!]! + (x[1] === 'b' ? -1 : 0);
+  return n + (ordre(n) > ordre(nom.slice(0, -1)) ? oct - 1 : oct);
+}
+
+/** La saison d'un monde, selon son aspect. */
+export function saisonDe(sorte: string | undefined): Saison {
+  if (sorte === 'glacee') return 'hiver';
+  if (sorte === 'desertique' || sorte === 'luxuriante') return 'ete';
+  if (sorte === 'volcanique' || sorte === 'lune') return 'automne';
+  return 'printemps';
+}
+
+/** Compose la saison voulue. */
+export function composerSaison(s: Saison, pause: () => Promise<void> = suite): Promise<Son> {
+  if (s === 'hiver') return jouerParties(PIECE_HIVER, NOIRE_HIVER, pause);
+  if (s === 'ete') return jouerParties(PIECE_ETE, NOIRE_ETE, pause);
+  if (s === 'automne') return jouerParties(PIECE_AUTOMNE, NOIRE_AUTOMNE, pause);
+  return composerPrintemps(pause);
+}
+export const NOIRES_SAISONS = { hiver: NOIRE_HIVER, ete: NOIRE_ETE, automne: NOIRE_AUTOMNE } as const;

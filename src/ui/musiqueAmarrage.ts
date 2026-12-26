@@ -1,9 +1,9 @@
 // 6.94 : la musique de l'amarrage. Dès que l'amarrage automatique commence, une musique classique : Le Printemps
-// de Vivaldi, joué par un petit orchestre calculé (domaine/melodie.ts, composerPrintemps), ou la musique que l'on
+// de Vivaldi (6.95 : ou la saison qui va au monde que garde la station), joué par un petit orchestre calculé (domaine/melodie.ts, composerPrintemps), ou la musique que l'on
 // a choisie soi-même dans les Réglages (un fichier audio gardé sur l'appareil, jamais ailleurs).
 import type { BaseQuete } from '../donnees/base';
 import { reglages } from '../domaine/reglages';
-import { CADENCE, composerPrintemps, type Son } from '../domaine/melodie';
+import { CADENCE, composerSaison, type Saison, type Son } from '../domaine/melodie';
 import { contexte } from './intemperies';
 
 /** La clé (table meta) de la musique choisie. */
@@ -19,7 +19,16 @@ const VOLUME = 0.7;
 export const APRES_QUAI = 6;
 const FONDU = 4;
 
-let printemps: Promise<AudioBuffer> | undefined;
+/** 6.95 : les quatre saisons, composées une fois chacune pour la séance. */
+const saisons = new Map<Saison, Promise<AudioBuffer>>();
+function saison(a: AudioContext, s: Saison) {
+  let p = saisons.get(s);
+  if (!p) {
+    p = composerSaison(s, souffler).then((x) => tampon(a, x));
+    saisons.set(s, p);
+  }
+  return p;
+}
 let perso: { nom: string; tampon: Promise<AudioBuffer | undefined> } | undefined;
 let voix: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
 
@@ -43,18 +52,18 @@ export async function ecrireMusiquePerso(db: BaseQuete, m: MusiquePerso | undefi
 }
 
 /** Prépare la musique à l'avance (quand la station propose l'amarrage) : la composer prend une seconde ou deux. */
-export function preparerAmarrage(db: BaseQuete) {
+export function preparerAmarrage(db: BaseQuete, quelle: Saison = 'printemps') {
   const a = contexte();
   if (!a || !reglages().musiqueAmarrage) return;
   void lireMusiquePerso(db).then((m) => {
     if (m) {
       if (perso?.nom !== m.nom) perso = { nom: m.nom, tampon: a.decodeAudioData(m.donnees.slice(0)).catch(() => undefined) };
-    } else printemps ??= composerPrintemps(souffler).then((s) => tampon(a, s));
+    } else void saison(a, quelle);
   });
 }
 
 /** L'amarrage commence : la musique aussi. `duree` : le temps jusqu'au quai (en secondes). */
-export async function jouerAmarrage(db: BaseQuete, duree: number) {
+export async function jouerAmarrage(db: BaseQuete, duree: number, quelle: Saison = 'printemps') {
   if (!reglages().musiqueAmarrage) return;
   const a = contexte();
   if (!a) return;
@@ -68,8 +77,7 @@ export async function jouerAmarrage(db: BaseQuete, duree: number) {
     propre = Boolean(b);
   }
   if (!b) {
-    printemps ??= composerPrintemps(souffler).then((s) => tampon(a, s));
-    b = await printemps.catch(() => undefined);
+    b = await saison(a, quelle).catch(() => undefined);
   }
   if (!b) return;
   const source = a.createBufferSource();

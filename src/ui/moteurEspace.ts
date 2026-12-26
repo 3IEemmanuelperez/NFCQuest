@@ -478,9 +478,9 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
         }
       }
 
-      // 2.5. 6.91 : la station (en mètres) : sa roue tourne lentement autour du moyeu.
-      if (sys.station) {
-        const rel = sub(sys.station.pos, s.cam);
+      // 2.5. 6.91 : les stations (en mètres) : leur roue tourne lentement autour du moyeu (6.95 : une par planète).
+      for (const station of sys.stations) {
+        const rel = sub(station.pos, s.cam);
         const d = Math.hypot(rel[0], rel[1], rel[2]);
         if (d < 4000) {
           gl.clear(gl.DEPTH_BUFFER_BIT);

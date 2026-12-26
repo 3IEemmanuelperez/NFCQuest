@@ -1,6 +1,6 @@
 // 6.94 : Le Printemps de Vivaldi, pour l'amarrage aux stations.
 import { describe, expect, it } from 'vitest';
-import { CADENCE, composerPrintemps, DUREE_PRINTEMPS, MELODIE_PRINTEMPS, tierceDessous } from '../src/domaine/melodie';
+import { CADENCE, composerPrintemps, composerSaison, DUREE_PRINTEMPS, dureePartie, MELODIE_PRINTEMPS, PIECE_AUTOMNE, PIECE_ETE, PIECE_HIVER, saisonDe, tierceDessous } from '../src/domaine/melodie';
 import { reglages } from '../src/domaine/reglages';
 
 describe('La musique de l’amarrage (6.94)', () => {
@@ -37,4 +37,25 @@ describe('La musique de l’amarrage (6.94)', () => {
   it('un réglage, coché par défaut', () => {
     expect(reglages().musiqueAmarrage).toBe(true);
   });
+
+  it('6.95 : la saison selon le monde de la station', () => {
+    expect(saisonDe('glacee')).toBe('hiver');
+    expect(saisonDe('desertique')).toBe('ete');
+    expect(saisonDe('luxuriante')).toBe('ete');
+    expect(saisonDe('volcanique')).toBe('automne');
+    expect(saisonDe('tellurique')).toBe('printemps');
+    expect(saisonDe('oceane')).toBe('printemps');
+    expect(saisonDe('gazeuse')).toBe('printemps');
+    expect(saisonDe(undefined)).toBe('printemps');
+  });
+
+  it('6.95 : l’Hiver, l’Été, l’Automne : toutes les parties finissent ensemble, sans fausse note', async () => {
+    for (const piece of [PIECE_HIVER, PIECE_ETE, PIECE_AUTOMNE]) expect(new Set(piece.map(dureePartie)).size).toBe(1);
+    for (const s of ['hiver', 'ete', 'automne'] as const) {
+      const son = await composerSaison(s);
+      expect(son.gauche.length / CADENCE).toBeGreaterThan(14);
+      expect(son.gauche.length / CADENCE).toBeLessThan(30);
+      for (let i = 0; i < son.gauche.length; i += 97) if (!Number.isFinite(son.gauche[i]!)) throw new Error(s);
+    }
+  }, 60_000);
 });

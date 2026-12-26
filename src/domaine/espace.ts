@@ -38,13 +38,15 @@ export interface Systeme {
   corps: Corps[];
   /** 6.87 : le ciel de sa galaxie (l'écharpe, son cœur, son axe ; au loin, la nôtre). */
   ciel?: CielGalaxie;
-  /** 6.91 : la station de stationnement du système, en orbite près d'une planète : on peut s'y amarrer. */
-  station?: Station;
+  /** 6.91 : les stations, en orbite près des planètes : on peut s'y amarrer (6.95 : une par planète). */
+  stations: Station[];
 }
 
 export interface Station {
   id: string;
   nom: string;
+  /** 6.95 : la planète qu'elle garde. */
+  autour: string;
   /** Sa position (km), et son port d'amarrage (km), au bout de son mât. */
   pos: V3;
   port: V3;
@@ -201,8 +203,21 @@ export function genererSysteme(g: number, nomMaison: string | undefined, monde: 
   const a = h() * Math.PI * 2;
   const dist = autour.rayon * 5 + 300;
   const posS: V3 = [autour.pos[0] + Math.cos(a) * dist, autour.pos[1] + autour.rayon * 0.6, autour.pos[2] + Math.sin(a) * dist];
-  const station: Station = { id: `${pre}station`, nom: NOMS_STATIONS[Math.floor(h() * NOMS_STATIONS.length)]!, pos: posS, port: [posS[0] + MAT_STATION, posS[1], posS[2]] };
-  return { graine: g, etoile: { rayon: 2600, couleur: options.etoile ?? [255, 236, 200] }, corps, station, ...(options.ciel ? { ciel: options.ciel } : {}) };
+  const station: Station = { id: `${pre}station`, nom: NOMS_STATIONS[Math.floor(h() * NOMS_STATIONS.length)]!, autour: autour.id, pos: posS, port: [posS[0] + MAT_STATION, posS[1], posS[2]] };
+  // 6.95 : et une station près de chaque autre planète (pas les lunes), avec son propre hasard : les planètes et la
+  // première station restent exactement les mêmes qu'avant.
+  const stations: Station[] = [station];
+  const hs = graine((g ^ 0x51a7) >>> 0);
+  const libres = NOMS_STATIONS.filter((n) => n !== station.nom);
+  for (const c of corps) {
+    if (c.parent || c.id === autour.id) continue;
+    const b = hs() * Math.PI * 2;
+    const d = c.rayon * (c.anneaux ? 3.4 : 5) + 300;
+    const p: V3 = [c.pos[0] + Math.cos(b) * d, c.pos[1] + c.rayon * 0.6, c.pos[2] + Math.sin(b) * d];
+    const nom = libres.length ? libres.splice(Math.floor(hs() * libres.length), 1)[0]! : `${station.nom} ${ROMAINS[stations.length] ?? stations.length + 1}`;
+    stations.push({ id: `${pre}station-${c.id}`, nom, autour: c.id, pos: p, port: [p[0] + MAT_STATION, p[1], p[2]] });
+  }
+  return { graine: g, etoile: { rayon: 2600, couleur: options.etoile ?? [255, 236, 200] }, corps, stations, ...(options.ciel ? { ciel: options.ciel } : {}) };
 }
 
 export const maisonDe = (s: Systeme) => s.corps.find((c) => c.maison)!;
@@ -358,4 +373,14 @@ export function cielDe(c: Corps): Ciel {
   if (c.sorte === 'lune') return { zenith: [0.005, 0.005, 0.012], horizon: [0.04, 0.04, 0.05], sansAir: true };
   const b = c01(c.monde.palette.brume);
   return { zenith: mix(b, [0.05, 0.08, 0.2], 0.55), horizon: mix(b, [1, 1, 1], 0.25) };
+}
+
+/** 6.95 : la station la plus proche (et sa distance, en km). */
+export function stationProche(sys: Pick<Systeme, 'stations'>, pos: V3): { station: Station; dist: number } | undefined {
+  let mieux: { station: Station; dist: number } | undefined;
+  for (const st of sys.stations) {
+    const d = Math.hypot(pos[0] - st.pos[0], pos[1] - st.pos[1], pos[2] - st.pos[2]);
+    if (!mieux || d < mieux.dist) mieux = { station: st, dist: d };
+  }
+  return mieux;
 }

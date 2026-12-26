@@ -1544,6 +1544,13 @@ export const CHAPITRES: Chapitre[] = [
             which replaces Spring and fades out after arrival, or untick the music.
           </li>
           <li>
+            <strong>🛰️ A station for every planet, and the Four Seasons</strong> (6.95): every planet now has its own station in
+            orbit, each with its own name; within sight of a planet, you can always dock and stay at the dock as long as you
+            like, the station serving as a camp. The stations of discovered planets appear in Destinations. The docking music
+            follows the world the station watches over: Vivaldi’s Winter near icy planets, Summer near hot ones (desert, lush),
+            Autumn near volcanic ones, Spring elsewhere.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

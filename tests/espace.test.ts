@@ -7,6 +7,7 @@ import {
   genererSysteme,
   graineDe,
   maisonDe,
+  stationProche,
   MAT_STATION,
   peutSePoserSur,
   plusProche,
@@ -65,10 +66,27 @@ describe('6.84 · l’espace', () => {
   });
 
   it('6.91 : une station dans chaque système, son port au bout du mât, près d’une planète où se poser', () => {
-    const st = sys.station!;
+    const st = sys.stations[0]!;
     expect(st.nom.length).toBeGreaterThan(0);
     expect(Math.hypot(st.port[0] - st.pos[0], st.port[1] - st.pos[1], st.port[2] - st.pos[2])).toBeCloseTo(MAT_STATION, 5);
     const m = maisonDe(sys);
     expect(Math.hypot(st.pos[0] - m.pos[0], st.pos[2] - m.pos[2])).toBeLessThan(m.rayon * 6 + 400);
+  });
+
+  it('6.95 : une station près de chaque planète (pas des lunes), chacune son nom ; la première ne change pas', () => {
+    const planetes = sys.corps.filter((c) => !c.parent);
+    expect(sys.stations).toHaveLength(planetes.length);
+    expect(new Set(sys.stations.map((s) => s.nom)).size).toBe(sys.stations.length);
+    expect(new Set(sys.stations.map((s) => s.id)).size).toBe(sys.stations.length);
+    for (const st of sys.stations) {
+      const c = sys.corps.find((x) => x.id === st.autour)!;
+      expect(c.parent).toBeUndefined();
+      const d = Math.hypot(st.pos[0] - c.pos[0], st.pos[1] - c.pos[1], st.pos[2] - c.pos[2]);
+      expect(d).toBeGreaterThan(c.rayon * 2.7);
+      expect(d).toBeLessThan(c.rayon * 6 + 400);
+    }
+    expect(sys.stations[0]!.id).toMatch(/station$/);
+    const st = sys.stations[3]!;
+    expect(stationProche(sys, st.pos)?.station.id).toBe(st.id);
   });
 });
