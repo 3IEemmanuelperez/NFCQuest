@@ -5,6 +5,7 @@
 // la caméra (les distances sont immenses : chaque astre a sa propre profondeur).
 import type { Corps, Systeme, V3 } from '../domaine/espace';
 import { nefVersAerien } from './aerien';
+import { construireMoyeu, construireRoue } from './stationEspace';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 import { construireQuesterprise } from './questerprise';
 
@@ -319,6 +320,8 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
   const tAnneau = tampon(anneau());
   const ceintures = new Map<string, { b: WebGLBuffer; n: number }>();
   for (const c of sys.corps) if (c.asteroides) ceintures.set(c.id, tampon(ceinture(c)));
+  const tRoue = tampon(construireRoue());
+  const tMoyeu = tampon(construireMoyeu());
   const vaisseaux = new Map<string, { b: WebGLBuffer; n: number }>();
   const vaisseau = (style: string) => {
     let v = vaisseaux.get(style);
@@ -472,6 +475,41 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
           gl.drawArrays(gl.TRIANGLES, 0, tAnneau.n / 2);
           gl.depthMask(true);
           gl.disable(gl.BLEND);
+        }
+      }
+
+      // 2.5. 6.91 : la station (en mètres) : sa roue tourne lentement autour du moyeu.
+      if (sys.station) {
+        const rel = sub(sys.station.pos, s.cam);
+        const d = Math.hypot(rel[0], rel[1], rel[2]);
+        if (d < 4000) {
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          const vpS = mult(perspective(s.champ, asp, Math.max(0.001, (d - 1.3) * 0.25), d + 1.5), vue);
+          gl.useProgram(maille.p);
+          gl.uniformMatrix4fv(maille.u('uVP'), false, vpS);
+          gl.uniform3fv(maille.u('uSoleilDir'), soleilVue);
+          gl.uniform3fv(maille.u('uCoulEtoile'), coulEtoile);
+          const k = 0.001;
+          const a = s.t * 0.035;
+          for (const [t, ang] of [
+            [tMoyeu, 0],
+            [tRoue, a],
+          ] as const) {
+            const c = Math.cos(ang) * k;
+            const sn = Math.sin(ang) * k;
+            gl.uniformMatrix4fv(maille.u('uModel'), false, new Float32Array([c, 0, sn, 0, 0, k, 0, 0, -sn, 0, c, 0, rel[0], rel[1], rel[2], 1]));
+            gl.bindBuffer(gl.ARRAY_BUFFER, t.b);
+            lier(
+              maille,
+              [
+                ['aPos', 3, 0],
+                ['aNor', 3, 12],
+                ['aCol', 4, 24],
+              ],
+              40,
+            );
+            gl.drawArrays(gl.TRIANGLES, 0, t.n / 10);
+          }
         }
       }
 

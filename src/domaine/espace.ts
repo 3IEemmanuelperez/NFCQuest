@@ -38,7 +38,23 @@ export interface Systeme {
   corps: Corps[];
   /** 6.87 : le ciel de sa galaxie (l'écharpe, son cœur, son axe ; au loin, la nôtre). */
   ciel?: CielGalaxie;
+  /** 6.91 : la station de stationnement du système, en orbite près d'une planète : on peut s'y amarrer. */
+  station?: Station;
 }
+
+export interface Station {
+  id: string;
+  nom: string;
+  /** Sa position (km), et son port d'amarrage (km), au bout de son mât. */
+  pos: V3;
+  port: V3;
+}
+
+/** 6.91 : la longueur du mât d'amarrage d'une station (km) : le port est au bout. */
+export const MAT_STATION = 1.15;
+/** 6.91 : à moins de tant de kilomètres d'une station, on propose de s'amarrer. */
+export const PORTEE_AMARRAGE = 60;
+const NOMS_STATIONS = ['Pénélope', 'Ithaque', 'Télémaque', 'Nausicaa', 'Calypso', 'Argos', 'Circé', 'Éole', 'Mentor', 'Euryclée'];
 
 export interface CielGalaxie {
   voie: Rgb;
@@ -66,6 +82,8 @@ export interface EtatEspace {
   lieux: Record<string, string>;
   /** Le style du vaisseau. */
   style: string;
+  /** 6.91 : amarrés à une station (son identifiant) : le vaisseau est au port, la station sert de camp. */
+  amarre?: string;
   /** 6.87 : la galaxie où l'on est (absente : la nôtre), celles déjà visitées, un saut en cours, et la sortie
    * d'hyperespace toute fraîche (pour l'annoncer). */
   galaxie?: string;
@@ -178,7 +196,13 @@ export function genererSysteme(g: number, nomMaison: string | undefined, monde: 
       });
     }
   }
-  return { graine: g, etoile: { rayon: 2600, couleur: options.etoile ?? [255, 236, 200] }, corps, ...(options.ciel ? { ciel: options.ciel } : {}) };
+  // 6.91 : la station, en orbite haute près d'une planète où l'on peut se poser (la nôtre, chez nous).
+  const autour = corps.find((c) => c.maison) ?? corps.find((c) => c.posable && !c.parent) ?? corps[0]!;
+  const a = h() * Math.PI * 2;
+  const dist = autour.rayon * 5 + 300;
+  const posS: V3 = [autour.pos[0] + Math.cos(a) * dist, autour.pos[1] + autour.rayon * 0.6, autour.pos[2] + Math.sin(a) * dist];
+  const station: Station = { id: `${pre}station`, nom: NOMS_STATIONS[Math.floor(h() * NOMS_STATIONS.length)]!, pos: posS, port: [posS[0] + MAT_STATION, posS[1], posS[2]] };
+  return { graine: g, etoile: { rayon: 2600, couleur: options.etoile ?? [255, 236, 200] }, corps, station, ...(options.ciel ? { ciel: options.ciel } : {}) };
 }
 
 export const maisonDe = (s: Systeme) => s.corps.find((c) => c.maison)!;

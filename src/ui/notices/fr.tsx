@@ -1549,6 +1549,14 @@ export const CHAPITRES: Chapitre[] = [
             et la météo du moment tombe sur le camp.
           </li>
           <li>
+            <strong>🛰️ Les stations</strong> (6.91). Chaque système (le nôtre comme ceux des autres galaxies) a sa station de
+            stationnement, en orbite près d’une planète : une grande roue habitée qui tourne lentement autour de son moyeu,
+            ses fenêtres allumées, ses panneaux solaires, et un long mât d’amarrage balisé de feux. Elle figure dans les
+            « Destinations ». À son approche, une fenêtre propose de s’amarrer : le vaisseau calcule sa trajectoire,
+            s’approche tout seul et s’amarre au port, au bout du mât. Amarrés, la station sert de camp ; « Larguer les
+            amarres » rend la main.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

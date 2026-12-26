@@ -1551,6 +1551,13 @@ export const CHAPITRES: Chapitre[] = [
             momento cae sobre el campamento.
           </li>
           <li>
+            <strong>🛰️ Las estaciones</strong> (6.91). Cada sistema (el nuestro y los de otras galaxias) tiene su estación de
+            atraque, en órbita cerca de un planeta: una gran rueda habitada que gira despacio alrededor de su eje, sus ventanas
+            encendidas, sus paneles solares y un largo mástil de atraque balizado con luces. Figura en los «Destinos». Al
+            acercarse, una ventana propone atracar: la nave calcula su trayectoria, se acerca sola y atraca en el puerto, al
+            final del mástil. Atracados, la estación sirve de campamento; «Soltar amarras» devuelve el mando.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -7,6 +7,7 @@ import {
   genererSysteme,
   graineDe,
   maisonDe,
+  MAT_STATION,
   peutSePoserSur,
   plusProche,
   vitesse,
@@ -61,5 +62,13 @@ describe('6.84 · l’espace', () => {
     const autre = sys.corps.find((c) => !c.maison && !c.parent)!;
     const e = { pos: [autre.pos[0] + autre.rayon * 3, autre.pos[1], autre.pos[2]] as [number, number, number], decouvertes: [] as string[] };
     expect(aDecouvrir(sys, e).map((c) => c.id)).toContain(autre.id);
+  });
+
+  it('6.91 : une station dans chaque système, son port au bout du mât, près d’une planète où se poser', () => {
+    const st = sys.station!;
+    expect(st.nom.length).toBeGreaterThan(0);
+    expect(Math.hypot(st.port[0] - st.pos[0], st.port[1] - st.pos[1], st.port[2] - st.pos[2])).toBeCloseTo(MAT_STATION, 5);
+    const m = maisonDe(sys);
+    expect(Math.hypot(st.pos[0] - m.pos[0], st.pos[2] - m.pos[2])).toBeLessThan(m.rayon * 6 + 400);
   });
 });

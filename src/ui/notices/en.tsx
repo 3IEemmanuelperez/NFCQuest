@@ -1512,6 +1512,13 @@ export const CHAPITRES: Chapitre[] = [
             ground follows the journey (snow, sand, rock, grass), and the current weather falls on the camp.
           </li>
           <li>
+            <strong>🛰️ Stations</strong> (6.91). Every system (ours as well as those of other galaxies) has its docking
+            station, in orbit near a planet: a great inhabited wheel slowly turning around its hub, its lit windows, its solar
+            panels, and a long docking mast marked with lights. It is listed in “Destinations”. As you approach, a window offers
+            to dock: the ship computes its trajectory, approaches on its own and docks at the port, at the end of the mast.
+            Once docked, the station serves as camp; “Undock” hands control back.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
