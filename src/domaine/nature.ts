@@ -80,6 +80,8 @@ export interface Nature {
   merVol?: VolMer;
   /** 6.96 : un désert : de grandes dunes de sable, pas d'eau, pas d'arbres ; la caravane posée sur un reg. */
   desert?: boolean;
+  /** 6.99 : on pilote son propre vaisseau du Garage (son id) ; il vole comme l'USS Questerprise. */
+  vaisseauPerso?: string;
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */

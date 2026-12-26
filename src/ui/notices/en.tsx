@@ -1573,6 +1573,13 @@ export const CHAPITRES: Chapitre[] = [
             full screen. Up to 60,000 triangles. Your ship deserves care, inside and out.
           </li>
           <li>
+            <strong>🛸 Your own ship, at the controls</strong> (6.99): at the airfield, after the USS Questerprise and the two
+            corsairs, ‹ › offers the Garage ships that have a 3D model (spacecraft family). Board it: it takes off, flies and
+            lands like the USS Questerprise, at its own size (the camera pulls back or closes in accordingly), then “Head into
+            space”: you fly it there, seen from behind, to the stations and planets. If it has an imported interior,
+            “Interior” takes you aboard, in flight as in space; otherwise the button does not appear.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

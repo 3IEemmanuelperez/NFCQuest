@@ -15,6 +15,8 @@ import { astres, astresMaintenant, EscaleDuCiel, peindreBoussole, tempsEnMer } f
 import { doitRecentrer, ileSous, ilePlusProche, natureDeMer, versMer } from '../domaine/volMer';
 import type { Navigation } from '../domaine/navigation';
 import { cielActuel } from './cielVivant';
+import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
+import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
 import { nouvelleAscension } from '../domaine/bivouac';
@@ -39,7 +41,9 @@ export const ALLURES_QUESTERPRISE = [0, 60, 150, 300] as const;
 export const ALLURES_MONTGOLFIERE = [0, 8, 15, 25] as const;
 
 /** 6.78 : le nom d'un vaisseau de l'espace, sous ses formes (en tête de phrase, dans la phrase, « du », le titre). */
-export function nomsVaisseau(style: StyleZep): Record<'Vaisseau' | 'vaisseau' | 'duVaisseau' | 'titre', string> {
+export function nomsVaisseau(style: StyleZep, perso?: string): Record<'Vaisseau' | 'vaisseau' | 'duVaisseau' | 'titre', string> {
+  // 6.99 : son propre vaisseau, par son nom.
+  if (perso) return { Vaisseau: t('qst.perso.Le', { nom: perso }), vaisseau: t('qst.perso.le', { nom: perso }), duVaisseau: t('qst.perso.du', { nom: perso }), titre: perso };
   const st = style === 'etoiles' || style === 'ombres' ? style : 'questerprise';
   return {
     Vaisseau: t(`qst.nom.${st}.Le` as 'qst.titre'),
@@ -52,10 +56,10 @@ export function nomsVaisseau(style: StyleZep): Record<'Vaisseau' | 'vaisseau' | 
 export const prefixeDirigeable = (style: StyleZep | undefined): 'zep' | 'qst' | 'mgf' =>
   style && VAISSEAUX_PILOTES.includes(style) ? 'qst' : style === 'montgolfiere' ? 'mgf' : 'zep';
 /** La ligne du journal quand la Compagnie embarque. */
-export function journalEmbarque(appareil: 'zep' | 'avion', style: StyleZep | undefined, nom: string): string {
+export function journalEmbarque(appareil: 'zep' | 'avion', style: StyleZep | undefined, nom: string, perso?: string): string {
   if (appareil === 'avion') return t('avion.journalEmbarque', { nom });
   const pre = prefixeDirigeable(style);
-  return t(`${pre}.journalEmbarque` as 'zep.journalEmbarque', { nom, ...(pre === 'qst' ? nomsVaisseau(style!) : {}) } as never);
+  return t(`${pre}.journalEmbarque` as 'zep.journalEmbarque', { nom, ...(pre === 'qst' ? nomsVaisseau(style!, vaisseauPerso(perso)?.nom) : {}) } as never);
 }
 /** La hauteur de croisière au-dessus du relief, en mètres ; la nacelle touche le sol à 16 m sous le centre. */
 export const CROISIERE = 170;
@@ -155,7 +159,12 @@ export function PartieZeppelin({
   const M = !A && nat.zepStyle === 'montgolfiere';
   const pre = A ? 'avion' : prefixeDirigeable(nat.zepStyle);
   const k = (cle: string) => `${pre}.${cle}` as 'zep.decollage';
-  const noms = Q ? nomsVaisseau(nat.zepStyle!) : {};
+  // 6.99 : son propre vaisseau (chargé du Garage, s'il ne l'est pas encore).
+  const [, persoPret] = useState(0);
+  useEffect(() => {
+    if (nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)) void chargerVaisseauxPerso(base).then(() => persoPret((x) => x + 1));
+  }, []);
+  const noms = Q ? nomsVaisseau(nat.zepStyle!, vaisseauPerso(nat.vaisseauPerso)?.nom) : {};
   /** Un texte de ce qu'on pilote, avec le nom du vaisseau s'il en faut un. */
   const tq = (cle: string, v: Record<string, string | number> = {}) => t(k(cle), { ...noms, ...v } as never);
   const z0: { x: number; y: number; cap: number; pose: boolean; alt?: number } = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
@@ -563,9 +572,11 @@ export function PartieZeppelin({
         if (Math.abs(cam.yaw - b.yaw) < 0.005 && Math.abs(cam.haut - b.haut) < 0.005 && Math.abs(cam.dist - b.dist) < 0.5) cam.retour = false;
       }
       const regard = camCap + Math.PI + cam.yaw;
-      const cx = v.x + Math.cos(regard) * cam.dist * Math.cos(cam.haut);
-      const cz = v.z + Math.sin(regard) * cam.dist * Math.cos(cam.haut);
-      let cy = Math.max(v.y + Math.sin(cam.haut) * cam.dist + 6, solEn(nat, cx, cz) + 12);
+      // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
+      const dcam = cam.dist * (A ? 1 : echelleCamera(nat.vaisseauPerso));
+      const cx = v.x + Math.cos(regard) * dcam * Math.cos(cam.haut);
+      const cz = v.z + Math.sin(regard) * dcam * Math.cos(cam.haut);
+      let cy = Math.max(v.y + Math.sin(cam.haut) * dcam + 6, solEn(nat, cx, cz) + 12);
       // Une colline entre la caméra et le zeppelin ? La caméra monte d'autant (on doit toujours le voir).
       for (const f of [0.25, 0.5, 0.75]) {
         const g = solEn(nat, cx + (v.x - cx) * f, cz + (v.z - cz) * f) + 14;
@@ -580,7 +591,7 @@ export function PartieZeppelin({
         const f: [number, number] = [Math.cos(v.cap), Math.sin(v.cap)];
         const r: [number, number] = [-Math.sin(v.cap), Math.cos(v.cap)];
         const rg = regardDe(vis);
-        const o = ORIGINE_INTERIEUR[vis.type];
+        const o = vis.perso ? ([0, 0, 0] as V3) : ORIGINE_INTERIEUR[vis.type];
         const p = versMonde([o[0] + rg.oeil[0], o[1] + rg.oeil[1], o[2] + rg.oeil[2]], f, r);
         const d = versMonde(rg.dir, f, r);
         const cam: V3 = [v.x + p[0], v.y + p[1], v.z + p[2]];
@@ -617,6 +628,7 @@ export function PartieZeppelin({
         zep: { pos: [v.x, v.y, v.z], cap: v.cap, tangage, roulis, helices },
         appareil,
         zepStyle: nat.zepStyle ?? 'moderne',
+        ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
         ...(gare ? { gare } : {}),
         // L'ombre s'efface avec la hauteur (et la nuit, et sous les nuages).
         ombre: Math.max(0, 0.55 - (v.y - sol) / (A ? 500 : 900)) * (1 - as.nuit) * (1 - mt.gris * 0.8),
@@ -626,7 +638,7 @@ export function PartieZeppelin({
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
       moteur.dessiner(scene, L, H);
       if (dedansVue)
-        dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s }, L, H);
+        dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s, ...(vis.perso ? { lampes: LAMPES_VAISSEAU } : {}) }, L, H);
       const b = boussole.current?.getContext('2d');
       if (b) peindreBoussole(b, v.cap + Math.PI / 2);
       if (ms - affiche > 250) {
@@ -860,12 +872,16 @@ export function PartieZeppelin({
       <div class="rangee marine-options">
         <button
           class="choix mini"
+          hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
           onClick={() => {
             barre.current = 0;
+            // 6.99 : son propre vaisseau : son intérieur importé.
+            const perso = vaisseauPerso(nat.vaisseauPerso);
+            if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
             entrer(visite.current);
             setDedans(true);
             setFondu((x) => x + 1);
-            const bienvenue = t('interieur.bienvenue', { lieu: t(`interieur.nom.${visite.current.type}` as 'interieur.nom.dirigeable') });
+            const bienvenue = t('interieur.bienvenue', { lieu: perso ? perso.nom : t(`interieur.nom.${visite.current.type}` as 'interieur.nom.dirigeable') });
             setMessage(bienvenue);
             setTimeout(() => setMessage((m) => (m === bienvenue ? undefined : m)), 4500);
           }}
@@ -944,16 +960,29 @@ export function ChoixEnvol({
   onRepartir,
 }: {
   nat: Nature;
-  /** On prend l'un (de sa place au terrain), dans le style choisi. */
-  onChoisir: (appareil: 'zep' | 'avion', style: StyleZep, place: PlaceEnvol) => void;
+  /** On prend l'un (de sa place au terrain), dans le style choisi ; 6.99 : ou son propre vaisseau (son id). */
+  onChoisir: (appareil: 'zep' | 'avion', style: StyleZep, place: PlaceEnvol, perso?: string) => void;
   onRepartir: () => void;
 }) {
-  const [style, setStyle] = useState<StyleZep>(nat.zepStyle ?? 'moderne');
+  // 6.99 : après nos dirigeables et nos vaisseaux, ceux du Garage qui ont un modèle 3D.
+  const [persos, setPersos] = useState<VaisseauPerso[]>([]);
+  useEffect(() => {
+    void chargerVaisseauxPerso(base).then(setPersos);
+  }, []);
+  const choix: { style: StyleZep; perso?: VaisseauPerso }[] = [...STYLES_ENVOL.map((style) => ({ style })), ...persos.map((perso) => ({ style: 'questerprise' as StyleZep, perso }))];
+  const [i, setI] = useState(() => Math.max(0, STYLES_ENVOL.indexOf(nat.zepStyle ?? 'moderne')));
+  useEffect(() => {
+    if (!nat.vaisseauPerso) return;
+    const k = persos.findIndex((p) => p.id === nat.vaisseauPerso);
+    if (k >= 0) setI(STYLES_ENVOL.length + k);
+  }, [persos]);
+  const actuel = choix[i % choix.length]!;
+  const style = actuel.style;
   const loin = (p: { x: number; y: number } | undefined) => !p || Math.hypot(p.x - nat.px, p.y - nat.py) > AU_TERRAIN;
   const zep = nat.zep?.pose && !loin(nat.zep) ? nat.zep : undefined;
   const av = nat.av?.pose && !loin(nat.av) ? nat.av : undefined;
   const place = (p: { x: number; y: number; cap: number }): PlaceEnvol => ({ x: p.x, y: p.y, cap: p.cap });
-  const changer = (pas: number) => setStyle((s) => STYLES_ENVOL[(STYLES_ENVOL.indexOf(s) + pas + STYLES_ENVOL.length) % STYLES_ENVOL.length]!);
+  const changer = (pas: number) => setI((x) => (((x + pas) % choix.length) + choix.length) % choix.length);
   return (
     <div class="carte envol">
       <p class="meteo-titre">{t('envol.titre')}</p>
@@ -965,13 +994,13 @@ export function ChoixEnvol({
                 ‹
               </button>
               <span class="envol-nom">
-                {VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {t(NOM_STYLE[style])}
+                {VAISSEAUX_PILOTES.includes(style) ? '🛸' : '🎈'} {actuel.perso ? actuel.perso.nom : t(NOM_STYLE[style])}
               </span>
               <button class="choix mini" aria-label={t('envol.suivant')} onClick={() => changer(1)}>
                 ›
               </button>
             </div>
-            <Bouton onClick={() => onChoisir('zep', style, place(zep))}>{t('envol.prendre')}</Bouton>
+            <Bouton onClick={() => onChoisir('zep', style, place(zep), actuel.perso?.id)}>{t('envol.prendre')}</Bouton>
           </div>
         )}
         {av && (

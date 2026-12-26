@@ -8,6 +8,7 @@ import { nefVersAerien } from './aerien';
 import { construireMoyeu, construireRoue } from './stationEspace';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 import { construireQuesterprise } from './questerprise';
+import { vaisseauPerso } from './vaisseauxPerso';
 
 type M4 = Float32Array;
 
@@ -326,7 +327,10 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
   const vaisseau = (style: string) => {
     let v = vaisseaux.get(style);
     if (!v) {
-      const f = style === 'etoiles' ? construireQuestOfTheStars() : style === 'ombres' ? construireQuestOfShadows() : construireQuesterprise();
+      // 6.99 : son propre vaisseau (« perso:<id> »), s'il est chargé ; sinon, l'USS Questerprise en attendant.
+      const perso = style.startsWith('perso:') ? vaisseauPerso(style.slice(6)) : undefined;
+      if (style.startsWith('perso:') && !perso) return vaisseau('questerprise');
+      const f = perso ? perso.faces : style === 'etoiles' ? construireQuestOfTheStars() : style === 'ombres' ? construireQuestOfShadows() : construireQuesterprise();
       v = tampon(nefVersAerien(f, 1.25));
       vaisseaux.set(style, v);
     }

@@ -1,0 +1,43 @@
+// 6.99 : ses propres vaisseaux, aux commandes. Les vaisseaux du Garage qui ont un modèle 3D importé se prennent au
+// terrain d'envol comme l'USS Questerprise : on les pilote en vol, puis dans l'espace, à leur taille, et l'on monte
+// dans leur intérieur importé s'ils en ont un. Ce module les garde sous la main (le moteur les lit à chaque image).
+import type { BaseQuete } from '../donnees/base';
+import { listerVehicules } from '../domaine/vehicules';
+import { deplier, METRES_PAR_UNITE, plusLongCote, versNef, type Interieur3D } from '../domaine/modele3d';
+
+export interface VaisseauPerso {
+  id: string;
+  nom: string;
+  /** Ses faces, au format de la Nef (une unité vaut 1,25 m). */
+  faces: Float32Array;
+  /** Son plus long côté, en mètres. */
+  longueur: number;
+  interieur?: Interieur3D;
+}
+
+/** La longueur de l'USS Questerprise (m) : les caméras sont réglées pour lui. */
+export const LONGUEUR_QUESTERPRISE = 94.3;
+
+const cache = new Map<string, VaisseauPerso>();
+
+/** Les vaisseaux à soi qu'on peut piloter : ceux du Garage, de la famille spatiale, avec un modèle 3D. */
+export async function chargerVaisseauxPerso(db: BaseQuete): Promise<VaisseauPerso[]> {
+  const liste: VaisseauPerso[] = [];
+  for (const v of await listerVehicules(db)) {
+    if (v.integre || v.famille !== 'spatial' || !v.modele3d) continue;
+    const t = deplier(v.modele3d);
+    const p: VaisseauPerso = { id: v.id, nom: v.nom, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}) };
+    cache.set(v.id, p);
+    liste.push(p);
+  }
+  return liste;
+}
+
+/** Un vaisseau à soi déjà chargé (ou rien). */
+export const vaisseauPerso = (id: string | undefined): VaisseauPerso | undefined => (id ? cache.get(id) : undefined);
+
+/** Pour les caméras : combien il est plus grand (ou plus petit) que l'USS Questerprise. */
+export function echelleCamera(id: string | undefined): number {
+  const p = vaisseauPerso(id);
+  return p ? Math.max(0.15, Math.min(8, p.longueur / LONGUEUR_QUESTERPRISE)) : 1;
+}

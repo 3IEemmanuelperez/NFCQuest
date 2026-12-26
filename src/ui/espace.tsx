@@ -37,6 +37,8 @@ import { Orbites } from './orbites';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
+import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso } from './vaisseauxPerso';
+import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
 import { saisonDe } from '../domaine/melodie';
 
@@ -88,6 +90,11 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const [destinations, setDestinations] = useState(false);
   const [, rafraichir] = useState(0);
   const visite = useRef(nouvelleVisite(interieurDe('zep', nat.espace!.style)));
+  // 6.99 : son propre vaisseau (chargé du Garage, s'il ne l'est pas encore).
+  const [, persoPret] = useState(0);
+  useEffect(() => {
+    if (nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)) void chargerVaisseauxPerso(base).then(() => persoPret((x) => x + 1));
+  }, []);
   const [dedans, setDedans] = useState(false);
   const [fondu, setFondu] = useState(0);
   const camera = useRef({ yaw: 0, haut: 0.18, glisse: false, x: 0, y: 0 });
@@ -304,21 +311,23 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         // Derrière le vaisseau, un peu au-dessus (le doigt fait tourner la caméra autour de lui).
         const k = camera.current;
         const g = e.cap + Math.PI + k.yaw;
-        const dist = 0.13;
+        // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
+        const ech = echelleCamera(nat.vaisseauPerso);
+        const dist = 0.13 * ech;
         cam = [e.pos[0] + Math.cos(g) * Math.cos(k.haut) * dist + a[0] * 0.0, e.pos[1] + Math.sin(k.haut + e.site * 0.8) * dist, e.pos[2] + Math.sin(g) * Math.cos(k.haut) * dist];
-        const vers: V3 = [e.pos[0] + a[0] * 0.03 - cam[0], e.pos[1] + a[1] * 0.03 - cam[1], e.pos[2] + a[2] * 0.03 - cam[2]];
+        const vers: V3 = [e.pos[0] + a[0] * 0.03 * ech - cam[0], e.pos[1] + a[1] * 0.03 * ech - cam[1], e.pos[2] + a[2] * 0.03 * ech - cam[2]];
         dir = vers;
         if (!k.glisse) k.yaw *= Math.pow(0.4, dt);
       }
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
-      moteur.dessiner({ t: (ms - t0) / 1000, cam, avant: dir, champ, vaisseau: { pos: e.pos, cap: e.cap, site: e.site, style: e.style }, interieur: vis.actif }, L, H);
+      moteur.dessiner({ t: (ms - t0) / 1000, cam, avant: dir, champ, vaisseau: { pos: e.pos, cap: e.cap, site: e.site, style: nat.vaisseauPerso ? `perso:${nat.vaisseauPerso}` : e.style }, interieur: vis.actif }, L, H);
       if (vis.actif) {
         const etoile: V3 = [-e.pos[0], -e.pos[1], -e.pos[2]];
         const l = Math.hypot(...etoile) || 1;
         // Le soleil, dans le repère du vaisseau (à plat).
         const s: V3 = [(etoile[0] * Math.cos(e.cap) + etoile[2] * Math.sin(e.cap)) / l, etoile[1] / l, (-etoile[0] * Math.sin(e.cap) + etoile[2] * Math.cos(e.cap)) / l];
-        dessinerVisite(vis, { soleil: s, coulSoleil: [1, 0.93, 0.8], ciel: [0.05, 0.06, 0.1], nuit: 0.7, t: (ms - t0) / 1000 }, L, H);
+        dessinerVisite(vis, { soleil: s, coulSoleil: [1, 0.93, 0.8], ciel: [0.05, 0.06, 0.1], nuit: 0.7, t: (ms - t0) / 1000, ...(vis.perso ? { lampes: LAMPES_VAISSEAU } : {}) }, L, H);
       }
       if (ms - affiche > 300 && !etat.current.saut) {
         affiche = ms;
@@ -533,8 +542,12 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           <div class="rangee marine-options">
             <button
               class="choix mini"
+              hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
               onClick={() => {
                 tourne.current = { cap: 0, site: 0 };
+                // 6.99 : son propre vaisseau : son intérieur importé.
+                const perso = vaisseauPerso(nat.vaisseauPerso);
+                if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
                 entrer(visite.current);
                 setDedans(true);
                 setFondu((x) => x + 1);

@@ -1617,6 +1617,13 @@ export const CHAPITRES: Chapitre[] = [
             nave se mima, por fuera y por dentro.
           </li>
           <li>
+            <strong>🛸 Tu propia nave, a los mandos</strong> (6.99): en el campo de vuelo, después del USS Questerprise y los
+            dos corsarios, ‹ › propone las naves del Garaje que tienen un modelo 3D (familia espacial). Se embarca: despega,
+            vuela y aterriza como el USS Questerprise, a su tamaño (la cámara retrocede o se acerca en proporción), y luego
+            «Partir al espacio»: se pilota allí, vista por detrás, hasta las estaciones y los planetas. Si tiene un interior
+            importado, «Interior» permite subir a bordo, en vuelo y en el espacio; si no, el botón no aparece.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

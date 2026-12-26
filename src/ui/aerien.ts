@@ -3,6 +3,7 @@
 // zeppelin qui glisse dessus), les forêts, la tour du feu, l'eau qui reflète le ciel ; le zeppelin lui-même,
 // ses hélices qui tournent ; enfin des nuages doux, en billboards, que l'on traverse lentement.
 import { construireQuesterprise } from './questerprise';
+import { vaisseauPerso } from './vaisseauxPerso';
 import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, VAISSEAUX_PILOTES, type Nature, type StyleDirigeable } from '../domaine/nature';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 import type { Teinte } from '../domaine/espace';
@@ -818,6 +819,8 @@ export interface SceneAerienne {
   appareil?: 'zep' | 'avion';
   /** 6.71 : le zeppelin moderne, ou sa version steampunk (6.74 : le Questafière) ; 6.74 : ou l'USS Questerprise. */
   zepStyle?: StyleZep;
+  /** 6.99 : son propre vaisseau du Garage (son id), à la place de l'USS Questerprise. */
+  vaisseauPerso?: string;
   /** 6.70 : l'autre, garé (au sol, ou amarré), s'il est là. */
   gare?: { appareil: 'zep' | 'avion'; pos: V3; cap: number; tangage: number };
   /** L'ombre au sol : sa force (0 à 1). */
@@ -991,6 +994,27 @@ export function armerAerien(
   // 6.78 : la Questagolfière, et les deux corsaires de l'espace (construits à la demande).
   const tMontgolfiere = tampon(construireMontgolfiere());
   const corsaires: Partial<Record<'etoiles' | 'ombres', ReturnType<typeof tampon>>> = {};
+  // 6.99 : les vaisseaux à soi, à leur taille ; posés comme l'USS Questerprise (leur dessous à la même hauteur).
+  let basQuesterprise = 0;
+  {
+    const q = nefVersAerien(construireQuesterprise(), 1.25);
+    for (let i = 1; i < q.length; i += 10) basQuesterprise = Math.min(basQuesterprise, q[i]!);
+  }
+  const persos = new Map<string, ReturnType<typeof tampon>>();
+  const persoDe = (id: string) => {
+    let b = persos.get(id);
+    if (!b) {
+      const p = vaisseauPerso(id);
+      if (!p) return undefined;
+      const f = nefVersAerien(p.faces, 1.25);
+      let bas = Infinity;
+      for (let i = 1; i < f.length; i += 10) bas = Math.min(bas, f[i]!);
+      for (let i = 1; i < f.length; i += 10) f[i] = f[i]! - bas + basQuesterprise;
+      b = tampon(f);
+      persos.set(id, b);
+    }
+    return b;
+  };
   const corsaire = (c: 'etoiles' | 'ombres') => (corsaires[c] ??= tampon(nefVersAerien(c === 'etoiles' ? construireQuestOfTheStars() : construireQuestOfShadows(), 1.25)));
   const tHelice = tampon(construireHelice());
   const tAvion = tampon(construireAvion());
@@ -1099,8 +1123,9 @@ export function armerAerien(
         const st = s.zepStyle ?? 'moderne';
         const vaisseau = quoi === 'zep' && VAISSEAUX_PILOTES.includes(st);
         const ballon = quoi === 'zep' && st === 'montgolfiere';
+        const perso = quoi === 'zep' && s.vaisseauPerso ? persoDe(s.vaisseauPerso) : undefined;
         const corps =
-          quoi === 'avion' ? tAvion : st === 'etoiles' || st === 'ombres' ? corsaire(st) : st === 'questerprise' ? tQuesterprise : ballon ? tMontgolfiere : st === 'steampunk' ? tZepVapeur : tZep;
+          perso ?? (quoi === 'avion' ? tAvion : st === 'etoiles' || st === 'ombres' ? corsaire(st) : st === 'questerprise' ? tQuesterprise : ballon ? tMontgolfiere : st === 'steampunk' ? tZepVapeur : tZep);
         lierMaille(maille, corps.b);
         gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
         // 6.74 : l'anneau-soleil du Questafière, qui tourne autour de l'enveloppe.

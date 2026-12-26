@@ -42,9 +42,14 @@ function pointsDeVue(i: Interieur3D): { pdvs: PointDeVue[]; noms: string[] } {
   };
 }
 
+/** 6.99 : un intérieur importé, prêt pour une visite (au Garage, en vol, dans l'espace). */
+export const persoDeVisite = (i: Interieur3D) => ({ geo: geometrieImportee(i), ...pointsDeVue(i) });
+/** La couleur des lampes d'un vaisseau importé : froide, comme les écrans. */
+export const LAMPES_VAISSEAU: V3 = [0.78, 0.88, 1];
+
 export function VisiteInterieur3D({ interieur, onFermer }: { interieur: Interieur3D; onFermer: () => void }) {
   const visite = useRef<Visite>(nouvelleVisite('spatial')).current;
-  const perso = useMemo(() => ({ geo: geometrieImportee(interieur), ...pointsDeVue(interieur) }), [interieur]);
+  const perso = useMemo(() => persoDeVisite(interieur), [interieur]);
   if (visite.perso !== perso) {
     visite.perso = perso;
     visite.actif = true;
@@ -75,7 +80,7 @@ export function VisiteInterieur3D({ interieur, onFermer }: { interieur: Interieu
         c.height = H;
       }
       dessinerEspace(c, regardDe(visite), etoiles);
-      dessinerVisite(visite, { soleil: SOLEIL, coulSoleil: [1, 0.96, 0.9], ciel: [0.06, 0.07, 0.12], nuit: 0.55, t: maintenant / 1000, lampes: [0.78, 0.88, 1] }, L, H);
+      dessinerVisite(visite, { soleil: SOLEIL, coulSoleil: [1, 0.96, 0.9], ciel: [0.06, 0.07, 0.12], nuit: 0.55, t: maintenant / 1000, lampes: LAMPES_VAISSEAU }, L, H);
     };
     raf = requestAnimationFrame(image);
     return () => cancelAnimationFrame(raf);

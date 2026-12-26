@@ -785,17 +785,19 @@ export function PartieNature({
   const cleTerrain = `${nat.px},${nat.py}`;
   const terrain = (pres || presAvion) && terrainQuitte !== cleTerrain;
   const etages = nat.etages ?? 1;
-  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: StyleDirigeable, place?: PlaceEnvol) => {
+  const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: StyleDirigeable, place?: PlaceEnvol, perso?: string) => {
     // 6.75 : il décolle de là où on l'a vu, au terrain d'envol.
     const pose = place ? { ...place, pose: true } : undefined;
+    // 6.99 : son propre vaisseau, ou pas (on oublie celui d'avant).
+    const { vaisseauPerso: _ancien, ...reste } = d.nature!;
     const x = await enregistrerDonjon(base, {
       ...d,
       nature: {
-        ...d.nature!,
-        ...(appareil === 'avion' ? { aBordAvion: true, ...(pose ? { av: pose } : {}) } : { aBord: true, zepStyle: zepStyle ?? 'moderne', ...(pose ? { zep: pose } : {}) }),
+        ...(appareil === 'zep' ? reste : d.nature!),
+        ...(appareil === 'avion' ? { aBordAvion: true, ...(pose ? { av: pose } : {}) } : { aBord: true, zepStyle: zepStyle ?? 'moderne', ...(pose ? { zep: pose } : {}), ...(perso ? { vaisseauPerso: perso } : {}) }),
       },
     });
-    void noterDonjon(base, journalEmbarque(appareil, zepStyle, d.nom), 'lieu');
+    void noterDonjon(base, journalEmbarque(appareil, zepStyle, d.nom, perso), 'lieu');
     onEmbarquer?.(x, appareil);
   };
   // 6.83 : Bivouac : l'ascension, du massif jusqu'au sommet.
@@ -873,7 +875,7 @@ export function PartieNature({
         <ChoixEnvol
           key={cleTerrain}
           nat={nat}
-          onChoisir={(a, style, place) => void embarquer(a, style, place)}
+          onChoisir={(a, style, place, perso) => void embarquer(a, style, place, perso)}
           onRepartir={() => setTerrainQuitte(cleTerrain)}
         />
       ) : nat.arrive ? (

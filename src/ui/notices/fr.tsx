@@ -1614,6 +1614,13 @@ export const CHAPITRES: Chapitre[] = [
             vaisseau, on le bichonne : dehors comme dedans.
           </li>
           <li>
+            <strong>🛸 Son propre vaisseau, aux commandes</strong> (6.99) : au terrain d’envol, après l’USS Questerprise et les
+            deux corsaires, ‹ › propose les vaisseaux du Garage qui ont un modèle 3D (famille spatiale). On l’embarque, il
+            décolle, vole et se pose comme l’USS Questerprise, à sa taille (la caméra recule ou s’approche d’autant), puis
+            « Partir dans l’espace » : on l’y pilote, de dos, jusqu’aux stations et aux planètes. S’il a un intérieur importé,
+            « Intérieur » y fait monter, en vol comme dans l’espace ; sinon, le bouton n’apparaît pas.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
