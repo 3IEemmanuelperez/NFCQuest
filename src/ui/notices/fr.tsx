@@ -1557,6 +1557,18 @@ export const CHAPITRES: Chapitre[] = [
             amarres » rend la main.
           </li>
           <li>
+            <strong>✶ L’onglet Ciel et le Météograph</strong> (6.92), le module « Ciel et Météograph » de Quest and Dragon. Dans
+            le Grimoire, l’onglet « ✶ Ciel » prend la place du Questadex (qui s’ouvre désormais en bas de l’onglet Quête).
+            On y ouvre le ciel de ce soir, et on apprend les constellations de Questaria en reliant leurs vraies étoiles du
+            doigt : d’abord avec le modèle, puis de mémoire, parmi les étoiles voisines ; les révisions reviennent à intervalles
+            espacés (1, 3, 7, 14, 30 jours). Cinq paliers : Premier regard (le Chariot, l’Étoile du Guet), Les guides (la
+            Couronne Brisée, le Paladin), La lune (sa phase ce soir), L’horloge du ciel (la hauteur de l’Étoile du Guet, votre
+            latitude), Maître du ciel. Un héros de la Compagnie est le guide : il a l’avantage aux jets de Sagesse (Survie) pour
+            s’orienter ou prévoir le temps, par ciel dégagé. Le Météograph se gagne par une quête : déclarez-le gagné, et ses
+            fonctions s’éveillent palier après palier (le ciel étoilé, la lune et sa course, la prévision à une heure, puis à
+            douze heures). Les progrès sont dans les Statistiques, page 3.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

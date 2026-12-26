@@ -116,7 +116,35 @@ export const CONSTELLATIONS: Constellation[] = [
   { id: 'chariot', palier: 1, reel: 'UMa', traces: BIG_DIPPER },
   { id: 'guet', palier: 1, reel: 'UMi', traces: TRACES['UMi']! },
   { id: 'couronne', palier: 2, reel: 'Cas', traces: TRACES['Cas']! },
-  { id: 'paladin', palier: 2, reel: 'Ori', traces: TRACES['Ori']! },
+  // Le Paladin : sa figure à nous, plus simple que le tracé officiel d'Orion (la tête, les épaules, la ceinture,
+  // les pieds) : Meissa, Bételgeuse, Bellatrix, Mintaka, Alnilam, Alnitak, Saïph, Rigel.
+  {
+    id: 'paladin',
+    palier: 2,
+    reel: 'Ori',
+    traces: [
+      [
+        [8879, 741],
+        [8378, 993],
+        [8128, 635],
+      ],
+      [
+        [8879, 741],
+        [8519, -194],
+        [8694, -967],
+      ],
+      [
+        [8128, 635],
+        [8300, -30],
+        [7863, -820],
+      ],
+      [
+        [8300, -30],
+        [8405, -120],
+        [8519, -194],
+      ],
+    ],
+  },
 ];
 
 /** L'équivalent, en heure de la journée « type » des moteurs (le jour de 7 h à 18 h 30, les crépuscules de 5 h à 7 h
@@ -136,4 +164,23 @@ export function heureEquivalente(c: CielReel): number {
   if (hs < 0) return 18.5 + (-hs / 18) * 3;
   if (hs < 6) return 17.6 + ((6 - hs) / 6) * 0.9;
   return Math.min(17.6, 18 - formule);
+}
+
+/** 6.92 : la course de la lune dans les 24 heures qui viennent : quand elle se lève, quand elle se couche (si elle le fait). */
+export function courseDeLaLune(depuis: Date, lieu: Lieu = LIEU_PAR_DEFAUT): { lever?: Date; coucher?: Date } {
+  const hauteur = (t: number) => {
+    const d = joursJ2000(new Date(t));
+    const l = lune(d);
+    return hauteurDe(direction(l.ra, l.dec, tempsSideral(d, lieu.lon), lieu.lat)) - 0.6;
+  };
+  const r: { lever?: Date; coucher?: Date } = {};
+  const pas = 10 * 60000;
+  let avant = hauteur(depuis.getTime());
+  for (let t = depuis.getTime() + pas; t <= depuis.getTime() + 24 * 3600000; t += pas) {
+    const h = hauteur(t);
+    if (avant < 0 && h >= 0 && !r.lever) r.lever = new Date(t);
+    if (avant >= 0 && h < 0 && !r.coucher) r.coucher = new Date(t);
+    avant = h;
+  }
+  return r;
 }

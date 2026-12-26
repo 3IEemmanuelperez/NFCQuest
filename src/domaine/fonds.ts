@@ -5,8 +5,8 @@ import type { BaseQuete } from '../donnees/base';
 import type { Onglet, OngletHaut } from '../ui/navigation';
 import { depuisBase64, versBase64 } from './photos';
 
-export type EcranFond = 'quete' | 'compagnie' | 'bestiaire' | 'questadex' | 'atlas' | 'sorts' | 'combat' | 'regles' | 'des';
-export const ECRANS_FOND: EcranFond[] = ['quete', 'compagnie', 'bestiaire', 'questadex', 'atlas', 'sorts', 'combat', 'regles', 'des'];
+export type EcranFond = 'quete' | 'compagnie' | 'bestiaire' | 'questadex' | 'ciel' | 'atlas' | 'sorts' | 'combat' | 'regles' | 'des';
+export const ECRANS_FOND: EcranFond[] = ['quete', 'compagnie', 'bestiaire', 'questadex', 'ciel', 'atlas', 'sorts', 'combat', 'regles', 'des'];
 
 export interface FondEcran {
   id: EcranFond;

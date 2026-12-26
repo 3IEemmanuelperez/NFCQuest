@@ -1519,6 +1519,17 @@ export const CHAPITRES: Chapitre[] = [
             Once docked, the station serves as camp; “Undock” hands control back.
           </li>
           <li>
+            <strong>✶ The Sky tab and the Meteograph</strong> (6.92), Quest and Dragon’s “Sky and Meteograph” module. In the
+            Grimoire, the “✶ Sky” tab takes the Questadex’s place (which now opens at the bottom of the Quest tab). There you
+            open tonight’s sky, and learn Questaria’s constellations by joining their real stars with your finger: first with
+            the model, then from memory, among the neighbouring stars; reviews come back at spaced intervals (1, 3, 7, 14, 30
+            days). Five tiers: First glance (the Chariot, the Watch Star), The guides (the Broken Crown, the Paladin), The moon
+            (its phase tonight), The sky clock (the Watch Star’s height, your latitude), Master of the sky. One hero of the
+            Company is the guide: advantage on Wisdom (Survival) checks to find the way or forecast the weather, under a clear
+            sky. The Meteograph is won through a quest: declare it won, and its functions awaken tier after tier (the starry
+            sky, the moon and its course, the one-hour forecast, then twelve hours). Progress is in the Statistics, page 3.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

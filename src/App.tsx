@@ -294,6 +294,14 @@ export function App({ lecture }: { lecture: LectureBadge }) {
             <Contenu vue={vue} setVue={setVue} accueil={accueil} toucher={toucher} />
           </Garde>
         )}
+        {/* 6.92 : le Questadex s'ouvre ici, en bas de l'onglet Quête (le Ciel a pris sa place dans le Grimoire). */}
+        {!(combatAuCentre && centre === 'combat') && (
+          <p class="pied-questadex">
+            <button class="choix mini" onClick={() => allerA({ onglet: 'grimoire', haut: 'questadex' })}>
+              ❖ {t('grimoire.questadex')}
+            </button>
+          </p>
+        )}
       </div>
       <div data-colonne="des" hidden={!ouvert && nav.onglet !== 'des'}>
         <OngletDes

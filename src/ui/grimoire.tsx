@@ -8,6 +8,7 @@ import { useGrimoireOuvert } from './grimoireOuvert';
 import { t, table } from '../i18n';
 import { RecueilSorts } from './sorts';
 import { EcranQuestadex } from './questadex';
+import { OngletCiel } from './ongletCiel';
 import { EcranAtlas } from './atlas';
 import { OngletRegles } from './regles';
 import { allerA, useNavigation, type OngletHaut } from './navigation';
@@ -17,6 +18,7 @@ const NOMS = table<OngletHaut>({
   compagnie: 'grimoire.compagnie',
   bestiaire: 'grimoire.bestiaire',
   questadex: 'grimoire.questadex',
+  ciel: 'grimoire.ciel',
   atlas: 'grimoire.atlas',
   sorts: 'grimoire.sorts',
   combat: 'grimoire.combat',
@@ -28,6 +30,7 @@ const SIGNES: Record<OngletHaut, string> = {
   compagnie: '⚜\uFE0E',
   bestiaire: '♞\uFE0E',
   questadex: '❖\uFE0E',
+  ciel: '✶',
   atlas: '✥\uFE0E',
   sorts: '✧',
   combat: '⚔\uFE0E',
@@ -56,7 +59,8 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
   return (
     <section class="ecran grimoire">
       <div class="onglets-haut" role="tablist">
-        {(['compagnie', 'bestiaire', 'questadex', 'atlas', 'sorts', 'combat', 'regles'] as const).filter(montre).map((o) => (
+        {/* 6.92 : le Ciel prend la place du Questadex (qu'on ouvre désormais en bas de l'onglet Quête). */}
+        {(['compagnie', 'bestiaire', 'ciel', 'atlas', 'sorts', 'combat', 'regles'] as const).filter(montre).map((o) => (
           <button
             key={o}
             role="tab"
@@ -81,6 +85,7 @@ export function Grimoire({ onCombatNote }: { onCombatNote: (entreeId: Id) => voi
         {visites.has('bestiaire') && <EcranBestiaire depart={nav.departBestiaire} jeton={nav.jeton} ficheId={nav.ficheCreature} antagonisteId={nav.ficheAntagoniste} />}
       </div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'questadex'}>{visites.has('questadex') && <EcranQuestadex />}</div>
+      <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'ciel'}>{visites.has('ciel') && <OngletCiel />}</div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'atlas'}>{visites.has('atlas') && <EcranAtlas />}</div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'sorts'}>{visites.has('sorts') && <RecueilSorts />}</div>
       <div hidden={Boolean(combatAuCentre && aCote) || nav.haut !== 'combat'}>

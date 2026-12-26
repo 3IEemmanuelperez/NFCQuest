@@ -1,13 +1,16 @@
 // 6.28 : l'écran des Statistiques, dans l'onglet des Dés. Une longue page qu'on fait défiler, faite de
 // cartes à la manière du widget Météo de l'iPhone : de grands chiffres qui montent, des courbes qui se
 // tracent, des barres qui poussent. Pour commencer, une section : les combats.
+import { fonctionsEveillees, palier } from '../domaine/apprentissageCiel';
+import { CONSTELLATIONS } from '../domaine/cielReel';
+import { useCiel } from './ongletCiel';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { moyenne, repartitionD20, type BilanCombat } from '../domaine/chronique';
 import { libelleAdversaires, nomIssue, type Combat } from '../domaine/combat';
 import { lireEtat } from '../domaine/jeu';
 import { lignesHeros, statistiques, type LigneHeros, type Statistiques } from '../domaine/statistiques';
 import { base } from '../donnees/base';
-import { locale, t, tp } from '../i18n';
+import { langue, locale, t, tp } from '../i18n';
 import { PageBestiaire } from './statsBestiaire';
 
 const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -409,6 +412,7 @@ function Adversaires({ s }: { s: Statistiques }) {
 const PAGES = [
   { titre: 'stats.pageCombats', icone: '⚔' },
   { titre: 'stats.pageBestiaire', icone: '☠' },
+  { titre: 'stats.pageCiel', icone: '✶' },
 ] as const;
 let pageGardee = 0;
 
@@ -430,9 +434,40 @@ export function OngletStats() {
         ))}
       </nav>
       <div class="stat-page-corps" key={page}>
-        {page === 0 ? <PageCombats /> : <PageBestiaire />}
+        {page === 0 ? <PageCombats /> : page === 1 ? <PageBestiaire /> : <PageCiel />}
       </div>
     </>
+  );
+}
+
+/** 6.92 : la page 3 : le ciel : le palier atteint, le guide et son avantage, les constellations et leurs révisions. */
+function PageCiel() {
+  const e = useCiel();
+  const p = palier(e);
+  const [guide, setGuide] = useState<string>();
+  useEffect(() => {
+    if (e.guide) void base.heros.get(e.guide).then((h) => setGuide(h?.nom));
+    else setGuide(undefined);
+  }, [e.guide]);
+  return (
+    <Carte icone="✶" titre={t('stats.pageCiel')} large>
+      <p>
+        <strong>{p > 0 ? t(`ciel.palier.${p}` as 'ciel.palier.1') : t('ciel.aucunPalier')}</strong> · {t('ciel.palierN', { n: p })}
+      </p>
+      <p>{guide ? t('stats.cielGuide', { nom: guide }) : t('stats.cielSansGuide')}</p>
+      {guide && p > 0 && <p class="contexte">{t('stats.cielAvantage')}</p>}
+      <ul class="stat-liste">
+        {CONSTELLATIONS.map((k) => {
+          const f = e.fiches[k.id];
+          return (
+            <li key={k.id}>
+              ✶ {t(`ciel.constellation.${k.id}` as 'ciel.constellation.chariot')} · {f && f.boite > 0 ? t('stats.cielBoite', { n: f.boite, date: new Date(f.prochaine).toLocaleDateString(langue()) }) : t('ciel.aApprendre')}
+            </li>
+          );
+        })}
+      </ul>
+      <p class="contexte">{e.meteograph ? t('stats.cielMeteograph', { n: fonctionsEveillees(p).length }) : t('stats.cielSansMeteograph')}</p>
+    </Carte>
   );
 }
 

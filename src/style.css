@@ -9429,6 +9429,91 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0.5rem 0;
 }
 
+/* 6.92 : l'onglet Ciel : les paliers, les constellations à apprendre, le tracé du doigt, le Météograph. */
+.pied-questadex {
+  text-align: center;
+  margin: 1.2rem 0 0.4rem;
+}
+.ciel-paliers {
+  padding-left: 1.4rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.ciel-paliers li {
+  margin: 0.25rem 0;
+  opacity: 0.6;
+}
+.ciel-paliers li.fait {
+  opacity: 1;
+  color: #e9cf8e;
+}
+.ciel-paliers li.encours {
+  opacity: 1;
+}
+.ciel-cartes {
+  display: grid;
+  gap: 0.6rem;
+}
+.ciel-fiche.verrou {
+  opacity: 0.55;
+}
+.ciel-quiz .choix.rate {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.meteograph {
+  background: radial-gradient(circle at 30% 20%, rgba(120, 170, 255, 0.18), transparent 60%), var(--carte, #1e1b26);
+}
+.ciel-trace {
+  display: block;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin: 0.5rem auto;
+  touch-action: manipulation;
+}
+.ciel-trace.faute {
+  animation: ciel-faute 0.35s;
+}
+@keyframes ciel-faute {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.ciel-trace-fond {
+  fill: #070b1c;
+}
+.ciel-leurre {
+  fill: rgba(210, 220, 255, 0.55);
+}
+.ciel-modele {
+  stroke: rgba(230, 190, 100, 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.ciel-trouvee {
+  stroke: #f1c96a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.ciel-zone {
+  fill: transparent;
+  cursor: pointer;
+}
+.ciel-etoile {
+  fill: #fff6dc;
+  pointer-events: none;
+}
+.ciel-etoile.choisie {
+  fill: #ffd56a;
+  filter: drop-shadow(0 0 4px #ffd56a);
+}
+
 /* 6.90 : le camp en 3D. */
 .vue-camp {
   position: fixed;

@@ -1558,6 +1558,18 @@ export const CHAPITRES: Chapitre[] = [
             final del mástil. Atracados, la estación sirve de campamento; «Soltar amarras» devuelve el mando.
           </li>
           <li>
+            <strong>✶ La pestaña Cielo y el Meteógrafo</strong> (6.92), el módulo «Cielo y Meteógrafo» de Quest and Dragon. En el
+            Grimorio, la pestaña «✶ Cielo» ocupa el lugar del Questadex (que ahora se abre al pie de la pestaña Gesta). Allí se
+            abre el cielo de esta noche y se aprenden las constelaciones de Questaria uniendo con el dedo sus estrellas reales:
+            primero con el modelo, luego de memoria, entre las estrellas vecinas; los repasos vuelven a intervalos espaciados
+            (1, 3, 7, 14, 30 días). Cinco niveles: Primera mirada (el Carro, la Estrella del Vigía), Las guías (la Corona Rota,
+            el Paladín), La luna (su fase esta noche), El reloj del cielo (la altura de la Estrella del Vigía, tu latitud),
+            Maestro del cielo. Un héroe de la Compañía es el guía: ventaja en las pruebas de Sabiduría (Supervivencia) para
+            orientarse o prever el tiempo, con el cielo despejado. El Meteógrafo se gana con una misión: decláralo ganado y sus
+            funciones despiertan nivel tras nivel (el cielo estrellado, la luna y su curso, la previsión a una hora y luego a
+            doce horas). Los progresos están en las Estadísticas, página 3.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,
