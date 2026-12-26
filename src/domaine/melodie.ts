@@ -300,3 +300,147 @@ export async function composerVoyage(pause: () => Promise<void> = suite): Promis
   for (const [m, c, nom] of CLOCHETTES_VOYAGE) poser(m * MESURE_VOYAGE + c * CROCHE, 2.2, 0.06, 0.6, clochette(frequence(nom)));
   return finir(son, 2, pause);
 }
+
+// ---------------------------------------------------------------- 6.94 : Le Printemps, pour l'amarrage
+
+// Vivaldi, Le Quattro Stagioni, « La Primavera », premier mouvement (1725, domaine public) : le ritornello
+// d'ouverture, en mi majeur. Énoncé tutti, puis repris piano en écho, comme chez Vivaldi, et un accord final.
+// Un petit orchestre de chambre calculé : les premiers violons (trois pupitres légèrement désaccordés), les
+// seconds à la tierce, les altos qui tiennent l'harmonie, les violoncelles en croches battues, et le clavecin
+// du continuo. Environ vingt secondes : l'approche de la station tient dans la phrase, l'accord tombe à quai.
+
+const NOIRE_P = 60 / 100;
+
+/** La mélodie, en temps (une levée, puis sept mesures à quatre temps et l'accord final). [note, durée, nuance] */
+const PHRASE: [string, number][] = [
+  ['G#5', 0.5], ['G#5', 0.5], ['G#5', 0.5], ['F#5', 0.25], ['E5', 0.25], ['B5', 1.5], ['B5', 0.25], ['A5', 0.25],
+  ['G#5', 0.5], ['G#5', 0.5], ['G#5', 0.5], ['F#5', 0.25], ['E5', 0.25], ['B5', 1.5], ['B5', 0.25], ['A5', 0.25],
+  ['G#5', 0.5], ['A5', 0.25], ['B5', 0.25], ['A5', 0.5], ['G#5', 0.5], ['F#5', 1], ['D#5', 0.5], ['B4', 0.5],
+];
+export const MELODIE_PRINTEMPS: [string, number, number][] = [
+  ['E5', 1, 1],
+  ...PHRASE.map(([n, d]) => [n, d, 1] as [string, number, number]),
+  ['E5', 2, 1],
+  ['', 1, 0],
+  ['E5', 1, 0.42],
+  ...PHRASE.map(([n, d]) => [n, d, 0.42] as [string, number, number]),
+  ['E5', 4, 0.8],
+];
+export const DUREE_PRINTEMPS = MELODIE_PRINTEMPS.reduce((s, [, d]) => s + d, 0) * NOIRE_P;
+
+const GAMME_MI = ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'];
+/** La tierce au-dessous, dans la gamme de mi majeur (les seconds violons). */
+export function tierceDessous(nom: string): string {
+  const oct = Number(nom.slice(-1));
+  const i = GAMME_MI.indexOf(nom.slice(0, -1));
+  const j = i - 2;
+  // L'octave change en passant sous do : les notes de la gamme de mi au-dessus de do restent dans l'octave.
+  const nouvelle = GAMME_MI[(j + 7) % 7]!;
+  const ordre = (n: string) => DEMI_TONS[n[0]!]! + (n[1] === '#' ? 1 : 0);
+  return nouvelle + (ordre(nouvelle) > ordre(nom.slice(0, -1)) ? oct - 1 : oct);
+}
+
+/** Une forme d'onde en dents de scie, aux harmoniques comptées (pour ne pas replier au-dessus de Nyquist). */
+const tables = new Map<number, Float32Array>();
+function tableScie(harmoniques: number): Float32Array {
+  const deja = tables.get(harmoniques);
+  if (deja) return deja;
+  const n = 2048;
+  const t = new Float32Array(n + 1);
+  for (let i = 0; i <= n; i++) {
+    let s = 0;
+    for (let k = 1; k <= harmoniques; k++) s += Math.sin((PI2 * k * i) / n) / k ** 1.15;
+    t[i] = s * 0.55;
+  }
+  tables.set(harmoniques, t);
+  return t;
+}
+
+/** Un pupitre de cordes : trois archets un peu désaccordés, un vibrato qui s'installe, l'attaque de l'archet. */
+export function cordes(f: number, duree: number, graine: number, detache = false) {
+  const r = hasard(graine);
+  const table = tableScie(Math.max(3, Math.min(16, Math.floor(13000 / f))));
+  // (le hasard va de -1 à 1 : la phase part d'un point de la table, toujours positif)
+  const voix = [0, 1, 2].map((k) => ({ phase: Math.abs(r()) * 2047, ecart: 1 + (k - 1) * 0.0032 + r() * 0.001, vib: 5.4 + r() * 0.5, dec: r() * 6 }));
+  const tenue = detache ? duree * 0.82 : duree;
+  return (t: number) => {
+    const attaque = 1 - Math.exp(-t * 26);
+    const reste = tenue - t;
+    const env = attaque * (reste < 0.06 ? Math.max(0, reste / 0.06) : 1) * (1 + 0.12 * Math.exp(-t * 12));
+    if (env <= 0) return 0;
+    const vib = Math.min(1, Math.max(0, (t - 0.18) / 0.4));
+    let s = 0;
+    for (const v of voix) {
+      v.phase += (2048 * f * v.ecart * (1 + 0.004 * vib * Math.sin(PI2 * v.vib * t + v.dec))) / CADENCE;
+      v.phase %= 2048;
+      const i = Math.floor(v.phase);
+      const fr = v.phase - i;
+      s += table[i]! * (1 - fr) + table[i + 1]! * fr;
+    }
+    return (env * s) / 3;
+  };
+}
+
+/** Le clavecin : une corde pincée (Karplus et Strong), plus brillante et plus brève que la harpe. */
+function clavecin(f: number, graine: number) {
+  const h = harpe(f, graine);
+  return (t: number) => h(t) * Math.exp(-t * 2.2) * (1 + 0.6 * Math.exp(-t * 40));
+}
+
+/** L'harmonie, par demi-mesure (à partir de la première mesure pleine) : I, I, I, I, I, V, I. */
+const HARMONIE_PRINTEMPS: string[] = ['E', 'E', 'E', 'E', 'E', 'B', 'E', 'E'];
+const ACCORDS_PRINTEMPS: Record<string, { basse: string; alto: [string, string]; clavecin: string[] }> = {
+  E: { basse: 'E3', alto: ['G#4', 'B4'], clavecin: ['E3', 'B3', 'E4', 'G#4'] },
+  B: { basse: 'B2', alto: ['F#4', 'A4'], clavecin: ['B2', 'F#3', 'A3', 'D#4'] },
+};
+
+export async function composerPrintemps(pause: () => Promise<void> = suite): Promise<Son> {
+  const son = vide(DUREE_PRINTEMPS + 3.5);
+  const poser = poseur(son, false);
+  // Les premiers violons, et les seconds à la tierce.
+  let temps = 0;
+  MELODIE_PRINTEMPS.forEach(([nom, duree, force], i) => {
+    if (nom) {
+      const s = duree * NOIRE_P;
+      const suivante = MELODIE_PRINTEMPS[i + 1]?.[0];
+      const detache = suivante === nom || duree <= 0.5;
+      const fin = i === MELODIE_PRINTEMPS.length - 1;
+      poser(temps * NOIRE_P, fin ? s + 1.2 : s + 0.02, 0.3 * force, -0.25, cordes(frequence(nom), fin ? s + 1.2 : s, i * 13 + 5, detache && !fin));
+      poser(temps * NOIRE_P + 0.004, fin ? s + 1.2 : s + 0.02, 0.17 * force, 0.2, cordes(frequence(tierceDessous(nom)), fin ? s + 1.2 : s, i * 13 + 6, detache && !fin));
+    }
+    temps += duree;
+  });
+  await pause();
+  // Les mesures pleines commencent après la levée ; deux énoncés de trois mesures (et la mesure qui les relie),
+  // puis l'accord final.
+  const mesures = (MELODIE_PRINTEMPS.reduce((s, [, d]) => s + d, 0) - 1) / 4;
+  for (let m = 0; m < mesures; m++) {
+    const debut = (1 + m * 4) * NOIRE_P;
+    const piano = m >= 4 && m < 7 ? 0.45 : 1;
+    const derniere = m === mesures - 1;
+    for (let demi = 0; demi < 2; demi++) {
+      // Le schéma de la phrase (mesures 1 à 3, puis 5 à 7) : I I | I I | I V ; entre deux, I.
+      const dansPhrase = m % 4 < 3 ? m % 4 : -1;
+      const nomAcc = derniere ? 'E' : dansPhrase === 2 && demi === 1 ? 'B' : (HARMONIE_PRINTEMPS[0] ?? 'E');
+      const acc = ACCORDS_PRINTEMPS[nomAcc]!;
+      const d0 = debut + demi * 2 * NOIRE_P;
+      if (derniere) {
+        if (demi === 0) {
+          poser(d0, 4 * NOIRE_P + 1.5, 0.2, 0.55, cordes(frequence('E2'), 4 * NOIRE_P + 1.5, 900 + m));
+          poser(d0, 4 * NOIRE_P + 1.5, 0.16, 0.55, cordes(frequence('E3'), 4 * NOIRE_P + 1.5, 901 + m));
+          for (const n of acc.alto) poser(d0, 4 * NOIRE_P + 1.5, 0.1, 0.4, cordes(frequence(n), 4 * NOIRE_P + 1.5, 910 + m + n.length));
+          acc.clavecin.forEach((n, k) => poser(d0 + k * 0.045, 3, 0.2, 0.1 - k * 0.1, clavecin(frequence(n), 950 + k)));
+        }
+        continue;
+      }
+      // Les violoncelles : des croches battues sur la basse.
+      for (let c = 0; c < 4; c++) poser(d0 + c * (NOIRE_P / 2), NOIRE_P / 2, 0.19 * piano, 0.55, cordes(frequence(acc.basse), NOIRE_P / 2, m * 40 + demi * 8 + c, true));
+      // Les altos tiennent l'accord.
+      for (const n of acc.alto) poser(d0, 2 * NOIRE_P + 0.02, 0.085 * piano, 0.4, cordes(frequence(n), 2 * NOIRE_P, m * 50 + demi * 9 + n.length));
+      // Le clavecin plaque l'accord à chaque temps, un peu égrené.
+      for (let b = 0; b < 2; b++) acc.clavecin.forEach((n, k) => poser(d0 + b * NOIRE_P + k * 0.012, 1.4, 0.1 * piano, 0.1 - k * 0.1, clavecin(frequence(n), m * 60 + demi * 7 + b * 3 + k)));
+    }
+    await pause();
+  }
+  return finir(son, 1, pause);
+}

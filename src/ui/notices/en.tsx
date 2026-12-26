@@ -1537,6 +1537,13 @@ export const CHAPITRES: Chapitre[] = [
             and the Questafière looks the same from outside.
           </li>
           <li>
+            <strong>🎻 Docking music</strong> (6.94): as soon as automatic docking at a station begins, the automatic phase
+            plays out over classical music, as in Elite. By default, Vivaldi’s Spring (1725): the opening ritornello, stated
+            then echoed piano, played by a small orchestra computed in the app (violins, violas, cellos, harpsichord); the final
+            chord lands at the dock. In Settings (Journey), you can choose your own music, an audio file kept on the device,
+            which replaces Spring and fades out after arrival, or untick the music.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

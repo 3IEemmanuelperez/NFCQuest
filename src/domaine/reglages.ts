@@ -90,6 +90,8 @@ export interface Reglages {
   beta: boolean;
   /** 6.88 : le vrai ciel (étoiles, lune, planètes, soleil à leur place réelle) dans les vues en 3D. */
   cielReel: boolean;
+  /** 6.94 : la musique classique pendant l'amarrage automatique à une station. */
+  musiqueAmarrage: boolean;
   /** 6.88 : où l'on regarde le ciel (latitude, longitude) : par défaut, Paris. */
   cielLieu: string;
   /** 6.88 : sur la carte du ciel, les tracés et noms réels de toutes les constellations. */
@@ -133,6 +135,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   voyageSpatial: true,
   voyageSpatialSon: true,
   cielReel: true,
+  musiqueAmarrage: true,
   cielLieu: '48.85,2.35',
   cielNomsReels: false,
   langue: 'fr',
@@ -194,6 +197,7 @@ const CLES: Record<keyof Reglages, string> = {
   voyageSpatialSon: 'nfcquest.voyageSpatialSon',
   langue: 'nfcquest.langue',
   cielReel: 'nfcquest.cielReel',
+  musiqueAmarrage: 'nfcquest.musiqueAmarrage',
   cielLieu: 'nfcquest.cielLieu',
   cielNomsReels: 'nfcquest.cielNomsReels',
 };
@@ -227,6 +231,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   voyageSpatial: ['oui', 'non'],
   voyageSpatialSon: ['oui', 'non'],
   cielReel: ['oui', 'non'],
+  musiqueAmarrage: ['oui', 'non'],
   cielNomsReels: ['oui', 'non'],
 };
 

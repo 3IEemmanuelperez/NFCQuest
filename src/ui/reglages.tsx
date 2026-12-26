@@ -12,6 +12,8 @@ import { ChoixSetDefaut } from './setsMurs';
 import { revoirBienvenue } from './bienvenue';
 import { ReglagesFonds } from './fond';
 import { basculerModule, CACHES_EPUREE, modeInterface, MODULES } from '../domaine/modules';
+import { base } from '../donnees/base';
+import { ecrireMusiquePerso, lireMusiquePerso } from './musiqueAmarrage';
 
 /** Les réglages, tenus à jour quand on les change ailleurs. */
 export function useReglages(): Reglages {
@@ -20,7 +22,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels' | 'musiqueAmarrage';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -29,6 +31,49 @@ function Case({ k }: { k: CaseReglage }) {
       <input type="checkbox" checked={r[k]} onChange={(e) => changerReglage(k, (e.target as HTMLInputElement).checked)} />
       {t(`reglages.${k}`)}
     </label>
+  );
+}
+
+/** 6.94 : la musique de l'amarrage : Le Printemps de Vivaldi, ou un fichier audio à soi (gardé sur l'appareil). */
+function MusiqueAmarrage() {
+  const [nom, setNom] = useState<string>();
+  const [erreur, setErreur] = useState(false);
+  useEffect(() => {
+    void lireMusiquePerso(base).then((m) => setNom(m?.nom));
+  }, []);
+  const choisir = async (f?: File) => {
+    if (!f) return;
+    setErreur(false);
+    try {
+      await ecrireMusiquePerso(base, { nom: f.name, type: f.type, donnees: await f.arrayBuffer() });
+      setNom(f.name);
+    } catch {
+      setErreur(true);
+    }
+  };
+  return (
+    <>
+      <p class="contexte">{nom ? t('reglages.musiqueAmarrage.perso', { nom }) : t('reglages.musiqueAmarrage.printemps')}</p>
+      <div class="rangee">
+        <label class="choix mini">
+          🎻 {t('reglages.musiqueAmarrage.choisir')}
+          <input type="file" accept="audio/*" hidden onChange={(e) => void choisir((e.target as HTMLInputElement).files?.[0])} />
+        </label>
+        {nom && (
+          <button
+            class="choix mini"
+            onClick={async () => {
+              await ecrireMusiquePerso(base, undefined);
+              setNom(undefined);
+            }}
+          >
+            {t('reglages.musiqueAmarrage.oublier')}
+          </button>
+        )}
+      </div>
+      {erreur && <p class="contexte">{t('reglages.musiqueAmarrage.erreur')}</p>}
+      <p class="contexte">{t('reglages.musiqueAmarrage.aide')}</p>
+    </>
   );
 }
 
@@ -209,6 +254,9 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         <Case k="voyageSpatial" />
         {r.voyageSpatial && <Case k="voyageSpatialSon" />}
         <p class="contexte">{t('reglages.voyageSpatial.aide')}</p>
+        {/* 6.94 : la musique classique de l'amarrage. */}
+        <Case k="musiqueAmarrage" />
+        {r.musiqueAmarrage && <MusiqueAmarrage />}
 
         {/* 6.88 : le vrai ciel. */}
         <h2>{t('reglages.ciel')}</h2>

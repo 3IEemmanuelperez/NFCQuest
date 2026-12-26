@@ -35,6 +35,7 @@ import { Orbites } from './orbites';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
+import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
 
 /** Le nom d'une sorte d'astre. */
 export const nomSorte = (c: Pick<Corps, 'sorte'>) => t(`espace.sorte.${c.sorte}` as 'espace.sorte.lune');
@@ -133,6 +134,11 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const amarrage = useRef<{ debut: number; de: V3 } | undefined>(undefined);
   const [enAmarrage, setEnAmarrage] = useState(false);
   const [amarre, setAmarre] = useState(nat.espace!.amarre);
+  // 6.94 : la musique de l'amarrage se prépare dès que la station le propose ; elle se tait si l'on s'en va.
+  useEffect(() => {
+    if (offreStation) preparerAmarrage(base);
+  }, [offreStation]);
+  useEffect(() => () => taireAmarrage(1), []);
   const amarrer = () => {
     setOffreStation(false);
     setVise(undefined);
@@ -141,12 +147,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     setEnAmarrage(true);
     setMessage(t('station.calcul'));
     setTimeout(() => setEnAmarrage(false), (CALCUL + APPROCHE) * 1000 + 200);
+    // 6.94 : la phase automatique, sur fond de musique classique.
+    void jouerAmarrage(base, CALCUL + APPROCHE);
   };
   const larguer = () => {
     const { amarre: _, ...e } = etat.current;
     // On recule un peu, dans l'axe du mât.
     etat.current = { ...e, pos: [e.pos[0] + 0.8, e.pos[1], e.pos[2]], cap: 0 };
     refuseStation.current = true;
+    taireAmarrage();
     setAmarre(undefined);
     setMessage(t('station.largues'));
     void garder();

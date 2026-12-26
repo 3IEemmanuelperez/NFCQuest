@@ -1577,6 +1577,14 @@ export const CHAPITRES: Chapitre[] = [
             Air conserva su góndola, y el Questafière, por fuera, no cambia.
           </li>
           <li>
+            <strong>🎻 La música del atraque</strong> (6.94): en cuanto empieza el atraque automático en una estación, la fase
+            automática transcurre con música clásica de fondo, como en Elite. Por defecto, La Primavera de Vivaldi (1725): el
+            ritornello inicial, enunciado y repetido piano como un eco, tocado por una pequeña orquesta calculada en la app
+            (violines, violas, violonchelos, clave); el acorde final llega en el muelle. En los Ajustes (Viaje) se puede elegir
+            una música propia, un archivo de audio guardado en el dispositivo, que sustituye a La Primavera y se apaga en fundido
+            tras la llegada, o desmarcar la música.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

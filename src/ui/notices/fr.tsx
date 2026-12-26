@@ -1576,6 +1576,14 @@ export const CHAPITRES: Chapitre[] = [
             œil-de-bœuf. Le Quest of Air garde sa gondole, et le Questafière, dehors, ne change pas.
           </li>
           <li>
+            <strong>🎻 La musique de l’amarrage</strong> (6.94) : dès que l’amarrage automatique à une station commence, la
+            phase automatique se fait sur fond de musique classique, comme dans Elite. Par défaut, Le Printemps de Vivaldi
+            (1725) : le ritornello d’ouverture, énoncé puis repris piano en écho, joué par un petit orchestre calculé dans l’app
+            (violons, altos, violoncelles, clavecin) ; l’accord final tombe à quai. Dans les Réglages (Voyage), on peut choisir
+            sa propre musique, un fichier audio gardé sur l’appareil, qui remplace Le Printemps et s’en va en fondu après
+            l’arrivée, ou décocher la musique.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
