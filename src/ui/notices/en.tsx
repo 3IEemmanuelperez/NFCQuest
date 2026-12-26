@@ -1505,6 +1505,13 @@ export const CHAPITRES: Chapitre[] = [
             the ship” takes you back to the helm.
           </li>
           <li>
+            <strong>🏕️ The camp in 3D</strong> (6.90). When the Company sleeps at camp, the full-screen travel banner offers
+            “🏕️ The camp in 3D”: the fire in its ring of stones, its dancing flames and rising embers, the cauldron on its
+            tripod, three tents in a circle lit by its flickering light, logs to sit on, stacked firewood, the forest all
+            around, and the real sky above. The camera slowly circles the fire; drag to turn it, raise it or lower it. The
+            ground follows the journey (snow, sand, rock, grass), and the current weather falls on the camp.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

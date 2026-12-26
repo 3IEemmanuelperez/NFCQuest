@@ -1543,6 +1543,14 @@ export const CHAPITRES: Chapitre[] = [
             navío» lleva de nuevo al timón.
           </li>
           <li>
+            <strong>🏕️ El campamento en 3D</strong> (6.90). Cuando la Compañía duerme en el campamento, la franja del viaje a
+            pantalla completa ofrece «🏕️ El campamento en 3D»: el fuego en su círculo de piedras, sus llamas que bailan y sus
+            brasas que suben, el caldero en su trípode, tres tiendas en círculo iluminadas por su luz vacilante, troncos para
+            sentarse, la leña apilada, el bosque alrededor y el cielo real encima. La cámara gira despacio alrededor del fuego;
+            el dedo la hace girar, subir o bajar. El suelo sigue el viaje (nieve, arena, roca, hierba), y el tiempo del
+            momento cae sobre el campamento.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

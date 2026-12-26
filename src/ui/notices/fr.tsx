@@ -1541,6 +1541,14 @@ export const CHAPITRES: Chapitre[] = [
             du navire, « ⛵ Rejoindre le navire » ramène à la barre.
           </li>
           <li>
+            <strong>🏕️ Le camp en 3D</strong> (6.90). Quand la Compagnie dort au camp, le bandeau du voyage en plein écran
+            propose « 🏕️ Le camp en 3D » : le feu au milieu de son cercle de pierres, ses flammes qui dansent et ses
+            braises qui montent, le chaudron sur son trépied, trois tentes en cercle qu’il éclaire de sa lumière vacillante,
+            des billots pour s’asseoir, le bois rangé, la forêt alentour, et le vrai ciel au-dessus. La caméra tourne lentement
+            autour du feu ; le doigt la fait tourner, monter ou descendre. Le sol suit le voyage (neige, sable, roche, herbe),
+            et la météo du moment tombe sur le camp.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

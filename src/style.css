@@ -9429,6 +9429,49 @@ main.grimoire-ouvert > [data-colonne='des'] {
   margin: 0.5rem 0;
 }
 
+/* 6.90 : le camp en 3D. */
+.vue-camp {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #000;
+  touch-action: none;
+}
+.vue-camp-toile {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.vue-camp-titre {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  color: rgba(255, 226, 180, 0.85);
+  font-family: Georgia, serif;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  text-shadow: 0 1px 4px #000;
+}
+.vue-camp .paysage-fermer {
+  top: max(0.8rem, env(safe-area-inset-top));
+  right: 0.8rem;
+}
+.paysage-camp3d {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 3;
+  border: 1px solid rgba(255, 210, 150, 0.6);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  background: rgba(20, 12, 6, 0.65);
+  color: #ffe3b8;
+  cursor: pointer;
+}
+
 /* 6.88 : la carte du ciel. */
 .carte-ciel {
   overflow-y: auto;

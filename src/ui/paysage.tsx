@@ -2,6 +2,7 @@
 // l'heure : le ciel et ses astres d'HorizonEngine, les crêtes fractales en couches (ou en fil de fer),
 // les arbres, les bâtisses du lieu, l'eau, le feu du camp. Vivant et léger : nuages, oiseaux, étoiles
 // qui scintillent, la météo de la 6.5 en petit. Un toucher l'ouvre en grand, pour contempler.
+import { VueCamp } from './vueCamp';
 import { etoileDuTrajet, etoilerVoyage, retirerVoyageEtoile, type VoyageEtoile } from '../domaine/voyagesEtoiles';
 import { garderPhotoVoyage } from '../domaine/photosVoyage';
 import { signalerImages } from './portrait';
@@ -1611,6 +1612,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const climatIci = lieu?.climat ?? etat.quete.climatActuel ?? etat.quete.climat;
   const neigeAvant = meteosPassees ? neigeAccumulee(meteosPassees, fonteParJour(saisonDuJour(etat.quete.saison, numero), climatIci)) : undefined;
   const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined, neigeAvant);
+  const [camp3d, setCamp3d] = useState(false);
   const [ligne1, ligne2] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
   const sons = sonsDuPaysage(scene);
   // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.
@@ -1719,12 +1721,19 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
             {confirmation}
             {reg.donjonMeteoSon && <SonsPaysage sons={sonsPlein} vagues={false} />}
             {legende}
+            {/* 6.90 : la Compagnie dort au camp : le camp en 3D, autour du feu. */}
+            {scene.camp && !scene.urbain && (
+              <button class="paysage-camp3d" onClick={() => setCamp3d(true)}>
+                🏕️ {t('camp.ouvrir')}
+              </button>
+            )}
             <button class="paysage-fermer" onClick={() => setOuvert(false)} aria-label={t('paysage.fermer')}>
               <Ico n="annuler" />
             </button>
           </div>
         </div>
       )}
+      {camp3d && <VueCamp scene={scene} onFermer={() => setCamp3d(false)} />}
     </>
   );
 }

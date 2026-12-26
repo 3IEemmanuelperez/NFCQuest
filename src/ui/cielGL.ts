@@ -56,7 +56,7 @@ void main() {
   float lit = smoothstep(-0.06, 0.06, dot(n, uLumiere));
   // Les mers sombres de la lune (taches fixes).
   float mers = 0.82 + 0.18 * smoothstep(0.35, 0.7, h(floor(d * 5.0 + 3.0)));
-  float bord = smoothstep(1.0, 0.92, length(d));
+  float bord = 1.0 - smoothstep(0.92, 1.0, length(d));
   vec3 c = vec3(0.98, 0.97, 0.92) * mers * (lit * (1.0 - 0.25 * uJour) + 0.035) * bord;
   gl_FragColor = vec4(c * uA + vec3(0.75, 0.8, 0.9) * halo * uA, 1.0);
 }`;
