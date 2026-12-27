@@ -1624,6 +1624,11 @@ export const CHAPITRES: Chapitre[] = [
             importado, «Interior» permite subir a bordo, en vuelo y en el espacio; si no, el botón no aparece.
           </li>
           <li>
+            <strong>♟️ Orbites en todas partes</strong> (6.99.1): el juego ya no es solo del zepelín. Se puede sacar en todos los
+            aparatos (dirigibles, globo, avión), al timón del barco y en el espacio en cualquier momento, no solo durante los
+            saltos: de madera y latón, o en hologramas a bordo de las naves.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

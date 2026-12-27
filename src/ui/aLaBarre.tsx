@@ -59,6 +59,7 @@ import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
 import { cielA } from './nature';
 import { useReglages } from './reglages';
 import { usePleinEcran } from './pleinEcran';
+import { Orbites } from './orbites';
 
 /** La navigation du donjon (créée à la première mise à l'eau). */
 export const navigationDe = (d: Donjon): Navigation => d.mer?.nav ?? nouvelleNavigation(Math.random);
@@ -477,6 +478,7 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
   /** 6.81 : la visite du navire (le pont, la chambre du capitaine), pendant qu'il fait route. */
   const visite = useRef(nouvelleVisite('navire'));
   const [dedans, setDedans] = useState(false);
+  const [jeu, setJeu] = useState(false);
   const [fondu, setFondu] = useState(0);
   const [, rafraichir] = useState(0);
   const orbite = useRef({ yaw: 0, glisse: false, x: 0, retour: 0 });
@@ -1019,12 +1021,17 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('marine.carte')}
         </button>
+        {/* 6.99.1 : Orbites à bord aussi : les longues traversées. */}
+        <button class="choix mini" onClick={() => setJeu(true)}>
+          ♟️ {t('orbites.ouvrir')}
+        </button>
         {ECHELLES.map((e) => (
           <button key={e} class={nav.echelle === e ? 'choix mini actif' : 'choix mini'} onClick={() => changer((n) => ({ ...n, echelle: e as Echelle }))}>
             {e === 1 ? t('marine.tempsReel') : `×${e}`}
           </button>
         ))}
       </div>
+      {jeu && <Orbites habit="laiton" onFermer={() => setJeu(false)} />}
       {/* 6.74 : à la barre du galion, ou du Questanilus (on change de navire à l'arrêt). */}
       <label class="champ marine-pavillon">
         {t('questanilus.navire')}

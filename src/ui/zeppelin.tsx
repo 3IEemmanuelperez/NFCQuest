@@ -891,11 +891,10 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
-        {DIRIG && !M && (
-          <button class="choix mini" onClick={() => setJeu(true)}>
-            ♟️ {t('orbites.ouvrir')}
-          </button>
-        )}
+        {/* 6.99.1 : Orbites dans tous les appareils (dirigeables, montgolfière, avion, vaisseaux) : les longs voyages. */}
+        <button class="choix mini" onClick={() => setJeu(true)}>
+          ♟️ {t('orbites.ouvrir')}
+        </button>
         {!Q && !M && (
           <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
             🎨 {t('zep.aileron')}
@@ -904,7 +903,7 @@ export function PartieZeppelin({
       </div>
         </>
       )}
-      {jeu && <Orbites habit="laiton" onFermer={() => setJeu(false)} />}
+      {jeu && <Orbites habit={Q ? 'holo' : 'laiton'} onFermer={() => setJeu(false)} />}
       {escaleVol && ileIci && pose && (
         <EscaleDuCiel d={initial} ile={ileIci} onRembarquer={() => setEscaleVol(false)}>
           {ileIci.id === nat.merVol?.ileNavire && (

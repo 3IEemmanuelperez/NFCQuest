@@ -1621,6 +1621,11 @@ export const CHAPITRES: Chapitre[] = [
             « Intérieur » y fait monter, en vol comme dans l’espace ; sinon, le bouton n’apparaît pas.
           </li>
           <li>
+            <strong>♟️ Orbites partout</strong> (6.99.1) : le jeu n’est plus réservé au zeppelin. On le sort dans tous les
+            appareils (dirigeables, montgolfière, avion), à la barre du navire, et dans l’espace à tout moment, pas seulement
+            pendant les sauts : en bois et laiton, ou en hologrammes à bord des vaisseaux.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

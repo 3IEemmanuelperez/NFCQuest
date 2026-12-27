@@ -1580,6 +1580,11 @@ export const CHAPITRES: Chapitre[] = [
             “Interior” takes you aboard, in flight as in space; otherwise the button does not appear.
           </li>
           <li>
+            <strong>♟️ Orbites everywhere</strong> (6.99.1): the game is no longer just for the zeppelin. You can bring it out in
+            every craft (airships, balloon, plane), at the helm of the ship, and in space at any time, not only during jumps: in
+            wood and brass, or as holograms aboard the spaceships.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

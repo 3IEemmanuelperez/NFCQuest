@@ -561,6 +561,10 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             <button class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
               🌀 {t('galaxie.hyperespace')}
             </button>
+            {/* 6.99.1 : Orbites partout dans l'espace, pas seulement pendant les sauts. */}
+            <button class="choix mini" onClick={() => setJeu(true)}>
+              ♟️ {t('orbites.ouvrir')}
+            </button>
           </div>
           {hyper && (
             <div class="carte espace-destinations">
