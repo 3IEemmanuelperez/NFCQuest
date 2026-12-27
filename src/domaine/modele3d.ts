@@ -39,6 +39,8 @@ export interface Modele3D {
   p: number[];
   /** 3 entiers par triangle, de 0 à 255. */
   c: number[];
+  /** 6.100 : les triangles qui brillent d'eux-mêmes (matière émissive : les réacteurs, les feux), par leur rang. */
+  e?: number[];
 }
 
 /** Un véhicule de bonne taille, pour les cinématiques : son plus long côté (une unité de la Nef vaut 1,25 m). */
@@ -308,6 +310,7 @@ export function reduire(t: Triangles, cible: number): Triangles {
     }
     const p: number[] = [];
     const c: number[] = [];
+    const k: number[] = [];
     const vus = new Set<string>();
     for (let tri = 0; tri < n; tri++) {
       const ks = [cle(tri * 9), cle(tri * 9 + 3), cle(tri * 9 + 6)];
@@ -320,8 +323,9 @@ export function reduire(t: Triangles, cible: number): Triangles {
         p.push(a[0] / a[3], a[1] / a[3], a[2] / a[3]);
       }
       c.push(t.c[tri * 3]!, t.c[tri * 3 + 1]!, t.c[tri * 3 + 2]!);
+      k.push(t.k?.[tri] ?? 0);
     }
-    return { p: new Float32Array(p), c: new Float32Array(c) };
+    return { p: new Float32Array(p), c: new Float32Array(c), ...(t.k ? { k: Uint8Array.from(k) } : {}) };
   };
   let bas = 4;
   let haut = 1024;
@@ -365,7 +369,7 @@ export function poser(t: Triangles, longueur = LONGUEUR_MODELE): Triangles {
   const ctr = [0, 1, 2].map((i) => (min[i]! + max[i]!) / 2);
   const p = new Float32Array(t.p.length);
   for (let i = 0; i < t.p.length; i++) p[i] = (t.p[i]! - ctr[i % 3]!) * k;
-  return { p, c: t.c };
+  return { ...t, p };
 }
 
 /** Tourner d'un quart de tour : autour de l'axe vertical (la proue change de côté), ou pour redresser (Z en haut). */
@@ -376,14 +380,24 @@ export function tourner(t: Triangles, axe: 'vertical' | 'redresser'): Triangles 
     if (axe === 'vertical') p.set([z, y, -x], i);
     else p.set([x, z, -y], i);
   }
-  return { p, c: t.c };
+  return { ...t, p };
 }
 
 /** Le modèle tel que la fiche le garde (arrondi au centième, couleurs en entiers). */
 export function compacter(nom: string, t: Triangles): Modele3D {
-  return { nom, p: Array.from(t.p, (x) => Math.round(x * 100) / 100), c: Array.from(t.c, (x) => Math.round(Math.min(1, Math.max(0, x)) * 255)) };
+  const e: number[] = [];
+  t.k?.forEach((x, i) => x === 2 && e.push(i));
+  return { nom, p: Array.from(t.p, (x) => Math.round(x * 100) / 100), c: Array.from(t.c, (x) => Math.round(Math.min(1, Math.max(0, x)) * 255)), ...(e.length ? { e } : {}) };
 }
-export const deplier = (m: Modele3D): Triangles => ({ p: Float32Array.from(m.p), c: Float32Array.from(m.c, (x) => x / 255) });
+export function deplier(m: Modele3D): Triangles {
+  const t: Triangles = { p: Float32Array.from(m.p), c: Float32Array.from(m.c, (x) => x / 255) };
+  if (m.e?.length) {
+    const k = new Uint8Array(m.c.length / 3);
+    for (const i of m.e) k[i] = 2;
+    t.k = k;
+  }
+  return t;
+}
 
 // ------------------------------------------------------------------ au format de la Nef, et en .glb
 
@@ -401,7 +415,8 @@ export function versNef(t: Triangles): Float32Array {
     const l = Math.hypot(...nr) || 1;
     for (let k = 0; k < 3; k++) {
       const s = [a, b, c][k]!;
-      o.set([s[0]!, s[1]!, s[2]!, nr[0]! / l, nr[1]! / l, nr[2]! / l, t.c[i * 3]!, t.c[i * 3 + 1]!, t.c[i * 3 + 2]!, 0, 0], (i * 3 + k) * 11);
+      // 6.100 : un triangle émissif luit (la lueur de la Nef).
+      o.set([s[0]!, s[1]!, s[2]!, nr[0]! / l, nr[1]! / l, nr[2]! / l, t.c[i * 3]!, t.c[i * 3 + 1]!, t.c[i * 3 + 2]!, t.k?.[i] === 2 ? 1 : 0, 0], (i * 3 + k) * 11);
     }
   }
   return o;
@@ -522,4 +537,44 @@ export function vuesInterieur(i: Interieur3D): Vue3D[] {
       max[k] = Math.max(max[k]!, i.p[j + k]!);
     }
   return [{ nom: '', pos: [(min[0]! + max[0]!) / 2, Math.min(max[1]!, min[1]! + 1.65), (min[2]! + max[2]!) / 2], dir: [0, 0, 1] }];
+}
+
+/** 6.100 : les réacteurs d'un modèle : ses triangles émissifs, groupés en foyers (de gauche à droite), leur couleur. */
+export function foyersEmissifs(t: Triangles): { centres: [number, number, number][]; taille: number; couleur: [number, number, number] } | undefined {
+  if (!t.k) return undefined;
+  const pts: { x: number; y: number; z: number; a: number }[] = [];
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < t.k.length; i++) {
+    if (t.k[i] !== 2) continue;
+    const o = i * 9;
+    const x = (t.p[o]! + t.p[o + 3]! + t.p[o + 6]!) / 3;
+    const y = (t.p[o + 1]! + t.p[o + 4]! + t.p[o + 7]!) / 3;
+    const z = (t.p[o + 2]! + t.p[o + 5]! + t.p[o + 8]!) / 3;
+    pts.push({ x, y, z, a: 1 });
+    r += t.c[i * 3]!;
+    g += t.c[i * 3 + 1]!;
+    b += t.c[i * 3 + 2]!;
+  }
+  if (!pts.length) return undefined;
+  pts.sort((p, q) => p.x - q.x);
+  const min = pts[0]!.x;
+  const max = pts[pts.length - 1]!.x;
+  const largeur = max - min;
+  // Des foyers : une coupure là où il y a un vide (plus d'un huitième de la largeur) ; au plus cinq, également répartis.
+  const groupes: (typeof pts)[] = [[]];
+  pts.forEach((p, i) => {
+    if (i && p.x - pts[i - 1]!.x > Math.max(0.5, largeur / 8)) groupes.push([]);
+    groupes[groupes.length - 1]!.push(p);
+  });
+  let liste = groupes;
+  if (liste.length === 1 && largeur > 6) {
+    // Une seule rampe large (comme le Faucon) : cinq foyers le long d'elle.
+    liste = Array.from({ length: 5 }, (_, k) => pts.filter((p) => p.x >= min + (largeur * k) / 5 && p.x <= min + (largeur * (k + 1)) / 5)).filter((x) => x.length);
+  }
+  const centres = liste.slice(0, 8).map((gr) => {
+    const n = gr.length;
+    return [gr.reduce((s, p) => s + p.x, 0) / n, gr.reduce((s, p) => s + p.y, 0) / n, Math.min(...gr.map((p) => p.z)) - 0.2] as [number, number, number];
+  });
+  const n = pts.length;
+  return { centres, taille: Math.max(1.5, Math.min(8, (largeur / Math.max(1, centres.length)) * 0.9)), couleur: [r / n, g / n, b / n] };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compacter, deplier, lireFichier3D, lireObj, lireMtl, nbTriangles, poser, reduire, tourner, versGlb, versNef, type Triangles } from '../src/domaine/modele3d';
+import { compacter, deplier, foyersEmissifs, lireFichier3D, lireObj, lireMtl, nbTriangles, poser, reduire, tourner, versGlb, versNef, type Triangles } from '../src/domaine/modele3d';
 import { trianglesDuVehicule } from '../src/ui/modeles3d';
 import { vehiculesIntegres } from '../src/domaine/vehicules';
 
@@ -128,5 +128,29 @@ describe('6.98 : les intérieurs importés', () => {
     expect(vueVersRepere([0, 0, 1])).toEqual([1, 0, -0]);
     // Sans caméra : un point de vue au milieu, à hauteur d'yeux.
     expect(vuesInterieur({ ...i, vues: [] })).toHaveLength(1);
+  });
+});
+
+describe('6.100 : les réacteurs qui luisent', () => {
+  it('garde les triangles émissifs, les fait luire, et pose les halos sur eux', () => {
+    // Trois triangles : une coque au milieu, et deux réacteurs bleus à la poupe (z négatif), à gauche et à droite.
+    const tri = (x: number, z: number) => [x, 0, z, x + 1, 0, z, x, 1, z];
+    const t = { p: Float32Array.from([...tri(0, 5), ...tri(-6, -10), ...tri(6, -10)]), c: Float32Array.from([0.5, 0.5, 0.5, 0.3, 0.6, 1, 0.3, 0.6, 1]), k: Uint8Array.from([0, 2, 2]) };
+    const m = compacter('v.glb', poser(t));
+    expect(m.e).toEqual([1, 2]);
+    const d = deplier(m);
+    expect(Array.from(d.k!)).toEqual([0, 2, 2]);
+    const f = versNef(d);
+    expect(f[9]).toBe(0);
+    expect(f[33 + 9]).toBe(1);
+    const foyers = foyersEmissifs(d)!;
+    expect(foyers.centres).toHaveLength(2);
+    expect(foyers.centres[0]![0]).toBeLessThan(0);
+    expect(foyers.centres[1]![0]).toBeGreaterThan(0);
+    expect(foyers.couleur[2]).toBeGreaterThan(0.9);
+    // Sans émissif : rien ne change (pas de champ e, pas de foyers).
+    const sans = compacter('s.glb', { p: t.p, c: t.c });
+    expect(sans.e).toBeUndefined();
+    expect(foyersEmissifs(deplier(sans))).toBeUndefined();
   });
 });

@@ -6,6 +6,7 @@ import {
   compacter,
   compacterInterieur,
   deplier,
+  foyersEmissifs,
   depuisMaille,
   lireFichier3D,
   LONGUEUR_MODELE,
@@ -91,6 +92,12 @@ export function trianglesDuVehicule(v: Pick<Vehicule, 'id'> & { modele3d?: Vehic
 export function modeleImporte(v: { modele3d?: Vehicule['modele3d'] }): ModeleVaisseau | undefined {
   if (!v.modele3d) return undefined;
   const tr = deplier(v.modele3d);
+  // 6.100 : s'il a des réacteurs (matière émissive), les halos naissent sur eux, de leur couleur.
+  const f = foyersEmissifs(tr);
+  if (f) {
+    const [r, g, b] = f.couleur;
+    return { faces: versNef(tr), sorties: f.centres, metal: 1, soleil: [0.35, 0.7, 0.62], teinte: [r, g, b], coeur: [0.6 + r * 0.4, 0.6 + g * 0.4, 0.6 + b * 0.4], halo: f.taille * 2.2 };
+  }
   let minZ = Infinity;
   let y = 0;
   for (let i = 2; i < tr.p.length; i += 3) if (tr.p[i]! < minZ) (minZ = tr.p[i]!), (y = tr.p[i - 1]!);

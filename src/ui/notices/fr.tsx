@@ -1626,6 +1626,9 @@ export const CHAPITRES: Chapitre[] = [
             pendant les sauts : en bois et laiton, ou en hologrammes à bord des vaisseaux.
           </li>
           <li>
+            <strong>Réacteurs qui luisent (6.100) :</strong> dans un modèle 3D importé, les matières émissives (réglées dans Blender avec une émission) luisent désormais d'elles-mêmes, et les halos des réacteurs naissent sur elles, de leur couleur, au décollage, à l'atterrissage et à l'approche des stations. Sans matière émissive, rien ne change : un halo au milieu de la poupe.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

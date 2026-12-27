@@ -1629,6 +1629,9 @@ export const CHAPITRES: Chapitre[] = [
             saltos: de madera y latón, o en hologramas a bordo de las naves.
           </li>
           <li>
+            <strong>Reactores que brillan (6.100):</strong> en un modelo 3D importado, los materiales emisivos (ajustados en Blender con una emisión) brillan ahora por sí mismos, y los halos de los reactores nacen sobre ellos, de su color, al despegar, al aterrizar y al acercarse a las estaciones. Sin material emisivo, nada cambia: un halo en el centro de la popa.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -1585,6 +1585,9 @@ export const CHAPITRES: Chapitre[] = [
             wood and brass, or as holograms aboard the spaceships.
           </li>
           <li>
+            <strong>Glowing engines (6.100):</strong> in an imported 3D model, emissive materials (set in Blender with an emission) now glow by themselves, and the engine halos appear on them, in their colour, at take-off, landing and when approaching stations. Without an emissive material, nothing changes: one halo at the middle of the stern.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
