@@ -10188,3 +10188,147 @@ label.bouton.desactive {
 .marine-options.serree > * {
   flex: 1 1 30%;
 }
+
+/* 6.105 : le duel spatial. */
+.duel-hud {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+.duel-sante {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.duel-sante-nom {
+  min-width: 6.5rem;
+  font-weight: 700;
+}
+.duel-cases {
+  display: flex;
+  gap: 2px;
+}
+.duel-cases i {
+  width: 10px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--carte-2);
+}
+.duel-cases i.plein {
+  background: #d9534f;
+}
+.duel-cases.boucliers i.plein {
+  background: #4a8fe0;
+}
+.duel-cadre .marine-vue {
+  aspect-ratio: 4 / 3;
+}
+.duel-viseur,
+.duel-cible {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.duel-viseur {
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255, 210, 120, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 190, 90, 0.5);
+}
+.duel-viseur::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: rgba(255, 210, 120, 0.95);
+}
+.duel-cible {
+  width: 44px;
+  height: 44px;
+  border: 2px dashed rgba(120, 220, 255, 0.7);
+  border-radius: 6px;
+}
+.duel-eclair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.duel-vues {
+  flex-wrap: wrap;
+}
+.duel-grille {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.duel-vitesse-titre {
+  margin: 0 0 0.2rem;
+  color: var(--doux);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.duel-boutons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.duel-m {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  min-width: 0;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0.25rem 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--carte-2);
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: left;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.duel-m.actif {
+  border-color: var(--accent);
+}
+.duel-m:disabled {
+  opacity: 0.32;
+}
+.duel-picto {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.duel-lettre {
+  font-weight: 800;
+  color: var(--accent);
+}
+.duel-lettres {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+.duel-lettres .puce {
+  padding: 0;
+  font-weight: 700;
+}
+.duel-lettres .puce:disabled {
+  opacity: 0.3;
+}
+.duel-annonce {
+  color: var(--accent);
+}
+.duel-perdus-nom {
+  min-width: 7rem;
+  font-weight: 700;
+}

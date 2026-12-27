@@ -146,6 +146,7 @@ import { PartieNature } from './nature';
 import { PartieZeppelin } from './zeppelin';
 import { PartieEspace } from './espace';
 import { ListeVaisseaux } from './carteEspace';
+import { DuelSpatial } from './duel';
 import { departInfini } from '../domaine/espaceInfini';
 import { genererMonde } from './monde';
 import { VueCouleur } from './vueCouleur';
@@ -2837,7 +2838,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' } | { type: 'duel' };
 
 export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -3036,6 +3037,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
       </section>
     );
   if (vue.type === 'sets') return <EcranSets onFini={() => setVue({ type: 'liste' })} />;
+  // 6.105 : le duel spatial.
+  if (vue.type === 'duel') return <DuelSpatial onSortir={() => setVue({ type: 'liste' })} />;
   if (vue.type === 'editeur')
     return (
       <Editeur
@@ -3314,6 +3317,15 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <ListeVaisseaux actuel={vaisseauEspace.perso ?? vaisseauEspace.style} onChoisir={(style, perso) => setVaisseauEspace({ style, ...(perso ? { perso } : {}) })} />
               <div class="rangee">
                 <Bouton onClick={() => void partirEspace()}>🚀 {t('infini.partir')}</Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
+              <span class="proposition-titre">⚔️ {t('duel.titre')}</span>
+              <span class="proposition-texte">{t('duel.aide')}</span>
+              <div class="rangee">
+                <Bouton onClick={() => setVue({ type: 'duel' })}>⚔️ {t('duel.entrer')}</Bouton>
               </div>
             </div>
           )}
