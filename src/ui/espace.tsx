@@ -23,6 +23,7 @@ import {
   type EtatEspace,
   type Station,
   type V3,
+  croisieres,
 } from '../domaine/espace';
 import { interieurDe } from '../domaine/interieurs';
 import type { Lieu } from '../domaine/lieux';
@@ -37,7 +38,7 @@ import { Orbites } from './orbites';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
-import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso } from './vaisseauxPerso';
+import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, vaisseauxAutonomes } from './vaisseauxPerso';
 import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
 import { saisonDe } from '../domaine/melodie';
@@ -246,6 +247,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     }
     if (!m) return;
     const moteur = m;
+    // 6.102 : les vaisseaux autonomes du Garage, qu'on croise près des stations.
+    let vivantA = true;
+    void chargerVaisseauxPerso(base).then(() => {
+      if (!vivantA) return;
+      persoPret((x) => x + 1);
+      const liste = vaisseauxAutonomes();
+      const boucles = croisieres(sys, liste);
+      moteur.poserAutonomes(boucles.map((c) => ({ id: c.id, longueur: liste.find((v) => v.id === c.id)!.longueur, croisiere: c })));
+    });
     let id = 0;
     let avant = performance.now();
     const t0 = avant;
@@ -350,6 +360,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     };
     id = requestAnimationFrame(boucle);
     return () => {
+      vivantA = false;
       cancelAnimationFrame(id);
       moteur.detruire();
     };

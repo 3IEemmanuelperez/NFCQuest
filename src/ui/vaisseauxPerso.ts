@@ -13,6 +13,8 @@ export interface VaisseauPerso {
   /** Son plus long côté, en mètres. */
   longueur: number;
   interieur?: Interieur3D;
+  /** 6.102 : un vaisseau autonome, qu'on croise dans l'espace. */
+  autonome?: boolean;
 }
 
 /** La longueur de l'USS Questerprise (m) : les caméras sont réglées pour lui. */
@@ -23,15 +25,19 @@ const cache = new Map<string, VaisseauPerso>();
 /** Les vaisseaux à soi qu'on peut piloter : ceux du Garage, de la famille spatiale, avec un modèle 3D. */
 export async function chargerVaisseauxPerso(db: BaseQuete): Promise<VaisseauPerso[]> {
   const liste: VaisseauPerso[] = [];
+  cache.clear();
   for (const v of await listerVehicules(db)) {
     if (v.integre || v.famille !== 'spatial' || !v.modele3d) continue;
     const t = deplier(v.modele3d);
-    const p: VaisseauPerso = { id: v.id, nom: v.nom, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}) };
+    const p: VaisseauPerso = { id: v.id, nom: v.nom, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}) };
     cache.set(v.id, p);
     liste.push(p);
   }
   return liste;
 }
+
+/** 6.102 : les vaisseaux autonomes déjà chargés. */
+export const vaisseauxAutonomes = (): VaisseauPerso[] => [...cache.values()].filter((v) => v.autonome);
 
 /** Un vaisseau à soi déjà chargé (ou rien). */
 export const vaisseauPerso = (id: string | undefined): VaisseauPerso | undefined => (id ? cache.get(id) : undefined);

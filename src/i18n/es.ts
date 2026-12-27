@@ -3593,6 +3593,8 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'vehicule.autonome': "Nave autónoma",
+  'vehicule.autonomeAide': "Vive su propia vida en el espacio: puedes cruzártela, navegando despacio cerca de las estaciones (tres sistemas de cada cuatro). Nunca hay combate: un encuentro, para poblar los universos.",
   'reel.min': "{n} min",
   'reel.h': "{h} h",
   'reel.hMin': "{h} h {m}",

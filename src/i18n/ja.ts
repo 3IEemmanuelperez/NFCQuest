@@ -3339,6 +3339,8 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'vehicule.autonome': "自律航行船",
+  'vehicule.autonomeAide': "宇宙で独自に暮らす船です。ステーションの近くをゆっくり巡っていて、出会うことがあります（四つの星系のうち三つ）。戦闘は決してありません。宇宙をにぎやかにする出会いです。",
   'reel.min': "{n}分",
   'reel.h': "{h}時間",
   'reel.hMin': "{h}時間{m}分",

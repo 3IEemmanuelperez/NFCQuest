@@ -3,7 +3,7 @@
 // (continents, mers, calottes, nuages, laves qui luisent, bandes des géantes, cratères des lunes), leur halo
 // d'atmosphère, leurs anneaux, leurs astéroïdes. Enfin notre vaisseau. Tout est en kilomètres, dessiné autour de
 // la caméra (les distances sont immenses : chaque astre a sa propre profondeur).
-import type { Corps, Systeme, V3 } from '../domaine/espace';
+import { positionCroisiere, type Corps, type Croisiere, type Systeme, type V3 } from '../domaine/espace';
 import { nefVersAerien } from './aerien';
 import { construireMoyeu, construireRoue } from './stationEspace';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
@@ -206,6 +206,8 @@ export interface SceneEspace {
 
 export interface MoteurEspace {
   dessiner(s: SceneEspace, L: number, H: number): void;
+  /** 6.102 : les vaisseaux autonomes qui croisent dans ce système (leur id, leur longueur en mètres, leur boucle). */
+  poserAutonomes(liste: { id: string; longueur: number; croisiere: Croisiere }[]): void;
   detruire(): void;
 }
 
@@ -346,7 +348,11 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
   };
   const c01 = (c: number[]): V3 => [c[0]! / 255, c[1]! / 255, c[2]! / 255];
 
+  let autonomes: { id: string; longueur: number; croisiere: Croisiere }[] = [];
   return {
+    poserAutonomes(liste) {
+      autonomes = liste;
+    },
     dessiner(s, L, H) {
       if (toile.width !== L || toile.height !== H) {
         toile.width = L;
@@ -514,6 +520,41 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
             );
             gl.drawArrays(gl.TRIANGLES, 0, t.n / 10);
           }
+        }
+      }
+
+      // 2.6. 6.102 : les vaisseaux autonomes, qui croisent lentement autour des stations (l'horloge réelle : on les
+      // retrouve là où ils en sont). Chacun à sa taille ; on ne les dessine qu'assez près pour les voir.
+      if (autonomes.length) {
+        const maintenant = Date.now() / 1000;
+        for (const a of autonomes) {
+          if (s.vaisseau.style === `perso:${a.id}`) continue;
+          const { pos, avant: av, haut: hv } = positionCroisiere(a.croisiere, maintenant);
+          const rel = sub(pos, s.cam);
+          const d = Math.hypot(rel[0], rel[1], rel[2]);
+          const taille = a.longueur / 1000;
+          if (d > Math.max(40, taille * 2500)) continue;
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          const vpA = mult(perspective(s.champ, asp, Math.max(0.0005, (d - taille) * 0.25), d + taille + 1), vue);
+          const k = 0.001;
+          const az = cr(av, hv);
+          gl.useProgram(maille.p);
+          gl.uniformMatrix4fv(maille.u('uVP'), false, vpA);
+          gl.uniformMatrix4fv(maille.u('uModel'), false, new Float32Array([av[0] * k, av[1] * k, av[2] * k, 0, hv[0] * k, hv[1] * k, hv[2] * k, 0, az[0] * k, az[1] * k, az[2] * k, 0, rel[0], rel[1], rel[2], 1]));
+          gl.uniform3fv(maille.u('uSoleilDir'), soleilVue);
+          gl.uniform3fv(maille.u('uCoulEtoile'), coulEtoile);
+          const t = vaisseau(`perso:${a.id}`);
+          gl.bindBuffer(gl.ARRAY_BUFFER, t.b);
+          lier(
+            maille,
+            [
+              ['aPos', 3, 0],
+              ['aNor', 3, 12],
+              ['aCol', 4, 24],
+            ],
+            40,
+          );
+          gl.drawArrays(gl.TRIANGLES, 0, t.n / 10);
         }
       }
 

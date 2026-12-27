@@ -1635,6 +1635,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Viaje en tiempo real (6.101, Beta):</strong> una opción de los Ajustes, en Viaje. Al partir, en la Ruta, se indica una duración real (horas y minutos): el viaje dura de verdad ese tiempo, en el reloj del dispositivo. La franja muestra entonces el vehículo del Garaje en lugar de la Compañía: el navío sobre el agua, el aparato en el cielo, la nave en el espacio estrellado, con la hora de llegada. A la llegada, se posa y espera. El tiempo de juego sigue sus reglas habituales. Los viajes a pie, a caballo o en carreta conservan la Compañía que camina.
           </li>
           <li>
+            <strong>Naves autónomas (6.102):</strong> en el Garaje, una nave espacial propia con su modelo 3D puede marcarse como «autónoma». Entonces vive su propia vida en el espacio: puedes cruzártela cerca de las estaciones, donde navega despacio, siempre en los mismos lugares de un mismo sistema (tres sistemas de cada cuatro), a su tamaño real. Nunca hay combate: un encuentro, para poblar los universos.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -3591,6 +3591,8 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'vehicule.autonome': "Vaisseau autonome",
+  'vehicule.autonomeAide': "Il vit sa vie dans l’espace : on peut le croiser, qui croise lentement près des stations (trois systèmes sur quatre). Jamais de combat : une rencontre, pour peupler les univers.",
   'reel.min': "{n} min",
   'reel.h': "{h} h",
   'reel.hMin': "{h} h {m}",

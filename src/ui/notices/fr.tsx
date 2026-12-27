@@ -1632,6 +1632,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Voyage en temps réel (6.101, Bêta) :</strong> une option des Réglages, dans Voyage. Au départ, sur la Route, on donne une durée réelle (des heures et des minutes) : le voyage dure vraiment ce temps-là, sur l'horloge de l'appareil. Le bandeau montre alors le véhicule du Garage à la place de la Compagnie : le navire sur l'eau, l'appareil dans le ciel, le vaisseau dans l'espace étoilé, avec l'heure d'arrivée. À l'arrivée, il se pose et attend. Le temps de jeu, lui, suit ses règles habituelles. Les voyages à pied, à cheval, en chariot gardent la Compagnie qui marche.
           </li>
           <li>
+            <strong>Vaisseaux autonomes (6.102) :</strong> au Garage, un vaisseau spatial à soi, avec son modèle 3D, peut être déclaré « autonome ». Il vit alors sa vie dans l'espace : on peut le croiser près des stations, où il croise lentement, toujours aux mêmes endroits d'un même système (trois systèmes sur quatre), à sa taille réelle. Jamais de combat : une rencontre, pour peupler les univers.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

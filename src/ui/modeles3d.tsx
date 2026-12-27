@@ -339,6 +339,24 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
         </>
       )}
       {erreur && <p class="carte info">{erreur}</p>}
+      {/* 6.102 : un vaisseau autonome : on le croise dans l'espace, près des stations. */}
+      {!v.integre && v.famille === 'spatial' && v.modele3d && (
+        <>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={!!v.autonome}
+              onChange={(e) => {
+                const oui = (e.target as HTMLInputElement).checked;
+                const { autonome: _a, ...reste } = v;
+                void enregistrerVehicule(base, oui ? { ...reste, autonome: true } : reste).then(onChange);
+              }}
+            />
+            {t('vehicule.autonome')}
+          </label>
+          <p class="contexte">{t('vehicule.autonomeAide')}</p>
+        </>
+      )}
       {!v.integre && <PanneauInterieur3D v={v} onChange={onChange} />}
     </div>
   );

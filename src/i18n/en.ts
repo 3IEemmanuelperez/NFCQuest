@@ -3593,6 +3593,8 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'vehicule.autonome': "Autonomous ship",
+  'vehicule.autonomeAide': "It lives its own life in space: you may come across it, cruising slowly near the stations (three systems out of four). Never any combat: an encounter, to bring the universes to life.",
   'reel.min': "{n} min",
   'reel.h': "{h} h",
   'reel.hMin': "{h} h {m}",

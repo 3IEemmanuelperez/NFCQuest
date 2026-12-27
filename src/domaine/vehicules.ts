@@ -51,6 +51,8 @@ export interface Vehicule {
   modele3d?: Modele3D;
   /** 6.98 : son intérieur, importé à part (un autre fichier 3D, avec ses points de vue). */
   interieur3d?: Interieur3D;
+  /** 6.102 : un vaisseau autonome : on le croise dans l'espace, il vit sa vie (aucun combat). */
+  autonome?: true;
   /** Ceux du Garage d'origine (on ne les efface pas ; on en part pour créer le sien). */
   integre?: true;
   creeLe: string;

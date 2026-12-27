@@ -1591,6 +1591,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Real-time journeys (6.101, Beta):</strong> an option in Settings, under Journey. At departure, on the Road, you give a real duration (hours and minutes): the journey really lasts that long, on the device's clock. The banner then shows the Garage vehicle instead of the Company: the ship on the water, the aircraft in the sky, the starship in starry space, with the arrival time. On arrival, it lands and waits. Game time follows its usual rules. Journeys on foot, on horseback or by cart keep the walking Company.
           </li>
           <li>
+            <strong>Autonomous ships (6.102):</strong> in the Garage, a spaceship of your own with a 3D model can be marked “autonomous”. It then lives its own life in space: you may come across it near the stations, where it cruises slowly, always in the same places in a given system (three systems out of four), at its real size. Never any combat: an encounter, to bring the universes to life.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

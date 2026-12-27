@@ -384,3 +384,55 @@ export function stationProche(sys: Pick<Systeme, 'stations'>, pos: V3): { statio
   }
   return mieux;
 }
+
+// ---------------------------------------------------------------- 6.102 : les vaisseaux autonomes qu'on croise
+
+/** 6.102 : un vaisseau autonome du Garage, croisé dans ce système : il tourne lentement autour d'une station. */
+export interface Croisiere {
+  id: string;
+  /** La station autour de laquelle il croise (km). */
+  centre: V3;
+  /** Le rayon de sa boucle (km). */
+  rayon: number;
+  /** Deux axes de son plan (unitaires), et sa vitesse angulaire (rad/s), et sa phase au temps 0. */
+  u: V3;
+  w: V3;
+  omega: number;
+  phase: number;
+}
+
+/** Les vaisseaux autonomes présents dans un système (le même système en a toujours les mêmes) : trois sur quatre. */
+export function croisieres(sys: Pick<Systeme, 'graine' | 'stations'>, autonomes: { id: string; longueur: number }[]): Croisiere[] {
+  if (!sys.stations.length) return [];
+  const liste: Croisiere[] = [];
+  for (const a of autonomes) {
+    const h = graine(sys.graine ^ graineDe(a.id));
+    if (h() >= 0.75) continue;
+    const st = sys.stations[Math.floor(h() * sys.stations.length)]!;
+    const taille = a.longueur / 1000;
+    // Une boucle bien au large de la station et de sa planète proche, assez grande pour le vaisseau.
+    const rayon = 12 + h() * 40 + taille * 6;
+    const incl = (h() - 0.5) * 0.9;
+    const az = h() * Math.PI * 2;
+    const u: V3 = [Math.cos(az), 0, Math.sin(az)];
+    const w: V3 = [-Math.sin(az) * Math.cos(incl), Math.sin(incl), Math.cos(az) * Math.cos(incl)];
+    // Lentement : de 20 à 90 m/s, comme une dérive (un tour prend des heures).
+    const vitesse = 0.02 + h() * 0.07;
+    liste.push({ id: a.id, centre: st.pos, rayon, u, w, omega: (vitesse / rayon) * (h() < 0.5 ? 1 : -1), phase: h() * Math.PI * 2 });
+  }
+  return liste;
+}
+
+/** Où est le vaisseau autonome à l'instant t (secondes, l'horloge réelle), et vers où il va. */
+export function positionCroisiere(c: Croisiere, t: number): { pos: V3; avant: V3; haut: V3 } {
+  const a = c.phase + c.omega * t;
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  const pos: V3 = [0, 1, 2].map((k) => c.centre[k]! + c.rayon * (ca * c.u[k]! + sa * c.w[k]!)) as V3;
+  const s = Math.sign(c.omega) || 1;
+  const avant: V3 = [0, 1, 2].map((k) => s * (-sa * c.u[k]! + ca * c.w[k]!)) as V3;
+  // Le haut : la normale de son plan.
+  const n: V3 = [c.u[1] * c.w[2] - c.u[2] * c.w[1], c.u[2] * c.w[0] - c.u[0] * c.w[2], c.u[0] * c.w[1] - c.u[1] * c.w[0]];
+  const haut: V3 = n[1] < 0 ? [-n[0], -n[1], -n[2]] : n;
+  return { pos, avant, haut };
+}
