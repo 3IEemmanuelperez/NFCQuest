@@ -145,6 +145,9 @@ import { useReglages } from './reglages';
 import { PartieNature } from './nature';
 import { PartieZeppelin } from './zeppelin';
 import { PartieEspace } from './espace';
+import { ListeVaisseaux } from './carteEspace';
+import { departInfini } from '../domaine/espaceInfini';
+import { genererMonde } from './monde';
 import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
 import { PartieMarine } from './aLaBarre';
@@ -2858,6 +2861,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const [etagesNature, setEtagesNature] = useState(1);
   /** 6.96 : le désert : petit ou moyen. */
   const [tailleDesert, setTailleDesert] = useState(0);
+  // 6.103 : le donjon Espace : le vaisseau choisi (un style d'origine, ou l'id du sien).
+  const [vaisseauEspace, setVaisseauEspace] = useState<{ style: string; perso?: string }>({ style: 'questerprise' });
   const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
@@ -3088,6 +3093,21 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     setErreur(undefined);
     setVue({ type: 'jeu', d });
   };
+  // 6.103 : un donjon Espace : l'espace infini, au départ amarré à une station d'un premier système.
+  const partirEspace = async () => {
+    const nat = nouvelleNature(Math.random, 17, undefined, 1);
+    if (!nat) return setErreur(t('nature.pasDeChemin'));
+    const graine = Math.floor(Math.random() * 4294967295) >>> 0;
+    const espace = departInfini(graine, vaisseauEspace.style, genererMonde);
+    const d: Donjon = {
+      ...nouveauDonjon({ largeur: nat.n, hauteur: nat.n, cases: 'O'.repeat(nat.n * nat.n) }, choisir(t('infini.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }),
+      nature: { ...nat, espaceInfini: true, espace, ...(vaisseauEspace.perso ? { vaisseauPerso: vaisseauEspace.perso } : {}) },
+    };
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('infini.journalDepart', { nom: d.nom }), 'lieu');
+    setErreur(undefined);
+    setVue({ type: 'jeu', d });
+  };
   const plonger = async (n: number) => {
     const d: Donjon = { ...nouveauDonjon({ largeur: n, hauteur: n, cases: 'O'.repeat(n * n) }, choisir(t('mer.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }), mer: { ...nouvelleMer(Math.random, n), nav: nouvelleNavigation(Math.random, 'flibustier', new Date(), etagesMer) } };
     await enregistrerDonjon(base, d);
@@ -3289,6 +3309,16 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
           )}
           {beta && (
             <div class="proposition">
+              <span class="proposition-titre">🌌 {t('infini.titre')}</span>
+              <span class="proposition-texte">{t('infini.aide')}</span>
+              <ListeVaisseaux actuel={vaisseauEspace.perso ?? vaisseauEspace.style} onChoisir={(style, perso) => setVaisseauEspace({ style, ...(perso ? { perso } : {}) })} />
+              <div class="rangee">
+                <Bouton onClick={() => void partirEspace()}>🚀 {t('infini.partir')}</Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
               <span class="proposition-titre">🌊 {t('mer.titre')}</span>
               <span class="proposition-texte">{t('mer.aide')}</span>
               <div class="univers-filtre">
@@ -3336,7 +3366,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
               <span class="ligne-texte">
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
-                  {d.nature?.desert ? `🏜 ${t('desert.titre')} · ` : d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
+                  {d.nature?.espaceInfini ? `🌌 ${t('infini.titre')} · ` : d.nature?.desert ? `🏜 ${t('desert.titre')} · ` : d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
                   {t('liste.etage', { n: d.etage })}

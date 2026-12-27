@@ -10160,3 +10160,18 @@ label.bouton.desactive {
   width: 5.5rem;
   margin: 0;
 }
+
+/* 6.103 : la carte de l'espace infini. */
+.carte-espace-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.4rem 0;
+}
+/* 6.103 : l'espace infini a cinq boutons d'options : sur deux lignes. */
+.marine-options.serree {
+  flex-wrap: wrap;
+}
+.marine-options.serree > * {
+  flex: 1 1 30%;
+}

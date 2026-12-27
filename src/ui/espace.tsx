@@ -26,6 +26,8 @@ import {
   croisieres,
 } from '../domaine/espace';
 import { interieurDe } from '../domaine/interieurs';
+import { arriveeInfini, lancerSautInfini, NOUVEAU, rayonSysteme, systemeCourant, systemeInfini } from '../domaine/espaceInfini';
+import { CarteEspace, ChoixVaisseauEspace, SautInfini } from './carteEspace';
 import type { Lieu } from '../domaine/lieux';
 import { altitudeCran, genererMassif, type Nature } from '../domaine/nature';
 import { base } from '../donnees/base';
@@ -60,7 +62,11 @@ const hasardDe = (g: number) => {
 
 export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { initial: Donjon; arrivee?: boolean; onChangerCarte: (d: Donjon, mode: 'atterrir' | 'retourEspace') => void; onSortir: () => void }) {
   const nat = initial.nature!;
-  const sys = useMemo(() => systemeDe(nat.espace!.graine, nat.espace!.galaxie, initial.nom, genererMonde), []);
+  // 6.103 : un donjon Espace : l'espace infini, le système courant de sa carte.
+  const infini = nat.espace!.infini;
+  const ceSysteme = infini ? systemeCourant(infini) : undefined;
+  const sys = useMemo(() => (ceSysteme ? systemeInfini(ceSysteme, genererMonde) : systemeDe(nat.espace!.graine, nat.espace!.galaxie, initial.nom, genererMonde)), []);
+  const nomSysteme = ceSysteme ? t('infini.systeme', { nom: ceSysteme.nom }) : initial.nom;
   const galaxies = useMemo(() => galaxiesDe(nat.espace!.graine), []);
   const ici = galaxieDe(nat.espace!.graine, nat.espace!.galaxie);
   const nomGalaxie = (g: Galaxie) => (g.nom ? t('galaxie.nom', { nom: g.nom }) : t('galaxie.notre'));
@@ -71,7 +77,13 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const viseRef = useRef<string | undefined>(undefined);
   viseRef.current = vise;
   const [hud, setHud] = useState({ v: 0, proche: sys.corps[0]!.nom, sorte: sys.corps[0]!, dist: 0 });
-  const [message, setMessage] = useState<string>(nat.espace!.sortie ? t('galaxie.sortie', { nom: nomGalaxie(ici) }) : arrivee ? t('espace.arrivee') : undefined!);
+  const [message, setMessage] = useState<string>(nat.espace!.sortie ? (ceSysteme ? t('infini.sortie', { nom: ceSysteme.nom }) : t('galaxie.sortie', { nom: nomGalaxie(ici) })) : arrivee ? t('espace.arrivee') : undefined!);
+  /** 6.103 : le saut de l'espace infini (sa durée à choisir), sa proposition au bord du système, la carte, le vaisseau. */
+  const [sautInfini, setSautInfini] = useState<{ vers: string; nom: string }>();
+  const auBord = useRef(false);
+  const [carte, setCarte] = useState(false);
+  const [changerVaisseau, setChangerVaisseau] = useState(false);
+  const rayon = useMemo(() => rayonSysteme(sys), [sys]);
   /** 6.87 : l'hyperespace : la liste des galaxies, le saut choisi (à confirmer), le saut en cours, le plateau. */
   const [hyper, setHyper] = useState(false);
   const [versSaut, setVersSaut] = useState<Galaxie>();
@@ -130,7 +142,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       eau: c.sorte === 'oceane',
       planete: c.sorte === 'lune' ? 'desertique' : c.sorte,
       monde: c.monde,
-      notes: ici.nom ? t('galaxie.noteLieu', { sorte: nomSorte(c), galaxie: nomGalaxie(ici) }) : t('espace.noteLieu', { sorte: nomSorte(c), systeme: initial.nom }),
+      notes: ceSysteme ? t('espace.noteLieu', { sorte: nomSorte(c), systeme: nomSysteme }) : ici.nom ? t('galaxie.noteLieu', { sorte: nomSorte(c), galaxie: nomGalaxie(ici) }) : t('espace.noteLieu', { sorte: nomSorte(c), systeme: initial.nom }),
       visites: [],
       creeLe: new Date().toISOString(),
     };
@@ -187,6 +199,28 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     void noterDonjon(base, t('galaxie.journalSaut', { de: nomGalaxie(ici), vers: nomGalaxie(g), n: dureeSaut(ici, g) }), 'lieu');
     await garder();
   };
+  /** 6.103 : sauter dans l'espace infini : vers un système nouveau, ou vers un système de la carte. */
+  const sauterInfini = async (vers: string, minutes: number) => {
+    setSautInfini(undefined);
+    setCarte(false);
+    setPoser(undefined);
+    setAmarre(undefined);
+    taireAmarrage();
+    if (visite.current.actif) (visite.current.actif = false), setDedans(false);
+    etat.current = lancerSautInfini(etat.current, vers, minutes, Date.now());
+    setSaut(etat.current.saut);
+    const cible = vers === NOUVEAU ? undefined : etat.current.infini!.systemes.find((x) => x.id === vers);
+    void noterDonjon(base, t(cible ? 'infini.journalSautRetour' : 'infini.journalSaut', { de: ceSysteme?.nom ?? nomSysteme, nom: cible?.nom ?? '', n: minutes }), 'lieu');
+    await garder();
+  };
+  /** 6.103 : changer de vaisseau, à quai (un vaisseau d'origine, ou l'un des siens du Garage). */
+  const prendreVaisseau = async (style: string, perso?: string) => {
+    setChangerVaisseau(false);
+    const { vaisseauPerso: _v, ...reste } = nat;
+    etat.current = { ...etat.current, style };
+    const d = await enregistrerDonjon(base, { ...initial, nature: { ...reste, ...(perso ? { vaisseauPerso: perso } : {}), espace: etat.current } });
+    onChangerCarte(d, 'retourEspace');
+  };
   // Le compte à rebours ; à l'heure dite, la sortie d'hyperespace, dans l'autre galaxie.
   useEffect(() => {
     if (!saut) return;
@@ -196,6 +230,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       setReste(Math.max(0, r));
       if (r > 0 || fini) return;
       fini = true;
+      // 6.103 : l'espace infini : un système nouveau, ou celui de la carte où l'on retourne.
+      if (etat.current.infini) {
+        const a = arriveeInfini(etat.current, genererMonde);
+        etat.current = a.etat;
+        void noterDonjon(base, t(a.nouveau ? 'infini.journalNouveau' : 'infini.journalRetour', { nom: a.systeme.nom }), 'lieu');
+        const d = await enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+        onChangerCarte(d, 'retourEspace');
+        return;
+      }
       const vers = galaxieDe(etat.current.graine, saut.vers);
       const sys2 = systemeDe(etat.current.graine, saut.vers === MAISON ? undefined : saut.vers, initial.nom, genererMonde);
       etat.current = arriveeSaut(etat.current, sys2, saut.vers);
@@ -222,6 +265,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     const m = genererMassif(hasardDe(c.monde.graine), cl, 700);
     const hp = m.hm[m.a.y * m.n + m.a.x]!;
     const plateforme = Math.round(altitudeCran(hp, m.mpc, m.socle));
+    // 6.103 : l'espace infini garde les astres où l'on s'est posé.
+    if (e.infini && !e.infini.posees.includes(c.id)) e.infini = { ...e.infini, posees: [...e.infini.posees, c.id] };
     const retour: Nature = { ...nat, espace: e };
     const sol: Nature = {
       ...m,
@@ -229,6 +274,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       zep: { x: m.a.x + 0.5, y: m.a.y + 0.5, cap: e.cap, pose: false, alt: plateforme + 45 },
       aBord: true,
       massif: { classe: cl, plateforme, retour },
+      ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
       planete: { corpsId: c.id, nom: c.nom, sorte: c.sorte, teinte: teinteDe(c), ciel: cielDe(c) },
     };
     void noterDonjon(base, t('espace.journalPose', { nom: c.nom, sorte: nomSorte(c) }), 'lieu');
@@ -349,6 +395,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         const loin = Math.hypot(e.pos[0] - pc.pos[0], e.pos[1] - pc.pos[1], e.pos[2] - pc.pos[2]) > pc.rayon * RAYONS_POSER * 1.6;
         if (loin && refuse.current === pc.id) refuse.current = undefined;
         if (peutSePoserSur(pc, e.pos) && refuse.current !== pc.id && !e.amarre && !amarrage.current) setPoser((x) => x ?? pc);
+        // 6.103 : au bord du système (l'espace infini), on propose un saut ; une fois, tant qu'on n'est pas revenu.
+        if (etat.current.infini) {
+          const loinEtoile = Math.hypot(e.pos[0], e.pos[2]) > rayon;
+          if (loinEtoile && !auBord.current) {
+            auBord.current = true;
+            setSautInfini((x) => x ?? { vers: NOUVEAU, nom: '' });
+          } else if (!loinEtoile && Math.hypot(e.pos[0], e.pos[2]) < rayon * 0.9) auBord.current = false;
+        }
         // 6.91 : près d'une station (6.95 : il y en a une près de chaque planète), on propose de s'amarrer.
         const sp = stationProche(sys, e.pos);
         if (sp && !e.amarre && !amarrage.current) {
@@ -430,7 +484,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   return (
     <section class="ecran donjon espace">
       <h1>{initial.nom}</h1>
-      {ici.nom && <p class="contexte espace-galaxie">🌌 {majuscule(nomGalaxie(ici))} · {t(`galaxie.classe.${ici.classe}` as 'galaxie.classe.proche')}</p>}
+      {ceSysteme && <p class="contexte espace-galaxie">✦ {nomSysteme}</p>}
+      {!ceSysteme && ici.nom && <p class="contexte espace-galaxie">🌌 {majuscule(nomGalaxie(ici))} · {t(`galaxie.classe.${ici.classe}` as 'galaxie.classe.proche')}</p>}
       <div class="marine-infos">
         <p>
           <strong>{hud.v >= 1 ? `${hud.v.toFixed(1)} km/s` : `${Math.round(hud.v * 1000)} m/s`}</strong> · {t('espace.gaz', { n: e.gaz * 10 })}
@@ -451,7 +506,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       </div>
       {saut && (
         <div class="carte hyper-saut">
-          <p class="meteo-titre">🌀 {t('galaxie.enRoute', { nom: nomGalaxie(galaxieDe(etat.current.graine, saut.vers)) })}</p>
+          <p class="meteo-titre">
+            🌀{' '}
+            {infini
+              ? saut.vers === NOUVEAU
+                ? t('infini.enRouteNouveau')
+                : t('infini.enRoute', { nom: infini.systemes.find((x) => x.id === saut.vers)?.nom ?? '' })
+              : t('galaxie.enRoute', { nom: nomGalaxie(galaxieDe(etat.current.graine, saut.vers)) })}
+          </p>
           <p class="hyper-reste">{t('galaxie.reste', { t: `${Math.floor(reste / 60000)}:${String(Math.floor((reste % 60000) / 1000)).padStart(2, '0')}` })}</p>
           <p class="contexte">{t('galaxie.patience')}</p>
           <Bouton onClick={() => setJeu(true)}>♟️ {t('orbites.ouvrir')}</Bouton>
@@ -483,7 +545,37 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           <Bouton discret onClick={larguer}>
             {t('station.larguer')}
           </Bouton>
+          {infini && (
+            <div class="rangee">
+              <Bouton discret onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
+                🌀 {t('infini.saut')}
+              </Bouton>
+              <Bouton discret onClick={() => setCarte(true)}>
+                🗺 {t('infini.carte')}
+              </Bouton>
+              <Bouton discret onClick={() => setChangerVaisseau(true)}>
+                🚀 {t('infini.changerVaisseau')}
+              </Bouton>
+            </div>
+          )}
         </div>
+      )}
+      {changerVaisseau && <ChoixVaisseauEspace actuel={nat.vaisseauPerso ?? etat.current.style} onChoisir={(st, p) => void prendreVaisseau(st, p)} onFermer={() => setChangerVaisseau(false)} />}
+      {sautInfini && !saut && (
+        <SautInfini
+          nom={sautInfini.nom}
+          auBord={sautInfini.vers === NOUVEAU && auBord.current}
+          onSauter={(m) => void sauterInfini(sautInfini.vers, m)}
+          onRester={() => setSautInfini(undefined)}
+        />
+      )}
+      {carte && infini && (
+        <CarteEspace
+          etat={etat.current}
+          monde={genererMonde}
+          onRetour={(s2) => (setCarte(false), setSautInfini({ vers: s2.id, nom: s2.nom }))}
+          onFermer={() => setCarte(false)}
+        />
       )}
       {poser && !saut && (
         <div class="carte">
@@ -550,7 +642,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
               </button>
             </span>
           </div>
-          <div class="rangee marine-options">
+          <div class={infini ? 'rangee marine-options serree' : 'rangee marine-options'}>
             <button
               class="choix mini"
               hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
@@ -569,9 +661,20 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             <button class={destinations ? 'choix mini actif' : 'choix mini'} aria-pressed={destinations} onClick={() => setDestinations(!destinations)}>
               🧭 {t('espace.destinations')}
             </button>
-            <button class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
-              🌀 {t('galaxie.hyperespace')}
-            </button>
+            {infini ? (
+              <>
+                <button class="choix mini" onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
+                  🌀 {t('infini.saut')}
+                </button>
+                <button class="choix mini" onClick={() => setCarte(true)}>
+                  🗺 {t('infini.carte')}
+                </button>
+              </>
+            ) : (
+              <button class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
+                🌀 {t('galaxie.hyperespace')}
+              </button>
+            )}
             {/* 6.99.1 : Orbites partout dans l'espace, pas seulement pendant les sauts. */}
             <button class="choix mini" onClick={() => setJeu(true)}>
               ♟️ {t('orbites.ouvrir')}

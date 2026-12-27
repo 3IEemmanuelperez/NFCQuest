@@ -7,7 +7,7 @@ import type { AspectPlanete, MondePlanete, PalettePlanete } from './lieux';
 import type { ClasseAltitude } from './nature';
 
 export type V3 = [number, number, number];
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 
 /** Ce qu'est un astre : un aspect de planète (6.68), ou une lune rocheuse sans atmosphère. */
 export type SorteCorps = AspectPlanete | 'lune';
@@ -92,6 +92,28 @@ export interface EtatEspace {
   visitees?: string[];
   saut?: { vers: string; debut: number; fin: number };
   sortie?: boolean;
+  /** 6.103 : l'espace infini d'un donjon Espace : la carte des systèmes visités, celui où l'on est. */
+  infini?: Infini;
+}
+
+/** 6.103 : un système sur la carte de l'espace infini. */
+export interface SystemeCarte {
+  id: string;
+  graine: number;
+  nom: string;
+  /** Sa place sur la carte (unités libres), et le système d'où l'on y a sauté la première fois. */
+  x: number;
+  y: number;
+  depuis?: string;
+  /** Sa couleur d'étoile. */
+  etoile: Rgb;
+}
+
+/** 6.103 : l'espace infini : les systèmes de la carte, le système courant, les astres où l'on s'est posé. */
+export interface Infini {
+  systemes: SystemeCarte[];
+  courant: string;
+  posees: string[];
 }
 
 /** L'écart moyen entre deux planètes voisines (km). */
@@ -119,7 +141,7 @@ export function graineDe(texte: string): number {
 }
 
 const SYLLABES = ['ka', 'ri', 'on', 'vel', 'dra', 'mor', 'ia', 'thal', 'ys', 'ner', 'eth', 'zor', 'al', 'ce', 'ton', 'lu', 'mi', 'or', 'bis', 'sa', 'rak', 'ty', 'phon', 'el', 'dor', 'qua', 'ren', 'vo', 'nix', 'ae'];
-function nomAuHasard(h: () => number): string {
+export function nomAuHasard(h: () => number): string {
   const n = 2 + Math.floor(h() * 2);
   let s = '';
   for (let i = 0; i < n; i++) s += SYLLABES[Math.floor(h() * SYLLABES.length)]!;
@@ -150,10 +172,11 @@ type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
  * Le système d'une Nature : toujours le même pour la même graine. Notre planète (tellurique, avec le nom de la
  * Nature), et ses voisines ; les géantes plutôt au loin, avec anneaux souvent ; des lunes ; des ceintures.
  */
-export function genererSysteme(g: number, nomMaison: string | undefined, monde: FabriqueMonde, options: { prefixe?: string; etoile?: Rgb; ciel?: CielGalaxie } = {}): Systeme {
+export function genererSysteme(g: number, nomMaison: string | undefined, monde: FabriqueMonde, options: { prefixe?: string; etoile?: Rgb; ciel?: CielGalaxie; /** 6.103 : le nombre de planètes, de min à max. */ planetes?: [number, number] } = {}): Systeme {
   const pre = options.prefixe ?? '';
   const h = graine(g);
-  const n = 5 + Math.floor(h() * 5);
+  const n0 = 5 + Math.floor(h() * 5);
+  const n = options.planetes ? options.planetes[0] + (n0 % (options.planetes[1] - options.planetes[0] + 1)) : n0;
   const maison = 1 + Math.floor(h() * 2);
   const corps: Corps[] = [];
   let r = 9000;

@@ -1635,6 +1635,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Vaisseaux autonomes (6.102) :</strong> au Garage, un vaisseau spatial à soi, avec son modèle 3D, peut être déclaré « autonome ». Il vit alors sa vie dans l'espace : on peut le croiser près des stations, où il croise lentement, toujours aux mêmes endroits d'un même système (trois systèmes sur quatre), à sa taille réelle. Jamais de combat : une rencontre, pour peupler les univers.
           </li>
           <li>
+            <strong>Le donjon Espace (6.103, Bêta) :</strong> une nouvelle carte parmi les donjons : l'espace infini. On choisit son vaisseau (ceux d'origine, ou les siens du Garage), puis on part amarré à une station d'un premier système. On va de planète en planète, on peut se poser à leur surface. Au bord du système, ou quand on veut (bouton « Saut »), un saut dans l'hyperespace de 3, 7, 20 ou 30 minutes réelles mène vers un système inconnu, de quatre à sept planètes ; le saut continue même si l'on quitte l'app. La « Carte de l'espace » garde les systèmes visités, reliés par nos sauts : toucher un système montre ses planètes (inconnues tant qu'on ne les a pas approchées, marquées quand on s'y est posé), et l'on peut y retourner. À quai, on peut changer de vaisseau. Les donjons Nature ne changent pas.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

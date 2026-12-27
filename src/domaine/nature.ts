@@ -82,6 +82,8 @@ export interface Nature {
   desert?: boolean;
   /** 6.99 : on pilote son propre vaisseau du Garage (son id) ; il vole comme l'USS Questerprise. */
   vaisseauPerso?: string;
+  /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
+  espaceInfini?: true;
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */

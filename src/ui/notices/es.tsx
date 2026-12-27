@@ -1638,6 +1638,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Naves autónomas (6.102):</strong> en el Garaje, una nave espacial propia con su modelo 3D puede marcarse como «autónoma». Entonces vive su propia vida en el espacio: puedes cruzártela cerca de las estaciones, donde navega despacio, siempre en los mismos lugares de un mismo sistema (tres sistemas de cada cuatro), a su tamaño real. Nunca hay combate: un encuentro, para poblar los universos.
           </li>
           <li>
+            <strong>La mazmorra Espacio (6.103, Beta):</strong> una nueva tarjeta entre las mazmorras: el espacio infinito. Se elige la nave (las de origen o las propias del Garaje) y se parte atracado en una estación de un primer sistema. Se va de planeta en planeta y se puede aterrizar en su superficie. En el borde del sistema, o cuando se quiera (botón «Salto»), un salto al hiperespacio de 3, 7, 20 o 30 minutos reales lleva a un sistema desconocido de cuatro a siete planetas; el salto continúa aunque se salga de la app. El «Mapa del espacio» guarda los sistemas visitados, unidos por los saltos: al tocar un sistema se ven sus planetas (desconocidos hasta acercarse, marcados tras aterrizar), y se puede volver allí. Atracado, se puede cambiar de nave. Las mazmorras Naturaleza no cambian.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

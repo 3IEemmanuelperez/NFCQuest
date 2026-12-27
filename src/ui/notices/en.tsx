@@ -1594,6 +1594,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Autonomous ships (6.102):</strong> in the Garage, a spaceship of your own with a 3D model can be marked “autonomous”. It then lives its own life in space: you may come across it near the stations, where it cruises slowly, always in the same places in a given system (three systems out of four), at its real size. Never any combat: an encounter, to bring the universes to life.
           </li>
           <li>
+            <strong>The Space dungeon (6.103, Beta):</strong> a new card among the dungeons: infinite space. You choose your ship (the original ones, or your own from the Garage), then set off docked at a station in a first system. You travel from planet to planet and can land on their surface. At the edge of the system, or whenever you like (“Jump” button), a hyperspace jump of 3, 7, 20 or 30 real minutes leads to an unknown system with four to seven planets; the jump goes on even if you leave the app. The “Space map” keeps the systems visited, linked by your jumps: tapping a system shows its planets (unknown until you have approached them, marked once you have landed), and you can go back there. When docked, you can change ship. Nature dungeons do not change.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
