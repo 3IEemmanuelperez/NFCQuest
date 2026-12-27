@@ -154,3 +154,14 @@ describe('6.100 : les réacteurs qui luisent', () => {
     expect(foyersEmissifs(deplier(sans))).toBeUndefined();
   });
 });
+
+describe('6.104 : un halo par tuyère', () => {
+  it('onze tuyères en trois rangées : onze foyers', () => {
+    const p: number[] = [];
+    const xs = [[-18, -6, 6, 18], [-12, 0, 12], [-18, -6, 6, 18]];
+    xs.forEach((row, j) => row.forEach((x) => p.push(x - 1, j * 10 - 1, -50, x + 1, j * 10 - 1, -50, x, j * 10 + 1, -50)));
+    const n = p.length / 9;
+    const f = foyersEmissifs({ p: Float32Array.from(p), c: new Float32Array(n * 3).fill(0.5), k: new Uint8Array(n).fill(2) })!;
+    expect(f.centres).toHaveLength(11);
+  });
+});

@@ -796,7 +796,7 @@ export function PartieZeppelin({
         {pe.boutons}
         {versEspace && <div class="transition-espace" aria-hidden="true" />}
         {depuisEspace && <div class="arrivee-espace" aria-hidden="true" />}
-        {message && <p class="message-donjon">{message}</p>}
+        {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
       {dedans ? (
         <CommandesInterieur

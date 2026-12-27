@@ -539,42 +539,83 @@ export function vuesInterieur(i: Interieur3D): Vue3D[] {
   return [{ nom: '', pos: [(min[0]! + max[0]!) / 2, Math.min(max[1]!, min[1]! + 1.65), (min[2]! + max[2]!) / 2], dir: [0, 0, 1] }];
 }
 
-/** 6.100 : les réacteurs d'un modèle : ses triangles émissifs, groupés en foyers (de gauche à droite), leur couleur. */
+/** 6.100 : les réacteurs d'un modèle : ses triangles émissifs, groupés en foyers, leur couleur. 6.104 : les foyers sont
+ * les taches lumineuses séparées (vues de l'arrière), une par tuyère ; une seule rampe large se partage en cinq. */
 export function foyersEmissifs(t: Triangles): { centres: [number, number, number][]; taille: number; couleur: [number, number, number] } | undefined {
   if (!t.k) return undefined;
-  const pts: { x: number; y: number; z: number; a: number }[] = [];
+  const pts: { x: number; y: number; z: number }[] = [];
   let r = 0, g = 0, b = 0;
   for (let i = 0; i < t.k.length; i++) {
     if (t.k[i] !== 2) continue;
     const o = i * 9;
-    const x = (t.p[o]! + t.p[o + 3]! + t.p[o + 6]!) / 3;
-    const y = (t.p[o + 1]! + t.p[o + 4]! + t.p[o + 7]!) / 3;
-    const z = (t.p[o + 2]! + t.p[o + 5]! + t.p[o + 8]!) / 3;
-    pts.push({ x, y, z, a: 1 });
+    pts.push({ x: (t.p[o]! + t.p[o + 3]! + t.p[o + 6]!) / 3, y: (t.p[o + 1]! + t.p[o + 4]! + t.p[o + 7]!) / 3, z: (t.p[o + 2]! + t.p[o + 5]! + t.p[o + 8]!) / 3 });
     r += t.c[i * 3]!;
     g += t.c[i * 3 + 1]!;
     b += t.c[i * 3 + 2]!;
   }
   if (!pts.length) return undefined;
-  pts.sort((p, q) => p.x - q.x);
-  const min = pts[0]!.x;
-  const max = pts[pts.length - 1]!.x;
-  const largeur = max - min;
-  // Des foyers : une coupure là où il y a un vide (plus d'un huitième de la largeur) ; au plus cinq, également répartis.
-  const groupes: (typeof pts)[] = [[]];
-  pts.forEach((p, i) => {
-    if (i && p.x - pts[i - 1]!.x > Math.max(0.5, largeur / 8)) groupes.push([]);
-    groupes[groupes.length - 1]!.push(p);
-  });
-  let liste = groupes;
-  if (liste.length === 1 && largeur > 6) {
-    // Une seule rampe large (comme le Faucon) : cinq foyers le long d'elle.
-    liste = Array.from({ length: 5 }, (_, k) => pts.filter((p) => p.x >= min + (largeur * k) / 5 && p.x <= min + (largeur * (k + 1)) / 5)).filter((x) => x.length);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    x0 = Math.min(x0, p.x);
+    x1 = Math.max(x1, p.x);
+    y0 = Math.min(y0, p.y);
+    y1 = Math.max(y1, p.y);
   }
-  const centres = liste.slice(0, 8).map((gr) => {
-    const n = gr.length;
-    return [gr.reduce((s, p) => s + p.x, 0) / n, gr.reduce((s, p) => s + p.y, 0) / n, Math.min(...gr.map((p) => p.z)) - 0.2] as [number, number, number];
+  // Une grille vue de l'arrière (x, y) ; les cases allumées voisines forment une tache.
+  const pas = Math.max(0.4, Math.max(x1 - x0, y1 - y0) / 14);
+  const cle = (p: { x: number; y: number }) => `${Math.floor((p.x - x0) / pas)},${Math.floor((p.y - y0) / pas)}`;
+  const cases = new Map<string, number[]>();
+  pts.forEach((p, i) => {
+    const k = cle(p);
+    const l = cases.get(k);
+    if (l) l.push(i);
+    else cases.set(k, [i]);
   });
+  const vus = new Set<string>();
+  let taches: (typeof pts)[] = [];
+  for (const k of cases.keys()) {
+    if (vus.has(k)) continue;
+    const tache: typeof pts = [];
+    const pile = [k];
+    vus.add(k);
+    while (pile.length) {
+      const c = pile.pop()!;
+      for (const i of cases.get(c)!) tache.push(pts[i]!);
+      const [cx, cy] = c.split(',').map(Number) as [number, number];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const v = `${cx + dx},${cy + dy}`;
+          if (cases.has(v) && !vus.has(v)) {
+            vus.add(v);
+            pile.push(v);
+          }
+        }
+    }
+    taches.push(tache);
+  }
+  // Une seule rampe large (comme le Faucon) : cinq foyers le long d'elle.
+  if (taches.length === 1 && x1 - x0 > 6) {
+    const larg = x1 - x0;
+    taches = Array.from({ length: 5 }, (_, k) => pts.filter((p) => p.x >= x0 + (larg * k) / 5 && p.x <= x0 + (larg * (k + 1)) / 5)).filter((x) => x.length);
+  }
+  // Au plus douze : les plus grandes ; rangées de gauche à droite.
+  taches = taches.sort((a, c) => c.length - a.length).slice(0, 12);
+  const centres = taches
+    .map((gr) => {
+      const n = gr.length;
+      let ax = 0, bx = Infinity, cx = -Infinity, ay = 0, by = Infinity, cy = -Infinity;
+      for (const p of gr) {
+        ax += p.x;
+        ay += p.y;
+        bx = Math.min(bx, p.x);
+        cx = Math.max(cx, p.x);
+        by = Math.min(by, p.y);
+        cy = Math.max(cy, p.y);
+      }
+      return { c: [ax / n, ay / n, Math.min(...gr.map((p) => p.z)) - 0.2] as [number, number, number], d: Math.max(cx - bx, cy - by) };
+    })
+    .sort((a, c) => a.c[0] - c.c[0]);
+  const dMoy = centres.reduce((s2, c) => s2 + c.d, 0) / centres.length;
   const n = pts.length;
-  return { centres, taille: Math.max(1.5, Math.min(8, (largeur / Math.max(1, centres.length)) * 0.9)), couleur: [r / n, g / n, b / n] };
+  return { centres: centres.map((c) => c.c), taille: Math.max(1.5, Math.min(8, taches.length === 5 && cases.size > 5 ? (x1 - x0) / 5 * 0.9 : dMoy * 0.9 + pas)), couleur: [r / n, g / n, b / n] };
 }

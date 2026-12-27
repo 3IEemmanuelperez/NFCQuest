@@ -3937,6 +3937,19 @@ main {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 0.9rem;
   text-shadow: 0 0 4px rgba(var(--ph-rgb), 0.8);
+  /* 6.103.1 : le message s'efface au bout de trois secondes : il ne cache plus le bas de la vue. */
+  animation: message-donjon-fuite 3.6s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes message-donjon-fuite {
+  0%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 .croix-donjon {
   display: grid;

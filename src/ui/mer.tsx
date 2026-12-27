@@ -353,7 +353,7 @@ export function PartieMer({ initial, onSortir }: { initial: Donjon; onSortir: (d
         {pe.boutons}
         {sm && <div class="hublot-questanilus" aria-hidden="true" />}
         {carte && <MiniCarteMer m={m} />}
-        {message && <p class="message-donjon">{message}</p>}
+        {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
       <CroixMarche onGeste={geste} />
       <Bouton

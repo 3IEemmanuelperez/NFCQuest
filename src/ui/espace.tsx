@@ -502,7 +502,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         {arrivee && <div class="arrivee-espace" aria-hidden="true" />}
         {saut && <Hyperespace debut={saut.debut} />}
         {sortie.current && <div class="sortie-hyperespace" aria-hidden="true" />}
-        {message && <p class="message-donjon">{message}</p>}
+        {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
       {saut && (
         <div class="carte hyper-saut">

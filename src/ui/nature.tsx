@@ -835,7 +835,7 @@ export function PartieNature({
         <canvas ref={toile} class="nature-vue" width={W} height={H} role="img" aria-label={t('nature.vueAria')} />
         {meteoVue && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {pe.boutons}
-        {message && <p class="message-donjon">{message}</p>}
+        {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
 
       {rencontre ? (

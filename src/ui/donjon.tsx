@@ -1233,7 +1233,7 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
           <VueFilDeFer d={d} alerte={etat.type === 'rencontre' || etat.type === 'piege'} meteo={meteo} ciel={cielOuvert} son={reg.donjonMeteoSon} set={set} />
         )}
         {etat.type === 'rencontre' && !carte && <Adversaire r={etat.r} />}
-        {(enCours ?? message) && <p class="message-donjon">{enCours ?? message}</p>}
+        {(enCours ?? message) && <p key={enCours ?? message} class="message-donjon">{enCours ?? message}</p>}
       </div>
 
       {recit && etat.type !== 'action' && (

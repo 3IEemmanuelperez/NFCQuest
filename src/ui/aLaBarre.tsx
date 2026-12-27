@@ -893,7 +893,7 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
         {/* 6.88 : la pluie et la neige tombent dehors : dedans, on les voit par les hublots et les fenêtres. */}
         {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
-        {message && <p class="message-donjon">{message}</p>}
+        {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
       {maelstrom && <p class="carte info">🌀 {t('marine.maelstromProche', { d: km(maelstrom.d), n: maelstrom.m.vers + 1, cap: capDegres(relevement(nav.x, nav.y, maelstrom.m.x, maelstrom.m.y)) })}</p>}
       {dedans ? (
