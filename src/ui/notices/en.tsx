@@ -1597,6 +1597,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>The Space dungeon (6.103, Beta):</strong> a new card among the dungeons: infinite space. You choose your ship (the original ones, or your own from the Garage), then set off docked at a station in a first system. You travel from planet to planet and can land on their surface. At the edge of the system, or whenever you like (“Jump” button), a hyperspace jump of 3, 7, 20 or 30 real minutes leads to an unknown system with four to seven planets; the jump goes on even if you leave the app. The “Space map” keeps the systems visited, linked by your jumps: tapping a system shows its planets (unknown until you have approached them, marked once you have landed), and you can go back there. When docked, you can change ship. Nature dungeons do not change.
           </li>
           <li>
+            <strong>The cinema camera (6.104):</strong> in space and in flight (airship, plane, starships), the outside view starts as a contemplative cinematic camera: a wide shot from afar, then random shots at 2, 4 or 6 times the usual distance and close orbits, slowly circling the craft and gliding into one another, in a loop. It stops when you drag a finger on the view, pick a camera angle or go aboard; the “🎬 Cinema” button starts it again.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

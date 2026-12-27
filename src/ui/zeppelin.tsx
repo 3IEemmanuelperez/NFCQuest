@@ -3,7 +3,7 @@
 // est là pour rêver). Il se pose où la terre le permet, et repart ; au décollage, la caméra le regarde de flanc
 // monter dans le ciel, puis se glisse derrière lui. Glisser sur la vue la fait tourner ; « Vue arrière » la ramène.
 import { CarteDuCiel } from './carteDuCiel';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { lireEtat } from '../domaine/jeu';
 import { meteoDuDonjon } from '../domaine/intemperies';
@@ -19,6 +19,7 @@ import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
+import { planCinema, plansCinema } from '../domaine/cameraCinema';
 import { nouvelleAscension } from '../domaine/bivouac';
 import { etatDeDepart, genererSysteme, graineDe } from '../domaine/espace';
 import { genererMonde } from './monde';
@@ -202,7 +203,20 @@ export function PartieZeppelin({
   const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false, but: { yaw: 0, haut: CAM.haut, dist: CAM.dist } });
   /** 6.76 : l'angle de caméra choisi (0 : derrière ; de 1 à 4 d'un côté, de -1 à -4 de l'autre). */
   const [angle, setAngle] = useState(0);
+  // 6.104 : la caméra cinématique (par défaut en vol) : autour de l'appareil, en plans successifs, jusqu'à ce
+  // qu'on choisisse un angle, qu'on prenne la vue en main, ou qu'on monte à bord.
+  const [cine, setCine] = useState(true);
+  const cineRef = useRef(true);
+  const cineDebut = useRef(performance.now());
+  const plans = useMemo(() => plansCinema(Math.floor(Math.random() * 1e9)), []);
+  const basculerCine = (oui: boolean) => {
+    if (oui === cineRef.current) return;
+    cineRef.current = oui;
+    setCine(oui);
+    if (oui) cineDebut.current = performance.now();
+  };
   const viser = (n: number) => {
+    basculerCine(false);
     setAngle(n);
     setMessage(n ? t(`zep.angle.${Math.abs(n) as 1}` as 'zep.angle.1') : t('zep.vueArriere'));
     Object.assign(camera.current, { retour: true, but: angleCamera(n, CAM) });
@@ -562,6 +576,12 @@ export function PartieZeppelin({
           cam.dist = 92 + (150 - 92) * e;
         }
         cam.retour = true;
+      } else if (cineRef.current && !cam.glisse && v.phase === 'vol') {
+        // 6.104 : le plan cinématique du moment.
+        const c = planCinema(plans, (performance.now() - cineDebut.current) / 1000);
+        cam.yaw = c.yaw;
+        cam.haut = Math.max(0.04, c.haut);
+        cam.dist = CAM.dist * c.dist;
       } else if (cam.retour && !cam.glisse) {
         const vitesseRetour = v.phase === 'decollage' ? 0.28 : 1.2;
         const k = 1 - Math.exp(-dt * vitesseRetour);
@@ -695,6 +715,7 @@ export function PartieZeppelin({
   });
   const glisser = {
     onPointerDown: (e: PointerEvent) => {
+      basculerCine(false);
       Object.assign(camera.current, { glisse: true, gx: e.clientX, gy: e.clientY, retour: false });
       (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     },
@@ -848,6 +869,10 @@ export function PartieZeppelin({
         )}
       </div>
       <div class="marine-reglages">
+        {/* 6.104 : la caméra cinématique. */}
+        <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} onClick={() => (cine ? viser(angle) : basculerCine(true))}>
+          🎬 {t('cine.bouton')}
+        </button>
         <span class="double-reglage" role="group" aria-label={t('zep.cameraAria')}>
           <button class="choix mini" aria-label={t('zep.cameraMoins')} onClick={() => viser(Math.max(-4, angle - 1))} disabled={angle === -4}>
             −

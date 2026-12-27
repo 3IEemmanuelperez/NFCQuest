@@ -3593,6 +3593,7 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'cine.bouton': "Cinema",
   'infini.titre': "Space",
   'infini.aide': "Infinite space: you start docked at a station, travel from planet to planet, and at the edge of the system (or whenever you like), a jump into hyperspace leads to a new system. The space map keeps the ones you have visited. The ship:",
   'infini.partir': "Set off into space",

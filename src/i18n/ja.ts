@@ -3339,6 +3339,7 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'cine.bouton': "シネマ",
   'infini.titre': "宇宙",
   'infini.aide': "無限の宇宙：ステーションに係留した状態で出発し、惑星から惑星へ。星系の端で（あるいは好きなときに）超空間へ跳ぶと、新しい星系へ。宇宙の地図には訪れた星系が残ります。船：",
   'infini.partir': "宇宙へ出発",

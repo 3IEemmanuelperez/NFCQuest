@@ -1641,6 +1641,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>La mazmorra Espacio (6.103, Beta):</strong> una nueva tarjeta entre las mazmorras: el espacio infinito. Se elige la nave (las de origen o las propias del Garaje) y se parte atracado en una estación de un primer sistema. Se va de planeta en planeta y se puede aterrizar en su superficie. En el borde del sistema, o cuando se quiera (botón «Salto»), un salto al hiperespacio de 3, 7, 20 o 30 minutos reales lleva a un sistema desconocido de cuatro a siete planetas; el salto continúa aunque se salga de la app. El «Mapa del espacio» guarda los sistemas visitados, unidos por los saltos: al tocar un sistema se ven sus planetas (desconocidos hasta acercarse, marcados tras aterrizar), y se puede volver allí. Atracado, se puede cambiar de nave. Las mazmorras Naturaleza no cambian.
           </li>
           <li>
+            <strong>La cámara de cine (6.104):</strong> en el espacio y en vuelo (dirigible, avión, naves), la vista exterior empieza con una cámara cinematográfica contemplativa: un plano general, de lejos, y después planos al azar a 2, 4 o 6 veces la distancia habitual y órbitas cercanas, que giran despacio alrededor del aparato y se funden unos en otros, en bucle. Se detiene al deslizar el dedo por la vista, al elegir un ángulo de cámara o al subir a bordo; el botón «🎬 Cine» la vuelve a poner en marcha.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

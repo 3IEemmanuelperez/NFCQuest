@@ -3591,6 +3591,7 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'cine.bouton': "Cinéma",
   'infini.titre': "Espace",
   'infini.aide': "L’espace infini : on part amarré à une station, on va de planète en planète, et au bord du système (ou quand on veut), un saut dans l’hyperespace mène vers un système nouveau. La carte de l’espace garde ceux qu’on a visités. Le vaisseau :",
   'infini.partir': "Partir dans l’espace",

@@ -3593,6 +3593,7 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'cine.bouton': "Cine",
   'infini.titre': "Espacio",
   'infini.aide': "El espacio infinito: se parte atracado en una estación, se va de planeta en planeta y, en el borde del sistema (o cuando se quiera), un salto al hiperespacio lleva a un sistema nuevo. El mapa del espacio guarda los visitados. La nave:",
   'infini.partir': "Partir al espacio",

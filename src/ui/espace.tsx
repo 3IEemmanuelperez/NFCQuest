@@ -26,6 +26,7 @@ import {
   croisieres,
 } from '../domaine/espace';
 import { interieurDe } from '../domaine/interieurs';
+import { planCinema, plansCinema, type PlanCinema } from '../domaine/cameraCinema';
 import { arriveeInfini, lancerSautInfini, NOUVEAU, rayonSysteme, systemeCourant, systemeInfini } from '../domaine/espaceInfini';
 import { CarteEspace, ChoixVaisseauEspace, SautInfini } from './carteEspace';
 import type { Lieu } from '../domaine/lieux';
@@ -111,6 +112,20 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const [dedans, setDedans] = useState(false);
   const [fondu, setFondu] = useState(0);
   const camera = useRef({ yaw: 0, haut: 0.18, glisse: false, x: 0, y: 0 });
+  // 6.104 : la caméra cinématique (par défaut) : elle tourne autour du vaisseau en plans successifs, jusqu'à ce qu'on
+  // prenne la vue en main (glisser le doigt, ou le bouton), ou qu'on monte à bord.
+  const [cine, setCine] = useState(true);
+  const cineRef = useRef(true);
+  const cineDebut = useRef(performance.now());
+  const dernierPlan = useRef<PlanCinema>({ yaw: 0, haut: 0.18, dist: 1 });
+  const plans = useMemo(() => plansCinema(Math.floor(Math.random() * 1e9)), []);
+  const basculerCine = (oui: boolean) => {
+    if (oui === cineRef.current) return;
+    cineRef.current = oui;
+    setCine(oui);
+    if (oui) cineDebut.current = performance.now();
+    else Object.assign(camera.current, { yaw: Math.atan2(Math.sin(dernierPlan.current.yaw), Math.cos(dernierPlan.current.yaw)), haut: Math.max(-1.2, Math.min(1.3, dernierPlan.current.haut)) });
+  };
 
   const garder = () => {
     // La sortie d'hyperespace n'est annoncée qu'une fois.
@@ -366,14 +381,25 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       } else {
         // Derrière le vaisseau, un peu au-dessus (le doigt fait tourner la caméra autour de lui).
         const k = camera.current;
-        const g = e.cap + Math.PI + k.yaw;
-        // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
-        const ech = echelleCamera(nat.vaisseauPerso);
-        const dist = 0.13 * ech;
-        cam = [e.pos[0] + Math.cos(g) * Math.cos(k.haut) * dist + a[0] * 0.0, e.pos[1] + Math.sin(k.haut + e.site * 0.8) * dist, e.pos[2] + Math.sin(g) * Math.cos(k.haut) * dist];
-        const vers: V3 = [e.pos[0] + a[0] * 0.03 * ech - cam[0], e.pos[1] + a[1] * 0.03 * ech - cam[1], e.pos[2] + a[2] * 0.03 * ech - cam[2]];
-        dir = vers;
-        if (!k.glisse) k.yaw *= Math.pow(0.4, dt);
+        const ech0 = echelleCamera(nat.vaisseauPerso);
+        if (cineRef.current && !k.glisse) {
+          // 6.104 : le plan cinématique du moment : autour du vaisseau, de près ou de loin, le regard sur lui.
+          const c = planCinema(plans, (ms - cineDebut.current) / 1000);
+          dernierPlan.current = c;
+          const g = e.cap + Math.PI + c.yaw;
+          const d = 0.13 * ech0 * c.dist;
+          cam = [e.pos[0] + Math.cos(g) * Math.cos(c.haut) * d, e.pos[1] + Math.sin(c.haut) * d, e.pos[2] + Math.sin(g) * Math.cos(c.haut) * d];
+          dir = [e.pos[0] - cam[0], e.pos[1] - cam[1], e.pos[2] - cam[2]];
+        } else {
+          const g = e.cap + Math.PI + k.yaw;
+          // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
+          const ech = echelleCamera(nat.vaisseauPerso);
+          const dist = 0.13 * ech;
+          cam = [e.pos[0] + Math.cos(g) * Math.cos(k.haut) * dist + a[0] * 0.0, e.pos[1] + Math.sin(k.haut + e.site * 0.8) * dist, e.pos[2] + Math.sin(g) * Math.cos(k.haut) * dist];
+          const vers: V3 = [e.pos[0] + a[0] * 0.03 * ech - cam[0], e.pos[1] + a[1] * 0.03 * ech - cam[1], e.pos[2] + a[2] * 0.03 * ech - cam[2]];
+          dir = vers;
+          if (!k.glisse) k.yaw *= Math.pow(0.4, dt);
+        }
       }
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
@@ -465,6 +491,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   });
   const glisser = {
     onPointerDown: (ev: PointerEvent) => {
+      // 6.104 : prendre la vue en main met fin au mode cinéma.
+      basculerCine(false);
       Object.assign(camera.current, { glisse: true, x: ev.clientX, y: ev.clientY });
       (ev.target as HTMLElement).setPointerCapture?.(ev.pointerId);
     },
@@ -642,7 +670,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
               </button>
             </span>
           </div>
-          <div class={infini ? 'rangee marine-options serree' : 'rangee marine-options'}>
+          <div class="rangee marine-options serree">
             <button
               class="choix mini"
               hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
@@ -675,6 +703,10 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
                 🌀 {t('galaxie.hyperespace')}
               </button>
             )}
+            {/* 6.104 : la caméra cinématique. */}
+            <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} onClick={() => basculerCine(!cine)}>
+              🎬 {t('cine.bouton')}
+            </button>
             {/* 6.99.1 : Orbites partout dans l'espace, pas seulement pendant les sauts. */}
             <button class="choix mini" onClick={() => setJeu(true)}>
               ♟️ {t('orbites.ouvrir')}
