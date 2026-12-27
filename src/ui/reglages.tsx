@@ -22,7 +22,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels' | 'musiqueAmarrage';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels' | 'musiqueAmarrage' | 'voyageReel';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -257,6 +257,13 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
         {/* 6.94 : la musique classique de l'amarrage. */}
         <Case k="musiqueAmarrage" />
         {r.musiqueAmarrage && <MusiqueAmarrage />}
+        {/* 6.101 : le voyage en temps réel (Bêta). */}
+        {r.beta && (
+          <>
+            <Case k="voyageReel" />
+            <p class="contexte">{t('reglages.voyageReel.aide')}</p>
+          </>
+        )}
 
         {/* 6.88 : le vrai ciel. */}
         <h2>{t('reglages.ciel')}</h2>

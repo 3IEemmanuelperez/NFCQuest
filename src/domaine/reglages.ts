@@ -92,6 +92,8 @@ export interface Reglages {
   cielReel: boolean;
   /** 6.94 : la musique classique pendant l'amarrage automatique à une station. */
   musiqueAmarrage: boolean;
+  /** 6.101 : le voyage en temps réel : une durée réelle au départ, le véhicule dans le bandeau. */
+  voyageReel: boolean;
   /** 6.88 : où l'on regarde le ciel (latitude, longitude) : par défaut, Paris. */
   cielLieu: string;
   /** 6.88 : sur la carte du ciel, les tracés et noms réels de toutes les constellations. */
@@ -136,6 +138,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   voyageSpatialSon: true,
   cielReel: true,
   musiqueAmarrage: true,
+  voyageReel: false,
   cielLieu: '48.85,2.35',
   cielNomsReels: false,
   langue: 'fr',
@@ -198,6 +201,7 @@ const CLES: Record<keyof Reglages, string> = {
   langue: 'nfcquest.langue',
   cielReel: 'nfcquest.cielReel',
   musiqueAmarrage: 'nfcquest.musiqueAmarrage',
+  voyageReel: 'nfcquest.voyageReel',
   cielLieu: 'nfcquest.cielLieu',
   cielNomsReels: 'nfcquest.cielNomsReels',
 };
@@ -232,6 +236,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   voyageSpatialSon: ['oui', 'non'],
   cielReel: ['oui', 'non'],
   musiqueAmarrage: ['oui', 'non'],
+  voyageReel: ['oui', 'non'],
   cielNomsReels: ['oui', 'non'],
 };
 

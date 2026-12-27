@@ -1588,6 +1588,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Glowing engines (6.100):</strong> in an imported 3D model, emissive materials (set in Blender with an emission) now glow by themselves, and the engine halos appear on them, in their colour, at take-off, landing and when approaching stations. Without an emissive material, nothing changes: one halo at the middle of the stern.
           </li>
           <li>
+            <strong>Real-time journeys (6.101, Beta):</strong> an option in Settings, under Journey. At departure, on the Road, you give a real duration (hours and minutes): the journey really lasts that long, on the device's clock. The banner then shows the Garage vehicle instead of the Company: the ship on the water, the aircraft in the sky, the starship in starry space, with the arrival time. On arrival, it lands and waits. Game time follows its usual rules. Journeys on foot, on horseback or by cart keep the walking Company.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

@@ -12,7 +12,7 @@ import { listerVehicules, MOYEN_DE_FAMILLE, prendreVehiculeVoulu, vehiculeDuTraj
 import { preparerSonsVoyage, type SonsVoyage } from './voyageSpatial';
 import { aUneCinematique, CineVehicule } from './cineVehicule';
 import type { Scene } from '../domaine/paysage';
-import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige } from '../domaine/voyage';
+import { type Allure, ALLURES, distanceDepuisJours, dureeFloue, type Incident, tirerIncident, JOURS_PROPOSES, libelleHeure, libelleJours, type Moyen, MOYENS, nomAllure, nomMoyen, nomTerrain, regleMarcheForcee, reglesTrajet, resteKm, proposerIncidents, type Terrain, TERRAINS, type Trajet, peutEtreEnneige, libelleDureeReelle } from '../domaine/voyage';
 import type { Id } from '../domaine/types';
 import { NOMS_MOMENTS } from '../domaine/types';
 import { base } from '../donnees/base';
@@ -76,6 +76,9 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
   /** 6.69 : les véhicules du Garage, et celui qu'on a pris (s'il y en a un). */
   const [vehicules, setVehicules] = useState<Vehicule[]>([]);
   const [vehiculeId, setVehiculeId] = useState<string>();
+  // 6.101 : la durée réelle du voyage (heures, minutes), si le voyage en temps réel est activé.
+  const [heuresReel, setHeuresReel] = useState(1);
+  const [minutesReel, setMinutesReel] = useState(0);
   const vehicule = vehicules.find((v) => v.id === vehiculeId);
   const prendre = (v: Vehicule | undefined) => {
     setVehiculeId(v?.id);
@@ -137,6 +140,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
             <li key={r}>{r}</li>
           ))}
         </ul>
+        {trajet.reel && <p class="contexte">{t('reel.depart', { duree: libelleDureeReelle(trajet.reel.dureeMin) })}</p>}
         <p class="contexte">{t('route.chaqueHalte')}</p>
       </div>
     );
@@ -162,6 +166,7 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
       moyen,
       enneige,
       ...(vehicule ? { vehicule: vehiculeDuTrajet(vehicule) } : {}),
+      ...(reglages().voyageReel && heuresReel * 60 + minutesReel > 0 ? { dureeReelleMin: heuresReel * 60 + minutesReel } : {}),
     });
     if ((spatial || avion) && sons) {
       const scene = sceneDuVoyage(etat.quete!, etat.journee, ici ? { type: ici.type, eau: ici.eau, ...(ici.climat ? { climat: ici.climat } : {}) } : undefined);
@@ -298,6 +303,22 @@ function Depart({ entreeId, onParti }: { entreeId: Id; onParti: () => void }) {
           <input type="checkbox" checked={enneige} onChange={(e) => setEnneige((e.target as HTMLInputElement).checked)} />
           {t('route.enneige')}
         </label>
+      )}
+      {reglages().voyageReel && (
+        <>
+          <h2>{t('reel.titre')}</h2>
+          <div class="reel-duree">
+            <label>
+              <input type="number" class="saisie" min={0} max={999} inputMode="numeric" value={heuresReel} onInput={(e) => setHeuresReel(Math.max(0, Math.min(999, Math.floor(Number((e.target as HTMLInputElement).value) || 0))))} />
+              {t('reel.heures')}
+            </label>
+            <label>
+              <input type="number" class="saisie" min={0} max={59} step={5} inputMode="numeric" value={minutesReel} onInput={(e) => setMinutesReel(Math.max(0, Math.min(59, Math.floor(Number((e.target as HTMLInputElement).value) || 0))))} />
+              {t('reel.minutes')}
+            </label>
+          </div>
+          <p class="contexte">{t('reel.aide')}</p>
+        </>
       )}
       <Bouton onClick={valider}>{t('route.enRoute')}</Bouton>
     </div>

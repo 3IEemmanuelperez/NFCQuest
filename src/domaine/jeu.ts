@@ -400,6 +400,8 @@ export interface ChoixTrajet {
   enneige?: boolean;
   /** 6.69 : le véhicule du Garage. */
   vehicule?: VehiculeDuTrajet;
+  /** 6.101 : la durée réelle du voyage, en minutes (le voyage en temps réel). */
+  dureeReelleMin?: number;
 }
 
 /** Départ : fixe (ou reprend) le trajet et décrit le départ dans l'entrée de journal. */
@@ -421,6 +423,10 @@ export async function partir(db: BaseQuete, entreeId: Id, choix: ChoixTrajet): P
       moyen: choix.moyen,
       ...(choix.enneige && peutEtreEnneige(terrainImpose(choix.moyen) ?? choix.terrain) ? { enneige: true } : {}),
       ...(choix.vehicule ? { vehicule: choix.vehicule } : {}),
+      // 6.101 : un voyage repris garde son horloge réelle, sauf si l'on en donne une nouvelle durée.
+      ...(choix.dureeReelleMin && choix.dureeReelleMin > 0
+        ? { reel: memeVoyage && ancien.reel && ancien.reel.dureeMin === choix.dureeReelleMin ? ancien.reel : { debut: Date.now(), dureeMin: Math.round(choix.dureeReelleMin) } }
+        : {}),
     };
     await db.quetes.update(quete.id, { trajet, dernierTerrain: trajet.terrain });
     await db.journees.where('id').equals(journee.id).modify((j) => {

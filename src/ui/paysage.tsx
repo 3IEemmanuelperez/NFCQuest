@@ -39,7 +39,7 @@ import { poulsAstre, teinteHaloLune, teinteHaloSoleil } from '../domaine/ciel';
 import { creerNuages, peindreAstre, peindreNuages, type AstreVivant, type NuageVivant } from './ciel';
 import type { StylePaysage } from '../domaine/reglages';
 import { NOMS_MOMENTS } from '../domaine/types';
-import { momentDeLHeure, nomTerrain } from '../domaine/voyage';
+import { libelleDureeReelle, momentDeLHeure, nomTerrain, progressionReelle, resteReelMin } from '../domaine/voyage';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Ico } from './icones';
@@ -47,6 +47,8 @@ import { ambiance, contexte, Intemperies } from './intemperies';
 import { useReglages } from './reglages';
 import { useChantDuVoyage } from './musiqueVoyage';
 import { chargerGroupe, dessinerPerso, FEUILLES, IMAGES_PAR_PAS, type Sens } from './groupe';
+import { silhouetteDe, type Silhouette } from './silhouetteVehicule';
+import { BandeauEspace } from './bandeauEspace';
 
 /** 6.74.2 : l'origine de l'horloge de la marche, commune à tous les paysages. */
 const ORIGINE_MARCHE = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -1106,10 +1108,16 @@ export function Paysage({
   plein = false,
   fixe = false,
   sansGroupe = false,
+  vehicule,
+  arrive = false,
 }: {
   scene: Scene;
   style: StylePaysage;
   plein?: boolean;
+  /** 6.101 : le véhicule du voyage, peint de profil : il remplace la Compagnie qui marche. */
+  vehicule?: Silhouette | undefined;
+  /** 6.101 : le voyage en temps réel est arrivé : le véhicule se pose et attend. */
+  arrive?: boolean;
   /** 6.68 : sans parallaxe (un vaisseau s'y pose). */
   fixe?: boolean;
   /** 6.68 : sans la Compagnie qui marche (elle est ailleurs). */
@@ -1190,7 +1198,7 @@ export function Paysage({
     preparer();
     const oiseaux = l > 0.55 && !['pluie', 'orage', 'neige', 'tempete', 'brouillard'].includes(scene.meteo ?? '');
     // 6.62 : la Compagnie qui marche sur le premier plan (pas au campement, pas en fil de fer, si on le veut).
-    const avecGroupe = reg.groupeAnime && !fil && !scene.camp && !sansGroupe;
+    const avecGroupe = reg.groupeAnime && !fil && !scene.camp && !sansGroupe && !vehicule;
     let sprites: HTMLImageElement[] | undefined;
     if (avecGroupe)
       void chargerGroupe()
@@ -1230,6 +1238,30 @@ export function Paysage({
         const y = g.Y(hauteurEn(solCouche, Math.min(W, Math.max(0, uk)), W)) + h * 0.05;
         dessinerPerso(ctx, sprites[k]!, FEUILLES[k]!, sens, (image + k * 2) % IMAGES_PAR_PAS, X(uk), y, h, nuit);
       }
+    };
+    // 6.101 : le véhicule : il traverse le paysage, de gauche à droite (navire sur l'eau, appareil dans le ciel) ;
+    // arrivé, il se pose au milieu et attend.
+    const dessinerVehicule = () => {
+      if (!vehicule || !fond) return;
+      const g = geo(W, H);
+      const hz = fond.rep.horizon;
+      const navire = vehicule.famille === 'navire';
+      const h = navire ? Math.min(g.L * 0.3, H * 0.3) : Math.min(g.L * 0.26, H * 0.24);
+      const w = h * vehicule.ratio;
+      const tg = (performance.now() - ORIGINE_MARCHE) / 1000;
+      const f = (((tg / (TRAVERSEE * 1.4)) % 1) + 1) % 1;
+      const x = arrive ? W * 0.56 - w / 2 : -w + f * (W + w);
+      const houle = calme ? 0 : Math.sin(tg * (navire ? 1.1 : 0.7)) * h * (navire ? 0.03 : 0.06);
+      let bas: number;
+      if (navire) bas = fond.rep.eau ? fond.rep.eau.haut + (fond.rep.eau.bas - fond.rep.eau.haut) * 0.45 + h * 0.12 : g.Y(hauteurEn(solCouche, Math.min(W, Math.max(0, x + w / 2)), W));
+      else if (arrive) bas = g.Y(hauteurEn(solCouche, Math.min(W, Math.max(0, x + w / 2)), W)) + h * 0.04;
+      else bas = hz * 0.62 + h / 2;
+      const nuit = Math.max(0, Math.min(1, 1 - l * 1.25));
+      ctx.save();
+      // La nuit l'assombrit (sauf ses feux, déjà peints plus clairs).
+      if (nuit > 0) ctx.filter = `brightness(${(1 - nuit * 0.6).toFixed(2)})`;
+      ctx.drawImage(vehicule.toile, x, bas - h + (arrive && !navire ? 0 : houle), w, h);
+      ctx.restore();
     };
     let prochainVol = 2 + r() * 6;
     let t = (performance.now() - horloge.current.depart) / 1000;
@@ -1339,6 +1371,7 @@ export function Paysage({
           groupe((u) => u * e1 + d1);
         } else groupe((u) => u);
       }
+      if (vehicule && !scene.camp) dessinerVehicule();
       const rep = fond.rep;
       // Les reflets sur l'eau : une colonne sous l'astre, et des éclats qui scintillent.
       if (rep.eau && !fil) {
@@ -1427,7 +1460,7 @@ export function Paysage({
       cancelAnimationFrame(image);
       window.removeEventListener('resize', surTaille);
     };
-  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, reg.groupeAnime, plein, fixe, sansGroupe]);
+  }, [scene.graine, scene.heure, scene.meteo, scene.camp, scene.decor, scene.saison, scene.climat, scene.terrain, scene.eau, scene.enneige, scene.neigeTombee, style, reg.donjonCouleur, reg.paysageParallaxe, reg.groupeAnime, plein, fixe, sansGroupe, vehicule, arrive]);
   // 6.40 : la tempête de neige se dessine comme une neige poussée par le vent.
   const tempete = scene.meteo === 'tempete';
   const meteo = tempete ? 'neige' : scene.meteo && (METEOS_DONJON as string[]).includes(scene.meteo) ? (scene.meteo as MeteoDonjon) : undefined;
@@ -1573,6 +1606,22 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     const id = setInterval(() => setMinute((m) => m + 1), 60_000);
     return () => clearInterval(id);
   }, [reg.paysageHeureReelle]);
+  // 6.101 : le voyage en temps réel : le véhicule de profil dans le bandeau, l'heure d'arrivée.
+  const enRoute = etat.journee?.mode === 'en-route' ? etat.quete?.trajet : undefined;
+  const reel = reg.voyageReel ? enRoute?.reel : undefined;
+  const vehId = reg.voyageReel ? enRoute?.vehicule?.id : undefined;
+  const [silhouette, setSilhouette] = useState<Silhouette>();
+  useEffect(() => {
+    if (!vehId) return setSilhouette(undefined);
+    let vivant = true;
+    void silhouetteDe(base, vehId).then((s) => vivant && setSilhouette(s));
+    return () => void (vivant = false);
+  }, [vehId]);
+  useEffect(() => {
+    if (!reel) return;
+    const id = setInterval(() => setMinute((m) => m + 1), 30_000);
+    return () => clearInterval(id);
+  }, [reel?.debut, reel?.dureeMin]);
   // 6.30 : le chant du voyage, quand on contemple sans rien toucher.
   useChantDuVoyage(bandeau, Boolean(reg.paysage && reg.paysageMusique && etat.quete));
   // 6.43 : le mode veilleuse : tant que le paysage est en plein écran, l'écran ne s'éteint pas. Le téléphone
@@ -1613,7 +1662,21 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const neigeAvant = meteosPassees ? neigeAccumulee(meteosPassees, fonteParJour(saisonDuJour(etat.quete.saison, numero), climatIci)) : undefined;
   const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined, neigeAvant);
   const [camp3d, setCamp3d] = useState(false);
-  const [ligne1, ligne2] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
+  const [ligne1, ligne2Lieu] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
+  const arrive = reel ? progressionReelle(reel) >= 1 : false;
+  const ligne2 = reel && enRoute
+    ? arrive
+      ? t('reel.arrivee', { destination: enRoute.destination })
+      : t('reel.enRoute', { destination: enRoute.destination, duree: libelleDureeReelle(resteReelMin(reel)) })
+    : ligne2Lieu;
+  // Dans l'espace, la nuit étoilée remplace le paysage.
+  const espace = silhouette?.famille === 'spatial';
+  const toile = (plein: boolean) =>
+    espace ? (
+      <BandeauEspace vehicule={silhouette} arrive={arrive} graine={scene.graine} plein={plein} />
+    ) : (
+      <Paysage scene={scene} style={reg.paysageStyle} plein={plein} vehicule={silhouette} arrive={arrive} />
+    );
   const sons = sonsDuPaysage(scene);
   // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.
   const sonsPlein = sons.filter((s) => s === 'oiseaux' || s === 'grillons' || s === 'feu');
@@ -1702,7 +1765,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     <>
       <div class="paysage-enveloppe">
         <button ref={bandeau} class="paysage" onClick={() => setOuvert(true)} aria-label={`${t('paysage.ouvrir')} — ${ligne1}${ligne2 ? `, ${ligne2}` : ''}`}>
-          {!ouvert && <Paysage scene={scene} style={reg.paysageStyle} />}
+          {!ouvert && toile(false)}
           {!ouvert && reg.paysageSon && <SonsPaysage sons={sons} vagues cible={bandeau} />}
           {legende}
           {!ouvert && flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
@@ -1714,7 +1777,7 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
       {ouvert && (
         <div class="paysage-plein" role="dialog" aria-modal="true" aria-label={t('paysage.ouvrir')}>
           <div class="paysage-cadre" ref={cadrePlein}>
-            <Paysage scene={scene} style={reg.paysageStyle} plein />
+            {toile(true)}
             {flash > 0 && <span key={flash} class="paysage-eclair" aria-hidden="true" />}
             {boutonPhoto(cadrePlein, 'paysage-photo plein')}
             {boutonEtoile(cadrePlein, 'paysage-photo plein etoile')}

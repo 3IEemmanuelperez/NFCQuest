@@ -42,6 +42,36 @@ export interface Trajet {
   enneige?: boolean;
   /** 6.69 : le véhicule du Garage, s'il y en a un. */
   vehicule?: VehiculeDuTrajet;
+  /** 6.101 : le voyage en temps réel : quand il a commencé (ms), et combien de minutes réelles il dure (un décor : le temps de jeu suit ses règles). */
+  reel?: VoyageReel;
+}
+
+/** 6.101 : un voyage en temps réel : un départ et une durée, sur l'horloge de l'appareil. */
+export interface VoyageReel {
+  debut: number;
+  dureeMin: number;
+}
+
+/** 6.101 : où en est le voyage réel, de 0 (départ) à 1 (arrivée). */
+export function progressionReelle(r: VoyageReel, maintenant = Date.now()): number {
+  if (r.dureeMin <= 0) return 1;
+  return Math.max(0, Math.min(1, (maintenant - r.debut) / (r.dureeMin * 60_000)));
+}
+
+/** 6.101 : les minutes réelles qui restent (arrondies au-dessus), 0 à l'arrivée. */
+export function resteReelMin(r: VoyageReel, maintenant = Date.now()): number {
+  return Math.max(0, Math.ceil(r.dureeMin - (maintenant - r.debut) / 60_000));
+}
+
+/** 6.101 : une durée réelle, lisible : « 12 min », « 3 h », « 3 h 05 », « 2 j 4 h ». */
+export function libelleDureeReelle(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  if (m < 60) return t('reel.min', { n: m });
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h < 48) return r ? t('reel.hMin', { h, m: String(r).padStart(2, '0') }) : t('reel.h', { h });
+  const j = Math.floor(h / 24);
+  return t('reel.jH', { j, h: h % 24 });
 }
 
 /** 6.10 : les terrains toujours sous la neige ou la glace (pas de coche « Enneigé »). */

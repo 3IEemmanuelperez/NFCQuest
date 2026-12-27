@@ -1,6 +1,7 @@
 // 6.80 : les modèles 3D au Garage. Le modèle d'un véhicule (le nôtre, ou celui qu'on a importé) tourne sur lui-même
 // dans un petit cadre ; on l'exporte en .glb pour Blender ; on importe le sien (.glb, .gltf + .bin, .obj + .mtl) sur
 // un véhicule à soi : réduit s'il a trop de faces, centré, mis à la taille, et tourné comme il faut avant de le garder.
+import { oublierSilhouette } from './silhouetteVehicule';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   compacter,
@@ -248,6 +249,7 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
   const garder = async () => {
     if (!enCours) return;
     const x = await enregistrerVehicule(base, { ...v, modele3d: compacter(enCours.nom, enCours.t) });
+    oublierSilhouette(x.id);
     setEnCours(undefined);
     onChange(x);
   };
