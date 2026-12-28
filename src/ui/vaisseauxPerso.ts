@@ -31,9 +31,10 @@ const cache = new Map<string, VaisseauPerso>();
 export async function chargerVaisseauxPerso(db: BaseQuete, familles: string[] = ['spatial']): Promise<VaisseauPerso[]> {
   const liste: VaisseauPerso[] = [];
   cache.clear();
-  // 6.108 : le cache garde toujours les vaisseaux et les avions (on en change en route) ; la liste rendue, ceux demandés.
+  // 6.108 : le cache garde tous ceux du Garage qui ont un modèle 3D (on en change en route) ; la liste rendue, ceux
+  // des familles demandées. 6.109 : toutes les familles (dirigeables, navires, véhicules terrestres aussi).
   for (const v of await listerVehicules(db)) {
-    if (v.integre || (v.famille !== 'spatial' && v.famille !== 'avion') || !v.modele3d) continue;
+    if (v.integre || !v.modele3d) continue;
     const t = deplier(v.modele3d);
     const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}), ...(v.propulsion ? { propulsion: v.propulsion } : {}) };
     cache.set(v.id, p);

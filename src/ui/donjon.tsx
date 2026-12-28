@@ -144,6 +144,7 @@ import { Ico } from './icones';
 import { useReglages } from './reglages';
 import { PartieNature } from './nature';
 import { PartieZeppelin } from './zeppelin';
+import { PartieConduite } from './conduite';
 import { PartieEspace } from './espace';
 import { ListeVaisseaux } from './carteEspace';
 import { DuelSpatial } from './duel';
@@ -2957,6 +2958,19 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         initial={vue.d}
         {...(vue.espace === 'arrivee' ? { arrivee: true } : {})}
         onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : { espace: 'retour' as const }) })}
+        onSortir={() => {
+          void recharger();
+          setVue({ type: 'liste' });
+        }}
+      />
+    );
+  // 6.110 : au volant d'un véhicule terrestre du Garage.
+  if (vue.type === 'jeu' && vue.d.nature?.auVolant)
+    return (
+      <PartieConduite
+        key={`${vue.d.id}-volant-${vue.cle ?? 0}`}
+        initial={vue.d}
+        onDescendre={(d) => setVue({ type: 'jeu', d, cle: Date.now() })}
         onSortir={() => {
           void recharger();
           setVue({ type: 'liste' });

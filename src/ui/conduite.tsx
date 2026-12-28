@@ -1,0 +1,314 @@
+// 6.110 : au volant. Les véhicules terrestres du Garage qui ont un modèle 3D se conduisent sur la Nature, vus de
+// derrière : ↶ ↷ (le doigt gardé) tournent, ▲ ▼ règlent l'allure (et la marche arrière). Le véhicule suit le relief ;
+// l'eau et les rochers l'arrêtent. « Descendre » nous remet à pied, là où l'on s'est garé.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
+import { METRES_PAR_CASE, obstacleEn, type Nature } from '../domaine/nature';
+import { base } from '../donnees/base';
+import { t } from '../i18n';
+import { armerAerien, solEn, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
+import { astres, astresMaintenant, peindreBoussole, tempsEnMer } from './aLaBarre';
+import { cielActuel } from './cielVivant';
+import { Bouton } from './commun';
+import { usePleinEcran } from './pleinEcran';
+import { creerSonMoteur, type SonMoteur } from './sonsMoteur';
+import { chargerVaisseauxPerso, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
+
+/** Les allures, en km/h : la marche arrière, l'arrêt, au pas, sur route, à fond. */
+export const ALLURES_ROUTE = [-8, 0, 15, 40, 80] as const;
+/** 6.110 : le dessous du véhicule, sous sa position (le moteur aérien pose les roues des avions à 3,45 m sous elle). */
+const SOUS_ROUES = 3.45;
+const VIRAGE = 0.9;
+
+const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+
+/** Le véhicule au volant : où il est (en cases), son cap, lequel. */
+export interface AuVolant {
+  perso: string;
+  x: number;
+  y: number;
+  cap: number;
+}
+
+/** Ce qui arrête un véhicule à la position (en mètres) : l'eau, la roche, le bord du monde ; ou rien. */
+export function bloqueEn(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert'>, x: number, z: number): 'eau' | 'roc' | 'bord' | undefined {
+  const o = obstacleEn(nat.hm, nat.n, x / METRES_PAR_CASE, z / METRES_PAR_CASE, nat.nh ?? nat.n);
+  if (o === 'eau' && nat.desert) return undefined;
+  return o;
+}
+
+export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Donjon; onDescendre: (d: Donjon) => void; onSortir: () => void }) {
+  const nat = initial.nature!;
+  const volant = nat.auVolant!;
+  const toile = useRef<HTMLCanvasElement>(null);
+  const boussole = useRef<HTMLCanvasElement>(null);
+  const [erreur, setErreur] = useState(false);
+  const [message, setMessage] = useState<string>();
+  const [, pret] = useState(0);
+  const [hud, setHud] = useState({ kmh: 0, allure: 1 });
+  const [changer, setChanger] = useState(false);
+  const pe = usePleinEcran(false);
+  const barre = useRef(0);
+  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: 0, allure: 1, bloque: 0 });
+  const son = useRef<SonMoteur | undefined>(undefined);
+  const meteo = useRef(tempsEnMer(undefined));
+
+  useEffect(() => {
+    if (!vaisseauPerso(volant.perso)) void chargerVaisseauxPerso(base).then(() => pret((x) => x + 1));
+  }, []);
+  const perso = vaisseauPerso(volant.perso);
+
+  /** Là où l'on est : le véhicule garé, et soi à côté, à pied. */
+  const naturePresente = (): Nature => {
+    const e = etat.current;
+    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap } };
+  };
+  const garder = () => enregistrerDonjon(base, { ...initial, nature: naturePresente() });
+  useEffect(() => {
+    const id = setInterval(() => void garder(), 3000);
+    return () => {
+      clearInterval(id);
+      void garder();
+    };
+  }, []);
+
+  useEffect(() => {
+    const c = toile.current;
+    if (!c) return;
+    let m: MoteurAerien | undefined;
+    try {
+      m = armerAerien(c, nat, meteo.current.couverture);
+    } catch (e) {
+      console.error(e);
+    }
+    if (!m) {
+      setErreur(true);
+      return;
+    }
+    const moteur = m;
+    let id = 0;
+    let avant = performance.now();
+    let affiche = 0;
+    let sonRegle = 0;
+    const boucle = (ms: number) => {
+      id = requestAnimationFrame(boucle);
+      const dt = Math.min(0.1, (ms - avant) / 1000);
+      avant = ms;
+      const e = etat.current;
+      // L'allure, lentement atteinte ; le volant tourne d'autant plus qu'on roule (et à l'envers en marche arrière).
+      const cible = ALLURES_ROUTE[e.allure]! / 3.6;
+      e.vitesse += (cible - e.vitesse) * (1 - Math.exp(-dt * 1.4));
+      if (barre.current) e.cap += barre.current * VIRAGE * Math.min(1, Math.abs(e.vitesse) / 4) * Math.sign(e.vitesse || 1) * dt;
+      const nx = e.x + Math.cos(e.cap) * e.vitesse * dt;
+      const nz = e.z + Math.sin(e.cap) * e.vitesse * dt;
+      const devant = bloqueEn(nat, nx + Math.cos(e.cap) * 3 * Math.sign(e.vitesse || 1), nz + Math.sin(e.cap) * 3 * Math.sign(e.vitesse || 1));
+      if (devant && Math.abs(e.vitesse) > 0.05) {
+        e.vitesse = 0;
+        e.allure = 1;
+        if (ms - e.bloque > 2500) {
+          e.bloque = ms;
+          setMessage(t(`conduite.bloque.${devant}` as 'conduite.bloque.eau'));
+        }
+      } else {
+        e.x = nx;
+        e.z = nz;
+      }
+      // Il suit le relief : penché dans les pentes, en long et en travers.
+      const L = perso?.longueur ?? 5;
+      const f: [number, number] = [Math.cos(e.cap), Math.sin(e.cap)];
+      const sol = solEn(nat, e.x, e.z);
+      const hAv = solEn(nat, e.x + f[0] * L * 0.4, e.z + f[1] * L * 0.4);
+      const hAr = solEn(nat, e.x - f[0] * L * 0.4, e.z - f[1] * L * 0.4);
+      const hG = solEn(nat, e.x + f[1] * L * 0.2, e.z - f[0] * L * 0.2);
+      const hD = solEn(nat, e.x - f[1] * L * 0.2, e.z + f[0] * L * 0.2);
+      const tangage = Math.atan2(hAv - hAr, L * 0.8);
+      const roulis = Math.atan2(hD - hG, L * 0.4) * 0.6;
+      const y = Math.max(sol, (hAv + hAr) / 2) + SOUS_ROUES;
+      // La caméra : derrière et bien au-dessus (au-dessus des arbres), jamais sous le sol.
+      const d = Math.max(18, L * 3);
+      const cx = e.x - f[0] * d;
+      const cz = e.z - f[1] * d;
+      const cy = Math.max(y + d * 0.8, solEn(nat, cx, cz) + 16);
+      const mt = meteo.current;
+      const cr = nat.planete ? undefined : cielActuel();
+      const as = cr ? astresMaintenant(cr) : astres(new Date().getHours() + new Date().getMinutes() / 60);
+      const gris: V3 = [0.56, 0.59, 0.63].map((x) => x * (1 - as.nuit * 0.8)) as V3;
+      const s = ms / 1000;
+      const scene: SceneAerienne = {
+        t: s,
+        cam: [cx, cy, cz],
+        cible: [e.x + f[0] * L, y, e.z + f[1] * L],
+        soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
+        coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
+        zenith: nat.planete ? melanger(nat.planete.ciel.zenith, [0, 0, 0], as.nuit * 0.85) : melanger(as.zenith, gris, mt.gris),
+        horizon: nat.planete ? melanger(nat.planete.ciel.horizon, [0, 0, 0], as.nuit * 0.8) : melanger(as.horizon, gris, mt.gris * 0.85),
+        nuit: nat.planete?.ciel.sansAir ? Math.max(0.7, as.nuit) : as.nuit,
+        ...(nat.planete ? { sansEau: true, ...(nat.planete.ciel.sansAir ? { sansNuages: true } : {}) } : nat.desert ? { sansEau: true } : {}),
+        visibilite: Math.min(nat.massif ? 4000 : 9000, mt.visibilite * 0.6),
+        couverture: mt.couverture,
+        zep: { pos: [e.x, y, e.z], cap: e.cap, tangage, roulis, helices: 0 },
+        appareil: 'avion',
+        avionPerso: volant.perso,
+        ombre: 0.5 * (1 - as.nuit) * (1 - mt.gris * 0.8),
+        feu: Math.sin(s * 7.3) * 0.5 + Math.sin(s * 3.1) * 0.5,
+      };
+      const Lp = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
+      const Hp = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
+      moteur.dessiner(scene, Lp, Hp);
+      const b = boussole.current?.getContext('2d');
+      if (b) peindreBoussole(b, e.cap + Math.PI / 2);
+      if (son.current && ms - sonRegle > 200) {
+        sonRegle = ms;
+        son.current.regler(Math.min(1, Math.abs(e.vitesse * 3.6) / 80), 0.7, 0.3);
+      }
+      if (ms - affiche > 250) {
+        affiche = ms;
+        setHud({ kmh: Math.round(Math.abs(e.vitesse) * 3.6), allure: e.allure });
+      }
+    };
+    id = requestAnimationFrame(boucle);
+    // Le moteur s'entend dès le premier toucher (les téléphones n'accordent le son qu'à ce moment-là).
+    const demarrer = () => {
+      son.current ??= creerSonMoteur('pistons');
+    };
+    const cache = () => son.current?.attendre(document.hidden);
+    addEventListener('pointerdown', demarrer);
+    document.addEventListener('visibilitychange', cache);
+    const bas = (ev: KeyboardEvent) => {
+      if (ev.key === 'ArrowLeft') barre.current = -1;
+      else if (ev.key === 'ArrowRight') barre.current = 1;
+      else if (ev.key === 'ArrowUp' && !ev.repeat) allure(1);
+      else if (ev.key === 'ArrowDown' && !ev.repeat) allure(-1);
+      else return;
+      ev.preventDefault();
+    };
+    const haut = (ev: KeyboardEvent) => {
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') barre.current = 0;
+    };
+    addEventListener('keydown', bas);
+    addEventListener('keyup', haut);
+    return () => {
+      cancelAnimationFrame(id);
+      moteur.detruire();
+      removeEventListener('pointerdown', demarrer);
+      document.removeEventListener('visibilitychange', cache);
+      removeEventListener('keydown', bas);
+      removeEventListener('keyup', haut);
+      son.current?.finir();
+      son.current = undefined;
+    };
+  }, []);
+
+  const allure = (d: number) => {
+    const e = etat.current;
+    e.allure = Math.max(0, Math.min(ALLURES_ROUTE.length - 1, e.allure + d));
+    setHud((h) => ({ ...h, allure: e.allure }));
+  };
+  /** Descendre : à pied, sur la case où l'on s'est garé, tourné comme le véhicule. */
+  const descendre = async () => {
+    const e = etat.current;
+    const { auVolant: _v, ...reste } = nat;
+    const d = await enregistrerDonjon(base, { ...initial, nature: { ...reste, px: Math.floor(e.x / METRES_PAR_CASE) + 0.5, py: Math.floor(e.z / METRES_PAR_CASE) + 0.5, dir: e.cap } });
+    void noterDonjon(base, t('conduite.journalDescend', { nom: perso?.nom ?? '' }), 'lieu');
+    onDescendre(d);
+  };
+  /** Changer de véhicule, sur place. */
+  const prendre = async (id: string) => {
+    setChanger(false);
+    const e = etat.current;
+    const d = await enregistrerDonjon(base, { ...initial, nature: { ...nat, auVolant: { perso: id, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap } } });
+    onDescendre(d);
+  };
+  const tenir = (v: number) => ({
+    onPointerDown: (ev: PointerEvent) => {
+      (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
+      barre.current = v;
+    },
+    onPointerUp: () => (barre.current = 0),
+    onPointerCancel: () => (barre.current = 0),
+    onPointerLeave: () => (barre.current = 0),
+  });
+
+  return (
+    <section class="ecran donjon zeppelin">
+      <h1>{initial.nom}</h1>
+      <div class="marine-tete">
+        <canvas ref={boussole} class="boussole-3d" width={336} height={192} aria-hidden="true" />
+        <div class="marine-infos">
+          <p>
+            <strong>{t('conduite.vitesse', { n: hud.kmh })}</strong>
+          </p>
+          <p class="contexte">🚙 {perso?.nom ?? '…'}</p>
+        </div>
+      </div>
+      <div class={`cadre-vue marine-cadre${pe.classe}`}>
+        {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('conduite.vueAria', { nom: perso?.nom ?? '' })} />}
+        {pe.boutons}
+        {message && (
+          <p key={message} class="message-donjon">
+            {message}
+          </p>
+        )}
+      </div>
+      <div class="marine-commandes">
+        <button aria-label={t('conduite.gauche')} {...tenir(-1)}>
+          ↶
+        </button>
+        <button aria-label={t('conduite.plusVite')} onClick={() => allure(1)} disabled={hud.allure === ALLURES_ROUTE.length - 1}>
+          ▲
+        </button>
+        <button aria-label={t('conduite.moinsVite')} onClick={() => allure(-1)} disabled={hud.allure === 0}>
+          ▼
+        </button>
+        <button aria-label={t('conduite.droite')} {...tenir(1)}>
+          ↷
+        </button>
+      </div>
+      <p class="contexte marine-allure">{t(`conduite.allure.${hud.allure}` as 'conduite.allure.0')}</p>
+      <div class="rangee marine-options">
+        <button class="choix mini" onClick={() => setChanger(true)}>
+          🔄 {t('conduite.changer')}
+        </button>
+        <button class="choix mini" onClick={() => void descendre()}>
+          🚶 {t('conduite.descendre')}
+        </button>
+      </div>
+      {changer && <ChoixConduite actuel={volant.perso} onChoisir={(id) => void prendre(id)} onFermer={() => setChanger(false)} />}
+      <Bouton
+        discret
+        icone="retour"
+        onClick={async () => {
+          await garder();
+          onSortir();
+        }}
+      >
+        {t('nature.sortir')}
+      </Bouton>
+    </section>
+  );
+}
+
+/** Le choix d'un véhicule terrestre du Garage (ceux qui ont un modèle 3D). */
+export function ChoixConduite({ actuel, onChoisir, onFermer }: { actuel?: string; onChoisir: (id: string) => void; onFermer: () => void }) {
+  const [liste, setListe] = useState<VaisseauPerso[] | undefined>();
+  useEffect(() => {
+    void chargerVaisseauxPerso(base, ['terrestre']).then(setListe);
+  }, []);
+  return (
+    <div class="carte">
+      <p class="meteo-titre">🚙 {t('conduite.choisir')}</p>
+      {liste && liste.length === 0 && <p class="contexte">{t('conduite.aucun')}</p>}
+      <div class="univers-filtre">
+        {(liste ?? []).map((p) => (
+          <button key={p.id} class={p.id === actuel ? 'puce actif' : 'puce'} disabled={p.id === actuel} onClick={() => onChoisir(p.id)}>
+            🚙 {p.nom}
+          </button>
+        ))}
+      </div>
+      <Bouton discret onClick={onFermer}>
+        {t('espace.plusTard')}
+      </Bouton>
+    </div>
+  );
+}

@@ -56,6 +56,8 @@ import { Intemperies } from './intemperies';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { versMonde } from '../domaine/interieurs';
 import { armerMoteur, hauteurMer, type Moteur, type Scene } from './marine';
+import { chargerVaisseauxPerso, type VaisseauPerso } from './vaisseauxPerso';
+import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { cielA } from './nature';
 import { useReglages } from './reglages';
 import { usePleinEcran } from './pleinEcran';
@@ -479,6 +481,12 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
   const visite = useRef(nouvelleVisite('navire'));
   const [dedans, setDedans] = useState(false);
   const [jeu, setJeu] = useState(false);
+  // 6.109 : ses navires du Garage qui ont un modèle 3D (on les prend à la barre, à l'arrêt).
+  const [naviresPerso, setNaviresPerso] = useState<VaisseauPerso[]>([]);
+  const persoBarre = nav.navirePerso && (nav.navire ?? 'galion') === 'galion' ? naviresPerso.find((p) => p.id === nav.navirePerso) : undefined;
+  useEffect(() => {
+    void chargerVaisseauxPerso(base, ['navire']).then(setNaviresPerso);
+  }, []);
   const [fondu, setFondu] = useState(0);
   const [, rafraichir] = useState(0);
   const orbite = useRef({ yaw: 0, glisse: false, x: 0, retour: 0 });
@@ -712,6 +720,7 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
           profondeur: 18,
           ...(sm ? { sousMarin: { anneau, helice } } : {}),
           ...(n.navire === 'questacorsaire' ? { corsaire: true } : {}),
+          ...(n.navirePerso && (n.navire ?? 'galion') === 'galion' ? { perso: n.navirePerso } : {}),
         },
         autres: naviresEnVue(n, new Date())
           .filter((a) => distanceMer(n.x, n.y, a.x, a.y) < Math.min(9000, mt.visibilite * 1.2))
@@ -724,7 +733,7 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
       moteur.dessiner(scene, L, H);
-      if (dedansVue) dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s }, L, H);
+      if (dedansVue) dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s, ...(vis.perso ? { lampes: LAMPES_VAISSEAU } : {}) }, L, H);
       const b = boussole.current?.getContext('2d');
       if (b) peindreBoussole(b, n.cap);
       if (ms - affiche > 250) {
@@ -1008,13 +1017,18 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
         {!dedans && (
           <button
             class="choix mini"
+            hidden={!!persoBarre && !persoBarre.interieur}
             onClick={() => {
               barre.current = 0;
+              // 6.109 : son propre navire : son intérieur importé (sinon, celui du galion).
+              if (persoBarre?.interieur) visite.current.perso = persoDeVisite(persoBarre.interieur);
+              else delete visite.current.perso;
               entrer(visite.current);
               setDedans(true);
               setFondu((x) => x + 1);
-              setMessage(t('interieur.bienvenue', { lieu: t('interieur.nom.navire') }));
-              setTimeout(() => setMessage((m) => (m === t('interieur.bienvenue', { lieu: t('interieur.nom.navire') }) ? undefined : m)), 4500);
+              const bienvenue = t('interieur.bienvenue', { lieu: persoBarre ? persoBarre.nom : t('interieur.nom.navire') });
+              setMessage(bienvenue);
+              setTimeout(() => setMessage((m) => (m === bienvenue ? undefined : m)), 4500);
             }}
           >
             🪟 {t('interieur.entrer')}
@@ -1039,18 +1053,29 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
         {t('questanilus.navire')}
         <select
           class="saisie"
-          value={nav.navire ?? 'galion'}
+          value={nav.navirePerso && (nav.navire ?? 'galion') === 'galion' ? `perso:${nav.navirePerso}` : (nav.navire ?? 'galion')}
           disabled={nav.allure !== 0 || !!escale || plonge}
           onChange={(e) => {
-            const v = (e.target as HTMLSelectElement).value as NavireMer;
-            changer((n) => ({ ...n, navire: v }));
-            setMessage(t(v === 'questanilus' ? 'questanilus.aLaBarre' : v === 'questacorsaire' ? 'corsaire.aLaBarre' : 'questanilus.galionALaBarre'));
+            const brut = (e.target as HTMLSelectElement).value;
+            // 6.109 : ou l'un de ses navires du Garage (il navigue comme le galion).
+            const perso = brut.startsWith('perso:') ? brut.slice(6) : undefined;
+            const v = (perso ? 'galion' : brut) as NavireMer;
+            changer((n) => {
+              const { navirePerso: _p, ...reste } = n;
+              return { ...reste, navire: v, ...(perso ? { navirePerso: perso } : {}) };
+            });
+            setMessage(perso ? t('marine.persoALaBarre', { nom: naviresPerso.find((p) => p.id === perso)?.nom ?? '' }) : t(v === 'questanilus' ? 'questanilus.aLaBarre' : v === 'questacorsaire' ? 'corsaire.aLaBarre' : 'questanilus.galionALaBarre'));
             void garder(navRef.current);
           }}
         >
           <option value="galion">{t('questanilus.galion')}</option>
           <option value="questanilus">Questanilus</option>
           <option value="questacorsaire">Quest of the Seas</option>
+          {naviresPerso.map((p) => (
+            <option key={p.id} value={`perso:${p.id}`}>
+              {p.nom}
+            </option>
+          ))}
         </select>
       </label>
       {!sousMarin && nav.navire !== 'questacorsaire' && (

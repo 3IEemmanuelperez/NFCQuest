@@ -9,6 +9,26 @@ import { armerCielReel } from './cielGL';
 import { ANNEAU_QUESTANILUS, AXE_QUESTANILUS, construireAnneauQuestanilus, construireHeliceQuestanilus, construireQuestanilus, HELICE_QUESTANILUS } from './questanilus';
 import { construireAncre, construireChaloupe, construireGalion, construireIle, construirePavillons, ECUBIER, FLOTTANTS, type V3 } from './galion';
 import type { Ile, Pavillon } from '../domaine/navigation';
+import { vaisseauPerso } from './vaisseauxPerso';
+
+/** 6.109 : un navire du Garage, du format de la Nef à celui du galion (x tribord, y haut, z proue ; 14 nombres par
+ * sommet), en mètres, la quille un peu sous l'eau : un cinquième de sa hauteur. */
+export function nefVersGalion(f: Float32Array, k = 1.25): Float32Array {
+  const n = f.length / 11;
+  const o = new Float32Array(n * FLOTTANTS);
+  let bas = Infinity;
+  let haut = -Infinity;
+  for (let i = 0; i < n; i++) {
+    bas = Math.min(bas, f[i * 11 + 1]! * k);
+    haut = Math.max(haut, f[i * 11 + 1]! * k);
+  }
+  const tirant = bas + (haut - bas) * 0.2;
+  for (let i = 0; i < n; i++) {
+    const s = i * 11;
+    o.set([f[s]! * k, f[s + 1]! * k - tirant, f[s + 2]! * k, f[s + 3]!, f[s + 4]!, f[s + 5]!, f[s + 6]!, f[s + 7]!, f[s + 8]!, f[s + 9]! > 0 ? Math.min(1, f[s + 9]! * 0.8) : 0, 0, 0, 0, 0], i * FLOTTANTS);
+  }
+  return o;
+}
 
 // ---------------------------------------------------------------- la houle, la même en JS et en GLSL
 
@@ -280,6 +300,8 @@ export interface NavireScene {
   sousMarin?: { anneau: number; helice: number };
   /** 6.77 : le Quest of the Seas, le navire pirate noir (et non le galion). */
   corsaire?: boolean;
+  /** 6.109 : son propre navire du Garage (son id), à la place du galion. */
+  perso?: string;
 }
 
 export interface Scene {
@@ -361,6 +383,15 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       corsaire = { coque: tampon(c.tri), greement: tampon(c.lignes) };
     }
     return corsaire;
+  };
+  const persos = new Map<string, ReturnType<typeof tampon>>();
+  const persoDe = (id: string) => {
+    if (!persos.has(id)) {
+      const p = vaisseauPerso(id);
+      if (!p) return undefined;
+      persos.set(id, tampon(nefVersGalion(p.faces)));
+    }
+    return persos.get(id);
   };
   const ancre = tampon(construireAncre());
   const chaloupe = tampon(construireChaloupe());
@@ -503,6 +534,12 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
           dessinerMaille(heliceSM, tourner(n.sousMarin.helice, HELICE_QUESTANILUS));
           return;
         }
+        // 6.109 : son propre navire, tel qu'importé (ni voiles du galion, ni pavillon).
+        const perso = n.perso ? persoDe(n.perso) : undefined;
+        if (perso) {
+          dessinerMaille(perso, modeles[i]!, 0);
+          return;
+        }
         dessinerMaille(n.corsaire ? corsaireDe().coque : coque, modeles[i]!, n.allure);
         dessinerMaille(pavillonDe(n.corsaire ? 'pirate' : n.pavillon), modeles[i]!, n.allure);
       });
@@ -512,7 +549,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       const ec = appliquer(mm, s.moi.sousMarin ? [0, 0, 0] : ECUBIER);
       const fond = -Math.min(s.moi.profondeur, 3 + s.moi.ancre * s.moi.profondeur);
       const posAncre: V3 = [ec[0], s.moi.ancre > 0 ? fond : ec[1] - 0.4, ec[2]];
-      if (s.moi.sousMarin || s.interieur) {
+      if (s.moi.sousMarin || s.interieur || s.moi.perso) {
         // Le Questanilus n'a ni ancre ni gréement (et, de l'intérieur, on ne voit pas la nôtre).
       } else if (s.moi.ancre <= 0) {
         // Rangée contre le bordé, sous l'écubier.
@@ -526,13 +563,13 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
       gl.uniform1f(fil.u('uVis'), s.visibilite);
       gl.uniform1f(fil.u('uLum'), 1 - s.nuit * 0.6);
       navires.forEach((n, i) => {
-        if (Math.hypot(n.pos[0], n.pos[2]) > 2500 || n.sousMarin) return;
+        if (Math.hypot(n.pos[0], n.pos[2]) > 2500 || n.sousMarin || n.perso) return;
         const g = n.corsaire ? corsaireDe().greement : greement;
         attacherLigne(g.b);
         gl.uniformMatrix4fv(fil.u('uModel'), false, modeles[i]!);
         gl.drawArrays(gl.LINES, 0, g.n / 6);
       });
-      if (s.moi.ancre > 0 && !s.moi.sousMarin && !s.interieur) {
+      if (s.moi.ancre > 0 && !s.moi.sousMarin && !s.interieur && !s.moi.perso) {
         const pts: number[] = [];
         const n = 12;
         // La chaîne s'arrête à la surface : sous l'eau, on ne la voit plus.

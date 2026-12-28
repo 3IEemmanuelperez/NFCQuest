@@ -273,7 +273,7 @@ export function PartieZeppelin({
     const perso = choix.startsWith('perso:') ? choix.slice(6) : undefined;
     const nature: Nature = A
       ? { ...reste, ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}), av: ici, aBordAvion: true, ...(perso ? { avionPerso: perso } : {}) }
-      : { ...reste, ...(nat.avionPerso ? { avionPerso: nat.avionPerso } : {}), zep: ici, aBord: true, zepStyle: perso ? 'questerprise' : (choix as StyleZep), ...(perso ? { vaisseauPerso: perso } : {}) };
+      : { ...reste, ...(nat.avionPerso ? { avionPerso: nat.avionPerso } : {}), zep: ici, aBord: true, zepStyle: perso ? (Q ? 'questerprise' : 'moderne') : (choix as StyleZep), ...(perso ? { vaisseauPerso: perso } : {}) };
     const d = await enregistrerDonjon(base, { ...initial, nature });
     onChangerCarte?.(d, 'reprendre');
   };
@@ -1048,15 +1048,16 @@ export function ChoixEnvol({
   const [avions, setAvions] = useState<VaisseauPerso[]>([]);
   const [ia, setIa] = useState(0);
   useEffect(() => {
-    void chargerVaisseauxPerso(base, ['spatial', 'avion']).then((l) => {
-      setPersos(l.filter((p) => p.famille === 'spatial'));
+    void chargerVaisseauxPerso(base, ['spatial', 'avion', 'dirigeable']).then((l) => {
+      // 6.109 : les dirigeables du Garage d'abord (ils volent comme le dirigeable), puis les vaisseaux.
+      setPersos([...l.filter((p) => p.famille === 'dirigeable'), ...l.filter((p) => p.famille === 'spatial')]);
       setAvions(l.filter((p) => p.famille === 'avion'));
       if (nat.avionPerso) setIa(Math.max(0, l.filter((p) => p.famille === 'avion').findIndex((p) => p.id === nat.avionPerso) + 1));
     });
   }, []);
   const avionChoisi = ia > 0 ? avions[ia - 1] : undefined;
   const changerAvion = (pas: number) => setIa((x) => (((x + pas) % (avions.length + 1)) + avions.length + 1) % (avions.length + 1));
-  const choix: { style: StyleZep; perso?: VaisseauPerso }[] = [...STYLES_ENVOL.map((style) => ({ style })), ...persos.map((perso) => ({ style: 'questerprise' as StyleZep, perso }))];
+  const choix: { style: StyleZep; perso?: VaisseauPerso }[] = [...STYLES_ENVOL.map((style) => ({ style })), ...persos.map((perso) => ({ style: (perso.famille === 'dirigeable' ? 'moderne' : 'questerprise') as StyleZep, perso }))];
   const [i, setI] = useState(() => Math.max(0, STYLES_ENVOL.indexOf(nat.zepStyle ?? 'moderne')));
   useEffect(() => {
     if (!nat.vaisseauPerso) return;
@@ -1127,13 +1128,13 @@ export function echelleAvion(id: string | undefined): number {
 export function ChangerAppareil({ famille, actuel, onChoisir, onFermer }: { famille: 'avion' | 'vaisseau' | 'dirigeable'; actuel: string; onChoisir: (c: string) => void; onFermer: () => void }) {
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
   useEffect(() => {
-    if (famille !== 'dirigeable') void chargerVaisseauxPerso(base, [famille === 'avion' ? 'avion' : 'spatial']).then(setPersos);
+    void chargerVaisseauxPerso(base, [famille === 'avion' ? 'avion' : famille === 'dirigeable' ? 'dirigeable' : 'spatial']).then(setPersos);
   }, []);
   const origine: { id: string; nom: string; signe: string }[] =
     famille === 'avion'
       ? [{ id: 'avion', nom: t('envol.avion'), signe: '✈︎' }]
       : (famille === 'vaisseau' ? (['questerprise', 'etoiles', 'ombres'] as StyleZep[]) : (['moderne', 'steampunk', 'montgolfiere'] as StyleZep[])).map((s) => ({ id: s, nom: t(NOM_STYLE[s]), signe: famille === 'vaisseau' ? '🛸' : '🎈' }));
-  const tous = [...origine, ...persos.map((p) => ({ id: `perso:${p.id}`, nom: p.nom, signe: famille === 'avion' ? '🛩️' : '🛸' }))];
+  const tous = [...origine, ...persos.map((p) => ({ id: `perso:${p.id}`, nom: p.nom, signe: famille === 'avion' ? '🛩️' : famille === 'dirigeable' ? '🎈' : '🛸' }))];
   return (
     <div class="carte">
       <p class="meteo-titre">🔄 {t('envol.changer')}</p>

@@ -84,6 +84,8 @@ export interface Nature {
   vaisseauPerso?: string;
   /** 6.108 : on pilote son propre avion du Garage (son id) ; il vole comme l'avion d'origine. */
   avionPerso?: string;
+  /** 6.110 : au volant d'un véhicule terrestre du Garage (son id), là où il roule (en cases), et son cap. */
+  auVolant?: { perso: string; x: number; y: number; cap: number };
   /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
   espaceInfini?: true;
 }

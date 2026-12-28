@@ -5,7 +5,7 @@
 // Le régime (0 : ralenti, 1 : plein gaz) règle la hauteur et la force du bruit.
 import { bruit, contexte } from './intemperies';
 
-export type SorteMoteur = 'helice' | 'reaction' | 'supersonique';
+export type SorteMoteur = 'helice' | 'reaction' | 'supersonique' | 'pistons';
 
 export interface SonMoteur {
   /** Le régime (0 à 1) et le volume (0 à 1), atteints en `duree` secondes. */
@@ -73,7 +73,7 @@ export function creerSonMoteur(sorte: SorteMoteur): SonMoteur | undefined {
     /** Ce que le régime fait varier : [paramètre, valeur au ralenti, valeur à plein gaz]. */
     const regimes: [AudioParam, number, number][] = [];
 
-    if (sorte === 'helice') {
+    if (sorte === 'helice' || sorte === 'pistons') {
       // Les cylindres : une dent de scie grave, sa double, passées dans un filtre bas, que des coups font battre.
       const cyl = gain(0.75);
       const bas = filtre('lowpass', 320, 1.4);
@@ -87,7 +87,10 @@ export function creerSonMoteur(sorte: SorteMoteur): SonMoteur | undefined {
       const coupsG = gain(0.35);
       coups.connect(coupsG).connect(cyl.gain);
       regimes.push([o1.frequency, 18, 38], [o2.frequency, 36, 76], [coups.frequency, 9, 19], [bas.frequency, 220, 520]);
-      // Le souffle de l'hélice, qui bat au passage des pales.
+      // Le souffle de l'hélice, qui bat au passage des pales (6.110 : pas pour un moteur de véhicule terrestre).
+      if (sorte === 'pistons') {
+        regimes.push([o1.frequency, 14, 40]);
+      } else {
       const souffle = boucle(bruit(a, 'blanc'));
       const bande = filtre('bandpass', 300, 0.8);
       const pales = gain(0.13);
@@ -96,6 +99,7 @@ export function creerSonMoteur(sorte: SorteMoteur): SonMoteur | undefined {
       const battG = gain(0.08);
       batt.connect(battG).connect(pales.gain);
       regimes.push([batt.frequency, 24, 60], [bande.frequency, 220, 520]);
+      }
     } else {
       const SS = sorte === 'supersonique';
       // Le grand souffle (bruit brun, grave), et un souffle plus clair au-dessus.
@@ -206,7 +210,7 @@ export function rafale(arme: SorteMoteur | 'laser', volume: number, quand = 0) {
       }
     } else {
       // Des coups secs : un claquement de bruit et un bref coup sourd, à la cadence de l'arme.
-      const canon = arme !== 'helice';
+      const canon = arme !== 'helice' && arme !== 'pistons';
       const n = canon ? 26 : 10;
       const pas = canon ? 0.028 : 0.075;
       const b = bruit(a, 'blanc');

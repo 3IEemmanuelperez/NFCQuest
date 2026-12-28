@@ -134,6 +134,8 @@ export interface Navigation {
   epingle?: boolean;
   /** 6.74 : le navire à la barre : le galion (par défaut), ou le Questanilus, qui plonge ; 6.77 : ou le Quest of the Seas. */
   navire?: NavireMer;
+  /** 6.109 : son propre navire du Garage (son id) : il navigue comme le galion. */
+  navirePerso?: string;
   /** 6.74 : le Questanilus remonte du fond : il refait surface en arrivant à la barre. */
   remontee?: boolean;
 }

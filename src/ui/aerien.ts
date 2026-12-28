@@ -1143,7 +1143,7 @@ export function armerAerien(
           gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
         }
         // Les vaisseaux de l'espace et la montgolfière n'ont ni aileron ni hélices.
-        if (vaisseau || ballon || (quoi === 'avion' && perso)) return;
+        if (vaisseau || ballon || perso) return;
         // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.
         if (faces.tribord.t || faces.babord.t) {
           gl.useProgram(tex.p);

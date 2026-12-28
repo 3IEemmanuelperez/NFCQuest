@@ -44,6 +44,8 @@ import { t } from '../i18n';
 import { CarteNaturePlein } from './carteNature';
 import { ChoixEnvol, journalEmbarque } from './zeppelin';
 import { EcranBivouac } from './bivouac';
+import { ChoixConduite } from './conduite';
+import { vaisseauPerso } from './vaisseauxPerso';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
 import { allerA } from './navigation';
@@ -785,6 +787,13 @@ export function PartieNature({
   const cleTerrain = `${nat.px},${nat.py}`;
   const terrain = (pres || presAvion) && terrainQuitte !== cleTerrain;
   const etages = nat.etages ?? 1;
+  const [conduire, setConduire] = useState(false);
+  const auVolant = async (id: string) => {
+    setConduire(false);
+    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, auVolant: { perso: id, x: nat.px, y: nat.py, cap: nat.dir } } });
+    void noterDonjon(base, t('conduite.journalMonte', { nom: vaisseauPerso(id)?.nom ?? '' }), 'lieu');
+    onEmbarquer?.(x, 'zep');
+  };
   const embarquer = async (appareil: 'zep' | 'avion' = 'zep', zepStyle?: StyleDirigeable, place?: PlaceEnvol, perso?: string) => {
     // 6.75 : il décolle de là où on l'a vu, au terrain d'envol.
     const pose = place ? { ...place, pose: true } : undefined;
@@ -888,6 +897,13 @@ export function PartieNature({
       ) : null}
 
       {!bloque && <CroixMarche onGeste={geste} />}
+      {/* 6.110 : prendre le volant d'un véhicule terrestre du Garage, là où l'on est. */}
+      {!bloque && onEmbarquer && !conduire && (
+        <Bouton discret onClick={() => setConduire(true)}>
+          🚙 {t('conduite.prendre')}
+        </Bouton>
+      )}
+      {conduire && <ChoixConduite onChoisir={(id) => void auVolant(id)} onFermer={() => setConduire(false)} />}
       <Bouton
         discret
         icone="retour"
