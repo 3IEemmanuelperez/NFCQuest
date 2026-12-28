@@ -3322,7 +3322,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
           )}
           {beta && (
             <div class="proposition">
-              <span class="proposition-titre">⚔️ {t('duel.titre')}</span>
+              <span class="proposition-titre">⚔️ {t('duel.titreCarte')}</span>
               <span class="proposition-texte">{t('duel.aide')}</span>
               <div class="rangee">
                 <Bouton onClick={() => setVue({ type: 'duel' })}>⚔️ {t('duel.entrer')}</Bouton>

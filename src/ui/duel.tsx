@@ -39,14 +39,17 @@ import {
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Bouton } from './commun';
-import { armerDuel, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
+import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
 import { chargerVaisseauxPerso, type VaisseauPerso } from './vaisseauxPerso';
 
 type Mode = 'solo' | 'unTel' | 'deuxTel';
+/** 6.106 : le décor du duel, l'espace ou le ciel (le même jeu, en avions). */
+type Decor = 'espace' | 'ciel';
 
 interface Reglage {
   mode: Mode;
+  decor: Decor;
   niveau: Niveau;
   /** Chacun sur son téléphone : le pilote qu'on est (0 : le joueur 1, 1 : le joueur 2). */
   cote: 0 | 1;
@@ -61,6 +64,15 @@ const COULEURS: [V3, V3] = [
   [1, 0.28, 0.16],
   [0.3, 1, 0.4],
 ];
+// Dans le ciel, des balles traçantes, jaunes et orangées.
+const TRACANTES: [V3, V3] = [
+  [1, 0.85, 0.35],
+  [1, 0.55, 0.2],
+];
+const ORIGINE: Record<Decor, readonly string[]> = { espace: CHASSEURS_ORIGINE, ciel: AVIONS_ORIGINE };
+const titreDuel = (d: Decor) => t(d === 'ciel' ? 'duel.titreCiel' : 'duel.titre');
+const nomProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilCiel' : 'profil'}.${p}` as 'duel.profil.boucliers');
+const aideProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilAideCiel' : 'profilAide'}.${p}` as 'duel.profilAide.boucliers');
 const DIRECTIONS: Direction[] = ['gauche', 'droit', 'droite', 'haut', 'bas'];
 const PICTO_DIR: Record<Direction, string> = { gauche: '←', droit: '↑', droite: '→', haut: '⤴', bas: '⤵' };
 
@@ -75,16 +87,33 @@ function ReglageDuel({ initial, onCommencer, onSortir }: { initial: Reglage; onC
   const [r, setR] = useState<Reglage>(initial);
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
   useEffect(() => {
-    void chargerVaisseauxPerso(base).then(setPersos);
+    void chargerVaisseauxPerso(base, ['spatial', 'avion']).then(setPersos);
   }, []);
-  const styles = [...CHASSEURS_ORIGINE.map((s) => s as string), ...persos.map((p) => `perso:${p.id}`)];
+  // Les siens d'abord : les avions dans le ciel, les vaisseaux dans l'espace ; puis les autres.
+  const famille = r.decor === 'ciel' ? 'avion' : 'spatial';
+  const tries = [...persos.filter((p) => p.famille === famille), ...persos.filter((p) => p.famille !== famille)];
+  const styles = [...ORIGINE[r.decor], ...tries.map((p) => `perso:${p.id}`)];
+  const changerDecor = (d: Decor) =>
+    setR((x) => ({
+      ...x,
+      decor: d,
+      styles: x.styles.map((s, i) => (s.startsWith('perso:') ? s : ORIGINE[d][i]!)) as [string, string],
+    }));
   const nomPilote = (i: 0 | 1) => (r.mode === 'solo' ? t(i ? 'duel.ordinateur' : 'duel.vous') : r.mode === 'unTel' ? t('duel.joueur', { n: i + 1 }) : t(i === r.cote ? 'duel.vous' : 'duel.adversaire'));
   const maj = (p: Partial<Reglage>) => setR((x) => ({ ...x, ...p }));
   return (
     <section class="ecran donjon duel">
-      <h1>⚔️ {t('duel.titre')}</h1>
+      <h1>⚔️ {titreDuel(r.decor)}</h1>
       <p class="contexte">{t('duel.aide')}</p>
       <div class="carte">
+        <p class="meteo-titre">{t('duel.decorTitre')}</p>
+        <div class="univers-filtre">
+          {(['espace', 'ciel'] as Decor[]).map((d) => (
+            <button key={d} class={r.decor === d ? 'puce actif' : 'puce'} onClick={() => changerDecor(d)}>
+              {d === 'ciel' ? '☁️' : '🌌'} {t(`duel.decor.${d}` as 'duel.decor.ciel')}
+            </button>
+          ))}
+        </div>
         <p class="meteo-titre">{t('duel.modeTitre')}</p>
         <div class="univers-filtre">
           {(['solo', 'unTel', 'deuxTel'] as Mode[]).map((m) => (
@@ -126,15 +155,15 @@ function ReglageDuel({ initial, onCommencer, onSortir }: { initial: Reglage; onC
                 class={r.profils[i] === p ? 'puce actif' : 'puce'}
                 onClick={() => maj({ profils: (i ? [r.profils[0], p] : [p, r.profils[1]]) as [SorteProfil, SorteProfil] })}
               >
-                {t(`duel.profil.${p}` as 'duel.profil.boucliers')}
+                {nomProfil(r.decor, p)}
               </button>
             ))}
           </div>
-          <p class="contexte">{t(`duel.profilAide.${r.profils[i]}` as 'duel.profilAide.boucliers')}</p>
+          <p class="contexte">{aideProfil(r.decor, r.profils[i])}</p>
           <div class="univers-filtre">
             {styles.map((s) => (
               <button key={s} class={r.styles[i] === s ? 'puce actif' : 'puce'} onClick={() => maj({ styles: (i ? [r.styles[0], s] : [s, r.styles[1]]) as [string, string] })}>
-                {s.startsWith('perso:') ? '🛸' : '🚀'} {nomStyle(s, persos)}
+                {s.startsWith('perso:') ? (persos.find((p) => `perso:${p.id}` === s)?.famille === 'avion' ? '🛩️' : '🛸') : r.decor === 'ciel' ? '✈️' : '🚀'} {nomStyle(s, persos)}
               </button>
             ))}
           </div>
@@ -193,7 +222,7 @@ const lerp = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + 
 const plus = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 
 export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
-  const [reglage, setReglage] = useState<Reglage>({ mode: 'solo', niveau: 'cadet', cote: 0, profils: ['boucliers', 'intercepteur'], styles: ['fleche', 'guepe'] });
+  const [reglage, setReglage] = useState<Reglage>({ mode: 'solo', decor: 'espace', niveau: 'cadet', cote: 0, profils: ['boucliers', 'intercepteur'], styles: ['fleche', 'guepe'] });
   const [enJeu, setEnJeu] = useState(false);
   if (!enJeu)
     return (
@@ -210,7 +239,8 @@ export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
 }
 
 function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onReglage: () => void; onSortir: () => void }) {
-  const { mode, cote } = reglage;
+  const { mode, cote, decor } = reglage;
+  const ciel = decor === 'ciel';
   const alea = useMemo(() => hasardDuel(Date.now() | 0), []);
   const [duel, setDuel] = useState<Duel>(() => nouveauDuel(reglage.profils[0], reglage.profils[1]));
   const premiere = (): Etape => (mode === 'solo' ? { k: 'choix', qui: 0 } : mode === 'unTel' ? { k: 'cache', qui: 0 } : { k: 'choix', qui: cote });
@@ -284,7 +314,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
               const o = plus(plus(a.pos, droite, cs * La * 0.32), a.av, La * 0.3);
               const tete = lerp(o, vise, Math.min(1, p));
               const queue = lerp(o, vise, Math.max(0, Math.min(1, p - 0.22)));
-              traits.push({ a: queue, b: tete, couleur: COULEURS[tir.de], largeur: Math.max(0.12, La * 0.018) });
+              traits.push({ a: queue, b: tete, couleur: (ciel ? TRACANTES : COULEURS)[tir.de], largeur: Math.max(0.12, La * (ciel ? 0.012 : 0.018)) });
             }
           }
           if (tir.degats > 0) {
@@ -299,7 +329,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
                 flashBouclier = bouclier;
                 continue;
               }
-              eclats.push({ pos: b.pos, taille: Lb * (0.5 + k * 0.9), couleur: (bouclier ? [0.3, 0.6, 1] : [1, 0.55, 0.2]).map((x) => x * (1 - k) * 1.2) as V3 });
+              eclats.push({ pos: b.pos, taille: Lb * (0.5 + k * 0.9), couleur: (bouclier ? (ciel ? [0.6, 0.6, 0.6] : [0.3, 0.6, 1]) : [1, 0.55, 0.2]).map((x) => x * (1 - k) * 1.2) as V3 });
             }
           }
         }
@@ -330,6 +360,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
       const H0 = c.clientHeight * Math.min(2, devicePixelRatio || 1);
       const ecran = moteur.dessiner(
         {
+          decor,
           camera,
           vaisseaux: [
             { repere: reps[0], style: reglage.styles[0] },
@@ -357,7 +388,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
       const fl = eclair.current;
       if (fl) {
         fl.style.opacity = String(flash);
-        fl.style.background = flashBouclier ? 'radial-gradient(circle, transparent 30%, rgba(70,140,255,0.9))' : 'radial-gradient(circle, transparent 25%, rgba(255,60,30,0.95))';
+        fl.style.background = flashBouclier ? (ciel ? 'radial-gradient(circle, transparent 30%, rgba(200,200,200,0.9))' : 'radial-gradient(circle, transparent 30%, rgba(70,140,255,0.9))') : 'radial-gradient(circle, transparent 25%, rgba(255,60,30,0.95))';
       }
     };
     id = requestAnimationFrame(boucle);
@@ -501,7 +532,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
           ))}
         </span>
         {pr.boucliers > 0 && (
-          <span class="duel-cases boucliers" aria-label={`${t('duel.boucliers')} ${p.boucliers}/${pr.boucliers}`}>
+          <span class="duel-cases boucliers" aria-label={`${t(ciel ? 'duel.blindage' : 'duel.boucliers')} ${p.boucliers}/${pr.boucliers}`}>
             {Array.from({ length: pr.boucliers }, (_, k) => (
               <i key={k} class={k < p.boucliers ? 'plein' : ''} />
             ))}
@@ -517,7 +548,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
 
   return (
     <section class="ecran donjon duel">
-      <h1>⚔️ {t('duel.titre')}</h1>
+      <h1>⚔️ {titreDuel(decor)}</h1>
       <div class="duel-hud">
         <Barre i={0} />
         <Barre i={1} />

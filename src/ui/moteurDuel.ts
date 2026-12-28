@@ -46,6 +46,8 @@ export interface Eclat {
 }
 
 export interface SceneDuel {
+  /** 6.106 : le décor, l'espace ou le ciel. */
+  decor?: 'espace' | 'ciel';
   camera: CameraDuel;
   vaisseaux: { repere: Repere; style: string }[];
   traits: Trait[];
@@ -167,11 +169,71 @@ export function construireGuepe(): Float32Array {
   return A.fin();
 }
 
+/** Une aile plate, de bord d'attaque x0 à x1, d'envergure 2·e, à la hauteur y, dessus et dessous. */
+function aile(A: Atelier, x0: number, x1: number, e: number, y: number, dessus: V3, dessous: V3) {
+  A.quad([x0, y, -e], [x0, y, e], [x1, y, e], [x1, y, -e], dessus);
+  A.quad([x0, y - 0.04, -e], [x1, y - 0.04, -e], [x1, y - 0.04, e], [x0, y - 0.04, e], dessous);
+  A.boite([(x0 + x1) / 2, y - 0.02, e], [(x0 - x1) / 2, 0.03, 0.03], dessous);
+  A.boite([(x0 + x1) / 2, y - 0.02, -e], [(x0 - x1) / 2, 0.03, 0.03], dessous);
+}
+
+/** 6.106 : le Biplan, kaki, ailes beiges : un chasseur des débuts de l'aviation. Environ 6 m. */
+export function construireBiplan(): Float32Array {
+  const A = new Atelier();
+  const kaki: V3 = [0.32, 0.33, 0.2];
+  const toile: V3 = [0.72, 0.66, 0.5];
+  const bois: V3 = [0.35, 0.22, 0.12];
+  const noir: V3 = [0.05, 0.05, 0.05];
+  A.fuseau(-3.2, 2.4, (t) => 0.12 + Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62) * 0.48, kaki, 8, 6);
+  A.fuseau(2.2, 2.75, () => 0.42, [0.55, 0.56, 0.58], 10, 1);
+  aile(A, 1.1, -0.35, 4.2, 1.05, kaki, toile);
+  aile(A, 1.3, -0.15, 4.0, -0.35, kaki, toile);
+  for (const z of [-2.7, 2.7]) for (const x of [0.95, -0.1]) A.boite([x, 0.35, z], [0.04, 0.7, 0.04], bois);
+  for (const z of [-0.5, 0.5]) A.boite([0.9, 0.75, z], [0.04, 0.35, 0.04], bois);
+  aile(A, -2.6, -3.3, 1.4, 0.1, kaki, toile);
+  A.quad([-2.6, 0.15, 0], [-3.3, 0.15, 0], [-3.35, 1.0, 0], [-2.9, 0.95, 0], kaki);
+  A.quad([-2.6, 0.15, 0], [-2.9, 0.95, 0], [-3.35, 1.0, 0], [-3.3, 0.15, 0], toile);
+  // Le pilote dans son trou, l'hélice de bois (deux pales), les roues.
+  A.boite([-0.6, 0.55, 0], [0.22, 0.14, 0.2], [0.25, 0.15, 0.08]);
+  A.boite([2.8, 0, 0], [0.05, 1.25, 0.12], bois);
+  for (const z of [-0.7, 0.7]) A.boite([0.85, -1.15, z], [0.3, 0.3, 0.06], noir);
+  for (const z of [-0.5, 0.5]) A.boite([0.85, -0.75, z * 1.1], [0.04, 0.4, 0.04], bois);
+  // Deux bandes blanches sur le fuselage : sa marque, à lui.
+  for (const x of [-1.6, -1.3]) A.fuseau(x, x + 0.12, () => 0.47, [0.9, 0.9, 0.88], 8, 1);
+  return A.fin();
+}
+
+/** 6.106 : le Triplan, rouge sombre : trois ailes courtes, très maniable. Environ 5,8 m. */
+export function construireTriplan(): Float32Array {
+  const A = new Atelier();
+  const rouge: V3 = [0.5, 0.07, 0.05];
+  const dessous: V3 = [0.42, 0.1, 0.08];
+  const bois: V3 = [0.3, 0.18, 0.1];
+  const noir: V3 = [0.05, 0.05, 0.05];
+  A.fuseau(-3.0, 2.3, (t) => 0.1 + Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.6) * 0.46, rouge, 8, 6);
+  A.fuseau(2.1, 2.65, () => 0.44, [0.4, 0.4, 0.42], 10, 1);
+  aile(A, 1.15, 0.05, 3.6, 1.25, rouge, dessous);
+  aile(A, 1.2, 0.1, 3.4, 0.5, rouge, dessous);
+  aile(A, 1.25, 0.15, 3.2, -0.25, rouge, dessous);
+  for (const z of [-2.4, 2.4]) A.boite([0.65, 0.5, z], [0.05, 0.8, 0.05], bois);
+  aile(A, -2.5, -3.1, 1.2, 0.1, rouge, dessous);
+  A.quad([-2.5, 0.15, 0], [-3.1, 0.15, 0], [-3.15, 0.95, 0], [-2.75, 0.9, 0], rouge);
+  A.quad([-2.5, 0.15, 0], [-2.75, 0.9, 0], [-3.15, 0.95, 0], [-3.1, 0.15, 0], dessous);
+  A.boite([-0.7, 0.52, 0], [0.22, 0.14, 0.2], [0.25, 0.15, 0.08]);
+  A.boite([2.7, 0, 0], [0.05, 1.2, 0.12], bois);
+  for (const z of [-0.65, 0.65]) A.boite([0.8, -1.05, z], [0.28, 0.28, 0.06], noir);
+  // Le capot blanc : sa marque.
+  A.fuseau(1.7, 2.1, () => 0.47, [0.9, 0.9, 0.88], 10, 1);
+  return A.fin();
+}
+
 /** Les styles d'origine et leur longueur (m). */
 export const CHASSEURS_ORIGINE = ['fleche', 'guepe'] as const;
+export const AVIONS_ORIGINE = ['biplan', 'triplan'] as const;
+const LONGUEURS: Record<string, number> = { fleche: 11, guepe: 8, biplan: 6, triplan: 5.8 };
 export function longueurStyle(style: string): number {
   if (style.startsWith('perso:')) return vaisseauPerso(style.slice(6))?.longueur ?? 11;
-  return style === 'guepe' ? 8 : 11;
+  return LONGUEURS[style] ?? 11;
 }
 
 // ------------------------------------------------------------------ les shaders
@@ -183,7 +245,7 @@ void main() { vNdc = aPos; gl_Position = vec4(aPos, 0.999, 1.0); }`;
 const FS_FOND = `
 precision highp float;
 varying vec2 vNdc;
-uniform vec3 uAvant; uniform vec3 uDroite; uniform vec3 uHaut; uniform float uTanX; uniform float uTanY;
+uniform vec3 uAvant; uniform vec3 uDroite; uniform vec3 uHaut; uniform float uTanX; uniform float uTanY; uniform float uCiel;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float bruit(vec3 p) {
   vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -197,8 +259,44 @@ float etoiles(vec3 d, float echelle, float seuil) {
   vec3 o = vec3(h3(i + 7.1), h3(i + 3.3), h3(i + 9.7)) - 0.5;
   return smoothstep(0.09, 0.0, length(f - o * 0.7)) * (r - seuil) / (1.0 - seuil);
 }
+// 6.106 : le ciel du duel aérien. Le bleu, plus pâle à l'horizon ; le soleil haut ; une mer de nuages sous les
+// avions (1 200 m plus bas), percée de trouées sur la campagne, et quelques nuages au-dessus.
+vec3 ciel(vec3 d) {
+  vec3 sol = normalize(vec3(0.4, 0.75, -0.5));
+  float h = d.y;
+  vec3 c = mix(vec3(0.72, 0.8, 0.88), vec3(0.22, 0.42, 0.78), pow(clamp(h, 0.0, 1.0), 0.6));
+  float a = max(dot(d, sol), 0.0);
+  c += vec3(1.0, 0.95, 0.8) * (smoothstep(0.9995, 0.9998, a) * 3.0 + pow(a, 300.0) * 0.6 + pow(a, 8.0) * 0.12);
+  if (h < 0.0) {
+    // La campagne, très bas, sous les nuages : des champs en damier, dans la brume.
+    vec3 p = d * (2400.0 / -h);
+    vec2 q = p.xz / 260.0;
+    float champ = h3(vec3(floor(q), 1.0));
+    vec3 terre = mix(vec3(0.22, 0.32, 0.14), vec3(0.42, 0.38, 0.2), champ);
+    terre = mix(terre, vec3(0.3, 0.42, 0.18), step(0.7, champ));
+    float brume = 1.0 - exp(-length(p) / 9000.0);
+    vec3 bas = mix(terre * 0.9, vec3(0.7, 0.77, 0.84), brume);
+    // La mer de nuages, plus haut que la campagne.
+    vec3 pn = d * (1200.0 / -h);
+    float n = bruit(pn * 0.0016) * 0.6 + bruit(pn * 0.005) * 0.3 + bruit(pn * 0.015) * 0.1;
+    float couv = smoothstep(0.48, 0.62, n);
+    vec3 nuage = mix(vec3(0.75, 0.78, 0.84), vec3(1.0, 1.0, 0.98), smoothstep(0.55, 0.8, n));
+    float loin = 1.0 - exp(-length(pn) / 14000.0);
+    bas = mix(bas, nuage, couv * (1.0 - loin * 0.4));
+    bas = mix(bas, vec3(0.72, 0.8, 0.88), smoothstep(-0.02, 0.0, h) * 0.9 + loin * 0.5);
+    c = bas;
+  } else {
+    // Quelques nuages au-dessus, 900 m plus haut.
+    vec3 pn = d * (900.0 / max(h, 0.02));
+    float n = bruit(pn * 0.002) * 0.65 + bruit(pn * 0.007) * 0.35;
+    float couv = smoothstep(0.6, 0.75, n) * smoothstep(0.0, 0.15, h);
+    c = mix(c, vec3(0.97, 0.97, 0.98), couv * 0.85);
+  }
+  return c;
+}
 void main() {
   vec3 d = normalize(uAvant + uDroite * vNdc.x * uTanX + uHaut * vNdc.y * uTanY);
+  if (uCiel > 0.5) { gl_FragColor = vec4(ciel(d), 1.0); return; }
   vec3 c = vec3(0.004, 0.005, 0.014);
   // Une nébuleuse pourpre et bleue, en écharpe.
   float b = dot(d, normalize(vec3(0.3, 0.8, 0.5)));
@@ -235,13 +333,16 @@ void main() { vNor = mat3(uModel) * aNor; vCol = aCol; gl_Position = uVP * uMode
 const FS_MAILLE = `
 precision highp float;
 varying vec3 vNor; varying vec4 vCol;
+uniform vec3 uSol; uniform float uCiel;
 void main() {
   vec3 n = normalize(gl_FrontFacing ? vNor : -vNor);
-  vec3 sol = normalize(vec3(0.8, 0.5, -0.3));
+  vec3 sol = uSol;
   float l = max(dot(n, sol), 0.0);
   float rebond = max(dot(n, normalize(vec3(0.55, -0.45, 0.7))), 0.0) * 0.35;
   float contre = max(dot(n, -sol), 0.0) * 0.22;
   vec3 c = vCol.rgb * (0.36 + l * 1.05 + contre + rebond * vec3(0.5, 0.7, 1.0)) + vCol.rgb * vCol.a * 0.9;
+  // Dans le ciel, la lumière du jour vient d'en haut, et le bleu éclaire les ombres.
+  if (uCiel > 0.5) c = vCol.rgb * (0.42 + l * 0.95 + max(n.y, 0.0) * 0.25 * vec3(0.7, 0.8, 1.0)) + vCol.rgb * vCol.a * 0.9;
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -289,7 +390,7 @@ export function armerDuel(toile: HTMLCanvasElement): MoteurDuel | undefined {
     let t = tampons.get(style);
     if (!t) {
       const perso = style.startsWith('perso:') ? vaisseauPerso(style.slice(6)) : undefined;
-      const f = perso ? nefVersAerien(perso.faces, 1.25) : style === 'guepe' ? construireGuepe() : construireFleche();
+      const f = perso ? nefVersAerien(perso.faces, 1.25) : style === 'guepe' ? construireGuepe() : style === 'biplan' ? construireBiplan() : style === 'triplan' ? construireTriplan() : construireFleche();
       const b = gl.createBuffer()!;
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
@@ -338,12 +439,16 @@ export function armerDuel(toile: HTMLCanvasElement): MoteurDuel | undefined {
       gl.uniform3fv(fond.u('uHaut'), haut);
       gl.uniform1f(fond.u('uTanX'), tanY * asp);
       gl.uniform1f(fond.u('uTanY'), tanY);
+      const enCiel = s.decor === 'ciel' ? 1 : 0;
+      gl.uniform1f(fond.u('uCiel'), enCiel);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(maille.p);
       gl.uniformMatrix4fv(maille.u('uVP'), false, vp);
+      gl.uniform1f(maille.u('uCiel'), enCiel);
+      gl.uniform3fv(maille.u('uSol'), enCiel ? norm([0.4, 0.75, -0.5]) : norm([0.8, 0.5, -0.3]));
       for (const v of s.vaisseaux) {
         const r = v.repere;
         const d = droiteDe(r);
