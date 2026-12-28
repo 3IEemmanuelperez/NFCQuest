@@ -23,6 +23,10 @@ export interface ArmeVehicule {
   portee: string;
 }
 
+/** 6.107 : la propulsion d'un avion : l'hélice, la réaction, le supersonique. */
+export type Propulsion = 'helice' | 'reaction' | 'supersonique';
+export const PROPULSIONS: Propulsion[] = ['helice', 'reaction', 'supersonique'];
+
 export interface Vehicule {
   id: string;
   nom: string;
@@ -53,6 +57,8 @@ export interface Vehicule {
   interieur3d?: Interieur3D;
   /** 6.102 : un vaisseau autonome : on le croise dans l'espace, il vit sa vie (aucun combat). */
   autonome?: true;
+  /** 6.107 : la propulsion d'un avion (pour ses bruits) ; rien : l'hélice. */
+  propulsion?: Propulsion;
   /** Ceux du Garage d'origine (on ne les efface pas ; on en part pour créer le sien). */
   integre?: true;
   creeLe: string;
@@ -337,7 +343,7 @@ const nombre = (x: unknown, defaut: number, min = 0) => (typeof x === 'number' &
 
 /** Une fiche propre : nom tenu, nombres positifs, armes complètes. */
 export function nettoyerVehicule(v: Vehicule): Vehicule {
-  return {
+  return nettoyerPropulsion({
     ...v,
     nom: v.nom.trim(),
     description: v.description.trim(),
@@ -354,7 +360,14 @@ export function nettoyerVehicule(v: Vehicule): Vehicule {
     autonomie: nombre(v.autonomie, 0),
     plafond: nombre(v.plafond, 0),
     armes: v.armes.filter((a) => a.nom.trim()).map((a) => ({ ...a, nom: a.nom.trim(), degats: a.degats.trim(), typeDegats: a.typeDegats.trim(), portee: a.portee.trim() })),
-  };
+  });
+}
+
+/** 6.107 : un avion n'a de propulsion que s'il est un avion, et une connue. */
+export function nettoyerPropulsion(v: Vehicule): Vehicule {
+  if (v.famille === 'avion' && v.propulsion && PROPULSIONS.includes(v.propulsion)) return v;
+  const { propulsion: _p, ...reste } = v;
+  return reste;
 }
 
 /** Tout le Garage : ceux d'origine, puis les siens, par ordre de création. */

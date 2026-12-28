@@ -1650,6 +1650,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>El duelo aéreo (6.106, Beta):</strong> el duelo también se juega en el cielo, volviendo a los orígenes de los librojuegos. En el ajuste, elige el escenario: el espacio o el cielo. En el cielo se vuela sobre un mar de nubes con claros sobre el campo, bajo el sol, con balas trazadoras; las reglas, las veintiséis maniobras y las tres formas de jugar son las mismas. Se incluyen dos aviones originales, el Biplano y el Triplano, y cada cual puede volar con los aviones y naves 3D de su Garaje (los suyos primero). Los perfiles se llaman entonces caza robusto (con blindaje) y caza ágil.
           </li>
           <li>
+            <strong>Los sonidos de los aviones (6.107):</strong> en el Garaje, un avión tiene ahora su propulsión, que se elige en el primer paso de su ficha: hélice, reacción o supersónico (sin elegir, es la hélice). Le da sus sonidos, creados sin archivo: el ronroneo a golpes de un motor de pistones y el soplo de la hélice; el gran soplo y el silbido de un reactor; el rugido grave y los chasquidos de la poscombustión de un supersónico. En el duelo aéreo se oye el motor propio y el del adversario (según la distancia), que aceleran o frenan con la maniobra, y luego las ráfagas (ametralladoras para la hélice, cañón para la reacción) y los impactos; en el espacio, los láseres. El botón «🔊 Sonido» apaga o devuelve el sonido del duelo. En vuelo, el avión original deja oír su motor, que sigue su velocidad.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

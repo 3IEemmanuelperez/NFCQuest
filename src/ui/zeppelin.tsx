@@ -17,6 +17,7 @@ import type { Navigation } from '../domaine/navigation';
 import { cielActuel } from './cielVivant';
 import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
+import { creerSonMoteur, type SonMoteur } from './sonsMoteur';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, ORIGINE_INTERIEUR, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
 import { interieurDe, versMonde } from '../domaine/interieurs';
 import { planCinema, plansCinema } from '../domaine/cameraCinema';
@@ -151,6 +152,7 @@ export function PartieZeppelin({
   const [cielVu, setCielVu] = useState(false);
   const [aileron, setAileron] = useState(false);
   const moteurRef = useRef<MoteurAerien | undefined>(undefined);
+  const sonAvion = useRef<SonMoteur | undefined>(undefined);
   // L'état du vol vit dans une ref (il change à chaque image) ; l'affichage se rafraîchit quatre fois par seconde.
   const A = appareil === 'avion';
   /** Les textes : ceux du zeppelin, ou ceux de l'avion. */
@@ -388,6 +390,7 @@ export function PartieZeppelin({
     let id = 0;
     let avant = performance.now();
     let affiche = 0;
+    let sonRegle = 0;
     let camCap = vol.current.cap;
     let helices = 0;
     const t0 = performance.now();
@@ -555,6 +558,12 @@ export function PartieZeppelin({
         }
       }
       helices += dt * (v.phase === 'pose' ? 0 : A ? 26 + v.vitesse * 0.4 : 6 + v.vitesse * 2.2);
+      // 6.107 : le bruit du moteur de l'avion (l'hélice), qui suit sa vitesse ; plus sourd à l'intérieur.
+      if (A && sonAvion.current && ms - sonRegle > 200) {
+        sonRegle = ms;
+        const regime = v.phase === 'pose' && v.vitesse < 0.5 ? 0 : Math.min(1, (v.vitesse * 3.6) / ALLURES_AVION[3]);
+        sonAvion.current.regler(regime, v.phase === 'pose' && v.vitesse < 0.5 ? 0.35 : visite.current.actif ? 0.45 : 0.8, 0.3);
+      }
       // La caméra : derrière, en retard dans les virages ; au décollage, elle passe du flanc à l'arrière.
       camCap += virer(camCap, v.cap) * (1 - Math.exp(-dt * (A ? 1.8 : 0.9)));
       const cam = camera.current;
@@ -670,6 +679,23 @@ export function PartieZeppelin({
     return () => {
       cancelAnimationFrame(id);
       moteur.detruire();
+    };
+  }, []);
+
+  // 6.107 : le bruit de l'avion naît au premier toucher (les téléphones n'accordent le son qu'à ce moment-là).
+  useEffect(() => {
+    if (!A) return;
+    const demarrer = () => {
+      sonAvion.current ??= creerSonMoteur('helice');
+    };
+    const cache = () => sonAvion.current?.attendre(document.hidden);
+    addEventListener('pointerdown', demarrer);
+    document.addEventListener('visibilitychange', cache);
+    return () => {
+      removeEventListener('pointerdown', demarrer);
+      document.removeEventListener('visibilitychange', cache);
+      sonAvion.current?.finir();
+      sonAvion.current = undefined;
     };
   }, []);
 

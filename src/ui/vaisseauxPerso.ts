@@ -17,6 +17,8 @@ export interface VaisseauPerso {
   autonome?: boolean;
   /** 6.106 : sa famille (spatial, avion). */
   famille?: string;
+  /** 6.107 : la propulsion d'un avion (ses bruits). */
+  propulsion?: 'helice' | 'reaction' | 'supersonique';
 }
 
 /** La longueur de l'USS Questerprise (m) : les caméras sont réglées pour lui. */
@@ -32,7 +34,7 @@ export async function chargerVaisseauxPerso(db: BaseQuete, familles: string[] = 
   for (const v of await listerVehicules(db)) {
     if (v.integre || !familles.includes(v.famille) || !v.modele3d) continue;
     const t = deplier(v.modele3d);
-    const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}) };
+    const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}), ...(v.propulsion ? { propulsion: v.propulsion } : {}) };
     cache.set(v.id, p);
     liste.push(p);
   }

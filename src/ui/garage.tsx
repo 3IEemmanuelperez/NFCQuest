@@ -8,6 +8,7 @@ import {
   enregistrerVehicule,
   EPOQUES,
   FAMILLES_VEHICULE,
+  PROPULSIONS,
   listerVehicules,
   nouveauVehicule,
   supprimerVehicule,
@@ -122,6 +123,7 @@ export function CorpsVehicule({ v }: { v: Vehicule }) {
       {v.description && <p class="vehicule-description">{v.description}</p>}
       <dl class="vehicule-stats">
         <Ligne libelle={t('vehicule.familleLib')} valeur={t(`vehicule.famille.${v.famille}`)} />
+        {v.famille === 'avion' && <Ligne libelle={t('vehicule.propulsion')} valeur={t(`vehicule.propulsion.${v.propulsion ?? 'helice'}` as 'vehicule.propulsion.helice')} />}
         <Ligne libelle={t('vehicule.epoqueLib')} valeur={t(`vehicule.epoque.${v.epoque}`)} />
         <Ligne libelle={t('vehicule.vitesse')} valeur={t('vehicule.kmh', { n: chiffre(v.vitesse) })} />
         <Ligne libelle={t('vehicule.equipage')} valeur={chiffre(v.equipage)} />
@@ -292,6 +294,19 @@ export function EditionVehicule({ initial, nouveau, onFini }: { initial: Vehicul
               </button>
             ))}
           </div>
+          {v.famille === 'avion' && (
+            <>
+              {/* 6.107 : la propulsion d'un avion, qui lui donne ses bruits (en vol et en duel). */}
+              <p class="contexte">{t('vehicule.propulsionAide')}</p>
+              <div class="univers-filtre" role="group" aria-label={t('vehicule.propulsion')}>
+                {PROPULSIONS.map((p) => (
+                  <button key={p} class={(v.propulsion ?? 'helice') === p ? 'puce actif' : 'puce'} onClick={() => maj({ propulsion: p })}>
+                    {t(`vehicule.propulsion.${p}` as 'vehicule.propulsion.helice')}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <p class="contexte">{t('vehicule.epoqueAide')}</p>
           <div class="univers-filtre" role="group" aria-label={t('vehicule.epoqueLib')}>
             {EPOQUES.map((e) => (

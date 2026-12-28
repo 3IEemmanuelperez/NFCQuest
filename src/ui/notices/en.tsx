@@ -1606,6 +1606,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>The dogfight (6.106, Beta):</strong> the duel can also be played in the sky, back to the gamebooks' roots. In the setup, choose the setting: space or the sky. In the sky you fly above a sea of clouds with gaps over the countryside, under the sun, with tracer rounds; the rules, the twenty-six manoeuvres and the three ways to play are the same. Two original aircraft are provided, the Biplane and the Triplane, and everyone can fly the 3D aircraft and ships from their Garage (their own kind first). The profiles are then called sturdy fighter (with armour) and nimble fighter.
           </li>
           <li>
+            <strong>Aircraft sounds (6.107):</strong> in the Garage, an aircraft now has its propulsion, chosen at the first step of its sheet: propeller, jet or supersonic (with no choice, it's the propeller). It gives the aircraft its sounds, made without any file: the pulsing purr of a piston engine and the wash of the propeller; the great rush and whine of a jet engine; the deep roar and crackle of a supersonic afterburner. In the dogfight you hear your engine and your opponent's (depending on distance), speeding up or slowing down with the manoeuvre, then the bursts of fire (machine guns for propellers, cannon for jets) and the hits; in space, the lasers. The “🔊 Sound” button turns the duel's sound off or on. In flight, the original aircraft lets you hear its engine, which follows its speed.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

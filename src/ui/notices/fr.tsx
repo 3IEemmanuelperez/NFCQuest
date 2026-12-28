@@ -1647,6 +1647,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Le duel aérien (6.106, Bêta) :</strong> le duel se joue aussi dans le ciel, retour aux sources des livres-jeux. Au réglage, choisissez le décor : l'espace ou le ciel. Dans le ciel, on vole au-dessus d'une mer de nuages percée de trouées sur la campagne, sous le soleil, avec des balles traçantes ; les règles, les vingt-six manœuvres et les trois façons de jouer sont les mêmes. Deux avions d'origine sont fournis, le Biplan et le Triplan, et chacun peut voler avec les avions et vaisseaux 3D de son Garage (les siens d'abord). Les profils s'appellent alors chasseur robuste (avec un blindage) et chasseur agile.
           </li>
           <li>
+            <strong>Les bruits des avions (6.107) :</strong> au Garage, un avion a maintenant sa propulsion, à choisir à la première étape de sa fiche : hélice, réaction ou supersonique (sans choix, c'est l'hélice). Elle lui donne ses bruits, fabriqués sans fichier : le ronronnement par coups d'un moteur à pistons et le souffle de l'hélice ; le grand souffle et le sifflement d'un réacteur ; le grondement grave et les craquements de la postcombustion d'un supersonique. Dans le duel aérien, on entend son moteur et celui de l'adversaire (selon la distance), qui accélèrent ou ralentissent avec la manœuvre, puis les rafales (mitrailleuses pour l'hélice, canon pour la réaction) et les coups au but ; dans l'espace, les lasers. Le bouton « 🔊 Son » coupe ou rend le son du duel. En vol, l'avion d'origine fait entendre son moteur, qui suit sa vitesse.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

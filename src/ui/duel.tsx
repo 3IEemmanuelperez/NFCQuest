@@ -41,7 +41,9 @@ import { t } from '../i18n';
 import { Bouton } from './commun';
 import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
-import { chargerVaisseauxPerso, type VaisseauPerso } from './vaisseauxPerso';
+import { contexte } from './intemperies';
+import { creerSonMoteur, impact, rafale, volumeDistance, type SonMoteur, type SorteMoteur } from './sonsMoteur';
+import { chargerVaisseauxPerso, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
 
 type Mode = 'solo' | 'unTel' | 'deuxTel';
 /** 6.106 : le décor du duel, l'espace ou le ciel (le même jeu, en avions). */
@@ -70,6 +72,15 @@ const TRACANTES: [V3, V3] = [
   [1, 0.55, 0.2],
 ];
 const ORIGINE: Record<Decor, readonly string[]> = { espace: CHASSEURS_ORIGINE, ciel: AVIONS_ORIGINE };
+/** 6.107 : le bruit d'un appareil : la propulsion d'un avion du Garage ; l'hélice pour le Biplan et le Triplan ;
+ * la réaction pour les vaisseaux, quand ils volent dans le ciel. */
+function sorteDe(style: string): SorteMoteur {
+  if (style.startsWith('perso:')) {
+    const p = vaisseauPerso(style.slice(6));
+    return p?.famille === 'avion' ? (p.propulsion ?? 'helice') : 'reaction';
+  }
+  return style === 'biplan' || style === 'triplan' ? 'helice' : 'reaction';
+}
 const titreDuel = (d: Decor) => t(d === 'ciel' ? 'duel.titreCiel' : 'duel.titre');
 const nomProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilCiel' : 'profil'}.${p}` as 'duel.profil.boucliers');
 const aideProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilAideCiel' : 'profilAide'}.${p}` as 'duel.profilAide.boucliers');
@@ -260,6 +271,44 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const cible = useRef<HTMLDivElement>(null);
   const eclair = useRef<HTMLDivElement>(null);
   const etat = useRef({ duel, exterieur, vueDe, anim: 0, finAnim: 0 });
+  // 6.107 : les bruits : les deux moteurs (dans le ciel), les rafales, les coups au but.
+  const [sonActif, setSonActif] = useState(true);
+  const sons = useRef<{ moteurs?: (SonMoteur | undefined)[]; actif: boolean }>({ actif: true });
+  sons.current.actif = sonActif;
+  /** À chaque toucher : le son s'éveille (les téléphones ne l'accordent qu'à ce moment-là). */
+  const reveiller = () => {
+    if (!sons.current.actif) return;
+    contexte();
+    if (ciel && !sons.current.moteurs) sons.current.moteurs = [creerSonMoteur(sorteDe(reglage.styles[0])), creerSonMoteur(sorteDe(reglage.styles[1]))];
+  };
+  const couperMoteurs = () => {
+    for (const m of sons.current.moteurs ?? []) m?.finir();
+    sons.current.moteurs = undefined;
+  };
+  useEffect(() => {
+    reveiller();
+    const cache = () => {
+      for (const m of sons.current.moteurs ?? []) m?.attendre(document.hidden);
+    };
+    document.addEventListener('visibilitychange', cache);
+    return () => {
+      document.removeEventListener('visibilitychange', cache);
+      couperMoteurs();
+    };
+  }, []);
+  /** Les rafales du dernier tour, et les coups au but (plus forts quand c'est sur soi). */
+  const sonsTirs = (d: Duel) => {
+    if (!sons.current.actif) return;
+    const dernier = d.historique.at(-1);
+    if (!dernier) return;
+    const dist = distance(d);
+    const v = etat.current.vueDe;
+    for (const tir of dernier.tirs) {
+      const soi = tir.de === v;
+      rafale(ciel ? sorteDe(reglage.styles[tir.de]) : 'laser', soi ? 0.8 : Math.max(0.25, volumeDistance(dist, 60)));
+      if (tir.degats > 0) impact(soi ? volumeDistance(dist, 60) : 1, 0.35);
+    }
+  };
   etat.current.duel = duel;
   etat.current.exterieur = exterieur;
   etat.current.vueDe = vueDe;
@@ -274,6 +323,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     const moteur = armerDuel(c);
     if (!moteur) return;
     let id = 0;
+    let dernierSon = 0;
     const boucle = () => {
       id = requestAnimationFrame(boucle);
       if (document.hidden) return;
@@ -383,6 +433,19 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
           el.style.top = `${p[1] * 100}%`;
         }
       };
+      // Les moteurs : le régime suit la vitesse de la manœuvre ; le sien est proche, l'autre s'entend selon la distance.
+      const ms = sons.current.moteurs;
+      if (ms && maintenant - dernierSon > 150) {
+        dernierSon = maintenant;
+        for (const i of [0, 1] as const) {
+          const vit = enAnim && dernier ? manoeuvre(dernier.lettres[i])!.vitesse : 1;
+          const regime = enAnim ? [0.15, 0.55, 1][vit]! : 0.45;
+          const p = reps[i].pos;
+          const loin = Math.hypot(p[0] - camera.oeil[0], p[1] - camera.oeil[1], p[2] - camera.oeil[2]);
+          const vol = i === v && !e.exterieur ? 0.55 : volumeDistance(loin, 35) * 0.9;
+          ms[i]?.regler(regime, vol, 0.25);
+        }
+      }
       placer(viseur.current, ecran[0]);
       placer(cible.current, ecran[1]);
       const fl = eclair.current;
@@ -421,9 +484,11 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     setEtape({ k: 'anim' });
     if (mode === 'unTel') setVueDe(0);
     setTimeout(() => setEtape({ k: 'resultat' }), DUREE_ANIM + 1200);
+    setTimeout(() => sonsTirs(suite), DUREE_ANIM);
   };
 
   const verrouiller = () => {
+    reveiller();
     if (etape.k !== 'choix' || !selection) return;
     const qui = etape.qui;
     choix.current[qui] = selection;
@@ -438,6 +503,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   };
 
   const saisirLettreAdverse = (l: string) => {
+    reveiller();
     const autre = (1 - cote) as 0 | 1;
     const mn = manoeuvre(l)!;
     if (interdit({ ...duel.pilotes[autre], annonce: undefined }, mn)) return setErreur(t('duel.lettreImpossible'));
@@ -449,6 +515,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const q = etape.k === 'resultat' && !duel.fin && !duel.perdus ? poursuivi(duel) : undefined;
   const humainAnnonce = q !== undefined && (mode === 'unTel' || (mode === 'solo' ? q === 0 : q === cote));
   const continuer = () => {
+    reveiller();
     let d = duel;
     if (q !== undefined && mode === 'solo' && q === 1) {
       const dir = annonceOrdinateur(d, 1, reglage.niveau, alea);
@@ -486,8 +553,18 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     choix.current = [undefined, undefined];
   };
   const revoir = () => {
+    reveiller();
     if (!duel.historique.length) return;
     etat.current.anim = performance.now();
+    const d = duel;
+    setTimeout(() => sonsTirs(d), DUREE_ANIM);
+  };
+  const basculerSon = () => {
+    const oui = !sonActif;
+    setSonActif(oui);
+    sons.current.actif = oui;
+    if (oui) reveiller();
+    else couperMoteurs();
   };
 
   // ------------------------------------------------------------ l'affichage
@@ -574,6 +651,9 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
         <Bouton discret onClick={() => setExterieur((x) => !x)}>
           {exterieur ? `👁 ${t('duel.cockpit')}` : `🎥 ${t('duel.exterieur')}`}
         </Bouton>
+        <Bouton discret onClick={basculerSon}>
+          {sonActif ? `🔊 ${t('duel.son')}` : `🔇 ${t('duel.sonCoupe')}`}
+        </Bouton>
         {dernier && (
           <Bouton discret onClick={revoir}>
             🔁 {t('duel.revoir')}
@@ -591,6 +671,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
           <p class="meteo-titre">📱 {t('duel.passe', { nom: nom(etape.qui) })}</p>
           <Bouton
             onClick={() => {
+              reveiller();
               setVueDe(etape.qui);
               setEtape({ k: 'choix', qui: etape.qui });
             }}
