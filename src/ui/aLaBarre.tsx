@@ -958,10 +958,12 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
       {envol && escale?.phase === 'terre' && (
         <ChoixEnvol
           nat={envol}
-          onChoisir={async (appareil, style, place) => {
+          onChoisir={async (appareil, style, place, perso) => {
             await garder(navRef.current);
             const pose = { ...place, pose: true };
-            const nature: Nature = { ...envol, ...(appareil === 'avion' ? { aBordAvion: true, av: pose } : { aBord: true, zepStyle: style, zep: pose }) };
+            // 6.108 : son propre vaisseau ou son propre avion, s'il en a choisi un.
+            const { vaisseauPerso: _v, avionPerso: _a, ...envolNu } = envol;
+            const nature: Nature = { ...envolNu, ...(appareil === 'avion' ? { aBordAvion: true, av: pose, ...(perso ? { avionPerso: perso } : {}) } : { aBord: true, zepStyle: style, zep: pose, ...(perso ? { vaisseauPerso: perso } : {}) }) };
             const actuel = (await base.donjons.get(initial.id)) ?? dRef.current;
             const d = await enregistrerDonjon(base, { ...actuel, nature });
             void noterDonjon(base, journalEmbarque(appareil, style, initial.nom), 'lieu');

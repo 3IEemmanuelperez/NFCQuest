@@ -821,6 +821,8 @@ export interface SceneAerienne {
   zepStyle?: StyleZep;
   /** 6.99 : son propre vaisseau du Garage (son id), à la place de l'USS Questerprise. */
   vaisseauPerso?: string;
+  /** 6.108 : son propre avion du Garage (son id), à la place de l'avion d'origine. */
+  avionPerso?: string;
   /** 6.70 : l'autre, garé (au sol, ou amarré), s'il est là. */
   gare?: { appareil: 'zep' | 'avion'; pos: V3; cap: number; tangage: number };
   /** L'ombre au sol : sa force (0 à 1). */
@@ -1001,7 +1003,9 @@ export function armerAerien(
     for (let i = 1; i < q.length; i += 10) basQuesterprise = Math.min(basQuesterprise, q[i]!);
   }
   const persos = new Map<string, ReturnType<typeof tampon>>();
-  const persoDe = (id: string) => {
+  // 6.108 : un avion à soi pose ses roues où l'avion d'origine pose les siennes.
+  const BAS_AVION = -3.45;
+  const persoDe = (id: string, avion = false) => {
     let b = persos.get(id);
     if (!b) {
       const p = vaisseauPerso(id);
@@ -1009,7 +1013,7 @@ export function armerAerien(
       const f = nefVersAerien(p.faces, 1.25);
       let bas = Infinity;
       for (let i = 1; i < f.length; i += 10) bas = Math.min(bas, f[i]!);
-      for (let i = 1; i < f.length; i += 10) f[i] = f[i]! - bas + basQuesterprise;
+      for (let i = 1; i < f.length; i += 10) f[i] = f[i]! - bas + (avion ? BAS_AVION : basQuesterprise);
       b = tampon(f);
       persos.set(id, b);
     }
@@ -1123,7 +1127,7 @@ export function armerAerien(
         const st = s.zepStyle ?? 'moderne';
         const vaisseau = quoi === 'zep' && VAISSEAUX_PILOTES.includes(st);
         const ballon = quoi === 'zep' && st === 'montgolfiere';
-        const perso = quoi === 'zep' && s.vaisseauPerso ? persoDe(s.vaisseauPerso) : undefined;
+        const perso = quoi === 'zep' && s.vaisseauPerso ? persoDe(s.vaisseauPerso) : quoi === 'avion' && s.avionPerso ? persoDe(s.avionPerso, true) : undefined;
         const corps =
           perso ?? (quoi === 'avion' ? tAvion : st === 'etoiles' || st === 'ombres' ? corsaire(st) : st === 'questerprise' ? tQuesterprise : ballon ? tMontgolfiere : st === 'steampunk' ? tZepVapeur : tZep);
         lierMaille(maille, corps.b);
@@ -1139,7 +1143,7 @@ export function armerAerien(
           gl.uniformMatrix4fv(maille.u('uModel'), false, mz);
         }
         // Les vaisseaux de l'espace et la montgolfière n'ont ni aileron ni hélices.
-        if (vaisseau || ballon) return;
+        if (vaisseau || ballon || (quoi === 'avion' && perso)) return;
         // 6.62 : les images de l'aileron (6.70 : de la dérive de l'avion), s'il y en a.
         if (faces.tribord.t || faces.babord.t) {
           gl.useProgram(tex.p);

@@ -31,18 +31,19 @@ const cache = new Map<string, VaisseauPerso>();
 export async function chargerVaisseauxPerso(db: BaseQuete, familles: string[] = ['spatial']): Promise<VaisseauPerso[]> {
   const liste: VaisseauPerso[] = [];
   cache.clear();
+  // 6.108 : le cache garde toujours les vaisseaux et les avions (on en change en route) ; la liste rendue, ceux demandés.
   for (const v of await listerVehicules(db)) {
-    if (v.integre || !familles.includes(v.famille) || !v.modele3d) continue;
+    if (v.integre || (v.famille !== 'spatial' && v.famille !== 'avion') || !v.modele3d) continue;
     const t = deplier(v.modele3d);
     const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}), ...(v.propulsion ? { propulsion: v.propulsion } : {}) };
     cache.set(v.id, p);
-    liste.push(p);
+    if (familles.includes(v.famille)) liste.push(p);
   }
   return liste;
 }
 
 /** 6.102 : les vaisseaux autonomes déjà chargés. */
-export const vaisseauxAutonomes = (): VaisseauPerso[] => [...cache.values()].filter((v) => v.autonome);
+export const vaisseauxAutonomes = (): VaisseauPerso[] => [...cache.values()].filter((v) => v.autonome && v.famille === 'spatial');
 
 /** Un vaisseau à soi déjà chargé (ou rien). */
 export const vaisseauPerso = (id: string | undefined): VaisseauPerso | undefined => (id ? cache.get(id) : undefined);

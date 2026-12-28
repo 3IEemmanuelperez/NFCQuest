@@ -162,10 +162,11 @@ export function PartieZeppelin({
   const M = !A && nat.zepStyle === 'montgolfiere';
   const pre = A ? 'avion' : prefixeDirigeable(nat.zepStyle);
   const k = (cle: string) => `${pre}.${cle}` as 'zep.decollage';
-  // 6.99 : son propre vaisseau (chargé du Garage, s'il ne l'est pas encore).
+  // 6.99 : son propre vaisseau (chargé du Garage, s'il ne l'est pas encore) ; 6.108 : ou son propre avion.
+  const idPerso = A ? nat.avionPerso : nat.vaisseauPerso;
   const [, persoPret] = useState(0);
   useEffect(() => {
-    if (nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)) void chargerVaisseauxPerso(base).then(() => persoPret((x) => x + 1));
+    if (idPerso && !vaisseauPerso(idPerso)) void chargerVaisseauxPerso(base).then(() => persoPret((x) => x + 1));
   }, []);
   const noms = Q ? nomsVaisseau(nat.zepStyle!, vaisseauPerso(nat.vaisseauPerso)?.nom) : {};
   /** Un texte de ce qu'on pilote, avec le nom du vaisseau s'il en faut un. */
@@ -181,7 +182,8 @@ export function PartieZeppelin({
     z: z0.y * METRES_PAR_CASE,
     y: z0.alt ?? sol0 + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
     cap: z0.cap,
-    allure: 0,
+    // 6.108 : un avion qui reprend en plein vol (on vient d'en changer) garde son allure de croisière.
+    allure: A && !z0.pose ? 1 : 0,
     vitesse: 0,
     phase: (z0.pose ? 'pose' : 'vol') as Phase,
     debutPhase: 0,
@@ -261,6 +263,20 @@ export function PartieZeppelin({
     return A ? { ...nat, av: ici, aBordAvion: true } : { ...nat, zep: ici, aBord: true };
   };
   const garder = () => enregistrerDonjon(base, { ...initial, nature: naturePresente() });
+  /** 6.108 : on change d'appareil (du même type), sur place : là où l'on est, à l'altitude où l'on est. */
+  const [changerAppareil, setChangerAppareil] = useState(false);
+  const changerDAppareil = async (choix: string) => {
+    setChangerAppareil(false);
+    const v = vol.current;
+    const ici = { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: v.phase === 'pose', ...(v.phase === 'pose' ? {} : { alt: v.y }) };
+    const { vaisseauPerso: _v, avionPerso: _a, ...reste } = naturePresente();
+    const perso = choix.startsWith('perso:') ? choix.slice(6) : undefined;
+    const nature: Nature = A
+      ? { ...reste, ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}), av: ici, aBordAvion: true, ...(perso ? { avionPerso: perso } : {}) }
+      : { ...reste, ...(nat.avionPerso ? { avionPerso: nat.avionPerso } : {}), zep: ici, aBord: true, zepStyle: perso ? 'questerprise' : (choix as StyleZep), ...(perso ? { vaisseauPerso: perso } : {}) };
+    const d = await enregistrerDonjon(base, { ...initial, nature });
+    onChangerCarte?.(d, 'reprendre');
+  };
   useEffect(() => {
     const id = setInterval(() => void garder(), 3000);
     return () => {
@@ -602,7 +618,7 @@ export function PartieZeppelin({
       }
       const regard = camCap + Math.PI + cam.yaw;
       // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
-      const dcam = cam.dist * (A ? 1 : echelleCamera(nat.vaisseauPerso));
+      const dcam = cam.dist * (A ? echelleAvion(nat.avionPerso) : echelleCamera(nat.vaisseauPerso));
       const cx = v.x + Math.cos(regard) * dcam * Math.cos(cam.haut);
       const cz = v.z + Math.sin(regard) * dcam * Math.cos(cam.haut);
       let cy = Math.max(v.y + Math.sin(cam.haut) * dcam + 6, solEn(nat, cx, cz) + 12);
@@ -658,6 +674,7 @@ export function PartieZeppelin({
         appareil,
         zepStyle: nat.zepStyle ?? 'moderne',
         ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
+        ...(A && nat.avionPerso ? { avionPerso: nat.avionPerso } : {}),
         ...(gare ? { gare } : {}),
         // L'ombre s'efface avec la hauteur (et la nuit, et sous les nuages).
         ombre: Math.max(0, 0.55 - (v.y - sol) / (A ? 500 : 900)) * (1 - as.nuit) * (1 - mt.gris * 0.8),
@@ -686,7 +703,7 @@ export function PartieZeppelin({
   useEffect(() => {
     if (!A) return;
     const demarrer = () => {
-      sonAvion.current ??= creerSonMoteur('helice');
+      sonAvion.current ??= creerSonMoteur(vaisseauPerso(nat.avionPerso)?.propulsion ?? 'helice');
     };
     const cache = () => sonAvion.current?.attendre(document.hidden);
     addEventListener('pointerdown', demarrer);
@@ -923,11 +940,11 @@ export function PartieZeppelin({
       <div class="rangee marine-options">
         <button
           class="choix mini"
-          hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
+          hidden={!!idPerso && !vaisseauPerso(idPerso)?.interieur}
           onClick={() => {
             barre.current = 0;
-            // 6.99 : son propre vaisseau : son intérieur importé.
-            const perso = vaisseauPerso(nat.vaisseauPerso);
+            // 6.99 : son propre vaisseau : son intérieur importé (6.108 : ou celui de son avion).
+            const perso = vaisseauPerso(idPerso);
             if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
             entrer(visite.current);
             setDedans(true);
@@ -939,6 +956,9 @@ export function PartieZeppelin({
         >
           🪟 {t('interieur.entrer')}
         </button>
+        <button class="choix mini" onClick={() => setChangerAppareil(true)}>
+          🔄 {t('envol.changer')}
+        </button>
         <button class="choix mini" onClick={() => setCarte(true)}>
           🗺️ {t('nature.carte')}
         </button>
@@ -946,7 +966,7 @@ export function PartieZeppelin({
         <button class="choix mini" onClick={() => setJeu(true)}>
           ♟️ {t('orbites.ouvrir')}
         </button>
-        {!Q && !M && (
+        {!Q && !M && !idPerso && (
           <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
             🎨 {t('zep.aileron')}
           </button>
@@ -955,6 +975,14 @@ export function PartieZeppelin({
         </>
       )}
       {jeu && <Orbites habit={Q ? 'holo' : 'laiton'} onFermer={() => setJeu(false)} />}
+      {changerAppareil && (
+        <ChangerAppareil
+          famille={A ? 'avion' : Q ? 'vaisseau' : 'dirigeable'}
+          actuel={idPerso ? `perso:${idPerso}` : A ? 'avion' : (nat.zepStyle ?? 'moderne')}
+          onFermer={() => setChangerAppareil(false)}
+          onChoisir={(c) => void changerDAppareil(c)}
+        />
+      )}
       {escaleVol && ileIci && pose && (
         <EscaleDuCiel d={initial} ile={ileIci} onRembarquer={() => setEscaleVol(false)}>
           {ileIci.id === nat.merVol?.ileNavire && (
@@ -1016,9 +1044,18 @@ export function ChoixEnvol({
 }) {
   // 6.99 : après nos dirigeables et nos vaisseaux, ceux du Garage qui ont un modèle 3D.
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
+  // 6.108 : et, pour l'avion, ses propres avions du Garage.
+  const [avions, setAvions] = useState<VaisseauPerso[]>([]);
+  const [ia, setIa] = useState(0);
   useEffect(() => {
-    void chargerVaisseauxPerso(base).then(setPersos);
+    void chargerVaisseauxPerso(base, ['spatial', 'avion']).then((l) => {
+      setPersos(l.filter((p) => p.famille === 'spatial'));
+      setAvions(l.filter((p) => p.famille === 'avion'));
+      if (nat.avionPerso) setIa(Math.max(0, l.filter((p) => p.famille === 'avion').findIndex((p) => p.id === nat.avionPerso) + 1));
+    });
   }, []);
+  const avionChoisi = ia > 0 ? avions[ia - 1] : undefined;
+  const changerAvion = (pas: number) => setIa((x) => (((x + pas) % (avions.length + 1)) + avions.length + 1) % (avions.length + 1));
   const choix: { style: StyleZep; perso?: VaisseauPerso }[] = [...STYLES_ENVOL.map((style) => ({ style })), ...persos.map((perso) => ({ style: 'questerprise' as StyleZep, perso }))];
   const [i, setI] = useState(() => Math.max(0, STYLES_ENVOL.indexOf(nat.zepStyle ?? 'moderne')));
   useEffect(() => {
@@ -1056,14 +1093,60 @@ export function ChoixEnvol({
         {av && (
           <div class="envol-appareil">
             <div class="envol-ligne">
-              <span class="envol-nom">✈︎ {t('envol.avion')}</span>
+              {avions.length > 0 && (
+                <button class="choix mini" aria-label={t('envol.precedent')} onClick={() => changerAvion(-1)}>
+                  ‹
+                </button>
+              )}
+              <span class="envol-nom">{avionChoisi ? `🛩️ ${avionChoisi.nom}` : `✈︎ ${t('envol.avion')}`}</span>
+              {avions.length > 0 && (
+                <button class="choix mini" aria-label={t('envol.suivant')} onClick={() => changerAvion(1)}>
+                  ›
+                </button>
+              )}
             </div>
-            <Bouton onClick={() => onChoisir('avion', style, place(av))}>{t('envol.prendre')}</Bouton>
+            <Bouton onClick={() => onChoisir('avion', style, place(av), avionChoisi?.id)}>{t('envol.prendre')}</Bouton>
           </div>
         )}
       </div>
       <Bouton discret icone="retour" onClick={onRepartir}>
         {t('envol.repartir')}
+      </Bouton>
+    </div>
+  );
+}
+
+/** 6.108 : la caméra suit son propre avion à sa taille (l'avion d'origine fait 20 m de long). */
+export function echelleAvion(id: string | undefined): number {
+  const p = vaisseauPerso(id);
+  return p ? Math.max(0.3, Math.min(4, p.longueur / 19.9)) : 1;
+}
+
+/** 6.108 : changer d'appareil en route, pour un autre du même type : les dirigeables entre eux (et la montgolfière),
+ * les avions entre eux, les vaisseaux entre eux ; ceux du Garage qui ont un modèle 3D en font partie. */
+export function ChangerAppareil({ famille, actuel, onChoisir, onFermer }: { famille: 'avion' | 'vaisseau' | 'dirigeable'; actuel: string; onChoisir: (c: string) => void; onFermer: () => void }) {
+  const [persos, setPersos] = useState<VaisseauPerso[]>([]);
+  useEffect(() => {
+    if (famille !== 'dirigeable') void chargerVaisseauxPerso(base, [famille === 'avion' ? 'avion' : 'spatial']).then(setPersos);
+  }, []);
+  const origine: { id: string; nom: string; signe: string }[] =
+    famille === 'avion'
+      ? [{ id: 'avion', nom: t('envol.avion'), signe: '✈︎' }]
+      : (famille === 'vaisseau' ? (['questerprise', 'etoiles', 'ombres'] as StyleZep[]) : (['moderne', 'steampunk', 'montgolfiere'] as StyleZep[])).map((s) => ({ id: s, nom: t(NOM_STYLE[s]), signe: famille === 'vaisseau' ? '🛸' : '🎈' }));
+  const tous = [...origine, ...persos.map((p) => ({ id: `perso:${p.id}`, nom: p.nom, signe: famille === 'avion' ? '🛩️' : '🛸' }))];
+  return (
+    <div class="carte">
+      <p class="meteo-titre">🔄 {t('envol.changer')}</p>
+      <p class="contexte">{t('envol.changerAide')}</p>
+      <div class="univers-filtre">
+        {tous.map((c) => (
+          <button key={c.id} class={c.id === actuel ? 'puce actif' : 'puce'} disabled={c.id === actuel} onClick={() => onChoisir(c.id)}>
+            {c.signe} {c.nom}
+          </button>
+        ))}
+      </div>
+      <Bouton discret onClick={onFermer}>
+        {t('espace.plusTard')}
       </Bouton>
     </div>
   );

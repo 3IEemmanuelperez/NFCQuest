@@ -1653,6 +1653,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Los sonidos de los aviones (6.107):</strong> en el Garaje, un avión tiene ahora su propulsión, que se elige en el primer paso de su ficha: hélice, reacción o supersónico (sin elegir, es la hélice). Le da sus sonidos, creados sin archivo: el ronroneo a golpes de un motor de pistones y el soplo de la hélice; el gran soplo y el silbido de un reactor; el rugido grave y los chasquidos de la poscombustión de un supersónico. En el duelo aéreo se oye el motor propio y el del adversario (según la distancia), que aceleran o frenan con la maniobra, y luego las ráfagas (ametralladoras para la hélice, cañón para la reacción) y los impactos; en el espacio, los láseres. El botón «🔊 Sonido» apaga o devuelve el sonido del duelo. En vuelo, el avión original deja oír su motor, que sigue su velocidad.
           </li>
           <li>
+            <strong>Cambiar de aparato en ruta (6.108):</strong> en vuelo, el botón «🔄 Cambiar de aparato» sustituye lo que pilotas por otro del mismo tipo, allí mismo, a la misma altitud: los dirigibles entre sí (el moderno, el Questafière, la Questagolfière), las naves entre sí (con las del Garaje), los aviones entre sí. En el espacio, «🔄 Cambiar de nave» hace lo mismo, en cualquier lugar y ya no solo atracado. Y los aviones del Garaje con modelo 3D por fin vuelan: se eligen en el aeródromo con ‹ ›, junto al avión original, o en ruta; vuelan como él, a su tamaño, con su interior importado y el sonido de su propulsión. En el mar, ya se cambia de navío parado, al timón.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

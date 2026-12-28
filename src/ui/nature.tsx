@@ -789,12 +789,14 @@ export function PartieNature({
     // 6.75 : il décolle de là où on l'a vu, au terrain d'envol.
     const pose = place ? { ...place, pose: true } : undefined;
     // 6.99 : son propre vaisseau, ou pas (on oublie celui d'avant).
+    // 6.108 : de même pour son propre avion.
     const { vaisseauPerso: _ancien, ...reste } = d.nature!;
+    const { avionPerso: _ancienAvion, ...resteAvion } = d.nature!;
     const x = await enregistrerDonjon(base, {
       ...d,
       nature: {
-        ...(appareil === 'zep' ? reste : d.nature!),
-        ...(appareil === 'avion' ? { aBordAvion: true, ...(pose ? { av: pose } : {}) } : { aBord: true, zepStyle: zepStyle ?? 'moderne', ...(pose ? { zep: pose } : {}), ...(perso ? { vaisseauPerso: perso } : {}) }),
+        ...(appareil === 'zep' ? reste : resteAvion),
+        ...(appareil === 'avion' ? { aBordAvion: true, ...(pose ? { av: pose } : {}), ...(perso ? { avionPerso: perso } : {}) } : { aBord: true, zepStyle: zepStyle ?? 'moderne', ...(pose ? { zep: pose } : {}), ...(perso ? { vaisseauPerso: perso } : {}) }),
       },
     });
     void noterDonjon(base, journalEmbarque(appareil, zepStyle, d.nom, perso), 'lieu');

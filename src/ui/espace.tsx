@@ -707,6 +707,10 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} onClick={() => basculerCine(!cine)}>
               🎬 {t('cine.bouton')}
             </button>
+            {/* 6.108 : changer de vaisseau partout dans l'espace, sur place (pas seulement à quai). */}
+            <button class="choix mini" onClick={() => setChangerVaisseau(true)} disabled={!!saut}>
+              🔄 {t('espace.changer')}
+            </button>
             {/* 6.99.1 : Orbites partout dans l'espace, pas seulement pendant les sauts. */}
             <button class="choix mini" onClick={() => setJeu(true)}>
               ♟️ {t('orbites.ouvrir')}
