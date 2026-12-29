@@ -3591,6 +3591,7 @@ export const fr = {
   'vivant.toutVoir': 'Tout voir',
   'vivant.seulementCombat': 'Seulement les photos et vidéos des fiches de ce combat (héros, antagonistes, créatures).',
   'vivant.aucunPlanCombat': 'Aucun plan des films ne montre les fiches de ce combat.',
+  'zep.rapprocher': "Se rapprocher",
   'voyageLibre.titre': "Voyager",
   'voyageLibre.terrainLib': "Où aller",
   'voyageLibre.terrain.campagne': "Campagne",

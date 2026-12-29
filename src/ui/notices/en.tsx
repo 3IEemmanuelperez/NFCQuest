@@ -1366,7 +1366,7 @@ export const CHAPITRES: Chapitre[] = [
             the Nature, no more party seen from behind: you are there in first person, as in a dungeon.
           </li>
           <li>
-            <strong>Camera and altitude, in flight</strong> (6.76). Below the controls, two two-way buttons. “− 🎥 +” swings
+            <strong>Camera and altitude, in flight</strong> (6.76). Below the controls, two two-way buttons. “‹ 🎥 ›” swings
             the camera smoothly around the craft: it starts from behind (tap the middle to come back), and on each side
             there is, in order, above and behind, side-on, from the front and far away, then right down low, looking up at
             it. “− 170 m +” sets the cruising altitude above the ground, in steps (30 m for the airships, 60 m for the
@@ -1622,6 +1622,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Cars and ships that look the part, and sails to hoist (6.112):</strong> imported 3D models keep their smooth shading when the file provides it (bodies and hulls are no longer faceted), and sharp edges stay sharp. At the helm of an imported ship, the camera pulls back and rises with its size: you no longer end up stuck against its stern (that is what made the hull look full of holes). Its sails, if the file has any, are hoisted with the pace, like the galleon's: ▲ raises them, rank by rank (the courses and the jib, then the topsails), ▼ lowers them again, and the sails furled on their yards disappear when they are set. In Blender, simply name the objects “Voile.1…”, “Voile.2…” (set) and “Ferlee.1…” (furled), the number being the pace at which they are hoisted; in the Garage, the preview shows the ship at anchor. At the wheel, the camera follows the vehicle closer and lower, at its scale, and the vehicle is found right from the start (it was sometimes not loaded yet, and the camera ended up inside it); you no longer drive through shallow water, and the vehicle always waits on dry land.
+          </li>
+          <li>
+            <strong>A clearer flight interface (6.113):</strong> in flight, the camera no longer shows the name of its angle: “‹ 🎥 ›”, the two arrows swing around the aircraft, the icon brings it back behind; the cinema button is now just 🎬. The options below keep only their icons (🪟 the interior, 🔄 change aircraft, 🗺️ the map, ♟️ Orbits, 🎨 the fin): they speak for themselves. And a new 🔍 button brings the camera halfway closer in the outside view, smoothly, to enjoy the aircraft without going full screen; tap it again to move back.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

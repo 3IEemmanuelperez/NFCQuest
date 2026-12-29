@@ -1393,7 +1393,7 @@ export const CHAPITRES: Chapitre[] = [
             donjon.
           </li>
           <li>
-            <strong>La caméra et l’altitude, en vol</strong> (6.76). Sous les commandes, deux boutons à deux sens. « − 🎥 + »
+            <strong>La caméra et l’altitude, en vol</strong> (6.76). Sous les commandes, deux boutons à deux sens. « ‹ 🎥 › »
             fait tourner la caméra autour de l’appareil, en douceur : on part de derrière (toucher le milieu y revient), et
             de chaque côté on a, dans l’ordre, au-dessus et en arrière, de flanc, de face et de loin, puis tout en bas, levée
             vers lui. « − 170 m + » règle l’altitude de croisière au-dessus du relief, par paliers (30 m pour les dirigeables,
@@ -1664,6 +1664,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Des voitures et des navires qui ont fière allure, et des voiles à hisser (6.112) :</strong> les modèles 3D importés gardent leur ombrage lisse quand le fichier le donne (les carrosseries et les coques ne sont plus en facettes), et les arêtes vives restent vives. À la barre d'un navire importé, la caméra recule et monte avec sa taille : on ne se retrouve plus collé à sa poupe (c'était ce qui faisait croire à une coque trouée). Ses voiles, si le fichier en a, se hissent avec l'allure, comme celles du galion : ▲ les monte, ordre par ordre (les basses voiles et le foc, puis les huniers), ▼ les redescend, et les voiles serrées sur leurs vergues disparaissent quand on les déploie. Dans Blender, il suffit de nommer les objets « Voile.1… », « Voile.2… » (déployées) et « Ferlee.1… » (serrées), le chiffre étant l'allure où elles se hissent ; au Garage, l'aperçu montre le navire au mouillage. Au volant, la caméra suit le véhicule de plus près et plus bas, à son échelle, et le véhicule est bien trouvé dès le départ (il n'était parfois pas encore chargé, et la caméra se retrouvait dedans) ; on ne roule plus dans l'eau peu profonde, et le véhicule attend toujours sur la terre ferme.
+          </li>
+          <li>
+            <strong>Une interface de vol plus claire (6.113) :</strong> en vol, la caméra n'affiche plus le nom de son angle : « ‹ 🎥 › », les deux flèches tournent autour de l'appareil, l'icône ramène derrière lui ; le bouton du cinéma n'est plus que 🎬. Les options du dessous ne gardent que leurs icônes (🪟 l'intérieur, 🔄 changer d'appareil, 🗺️ la carte, ♟️ Orbites, 🎨 l'aileron) : elles parlent d'elles-mêmes. Et un nouveau bouton 🔍 rapproche la caméra de moitié en vue de dehors, en douceur, pour profiter des appareils sans passer en plein écran ; le toucher de nouveau la ramène.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

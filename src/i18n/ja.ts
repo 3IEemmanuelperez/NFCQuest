@@ -3339,6 +3339,7 @@ export const ja: Dictionnaire = {
   'vivant.toutVoir': 'すべて表示',
   'vivant.seulementCombat': 'この戦闘のシート（主人公、敵役、モンスター）の写真と動画だけ。',
   'vivant.aucunPlanCombat': 'この戦闘のシートを映す映画のカットはありません。',
+  'zep.rapprocher': "近づく",
   'voyageLibre.titre': "旅に出る",
   'voyageLibre.terrainLib': "行き先",
   'voyageLibre.terrain.campagne': "田園",

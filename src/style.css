@@ -10357,3 +10357,9 @@ label.bouton.desactive {
 .voyage-depart .univers-filtre {
   flex-wrap: wrap;
 }
+
+/* 6.113 : les options du vol, en icônes seules : un peu plus grandes. */
+.marine-options.icones-seules .choix.mini {
+  font-size: 1.35rem;
+  line-height: 1;
+}

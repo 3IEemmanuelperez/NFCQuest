@@ -3593,6 +3593,7 @@ export const es: Dictionnaire = {
   'vivant.toutVoir': 'Ver todo',
   'vivant.seulementCombat': 'Solo las fotos y vídeos de las fichas de este combate (héroes, antagonistas, criaturas).',
   'vivant.aucunPlanCombat': 'Ningún plano de las películas muestra las fichas de este combate.',
+  'zep.rapprocher': "Acercarse",
   'voyageLibre.titre': "Viajar",
   'voyageLibre.terrainLib': "Adónde ir",
   'voyageLibre.terrain.campagne': "Campiña",

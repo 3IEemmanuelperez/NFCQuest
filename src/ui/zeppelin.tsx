@@ -220,6 +220,10 @@ export function PartieZeppelin({
   // La caméra au repos : derrière, un peu au-dessus (l'avion est plus petit, on s'en approche).
   const CAM = A ? { haut: 0.2, dist: 52 } : M ? { haut: 0.2, dist: 72 } : { haut: 0.32, dist: 150 };
   const camera = useRef({ yaw: 0, haut: CAM.haut, dist: CAM.dist, glisse: false, gx: 0, gy: 0, retour: false, but: { yaw: 0, haut: CAM.haut, dist: CAM.dist } });
+  /** 6.113 : la vue rapprochée (la caméra à mi-distance de l'appareil) ; on y glisse en douceur. */
+  const [proche, setProche] = useState(false);
+  const zoom = useRef({ vise: 1, actuel: 1 });
+  zoom.current.vise = proche ? 0.5 : 1;
   /** 6.76 : l'angle de caméra choisi (0 : derrière ; de 1 à 4 d'un côté, de -1 à -4 de l'autre). */
   const [angle, setAngle] = useState(0);
   // 6.104 : la caméra cinématique (par défaut en vol) : autour de l'appareil, en plans successifs, jusqu'à ce
@@ -674,7 +678,8 @@ export function PartieZeppelin({
       }
       const regard = camCap + Math.PI + cam.yaw;
       // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
-      const dcam = cam.dist * (A ? echelleAvion(nat.avionPerso) : echelleCamera(nat.vaisseauPerso));
+      zoom.current.actuel += (zoom.current.vise - zoom.current.actuel) * (1 - Math.exp(-dt * 2.5));
+      const dcam = cam.dist * (A ? echelleAvion(nat.avionPerso) : echelleCamera(nat.vaisseauPerso)) * zoom.current.actuel;
       const cx = v.x + Math.cos(regard) * dcam * Math.cos(cam.haut);
       const cz = v.z + Math.sin(regard) * dcam * Math.cos(cam.haut);
       let cy = Math.max(v.y + Math.sin(cam.haut) * dcam + 6, solEn(nat, cx, cz) + 12);
@@ -969,20 +974,25 @@ export function PartieZeppelin({
       </div>
       <div class="marine-reglages">
         {/* 6.104 : la caméra cinématique. */}
-        <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} onClick={() => (cine ? viser(angle) : basculerCine(true))}>
-          🎬 {t('cine.bouton')}
+        <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} aria-label={t('cine.bouton')} onClick={() => (cine ? viser(angle) : basculerCine(true))}>
+          🎬
         </button>
+        {/* 6.113 : la caméra entre ses deux flèches (sans son nom : l'icône parle d'elle-même). */}
         <span class="double-reglage" role="group" aria-label={t('zep.cameraAria')}>
           <button class="choix mini" aria-label={t('zep.cameraMoins')} onClick={() => viser(Math.max(-4, angle - 1))} disabled={angle === -4}>
-            −
+            ‹
           </button>
-          <button class="choix mini" aria-label={t('zep.vueArriere')} onClick={() => viser(0)}>
-            🎥 {t(`zep.angle.${Math.abs(angle) as 1}` as 'zep.angle.1')}
+          <button class="choix mini" aria-label={angle ? t(`zep.angle.${Math.abs(angle) as 1}` as 'zep.angle.1') : t('zep.vueArriere')} onClick={() => viser(0)}>
+            🎥
           </button>
           <button class="choix mini" aria-label={t('zep.cameraPlus')} onClick={() => viser(Math.min(4, angle + 1))} disabled={angle === 4}>
-            +
+            ›
           </button>
         </span>
+        {/* 6.113 : se rapprocher de moitié de l'appareil, en vue de dehors. */}
+        <button class={proche ? 'choix mini actif' : 'choix mini'} aria-pressed={proche} aria-label={t('zep.rapprocher')} onClick={() => setProche(!proche)}>
+          🔍
+        </button>
         <span class="double-reglage" role="group" aria-label={t('zep.altitudeAria')}>
           <button class="choix mini" aria-label={t('zep.descendre')} onClick={() => altitude(-1)} disabled={!enVol || ajout <= PLANCHER - BASE_ALT}>
             −
@@ -993,9 +1003,11 @@ export function PartieZeppelin({
           </button>
         </span>
       </div>
-      <div class="rangee marine-options">
+      <div class="rangee marine-options icones-seules">
+        {/* 6.113 : des icônes seules (leur nom reste pour les lecteurs d'écran). */}
         <button
           class="choix mini"
+          aria-label={t('interieur.entrer')}
           hidden={!!idPerso && !vaisseauPerso(idPerso)?.interieur}
           onClick={() => {
             barre.current = 0;
@@ -1010,21 +1022,21 @@ export function PartieZeppelin({
             setTimeout(() => setMessage((m) => (m === bienvenue ? undefined : m)), 4500);
           }}
         >
-          🪟 {t('interieur.entrer')}
+          🪟
         </button>
-        <button class="choix mini" onClick={() => setChangerAppareil(true)}>
-          🔄 {t('envol.changer')}
+        <button class="choix mini" aria-label={t('envol.changer')} onClick={() => setChangerAppareil(true)}>
+          🔄
         </button>
-        <button class="choix mini" onClick={() => setCarte(true)}>
-          🗺️ {t('nature.carte')}
+        <button class="choix mini" aria-label={t('nature.carte')} onClick={() => setCarte(true)}>
+          🗺️
         </button>
         {/* 6.99.1 : Orbites dans tous les appareils (dirigeables, montgolfière, avion, vaisseaux) : les longs voyages. */}
-        <button class="choix mini" onClick={() => setJeu(true)}>
-          ♟️ {t('orbites.ouvrir')}
+        <button class="choix mini" aria-label={t('orbites.ouvrir')} onClick={() => setJeu(true)}>
+          ♟️
         </button>
         {!Q && !M && !idPerso && (
-          <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} onClick={() => setAileron(!aileron)}>
-            🎨 {t('zep.aileron')}
+          <button class={aileron ? 'choix mini actif' : 'choix mini'} aria-pressed={aileron} aria-label={t('zep.aileron')} onClick={() => setAileron(!aileron)}>
+            🎨
           </button>
         )}
       </div>

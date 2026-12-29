@@ -3593,6 +3593,7 @@ export const en: Dictionnaire = {
   'vivant.toutVoir': 'Show all',
   'vivant.seulementCombat': 'Only the photos and videos of this battle’s sheets (heroes, antagonists, creatures).',
   'vivant.aucunPlanCombat': 'No film shot shows this battle’s sheets.',
+  'zep.rapprocher': "Move closer",
   'voyageLibre.titre': "Travel",
   'voyageLibre.terrainLib': "Where to",
   'voyageLibre.terrain.campagne': "Countryside",

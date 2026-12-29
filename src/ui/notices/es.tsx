@@ -1401,7 +1401,7 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>La cámara y la altitud, en vuelo</strong> (6.76). Bajo los mandos, dos botones de doble sentido.
-            «− 🎥 +» hace girar la cámara alrededor del aparato, con suavidad: se parte de detrás (tocar el centro vuelve
+            «‹ 🎥 ›» hace girar la cámara alrededor del aparato, con suavidad: se parte de detrás (tocar el centro vuelve
             ahí), y a cada lado se tiene, por orden, por encima y detrás, de costado, de frente y de lejos, y luego muy
             abajo, alzada hacia él. «− 170 m +» ajusta la altitud de crucero sobre el relieve, por tramos (30 m para los
             dirigibles, 60 m para el avión); hay un suelo (20 m para los dirigibles, 15 m para el avión, sobre el suelo, el agua o los árboles, en 6.111) y un techo. Con
@@ -1666,6 +1666,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Coches y navíos con buena planta, y velas que izar (6.112):</strong> los modelos 3D importados conservan su sombreado suave cuando el archivo lo da (las carrocerías y los cascos ya no salen facetados), y las aristas vivas siguen vivas. Al timón de un navío importado, la cámara retrocede y sube según su tamaño: ya no se queda pegada a su popa (era lo que hacía creer que el casco estaba lleno de agujeros). Sus velas, si el archivo las tiene, se izan con el ritmo, como las del galeón: ▲ las sube, orden por orden (las velas bajas y el foque, luego las gavias), ▼ las baja, y las velas aferradas en sus vergas desaparecen al desplegarlas. En Blender, basta con nombrar los objetos «Voile.1…», «Voile.2…» (desplegadas) y «Ferlee.1…» (aferradas), siendo la cifra el ritmo al que se izan; en el Garaje, la vista previa muestra el navío fondeado. Al volante, la cámara sigue el vehículo más de cerca y más baja, a su escala, y el vehículo se encuentra desde la salida (a veces aún no estaba cargado y la cámara quedaba dentro); ya no se circula por aguas poco profundas, y el vehículo siempre espera en tierra firme.
+          </li>
+          <li>
+            <strong>Una interfaz de vuelo más clara (6.113):</strong> en vuelo, la cámara ya no muestra el nombre de su ángulo: «‹ 🎥 ›», las dos flechas giran alrededor del aparato, el icono la devuelve detrás; el botón del cine ya solo es 🎬. Las opciones de abajo solo conservan sus iconos (🪟 el interior, 🔄 cambiar de aparato, 🗺️ el mapa, ♟️ Órbitas, 🎨 el alerón): hablan por sí solas. Y un nuevo botón 🔍 acerca la cámara a la mitad en la vista exterior, con suavidad, para disfrutar de los aparatos sin pasar a pantalla completa; al tocarlo de nuevo, se aleja.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
