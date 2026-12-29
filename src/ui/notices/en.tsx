@@ -1304,7 +1304,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Travelling</strong> (6.69): with the Road badge, the vehicle first (the old ways, then the Garage),
             then “Where to?”: a known place, or another, decided on arrival. In the Garage, “Travel with it” opens the
-            Road with the vehicle already chosen. A spaceship of your own takes off and lands like the Questaberge, with its
+            Road with the vehicle already chosen (without the Beta; with it, it is the real journey, in 6.111). A spaceship of your own takes off and lands like the Questaberge, with its
             name.
           </li>
           <li>
@@ -1370,7 +1370,7 @@ export const CHAPITRES: Chapitre[] = [
             the camera smoothly around the craft: it starts from behind (tap the middle to come back), and on each side
             there is, in order, above and behind, side-on, from the front and far away, then right down low, looking up at
             it. “− 170 m +” sets the cruising altitude above the ground, in steps (30 m for the airships, 60 m for the
-            plane); there is a floor (40 m for the airships, 60 m for the plane) and a ceiling. On a keyboard: Page Up and
+            plane); there is a floor (20 m for the airships, 15 m for the plane, above the ground, the water or the trees, in 6.111) and a ceiling. On a keyboard: Page Up and
             Page Down. And at the campsite, now and then, an owl hoots far away (for the owlbear).
           </li>
           <li>
@@ -1616,6 +1616,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Inside at the wheel, and real trees (6.110):</strong> at the wheel of a Garage vehicle that has its imported interior, “🚪 Interior” seats you inside while it drives: look around with your finger, the road goes by through the windows; “Leave the interior” returns to the outside view. On the Nature, the forests change: from afar they are still light cones, but the trees near you take their real shape, in three species (firs on the heights, broadleaf trees lower down, and here and there a golden maple), each one turned and tinted its own way. These trees come from EugeneKiver's “Low-poly foliage” pack, given to the public domain (CC0).
+          </li>
+          <li>
+            <strong>The real journey (6.111, Beta):</strong> in the Garage, a vehicle's sheet now offers “🧭 Travel”: choose where to go (the countryside, the mountains, the desert; the sea for a ship; space for a spaceship) and for how long, in real time (30 min, 1 h, 2 h, 4 h, 8 h or no limit), then “Set off”. You are on board at once, with no dungeon to create: the plane at the end of its runway, the airship moored, the vehicle at the wheel; in the mountains, you start in flight. The world no longer ends: just before the edge of a land (over 5 km across), another of the same terrain opens and you carry on into it, at the same pace and the same height; by car, stopped by a coast near the edge, you also move on to the next one. Under the view: the travel time, the number of the land and what is left; “🏁 End the journey” whenever you like. At the end of the duration, a reminder: carry on for as long again, or stop; the Journal notes the departure and the end. “Leave” takes you back to the Garage, where you resume the journey where you left it. And at last you can fly low: down to 15 m by plane (20 m by airship), above the ground, the water or the treetops, all over the Nature. Without the Beta, “Travel with it” still opens the Road badge.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

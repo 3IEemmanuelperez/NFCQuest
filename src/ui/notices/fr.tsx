@@ -1328,7 +1328,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Voyager</strong> (6.69) : au badge Route, le véhicule d’abord (les moyens d’antan, puis le Garage), puis
             « Pour où ? » : un lieu connu, ou un autre, qui se décidera à l’arrivée. Dans le Garage, « Voyager avec » ouvre
-            la Route, véhicule déjà choisi. Un vaisseau spatial à soi décolle et se pose comme la Questaberge, avec son nom.
+            la Route, véhicule déjà choisi (sans la Bêta ; avec elle, c’est le vrai voyage, en 6.111). Un vaisseau spatial à soi décolle et se pose comme la Questaberge, avec son nom.
           </li>
           <li>
             <strong>L’avion</strong> (6.70, Bêta avec la Nature) : dans une Nature, à côté du zeppelin amarré, l’Albatros
@@ -1397,7 +1397,7 @@ export const CHAPITRES: Chapitre[] = [
             fait tourner la caméra autour de l’appareil, en douceur : on part de derrière (toucher le milieu y revient), et
             de chaque côté on a, dans l’ordre, au-dessus et en arrière, de flanc, de face et de loin, puis tout en bas, levée
             vers lui. « − 170 m + » règle l’altitude de croisière au-dessus du relief, par paliers (30 m pour les dirigeables,
-            60 m pour l’avion) ; il y a un plancher (40 m pour les dirigeables, 60 m pour l’avion) et un plafond. Au clavier :
+            60 m pour l’avion) ; il y a un plancher (20 m pour les dirigeables, 15 m pour l’avion, au-dessus du sol, de l’eau ou des arbres, en 6.111) et un plafond. Au clavier :
             Page précédente et Page suivante. Et au campement, par vagues, on entend au loin un hibou (pour l’hibours).
           </li>
           <li>
@@ -1657,6 +1657,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>À l'intérieur au volant, et de vrais arbres (6.110) :</strong> au volant d'un véhicule du Garage qui a son intérieur importé, « 🚪 Intérieur » vous assoit dedans pendant qu'il roule : on regarde autour de soi du doigt, la route défile par les vitres ; « Quitter l’intérieur » revient à la vue de dehors. Sur la Nature, les forêts changent : de loin, ce sont toujours des cônes légers, mais les arbres proches de vous prennent leur vraie forme, en trois essences (des sapins sur les hauteurs, des feuillus plus bas, et çà et là un érable doré), chacun tourné et teinté à sa façon. Ces arbres viennent du pack « Low-poly foliage » d'EugeneKiver, offert au domaine public (CC0).
+          </li>
+          <li>
+            <strong>Le vrai voyage (6.111, Bêta) :</strong> dans le Garage, la fiche d'un véhicule propose désormais « 🧭 Voyager » : on choisit où aller (la campagne, les montagnes, le désert ; la mer pour un navire ; l'espace pour un vaisseau) et pour combien de temps, en temps réel (30 min, 1 h, 2 h, 4 h, 8 h ou sans limite), puis « Partir ». On est aussitôt à bord, sans donjon à créer : l'avion au bout de sa piste, le dirigeable amarré, le véhicule au volant ; en montagne, on part en vol. Le monde ne s'arrête plus : juste avant le bord d'un pays (plus de 5 km de côté), un autre du même terrain s'ouvre et l'on y continue sur sa lancée, à la même allure et à la même hauteur ; en voiture, arrêté par une côte près du bord, on passe aussi au suivant. Sous la vue, le temps de voyage, le numéro du pays et ce qui reste ; « 🏁 Terminer le voyage » quand on veut. À la fin de la durée, un rappel : continuer encore autant, ou terminer ; le Journal note le départ et la fin. « Sortir » ramène au Garage, d'où l'on reprend le voyage là où on l'a laissé. Et l'on vole enfin au ras : jusqu'à 15 m en avion (20 m en dirigeable), au-dessus du sol, de l'eau ou de la cime des arbres, dans toute la Nature. Sans la Bêta, « Voyager avec » ouvre toujours le badge Route.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

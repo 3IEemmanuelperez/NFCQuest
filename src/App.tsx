@@ -510,7 +510,16 @@ function Contenu({
     case 'voyages':
       return <EcranVoyages onTermine={accueil} />;
     case 'donjons':
-      return <EcranDonjons key={vue.lieu?.id ?? vue.ouvrir ?? 'liste'} onTermine={accueil} {...(vue.lieu ? { lieu: vue.lieu } : {})} {...(vue.ouvrir ? { ouvrir: vue.ouvrir } : {})} />;
+      return (
+        <EcranDonjons
+          key={vue.lieu?.id ?? vue.ouvrir ?? 'liste'}
+          onTermine={accueil}
+          // 6.111 : au sortir d'un vrai voyage, on revient au Garage.
+          onFinVoyage={() => setVue({ type: 'garage' })}
+          {...(vue.lieu ? { lieu: vue.lieu } : {})}
+          {...(vue.ouvrir ? { ouvrir: vue.ouvrir } : {})}
+        />
+      );
 
     case 'carnet':
       return <EcranCarnet onTermine={accueil} />;
@@ -519,7 +528,9 @@ function Contenu({
       return (
         <EcranGarage
           onTermine={accueil}
-          onVoyager={(id) => {
+          // 6.111 : le vrai voyage : on part tout de suite (son donjon-support s'ouvre, le véhicule à bord).
+          onVoyager={(d) => setVue({ type: 'donjons', ouvrir: d.id })}
+          onRoute={(id) => {
             // 6.69 : comme le badge Route, le véhicule déjà choisi.
             vouloirVehicule(id);
             void toucher('route').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }));

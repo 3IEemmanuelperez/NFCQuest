@@ -2,6 +2,7 @@
 // Une liste de donjons (au hasard, importés en CSV, dessinés), la partie en vue subjective,
 // et un petit éditeur. Les rencontres, les coffres et les pièges passent par ce que l'app
 // sait déjà faire : le Bestiaire et le Combat, les trouvailles, les dés.
+import type { VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   ajouterNiveau,
@@ -149,6 +150,7 @@ import { PartieEspace } from './espace';
 import { ListeVaisseaux } from './carteEspace';
 import { DuelSpatial } from './duel';
 import { departInfini } from '../domaine/espaceInfini';
+import { BandeauVoyage } from './voyageLibre';
 import { genererMonde } from './monde';
 import { VueCouleur } from './vueCouleur';
 import { PartieMer } from './mer';
@@ -1277,7 +1279,7 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
               {transportIci && (
                 <button
                   class="action"
-                  onClick={async () => setEtat({ type: 'transport', m: transportIci, destinations: (await listerDonjons(base)).filter((x) => x.id !== d.id) })}
+                  onClick={async () => setEtat({ type: 'transport', m: transportIci, destinations: (await listerDonjons(base)).filter((x) => x.id !== d.id && !x.voyage) })}
                 >
                   {t(`ville.prendre.${transportIci}`)}
                 </button>
@@ -2841,7 +2843,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' } | { type: 'duel' };
 
-export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string }) {
+export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string; onFinVoyage?: () => void }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
   // 6.50 : le retour en ville, après un badge, un film ou des photos : devant la porte d'où l'on était parti.
   useEffect(() => {
@@ -2852,7 +2854,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   const [tous, setListe] = useState<Donjon[]>();
   // 6.56 : la ville est en Bêta : sans elle, ni ses donjons ni sa création.
   const beta = useReglages().beta;
-  const liste = tous?.filter((d) => beta || (!d.ville && !d.nature && !d.mer));
+  // 6.111 : les supports des vrais voyages ne sont pas des donjons : on les reprend depuis le Garage.
+  const liste = tous?.filter((d) => !d.voyage && (beta || (!d.ville && !d.nature && !d.mer)));
   /** 6.57 : la taille d'une mer (65 ou 129). */
   const [tailleMer, setTailleMer] = useState(0);
   /** 6.60 : le nombre d'étages de la mer (1 à 4). */
@@ -2918,25 +2921,38 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
     })();
   }, [lieu?.id]);
 
+  // 6.111 : pendant un vrai voyage, le temps qui passe sous la vue (et le rappel à la fin) ; au sortir, le Garage.
+  const voyageEnCours = vue.type === 'jeu' ? vue.d.voyage && vue.d : undefined;
+  const sortirDuJeu = () => {
+    if (voyageEnCours && onFinVoyage) return onFinVoyage();
+    void recharger();
+    setVue({ type: 'liste' });
+  };
+  const enVoyage = (el: VNode) =>
+    voyageEnCours ? (
+      <>
+        {el}
+        <BandeauVoyage key={`voyage-${voyageEnCours.id}`} d={voyageEnCours} onTerminer={sortirDuJeu} />
+      </>
+    ) : (
+      el
+    );
   // 6.57 : un donjon Mer, un donjon Nature : chacun sa vue.
   // 6.59 : à la surface, à la barre du galion ; plongé, sur le fond.
   // 6.89 : en vol au-dessus de la mer, c'est la vue du zeppelin (plus bas).
   const enVolMer = vue.type === 'jeu' && !!vue.d.nature?.merVol && !!(vue.d.nature.aBord || vue.d.nature.aBordAvion);
   if (vue.type === 'jeu' && vue.d.mer && !vue.d.mer.nav?.plongee && !enVolMer)
-    return (
+    return enVoyage(
       <PartieMarine
         key={`${vue.d.id}-barre`}
         initial={vue.d}
         onPlonger={(d) => setVue({ type: 'jeu', d })}
         onEnvol={(d) => setVue({ type: 'jeu', d, envol: true })}
-        onSortir={() => {
-          void recharger();
-          setVue({ type: 'liste' });
-        }}
+        onSortir={sortirDuJeu}
       />
     );
   if (vue.type === 'jeu' && vue.d.mer && !enVolMer)
-    return (
+    return enVoyage(
       <PartieMer
         key={`${vue.d.id}-fond`}
         initial={vue.d}
@@ -2952,33 +2968,27 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
   // 6.70 : ou de l'avion.
   // 6.84 : dans l'espace, autour de notre planète.
   if (vue.type === 'jeu' && vue.d.nature?.espace?.actif)
-    return (
+    return enVoyage(
       <PartieEspace
         key={`${vue.d.id}-espace-${vue.cle ?? 0}`}
         initial={vue.d}
         {...(vue.espace === 'arrivee' ? { arrivee: true } : {})}
         onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : { espace: 'retour' as const }) })}
-        onSortir={() => {
-          void recharger();
-          setVue({ type: 'liste' });
-        }}
+        onSortir={sortirDuJeu}
       />
     );
   // 6.110 : au volant d'un véhicule terrestre du Garage.
   if (vue.type === 'jeu' && vue.d.nature?.auVolant)
-    return (
+    return enVoyage(
       <PartieConduite
         key={`${vue.d.id}-volant-${vue.cle ?? 0}`}
         initial={vue.d}
         onDescendre={(d) => setVue({ type: 'jeu', d, cle: Date.now() })}
-        onSortir={() => {
-          void recharger();
-          setVue({ type: 'liste' });
-        }}
+        onSortir={sortirDuJeu}
       />
     );
   if (vue.type === 'jeu' && (vue.d.nature?.aBord || vue.d.nature?.aBordAvion))
-    return (
+    return enVoyage(
       <PartieZeppelin
         key={`${vue.d.id}-${vue.d.nature.aBordAvion ? 'avion' : 'zep'}-${vue.cle ?? 0}`}
         appareil={vue.d.nature.aBordAvion ? 'avion' : 'zep'}
@@ -2990,23 +3000,17 @@ export function EcranDonjons({ onTermine, lieu, ouvrir }: { onTermine: () => voi
         onChangerCarte={(d, mode) => setVue({ type: 'jeu', d, cle: Date.now(), ...(mode === 'atterrir' ? { atterrir: true } : mode === 'espace' ? { espace: 'arrivee' as const } : {}) })}
         // (6.89 : mode « navire » : on a rejoint le bord, la Nature de vol n'est plus : la vue de la barre revient.)
         onDebarquer={(d) => setVue({ type: 'jeu', d })}
-        onSortir={() => {
-          void recharger();
-          setVue({ type: 'liste' });
-        }}
+        onSortir={sortirDuJeu}
       />
     );
   if (vue.type === 'jeu' && vue.d.nature)
-    return (
+    return enVoyage(
       <PartieNature
         key={`${vue.d.id}-pied`}
         initial={vue.d}
         onEmbarquer={(d) => setVue({ type: 'jeu', d, envol: true })}
         onDonjon={(d) => setVue({ type: 'jeu', d })}
-        onSortir={() => {
-          void recharger();
-          setVue({ type: 'liste' });
-        }}
+        onSortir={sortirDuJeu}
       />
     );
   if (vue.type === 'jeu')

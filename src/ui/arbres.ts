@@ -105,3 +105,24 @@ export function sommetsArbres(arbres: Arbre[], indices: number[]): Float32Array 
   }
   return o;
 }
+
+/**
+ * 6.111 : la cime des arbres, pour voler au ras : la plus haute cime (en mètres, au-dessus de la mer) autour d'un
+ * point, ou -Infinity s'il n'y a pas d'arbre. Une grille de 40 m, où chaque arbre marque les cases que couvre sa
+ * couronne.
+ */
+export function canopeeDe(arbres: Arbre[]): (x: number, z: number) => number {
+  const C = 40;
+  const g = new Map<number, number>();
+  const k = (i: number, j: number) => i * 100003 + j;
+  for (const a of arbres) {
+    const r = a.haut * 0.55 + 6;
+    const top = a.y + a.haut;
+    for (let i = Math.floor((a.x - r) / C); i <= Math.floor((a.x + r) / C); i++)
+      for (let j = Math.floor((a.z - r) / C); j <= Math.floor((a.z + r) / C); j++) {
+        const q = k(i, j);
+        if ((g.get(q) ?? -Infinity) < top) g.set(q, top);
+      }
+  }
+  return (x, z) => g.get(k(Math.floor(x / C), Math.floor(z / C))) ?? -Infinity;
+}

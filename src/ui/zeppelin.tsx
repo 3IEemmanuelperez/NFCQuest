@@ -34,6 +34,10 @@ import { Intemperies } from './intemperies';
 import { useReglages } from './reglages';
 import { usePleinEcran } from './pleinEcran';
 import { Orbites } from './orbites';
+import { canopeeDe } from './arbres';
+import { placerArbres } from './aerien';
+import { messageNouveauPays, paysSuivant } from './voyageLibre';
+import { sortieDuPays } from '../domaine/voyageLibre';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
@@ -73,6 +77,12 @@ type Phase = 'pose' | 'decollage' | 'vol' | 'atterrissage' | 'roulage';
 /** 6.70 : l'avion. Ses régimes (km/h), sa hauteur de croisière, son virage, sa vitesse pour s'arracher du sol. */
 export const ALLURES_AVION = [0, 180, 260, 320] as const;
 const CROISIERE_AVION = 300;
+/** 6.111 : le plus bas où l'on vole, au-dessus du sol ou de la cime des arbres : 15 m en avion, 20 m en dirigeable
+ * (son ventre est à 16 m sous lui quand il est posé). */
+export const PLANCHER_AVION = 15;
+export const PLANCHER_DIRIGEABLE = 20;
+/** 6.111 : en vrai voyage, ce que l'on garde en passant d'un pays à l'autre (l'allure, l'altitude réglée, la vue). */
+let reprise: { allure: number; ajout: number; vitesse: number; message: string } | undefined;
 
 /**
  * 6.76 : les angles de caméra autour de l'appareil. 0 : derrière (la vue de croisière). Puis, d'un côté (n > 0) comme
@@ -176,6 +186,9 @@ export function PartieZeppelin({
   /** 6.82 : le zeppelin et la montgolfière montent jusqu'à 3 000 m, et se posent sur les plateformes des montagnes. */
   const DIRIG = !A && !Q;
   const ajoutMax = A ? 1200 : DIRIG ? PLAFOND_DIRIGEABLE - CROISIERE : 630;
+  /** 6.111 : l'altitude de croisière, et le plancher (au ras du sol ou des arbres). */
+  const BASE_ALT = A ? CROISIERE_AVION : CROISIERE;
+  const PLANCHER = A ? PLANCHER_AVION : PLANCHER_DIRIGEABLE;
   const sol0 = solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE);
   const vol = useRef({
     x: z0.x * METRES_PAR_CASE,
@@ -183,8 +196,8 @@ export function PartieZeppelin({
     y: z0.alt ?? sol0 + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
     cap: z0.cap,
     // 6.108 : un avion qui reprend en plein vol (on vient d'en changer) garde son allure de croisière.
-    allure: A && !z0.pose ? 1 : 0,
-    vitesse: 0,
+    allure: reprise?.allure ?? (A && !z0.pose ? 1 : 0),
+    vitesse: reprise?.vitesse ?? 0,
     phase: (z0.pose ? 'pose' : 'vol') as Phase,
     debutPhase: 0,
     /** L'altitude au sol, au moment du décollage (pour régler le travelling de la caméra). */
@@ -193,7 +206,9 @@ export function PartieZeppelin({
     roulis: 0,
     tangage: A && z0.pose ? ASSIETTE_SOL : 0,
     /** 6.76 : ce qu'on ajoute (ou retire) à l'altitude de croisière, en mètres ; jamais sous le plancher. */
-    ajout: z0.alt && !z0.pose ? Math.max(40 - CROISIERE, Math.min(ajoutMax, Math.round((z0.alt - sol0 - CROISIERE) / 30) * 30)) : 0,
+    ajout:
+      reprise?.ajout ??
+      (z0.alt && !z0.pose ? Math.max(PLANCHER - BASE_ALT, Math.min(ajoutMax, Math.round((z0.alt - sol0 - BASE_ALT) / (A ? 60 : 30)) * (A ? 60 : 30))) : 0),
   });
   const [hud, setHud] = useState({ phase: vol.current.phase, allure: 0, alt: 0, mer: 0, kmh: 0, cap: z0.cap, x: z0.x, y: z0.y });
   const barre = useRef(0);
@@ -232,8 +247,9 @@ export function PartieZeppelin({
     if (v.phase !== 'vol') return;
     // Au-delà de 800 m, le dirigeable monte par paliers de 100 m.
     const grand = DIRIG && (d > 0 ? v.ajout >= 630 : v.ajout > 630);
-    const [bas, haut, pas] = A ? [60 - CROISIERE_AVION, ajoutMax, 60] : [40 - CROISIERE, ajoutMax, grand ? 100 : 30];
-    const a = Math.max(bas, Math.min(haut, v.ajout + d * pas));
+    const [bas, haut, pas] = A ? [PLANCHER - BASE_ALT, ajoutMax, 60] : [PLANCHER - BASE_ALT, ajoutMax, grand ? 100 : 30];
+    // 6.111 : du plancher, on remonte au premier palier rond.
+    const a = d > 0 && v.ajout < Math.ceil(bas / pas) * pas ? Math.ceil(bas / pas) * pas : Math.max(bas, Math.min(haut, v.ajout + d * pas));
     if (a === v.ajout) return;
     v.ajout = a;
     setAjout(a);
@@ -262,7 +278,9 @@ export function PartieZeppelin({
     const ici = { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: v.phase === 'pose' };
     return A ? { ...nat, av: ici, aBordAvion: true } : { ...nat, zep: ici, aBord: true };
   };
-  const garder = () => enregistrerDonjon(base, { ...initial, nature: naturePresente() });
+  /** 6.111 : figé quand on passe au pays suivant (l'ancien ne doit plus être gardé par-dessus le nouveau). */
+  const fige = useRef(false);
+  const garder = async () => (fige.current ? initial : enregistrerDonjon(base, { ...initial, nature: naturePresente() }));
   /** 6.108 : on change d'appareil (du même type), sur place : là où l'on est, à l'altitude où l'on est. */
   const [changerAppareil, setChangerAppareil] = useState(false);
   const changerDAppareil = async (choix: string) => {
@@ -372,6 +390,13 @@ export function PartieZeppelin({
     setMessage(tq('atterrissage'));
   };
   useEffect(() => {
+    // 6.111 : on vient de passer dans le pays suivant : on le dit, et l'on reprend sa route.
+    if (reprise) {
+      setMessage(reprise.message);
+      setAjout(vol.current.ajout);
+      reprise = undefined;
+      return;
+    }
     if (envol) decoller();
     else if (atterrir && vol.current.phase === 'vol') {
       // On arrive au-dessus de la plateforme : on s'y pose.
@@ -413,6 +438,31 @@ export function PartieZeppelin({
     const Lm = (nat.n - 2) * METRES_PAR_CASE;
     const Pm = (lignesDe(nat) - 2) * METRES_PAR_CASE;
     let auBord = false;
+    // 6.111 : le dessus du pays : le sol, la surface de l'eau (à 0), ou la cime des arbres s'il y en a.
+    const cimes = canopeeDe(placerArbres(nat));
+    const dessus = (x: number, z: number) => Math.max(solEn(nat, x, z), 0, cimes(x, z));
+    // 6.111 : en vrai voyage, juste avant le bord, le pays suivant (une seule fois).
+    let enchaine = false;
+    const versPaysSuivant = () => {
+      const v = vol.current;
+      if (enchaine || !initial.voyage || v.phase !== 'vol' || !onChangerCarte) return false;
+      if (!sortieDuPays(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, 10)) return false;
+      enchaine = true;
+      fige.current = true;
+      const hauteur = v.y - solEn(nat, v.x, v.z);
+      void paysSuivant(initial, naturePresente(), v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, (neuf, e) => {
+        const ici = { x: e.x, y: e.y, cap: v.cap, pose: false, alt: solEn(neuf, e.x * METRES_PAR_CASE, e.y * METRES_PAR_CASE) + hauteur };
+        return A ? { ...neuf, av: ici, aBordAvion: true } : { ...neuf, zep: ici, aBord: true };
+      }).then((d) => {
+        if (!d) {
+          fige.current = false;
+          return;
+        }
+        reprise = { allure: v.allure, ajout: v.ajout, vitesse: v.vitesse, message: messageNouveauPays(d) };
+        onChangerCarte(d, 'reprendre');
+      });
+      return true;
+    };
     // 6.70 : l'autre appareil, garé (au sol ou amarré), s'il est là.
     const autre = A ? nat.zep : nat.av;
     const gare: SceneAerienne['gare'] =
@@ -428,6 +478,7 @@ export function PartieZeppelin({
     const avionAvance = (v: typeof vol.current, sol: number, s: number, dt: number) => {
       const lisser = (x: number, cible: number, k: number) => x + (cible - x) * (1 - Math.exp(-dt * k));
       const avancer = () => {
+        versPaysSuivant();
         const pas = v.vitesse * ECHELLE_AVION * dt;
         const nx = v.x + Math.cos(v.cap) * pas;
         const nz = v.z + Math.sin(v.cap) * pas;
@@ -471,9 +522,13 @@ export function PartieZeppelin({
         if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE_AVION * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         roulisCible = barre.current * 0.5;
         avancer();
-        const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 400, v.z + Math.sin(v.cap) * 400), solEn(nat, v.x + Math.cos(v.cap) * 900, v.z + Math.sin(v.cap) * 900));
-        const vz = Math.max(-7, Math.min(9, (devant + CROISIERE_AVION + v.ajout - v.y) * 0.3));
-        v.y = Math.max(ici() + 60, v.y + vz * dt);
+        // 6.111 : au ras du sol (sous 120 m), il regarde moins loin devant lui (pour suivre les vallées), et passe
+        // au-dessus des arbres ; il monte plus vivement.
+        const ras = CROISIERE_AVION + v.ajout < 120;
+        const [d1, d2] = ras ? [90, 220] : [400, 900];
+        const devant = Math.max(dessus(v.x, v.z), dessus(v.x + Math.cos(v.cap) * d1, v.z + Math.sin(v.cap) * d1), dessus(v.x + Math.cos(v.cap) * d2, v.z + Math.sin(v.cap) * d2));
+        const vz = Math.max(-7, Math.min(ras ? 16 : 9, (devant + CROISIERE_AVION + v.ajout - v.y) * (ras ? 0.6 : 0.3)));
+        v.y = Math.max(dessus(v.x, v.z) + PLANCHER, v.y + vz * dt);
         v.tangage = lisser(v.tangage, vz * 0.012, 2);
       } else if (v.phase === 'atterrissage') {
         v.vitesse = lisser(v.vitesse, 42, 0.5);
@@ -527,6 +582,7 @@ export function PartieZeppelin({
         v.vitesse += (cible - v.vitesse) * (1 - Math.exp(-dt * (Q ? 0.5 : M ? 0.15 : 0.22)));
         if (v.phase === 'vol' || v.phase === 'atterrissage') {
           if (barre.current) v.cap = (((v.cap + barre.current * VIRAGE * (Q ? 2.2 : M ? 0.6 : 1) * (0.5 + 0.5 * Math.min(1, v.vitesse / 6)) * dt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          versPaysSuivant();
           const nx = v.x + Math.cos(v.cap) * v.vitesse * dt;
           const nz = v.z + Math.sin(v.cap) * v.vitesse * dt;
           if (nx < 2 * METRES_PAR_CASE || nz < 2 * METRES_PAR_CASE || nx > Lm || nz > Pm) {
@@ -543,7 +599,7 @@ export function PartieZeppelin({
           }
         }
         // L'altitude : en croisière, il suit le relief de haut (en regardant devant lui) ; il monte et descend sans hâte.
-        const devant = Math.max(sol, solEn(nat, v.x + Math.cos(v.cap) * 250, v.z + Math.sin(v.cap) * 250), solEn(nat, v.x + Math.cos(v.cap) * 500, v.z + Math.sin(v.cap) * 500));
+        const devant = Math.max(dessus(v.x, v.z), dessus(v.x + Math.cos(v.cap) * 250, v.z + Math.sin(v.cap) * 250), dessus(v.x + Math.cos(v.cap) * 500, v.z + Math.sin(v.cap) * 500));
         const age = s - v.debutPhase;
         if (v.phase === 'pose') v.y += (sol + POSE - v.y) * (1 - Math.exp(-dt * 2));
         else if (v.phase === 'decollage') {
@@ -561,7 +617,7 @@ export function PartieZeppelin({
           const montee = DIRIG ? Math.min(16, 3.5 + Math.max(0, visee - v.y) * 0.012) : 3.5;
           const descente = DIRIG ? Math.min(12, 2.5 + Math.max(0, v.y - visee) * 0.01) : 2.5;
           v.y += Math.max(-descente, Math.min(montee, (visee - v.y) * 0.25)) * dt;
-          v.y = Math.max(v.y, sol + 40);
+          v.y = Math.max(v.y, dessus(v.x, v.z) + PLANCHER);
         } else if (v.phase === 'atterrissage') {
           v.y -= Math.min(Q ? 9 : 3.2, Math.max(0.6, (v.y - sol - POSE) * (Q ? 0.12 : 0.06))) * dt;
           if (v.y <= sol + POSE + 0.3) {
@@ -689,7 +745,7 @@ export function PartieZeppelin({
       if (b) peindreBoussole(b, v.cap + Math.PI / 2);
       if (ms - affiche > 250) {
         affiche = ms;
-        setHud({ phase: v.phase, allure: v.allure, alt: Math.round(v.y - sol), mer: Math.round(v.y), kmh: Math.round(v.vitesse * 3.6), cap: v.cap, x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE });
+        setHud({ phase: v.phase, allure: v.allure, alt: Math.round(v.y - Math.max(sol, 0)), mer: Math.round(v.y), kmh: Math.round(v.vitesse * 3.6), cap: v.cap, x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE });
       }
     };
     id = requestAnimationFrame(boucle);
@@ -928,7 +984,7 @@ export function PartieZeppelin({
           </button>
         </span>
         <span class="double-reglage" role="group" aria-label={t('zep.altitudeAria')}>
-          <button class="choix mini" aria-label={t('zep.descendre')} onClick={() => altitude(-1)} disabled={!enVol || ajout <= (A ? 60 - CROISIERE_AVION : 40 - CROISIERE)}>
+          <button class="choix mini" aria-label={t('zep.descendre')} onClick={() => altitude(-1)} disabled={!enVol || ajout <= PLANCHER - BASE_ALT}>
             −
           </button>
           <span class="double-reglage-nom">{(A ? CROISIERE_AVION : CROISIERE) + ajout} m</span>

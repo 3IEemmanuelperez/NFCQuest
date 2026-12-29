@@ -1,6 +1,8 @@
 // 6.110 : au volant. Les véhicules terrestres du Garage qui ont un modèle 3D se conduisent sur la Nature, vus de
 // derrière : ↶ ↷ (le doigt gardé) tournent, ▲ ▼ règlent l'allure (et la marche arrière). Le véhicule suit le relief ;
 // l'eau et les rochers l'arrêtent. « Descendre » nous remet à pied, là où l'on s'est garé.
+import { messageNouveauPays, paysSuivant } from './voyageLibre';
+import { sortieDuPays } from '../domaine/voyageLibre';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { METRES_PAR_CASE, obstacleEn, type Nature } from '../domaine/nature';
@@ -22,6 +24,20 @@ export const ALLURES_ROUTE = [-8, 0, 15, 40, 80] as const;
 /** 6.110 : le dessous du véhicule, sous sa position (le moteur aérien pose les roues des avions à 3,45 m sous elle). */
 const SOUS_ROUES = 3.45;
 const VIRAGE = 0.9;
+/** 6.111 : en vrai voyage, ce que l'on garde en passant d'un pays à l'autre (l'allure, la vitesse). */
+let reprise: { allure: number; vitesse: number; message: string } | undefined;
+
+/** 6.111 : là où l'on peut rouler, au plus près de ce point (en cases) : ni dans l'eau, ni sur la roche. */
+export function routePres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert'>, x: number, y: number): { x: number; y: number } {
+  for (let r = 0; r < 40; r++)
+    for (let k = 0; k < Math.max(1, r * 8); k++) {
+      const a = (k / Math.max(1, r * 8)) * Math.PI * 2;
+      const px = x + Math.cos(a) * r;
+      const py = y + Math.sin(a) * r;
+      if (!bloqueEn(nat, px * METRES_PAR_CASE, py * METRES_PAR_CASE)) return { x: px, y: py };
+    }
+  return { x, y };
+}
 
 const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 
@@ -48,11 +64,11 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const [erreur, setErreur] = useState(false);
   const [message, setMessage] = useState<string>();
   const [, pret] = useState(0);
-  const [hud, setHud] = useState({ kmh: 0, allure: 1 });
+  const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? 1 });
   const [changer, setChanger] = useState(false);
   const pe = usePleinEcran(false);
   const barre = useRef(0);
-  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: 0, allure: 1, bloque: 0 });
+  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? 0, allure: reprise?.allure ?? 1, bloque: 0 });
   const son = useRef<SonMoteur | undefined>(undefined);
   const meteo = useRef(tempsEnMer(undefined));
   // 6.110 : l'intérieur du véhicule (le sien, importé), où l'on s'assoit pendant qu'il roule.
@@ -71,7 +87,14 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
     const e = etat.current;
     return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap } };
   };
-  const garder = () => enregistrerDonjon(base, { ...initial, nature: naturePresente() });
+  /** 6.111 : figé quand on passe au pays suivant (l'ancien ne doit plus être gardé par-dessus le nouveau). */
+  const fige = useRef(false);
+  const garder = async () => (fige.current ? initial : enregistrerDonjon(base, { ...initial, nature: naturePresente() }));
+  useEffect(() => {
+    if (!reprise) return;
+    setMessage(reprise.message);
+    reprise = undefined;
+  }, []);
   useEffect(() => {
     const id = setInterval(() => void garder(), 3000);
     return () => {
@@ -109,7 +132,30 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       if (barre.current) e.cap += barre.current * VIRAGE * Math.min(1, Math.abs(e.vitesse) / 4) * Math.sign(e.vitesse || 1) * dt;
       const nx = e.x + Math.cos(e.cap) * e.vitesse * dt;
       const nz = e.z + Math.sin(e.cap) * e.vitesse * dt;
+      // 6.111 : en vrai voyage, juste avant le bord, le pays suivant ; ou, arrêté par l'eau ou la roche à moins de
+      // 40 cases du bord (les côtes des pays), on passe au suivant comme si la route continuait.
+      const chainer = (marge: number, allure: number, vitesse: number) => {
+        fige.current = true;
+        void paysSuivant(
+          initial,
+          naturePresente(),
+          nx / METRES_PAR_CASE,
+          nz / METRES_PAR_CASE,
+          e.cap,
+          (neuf, en) => {
+            const p = routePres(neuf, en.x, en.y);
+            return { ...neuf, auVolant: { perso: volant.perso, x: p.x, y: p.y, cap: e.cap } };
+          },
+          marge,
+        ).then((d) => {
+          if (!d) return void (fige.current = false);
+          reprise = { allure, vitesse, message: messageNouveauPays(d) };
+          onDescendre(d);
+        });
+      };
+      if (initial.voyage && !fige.current && e.vitesse > 0.5 && sortieDuPays(nat, nx / METRES_PAR_CASE, nz / METRES_PAR_CASE, e.cap, 10)) chainer(10, e.allure, e.vitesse);
       const devant = bloqueEn(nat, nx + Math.cos(e.cap) * 3 * Math.sign(e.vitesse || 1), nz + Math.sin(e.cap) * 3 * Math.sign(e.vitesse || 1));
+      if (devant && initial.voyage && !fige.current && e.vitesse > 0.5 && sortieDuPays(nat, nx / METRES_PAR_CASE, nz / METRES_PAR_CASE, e.cap, 40)) chainer(40, e.allure, e.vitesse);
       if (devant && Math.abs(e.vitesse) > 0.05) {
         e.vitesse = 0;
         e.allure = 1;

@@ -1,5 +1,9 @@
 // 6.69 : le Garage. Les véhicules d'origine (la Questaberge, le zeppelin, l'avion) et les siens, leur fiche,
-// la création pas à pas (comme une créature), et « Voyager avec » : le badge Route s'ouvre, véhicule choisi.
+// la création pas à pas (comme une créature), et « Voyager avec » : 6.111 : le vrai voyage (un terrain, une durée,
+// et l'on part, sans donjon à créer).
+import type { Donjon } from '../domaine/donjon';
+import { PanneauVoyage } from './voyageLibre';
+import { useReglages } from './reglages';
 import { PanneauModele3D } from './modeles3d';
 import { useEffect, useState } from 'preact/hooks';
 import {
@@ -25,7 +29,7 @@ import { t } from '../i18n';
 
 const signe = (n: number) => (n >= 0 ? `+${n}` : String(n));
 
-export function EcranGarage({ onTermine, onVoyager }: { onTermine: () => void; onVoyager: (vehiculeId: string) => void }) {
+export function EcranGarage({ onTermine, onVoyager, onRoute }: { onTermine: () => void; onVoyager: (d: Donjon) => void; onRoute: (vehiculeId: string) => void }) {
   const [liste, setListe] = useState<Vehicule[]>();
   const [ouvert, setOuvert] = useState<Vehicule>();
   const [edition, setEdition] = useState<{ v: Vehicule; nouveau: boolean }>();
@@ -60,7 +64,8 @@ export function EcranGarage({ onTermine, onVoyager }: { onTermine: () => void; o
           setOuvert(undefined);
           await charger();
         }}
-        onVoyager={() => onVoyager(ouvert.id)}
+        onVoyager={onVoyager}
+        onRoute={() => onRoute(ouvert.id)}
         onChange={(x) => {
           setOuvert(x);
           void charger();
@@ -172,6 +177,7 @@ function FicheVehicule({
   onCopier,
   onSupprimer,
   onVoyager,
+  onRoute,
   onChange,
 }: {
   v: Vehicule;
@@ -181,18 +187,27 @@ function FicheVehicule({
   onModifier: () => void;
   onCopier: () => void;
   onSupprimer: () => void;
-  onVoyager: () => void;
+  onVoyager: (d: Donjon) => void;
+  onRoute: () => void;
 }) {
   const [effacer, setEffacer] = useState(false);
+  const beta = useReglages().beta;
   const [revoir, setRevoir] = useState<SonsVoyage>();
   return (
     <Ecran titre={v.nom} photo={<PortraitDe famille="vehicule" cibleId={v.id} nom={v.nom} />}>
       <CorpsVehicule v={v} />
       <PanneauModele3D v={v} onChange={onChange} />
-      <Bouton icone="route" onClick={onVoyager}>
-        {t('garage.voyager')}
-      </Bouton>
-      <p class="contexte">{t('garage.voyagerAide')}</p>
+      {/* 6.111 : le vrai voyage (en Bêta, comme la Nature) ; sans la Bêta, le badge Route, comme avant. */}
+      {beta ? (
+        <PanneauVoyage v={v} onPartir={onVoyager} />
+      ) : (
+        <>
+          <Bouton icone="route" onClick={onRoute}>
+            {t('garage.voyager')}
+          </Bouton>
+          <p class="contexte">{t('garage.voyagerAide')}</p>
+        </>
+      )}
       {aUneCinematique(v) && (
         <Bouton discret onClick={() => setRevoir(preparerSonsVoyage(false))}>
           {t(cleRevoir(v))}

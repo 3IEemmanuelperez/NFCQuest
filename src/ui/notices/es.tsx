@@ -1336,7 +1336,7 @@ export const CHAPITRES: Chapitre[] = [
           <li>
             <strong>Viajar</strong> (6.69): con la insignia Camino, primero el vehículo (los medios de antaño, luego el
             Garaje), luego «¿Adónde?»: un lugar conocido u otro, que se decidirá al llegar. En el Garaje, «Viajar con él»
-            abre el Camino con el vehículo ya elegido. Una nave espacial propia despega y aterriza como la Questaberge, con
+            abre el Camino con el vehículo ya elegido (sin la Beta; con ella, es el viaje de verdad, en 6.111). Una nave espacial propia despega y aterriza como la Questaberge, con
             su nombre.
           </li>
           <li>
@@ -1404,7 +1404,7 @@ export const CHAPITRES: Chapitre[] = [
             «− 🎥 +» hace girar la cámara alrededor del aparato, con suavidad: se parte de detrás (tocar el centro vuelve
             ahí), y a cada lado se tiene, por orden, por encima y detrás, de costado, de frente y de lejos, y luego muy
             abajo, alzada hacia él. «− 170 m +» ajusta la altitud de crucero sobre el relieve, por tramos (30 m para los
-            dirigibles, 60 m para el avión); hay un suelo (40 m para los dirigibles, 60 m para el avión) y un techo. Con
+            dirigibles, 60 m para el avión); hay un suelo (20 m para los dirigibles, 15 m para el avión, sobre el suelo, el agua o los árboles, en 6.111) y un techo. Con
             teclado: Re Pág y Av Pág. Y en el campamento, de vez en cuando, se oye a lo lejos un búho (por el osobúho).
           </li>
           <li>
@@ -1660,6 +1660,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Dentro al volante, y árboles de verdad (6.110):</strong> al volante de un vehículo del Garaje que tiene su interior importado, «🚪 Interior» te sienta dentro mientras rueda: se mira alrededor con el dedo, la carretera pasa por las ventanillas; «Salir del interior» vuelve a la vista de fuera. En la Naturaleza, los bosques cambian: de lejos siguen siendo conos ligeros, pero los árboles cercanos toman su verdadera forma, en tres especies (abetos en las alturas, frondosos más abajo, y aquí y allá un arce dorado), cada uno girado y teñido a su manera. Estos árboles vienen del pack «Low-poly foliage» de EugeneKiver, cedido al dominio público (CC0).
+          </li>
+          <li>
+            <strong>El viaje de verdad (6.111, Beta):</strong> en el Garaje, la ficha de un vehículo ofrece ahora «🧭 Viajar»: se elige adónde ir (la campiña, las montañas, el desierto; el mar para un navío; el espacio para una nave) y por cuánto tiempo, en tiempo real (30 min, 1 h, 2 h, 4 h, 8 h o sin límite), y luego «Partir». Se está a bordo enseguida, sin mazmorra que crear: el avión al final de su pista, el dirigible amarrado, el vehículo al volante; en la montaña, se sale en vuelo. El mundo ya no se acaba: justo antes del borde de un país (más de 5 km de lado), se abre otro del mismo terreno y se sigue en él con el mismo impulso, al mismo ritmo y a la misma altura; en coche, detenido por una costa cerca del borde, también se pasa al siguiente. Bajo la vista, el tiempo de viaje, el número del país y lo que queda; «🏁 Terminar el viaje» cuando se quiera. Al final de la duración, un aviso: seguir otro tanto o terminar; el Diario anota la salida y el final. «Salir» lleva de vuelta al Garaje, desde donde se reanuda el viaje donde se dejó. Y por fin se vuela a ras: hasta 15 m en avión (20 m en dirigible), sobre el suelo, el agua o las copas de los árboles, en toda la Naturaleza. Sin la Beta, «Viajar con él» sigue abriendo la insignia Camino.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o

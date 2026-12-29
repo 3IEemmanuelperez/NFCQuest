@@ -10332,3 +10332,28 @@ label.bouton.desactive {
   min-width: 7rem;
   font-weight: 700;
 }
+
+/* 6.111 : le vrai voyage : le temps qui passe sous la vue, et le rappel à la fin, par-dessus tout. */
+.voyage-bandeau {
+  margin-top: 0.6rem;
+}
+.voyage-bandeau .contexte {
+  margin: 0 0 0.4rem;
+}
+.voyage-fin {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+.voyage-fin > .carte {
+  max-width: 26rem;
+  margin: 0;
+}
+.voyage-depart .univers-filtre {
+  flex-wrap: wrap;
+}
