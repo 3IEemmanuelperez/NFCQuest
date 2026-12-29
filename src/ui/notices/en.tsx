@@ -1408,7 +1408,7 @@ export const CHAPITRES: Chapitre[] = [
             your finger). “⬇ Export for Blender (.glb)” gives it as a glTF file, with its colours: Blender opens it via File
             → Import → glTF. On a vehicle of your own, “⬆ Import a 3D model” takes a .glb (best), a .gltf with its .bin,
             or an .obj with its .mtl (selected together): material and vertex colours come through, not textures; beyond
-            30,000 triangles it is reduced to 15,000; it is centred and sized like a ship. “Turn the bow” and “Stand it
+            30,000 triangles it is brought back down to 30,000; it is centred and sized like a ship. “Turn the bow” and “Stand it
             up” set it the right way before keeping it. In space cinematics, it takes the ship's place. To import onto a
             built-in vehicle, first create one from it.
           </li>
@@ -1613,6 +1613,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Every Garage vehicle can be driven (6.109):</strong> a vehicle added to the Garage with its 3D model can now be piloted, whatever its family. <strong>Airships</strong> are picked at the airfield with ‹ › (before the ships) and fly like the airship. <strong>Ships</strong> are picked at the helm, when stopped, in the list of ships: they sail like the galleon, without sails or flag, with their imported interior. <strong>Land vehicles</strong> drive across the Nature: on foot, “🚙 Take the wheel”, then ↶ ↷ (keep your finger down) to turn and ▲ ▼ for the pace (reverse, stop, 15, 40, 80 km/h); the vehicle follows the terrain, water and rock stop it, and you hear its engine; “Change vehicle” takes another one right there, “Get out” puts you back on foot where you parked. With the aircraft and ships (6.108), no family is left in the Garage any more.
+          </li>
+          <li>
+            <strong>Inside at the wheel, and real trees (6.110):</strong> at the wheel of a Garage vehicle that has its imported interior, “🚪 Interior” seats you inside while it drives: look around with your finger, the road goes by through the windows; “Leave the interior” returns to the outside view. On the Nature, the forests change: from afar they are still light cones, but the trees near you take their real shape, in three species (firs on the heights, broadleaf trees lower down, and here and there a golden maple), each one turned and tinted its own way. These trees come from EugeneKiver's “Low-poly foliage” pack, given to the public domain (CC0).
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

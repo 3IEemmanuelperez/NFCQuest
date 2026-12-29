@@ -45,9 +45,10 @@ export interface Modele3D {
 
 /** Un véhicule de bonne taille, pour les cinématiques : son plus long côté (une unité de la Nef vaut 1,25 m). */
 export const LONGUEUR_MODELE = 60;
-/** Au-delà, on réduit le maillage à l'import ; on vise moins. */
+/** Au-delà, on réduit le maillage à l'import ; 6.110 : jusqu'à la limite même (on ne dénature pas un modèle qui la
+ * dépasse à peine). */
 export const TRIANGLES_MAX = 30000;
-export const TRIANGLES_VISES = 15000;
+export const TRIANGLES_VISES = TRIANGLES_MAX;
 
 export const nbTriangles = (t: Triangles) => t.p.length / 9;
 

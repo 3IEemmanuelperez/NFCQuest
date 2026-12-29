@@ -1442,7 +1442,7 @@ export const CHAPITRES: Chapitre[] = [
             gira con el dedo). «⬇ Exportar para Blender (.glb)» lo da como archivo glTF, con sus colores: Blender lo abre
             con Archivo → Importar → glTF. En un vehículo propio, «⬆ Importar un modelo 3D» toma un .glb (lo mejor), un
             .gltf con su .bin, o un .obj con su .mtl (seleccionados juntos): pasan los colores de materiales y vértices, no
-            las texturas; por encima de 30 000 triángulos se reduce a 15 000; se centra y se ajusta al tamaño de una nave.
+            las texturas; por encima de 30 000 triángulos se reduce a 30 000; se centra y se ajusta al tamaño de una nave.
             «Girar la proa» y «Enderezar» lo orientan antes de guardarlo. En las cinemáticas espaciales, ocupa el lugar de
             la nave. Para importar sobre un vehículo de origen, primero se crea uno a partir de él.
           </li>
@@ -1657,6 +1657,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Todos los vehículos del Garaje se pilotan (6.109):</strong> un vehículo añadido al Garaje con su modelo 3D se pilota ya, sea cual sea su familia. Los <strong>dirigibles</strong> se toman en el aeródromo con ‹ › (antes que las naves) y vuelan como el dirigible. Los <strong>navíos</strong> se toman al timón, parados, en la lista de navíos: navegan como el galeón, sin velas ni pabellón, con su interior importado. Los <strong>vehículos terrestres</strong> se conducen por la Naturaleza: a pie, «🚙 Tomar el volante», luego ↶ ↷ (con el dedo apoyado) para girar y ▲ ▼ para el ritmo (marcha atrás, parado, 15, 40, 80 km/h); el vehículo sigue el relieve, el agua y la roca lo detienen, y se oye su motor; «Cambiar de vehículo» toma otro allí mismo, «Bajar» te deja a pie donde aparcaste. Con los aviones y las naves (6.108), ya no queda ninguna familia en el Garaje.
+          </li>
+          <li>
+            <strong>Dentro al volante, y árboles de verdad (6.110):</strong> al volante de un vehículo del Garaje que tiene su interior importado, «🚪 Interior» te sienta dentro mientras rueda: se mira alrededor con el dedo, la carretera pasa por las ventanillas; «Salir del interior» vuelve a la vista de fuera. En la Naturaleza, los bosques cambian: de lejos siguen siendo conos ligeros, pero los árboles cercanos toman su verdadera forma, en tres especies (abetos en las alturas, frondosos más abajo, y aquí y allá un arce dorado), cada uno girado y teñido a su manera. Estos árboles vienen del pack «Low-poly foliage» de EugeneKiver, cedido al dominio público (CC0).
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o

@@ -1437,7 +1437,7 @@ export const CHAPITRES: Chapitre[] = [
             le fait tourner du doigt). « ⬇ Exporter pour Blender (.glb) » le donne en fichier glTF, avec ses couleurs :
             Blender l’ouvre par Fichier → Importer → glTF. Sur un véhicule à soi, « ⬆ Importer un modèle 3D » prend un
             .glb (le mieux), un .gltf avec son .bin, ou un .obj avec son .mtl (sélectionnés ensemble) : les couleurs des
-            matières et des sommets passent, pas les textures ; au-delà de 30 000 triangles, il est réduit à 15 000 ; il
+            matières et des sommets passent, pas les textures ; au-delà de 30 000 triangles, il est ramené à 30 000 ; il
             est centré et mis à la taille d’un vaisseau. « Tourner la proue » et « Redresser » le mettent dans le bon sens
             avant de le garder. Dans les cinématiques spatiales, il prend la place du vaisseau. Pour importer sur un
             véhicule d’origine, on en crée d’abord un à partir de lui.
@@ -1654,6 +1654,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Tous les véhicules du Garage se pilotent (6.109) :</strong> un véhicule ajouté au Garage avec son modèle 3D se pilote désormais, quelle que soit sa famille. Les <strong>dirigeables</strong> se prennent au terrain d'envol avec ‹ › (avant les vaisseaux) et volent comme le dirigeable. Les <strong>navires</strong> se prennent à la barre, à l'arrêt, dans la liste des navires : ils naviguent comme le galion, sans voiles ni pavillon, avec leur intérieur importé. Les <strong>véhicules terrestres</strong> se conduisent sur la Nature : à pied, « 🚙 Prendre le volant », puis ↶ ↷ (le doigt gardé) pour tourner et ▲ ▼ pour l'allure (marche arrière, arrêt, 15, 40, 80 km/h) ; le véhicule suit le relief, l'eau et la roche l'arrêtent, on entend son moteur ; « Changer de véhicule » en prend un autre sur place, « Descendre » remet à pied là où on s'est garé. Avec les avions et les vaisseaux (6.108), plus aucune famille n'est laissée au Garage.
+          </li>
+          <li>
+            <strong>À l'intérieur au volant, et de vrais arbres (6.110) :</strong> au volant d'un véhicule du Garage qui a son intérieur importé, « 🚪 Intérieur » vous assoit dedans pendant qu'il roule : on regarde autour de soi du doigt, la route défile par les vitres ; « Quitter l’intérieur » revient à la vue de dehors. Sur la Nature, les forêts changent : de loin, ce sont toujours des cônes légers, mais les arbres proches de vous prennent leur vraie forme, en trois essences (des sapins sur les hauteurs, des feuillus plus bas, et çà et là un érable doré), chacun tourné et teinté à sa façon. Ces arbres viennent du pack « Low-poly foliage » d'EugeneKiver, offert au domaine public (CC0).
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

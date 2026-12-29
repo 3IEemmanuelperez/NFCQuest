@@ -9,6 +9,7 @@ import { construireQuestOfShadows, construireQuestOfTheStars } from './corsaires
 import type { Teinte } from '../domaine/espace';
 import type { CielReel } from '../domaine/cielReel';
 import { armerCielReel } from './cielGL';
+import { arbresProches, sommetsArbres, type Arbre, type Essence } from './arbres';
 
 export type V3 = [number, number, number];
 type M4 = Float32Array;
@@ -177,18 +178,18 @@ function distanceAuSegment(x: number, z: number, c: Clairiere): number {
 }
 
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
-function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>, clairieres: Clairiere[] = []): Float32Array {
+/** 6.110 : où poussent les arbres (une fois pour toutes) : leur place, leur taille, leur essence et leur teinte. */
+export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>, clairieres: Clairiere[] = []): Arbre[] {
   // 6.84 : pas de forêts sur une lune, un désert, un monde de glace ou de laves (6.96 : ni dans nos déserts).
-  if (nat.desert || (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte))) return new Float32Array(0);
-  const m = new Maille();
+  if (nat.desert || (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte))) return [];
+  const arbres: Arbre[] = [];
   const n = nat.n;
   const nh = lignesDe(nat);
   const H = (x: number, y: number) => nat.hm[Math.min(nh - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]!;
-  let compte = 0;
   const max = 2600;
   const pas = Math.max(1, Math.round(Math.sqrt((n * nh) / 9000)));
-  for (let y = 2; y < nh - 2 && compte < max; y += pas)
-    for (let x = 2; x < n - 2 && compte < max; x += pas) {
+  for (let y = 2; y < nh - 2 && arbres.length < max; y += pas)
+    for (let x = 2; x < n - 2 && arbres.length < max; x += pas) {
       const h = H(x, y);
       if (h < BAS - 18 || h > MOYEN + 12) continue;
       const pente = Math.abs(H(x + 1, y) - H(x - 1, y)) + Math.abs(H(x, y + 1) - H(x, y - 1));
@@ -200,18 +201,33 @@ function construireForets(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' 
       const wz = (y + bruit(x + 3, y) - 0.5) * METRES_PAR_CASE;
       if (clairieres.some((c) => distanceAuSegment(wx, wz, c) < c.r)) continue;
       const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh), nat.mpc, nat.socle) - 1;
-      const haut = 9 + bruit(x * 2, y) * 9;
-      const r = haut * 0.32;
-      const vert = mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], bruit(y * 3, x));
-      const sommet: V3 = [wx, base + haut, wz];
-      for (let k = 0; k < 6; k++) {
-        const a0 = (k / 6) * Math.PI * 2;
-        const a1 = ((k + 1) / 6) * Math.PI * 2;
-        m.tri(sommet, [wx + Math.cos(a1) * r, base + haut * 0.18, wz + Math.sin(a1) * r], [wx + Math.cos(a0) * r, base + haut * 0.18, wz + Math.sin(a0) * r], vert);
-      }
-      m.boite([wx - 0.5, base, wz - 0.5], [wx + 0.5, base + haut * 0.2, wz + 0.5], [0.3, 0.2, 0.12]);
-      compte++;
+      // Les sapins sur les hauteurs ; plus bas, surtout des feuillus, et çà et là un érable doré.
+      const e = bruit(x * 5, y * 7);
+      const essence: Essence = h > MOYEN - 4 || e < 0.38 ? 0 : e < 0.86 ? 2 : 1;
+      arbres.push({ x: wx, y: base, z: wz, haut: 9 + bruit(x * 2, y) * 9, angle: bruit(y * 11, x * 13) * Math.PI * 2, essence, teinte: 0.85 + bruit(y * 3, x) * 0.3 });
     }
+  return arbres;
+}
+
+/** Les flottants du cône d'un arbre (6 triangles et un tronc de 12) : chaque arbre a sa tranche, de même taille. */
+export const FLOTTANTS_CONE = 18 * 3 * 10;
+
+/** Les forêts vues de loin : un cône par arbre, de la couleur de son essence. */
+export function conesDesArbres(arbres: Arbre[]): Float32Array {
+  const m = new Maille();
+  for (const a of arbres) {
+    const { x: wx, y: base, z: wz, haut } = a;
+    const r = haut * 0.32;
+    const f = (a.teinte - 0.85) / 0.3;
+    const vert: V3 = a.essence === 1 ? mix3([0.42, 0.28, 0.05], [0.55, 0.36, 0.06], f) : a.essence === 2 ? mix3([0.1, 0.25, 0.06], [0.16, 0.33, 0.08], f) : mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], f);
+    const sommet: V3 = [wx, base + haut, wz];
+    for (let k = 0; k < 6; k++) {
+      const a0 = (k / 6) * Math.PI * 2;
+      const a1 = ((k + 1) / 6) * Math.PI * 2;
+      m.tri(sommet, [wx + Math.cos(a1) * r, base + haut * 0.18, wz + Math.sin(a1) * r], [wx + Math.cos(a0) * r, base + haut * 0.18, wz + Math.sin(a0) * r], vert);
+    }
+    m.boite([wx - 0.5, base, wz - 0.5], [wx + 0.5, base + haut * 0.2, wz + 0.5], [0.3, 0.2, 0.12]);
+  }
   return new Float32Array(m.s);
 }
 
@@ -984,7 +1000,30 @@ export function armerAerien(
   const iRelief = gl.createBuffer()!;
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, relief.indices, gl.STATIC_DRAW);
-  const tForets = tampon(construireForets(nat, clairieres));
+  // 6.110 : les forêts : des cônes au loin ; les arbres les plus proches de l'œil prennent leur vraie forme (et leur
+  // cône s'efface, le temps qu'ils sont là).
+  const arbres = placerArbres(nat, clairieres);
+  const cones = conesDesArbres(arbres);
+  const tForets = tampon(cones);
+  const tProches = gl.createBuffer()!;
+  let nProches = 0;
+  let proches = new Set<number>();
+  let majProches: [number, number] | null = null;
+  const vide = new Float32Array(FLOTTANTS_CONE);
+  const rapprocher = (cx: number, cz: number) => {
+    if (majProches && Math.hypot(cx - majProches[0], cz - majProches[1]) < 60) return;
+    majProches = [cx, cz];
+    const liste = arbresProches(arbres, cx, cz, 900, 150);
+    const neufs = new Set(liste);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tForets.b);
+    for (const i of proches) if (!neufs.has(i)) gl.bufferSubData(gl.ARRAY_BUFFER, i * FLOTTANTS_CONE * 4, cones.subarray(i * FLOTTANTS_CONE, (i + 1) * FLOTTANTS_CONE));
+    for (const i of neufs) if (!proches.has(i)) gl.bufferSubData(gl.ARRAY_BUFFER, i * FLOTTANTS_CONE * 4, vide);
+    proches = neufs;
+    const sommets = sommetsArbres(arbres, liste);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tProches);
+    gl.bufferData(gl.ARRAY_BUFFER, sommets, gl.DYNAMIC_DRAW);
+    nProches = sommets.length / 10;
+  };
   const bx = (nat.b.x + 0.5) * METRES_PAR_CASE;
   const bz = (nat.b.y + 0.5) * METRES_PAR_CASE;
   const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
@@ -1117,8 +1156,15 @@ export function armerAerien(
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
       gl.drawElements(gl.TRIANGLES, relief.indices.length, gl.UNSIGNED_SHORT, 0);
       gl.uniform4fv(maille.u('uOmbre'), [0, 0, 0, 0]);
-      lierMaille(maille, tForets.b);
-      gl.drawArrays(gl.TRIANGLES, 0, tForets.n / 10);
+      if (arbres.length) {
+        rapprocher(s.cam[0], s.cam[2]);
+        lierMaille(maille, tForets.b);
+        gl.drawArrays(gl.TRIANGLES, 0, tForets.n / 10);
+        if (nProches) {
+          lierMaille(maille, tProches);
+          gl.drawArrays(gl.TRIANGLES, 0, nProches);
+        }
+      }
       lierMaille(maille, tTour.b);
       gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
       // Ce qu'on pilote, puis l'autre, garé.

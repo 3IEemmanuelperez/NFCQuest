@@ -13,6 +13,9 @@ import { Bouton } from './commun';
 import { usePleinEcran } from './pleinEcran';
 import { creerSonMoteur, type SonMoteur } from './sonsMoteur';
 import { chargerVaisseauxPerso, vaisseauPerso, type VaisseauPerso } from './vaisseauxPerso';
+import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
+import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete, versVehicule } from './vueInterieure';
+import { interieurDe, versMonde } from '../domaine/interieurs';
 
 /** Les allures, en km/h : la marche arrière, l'arrêt, au pas, sur route, à fond. */
 export const ALLURES_ROUTE = [-8, 0, 15, 40, 80] as const;
@@ -52,6 +55,11 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: 0, allure: 1, bloque: 0 });
   const son = useRef<SonMoteur | undefined>(undefined);
   const meteo = useRef(tempsEnMer(undefined));
+  // 6.110 : l'intérieur du véhicule (le sien, importé), où l'on s'assoit pendant qu'il roule.
+  const visite = useRef(nouvelleVisite(interieurDe('avion')));
+  const [dedans, setDedans] = useState(false);
+  const [fondu, setFondu] = useState(0);
+  const [, rafraichir] = useState(0);
 
   useEffect(() => {
     if (!vaisseauPerso(volant.perso)) void chargerVaisseauxPerso(base).then(() => pret((x) => x + 1));
@@ -129,6 +137,19 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       const cx = e.x - f[0] * d;
       const cz = e.z - f[1] * d;
       const cy = Math.max(y + d * 0.8, solEn(nat, cx, cz) + 16);
+      // Dedans : le dehors se dessine depuis nos yeux, avec le regard de l'intérieur (et sans le véhicule).
+      const vis = visite.current;
+      let dedansVue: { cam: V3; cible: V3; champ: number; f: [number, number]; r: [number, number] } | undefined;
+      if (vis.actif) {
+        tournerTete(vis, dt);
+        const fv: [number, number] = [Math.cos(e.cap), Math.sin(e.cap)];
+        const rv: [number, number] = [-Math.sin(e.cap), Math.cos(e.cap)];
+        const rg = regardDe(vis);
+        const p = versMonde(rg.oeil, fv, rv);
+        const dv = versMonde(rg.dir, fv, rv);
+        const cam: V3 = [e.x + p[0], y - SOUS_ROUES + p[1], e.z + p[2]];
+        dedansVue = { cam, cible: [cam[0] + dv[0] * 100, cam[1] + dv[1] * 100, cam[2] + dv[2] * 100], champ: rg.champ, f: fv, r: rv };
+      }
       const mt = meteo.current;
       const cr = nat.planete ? undefined : cielActuel();
       const as = cr ? astresMaintenant(cr) : astres(new Date().getHours() + new Date().getMinutes() / 60);
@@ -136,8 +157,9 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       const s = ms / 1000;
       const scene: SceneAerienne = {
         t: s,
-        cam: [cx, cy, cz],
-        cible: [e.x + f[0] * L, y, e.z + f[1] * L],
+        cam: dedansVue ? dedansVue.cam : [cx, cy, cz],
+        ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
+        cible: dedansVue ? dedansVue.cible : [e.x + f[0] * L, y, e.z + f[1] * L],
         soleil: as.dir,
         ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,
@@ -156,6 +178,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       const Lp = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const Hp = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
       moteur.dessiner(scene, Lp, Hp);
+      if (dedansVue) dessinerVisite(vis, { soleil: versVehicule(as.dir, dedansVue.f, dedansVue.r), coulSoleil: scene.coulSoleil, ciel: scene.horizon, nuit: as.nuit, t: s, lampes: LAMPES_VAISSEAU }, Lp, Hp);
       const b = boussole.current?.getContext('2d');
       if (b) peindreBoussole(b, e.cap + Math.PI / 2);
       if (son.current && ms - sonRegle > 200) {
@@ -244,6 +267,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       </div>
       <div class={`cadre-vue marine-cadre${pe.classe}`}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('conduite.vueAria', { nom: perso?.nom ?? '' })} />}
+        {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {pe.boutons}
         {message && (
           <p key={message} class="message-donjon">
@@ -251,6 +275,20 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
           </p>
         )}
       </div>
+      {dedans ? (
+        <CommandesInterieur
+          visite={visite.current}
+          onChange={(fo) => {
+            if (fo) setFondu((x) => x + 1);
+            rafraichir((x) => x + 1);
+          }}
+          onSortir={() => {
+            visite.current.actif = false;
+            setDedans(false);
+          }}
+        />
+      ) : (
+        <>
       <div class="marine-commandes">
         <button aria-label={t('conduite.gauche')} {...tenir(-1)}>
           ↶
@@ -267,6 +305,19 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       </div>
       <p class="contexte marine-allure">{t(`conduite.allure.${hud.allure}` as 'conduite.allure.0')}</p>
       <div class="rangee marine-options">
+        <button
+          class="choix mini"
+          hidden={!perso?.interieur}
+          onClick={() => {
+            barre.current = 0;
+            if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
+            entrer(visite.current);
+            setDedans(true);
+            setFondu((x) => x + 1);
+          }}
+        >
+          🚪 {t('conduite.interieur')}
+        </button>
         <button class="choix mini" onClick={() => setChanger(true)}>
           🔄 {t('conduite.changer')}
         </button>
@@ -274,6 +325,8 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
           🚶 {t('conduite.descendre')}
         </button>
       </div>
+        </>
+      )}
       {changer && <ChoixConduite actuel={volant.perso} onChoisir={(id) => void prendre(id)} onFermer={() => setChanger(false)} />}
       <Bouton
         discret
