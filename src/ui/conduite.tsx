@@ -28,7 +28,7 @@ const VIRAGE = 0.9;
 let reprise: { allure: number; vitesse: number; message: string } | undefined;
 
 /** 6.111 : là où l'on peut rouler, au plus près de ce point (en cases) : ni dans l'eau, ni sur la roche. */
-export function routePres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert'>, x: number, y: number): { x: number; y: number } {
+export function routePres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert' | 'mpc' | 'socle'>, x: number, y: number): { x: number; y: number } {
   for (let r = 0; r < 40; r++)
     for (let k = 0; k < Math.max(1, r * 8); k++) {
       const a = (k / Math.max(1, r * 8)) * Math.PI * 2;
@@ -50,9 +50,11 @@ export interface AuVolant {
 }
 
 /** Ce qui arrête un véhicule à la position (en mètres) : l'eau, la roche, le bord du monde ; ou rien. */
-export function bloqueEn(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert'>, x: number, z: number): 'eau' | 'roc' | 'bord' | undefined {
+export function bloqueEn(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert' | 'mpc' | 'socle'>, x: number, z: number): 'eau' | 'roc' | 'bord' | undefined {
   const o = obstacleEn(nat.hm, nat.n, x / METRES_PAR_CASE, z / METRES_PAR_CASE, nat.nh ?? nat.n);
   if (o === 'eau' && nat.desert) return undefined;
+  // 6.112 : là où le sol passe sous la surface de l'eau (les hauts-fonds), on ne roule pas non plus.
+  if (!o && !nat.desert && nat.socle === undefined && solEn(nat, x, z) < 0.2) return 'eau';
   return o;
 }
 
@@ -81,6 +83,9 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
     if (!vaisseauPerso(volant.perso)) void chargerVaisseauxPerso(base).then(() => pret((x) => x + 1));
   }, []);
   const perso = vaisseauPerso(volant.perso);
+  // 6.112 : la boucle lit le véhicule ici (il arrive du Garage un instant après le premier affichage).
+  const persoRef = useRef(perso);
+  persoRef.current = perso;
 
   /** Là où l'on est : le véhicule garé, et soi à côté, à pied. */
   const naturePresente = (): Nature => {
@@ -168,7 +173,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         e.z = nz;
       }
       // Il suit le relief : penché dans les pentes, en long et en travers.
-      const L = perso?.longueur ?? 5;
+      const L = persoRef.current?.longueur ?? 5;
       const f: [number, number] = [Math.cos(e.cap), Math.sin(e.cap)];
       const sol = solEn(nat, e.x, e.z);
       const hAv = solEn(nat, e.x + f[0] * L * 0.4, e.z + f[1] * L * 0.4);
@@ -178,11 +183,12 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       const tangage = Math.atan2(hAv - hAr, L * 0.8);
       const roulis = Math.atan2(hD - hG, L * 0.4) * 0.6;
       const y = Math.max(sol, (hAv + hAr) / 2) + SOUS_ROUES;
-      // La caméra : derrière et bien au-dessus (au-dessus des arbres), jamais sous le sol.
-      const d = Math.max(18, L * 3);
+      // La caméra : derrière, à hauteur de poursuite (6.112 : plus près et plus bas, à l'échelle du véhicule),
+      // jamais sous le sol.
+      const d = Math.max(7.5, L * 2);
       const cx = e.x - f[0] * d;
       const cz = e.z - f[1] * d;
-      const cy = Math.max(y + d * 0.8, solEn(nat, cx, cz) + 16);
+      const cy = Math.max(y - SOUS_ROUES + Math.max(2.4, L * 0.48), solEn(nat, cx, cz) + 2);
       // Dedans : le dehors se dessine depuis nos yeux, avec le regard de l'intérieur (et sans le véhicule).
       const vis = visite.current;
       let dedansVue: { cam: V3; cible: V3; champ: number; f: [number, number]; r: [number, number] } | undefined;
@@ -205,7 +211,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         t: s,
         cam: dedansVue ? dedansVue.cam : [cx, cy, cz],
         ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
-        cible: dedansVue ? dedansVue.cible : [e.x + f[0] * L, y, e.z + f[1] * L],
+        cible: dedansVue ? dedansVue.cible : [e.x + f[0] * L * 0.9, y - SOUS_ROUES + Math.max(0.8, L * 0.18), e.z + f[1] * L * 0.9],
         soleil: as.dir,
         ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul.map((x) => x * (1 - mt.gris * 0.7)) as V3,

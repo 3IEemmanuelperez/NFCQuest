@@ -13,6 +13,8 @@ export interface VaisseauPerso {
   /** Son plus long côté, en mètres. */
   longueur: number;
   interieur?: Interieur3D;
+  /** 6.112 : les voiles d'un navire (le code de chaque triangle : déployée, serrée), pour les hisser à la barre. */
+  voiles?: Int16Array;
   /** 6.102 : un vaisseau autonome, qu'on croise dans l'espace. */
   autonome?: boolean;
   /** 6.106 : sa famille (spatial, avion). */
@@ -36,7 +38,7 @@ export async function chargerVaisseauxPerso(db: BaseQuete, familles: string[] = 
   for (const v of await listerVehicules(db)) {
     if (v.integre || !v.modele3d) continue;
     const t = deplier(v.modele3d);
-    const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}), ...(v.propulsion ? { propulsion: v.propulsion } : {}) };
+    const p: VaisseauPerso = { id: v.id, nom: v.nom, famille: v.famille, faces: versNef(t), longueur: plusLongCote(t) * METRES_PAR_UNITE, ...(t.voile ? { voiles: t.voile } : {}), ...(v.interieur3d ? { interieur: v.interieur3d } : {}), ...(v.autonome ? { autonome: true } : {}), ...(v.propulsion ? { propulsion: v.propulsion } : {}) };
     cache.set(v.id, p);
     if (familles.includes(v.famille)) liste.push(p);
   }

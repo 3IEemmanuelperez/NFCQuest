@@ -24,6 +24,7 @@ import {
 import { t } from '../i18n';
 import { Bouton } from './commun';
 import { genererMonde } from './monde';
+import { routePres } from './conduite';
 
 // ---------------------------------------------------------------- le temps du voyage (sur l'appareil)
 
@@ -88,7 +89,12 @@ export async function creerVoyage(v: Vehicule, terrain: TerrainVoyage, duree: nu
       const espace = departInfini(graine, styleEspace(v), genererMonde);
       const perso = v.modele3d && !['questaberge', 'questerprise', 'quest-of-the-stars', 'quest-of-shadows'].includes(v.id);
       d = { ...nouveauDonjon(grille, nom, 'hasard'), nature: { ...nat, espaceInfini: true, espace, ...(perso ? { vaisseauPerso: v.id } : {}) }, voyage };
-    } else d = { ...nouveauDonjon(grille, nom, 'hasard'), nature: aBordDuVoyage(nat, v, terrain), voyage };
+    } else {
+      const nature = aBordDuVoyage(nat, v, terrain);
+      // 6.112 : au volant, on part d'un endroit où l'on peut rouler (ni dans l'eau, ni sur la roche).
+      if (nature.auVolant) nature.auVolant = { ...nature.auVolant, ...routePres(nature, nature.auVolant.x, nature.auVolant.y) };
+      d = { ...nouveauDonjon(grille, nom, 'hasard'), nature, voyage };
+    }
   }
   oublierTemps(d.id);
   const x = await enregistrerDonjon(base, d);

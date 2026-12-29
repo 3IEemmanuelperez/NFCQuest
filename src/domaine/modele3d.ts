@@ -12,7 +12,16 @@ export interface Triangles {
   k?: Uint8Array;
   /** 6.98 : les points de vue (les caméras, ou les objets « Vue… » du fichier), dans son repère glTF. */
   vues?: Vue3D[];
+  /** 6.112 : les normales des sommets (9 nombres par triangle), si le fichier les donne : un ombrage lisse. */
+  n?: Float32Array;
+  /** 6.112 : les voiles d'un navire, par triangle : 0 rien ; groupe × 4 + ordre pour une voile déployée (objet
+   * « Voile.<ordre>… » du fichier) ; son opposé pour une voile serrée (« Ferlee.<ordre>… »). */
+  voile?: Int16Array;
 }
+
+/** 6.112 : le code d'une voile : son ordre (1 à 3 : l'allure où elle se hisse), son groupe (une voile = un groupe). */
+export const ordreVoile = (code: number) => Math.abs(code) & 3;
+export const groupeVoile = (code: number) => Math.abs(code) >> 2;
 
 /** 6.98 : un point de vue d'un intérieur : où l'on se tient, vers où l'on regarde (glTF : Y en haut, Z la proue). */
 export interface Vue3D {
@@ -41,6 +50,10 @@ export interface Modele3D {
   c: number[];
   /** 6.100 : les triangles qui brillent d'eux-mêmes (matière émissive : les réacteurs, les feux), par leur rang. */
   e?: number[];
+  /** 6.112 : les normales des sommets, de -127 à 127 (9 entiers par triangle) : l'ombrage lisse. */
+  n?: number[];
+  /** 6.112 : les voiles : des paires [rang du triangle, code]. */
+  vo?: number[];
 }
 
 /** Un véhicule de bonne taille, pour les cinématiques : son plus long côté (une unité de la Nef vaut 1,25 m). */
@@ -145,12 +158,27 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
   const p: number[] = [];
   const c: number[] = [];
   const k: number[] = [];
+  const nor: number[] = [];
+  const voile: number[] = [];
+  let avecNormales = true;
+  let groupes = 0;
   const vues: Vue3D[] = [];
   const poser = (m: M4, x: number, y: number, z: number) => [m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, m[1]! * x + m[5]! * y + m[9]! * z + m[13]!, m[2]! * x + m[6]! * y + m[10]! * z + m[14]!];
-  const maillage = (im: number, m: M4) => {
+  /** Une normale, tournée comme le nœud (sans sa translation), et remise à l'unité. */
+  const tournerN = (m: M4, x: number, y: number, z: number) => {
+    const r = [m[0]! * x + m[4]! * y + m[8]! * z, m[1]! * x + m[5]! * y + m[9]! * z, m[2]! * x + m[6]! * y + m[10]! * z];
+    const l = Math.hypot(r[0]!, r[1]!, r[2]!) || 1;
+    return [r[0]! / l, r[1]! / l, r[2]! / l];
+  };
+  const maillage = (im: number, m: M4, nom = '') => {
+    // 6.112 : une voile déployée (« Voile.2… ») ou serrée (« Ferlee.2… ») : son ordre, et un groupe par voile.
+    const mv = /^(voile|ferlee)[ ._-]*(\d)/i.exec(nom);
+    const codeVoile = mv ? (mv[1]!.toLowerCase() === 'voile' ? 1 : -1) * (++groupes * 4 + Math.min(3, Math.max(1, Number(mv[2])))) : 0;
     for (const pr of json.meshes?.[im]?.primitives ?? []) {
       if ((pr.mode ?? 4) !== 4 || pr.attributes.POSITION === undefined) continue;
       const pos = lire(pr.attributes.POSITION).v;
+      const normales = pr.attributes.NORMAL !== undefined ? lire(pr.attributes.NORMAL).v : undefined;
+      if (!normales) avecNormales = false;
       const coul = pr.attributes.COLOR_0 !== undefined ? lire(pr.attributes.COLOR_0) : undefined;
       const mat = pr.material !== undefined ? json.materials?.[pr.material] : undefined;
       const base = mat?.pbrMetallicRoughness?.baseColorFactor ?? [0.8, 0.8, 0.8, 1];
@@ -167,6 +195,7 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
         let r = 0, g = 0, b = 0;
         for (const i of s) {
           p.push(...poser(m, pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!));
+          if (normales) nor.push(...tournerN(m, normales[i * 3]!, normales[i * 3 + 1]!, normales[i * 3 + 2]!));
           if (coul) {
             r += coul.v[i * coul.n]!;
             g += coul.v[i * coul.n + 1]!;
@@ -178,6 +207,7 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
         if (sorte === 2 && !coul) c.push(ecran(Math.min(1, em[0]!)), ecran(Math.min(1, em[1]!)), ecran(Math.min(1, em[2]!)));
         else c.push(ecran(coul ? (r / 3) * base[0]! : base[0]!), ecran(coul ? (g / 3) * base[1]! : base[1]!), ecran(coul ? (b / 3) * base[2]! : base[2]!));
         k.push(sorte);
+        voile.push(codeVoile);
       }
     }
   };
@@ -187,7 +217,7 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
     const n = json.nodes?.[i];
     if (!n) return;
     const m = mult(parent, trs(n));
-    if (n.mesh !== undefined) maillage(n.mesh, m);
+    if (n.mesh !== undefined) maillage(n.mesh, m, n.name ?? '');
     // 6.98 : une caméra (ou un objet nommé « Vue… ») : un point de vue ; elle regarde vers son -Z.
     if (n.camera !== undefined || /^vue/i.test(n.name ?? '')) {
       const d = [-m[8]!, -m[9]!, -m[10]!];
@@ -200,7 +230,14 @@ export function lireGltf(json: Gltf, binaire?: Uint8Array, fichiers: Record<stri
   if (scene?.nodes?.length) for (const i of scene.nodes) noeud(i, IDENTITE);
   else if (json.nodes?.length) json.nodes.forEach((_, i) => noeud(i, IDENTITE));
   else (json.meshes ?? []).forEach((_, i) => maillage(i, IDENTITE));
-  return { p: new Float32Array(p), c: new Float32Array(c), ...(k.some((x) => x) ? { k: Uint8Array.from(k) } : {}), ...(vues.length ? { vues } : {}) };
+  return {
+    p: new Float32Array(p),
+    c: new Float32Array(c),
+    ...(k.some((x) => x) ? { k: Uint8Array.from(k) } : {}),
+    ...(vues.length ? { vues } : {}),
+    ...(avecNormales && nor.length === p.length ? { n: new Float32Array(nor) } : {}),
+    ...(voile.some((x) => x) ? { voile: Int16Array.from(voile) } : {}),
+  };
 }
 
 /** Un .glb : son en-tête, son morceau JSON, son morceau binaire. */
@@ -312,6 +349,7 @@ export function reduire(t: Triangles, cible: number): Triangles {
     const p: number[] = [];
     const c: number[] = [];
     const k: number[] = [];
+    const vo: number[] = [];
     const vus = new Set<string>();
     for (let tri = 0; tri < n; tri++) {
       const ks = [cle(tri * 9), cle(tri * 9 + 3), cle(tri * 9 + 6)];
@@ -325,8 +363,10 @@ export function reduire(t: Triangles, cible: number): Triangles {
       }
       c.push(t.c[tri * 3]!, t.c[tri * 3 + 1]!, t.c[tri * 3 + 2]!);
       k.push(t.k?.[tri] ?? 0);
+      vo.push(t.voile?.[tri] ?? 0);
     }
-    return { p: new Float32Array(p), c: new Float32Array(c), ...(t.k ? { k: Uint8Array.from(k) } : {}) };
+    // (Les normales lisses ne survivent pas à cette réduction-là : ses triangles sont neufs.)
+    return { p: new Float32Array(p), c: new Float32Array(c), ...(t.k ? { k: Uint8Array.from(k) } : {}), ...(t.voile ? { voile: Int16Array.from(vo) } : {}) };
   };
   let bas = 4;
   let haut = 1024;
@@ -375,20 +415,32 @@ export function poser(t: Triangles, longueur = LONGUEUR_MODELE): Triangles {
 
 /** Tourner d'un quart de tour : autour de l'axe vertical (la proue change de côté), ou pour redresser (Z en haut). */
 export function tourner(t: Triangles, axe: 'vertical' | 'redresser'): Triangles {
-  const p = new Float32Array(t.p.length);
-  for (let i = 0; i < t.p.length; i += 3) {
-    const [x, y, z] = [t.p[i]!, t.p[i + 1]!, t.p[i + 2]!];
-    if (axe === 'vertical') p.set([z, y, -x], i);
-    else p.set([x, z, -y], i);
-  }
-  return { ...t, p };
+  const quart = (v: Float32Array) => {
+    const o = new Float32Array(v.length);
+    for (let i = 0; i < v.length; i += 3) {
+      const [x, y, z] = [v[i]!, v[i + 1]!, v[i + 2]!];
+      if (axe === 'vertical') o.set([z, y, -x], i);
+      else o.set([x, z, -y], i);
+    }
+    return o;
+  };
+  return { ...t, p: quart(t.p), ...(t.n ? { n: quart(t.n) } : {}) };
 }
 
 /** Le modèle tel que la fiche le garde (arrondi au centième, couleurs en entiers). */
 export function compacter(nom: string, t: Triangles): Modele3D {
   const e: number[] = [];
   t.k?.forEach((x, i) => x === 2 && e.push(i));
-  return { nom, p: Array.from(t.p, (x) => Math.round(x * 100) / 100), c: Array.from(t.c, (x) => Math.round(Math.min(1, Math.max(0, x)) * 255)), ...(e.length ? { e } : {}) };
+  const vo: number[] = [];
+  t.voile?.forEach((x, i) => x && vo.push(i, x));
+  return {
+    nom,
+    p: Array.from(t.p, (x) => Math.round(x * 100) / 100),
+    c: Array.from(t.c, (x) => Math.round(Math.min(1, Math.max(0, x)) * 255)),
+    ...(e.length ? { e } : {}),
+    ...(t.n ? { n: Array.from(t.n, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 127)) } : {}),
+    ...(vo.length ? { vo } : {}),
+  };
 }
 export function deplier(m: Modele3D): Triangles {
   const t: Triangles = { p: Float32Array.from(m.p), c: Float32Array.from(m.c, (x) => x / 255) };
@@ -397,12 +449,19 @@ export function deplier(m: Modele3D): Triangles {
     for (const i of m.e) k[i] = 2;
     t.k = k;
   }
+  if (m.n?.length === m.p.length) t.n = Float32Array.from(m.n, (x) => x / 127);
+  if (m.vo?.length) {
+    const v = new Int16Array(m.c.length / 3);
+    for (let i = 0; i + 1 < m.vo.length; i += 2) v[m.vo[i]!] = m.vo[i + 1]!;
+    t.voile = v;
+  }
   return t;
 }
 
 // ------------------------------------------------------------------ au format de la Nef, et en .glb
 
-/** Au format de la Nef (position, normale, couleur, lueur, rotation) : une normale par triangle. */
+/** Au format de la Nef (position, normale, couleur, lueur, rotation) : une normale par triangle (6.112 : ou par
+ * sommet, si le modèle en a). */
 export function versNef(t: Triangles): Float32Array {
   const n = nbTriangles(t);
   const o = new Float32Array(n * 33);
@@ -416,8 +475,13 @@ export function versNef(t: Triangles): Float32Array {
     const l = Math.hypot(...nr) || 1;
     for (let k = 0; k < 3; k++) {
       const s = [a, b, c][k]!;
+      // 6.112 : la normale du sommet, si le fichier la donne (un ombrage lisse) ; sinon celle du triangle.
+      const j = i * 9 + k * 3;
+      // (Du même côté que le triangle : les moteurs retournent la normale des faces vues de dos.)
+      const sens = t.n && t.n[j]! * nr[0]! + t.n[j + 1]! * nr[1]! + t.n[j + 2]! * nr[2]! < 0 ? -1 : 1;
+      const ns = t.n ? [t.n[j]! * sens, t.n[j + 1]! * sens, t.n[j + 2]! * sens] : [nr[0]! / l, nr[1]! / l, nr[2]! / l];
       // 6.100 : un triangle émissif luit (la lueur de la Nef).
-      o.set([s[0]!, s[1]!, s[2]!, nr[0]! / l, nr[1]! / l, nr[2]! / l, t.c[i * 3]!, t.c[i * 3 + 1]!, t.c[i * 3 + 2]!, t.k?.[i] === 2 ? 1 : 0, 0], (i * 3 + k) * 11);
+      o.set([s[0]!, s[1]!, s[2]!, ns[0]!, ns[1]!, ns[2]!, t.c[i * 3]!, t.c[i * 3 + 1]!, t.c[i * 3 + 2]!, t.k?.[i] === 2 ? 1 : 0, 0], (i * 3 + k) * 11);
     }
   }
   return o;
@@ -619,4 +683,23 @@ export function foyersEmissifs(t: Triangles): { centres: [number, number, number
   const dMoy = centres.reduce((s2, c) => s2 + c.d, 0) / centres.length;
   const n = pts.length;
   return { centres: centres.map((c) => c.c), taille: Math.max(1.5, Math.min(8, taches.length === 5 && cases.size > 5 ? (x1 - x0) / 5 * 0.9 : dMoy * 0.9 + pas)), couleur: [r / n, g / n, b / n] };
+}
+
+/** 6.112 : un navire au mouillage : sans ses voiles déployées (ses voiles serrées restent sur leurs vergues). */
+export function auMouillage(t: Triangles): Triangles {
+  if (!t.voile?.some((x) => x > 0)) return t;
+  const garde: number[] = [];
+  t.voile.forEach((x, i) => x <= 0 && garde.push(i));
+  const pris = <T extends Float32Array | Uint8Array | Int16Array>(a: T, pas: number, F: new (n: number) => T): T => {
+    const o = new F(garde.length * pas);
+    garde.forEach((i, j) => o.set(a.subarray(i * pas, i * pas + pas), j * pas));
+    return o;
+  };
+  return {
+    p: pris(t.p, 9, Float32Array),
+    c: pris(t.c, 3, Float32Array),
+    ...(t.k ? { k: pris(t.k, 1, Uint8Array) } : {}),
+    ...(t.n ? { n: pris(t.n, 9, Float32Array) } : {}),
+    voile: pris(t.voile, 1, Int16Array),
+  };
 }

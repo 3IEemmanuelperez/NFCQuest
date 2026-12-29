@@ -77,7 +77,8 @@ export function aBordDuVoyage(nat: Nature, v: Pick<Vehicule, 'id' | 'famille' | 
   // En montagne, on part en vol, au-dessus du point A (sans altitude donnée, le moteur prend celle de croisière).
   const enVol = terrain === 'montagnes';
   const enLAir = { x: pays.a.x + 0.5, y: pays.a.y + 0.5, cap: pays.dir, pose: false };
-  if (v.famille === 'terrestre') return { ...pays, auVolant: { perso: v.id, x: pays.px, y: pays.py, cap: pays.dir } };
+  // Au volant : là où le dirigeable se serait posé (un terrain plat, vers l'intérieur des terres).
+  if (v.famille === 'terrestre') return { ...pays, auVolant: { perso: v.id, x: nat.zep?.x ?? pays.px, y: nat.zep?.y ?? pays.py, cap: nat.zep?.cap ?? pays.dir } };
   if (v.famille === 'avion') return { ...pays, aBordAvion: true, av: enVol ? enLAir : placerAvion(nat), ...(perso ? { avionPerso: v.id } : {}) };
   const style: StyleDirigeable = perso ? (v.famille === 'spatial' ? 'questerprise' : 'moderne') : (STYLE_ORIGINE[v.id] ?? (v.famille === 'spatial' ? 'questerprise' : 'moderne'));
   const zep = enVol ? enLAir : { ...(nat.zep ?? { x: pays.px, y: pays.py, cap: pays.dir }), pose: true };

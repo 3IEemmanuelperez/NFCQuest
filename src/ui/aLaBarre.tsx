@@ -484,6 +484,9 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
   // 6.109 : ses navires du Garage qui ont un modèle 3D (on les prend à la barre, à l'arrêt).
   const [naviresPerso, setNaviresPerso] = useState<VaisseauPerso[]>([]);
   const persoBarre = nav.navirePerso && (nav.navire ?? 'galion') === 'galion' ? naviresPerso.find((p) => p.id === nav.navirePerso) : undefined;
+  // 6.112 : la caméra recule et monte avec la taille de son propre navire (réglée pour le galion, d'une quarantaine de mètres).
+  const echelleCam = useRef(1);
+  echelleCam.current = persoBarre ? Math.max(0.45, Math.min(2.5, persoBarre.longueur / 40)) : 1;
   useEffect(() => {
     void chargerVaisseauxPerso(base, ['navire']).then(setNaviresPerso);
   }, []);
@@ -615,7 +618,7 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
       const regard = camCap + o.yaw;
       const fx = Math.sin(regard);
       const fz = -Math.cos(regard);
-      const dist = 52;
+      const dist = 52 * echelleCam.current;
       let camX = n.x - fx * dist;
       let camZ = n.y - fz * dist;
       // La houle sous le navire : il pilonne, tangue, roule ; il gîte un peu sous la toile et dans les virages.
@@ -695,9 +698,9 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
       }
       const scene: Scene = {
         t: s,
-        camH: dedansVue ? dedansVue.h : 15,
+        camH: dedansVue ? dedansVue.h : 15 * echelleCam.current,
         off: [((camX % 2048) + 2048) % 2048, ((camZ % 2048) + 2048) % 2048],
-        avant: dedansVue ? dedansVue.avant : [fx * dist + fx * 8, 5.5 - 15, fz * dist + fz * 8],
+        avant: dedansVue ? dedansVue.avant : [fx * dist + fx * 8, 5.5 - 15 * echelleCam.current, fz * dist + fz * 8],
         ...(dedansVue ? { champ: dedansVue.champ, interieur: true } : {}),
         soleil: as.dir,
         ...(cr ? { cielReel: cr } : {}),

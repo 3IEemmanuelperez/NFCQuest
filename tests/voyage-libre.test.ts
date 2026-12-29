@@ -63,7 +63,7 @@ describe('6.111 · le vrai voyage', () => {
     expect(vaisseau.vaisseauPerso).toBe('mon-vaisseau');
     expect(vaisseau.zepStyle).toBe('questerprise');
     const auto = aBordDuVoyage(nat, { id: 'ma-voiture', famille: 'terrestre' }, 'campagne');
-    expect(auto.auVolant).toEqual({ perso: 'ma-voiture', x: nat.px, y: nat.py, cap: nat.dir });
+    expect(auto.auVolant).toEqual({ perso: 'ma-voiture', x: nat.zep!.x, y: nat.zep!.y, cap: nat.zep!.cap });
   });
 
   it('le bord : seulement si l’on va vers lui ; et l’on entre de l’autre côté', () => {

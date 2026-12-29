@@ -1602,7 +1602,8 @@ export const CHAPITRES: Chapitre[] = [
             <strong>📐 Les modèles 3D à leur taille réelle</strong> (6.97) : à l’import d’un modèle 3D, une case « Garder la taille
             réelle du fichier (en mètres) ». Cochée, le vaisseau garde la taille qu’il a dans Blender, au lieu d’être remis à la
             taille d’un véhicule (75 m) ; la fiche affiche sa longueur, à côté de celle de la Questaberge (97 m). Dans les
-            cinématiques, la caméra recule d’autant pour le montrer en entier.
+            cinématiques, la caméra recule d’autant pour le montrer en entier. Depuis la 6.112, pour une voiture ou un navire,
+            la case est cochée d’office.
           </li>
           <li>
             <strong>🚪 L’intérieur de son vaisseau</strong> (6.98) : au Garage, sur la fiche d’un vaisseau à soi, sous son modèle 3D,
@@ -1660,6 +1661,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Le vrai voyage (6.111, Bêta) :</strong> dans le Garage, la fiche d'un véhicule propose désormais « 🧭 Voyager » : on choisit où aller (la campagne, les montagnes, le désert ; la mer pour un navire ; l'espace pour un vaisseau) et pour combien de temps, en temps réel (30 min, 1 h, 2 h, 4 h, 8 h ou sans limite), puis « Partir ». On est aussitôt à bord, sans donjon à créer : l'avion au bout de sa piste, le dirigeable amarré, le véhicule au volant ; en montagne, on part en vol. Le monde ne s'arrête plus : juste avant le bord d'un pays (plus de 5 km de côté), un autre du même terrain s'ouvre et l'on y continue sur sa lancée, à la même allure et à la même hauteur ; en voiture, arrêté par une côte près du bord, on passe aussi au suivant. Sous la vue, le temps de voyage, le numéro du pays et ce qui reste ; « 🏁 Terminer le voyage » quand on veut. À la fin de la durée, un rappel : continuer encore autant, ou terminer ; le Journal note le départ et la fin. « Sortir » ramène au Garage, d'où l'on reprend le voyage là où on l'a laissé. Et l'on vole enfin au ras : jusqu'à 15 m en avion (20 m en dirigeable), au-dessus du sol, de l'eau ou de la cime des arbres, dans toute la Nature. Sans la Bêta, « Voyager avec » ouvre toujours le badge Route.
+          </li>
+          <li>
+            <strong>Des voitures et des navires qui ont fière allure, et des voiles à hisser (6.112) :</strong> les modèles 3D importés gardent leur ombrage lisse quand le fichier le donne (les carrosseries et les coques ne sont plus en facettes), et les arêtes vives restent vives. À la barre d'un navire importé, la caméra recule et monte avec sa taille : on ne se retrouve plus collé à sa poupe (c'était ce qui faisait croire à une coque trouée). Ses voiles, si le fichier en a, se hissent avec l'allure, comme celles du galion : ▲ les monte, ordre par ordre (les basses voiles et le foc, puis les huniers), ▼ les redescend, et les voiles serrées sur leurs vergues disparaissent quand on les déploie. Dans Blender, il suffit de nommer les objets « Voile.1… », « Voile.2… » (déployées) et « Ferlee.1… » (serrées), le chiffre étant l'allure où elles se hissent ; au Garage, l'aperçu montre le navire au mouillage. Au volant, la caméra suit le véhicule de plus près et plus bas, à son échelle, et le véhicule est bien trouvé dès le départ (il n'était parfois pas encore chargé, et la caméra se retrouvait dedans) ; on ne roule plus dans l'eau peu profonde, et le véhicule attend toujours sur la terre ferme.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

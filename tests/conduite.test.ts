@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { METRES_PAR_CASE, nouvelleNature, obstacleEn } from '../src/domaine/nature';
-import { ALLURES_ROUTE, bloqueEn } from '../src/ui/conduite';
+import { ALLURES_ROUTE, bloqueEn, routePres } from '../src/ui/conduite';
 import { nefVersGalion } from '../src/ui/marine';
 
 describe('6.109 · tous les véhicules du Garage se pilotent', () => {
   it('au volant : l’eau et la roche arrêtent, la terre ferme laisse passer', () => {
     const nat = nouvelleNature(hasardAGraine(4), 65)!;
-    // Le départ est sur la terre ferme.
-    expect(bloqueEn(nat, nat.px * METRES_PAR_CASE, nat.py * METRES_PAR_CASE)).toBeUndefined();
+    // Le départ (6.112 : le plus proche où l'on peut rouler) est sur la terre ferme, hors de l'eau.
+    const dep = routePres(nat, nat.px, nat.py);
+    expect(bloqueEn(nat, dep.x * METRES_PAR_CASE, dep.y * METRES_PAR_CASE)).toBeUndefined();
     // Une case d'eau, s'il y en a une, arrête ; au désert, jamais.
     let eau: [number, number] | undefined;
     for (let y = 2; y < nat.n - 2 && !eau; y++) for (let x = 2; x < nat.n - 2 && !eau; x++) if (obstacleEn(nat.hm, nat.n, x + 0.5, y + 0.5) === 'eau') eau = [x + 0.5, y + 0.5];

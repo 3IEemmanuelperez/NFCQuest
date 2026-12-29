@@ -44,7 +44,7 @@ import { t } from '../i18n';
 import { CarteNaturePlein } from './carteNature';
 import { ChoixEnvol, journalEmbarque } from './zeppelin';
 import { EcranBivouac } from './bivouac';
-import { ChoixConduite } from './conduite';
+import { ChoixConduite, routePres } from './conduite';
 import { vaisseauPerso } from './vaisseauxPerso';
 import { Bouton } from './commun';
 import { engagerCreature } from './melee';
@@ -790,7 +790,9 @@ export function PartieNature({
   const [conduire, setConduire] = useState(false);
   const auVolant = async (id: string) => {
     setConduire(false);
-    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, auVolant: { perso: id, x: nat.px, y: nat.py, cap: nat.dir } } });
+    // 6.112 : le véhicule attend là où l'on peut rouler, au plus près.
+    const ici = routePres(nat, nat.px, nat.py);
+    const x = await enregistrerDonjon(base, { ...d, nature: { ...d.nature!, auVolant: { perso: id, x: ici.x, y: ici.y, cap: nat.dir } } });
     void noterDonjon(base, t('conduite.journalMonte', { nom: vaisseauPerso(id)?.nom ?? '' }), 'lieu');
     onEmbarquer?.(x, 'zep');
   };

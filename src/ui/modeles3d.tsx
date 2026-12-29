@@ -23,6 +23,7 @@ import {
   versGlb,
   versNef,
   type Triangles,
+  auMouillage,
 } from '../domaine/modele3d';
 import { enregistrerVehicule, type Vehicule } from '../domaine/vehicules';
 import { VisiteInterieur3D } from './visiteInterieur3d';
@@ -134,7 +135,8 @@ function Toile3D({ triangles }: { triangles: Triangles }) {
   useEffect(() => {
     const c = toile.current;
     if (!c || !nbTriangles(triangles)) return;
-    const faces = versNef(triangles);
+    // 6.112 : un navire s'y montre au mouillage (ses voiles serrées).
+    const faces = versNef(auMouillage(triangles));
     let nef: Nef | undefined;
     try {
       nef = armerNef(c, undefined, { faces, sorties: [], metal: 1, soleil: [0.35, 0.7, 0.62] });
@@ -239,7 +241,10 @@ export function PanneauModele3D({ v, onChange }: { v: Vehicule; onChange: (v: Ve
       // Laisser l'écran respirer avant la réduction (elle peut prendre un moment).
       await new Promise((ok) => setTimeout(ok, 30));
       const reduit = n > TRIANGLES_MAX ? reduire(brut, TRIANGLES_VISES) : brut;
-      setEnCours({ nom: principal.name, t: poser(reduit), avant: n, metres: plusLongCote(reduit), reelle: false });
+      // 6.112 : une voiture ou un navire garde d'office sa taille réelle (le fichier est en mètres), si elle est plausible.
+      const metres = plusLongCote(reduit);
+      const reelle = (v.famille === 'terrestre' || v.famille === 'navire') && metres >= 1 && metres <= 400;
+      setEnCours({ nom: principal.name, t: poser(reduit, reelle ? metres / METRES_PAR_UNITE : LONGUEUR_MODELE), avant: n, metres, reelle });
     } catch (e) {
       setErreur(messageErreur(e));
     } finally {

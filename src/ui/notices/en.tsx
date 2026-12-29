@@ -1562,7 +1562,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>📐 3D models at their real size</strong> (6.97): when importing a 3D model, a “Keep the file’s real size (in
             metres)” box. Ticked, the ship keeps the size it has in Blender instead of being reset to the size of a vehicle
             (75 m); its sheet shows its length, next to the Questaberge’s (97 m). In the cinematics, the camera pulls back
-            accordingly to show it whole.
+            accordingly to show it whole. Since 6.112, for a car or a ship, the box is ticked from the start.
           </li>
           <li>
             <strong>🚪 Your ship’s interior</strong> (6.98): in the Garage, on the sheet of a ship of your own, below its 3D model,
@@ -1619,6 +1619,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>The real journey (6.111, Beta):</strong> in the Garage, a vehicle's sheet now offers “🧭 Travel”: choose where to go (the countryside, the mountains, the desert; the sea for a ship; space for a spaceship) and for how long, in real time (30 min, 1 h, 2 h, 4 h, 8 h or no limit), then “Set off”. You are on board at once, with no dungeon to create: the plane at the end of its runway, the airship moored, the vehicle at the wheel; in the mountains, you start in flight. The world no longer ends: just before the edge of a land (over 5 km across), another of the same terrain opens and you carry on into it, at the same pace and the same height; by car, stopped by a coast near the edge, you also move on to the next one. Under the view: the travel time, the number of the land and what is left; “🏁 End the journey” whenever you like. At the end of the duration, a reminder: carry on for as long again, or stop; the Journal notes the departure and the end. “Leave” takes you back to the Garage, where you resume the journey where you left it. And at last you can fly low: down to 15 m by plane (20 m by airship), above the ground, the water or the treetops, all over the Nature. Without the Beta, “Travel with it” still opens the Road badge.
+          </li>
+          <li>
+            <strong>Cars and ships that look the part, and sails to hoist (6.112):</strong> imported 3D models keep their smooth shading when the file provides it (bodies and hulls are no longer faceted), and sharp edges stay sharp. At the helm of an imported ship, the camera pulls back and rises with its size: you no longer end up stuck against its stern (that is what made the hull look full of holes). Its sails, if the file has any, are hoisted with the pace, like the galleon's: ▲ raises them, rank by rank (the courses and the jib, then the topsails), ▼ lowers them again, and the sails furled on their yards disappear when they are set. In Blender, simply name the objects “Voile.1…”, “Voile.2…” (set) and “Ferlee.1…” (furled), the number being the pace at which they are hoisted; in the Garage, the preview shows the ship at anchor. At the wheel, the camera follows the vehicle closer and lower, at its scale, and the vehicle is found right from the start (it was sometimes not loaded yet, and the camera ended up inside it); you no longer drive through shallow water, and the vehicle always waits on dry land.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

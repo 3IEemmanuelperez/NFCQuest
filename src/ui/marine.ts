@@ -4,6 +4,7 @@
 // les nuages. Puis les maillages, avec leur profondeur : les îles (la courbure de la Terre les fait monter de
 // l'horizon), les navires, l'ancre ; et le gréement en fils. Tout est placé par rapport à la caméra (la mer fait
 // 160 km : les flottants y perdraient leur précision).
+import { ordreVoile } from '../domaine/modele3d';
 import type { CielReel } from '../domaine/cielReel';
 import { armerCielReel } from './cielGL';
 import { ANNEAU_QUESTANILUS, AXE_QUESTANILUS, construireAnneauQuestanilus, construireHeliceQuestanilus, construireQuestanilus, HELICE_QUESTANILUS } from './questanilus';
@@ -13,7 +14,7 @@ import { vaisseauPerso } from './vaisseauxPerso';
 
 /** 6.109 : un navire du Garage, du format de la Nef à celui du galion (x tribord, y haut, z proue ; 14 nombres par
  * sommet), en mètres, la quille un peu sous l'eau : un cinquième de sa hauteur. */
-export function nefVersGalion(f: Float32Array, k = 1.25): Float32Array {
+export function nefVersGalion(f: Float32Array, k = 1.25, voiles?: Int16Array): Float32Array {
   const n = f.length / 11;
   const o = new Float32Array(n * FLOTTANTS);
   let bas = Infinity;
@@ -23,9 +24,39 @@ export function nefVersGalion(f: Float32Array, k = 1.25): Float32Array {
     haut = Math.max(haut, f[i * 11 + 1]! * k);
   }
   const tirant = bas + (haut - bas) * 0.2;
+  // 6.112 : chaque voile déployée : son haut (la vergue) et sa largeur, pour la hisser et la gonfler comme celles du
+  // galion ; une voile serrée disparaît quand la sienne est hissée.
+  const groupes = new Map<number, { haut: number; bas: number; g: number; d: number; avant: number; arriere: number }>();
+  if (voiles)
+    for (let i = 0; i < n; i++) {
+      const c = voiles[Math.floor(i / 3)]!;
+      if (c <= 0) continue;
+      const q = groupes.get(c) ?? { haut: -Infinity, bas: Infinity, g: Infinity, d: -Infinity, avant: -Infinity, arriere: Infinity };
+      const y = f[i * 11 + 1]! * k - tirant;
+      q.haut = Math.max(q.haut, y);
+      q.bas = Math.min(q.bas, y);
+      q.g = Math.min(q.g, f[i * 11]! * k);
+      q.d = Math.max(q.d, f[i * 11]! * k);
+      q.avant = Math.max(q.avant, f[i * 11 + 2]! * k);
+      q.arriere = Math.min(q.arriere, f[i * 11 + 2]! * k);
+      groupes.set(c, q);
+    }
   for (let i = 0; i < n; i++) {
     const s = i * 11;
-    o.set([f[s]! * k, f[s + 1]! * k - tirant, f[s + 2]! * k, f[s + 3]!, f[s + 4]!, f[s + 5]!, f[s + 6]!, f[s + 7]!, f[s + 8]!, f[s + 9]! > 0 ? Math.min(1, f[s + 9]! * 0.8) : 0, 0, 0, 0, 0], i * FLOTTANTS);
+    const x = f[s]! * k;
+    const y = f[s + 1]! * k - tirant;
+    let ext: [number, number, number, number] = [0, 0, 0, 0];
+    const c = voiles?.[Math.floor(i / 3)] ?? 0;
+    if (c > 0) {
+      const q = groupes.get(c)!;
+      const h = Math.max(0.01, q.haut - q.bas);
+      // Une voile carrée (plus large que longue) se gonfle vers l'avant ; un foc, non (son creux est déjà là).
+      const carree = q.d - q.g > q.avant - q.arriere;
+      const u = (x - q.g) / Math.max(0.01, q.d - q.g);
+      const v = (q.haut - y) / h;
+      ext = [ordreVoile(c), q.haut, carree ? Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.15 + 0.85 * v)) * h * 0.08 : 0, 0];
+    } else if (c < 0) ext = [-ordreVoile(c), 0, 0, 0];
+    o.set([x, y, f[s + 2]! * k, f[s + 3]!, f[s + 4]!, f[s + 5]!, f[s + 6]!, f[s + 7]!, f[s + 8]!, f[s + 9]! > 0 ? Math.min(1, f[s + 9]! * 0.8) : 0, ...ext], i * FLOTTANTS);
   }
   return o;
 }
@@ -191,6 +222,8 @@ void main() {
     p.y = aExt.y - (aExt.y - p.y) * max(h, 0.05);
     p.z += aExt.z * h * uVent * (0.85 + 0.15 * sin(uT * 0.9 + p.y * 0.3));
   }
+  // 6.112 : une voile serrée (d'un navire importé) s'efface quand la sienne est hissée (sous la mer : rien ne se voit).
+  if (aExt.x < -0.5 && clamp(uAllure + aExt.x + 1.0, 0.0, 1.0) > 0.5) p.y = -1000.0;
   if (aExt.w > 0.0) {
     float w = aExt.w;
     p.x += sin(uT * 7.0 - w * 7.0 + p.y * 0.8) * w * 0.45;
@@ -389,7 +422,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
     if (!persos.has(id)) {
       const p = vaisseauPerso(id);
       if (!p) return undefined;
-      persos.set(id, tampon(nefVersGalion(p.faces)));
+      persos.set(id, tampon(nefVersGalion(p.faces, 1.25, p.voiles)));
     }
     return persos.get(id);
   };
@@ -537,7 +570,8 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
         // 6.109 : son propre navire, tel qu'importé (ni voiles du galion, ni pavillon).
         const perso = n.perso ? persoDe(n.perso) : undefined;
         if (perso) {
-          dessinerMaille(perso, modeles[i]!, 0);
+          // 6.112 : ses voiles se hissent avec l'allure, comme celles du galion.
+          dessinerMaille(perso, modeles[i]!, n.allure);
           return;
         }
         dessinerMaille(n.corsaire ? corsaireDe().coque : coque, modeles[i]!, n.allure);

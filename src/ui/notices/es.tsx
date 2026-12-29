@@ -1605,7 +1605,7 @@ export const CHAPITRES: Chapitre[] = [
             <strong>📐 Los modelos 3D a su tamaño real</strong> (6.97): al importar un modelo 3D, una casilla «Conservar el tamaño
             real del archivo (en metros)». Marcada, la nave conserva el tamaño que tiene en Blender, en vez de ajustarse al de
             un vehículo (75 m); su ficha muestra su longitud, junto a la de la Questaberge (97 m). En las cinemáticas, la cámara
-            retrocede lo necesario para mostrarla entera.
+            retrocede lo necesario para mostrarla entera. Desde la 6.112, para un coche o un navío, la casilla viene marcada.
           </li>
           <li>
             <strong>🚪 El interior de tu nave</strong> (6.98): en el Garaje, en la ficha de una nave propia, bajo su modelo 3D, un
@@ -1663,6 +1663,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>El viaje de verdad (6.111, Beta):</strong> en el Garaje, la ficha de un vehículo ofrece ahora «🧭 Viajar»: se elige adónde ir (la campiña, las montañas, el desierto; el mar para un navío; el espacio para una nave) y por cuánto tiempo, en tiempo real (30 min, 1 h, 2 h, 4 h, 8 h o sin límite), y luego «Partir». Se está a bordo enseguida, sin mazmorra que crear: el avión al final de su pista, el dirigible amarrado, el vehículo al volante; en la montaña, se sale en vuelo. El mundo ya no se acaba: justo antes del borde de un país (más de 5 km de lado), se abre otro del mismo terreno y se sigue en él con el mismo impulso, al mismo ritmo y a la misma altura; en coche, detenido por una costa cerca del borde, también se pasa al siguiente. Bajo la vista, el tiempo de viaje, el número del país y lo que queda; «🏁 Terminar el viaje» cuando se quiera. Al final de la duración, un aviso: seguir otro tanto o terminar; el Diario anota la salida y el final. «Salir» lleva de vuelta al Garaje, desde donde se reanuda el viaje donde se dejó. Y por fin se vuela a ras: hasta 15 m en avión (20 m en dirigible), sobre el suelo, el agua o las copas de los árboles, en toda la Naturaleza. Sin la Beta, «Viajar con él» sigue abriendo la insignia Camino.
+          </li>
+          <li>
+            <strong>Coches y navíos con buena planta, y velas que izar (6.112):</strong> los modelos 3D importados conservan su sombreado suave cuando el archivo lo da (las carrocerías y los cascos ya no salen facetados), y las aristas vivas siguen vivas. Al timón de un navío importado, la cámara retrocede y sube según su tamaño: ya no se queda pegada a su popa (era lo que hacía creer que el casco estaba lleno de agujeros). Sus velas, si el archivo las tiene, se izan con el ritmo, como las del galeón: ▲ las sube, orden por orden (las velas bajas y el foque, luego las gavias), ▼ las baja, y las velas aferradas en sus vergas desaparecen al desplegarlas. En Blender, basta con nombrar los objetos «Voile.1…», «Voile.2…» (desplegadas) y «Ferlee.1…» (aferradas), siendo la cifra el ritmo al que se izan; en el Garaje, la vista previa muestra el navío fondeado. Al volante, la cámara sigue el vehículo más de cerca y más baja, a su escala, y el vehículo se encuentra desde la salida (a veces aún no estaba cargado y la cámara quedaba dentro); ya no se circula por aguas poco profundas, y el vehículo siempre espera en tierra firme.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
