@@ -39,6 +39,7 @@ import {
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Bouton } from './commun';
+import { cielActuel } from './cielVivant';
 import { DuelNavalJeu } from './duelNaval';
 import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
@@ -330,6 +331,8 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     if (!c) return;
     const moteur = armerDuel(c);
     if (!moteur) return;
+    // 6.124 : dans l'espace, nos vraies étoiles (si le vrai ciel est allumé dans les Réglages).
+    const cielEspace = cielActuel();
     let id = 0;
     let dernierSon = 0;
     const boucle = () => {
@@ -419,6 +422,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
       const ecran = moteur.dessiner(
         {
           decor,
+          ...(decor === 'espace' && cielEspace ? { cielReel: cielEspace } : {}),
           camera,
           vaisseaux: [
             { repere: reps[0], style: reglage.styles[0] },

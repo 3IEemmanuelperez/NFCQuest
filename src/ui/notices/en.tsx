@@ -1657,6 +1657,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>The naval duel (6.123, Beta).</strong> In duels, a third setting: 🌊 the sea. The same game as the air duel (twenty-six secret manoeuvres, played at the same time, against the computer, two players on one phone or each on their own), but with ships: the galleon, the Questacorsaire, or your own from the Garage. A ship of the line (heavy, two gun decks, oak reinforcements rebuilt by the carpenters) or a frigate (nimble, it dodges). You fire from the flanks: the port or starboard battery fires when the other ship passes abeam, then reloads for a turn (🟢 loaded, ⏳ reloading). The wind shifts from turn to turn: on a reach you fly; head to wind you crawl. Raking the other ship (from bow or stern) adds two damage. Three views: behind your ship, on deck, and the map from above (firing arcs, ranges, wind). The cannonade roars, the smoke drifts, stray shot raises plumes of water.
           </li>
           <li>
+            <strong>Our sky, everywhere outdoors (6.124).</strong> The real sky from Settings (the sun in its place, at night our stars, our constellations, the moon and its phase) is now also in the naval duel (at the current time: a night battle is fought under the stars), in the Questacorsaire and Questanilus crossings (at the time of their scene) and in the space duel (our stars, the whole sphere, instead of made-up ones). It was already at the helm, at the wheel, in flight, in Nature and on the Mountain.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

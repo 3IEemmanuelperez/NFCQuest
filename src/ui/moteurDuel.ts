@@ -3,6 +3,8 @@
 // d'origine), les traits des lasers, les éclats des coups. Tout est en mètres.
 import { droiteDe, type Repere, type V3 } from '../domaine/duel';
 import { nefVersAerien } from './aerien';
+import type { CielReel } from '../domaine/cielReel';
+import { armerCielReel } from './cielGL';
 import { vaisseauPerso } from './vaisseauxPerso';
 
 type M4 = Float32Array;
@@ -48,6 +50,8 @@ export interface Eclat {
 export interface SceneDuel {
   /** 6.106 : le décor, l'espace ou le ciel. */
   decor?: 'espace' | 'ciel';
+  /** 6.124 : dans l'espace, notre vrai ciel (ses étoiles, ses constellations) à la place des étoiles inventées. */
+  cielReel?: CielReel;
   camera: CameraDuel;
   vaisseaux: { repere: Repere; style: string }[];
   traits: Trait[];
@@ -245,7 +249,7 @@ void main() { vNdc = aPos; gl_Position = vec4(aPos, 0.999, 1.0); }`;
 const FS_FOND = `
 precision highp float;
 varying vec2 vNdc;
-uniform vec3 uAvant; uniform vec3 uDroite; uniform vec3 uHaut; uniform float uTanX; uniform float uTanY; uniform float uCiel;
+uniform vec3 uAvant; uniform vec3 uDroite; uniform vec3 uHaut; uniform float uTanX; uniform float uTanY; uniform float uCiel; uniform float uReel;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float bruit(vec3 p) {
   vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -302,7 +306,7 @@ void main() {
   float b = dot(d, normalize(vec3(0.3, 0.8, 0.5)));
   float n = bruit(d * 3.0) * 0.55 + bruit(d * 8.0) * 0.3 + bruit(d * 20.0) * 0.15;
   c += mix(vec3(0.16, 0.05, 0.22), vec3(0.04, 0.1, 0.24), n) * exp(-b * b * 9.0) * n * 0.9;
-  c += (etoiles(d, 210.0, 0.93) * 0.8 + etoiles(d, 90.0, 0.968) * 1.2 + etoiles(d, 380.0, 0.9) * 0.4) * mix(vec3(0.8, 0.86, 1.0), vec3(1.0, 0.88, 0.72), h3(floor(d * 210.0)));
+  c += (1.0 - uReel) * (etoiles(d, 210.0, 0.93) * 0.8 + etoiles(d, 90.0, 0.968) * 1.2 + etoiles(d, 380.0, 0.9) * 0.4) * mix(vec3(0.8, 0.86, 1.0), vec3(1.0, 0.88, 0.72), h3(floor(d * 210.0)));
   // Le soleil, au loin.
   vec3 sol = normalize(vec3(0.8, 0.5, -0.3));
   float a = max(dot(d, sol), 0.0);
@@ -379,6 +383,7 @@ export function armerDuel(toile: HTMLCanvasElement): MoteurDuel | undefined {
     return { p, u: (n: string) => (u.has(n) ? u.get(n)! : (u.set(n, gl.getUniformLocation(p, n)), u.get(n)!)), a: (n: string) => gl.getAttribLocation(p, n) };
   };
   const fond = prog(VS_FOND, FS_FOND);
+  const cielReel = armerCielReel(gl);
   const maille = prog(VS_MAILLE, FS_MAILLE);
   const lueur = prog(VS_LUEUR, FS_LUEUR);
   const quad = gl.createBuffer()!;
@@ -441,7 +446,18 @@ export function armerDuel(toile: HTMLCanvasElement): MoteurDuel | undefined {
       gl.uniform1f(fond.u('uTanY'), tanY);
       const enCiel = s.decor === 'ciel' ? 1 : 0;
       gl.uniform1f(fond.u('uCiel'), enCiel);
+      const reel = !enCiel && s.cielReel ? s.cielReel : undefined;
+      gl.uniform1f(fond.u('uReel'), reel ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      // 6.124 : nos étoiles, par-dessus le fond (la nébuleuse, la planète, le soleil restent).
+      if (reel) {
+        delier();
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        cielReel.dessiner(vp, reel, { voile: 1, echelle: Math.min(2, devicePixelRatio || 1), champ: c.champ, H, jour: 0, espace: true });
+        gl.disable(gl.BLEND);
+        delier();
+      }
 
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.DEPTH_BUFFER_BIT);

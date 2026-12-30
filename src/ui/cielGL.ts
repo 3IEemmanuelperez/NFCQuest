@@ -8,7 +8,7 @@ type V3 = [number, number, number];
 
 const VS = `
 attribute vec3 aDir; attribute float aMag; attribute vec3 aCol;
-uniform mat4 uVP; uniform float uEchelle; uniform float uVoile;
+uniform mat4 uVP; uniform float uEchelle; uniform float uVoile; uniform float uEspace;
 varying vec3 vCol; varying float vA;
 void main() {
   vec4 p = uVP * vec4(aDir, 0.0);
@@ -18,7 +18,8 @@ void main() {
   // Plus une étoile est faible, plus elle s'efface au crépuscule ; près de l'horizon, l'air l'éteint.
   float eclat = clamp(0.38 + (5.0 - m) * 0.3, 0.3, 2.0);
   float seuil = smoothstep(0.0, 1.0, uVoile * 1.6 - m * 0.12);
-  vA = eclat * seuil * smoothstep(-0.01, 0.1, aDir.y) * (0.45 + 0.55 * smoothstep(0.0, 0.35, aDir.y));
+  // 6.124 : dans l'espace, pas d'horizon ni d'air : toute la sphère des étoiles.
+  vA = eclat * seuil * mix(smoothstep(-0.01, 0.1, aDir.y) * (0.45 + 0.55 * smoothstep(0.0, 0.35, aDir.y)), 1.0, uEspace);
   vCol = aCol;
 }`;
 const FS = `
@@ -63,7 +64,7 @@ void main() {
 
 export interface MoteurCielReel {
   /** Dessine les astres (à appeler avant le ciel). `voile` : 1 nuit claire, 0 rien ; `echelle` : taille des points. */
-  dessiner(vp: Float32Array, c: CielReel, o: { voile: number; echelle: number; champ: number; H: number; jour: number }): void;
+  dessiner(vp: Float32Array, c: CielReel, o: { voile: number; echelle: number; champ: number; H: number; jour: number; /** 6.124 : dans l'espace (sans horizon). */ espace?: boolean }): void;
 }
 
 export function armerCielReel(gl: WebGLRenderingContext): MoteurCielReel {
@@ -120,6 +121,7 @@ export function armerCielReel(gl: WebGLRenderingContext): MoteurCielReel {
         gl.uniformMatrix4fv(etoiles.u('uVP'), false, vp);
         gl.uniform1f(etoiles.u('uEchelle'), o.echelle);
         gl.uniform1f(etoiles.u('uVoile'), o.voile);
+        gl.uniform1f(etoiles.u('uEspace'), o.espace ? 1 : 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
         lier(etoiles, [
           ['aDir', 3, 0],

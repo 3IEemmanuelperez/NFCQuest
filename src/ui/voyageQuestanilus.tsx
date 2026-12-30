@@ -3,6 +3,7 @@
 // refait surface, et s'arrête. Deux touchers : arrivés (ou partis).
 import { useEffect, useRef } from 'preact/hooks';
 import type { Scene as ScenePaysage } from '../domaine/paysage';
+import { cielALHeure } from './cielVivant';
 import { astres, DUREE_PLONGEE, plongeeQuestanilus } from './aLaBarre';
 import { armerMoteur, type Moteur, type Scene } from './marine';
 import type { SonsVoyage } from './voyageSpatial';
@@ -78,6 +79,8 @@ export function CineQuestanilus({
     grondement?.regler(0.35, 1.5);
     if (sens === 'arrivee') musique?.jouer();
     const as = astres(scene.heure);
+    // 6.124 : notre vrai ciel (ses étoiles, ses constellations), à l'heure de la scène.
+    const cr = cielALHeure(scene.heure);
     let anneau = 0;
     let helice = 0;
     let avant = 0;
@@ -109,6 +112,7 @@ export function CineQuestanilus({
         off: [1024 + s * 0.5, 1024],
         avant: [regard, (10 - 4.5) * (sz / -34), sz],
         soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul,
         zenith: as.zenith,
         horizon: as.horizon,

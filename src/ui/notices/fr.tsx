@@ -1699,6 +1699,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Le duel naval (6.123, Bêta).</strong> Dans les duels, un troisième décor : 🌊 la mer. Le même jeu que le duel aérien (vingt-six manœuvres secrètes, jouées en même temps, contre l’ordinateur, à deux sur un téléphone ou chacun sur le sien), mais avec des navires : le galion, le Questacorsaire, ou les siens du Garage. Un vaisseau de ligne (lourd, deux ponts de canons, des renforts de chêne que les charpentiers refont) ou une frégate (vive, elle esquive). On tire par les flancs : la batterie de bâbord ou de tribord fait feu quand l’autre passe par le travers, puis recharge un tour (🟢 chargée, ⏳ en rechargement). Le vent tourne au fil des tours : largue, on file ; vent debout, on se traîne. Prendre l’autre en enfilade (par l’avant ou l’arrière) ajoute deux dégâts. Trois vues : derrière son navire, sur le pont, et la carte du ciel (les angles de tir, les portées, le vent). La canonnade gronde, la fumée dérive, les boulets perdus lèvent des gerbes.
           </li>
           <li>
+            <strong>Notre ciel, partout dehors (6.124).</strong> Le vrai ciel des Réglages (le soleil à sa place, la nuit nos étoiles, nos constellations, la lune et sa phase) est maintenant aussi dans le duel naval (à l’heure qu’il est : un combat de nuit se livre sous les étoiles), dans les traversées du Questacorsaire et du Questanilus (à l’heure de leur scène) et dans le duel spatial (nos étoiles, toute la sphère, à la place des étoiles inventées). Il y était déjà à la barre, au volant, en vol, en Nature et dans la Montagne.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

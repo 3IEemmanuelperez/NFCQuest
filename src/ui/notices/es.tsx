@@ -1701,6 +1701,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>El duelo naval (6.123, Beta).</strong> En los duelos, un tercer escenario: 🌊 el mar. El mismo juego que el duelo aéreo (veintiséis maniobras secretas, jugadas a la vez, contra el ordenador, dos en un teléfono o cada uno en el suyo), pero con navíos: el galeón, el Questacorsaire, o los tuyos del Garaje. Un navío de línea (pesado, dos puentes de cañones, refuerzos de roble que los carpinteros rehacen) o una fragata (ágil, esquiva). Se dispara por los costados: la batería de babor o de estribor abre fuego cuando el otro pasa por el través, y luego recarga un turno (🟢 cargada, ⏳ recargando). El viento rola de turno en turno: a un largo se vuela; proa al viento se arrastra. Barrer al otro en enfilada (por proa o por popa) añade dos daños. Tres vistas: detrás de tu navío, en cubierta y el mapa desde el cielo (ángulos de tiro, alcances, viento). Retumba el cañoneo, deriva el humo, las balas perdidas levantan columnas de agua.
           </li>
           <li>
+            <strong>Nuestro cielo, en todo el exterior (6.124).</strong> El cielo real de los Ajustes (el sol en su sitio, de noche nuestras estrellas, nuestras constelaciones, la luna y su fase) está ahora también en el duelo naval (a la hora actual: un combate nocturno se libra bajo las estrellas), en las travesías del Questacorsaire y del Questanilus (a la hora de su escena) y en el duelo espacial (nuestras estrellas, toda la esfera, en lugar de estrellas inventadas). Ya estaba al timón, al volante, en vuelo, en la Naturaleza y en la Montaña.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

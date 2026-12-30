@@ -3,6 +3,7 @@
 // voiles dehors, ses fanaux rouges devant lui, puis cargue ses voiles et s'arrête. Deux touchers : arrivés (ou partis).
 import { useEffect, useRef } from 'preact/hooks';
 import type { Scene as ScenePaysage } from '../domaine/paysage';
+import { cielALHeure } from './cielVivant';
 import { astres } from './aLaBarre';
 import { armerMoteur, type Moteur, type Scene } from './marine';
 import type { SonsVoyage } from './voyageSpatial';
@@ -84,6 +85,8 @@ export function CineCorsaire({
     grondement?.regler(0.25, 1.5);
     if (sens === 'arrivee') musique?.jouer();
     const as = astres(scene.heure);
+    // 6.124 : notre vrai ciel (ses étoiles, ses constellations), à l'heure de la scène.
+    const cr = cielALHeure(scene.heure);
     let image = 0;
     const sillage: [number, number, number][] = [];
     const boucle = () => {
@@ -111,6 +114,7 @@ export function CineCorsaire({
         off: [1024 + s * 0.4, 1024],
         avant: [regard, (14 - 3.5) * (pos[2] / -50), pos[2]],
         soleil: as.dir,
+        ...(cr ? { cielReel: cr } : {}),
         coulSoleil: as.coul,
         zenith: as.zenith,
         horizon: as.horizon,

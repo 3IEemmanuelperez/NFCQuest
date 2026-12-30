@@ -38,7 +38,8 @@ import {
 } from '../domaine/duelNaval';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
-import { astres } from './aLaBarre';
+import { astresMaintenant } from './aLaBarre';
+import { cielActuel } from './cielVivant';
 import { Bouton } from './commun';
 import { contexte } from './intemperies';
 import { armerMoteur, hauteurMer, type Moteur, type NavireScene, type Scene } from './marine';
@@ -422,7 +423,9 @@ function PartieNavale({ reglage, onReglage, onSortir }: { reglage: ReglageNaval;
           }
         });
       }
-      const as = astres(14.5);
+      // 6.124 : notre vrai ciel, celui de maintenant (le soleil à sa place, la nuit ses étoiles et ses constellations).
+      const cr = cielActuel();
+      const as = astresMaintenant(cr);
       const scene: Scene = {
         t: s,
         camH,
@@ -431,9 +434,10 @@ function PartieNavale({ reglage, onReglage, onSortir }: { reglage: ReglageNaval;
         champ: ((e.vue !== 'pont' ? 52 : Math.max(14, Math.min(55, (2 * Math.atan((longueurNavire(reglage.navires[1 - v]!) * 1.6) / dist) * 180) / Math.PI))) * Math.PI) / 180,
         soleil: as.dir,
         coulSoleil: as.coul,
+        ...(cr ? { cielReel: cr } : {}),
         zenith: as.zenith,
         horizon: as.horizon,
-        nuit: 0,
+        nuit: as.nuit,
         visibilite: 9000,
         couverture: 0.35,
         houle,

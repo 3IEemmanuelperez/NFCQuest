@@ -13,3 +13,12 @@ export function cielActuel(): CielReel | undefined {
   if (!cache || maintenant - cache.quand > 15000 || cache.lieu !== r.cielLieu) cache = { c: calculerCiel(new Date(maintenant), lieuDe(r.cielLieu)), quand: maintenant, lieu: r.cielLieu };
   return cache.c;
 }
+
+/** 6.124 : le ciel réel d'aujourd'hui à une heure donnée (pour les cinématiques, qui ont leur heure à elles). */
+export function cielALHeure(heure: number): CielReel | undefined {
+  const r = reglages();
+  if (!r.cielReel) return undefined;
+  const d = new Date();
+  d.setHours(Math.floor(heure), Math.round((heure % 1) * 60), 0, 0);
+  return calculerCiel(d, lieuDe(r.cielLieu));
+}
