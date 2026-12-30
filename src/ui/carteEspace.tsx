@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { base } from '../donnees/base';
-import type { EtatEspace, SystemeCarte } from '../domaine/espace';
+import type { Corps, EtatEspace, Systeme, SystemeCarte } from '../domaine/espace';
 import { DUREES_SAUT_INFINI, etatPlanete, systemeCourant, systemeInfini } from '../domaine/espaceInfini';
 import type { AspectPlanete, MondePlanete } from '../domaine/lieux';
 import { Bouton } from './commun';
-import { nomSorte } from './espace';
 import { chargerVaisseauxPerso, type VaisseauPerso } from './vaisseauxPerso';
 
 type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
@@ -75,8 +74,120 @@ export function ChoixVaisseauEspace({ actuel, onChoisir, onFermer }: { actuel: s
   );
 }
 
-/** La carte de l'espace : les systèmes, nos sauts entre eux ; un système touché montre ses planètes. */
-export function CarteEspace({ etat, monde, onRetour, onFermer }: { etat: EtatEspace; monde: FabriqueMonde; onRetour: (s: SystemeCarte) => void; onFermer: () => void }) {
+/** Les deux niveaux de la carte : les systèmes (reliés par nos sauts), et un système vu de haut. */
+export type NiveauCarte = 'systemes' | 'systeme';
+
+/** La couleur d'un astre sur la carte : sa terre, ses bandes ; gris pour une lune. */
+const couleurCorps = (c: Corps) => {
+  const P = c.monde.palette;
+  const k = c.sorte === 'gazeuse' ? (P.bandes?.[0] ?? P.terres[1]) : c.sorte === 'lune' ? ([170, 170, 170] as const) : P.niveau > 0.55 ? P.creux[1] : P.terres[1];
+  return `rgb(${k.join(',')})`;
+};
+
+/**
+ * 6.121.1 : un système vu de haut : l'étoile au centre, les orbites, chaque planète à sa place (et ses lunes autour) ;
+ * un « ? » pour celles qu'on n'a pas encore découvertes ; nous, si l'on est dans ce système. Toucher une planète du
+ * système où l'on est : on met le cap dessus.
+ */
+function VueSysteme({ sys, etat, ici, onViser }: { sys: Systeme; etat: EtatEspace; ici: boolean; onViser?: (id: string) => void }) {
+  const W = 340;
+  const H = 340;
+  const planetes = sys.corps.filter((c) => !c.parent);
+  const ds = planetes.map((c) => Math.hypot(c.pos[0], c.pos[2]));
+  const dmin = Math.min(...ds);
+  const dmax = Math.max(...ds, dmin + 1);
+  // Les orbites régulièrement espacées, de la plus proche de l'étoile à la plus lointaine (au-delà : nous, au loin).
+  const R = (d: number) => 46 + ((d - dmin) / (dmax - dmin)) * (W / 2 - 80);
+  const P = (p: readonly [number, number, number]) => {
+    const d = Math.hypot(p[0], p[2]);
+    const a = Math.atan2(p[2], p[0]);
+    return [W / 2 + Math.cos(a) * R(d), H / 2 + Math.sin(a) * R(d)] as const;
+  };
+  const nous = ici ? P(etat.pos) : undefined;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} class="carte-espace-svg" role="img" aria-label={t('infini.vueSystemeAria', { n: planetes.length })}>
+      <rect x="0" y="0" width={W} height={H} fill="#05060f" rx="8" />
+      {planetes.map((c) => (
+        <circle key={`o${c.id}`} cx={W / 2} cy={H / 2} r={R(Math.hypot(c.pos[0], c.pos[2]))} fill="none" stroke="#26304f" stroke-width="0.8" />
+      ))}
+      <circle cx={W / 2} cy={H / 2} r={9} fill={`rgb(${sys.etoile.couleur.join(',')})`} />
+      <circle cx={W / 2} cy={H / 2} r={15} fill={`rgba(${sys.etoile.couleur.join(',')},0.18)`} />
+      {sys.stations.map((st) => {
+        const [x, y] = P(st.pos);
+        return <rect key={st.id} x={x - 1.5} y={y - 1.5} width={3} height={3} fill="#8fd" transform={`rotate(45 ${x} ${y})`} opacity="0.55" />;
+      })}
+      {planetes.map((c, i) => {
+        const [x, y] = P(c.pos);
+        const e = etatPlanete(etat, c.id);
+        const inconnue = e === 'inconnue';
+        const r = c.sorte === 'gazeuse' ? 8 : 5.5;
+        const lunes = sys.corps.filter((l) => l.parent === c.id);
+        const vise = !!onViser && ici;
+        return (
+          <g key={c.id} onClick={vise ? () => onViser!(c.id) : undefined} style={vise ? 'cursor:pointer' : undefined}>
+            <circle cx={x} cy={y} r={18} fill="transparent" />
+            {!inconnue && c.anneaux && <ellipse cx={x} cy={y} rx={r * 1.9} ry={r * 0.7} fill="none" stroke={`rgb(${c.anneaux.couleur.join(',')})`} stroke-width="1.3" opacity="0.8" />}
+            {inconnue ? (
+              <>
+                <circle cx={x} cy={y} r={r + 1} fill="#1b2136" stroke="#5a6690" stroke-width="1" />
+                <text x={x} y={y + 4} fill="#cfd6ee" font-size="11" font-weight="bold" text-anchor="middle">
+                  ?
+                </text>
+              </>
+            ) : (
+              <circle cx={x} cy={y} r={r} fill={couleurCorps(c)} />
+            )}
+            {!inconnue &&
+              lunes.map((l, k) => {
+                const a = (k / Math.max(1, lunes.length)) * Math.PI * 2 + 0.6;
+                return <circle key={l.id} cx={x + Math.cos(a) * (r + 6)} cy={y + Math.sin(a) * (r + 6)} r={1.8} fill="#aaa" />;
+              })}
+            {e === 'posee' && (
+              <text x={x + r + 3} y={y - r} font-size="9">
+                🛬
+              </text>
+            )}
+            {!inconnue && (
+              <text x={x} y={i % 2 ? y - r - 5 : y + r + 12} fill="#cfd6ee" font-size="9.5" text-anchor="middle">
+                {`${c.maison ? '🏠 ' : ''}${c.nom}`}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {nous && (
+        <g pointer-events="none">
+          <polygon points={`${nous[0]},${nous[1] - 7} ${nous[0] + 5},${nous[1] + 5} ${nous[0] - 5},${nous[1] + 5}`} fill="#9fe" transform={`rotate(${((etat.cap + Math.PI / 2) * 180) / Math.PI} ${nous[0]} ${nous[1]})`} />
+          <text x={nous[0]} y={nous[1] - 10} fill="#9fe" font-size="9" text-anchor="middle">
+            {t('infini.nous')}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * La carte de l'espace, à deux niveaux. Les systèmes, nos sauts entre eux (un système touché devient le système
+ * choisi) ; puis (6.121.1) le système choisi vu de haut, chaque planète à sa place, « ? » pour les inconnues.
+ */
+export function CarteEspace({
+  etat,
+  monde,
+  niveau,
+  onNiveau,
+  onRetour,
+  onViser,
+  onFermer,
+}: {
+  etat: EtatEspace;
+  monde: FabriqueMonde;
+  niveau: NiveauCarte;
+  onNiveau: (n: NiveauCarte) => void;
+  onRetour: (s: SystemeCarte) => void;
+  onViser: (id: string) => void;
+  onFermer: () => void;
+}) {
   const inf = etat.infini!;
   const ici = systemeCourant(inf);
   const [choisi, setChoisi] = useState<SystemeCarte>(ici);
@@ -94,40 +205,47 @@ export function CarteEspace({ etat, monde, onRetour, onFermer }: { etat: EtatEsp
   const X = (x: number) => (x - x0) * k + (W - (x1 - x0) * k) / 2;
   const Y = (y: number) => (y - y0) * k + (Hc - (y1 - y0) * k) / 2;
   const planetes = sys.corps.filter((c) => !c.parent);
+  const connues = planetes.filter((c) => etatPlanete(etat, c.id) !== 'inconnue').length;
   return (
     <div class="carte carte-espace">
-      <p class="meteo-titre">🗺 {t('infini.carte')}</p>
-      <svg viewBox={`0 0 ${W} ${Hc}`} class="carte-espace-svg" role="img" aria-label={t('infini.carteAria', { n: inf.systemes.length })}>
-        <rect x="0" y="0" width={W} height={Hc} fill="#05060f" rx="8" />
-        {inf.systemes.map((s) => {
-          const d = s.depuis ? inf.systemes.find((x) => x.id === s.depuis) : undefined;
-          return d ? <line key={`l${s.id}`} x1={X(d.x)} y1={Y(d.y)} x2={X(s.x)} y2={Y(s.y)} stroke="#4a5a8a" stroke-width="1.2" stroke-dasharray="3 3" /> : null;
-        })}
-        {inf.systemes.map((s) => (
-          <g key={s.id} onClick={() => setChoisi(s)} style="cursor:pointer">
-            <circle cx={X(s.x)} cy={Y(s.y)} r={14} fill="transparent" />
-            <circle cx={X(s.x)} cy={Y(s.y)} r={s.id === choisi.id ? 6 : 4.5} fill={`rgb(${s.etoile.join(',')})`} />
-            {s.id === ici.id && <circle cx={X(s.x)} cy={Y(s.y)} r={9} fill="none" stroke="#9fe" stroke-width="1.3" />}
-            <text x={X(s.x)} y={Y(s.y) + 17} fill="#cfd6ee" font-size="10" text-anchor="middle">
-              {s.nom}
-            </text>
-          </g>
-        ))}
-      </svg>
+      <p class="meteo-titre">🗺 {t(niveau === 'systemes' ? 'infini.carte' : 'infini.carteSysteme', { nom: choisi.nom })}</p>
+      <div class="univers-filtre" role="group" aria-label={t('infini.niveauAria')}>
+        <button class={niveau === 'systemes' ? 'puce actif' : 'puce'} onClick={() => onNiveau('systemes')}>
+          🌌 {t('infini.vueSystemes')}
+        </button>
+        <button class={niveau === 'systeme' ? 'puce actif' : 'puce'} onClick={() => onNiveau('systeme')}>
+          🪐 {t('infini.vueSysteme')}
+        </button>
+      </div>
+      {niveau === 'systemes' ? (
+        <svg viewBox={`0 0 ${W} ${Hc}`} class="carte-espace-svg" role="img" aria-label={t('infini.carteAria', { n: inf.systemes.length })}>
+          <rect x="0" y="0" width={W} height={Hc} fill="#05060f" rx="8" />
+          {inf.systemes.map((s) => {
+            const d = s.depuis ? inf.systemes.find((x) => x.id === s.depuis) : undefined;
+            return d ? <line key={`l${s.id}`} x1={X(d.x)} y1={Y(d.y)} x2={X(s.x)} y2={Y(s.y)} stroke="#4a5a8a" stroke-width="1.2" stroke-dasharray="3 3" /> : null;
+          })}
+          {inf.systemes.map((s) => (
+            <g key={s.id} onClick={() => setChoisi(s)} style="cursor:pointer">
+              <circle cx={X(s.x)} cy={Y(s.y)} r={14} fill="transparent" />
+              <circle cx={X(s.x)} cy={Y(s.y)} r={s.id === choisi.id ? 6 : 4.5} fill={`rgb(${s.etoile.join(',')})`} />
+              {s.id === ici.id && <circle cx={X(s.x)} cy={Y(s.y)} r={9} fill="none" stroke="#9fe" stroke-width="1.3" />}
+              <text x={X(s.x)} y={Y(s.y) + 17} fill="#cfd6ee" font-size="10" text-anchor="middle">
+                {s.nom}
+              </text>
+            </g>
+          ))}
+        </svg>
+      ) : (
+        <VueSysteme sys={sys} etat={etat} ici={choisi.id === ici.id} onViser={onViser} />
+      )}
       <p class="meteo-titre">
         ✦ {t('infini.systeme', { nom: choisi.nom })}
         {choisi.id === ici.id ? ` · ${t('infini.ici')}` : ''}
       </p>
-      <ul class="regles">
-        {planetes.map((c) => {
-          const e = etatPlanete(etat, c.id);
-          return (
-            <li key={c.id}>
-              {e === 'inconnue' ? `❔ ${t('infini.inconnue')}` : `${c.sorte === 'gazeuse' ? '🪐' : '🌍'} ${c.nom} · ${nomSorte(c)}${e === 'posee' ? ` · 🛬 ${t('infini.posee')}` : ''}`}
-            </li>
-          );
-        })}
-      </ul>
+      <p class="contexte">
+        {t('infini.decouvertes', { n: connues, total: planetes.length })}
+        {niveau === 'systeme' && choisi.id === ici.id ? ` · ${t('infini.toucherViser')}` : ''}
+      </p>
       <div class="rangee">
         {choisi.id !== ici.id && <Bouton onClick={() => onRetour(choisi)}>🌀 {t('infini.yRetourner')}</Bouton>}
         <Bouton discret onClick={onFermer}>

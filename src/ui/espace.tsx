@@ -32,7 +32,7 @@ import {
 import { interieurDe } from '../domaine/interieurs';
 import { planCinema, plansCinema, type PlanCinema } from '../domaine/cameraCinema';
 import { arriveeInfini, lancerSautInfini, NOUVEAU, rayonSysteme, systemeCourant, systemeInfini } from '../domaine/espaceInfini';
-import { CarteEspace, ChoixVaisseauEspace, SautInfini } from './carteEspace';
+import { CarteEspace, type NiveauCarte, ChoixVaisseauEspace, SautInfini } from './carteEspace';
 import type { Lieu } from '../domaine/lieux';
 import { altitudeCran, genererMassif, type Nature } from '../domaine/nature';
 import { base } from '../donnees/base';
@@ -94,7 +94,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   /** 6.103 : le saut de l'espace infini (sa durée à choisir), sa proposition au bord du système, la carte, le vaisseau. */
   const [sautInfini, setSautInfini] = useState<{ vers: string; nom: string }>();
   const auBord = useRef(false);
-  const [carte, setCarte] = useState(false);
+  // 6.121.1 : la carte, à deux niveaux (les systèmes, puis le système vu de haut) ; le bouton 🗺 passe de l'un à l'autre.
+  const [carte, setCarte] = useState<false | NiveauCarte>(false);
   const [changerVaisseau, setChangerVaisseau] = useState(false);
   const rayon = useMemo(() => rayonSysteme(sys), [sys]);
   /** 6.87 : l'hyperespace : la liste des galaxies, le saut choisi (à confirmer), le saut en cours, le plateau. */
@@ -706,7 +707,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
               <Bouton discret onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
                 🌀 {t('infini.saut')}
               </Bouton>
-              <Bouton discret onClick={() => setCarte(true)}>
+              <Bouton discret onClick={() => setCarte('systemes')}>
                 🗺 {t('infini.carte')}
               </Bouton>
               <Bouton discret onClick={() => setChangerVaisseau(true)}>
@@ -729,7 +730,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         <CarteEspace
           etat={etat.current}
           monde={genererMonde}
+          niveau={carte}
+          onNiveau={setCarte}
           onRetour={(s2) => (setCarte(false), setSautInfini({ vers: s2.id, nom: s2.nom }))}
+          onViser={(id) => {
+            setCarte(false);
+            setVise(id);
+            const c = sys.corps.find((x) => x.id === id);
+            setMessage(t('infini.capSur', { nom: c && etat.current.decouvertes.includes(id) ? c.nom : t('infini.inconnue') }));
+          }}
           onFermer={() => setCarte(false)}
         />
       )}
@@ -842,7 +851,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
                 <button aria-label={t('infini.saut')} class="choix mini" onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
                   🌀
                 </button>
-                <button aria-label={t('infini.carte')} class="choix mini" onClick={() => setCarte(true)}>
+                <button aria-label={t('infini.carte')} class={carte ? 'choix mini actif' : 'choix mini'} aria-pressed={!!carte} onClick={() => setCarte(carte === 'systemes' ? 'systeme' : carte === 'systeme' ? false : 'systemes')}>
                   🗺
                 </button>
               </>

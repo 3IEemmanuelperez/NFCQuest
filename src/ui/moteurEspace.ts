@@ -93,7 +93,9 @@ uniform vec3 uSoleilDir; uniform vec3 uCam;
 uniform vec3 uCreux0; uniform vec3 uCreux1; uniform vec3 uTerre0; uniform vec3 uTerre1; uniform vec3 uBrume; uniform vec3 uNuage;
 uniform float uNiveau; uniform float uNuages; uniform float uGraine; uniform float uSorte; uniform float uT; uniform float uCalottes; uniform float uLuisent;
 uniform vec3 uBandes[6];
-float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+// 6.121.1 : un hasard sans sinus : sur les puces des téléphones, sin() de grands nombres perd toute précision (la
+// surface d'une planète tournait alors à l'aplat, ou ressemblait à celle d'une autre).
+float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float bruit(vec3 p) {
   vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -142,6 +144,9 @@ void main() {
   vec3 v = normalize(uCam - vMonde);
   float bord = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   if (uSorte < 1.5) col += uBrume * bord * (0.15 + 0.85 * smoothstep(-0.3, 0.4, l)) * 0.9;
+  // 6.121.1 : une exposition douce : une planète claire (un désert, une banquise), pleinement éclairée, ne tourne plus
+  // au disque blanc sans relief ; les sombres ne changent presque pas.
+  col = vec3(1.0) - exp(-col * 1.25);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -161,7 +166,7 @@ const FS_ANNEAU = `
 precision highp float;
 varying float vR; varying vec3 vMonde;
 uniform vec3 uCoul; uniform vec3 uSoleilDir; uniform vec3 uCentre; uniform float uRayon; uniform float uGraine;
-float h1(float x) { return fract(sin(x * 127.1 + uGraine) * 43758.5453); }
+float h1(float x) { float p = fract((x + uGraine) * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 void main() {
   float x = vR * 60.0;
   float i = floor(x);
@@ -432,7 +437,7 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
         gl.uniform3fv(U('uNuage'), c01(P.nuage));
         gl.uniform1f(U('uNiveau'), P.niveau);
         gl.uniform1f(U('uNuages'), P.nuages);
-        gl.uniform1f(U('uGraine'), (c.monde.graine % 1000) / 37);
+        gl.uniform1f(U('uGraine'), (c.monde.graine % 1000) / 61);
         gl.uniform1f(U('uSorte'), c.sorte === 'lune' ? 2 : P.bandes ? 1 : 0);
         gl.uniform1f(U('uT'), s.t);
         gl.uniform1f(U('uCalottes'), P.calottes ? 1 : 0);
