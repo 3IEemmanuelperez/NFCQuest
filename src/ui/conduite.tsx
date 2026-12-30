@@ -356,8 +356,9 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         </button>
       </div>
       <p class="contexte marine-allure">{t(`conduite.allure.${hud.allure}` as 'conduite.allure.0')}</p>
-      <div class="rangee marine-options">
-        <button
+      <div class="rangee marine-options icones-seules">
+        {/* 6.113.1 : des icônes seules, comme en vol (leur nom reste pour les lecteurs d'écran). */}
+        <button aria-label={t('conduite.interieur')}
           class="choix mini"
           hidden={!perso?.interieur}
           onClick={() => {
@@ -368,13 +369,13 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
             setFondu((x) => x + 1);
           }}
         >
-          🚪 {t('conduite.interieur')}
+          🚪
         </button>
-        <button class="choix mini" onClick={() => setChanger(true)}>
-          🔄 {t('conduite.changer')}
+        <button aria-label={t('conduite.changer')} class="choix mini" onClick={() => setChanger(true)}>
+          🔄
         </button>
-        <button class="choix mini" onClick={() => void descendre()}>
-          🚶 {t('conduite.descendre')}
+        <button aria-label={t('conduite.descendre')} class="choix mini" onClick={() => void descendre()}>
+          🚶
         </button>
       </div>
         </>

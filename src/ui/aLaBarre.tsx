@@ -1016,9 +1016,10 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
           </Bouton>
         )}
       </div>
-      <div class="rangee marine-options">
+      <div class="rangee marine-options icones-seules">
+        {/* 6.113.1 : des icônes seules, comme en vol (leur nom reste pour les lecteurs d'écran). */}
         {!dedans && (
-          <button
+          <button aria-label={t('interieur.entrer')}
             class="choix mini"
             hidden={!!persoBarre && !persoBarre.interieur}
             onClick={() => {
@@ -1034,18 +1035,18 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
               setTimeout(() => setMessage((m) => (m === bienvenue ? undefined : m)), 4500);
             }}
           >
-            🪟 {t('interieur.entrer')}
+            🪟
           </button>
         )}
-        <button class="choix mini" onClick={() => setCarte(true)}>
-          🗺️ {t('marine.carte')}
+        <button aria-label={t('marine.carte')} class="choix mini" onClick={() => setCarte(true)}>
+          🗺️
         </button>
         {/* 6.99.1 : Orbites à bord aussi : les longues traversées. */}
-        <button class="choix mini" onClick={() => setJeu(true)}>
-          ♟️ {t('orbites.ouvrir')}
+        <button aria-label={t('orbites.ouvrir')} class="choix mini" onClick={() => setJeu(true)}>
+          ♟️
         </button>
         {ECHELLES.map((e) => (
-          <button key={e} class={nav.echelle === e ? 'choix mini actif' : 'choix mini'} onClick={() => changer((n) => ({ ...n, echelle: e as Echelle }))}>
+          <button key={e} class={nav.echelle === e ? 'choix mini texte actif' : 'choix mini texte'} onClick={() => changer((n) => ({ ...n, echelle: e as Echelle }))}>
             {e === 1 ? t('marine.tempsReel') : `×${e}`}
           </button>
         ))}

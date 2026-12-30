@@ -41,6 +41,7 @@ import { Orbites } from './orbites';
 import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
+import { angleCamera } from './zeppelin';
 import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, vaisseauxAutonomes } from './vaisseauxPerso';
 import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
@@ -111,7 +112,13 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   }, []);
   const [dedans, setDedans] = useState(false);
   const [fondu, setFondu] = useState(0);
-  const camera = useRef({ yaw: 0, haut: 0.18, glisse: false, x: 0, y: 0 });
+  const camera = useRef({ yaw: 0, haut: 0.18, dist: 1, glisse: false, x: 0, y: 0, but: { yaw: 0, haut: 0.18, dist: 1 } });
+  /** 6.113.1 : comme en vol : l'angle de caméra choisi (0 : derrière ; de 1 à 4 d'un côté, de -1 à -4 de l'autre). */
+  const [angle, setAngle] = useState(0);
+  /** 6.113.1 : la vue rapprochée (la caméra à mi-distance du vaisseau) ; on y glisse en douceur. */
+  const [proche, setProche] = useState(false);
+  const zoom = useRef({ vise: 1, actuel: 1 });
+  zoom.current.vise = proche ? 0.5 : 1;
   // 6.104 : la caméra cinématique (par défaut) : elle tourne autour du vaisseau en plans successifs, jusqu'à ce qu'on
   // prenne la vue en main (glisser le doigt, ou le bouton), ou qu'on monte à bord.
   const [cine, setCine] = useState(true);
@@ -125,6 +132,12 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     setCine(oui);
     if (oui) cineDebut.current = performance.now();
     else Object.assign(camera.current, { yaw: Math.atan2(Math.sin(dernierPlan.current.yaw), Math.cos(dernierPlan.current.yaw)), haut: Math.max(-1.2, Math.min(1.3, dernierPlan.current.haut)) });
+  };
+  const viser = (n: number) => {
+    basculerCine(false);
+    setAngle(n);
+    setMessage(n ? t(`zep.angle.${Math.abs(n) as 1}` as 'zep.angle.1') : t('zep.vueArriere'));
+    camera.current.but = angleCamera(n, { haut: 0.18, dist: 1 });
   };
 
   const garder = () => {
@@ -382,23 +395,33 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         // Derrière le vaisseau, un peu au-dessus (le doigt fait tourner la caméra autour de lui).
         const k = camera.current;
         const ech0 = echelleCamera(nat.vaisseauPerso);
+        zoom.current.actuel += (zoom.current.vise - zoom.current.actuel) * (1 - Math.exp(-dt * 2.5));
+        const zm = zoom.current.actuel;
         if (cineRef.current && !k.glisse) {
           // 6.104 : le plan cinématique du moment : autour du vaisseau, de près ou de loin, le regard sur lui.
           const c = planCinema(plans, (ms - cineDebut.current) / 1000);
           dernierPlan.current = c;
           const g = e.cap + Math.PI + c.yaw;
-          const d = 0.13 * ech0 * c.dist;
+          const d = 0.13 * ech0 * c.dist * zm;
           cam = [e.pos[0] + Math.cos(g) * Math.cos(c.haut) * d, e.pos[1] + Math.sin(c.haut) * d, e.pos[2] + Math.sin(g) * Math.cos(c.haut) * d];
           dir = [e.pos[0] - cam[0], e.pos[1] - cam[1], e.pos[2] - cam[2]];
         } else {
           const g = e.cap + Math.PI + k.yaw;
           // 6.99 : son propre vaisseau, à sa taille : la caméra recule (ou s'approche) d'autant.
           const ech = echelleCamera(nat.vaisseauPerso);
-          const dist = 0.13 * ech;
+          const dist = 0.13 * ech * k.dist * zm;
           cam = [e.pos[0] + Math.cos(g) * Math.cos(k.haut) * dist + a[0] * 0.0, e.pos[1] + Math.sin(k.haut + e.site * 0.8) * dist, e.pos[2] + Math.sin(g) * Math.cos(k.haut) * dist];
           const vers: V3 = [e.pos[0] + a[0] * 0.03 * ech - cam[0], e.pos[1] + a[1] * 0.03 * ech - cam[1], e.pos[2] + a[2] * 0.03 * ech - cam[2]];
           dir = vers;
-          if (!k.glisse) k.yaw *= Math.pow(0.4, dt);
+          // Lâchée, la caméra revient en douceur à l'angle choisi (derrière, par défaut).
+          if (!k.glisse) {
+            const r = 1 - Math.pow(0.4, dt);
+            const b = k.but;
+            const dy = Math.atan2(Math.sin(b.yaw - k.yaw), Math.cos(b.yaw - k.yaw));
+            k.yaw += dy * r;
+            k.haut += (b.haut - k.haut) * r;
+            k.dist += (b.dist - k.dist) * r;
+          }
         }
       }
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
@@ -670,8 +693,29 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
               </button>
             </span>
           </div>
-          <div class="rangee marine-options serree">
-            <button
+          <div class="marine-reglages">
+            {/* 6.113.1 : la caméra, comme en vol : le mode cinéma, l'angle entre ses deux flèches, et la vue rapprochée. */}
+            <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} aria-label={t('cine.bouton')} onClick={() => (cine ? viser(angle) : basculerCine(true))}>
+              🎬
+            </button>
+            <span class="double-reglage" role="group" aria-label={t('zep.cameraAria')}>
+              <button class="choix mini" aria-label={t('zep.cameraMoins')} onClick={() => viser(Math.max(-4, angle - 1))} disabled={angle === -4}>
+                ‹
+              </button>
+              <button class="choix mini" aria-label={angle ? t(`zep.angle.${Math.abs(angle) as 1}` as 'zep.angle.1') : t('zep.vueArriere')} onClick={() => viser(0)}>
+                🎥
+              </button>
+              <button class="choix mini" aria-label={t('zep.cameraPlus')} onClick={() => viser(Math.min(4, angle + 1))} disabled={angle === 4}>
+                ›
+              </button>
+            </span>
+            <button class={proche ? 'choix mini actif' : 'choix mini'} aria-pressed={proche} aria-label={t('zep.rapprocher')} onClick={() => setProche(!proche)}>
+              🔍
+            </button>
+          </div>
+          <div class="rangee marine-options serree icones-seules">
+            {/* 6.113.1 : des icônes seules, comme en vol (leur nom reste pour les lecteurs d'écran). */}
+            <button aria-label={t('interieur.entrer')}
               class="choix mini"
               hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
               onClick={() => {
@@ -684,36 +728,32 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
                 setFondu((x) => x + 1);
               }}
             >
-              🪟 {t('interieur.entrer')}
+              🪟
             </button>
-            <button class={destinations ? 'choix mini actif' : 'choix mini'} aria-pressed={destinations} onClick={() => setDestinations(!destinations)}>
-              🧭 {t('espace.destinations')}
+            <button aria-label={t('espace.destinations')} class={destinations ? 'choix mini actif' : 'choix mini'} aria-pressed={destinations} onClick={() => setDestinations(!destinations)}>
+              🧭
             </button>
             {infini ? (
               <>
-                <button class="choix mini" onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
-                  🌀 {t('infini.saut')}
+                <button aria-label={t('infini.saut')} class="choix mini" onClick={() => setSautInfini({ vers: NOUVEAU, nom: '' })}>
+                  🌀
                 </button>
-                <button class="choix mini" onClick={() => setCarte(true)}>
-                  🗺 {t('infini.carte')}
+                <button aria-label={t('infini.carte')} class="choix mini" onClick={() => setCarte(true)}>
+                  🗺
                 </button>
               </>
             ) : (
-              <button class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
-                🌀 {t('galaxie.hyperespace')}
+              <button aria-label={t('galaxie.hyperespace')} class={hyper ? 'choix mini actif' : 'choix mini'} aria-pressed={hyper} onClick={() => (setHyper(!hyper), setVersSaut(undefined))}>
+                🌀
               </button>
             )}
-            {/* 6.104 : la caméra cinématique. */}
-            <button class={cine ? 'choix mini actif' : 'choix mini'} aria-pressed={cine} onClick={() => basculerCine(!cine)}>
-              🎬 {t('cine.bouton')}
-            </button>
             {/* 6.108 : changer de vaisseau partout dans l'espace, sur place (pas seulement à quai). */}
-            <button class="choix mini" onClick={() => setChangerVaisseau(true)} disabled={!!saut}>
-              🔄 {t('espace.changer')}
+            <button aria-label={t('espace.changer')} class="choix mini" onClick={() => setChangerVaisseau(true)} disabled={!!saut}>
+              🔄
             </button>
             {/* 6.99.1 : Orbites partout dans l'espace, pas seulement pendant les sauts. */}
-            <button class="choix mini" onClick={() => setJeu(true)}>
-              ♟️ {t('orbites.ouvrir')}
+            <button aria-label={t('orbites.ouvrir')} class="choix mini" onClick={() => setJeu(true)}>
+              ♟️
             </button>
           </div>
           {hyper && (

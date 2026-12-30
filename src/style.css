@@ -10363,3 +10363,8 @@ label.bouton.desactive {
   font-size: 1.35rem;
   line-height: 1;
 }
+/* 6.113.1 : les boutons qui restent écrits (l'accélération du temps, à la barre) gardent leur taille. */
+.marine-options.icones-seules .choix.mini.texte {
+  font-size: inherit;
+  line-height: inherit;
+}
