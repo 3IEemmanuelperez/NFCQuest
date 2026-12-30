@@ -39,6 +39,7 @@ import {
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { Bouton } from './commun';
+import { DuelNavalJeu } from './duelNaval';
 import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
 import { contexte } from './intemperies';
@@ -94,7 +95,7 @@ const nomManoeuvre = (l: string) => {
 };
 
 /** Le réglage du duel : le mode, le niveau, les deux chasseurs (profil et vaisseau). */
-function ReglageDuel({ initial, onCommencer, onSortir }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void }) {
+function ReglageDuel({ initial, onCommencer, onSortir, onNaval }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void; onNaval: () => void }) {
   const [r, setR] = useState<Reglage>(initial);
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
   useEffect(() => {
@@ -124,6 +125,10 @@ function ReglageDuel({ initial, onCommencer, onSortir }: { initial: Reglage; onC
               {d === 'ciel' ? '☁️' : '🌌'} {t(`duel.decor.${d}` as 'duel.decor.ciel')}
             </button>
           ))}
+          {/* 6.123 : la mer : le duel naval (ses navires, ses bordées, son vent). */}
+          <button class="puce" onClick={onNaval}>
+            🌊 {t('duel.decor.mer')}
+          </button>
         </div>
         <p class="meteo-titre">{t('duel.modeTitre')}</p>
         <div class="univers-filtre">
@@ -235,10 +240,13 @@ const plus = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2
 export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
   const [reglage, setReglage] = useState<Reglage>({ mode: 'solo', decor: 'espace', niveau: 'cadet', cote: 0, profils: ['boucliers', 'intercepteur'], styles: ['fleche', 'guepe'] });
   const [enJeu, setEnJeu] = useState(false);
+  const [naval, setNaval] = useState(false);
+  if (naval) return <DuelNavalJeu onRetour={() => setNaval(false)} onSortir={onSortir} />;
   if (!enJeu)
     return (
       <ReglageDuel
         initial={reglage}
+        onNaval={() => setNaval(true)}
         onSortir={onSortir}
         onCommencer={(r) => {
           setReglage(r);

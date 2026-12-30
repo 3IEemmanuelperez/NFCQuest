@@ -10400,3 +10400,17 @@ label.bouton.desactive {
 .montagne-aide {
   text-align: center;
 }
+
+/* 6.123 : la carte tactique du duel naval (par-dessus la vue). */
+.duel-plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.duel-charges {
+  font-size: 0.75rem;
+  letter-spacing: -0.1em;
+}

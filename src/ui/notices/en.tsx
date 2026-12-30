@@ -1654,6 +1654,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>The space map on two levels (6.122).</strong> The 🗺 button opens the map of systems; tapped a second time, it shows the system from above: the star in the middle, the orbits, each planet in its place (with its rings, moons and stations), a “?” for those not yet discovered, and us. Tapping a planet of the system you are in sets course for it (even an unknown one). A third tap closes the map. And pale planets (deserts, ice fields) no longer turn into a blank white disc when the sun lights them full on.
           </li>
           <li>
+            <strong>The naval duel (6.123, Beta).</strong> In duels, a third setting: 🌊 the sea. The same game as the air duel (twenty-six secret manoeuvres, played at the same time, against the computer, two players on one phone or each on their own), but with ships: the galleon, the Questacorsaire, or your own from the Garage. A ship of the line (heavy, two gun decks, oak reinforcements rebuilt by the carpenters) or a frigate (nimble, it dodges). You fire from the flanks: the port or starboard battery fires when the other ship passes abeam, then reloads for a turn (🟢 loaded, ⏳ reloading). The wind shifts from turn to turn: on a reach you fly; head to wind you crawl. Raking the other ship (from bow or stern) adds two damage. Three views: behind your ship, on deck, and the map from above (firing arcs, ranges, wind). The cannonade roars, the smoke drifts, stray shot raises plumes of water.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

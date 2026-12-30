@@ -267,5 +267,41 @@ export function impact(volume: number, quand = 0) {
   }
 }
 
+/** 6.123 : une bordée : les canons d'un flanc, l'un après l'autre (des coups sourds qui roulent sur l'eau). */
+export function bordee(volume: number, quand = 0, coups = 7) {
+  const a = contexte();
+  if (!a || volume <= 0.01) return;
+  try {
+    const b = bruit(a, 'brun');
+    for (let k = 0; k < coups; k++) {
+      const t = a.currentTime + quand + k * 0.13 + Math.random() * 0.06;
+      const s = a.createBufferSource();
+      s.buffer = b;
+      const f = a.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 380 + Math.random() * 120;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(VOLUME * 2.6 * Math.min(1, volume), t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+      s.connect(f).connect(g).connect(a.destination);
+      s.start(t, Math.random() * 3, 1);
+      const o = a.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(70, t);
+      o.frequency.exponentialRampToValueAtTime(32, t + 0.5);
+      const go = a.createGain();
+      go.gain.setValueAtTime(0.0001, t);
+      go.gain.linearRampToValueAtTime(VOLUME * 1.6 * Math.min(1, volume), t + 0.01);
+      go.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      o.connect(go).connect(a.destination);
+      o.start(t);
+      o.stop(t + 0.6);
+    }
+  } catch {
+    /* pas de son */
+  }
+}
+
 /** Le volume d'un bruit selon la distance (m) : plein de près, puis il s'éteint au loin. */
 export const volumeDistance = (d: number, pres = 30) => Math.max(0, Math.min(1, pres / Math.max(pres, d)) ** 0.8);

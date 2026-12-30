@@ -364,7 +364,26 @@ export interface Scene {
   interieur?: boolean;
   /** 6.88 : le vrai ciel de cet instant. */
   cielReel?: CielReel;
+  /** 6.123 : la canonnade du duel naval : les éclairs des bouches à feu et des coups au but (en lumière qui
+   * s'ajoute), la fumée de la poudre et les gerbes d'eau (voilées) ; position par rapport à la caméra. Une gerbe
+   * s'étire vers le haut (etire : fois sa largeur). */
+  effets?: { pos: V3; taille: number; couleur: V3; alpha: number; additif?: boolean; etire?: number }[];
 }
+
+/** 6.123 : une tache ronde et douce, face à la caméra (les éclairs, la fumée, les gerbes). */
+const VS_EFFET = `
+attribute vec3 aPos; attribute vec4 aCol; attribute vec2 aUv;
+uniform mat4 uVP; varying vec4 vCol; varying vec2 vUv;
+void main() { vCol = aCol; vUv = aUv; gl_Position = uVP * vec4(aPos, 1.0); }`;
+const FS_EFFET = `
+precision mediump float;
+varying vec4 vCol; varying vec2 vUv;
+uniform float uAdditif;
+void main() {
+  float k = 1.0 - min(1.0, length(vUv));
+  if (uAdditif > 0.5) { gl_FragColor = vec4(vCol.rgb * (k * k * 1.6 + pow(k, 6.0) * 2.0), 1.0); return; }
+  gl_FragColor = vec4(vCol.rgb, vCol.a * smoothstep(0.0, 0.6, k));
+}`;
 
 interface Prog {
   p: WebGLProgram;
@@ -373,7 +392,8 @@ interface Prog {
 }
 
 export interface Moteur {
-  dessiner(s: Scene, largeur: number, hauteur: number): void;
+  /** Dessine ; 6.123 : rend la place à l'écran (0 à 1) des points demandés (par rapport à la caméra), s'ils sont devant. */
+  dessiner(s: Scene, largeur: number, hauteur: number, reperes?: V3[]): ([number, number] | undefined)[];
   detruire(): void;
 }
 
@@ -398,6 +418,8 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
   const cielReel = armerCielReel(gl);
   const maille = compiler(VS_MAILLE, FS_MAILLE);
   const fil = compiler(VS_LIGNE, FS_LIGNE);
+  const effet = compiler(VS_EFFET, FS_EFFET);
+  const tEffets = gl.createBuffer()!;
   const tampon = (d: Float32Array) => {
     const b = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -463,7 +485,7 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
   };
 
   return {
-    dessiner(s, L, H) {
+    dessiner(s, L, H, reperes = []) {
       if (toile.width !== L || toile.height !== H) {
         toile.width = L;
         toile.height = H;
@@ -621,6 +643,62 @@ export function armerMoteur(toile: HTMLCanvasElement): Moteur | undefined {
         gl.uniformMatrix4fv(fil.u('uModel'), false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
         gl.drawArrays(gl.LINES, 0, pts.length / 6);
       }
+      // 4. 6.123 : la canonnade : d'abord la fumée et les gerbes (voilées), puis les éclairs (en lumière).
+      if (s.effets?.length) {
+        gl.useProgram(effet.p);
+        gl.uniformMatrix4fv(effet.u('uVP'), false, vp);
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
+        for (const add of [false, true]) {
+          const sommets: number[] = [];
+          for (const e of s.effets) {
+            if (!!e.additif !== add) continue;
+            const k = e.taille;
+            const h = k * (e.etire ?? 1);
+            // Une gerbe tient debout (son pied sur l'eau) ; le reste fait face à la caméra.
+            const P = (x: number, y: number): number[] => (e.etire ? [e.pos[0] + droite[0] * x * k, e.pos[1] + (y + 1) * h * 0.5, e.pos[2] + droite[2] * x * k] : [e.pos[0] + (droite[0] * x + haut[0] * y) * k, e.pos[1] + (droite[1] * x + haut[1] * y) * k, e.pos[2] + (droite[2] * x + haut[2] * y) * k]);
+            for (const [x, y] of [
+              [-1, -1],
+              [1, -1],
+              [1, 1],
+              [-1, -1],
+              [1, 1],
+              [-1, 1],
+            ] as const)
+              sommets.push(...P(x, y), e.couleur[0], e.couleur[1], e.couleur[2], e.alpha, x, y);
+          }
+          if (!sommets.length) continue;
+          if (add) gl.blendFunc(gl.ONE, gl.ONE);
+          else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.uniform1f(effet.u('uAdditif'), add ? 1 : 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, tEffets);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sommets), gl.DYNAMIC_DRAW);
+          for (const [n, k, o] of [
+            ['aPos', 3, 0],
+            ['aCol', 4, 12],
+            ['aUv', 2, 28],
+          ] as const) {
+            const a = effet.a(n);
+            if (a < 0) continue;
+            gl.enableVertexAttribArray(a);
+            gl.vertexAttribPointer(a, k, gl.FLOAT, false, 36, o);
+          }
+          gl.drawArrays(gl.TRIANGLES, 0, sommets.length / 9);
+          for (const n of ['aPos', 'aCol', 'aUv']) {
+            const a = effet.a(n);
+            if (a >= 0) gl.disableVertexAttribArray(a);
+          }
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+      return reperes.map((p) => {
+        const x = vp[0]! * p[0] + vp[4]! * p[1] + vp[8]! * p[2] + vp[12]!;
+        const y = vp[1]! * p[0] + vp[5]! * p[1] + vp[9]! * p[2] + vp[13]!;
+        const w = vp[3]! * p[0] + vp[7]! * p[1] + vp[11]! * p[2] + vp[15]!;
+        if (w <= 0.01) return undefined;
+        return [(x / w + 1) / 2, (1 - y / w) / 2] as [number, number];
+      });
     },
     detruire() {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
