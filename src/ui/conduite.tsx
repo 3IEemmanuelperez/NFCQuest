@@ -53,8 +53,9 @@ export interface AuVolant {
 export function bloqueEn(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'desert' | 'mpc' | 'socle'>, x: number, z: number): 'eau' | 'roc' | 'bord' | undefined {
   const o = obstacleEn(nat.hm, nat.n, x / METRES_PAR_CASE, z / METRES_PAR_CASE, nat.nh ?? nat.n);
   if (o === 'eau' && nat.desert) return undefined;
-  // 6.112 : là où le sol passe sous la surface de l'eau (les hauts-fonds), on ne roule pas non plus.
-  if (!o && !nat.desert && nat.socle === undefined && solEn(nat, x, z) < 0.2) return 'eau';
+  // 6.112 : là où le sol passe sous la surface de l'eau (les hauts-fonds), on ne roule pas non plus (6.116.1 : ni à
+  // moins d'un mètre au-dessus : les vagues la recouvrent, on aurait l'air de rouler dans l'eau).
+  if (!o && !nat.desert && nat.socle === undefined && solEn(nat, x, z) < 1) return 'eau';
   return o;
 }
 
@@ -72,7 +73,9 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const [changer, setChanger] = useState(false);
   const pe = usePleinEcran(false);
   const barre = useRef(0);
-  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ROUTE[allureGardee]! / 3.6 : 0), allure: reprise?.allure ?? allureGardee ?? 1, bloque: 0 });
+  /** 6.116.1 : ce que la caméra de poursuite monte pour voir par-dessus une bosse (lissé). */
+  const camHaut = useRef(0);
+  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ROUTE[allureGardee]! / 3.6 : 0), allure: reprise?.allure ?? allureGardee ?? 1, bloque: 0, secours: 0 });
   const son = useRef<SonMoteur | undefined>(undefined);
   const meteo = useRef(tempsEnMer(undefined));
   // 6.110 : l'intérieur du véhicule (le sien, importé), où l'on s'assoit pendant qu'il roule.
@@ -206,6 +209,15 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         e.x = nx;
         e.z = nz;
       }
+      // 6.116.1 : jamais dans l'eau, même posé là au départ ou en entrant dans un pays : on regagne la terre ferme.
+      if (!fige.current && ms - e.secours > 1000) {
+        e.secours = ms;
+        if (bloqueEn(nat, e.x, e.z) === 'eau') {
+          const p = routePres(nat, e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE);
+          e.x = p.x * METRES_PAR_CASE;
+          e.z = p.y * METRES_PAR_CASE;
+        }
+      }
       // Il suit le relief : penché dans les pentes, en long et en travers.
       const L = persoRef.current?.longueur ?? 5;
       const f: [number, number] = [Math.cos(e.cap), Math.sin(e.cap)];
@@ -222,7 +234,19 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       const d = Math.max(7.5, L * 2);
       const cx = e.x - f[0] * d;
       const cz = e.z - f[1] * d;
-      const cy = Math.max(y - SOUS_ROUES + Math.max(2.4, L * 0.48), solEn(nat, cx, cz) + 2);
+      let cy = Math.max(y - SOUS_ROUES + Math.max(2.4, L * 0.48), solEn(nat, cx, cz) + 2);
+      // 6.116.1 : une bosse entre la caméra et le véhicule (au sommet d'une côte) ? La caméra monte d'autant, en
+      // douceur, pour toujours le voir.
+      const ty = y - SOUS_ROUES + Math.max(0.8, L * 0.18);
+      const tx = e.x + f[0] * L * 0.9, tz = e.z + f[1] * L * 0.9;
+      let monte = 0;
+      for (const k of [0.2, 0.4, 0.6, 0.8]) {
+        const g = solEn(nat, cx + (tx - cx) * k, cz + (tz - cz) * k) + 1.2;
+        const ligne = cy + monte + (ty - cy - monte) * k;
+        if (g > ligne) monte += Math.min(40, (g - ligne) / (1 - k));
+      }
+      camHaut.current += (monte - camHaut.current) * Math.min(1, dt * 3);
+      cy += Math.max(0, camHaut.current);
       // Dedans : le dehors se dessine depuis nos yeux, avec le regard de l'intérieur (et sans le véhicule).
       const vis = visite.current;
       let dedansVue: { cam: V3; cible: V3; champ: number; f: [number, number]; r: [number, number] } | undefined;
