@@ -1609,7 +1609,18 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   // 6.101 : le voyage en temps réel : le véhicule de profil dans le bandeau, l'heure d'arrivée.
   const enRoute = etat.journee?.mode === 'en-route' ? etat.quete?.trajet : undefined;
   const reel = reg.voyageReel ? enRoute?.reel : undefined;
-  const vehId = reg.voyageReel ? enRoute?.vehicule?.id : undefined;
+  // 6.124.1 : un vrai voyage du Garage en cours (le plus récent) : le bandeau montre son véhicule (le Faucon dans
+  // l'espace, le camion sur la route), tant qu'il dure.
+  const [vraiVoyage, setVraiVoyage] = useState<string>();
+  useEffect(() => {
+    let vivant = true;
+    void base.donjons.toArray().then((ds) => {
+      const v = ds.filter((d) => d.voyage).sort((a, b) => (b.majLe ?? '').localeCompare(a.majLe ?? ''))[0];
+      if (vivant) setVraiVoyage(v?.voyage?.vehicule);
+    });
+    return () => void (vivant = false);
+  }, []);
+  const vehId = vraiVoyage ?? (reg.voyageReel ? enRoute?.vehicule?.id : undefined);
   const [silhouette, setSilhouette] = useState<Silhouette>();
   useEffect(() => {
     if (!vehId) return setSilhouette(undefined);
@@ -1677,7 +1688,8 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
     ) : (
       <Paysage scene={scene} style={reg.paysageStyle} plein={plein} vehicule={silhouette} arrive={arrive} />
     );
-  const sons = sonsDuPaysage(scene);
+  // 6.124.1 : dans l'espace, pas un bruit (ni vent, ni vagues, ni oiseaux) : le silence.
+  const sons = espace ? [] : sonsDuPaysage(scene);
   // En grand, la météo a déjà sa voix (la toile animée) : on n'y ajoute que les sons du beau temps et du feu.
   const sonsPlein = sons.filter((s) => s === 'oiseaux' || s === 'grillons' || s === 'feu');
   const legende = (
