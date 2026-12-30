@@ -70,6 +70,7 @@ import { Bienvenue, bienvenueAVoir, useRevoirBienvenue } from './ui/bienvenue';
 import { EcranAction } from './ui/actionRecit';
 import { actionDeLEntree } from './domaine/actionRecit';
 import { BattlemapDuCombat } from './ui/battlemapCombat';
+import { veillerMeteoLocale } from './ui/meteoLocale';
 
 type Vue =
   | { type: 'chargement' }
@@ -164,6 +165,8 @@ export function App({ lecture }: { lecture: LectureBadge }) {
   };
   const nav = useNavigation();
   useEffect(() => surveillerHautDePage(), []);
+  // 6.118 : la météo locale, relevée toutes les 5 minutes (si elle est choisie), et au retour dans l'app.
+  useEffect(() => veillerMeteoLocale(), []);
   // 6.12 : le mode grimoire, les trois onglets côte à côte sur un grand écran en paysage.
   const ouvert = useGrimoireOuvert();
   const enCombat = useCombat().length > 0;

@@ -1683,6 +1683,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Explorar planetas, rodar por carreteras (6.117, Beta):</strong> en un planeta donde te has posado, ahora puedes volver a subir a tu nave (en el campo de vuelo, junto a ella, tras haber salido a pie) y despegar para sobrevolarlo, como en la Naturaleza: vas adonde quieras y, justo antes del borde, se abre la región vecina (siempre la misma para el mismo lugar), sin fin. Te posas donde quieras; 🌌 «Partir al espacio» te devuelve a la órbita. Y en un viaje de verdad en coche o en camión, ruedas por una carretera que cruza cada país y continúa en el siguiente, sin fin: la autopista en el campo (dos carriles por sentido, la mediana, los guardarraíles, hasta 130 km/h), la carretera de puerto en la montaña (estrecha, en curvas, con sus hitos blancos, 90 km/h) y la larga carretera recta en el desierto. El vehículo sigue la carretera solo (solo ajustas la velocidad, y funciona también desde la cabina, o con la app cerrada); 🛣️ o las flechas para tomar el volante, 🛣️ de nuevo, cerca de la carretera, para que vuelva a seguirla.
           </li>
           <li>
+            <strong>El tiempo local (6.118, Ajustes → Tiempo).</strong> A elegir: el tiempo de tu misión, o el que hace de verdad donde estás (el lugar del cielo, en Ajustes). En local, Questaria lo consulta cada 5 minutos mientras la app está abierta, y cada vez que vuelves. Se muestra en los banners (📍) y hace el cielo de los viajes en coche y en camión: nubes, bruma, lluvia o nieve en el parabrisas. Sin red, se queda el último dato.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

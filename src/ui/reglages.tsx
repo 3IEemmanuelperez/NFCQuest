@@ -1,5 +1,7 @@
 // La page Réglages : tous les petits réglages de l'app au même endroit.
 import { lieuDe } from '../domaine/cielReel';
+import { libelleMeteo } from '../domaine/meteo';
+import { rafraichirMeteoLocale, useMeteoLocale } from './meteoLocale';
 import { useEffect, useState } from 'preact/hooks';
 import { abonnerReglages, changerReglage, type CouleurDonjon, type FrequenceRencontres, FUITES, METEOS_DONJON, NOMS_COULEURS, NOMS_FREQUENCES, type Reglages, reglages, STYLES_PAYSAGE } from '../domaine/reglages';
 import { LANGUES, t } from '../i18n';
@@ -22,7 +24,7 @@ export function useReglages(): Reglages {
   return r;
 }
 
-type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels' | 'musiqueAmarrage' | 'voyageReel';
+type CaseReglage = 'son' | 'journalOuvert' | 'paysage' | 'paysageSon' | 'generiqueSon' | 'paysageMusique' | 'paysageParallaxe' | 'veilleuse' | 'remerciementsFil' | 'paysageHeureReelle' | 'ficheRepliee' | 'donjonPosition' | 'carteHabillage' | 'rations' | 'marcheForcee' | 'grimoireOuvert' | 'relecteur' | 'beta' | 'donjonCouleurs' | 'groupeAnime' | 'scrollGarde' | 'voyageSpatial' | 'voyageSpatialSon' | 'cielReel' | 'cielNomsReels' | 'musiqueAmarrage' | 'voyageReel' | 'meteoLocale';
 
 function Case({ k }: { k: CaseReglage }) {
   const r = useReglages();
@@ -78,6 +80,19 @@ function MusiqueAmarrage() {
 }
 
 /** 6.88 : d'où l'on regarde le ciel : la position du téléphone, ou une latitude et une longitude à la main. */
+/** 6.118 : la météo locale relevée : le temps, la température, le vent, et quand. */
+function EtatMeteoLocale() {
+  const m = useMeteoLocale();
+  const r = useReglages();
+  useEffect(() => void rafraichirMeteoLocale(true), [r.cielLieu]);
+  if (!m) return <p class="contexte">{t('reglages.meteoLocale.attente')}</p>;
+  return (
+    <p class="contexte">
+      📍 {t('reglages.meteoLocale.etat', { meteo: libelleMeteo(m.meteo), c: m.temperature, vent: m.vent, heure: new Date(m.quand).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+    </p>
+  );
+}
+
 function LieuDuCiel() {
   const r = useReglages();
   const l = lieuDe(r.cielLieu);
@@ -264,6 +279,13 @@ export function EcranReglages({ onTermine }: { onTermine: () => void }) {
             <p class="contexte">{t('reglages.voyageReel.aide')}</p>
           </>
         )}
+
+        {/* 6.118 : la météo : celle de la quête, ou la locale (le temps qu'il fait vraiment, au lieu du ciel). */}
+        <h2>{t('reglages.meteo')}</h2>
+        <Case k="meteoLocale" />
+        <p class="contexte">{t('reglages.meteoLocale.aide')}</p>
+        {r.meteoLocale && <EtatMeteoLocale />}
+        {r.meteoLocale && !r.cielReel && <LieuDuCiel />}
 
         {/* 6.88 : le vrai ciel. */}
         <h2>{t('reglages.ciel')}</h2>

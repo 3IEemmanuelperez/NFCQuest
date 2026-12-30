@@ -1681,6 +1681,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Explorer les planètes, rouler sur les routes (6.117, Bêta) :</strong> sur une planète où l'on s'est posé, on peut maintenant remonter dans son vaisseau (au terrain d'envol, à côté de lui, après être parti à pied) et décoller pour la survoler, comme dans la Nature : on va où l'on veut, et, juste avant le bord, la région voisine s'ouvre (toujours la même pour la même place), à l'infini. On se pose où l'on veut ; 🌌 « Partir dans l'espace » ramène en orbite. Et en vrai voyage en voiture ou en camion, on roule sur une route qui traverse chaque pays et reprend dans le suivant, sans fin : l'autoroute en campagne (deux fois deux voies, le terre-plein, les glissières, jusqu'à 130 km/h), la route de col en montagne (étroite, en lacets, ses bornes blanches, 90 km/h) et la longue route droite au désert. Le véhicule suit la route de lui-même (on ne règle que la vitesse, et cela marche aussi depuis l'intérieur, ou l'app fermée) ; 🛣️ ou les flèches pour tenir le volant, 🛣️ de nouveau, près de la route, pour qu'il la reprenne.
           </li>
           <li>
+            <strong>La météo locale (6.118, Réglages → Météo).</strong> Au choix : la météo de ta quête, ou le temps qu’il fait vraiment là où tu es (le lieu du ciel, dans les Réglages). En locale, Questaria la relève toutes les 5 minutes tant que l’app est ouverte, et à chaque retour. Elle s’affiche dans les bandeaux (📍) et fait le ciel des voyages en voiture et en camion : nuages, brume, pluie ou neige sur le pare-brise. Sans réseau, la dernière météo relevée reste.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

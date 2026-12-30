@@ -198,3 +198,23 @@ export function hasardDeLaDemiJournee(date: Date = new Date()): () => number {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/**
+ * 6.118 : la météo réelle, d'après un relevé (code WMO du temps présent, température en °C, vent en km/h), dans nos
+ * mots : le ciel clair (la canicule au-dessus de 33 °C), couvert, le brouillard, la pluie, la neige, l'orage ; le
+ * vent fort, la tempête ; et la température rangée comme dans le jeu (de glacial à brûlant).
+ */
+export function meteoReelle(code: number, temperature: number, vent: number): Meteo {
+  const tc = Math.round(temperature);
+  const temp = tc <= -18 ? 0 : tc <= 2 ? 1 : tc <= 12 ? 2 : tc <= 22 ? 3 : tc <= 37 ? 4 : 5;
+  let type: TypeMeteo;
+  if (code >= 95) type = 'orage';
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) type = vent >= 50 ? 'tempete' : 'neige';
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) type = vent >= 75 ? 'tempete' : 'pluie';
+  else if (code === 45 || code === 48) type = 'brouillard';
+  else if (vent >= 75) type = 'tempete';
+  else if (vent >= 45) type = 'vent';
+  else if (code >= 2) type = 'couvert';
+  else type = tc >= 33 ? 'canicule' : 'clair';
+  return { type, temperature: temp };
+}

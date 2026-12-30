@@ -13,6 +13,7 @@ import {
   plageTemperature,
   proposerMeteos,
   saisonDuJour,
+  saisonReelle,
   surpriseMeteo,
   TYPES_METEO,
   type Meteo,
@@ -22,10 +23,21 @@ import { base } from '../donnees/base';
 import { climatDe } from '../domaine/types';
 import { Bouton } from './commun';
 import { t } from '../i18n';
+import { useMeteoLocale } from './meteoLocale';
+import { useReglages } from './reglages';
 
 /** Une ligne courte : « hiver · pluie, frais ». */
 export function LigneMeteo({ etat }: { etat: EtatJeu }) {
   const { quete, journee } = etat;
+  // 6.118 : la météo locale, si elle est choisie (le temps qu'il fait vraiment, là où l'on est).
+  const loc = useMeteoLocale();
+  const r = useReglages();
+  if (r.meteoLocale && loc)
+    return (
+      <p class="meteo-ligne">
+        📍 {NOMS_SAISONS[saisonReelle(new Date())]} · {libelleMeteo(loc.meteo)} · {loc.temperature} °C
+      </p>
+    );
   if (!quete || !journee?.meteo) return null;
   const saison = NOMS_SAISONS[saisonDuJour(quete.saison, journee.numero)];
   return (

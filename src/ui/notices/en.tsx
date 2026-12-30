@@ -1639,6 +1639,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Exploring planets, driving on roads (6.117, Beta):</strong> on a planet where you have landed, you can now board your starship again (at the airfield, next to it, after setting off on foot) and take off to fly over it, as in Nature: you go wherever you like and, just before the edge, the neighbouring region opens (always the same one for the same place), endlessly. You land wherever you like; 🌌 “Head into space” takes you back to orbit. And on a real journey by car or lorry, you drive on a road that crosses each land and carries on into the next, without end: the motorway in the countryside (dual carriageway, central reservation, crash barriers, up to 130 km/h), the mountain pass road (narrow, winding, with its white posts, 90 km/h) and the long straight road in the desert. The vehicle follows the road by itself (you only set the speed, and it works from the cab too, or with the app closed); 🛣️ or the arrows to take the wheel, 🛣️ again, near the road, to let it follow the road once more.
           </li>
           <li>
+            <strong>Local weather (6.118, Settings → Weather).</strong> Your choice: your quest’s weather, or the real weather where you are (the sky’s place, in Settings). In local mode, Questaria checks it every 5 minutes while the app is open, and each time you come back. It shows in the banners (📍) and makes the sky of car and lorry journeys: clouds, mist, rain or snow on the windscreen. Offline, the last reading stays.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

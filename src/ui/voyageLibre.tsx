@@ -1,5 +1,8 @@
 // 6.111 : le vrai voyage, côté écran : le départ depuis la fiche d'un véhicule du Garage (le terrain, la durée,
 // « Partir »), le temps qui passe pendant qu'on voyage (et le rappel à la fin), et le passage d'un pays à l'autre.
+import { libelleMeteo } from '../domaine/meteo';
+import { reglages } from '../domaine/reglages';
+import { meteoChoisie, useMeteoLocale } from './meteoLocale';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { base } from '../donnees/base';
 import { choisir } from '../domaine/hasard';
@@ -373,6 +376,15 @@ export function BandeauVoyage({ d, onTerminer }: { d: Donjon; onTerminer: () => 
     ecrireTemps(d.id, x);
     setRappel(false);
   };
+  const loc = useMeteoLocale();
+  const [meteoRoute, setMeteoRoute] = useState<string>();
+  const terrestre = !!d.nature?.route || !!d.nature?.auVolant;
+  useEffect(() => {
+    if (!terrestre) return;
+    void meteoChoisie(!!d.nature?.desert).then((m) =>
+      setMeteoRoute(reglages().meteoLocale && loc ? t('voyageLibre.meteoLocale', { meteo: libelleMeteo(m), c: loc.temperature }) : t('voyageLibre.meteoQuete', { meteo: libelleMeteo(m) })),
+    );
+  }, [terrestre, loc?.quand]);
   return (
     <>
       <div class="bloc voyage-bandeau">
@@ -380,6 +392,8 @@ export function BandeauVoyage({ d, onTerminer }: { d: Donjon; onTerminer: () => 
           🧭 {t('voyageLibre.enCours', { duree: dureeLisible(tps.ecoule), n: tps.pays })}
           {Number.isFinite(reste) ? ` · ${t('voyageLibre.reste', { duree: dureeLisible(reste) })}` : ''}
         </p>
+        {/* 6.118 : sur la route, la météo choisie dans les Réglages (la locale, ou celle de la quête). */}
+        {meteoRoute && <p class="contexte">{meteoRoute}</p>}
         {confirmer ? (
           <div class="rangee">
             <button class="choix mini" onClick={() => void terminer()}>

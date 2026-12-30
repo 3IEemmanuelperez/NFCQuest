@@ -96,6 +96,8 @@ export interface Reglages {
   voyageReel: boolean;
   /** 6.88 : où l'on regarde le ciel (latitude, longitude) : par défaut, Paris. */
   cielLieu: string;
+  /** 6.118 : la météo locale (au lieu du ciel), à la place de celle de la quête, dans les bandeaux et sur la route. */
+  meteoLocale: boolean;
   /** 6.88 : sur la carte du ciel, les tracés et noms réels de toutes les constellations. */
   cielNomsReels: boolean;
   /** 5.10 : la langue de l'interface et du SRD (par défaut, celle du téléphone). */
@@ -140,6 +142,7 @@ export const REGLAGES_DEFAUT: Reglages = {
   musiqueAmarrage: true,
   voyageReel: false,
   cielLieu: '48.85,2.35',
+  meteoLocale: false,
   cielNomsReels: false,
   langue: 'fr',
 };
@@ -203,6 +206,7 @@ const CLES: Record<keyof Reglages, string> = {
   musiqueAmarrage: 'nfcquest.musiqueAmarrage',
   voyageReel: 'nfcquest.voyageReel',
   cielLieu: 'nfcquest.cielLieu',
+  meteoLocale: 'nfcquest.meteoLocale',
   cielNomsReels: 'nfcquest.cielNomsReels',
 };
 
@@ -237,6 +241,7 @@ const VRAI: Partial<Record<keyof Reglages, [string, string]>> = {
   cielReel: ['oui', 'non'],
   musiqueAmarrage: ['oui', 'non'],
   voyageReel: ['oui', 'non'],
+  meteoLocale: ['oui', 'non'],
   cielNomsReels: ['oui', 'non'],
 };
 

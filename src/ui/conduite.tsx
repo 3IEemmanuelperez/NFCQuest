@@ -5,6 +5,11 @@ import { longueurRoute, plusProcheSurRoute, poserRoute, surLaRoute, tracerRoute,
 import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
 import { sortieDuPays } from '../domaine/voyageLibre';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { meteoDuDonjon } from '../domaine/intemperies';
+import type { TypeMeteo } from '../domaine/meteo';
+import { Intemperies } from './intemperies';
+import { INTERVALLE_METEO, meteoChoisie } from './meteoLocale';
+import { useReglages } from './reglages';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { METRES_PAR_CASE, obstacleEn, type Nature } from '../domaine/nature';
 import { base } from '../donnees/base';
@@ -75,6 +80,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? allureGardee ?? 1 });
   const [changer, setChanger] = useState(false);
   const pe = usePleinEcran(false);
+  const reg = useReglages();
   const barre = useRef(0);
   /** 6.116.1 : ce que la caméra de poursuite monte pour voir par-dessus une bosse (lissé). */
   const camHaut = useRef(0);
@@ -197,9 +203,32 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
     return surRetour(initial.id, rattraper);
   }, []);
 
+  // 6.118 : la météo choisie dans les Réglages (la locale, ou celle de la quête) : le ciel, la brume, la pluie ; relue
+  // toutes les 5 minutes. Le moteur attend de la connaître (pour ses nuages).
+  const [typeMeteo, setTypeMeteo] = useState<TypeMeteo>();
+  const [meteoPrete, setMeteoPrete] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    const lire = () =>
+      void meteoChoisie(!!nat.desert).then((m) => {
+        if (!vivant) return;
+        meteo.current = tempsEnMer(m.type);
+        setTypeMeteo(m.type);
+        setMeteoPrete(true);
+      });
+    if (nat.planete) setMeteoPrete(true);
+    else lire();
+    const id = nat.planete ? 0 : setInterval(lire, INTERVALLE_METEO);
+    return () => {
+      vivant = false;
+      clearInterval(id);
+    };
+  }, []);
+  const meteoVue = nat.planete ? undefined : meteoDuDonjon(typeMeteo, reg.donjonMeteos);
+
   useEffect(() => {
     const c = toile.current;
-    if (!c) return;
+    if (!c || !meteoPrete) return;
     let m: MoteurAerien | undefined;
     try {
       m = armerAerien(c, nat, meteo.current.couverture);
@@ -404,7 +433,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       son.current?.finir();
       son.current = undefined;
     };
-  }, []);
+  }, [meteoPrete]);
 
   const allure = (d: number) => {
     const e = etat.current;
@@ -450,6 +479,8 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       </div>
       <div class={`cadre-vue marine-cadre${pe.classe}`}>
         {erreur ? <p class="carte info">{t('marine.pasDeWebgl')}</p> : <canvas ref={toile} class="marine-vue" role="img" aria-label={t('conduite.vueAria', { nom: perso?.nom ?? '' })} />}
+        {/* 6.118 : la pluie et la neige de la météo choisie (dedans, on les voit par les vitres). */}
+        {meteoVue && !erreur && <Intemperies meteo={meteoVue} son={reg.donjonMeteoSon} tempete={typeMeteo === 'tempete'} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {pe.boutons}
         {message && (
