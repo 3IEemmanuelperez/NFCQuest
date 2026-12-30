@@ -41,6 +41,9 @@ describe('6.84 · l’espace', () => {
   it('la durée choisie (1 à 20 min) règle la vitesse, qui baisse près des astres', () => {
     expect(vitesseMax(1)).toBeCloseTo(ECART / 60);
     expect(vitesseMax(20)).toBeCloseTo(ECART / 1200);
+    // 6.115 : jusqu'à 8 h.
+    expect(vitesseMax(480)).toBeCloseTo(ECART / 28800);
+    expect(vitesseMax(600)).toBeCloseTo(ECART / 28800);
     expect(vitesse(10, 5, 100000)).toBeGreaterThan(vitesse(10, 5, 50));
     expect(vitesse(0, 5, 100000)).toBe(0);
   });

@@ -11,6 +11,10 @@ import {
   cielDe,
   DUREE_MAX,
   DUREE_MIN,
+  dureeVoisine,
+  entrerEnOrbite,
+  surOrbite,
+  TOUR_ORBITE,
   peutSePoserSur,
   plusProche,
   PORTEE_AMARRAGE,
@@ -43,6 +47,7 @@ import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, T
 import { usePleinEcran } from './pleinEcran';
 import { angleCamera } from './zeppelin';
 import { absenceDe, messageAbsence, surRetour, tempsDeRoute } from './voyageLibre';
+import { dureeLisible } from '../domaine/voyageLibre';
 import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, vaisseauxAutonomes } from './vaisseauxPerso';
 import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
@@ -173,6 +178,9 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     if (e0.amarre || e0.saut || e0.gaz <= 0 || amarrage.current) return;
     const s = tempsDeRoute(initial, absence);
     if (!s) return;
+    // Déjà en orbite : il y a tourné tout ce temps (sa place se lit à l'heure qu'il est).
+    const deja = e0.orbite && sys.corps.find((x) => x.id === e0.orbite!.autour);
+    if (deja) return void setTimeout(() => setMessage(t('voyageLibre.absenceOrbite', { duree: dureeLisible(absence), nom: deja.nom })), 50);
     const id = viseRef.current;
     const station = id ? sys.stations.find((x) => x.id === id) : undefined;
     const corps = id && !station ? sys.corps.find((x) => x.id === id) : undefined;
@@ -187,16 +195,22 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       e = voler(e, sys, dt, { cap: 0, site: 0 }, (station ?? corps)?.pos);
       reste -= dt;
       for (const c of aDecouvrir(sys, e)) trouves.set(c.id, c);
-      if (corps && peutSePoserSur(corps, e.pos)) break;
+      if (corps && peutSePoserSur(corps, e.pos)) {
+        // 6.115 : arrivé, il attend en orbite (depuis le moment de son arrivée).
+        e = { ...e, orbite: entrerEnOrbite(corps, e.pos, Date.now() - reste * 1000) };
+        break;
+      }
       if (station) {
         const sp = stationProche(sys, e.pos);
         if (sp && sp.station.id === station.id && sp.dist < PORTEE_AMARRAGE) break;
       }
       if (e.infini && Math.hypot(e.pos[0], e.pos[2]) > rayon) break;
     }
+    if (e.orbite && corps) e = { ...e, pos: surOrbite(e.orbite, corps, Date.now()).pos };
     etat.current = e;
     for (const c of trouves.values()) void decouvrir(c);
-    setTimeout(() => setMessage(messageAbsence(absence)), 50);
+    const enOrbite = e.orbite && corps;
+    setTimeout(() => setMessage(enOrbite ? t('voyageLibre.absenceOrbite', { duree: dureeLisible(absence), nom: corps.nom }) : messageAbsence(absence)), 50);
     void garder();
   };
   useEffect(() => {
@@ -343,7 +357,9 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     const plateforme = Math.round(altitudeCran(hp, m.mpc, m.socle));
     // 6.103 : l'espace infini garde les astres où l'on s'est posé.
     if (e.infini && !e.infini.posees.includes(c.id)) e.infini = { ...e.infini, posees: [...e.infini.posees, c.id] };
-    const retour: Nature = { ...nat, espace: e };
+    // 6.115 : posé, on n'est plus en orbite, et le pilote automatique a fini son travail.
+    const { orbite: _o, vise: _v, ...sansOrbite } = e;
+    const retour: Nature = { ...nat, espace: sansOrbite };
     const sol: Nature = {
       ...m,
       zepStyle: e.style as Nature['zepStyle'],
@@ -418,7 +434,28 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             void garder();
           }
         }
-      } else if (!etat.current.saut && !etat.current.amarre) etat.current = voler(etat.current, sys, dt, tourne.current, cible?.pos);
+      } else if (!etat.current.saut && !etat.current.amarre) {
+        // 6.115 : en orbite autour de l'astre visé, tant qu'on le vise et que les gaz sont ouverts.
+        const o = etat.current.orbite;
+        const autour = o ? sys.corps.find((x) => x.id === o.autour) : undefined;
+        if (o && (!autour || viseRef.current !== o.autour || etat.current.gaz <= 0)) {
+          const { orbite: _o, ...sans } = etat.current;
+          etat.current = sans;
+        }
+        if (etat.current.orbite && autour) {
+          const p = surOrbite(etat.current.orbite, autour, Date.now());
+          const ec = etat.current;
+          etat.current = { ...ec, pos: p.pos, cap: ec.cap + Math.atan2(Math.sin(p.cap - ec.cap), Math.cos(p.cap - ec.cap)) * Math.min(1, dt * 2), site: ec.site * (1 - Math.min(1, dt * 2)) };
+        } else {
+          etat.current = voler(etat.current, sys, dt, tourne.current, cible?.pos);
+          // Arrivé à l'astre visé : on s'y met en orbite (le vaisseau attend qu'on se pose).
+          const c2 = cible && sys.corps.find((x) => x.id === cible.id);
+          if (c2 && etat.current.gaz > 0 && peutSePoserSur(c2, etat.current.pos)) {
+            etat.current = { ...etat.current, orbite: entrerEnOrbite(c2, etat.current.pos, Date.now()) };
+            setMessage(t('espace.orbite', { nom: c2.nom }));
+          }
+        }
+      }
       const e = etat.current;
       const a = avantDe(e.cap, e.site);
       const vis = visite.current;
@@ -485,7 +522,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       if (ms - affiche > 300 && !etat.current.saut) {
         affiche = ms;
         const p = plusProche(sys, e.pos);
-        setHud({ v: vitesse(e.gaz, e.duree, p.surface), proche: p.corps.nom, sorte: p.corps, dist: p.surface });
+        // 6.115 : en orbite, la vitesse sur l'orbite.
+        setHud({ v: e.orbite ? (2 * Math.PI * e.orbite.r) / TOUR_ORBITE : vitesse(e.gaz, e.duree, p.surface), proche: p.corps.nom, sorte: p.corps, dist: p.surface });
         for (const c2 of aDecouvrir(sys, e)) void decouvrir(c2);
         // Tout près d'un astre où l'on peut se poser : la fenêtre (une fois, tant qu'on ne s'éloigne pas).
         const pc = p.corps;
@@ -732,11 +770,11 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
               </button>
             </span>
             <span class="double-reglage" role="group" aria-label={t('espace.dureeAria')}>
-              <button class="choix mini" aria-label={t('espace.plusVite')} onClick={() => ((etat.current = { ...e, duree: Math.max(DUREE_MIN, e.duree - 1) }), rafraichir((x) => x + 1))} disabled={e.duree <= DUREE_MIN}>
+              <button class="choix mini" aria-label={t('espace.plusVite')} onClick={() => ((etat.current = { ...e, duree: dureeVoisine(e.duree, -1) }), rafraichir((x) => x + 1))} disabled={e.duree <= DUREE_MIN}>
                 −
               </button>
-              <span class="double-reglage-nom">⏱ {t('espace.duree', { n: e.duree })}</span>
-              <button class="choix mini" aria-label={t('espace.plusLent')} onClick={() => ((etat.current = { ...e, duree: Math.min(DUREE_MAX, e.duree + 1) }), rafraichir((x) => x + 1))} disabled={e.duree >= DUREE_MAX}>
+              <span class="double-reglage-nom">⏱ {e.duree < 60 ? t('espace.duree', { n: e.duree }) : t('espace.dureeHeures', { n: e.duree / 60 })}</span>
+              <button class="choix mini" aria-label={t('espace.plusLent')} onClick={() => ((etat.current = { ...e, duree: dureeVoisine(e.duree, 1) }), rafraichir((x) => x + 1))} disabled={e.duree >= DUREE_MAX}>
                 +
               </button>
             </span>

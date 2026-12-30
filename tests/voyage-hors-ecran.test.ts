@@ -33,3 +33,43 @@ describe('6.114 : le voyage continue sans nous', () => {
     expect(trajetHorsEcran(pays, 80, 90, 1, 0)).toEqual({ x: 80, y: 90, pays: 0 });
   });
 });
+
+import { DUREES_ESPACE, dureeVoisine } from '../src/domaine/espace';
+describe('6.115 : de 1 à 30 minutes, puis de 1 h à 8 h', () => {
+  it('propose les bonnes durées', () => {
+    expect(DUREES_ESPACE[0]).toBe(1);
+    expect(DUREES_ESPACE).toContain(30);
+    expect(DUREES_ESPACE).toContain(60);
+    expect(DUREES_ESPACE.at(-1)).toBe(480);
+    expect(DUREES_ESPACE).not.toContain(31);
+  });
+  it('passe de 30 min à 1 h, de 1 h à 2 h, et s’arrête aux bornes', () => {
+    expect(dureeVoisine(30, 1)).toBe(60);
+    expect(dureeVoisine(60, -1)).toBe(30);
+    expect(dureeVoisine(60, 1)).toBe(120);
+    expect(dureeVoisine(480, 1)).toBe(480);
+    expect(dureeVoisine(1, -1)).toBe(1);
+    expect(dureeVoisine(5, 1)).toBe(6);
+  });
+});
+
+import { entrerEnOrbite, surOrbite, TOUR_ORBITE } from '../src/domaine/espace';
+describe('6.115 : le vaisseau attend en orbite', () => {
+  const c = { id: 'p', pos: [100, 0, 50] as [number, number, number], rayon: 10 };
+  it('se met en orbite à une distance où l’on peut se poser', () => {
+    const o = entrerEnOrbite(c, [120, 2, 50], 0);
+    const d = Math.hypot(o.r, o.h);
+    expect(d).toBeGreaterThanOrEqual(13);
+    expect(d).toBeLessThanOrEqual(26 * 0.85 + 1e-9);
+    expect(surOrbite(o, c, 0).pos[0]).toBeCloseTo(100 + o.r);
+  });
+  it('fait le tour en TOUR_ORBITE secondes, à distance constante', () => {
+    const o = entrerEnOrbite(c, [118, 0, 50], 0);
+    const a = surOrbite(o, c, 0).pos;
+    const mi = surOrbite(o, c, (TOUR_ORBITE / 2) * 1000).pos;
+    const b = surOrbite(o, c, TOUR_ORBITE * 1000).pos;
+    expect(mi[0]).toBeCloseTo(100 - o.r);
+    expect(b[0]).toBeCloseTo(a[0]);
+    expect(b[2]).toBeCloseTo(a[2]);
+  });
+});

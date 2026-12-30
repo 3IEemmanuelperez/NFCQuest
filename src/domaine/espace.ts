@@ -96,6 +96,35 @@ export interface EtatEspace {
   infini?: Infini;
   /** 6.114 : l'astre (ou la station) visé par le pilote automatique : on y va encore pendant qu'on n'est pas là. */
   vise?: string;
+  /** 6.115 : arrivé à l'astre visé, le vaisseau l'attend en orbite. */
+  orbite?: Orbite;
+}
+
+/** 6.115 : une orbite autour d'un astre : son rayon et sa hauteur (dans le plan de l'astre), l'angle au départ, et
+ * l'instant du départ (en millisecondes) ; le vaisseau en fait le tour en TOUR_ORBITE secondes. */
+export interface Orbite {
+  autour: string;
+  r: number;
+  h: number;
+  a0: number;
+  t0: number;
+}
+export const TOUR_ORBITE = 120;
+
+/** 6.115 : se mettre en orbite autour d'un astre, là où l'on est (à une distance où l'on peut encore s'y poser). */
+export function entrerEnOrbite(c: Pick<Corps, 'id' | 'pos' | 'rayon'>, pos: V3, maintenant: number): Orbite {
+  const dx = pos[0] - c.pos[0];
+  const dz = pos[2] - c.pos[2];
+  const d = Math.hypot(dx, pos[1] - c.pos[1], dz);
+  const r0 = Math.max(c.rayon * 1.3, Math.min(c.rayon * RAYONS_POSER * 0.85, d));
+  const h = Math.max(-0.3 * r0, Math.min(0.3 * r0, pos[1] - c.pos[1]));
+  return { autour: c.id, r: Math.sqrt(Math.max(0, r0 * r0 - h * h)), h, a0: Math.atan2(dz, dx), t0: maintenant };
+}
+
+/** 6.115 : où l'on est sur son orbite à cet instant, et le cap (le long de l'orbite). */
+export function surOrbite(o: Orbite, c: Pick<Corps, 'pos'>, maintenant: number): { pos: V3; cap: number } {
+  const a = o.a0 + ((2 * Math.PI) / TOUR_ORBITE) * ((maintenant - o.t0) / 1000);
+  return { pos: [c.pos[0] + Math.cos(a) * o.r, c.pos[1] + o.h, c.pos[2] + Math.sin(a) * o.r], cap: a + Math.PI / 2 };
 }
 
 /** 6.103 : un système sur la carte de l'espace infini. */
@@ -121,7 +150,16 @@ export interface Infini {
 /** L'écart moyen entre deux planètes voisines (km). */
 export const ECART = 4000;
 export const DUREE_MIN = 1;
-export const DUREE_MAX = 20;
+/** 6.115 : jusqu'à 8 h d'une planète à sa voisine (le temps réel, même app fermée). */
+export const DUREE_MAX = 480;
+/** 6.115 : les durées proposées (en minutes) : de minute en minute jusqu'à 30, puis d'heure en heure jusqu'à 8 h. */
+export const DUREES_ESPACE: readonly number[] = [...Array.from({ length: 30 }, (_, i) => i + 1), 60, 120, 180, 240, 300, 360, 420, 480];
+/** 6.115 : la durée proposée juste avant (sens -1) ou juste après (sens 1) ; une durée d'avant se range à sa place. */
+export function dureeVoisine(duree: number, sens: 1 | -1): number {
+  const L = DUREES_ESPACE;
+  if (sens > 0) return L.find((x) => x > duree) ?? L[L.length - 1]!;
+  return [...L].reverse().find((x) => x < duree) ?? L[0]!;
+}
 /** On découvre un astre à tant de ses rayons ; on peut s'y poser à tant. */
 export const RAYONS_DECOUVERTE = 14;
 export const RAYONS_POSER = 2.6;
