@@ -1645,6 +1645,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Headlights (6.119, by car and by lorry).</strong> The 💡 button turns the headlights on and off. They light the road ahead for about a hundred metres, and far better at night. If your 3D model has glowing parts (headlights, rear lights), they turn on and off with this button.
           </li>
           <li>
+            <strong>Hyperspace, from behind your ship (6.120).</strong> During the jump, you see your ship race through the tunnel of light, from behind and slightly above; your finger can still turn around it. The 🪟 button stays: on the bridge, you see hyperspace through the windows.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

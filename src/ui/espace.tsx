@@ -151,6 +151,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     camera.current.but = angleCamera(n, { haut: 0.18, dist: 1 });
   };
 
+  // 6.120 : dans l'hyperespace, on voit son vaisseau filer : de derrière, un peu de haut (le doigt peut toujours
+  // tourner autour de lui).
+  useEffect(() => {
+    if (!saut) return;
+    basculerCine(false);
+    setAngle(0);
+    camera.current.but = { yaw: 0, haut: 0.34, dist: 1 };
+  }, [!!saut]);
+
   const garder = () => {
     // La sortie d'hyperespace n'est annoncée qu'une fois.
     if (etat.current.sortie) {
@@ -616,6 +625,15 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     onPointerUp: () => (camera.current.glisse = false),
   };
 
+  const entrerABord = () => {
+    tourne.current = { cap: 0, site: 0 };
+    // 6.99 : son propre vaisseau : son intérieur importé.
+    const perso = vaisseauPerso(nat.vaisseauPerso);
+    if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
+    entrer(visite.current);
+    setDedans(true);
+    setFondu((x) => x + 1);
+  };
   const e = etat.current;
   const connus = sys.corps.filter((c) => e.decouvertes.includes(c.id));
   return (
@@ -635,9 +653,10 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       <div class={`cadre-vue marine-cadre${pe.classe}`} {...glisser}>
         <canvas ref={toile} class="marine-vue" role="img" aria-label={t('espace.vueAria')} />
         {pe.boutons}
+        {/* 6.120 : l'hyperespace passe sous l'intérieur : de la passerelle, on le voit par les vitres. */}
+        {saut && <Hyperespace debut={saut.debut} />}
         {dedans && <ToileInterieure visite={visite.current} fondu={fondu} />}
         {arrivee && <div class="arrivee-espace" aria-hidden="true" />}
-        {saut && <Hyperespace debut={saut.debut} />}
         {sortie.current && <div class="sortie-hyperespace" aria-hidden="true" />}
         {message && <p key={message} class="message-donjon">{message}</p>}
       </div>
@@ -731,7 +750,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
           </div>
         </div>
       )}
-      {saut || amarre || enAmarrage ? null : dedans ? (
+      {amarre || enAmarrage ? null : dedans ? (
         <CommandesInterieur
           visite={visite.current}
           onChange={(f) => {
@@ -743,6 +762,13 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             setDedans(false);
           }}
         />
+      ) : saut ? (
+        // 6.120 : pendant le saut, on ne pilote pas, mais on peut monter sur la passerelle.
+        <div class="rangee marine-options serree icones-seules">
+          <button aria-label={t('interieur.entrer')} class="choix mini" hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur} onClick={entrerABord}>
+            🪟
+          </button>
+        </div>
       ) : (
         <>
           <div class="marine-commandes">
@@ -804,15 +830,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
             <button aria-label={t('interieur.entrer')}
               class="choix mini"
               hidden={!!nat.vaisseauPerso && !vaisseauPerso(nat.vaisseauPerso)?.interieur}
-              onClick={() => {
-                tourne.current = { cap: 0, site: 0 };
-                // 6.99 : son propre vaisseau : son intérieur importé.
-                const perso = vaisseauPerso(nat.vaisseauPerso);
-                if (perso?.interieur) visite.current.perso ??= persoDeVisite(perso.interieur);
-                entrer(visite.current);
-                setDedans(true);
-                setFondu((x) => x + 1);
-              }}
+              onClick={entrerABord}
             >
               🪟
             </button>

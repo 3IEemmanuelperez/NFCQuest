@@ -1689,6 +1689,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Los faros (6.119, en coche y en camión).</strong> El botón 💡 enciende y apaga los faros. Iluminan la carretera por delante a lo largo de unos cien metros, y mucho mejor de noche. Si tu modelo 3D tiene partes luminosas (faros, pilotos traseros), se encienden y se apagan con este botón.
           </li>
           <li>
+            <strong>El hiperespacio, desde detrás de tu nave (6.120).</strong> Durante el salto, ves tu nave surcar el túnel de luz, desde detrás y un poco desde arriba; el dedo aún puede girar a su alrededor. El botón 🪟 sigue ahí: en el puente, ves el hiperespacio por los ventanales.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -15,7 +15,7 @@ export function Hyperespace({ debut }: { debut: number }) {
     const c = toile.current;
     const g = c?.getContext('2d');
     if (!c || !g) return;
-    const traits: Trait[] = Array.from({ length: 420 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), v: 0.4 + Math.random() * 0.9, teinte: Math.random() }));
+    const traits: Trait[] = Array.from({ length: 340 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), v: 0.4 + Math.random() * 0.9, teinte: Math.random() }));
     let id = 0;
     let avant = performance.now();
     // Depuis combien de temps on est dans l'hyperespace (une page rouverte en plein saut est déjà dans le tunnel).
@@ -35,15 +35,19 @@ export function Hyperespace({ debut }: { debut: number }) {
       const cx = L / 2;
       const cy = H / 2;
       const R = Math.hypot(cx, cy);
-      g.fillStyle = `rgba(1, 3, 10, ${0.55 - elan * 0.25})`;
+      // 6.120 : les traînées s'effacent peu à peu, mais le fond reste transparent : on voit son vaisseau filer
+      // au milieu du tunnel (et, de la passerelle, le tunnel par les vitres).
+      g.globalCompositeOperation = 'destination-out';
+      g.fillStyle = `rgba(0, 0, 0, ${0.5 - elan * 0.22})`;
       g.fillRect(0, 0, L, H);
+      g.globalCompositeOperation = 'source-over';
       // Le tunnel : une lueur bleue qui tourne lentement.
       if (elan > 0.6) {
         const k = (elan - 0.6) / 0.4;
         const gr = g.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
-        gr.addColorStop(0, `rgba(190, 220, 255, ${0.25 * k})`);
-        gr.addColorStop(0.35, `rgba(40, 90, 200, ${0.12 * k})`);
-        gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        gr.addColorStop(0, `rgba(190, 220, 255, ${0.05 * k})`);
+        gr.addColorStop(0.35, `rgba(40, 90, 200, ${0.035 * k})`);
+        gr.addColorStop(1, `rgba(1, 3, 12, ${0.06 * k})`);
         g.fillStyle = gr;
         g.fillRect(0, 0, L, H);
       }
@@ -62,7 +66,8 @@ export function Hyperespace({ debut }: { debut: number }) {
         const x1 = cx + Math.cos(tourne) * r1;
         const y1 = cy + Math.sin(tourne) * r1;
         const l = 70 + s.teinte * 30;
-        g.strokeStyle = `hsla(${205 + s.teinte * 25}, 90%, ${l}%, ${Math.min(1, 0.25 + s.r)})`;
+        // 6.120 : près du centre (là où file le vaisseau), les traits sont plus discrets.
+        g.strokeStyle = `hsla(${205 + s.teinte * 25}, 90%, ${l}%, ${Math.min(1, 0.05 + Math.max(0, s.r - 0.12) * 1.6)})`;
         g.lineWidth = (0.6 + s.r * 2.2) * dpr;
         g.beginPath();
         g.moveTo(x0, y0);

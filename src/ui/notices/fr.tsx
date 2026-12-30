@@ -1687,6 +1687,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Les phares (6.119, en voiture et en camion).</strong> Le bouton 💡 allume et éteint les phares. Ils éclairent la route devant toi sur une centaine de mètres, et bien mieux la nuit. Si ton modèle 3D a des parties lumineuses (des phares, des feux arrière), elles s’allument et s’éteignent avec ce bouton.
           </li>
           <li>
+            <strong>L’hyperespace, de derrière ton vaisseau (6.120).</strong> Pendant le saut, on voit son vaisseau filer dans le tunnel de lumière, de derrière et un peu de haut ; le doigt peut toujours tourner autour de lui. Le bouton 🪟 reste là : sur la passerelle, on voit l’hyperespace par les vitres.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
