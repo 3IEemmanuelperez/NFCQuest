@@ -55,12 +55,12 @@ export interface Nature {
   arrive?: boolean;
   /** 6.61 : le zeppelin : où il est (en cases), son cap, posé ou en l'air ; et nous à bord. 6.82 : son altitude
    * (en mètres), quand on le retrouve en l'air (en revenant d'une montagne). */
-  zep?: { x: number; y: number; cap: number; pose: boolean; alt?: number };
+  zep?: { x: number; y: number; cap: number; pose: boolean; alt?: number; /** 6.114 : en vrai voyage, l'allure en vol. */ allure?: number };
   aBord?: boolean;
   /** 6.71 : le zeppelin moderne (par défaut), ou sa version steampunk (choisie en montant à bord). */
   zepStyle?: StyleDirigeable;
   /** 6.70 : l'avion (un bimoteur d'après-guerre) : où il est, son cap, au sol ou en l'air ; et nous à bord. */
-  av?: { x: number; y: number; cap: number; pose: boolean; alt?: number };
+  av?: { x: number; y: number; cap: number; pose: boolean; alt?: number; /** 6.114 : en vrai voyage, l'allure en vol. */ allure?: number };
   aBordAvion?: boolean;
   /** 6.61 : la carte de cette Nature dans l'Atlas. */
   carteId?: string;
@@ -85,7 +85,7 @@ export interface Nature {
   /** 6.108 : on pilote son propre avion du Garage (son id) ; il vole comme l'avion d'origine. */
   avionPerso?: string;
   /** 6.110 : au volant d'un véhicule terrestre du Garage (son id), là où il roule (en cases), et son cap. */
-  auVolant?: { perso: string; x: number; y: number; cap: number };
+  auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number };
   /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
   espaceInfini?: true;
 }

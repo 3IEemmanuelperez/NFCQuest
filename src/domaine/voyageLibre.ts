@@ -130,3 +130,52 @@ export function dureeLisible(secondes: number): string {
   if (m < 60) return `${m} min`;
   return m % 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m / 60} h`;
 }
+
+/** 6.114 : le plus long rattrapage d'un voyage (au-delà, on reprend où l'on en était à ce moment-là). */
+export const RATTRAPAGE_VOYAGE = 30 * 24 * 3600;
+/** 6.114 : en dessous (en secondes), une absence ne compte pas : on a juste changé d'écran. */
+export const ABSENCE_MIN = 20;
+
+/**
+ * 6.114 : le chemin fait pendant qu'on n'était pas là, en ligne droite, de pays en pays (tous de la taille de
+ * celui-ci) : la position d'arrivée (en cases) et le nombre de pays traversés (0 : on est resté dans celui-ci). On
+ * passe au pays suivant à `marge` cases du bord, comme en jouant ; on glisse le long des autres bords.
+ */
+export function trajetHorsEcran(nat: Pick<Nature, 'n' | 'nh'>, x: number, y: number, cap: number, distance: number, marge = 10): { x: number; y: number; pays: number } {
+  const nh = nat.nh ?? nat.n;
+  const dx = Math.cos(cap);
+  const dy = Math.sin(cap);
+  const m = marge + 4;
+  const borne = (v: number, max: number) => Math.max(m, Math.min(max - m, v));
+  let reste = Math.max(0, distance);
+  let pays = 0;
+  for (let i = 0; i < 100000 && reste > 0; i++) {
+    // Le temps (en cases) jusqu'au bord vers lequel on va franchement.
+    let t = Infinity;
+    let cote: 'e' | 'o' | 's' | 'n' | undefined;
+    const essai = (c: 'e' | 'o' | 's' | 'n', d: number, va: number) => {
+      if (va <= 0.3) return;
+      const u = Math.max(0, (d - marge) / va);
+      if (u < t) [t, cote] = [u, c];
+    };
+    essai('e', nat.n - x, dx);
+    essai('o', x, -dx);
+    essai('s', nh - y, dy);
+    essai('n', y, -dy);
+    if (!cote || reste < t) {
+      x = Math.max(1, Math.min(nat.n - 1, x + dx * reste));
+      y = Math.max(1, Math.min(nh - 1, y + dy * reste));
+      reste = 0;
+      break;
+    }
+    // On glisse le long des bords qu'on longe (sans les franchir).
+    x = Math.max(1, Math.min(nat.n - 1, x + dx * t));
+    y = Math.max(1, Math.min(nh - 1, y + dy * t));
+    reste -= Math.max(t, 1e-3);
+    pays++;
+    const e = entreeDuPays(nat, nat, x, y, cote, marge);
+    x = e.x;
+    y = e.y;
+  }
+  return { x: borne(x, nat.n), y: borne(y, nh), pays };
+}

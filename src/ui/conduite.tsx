@@ -1,7 +1,7 @@
 // 6.110 : au volant. Les véhicules terrestres du Garage qui ont un modèle 3D se conduisent sur la Nature, vus de
 // derrière : ↶ ↷ (le doigt gardé) tournent, ▲ ▼ règlent l'allure (et la marche arrière). Le véhicule suit le relief ;
 // l'eau et les rochers l'arrêtent. « Descendre » nous remet à pied, là où l'on s'est garé.
-import { messageNouveauPays, paysSuivant } from './voyageLibre';
+import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
 import { sortieDuPays } from '../domaine/voyageLibre';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
@@ -66,11 +66,13 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const [erreur, setErreur] = useState(false);
   const [message, setMessage] = useState<string>();
   const [, pret] = useState(0);
-  const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? 1 });
+  // 6.114 : en vrai voyage, on reprend à l'allure où on l'avait laissé.
+  const allureGardee = initial.voyage && volant.allure && volant.allure > 1 ? volant.allure : undefined;
+  const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? allureGardee ?? 1 });
   const [changer, setChanger] = useState(false);
   const pe = usePleinEcran(false);
   const barre = useRef(0);
-  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? 0, allure: reprise?.allure ?? 1, bloque: 0 });
+  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ROUTE[allureGardee]! / 3.6 : 0), allure: reprise?.allure ?? allureGardee ?? 1, bloque: 0 });
   const son = useRef<SonMoteur | undefined>(undefined);
   const meteo = useRef(tempsEnMer(undefined));
   // 6.110 : l'intérieur du véhicule (le sien, importé), où l'on s'assoit pendant qu'il roule.
@@ -90,7 +92,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   /** Là où l'on est : le véhicule garé, et soi à côté, à pied. */
   const naturePresente = (): Nature => {
     const e = etat.current;
-    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap } };
+    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap, ...(initial.voyage && e.allure > 1 ? { allure: e.allure } : {}) } };
   };
   /** 6.111 : figé quand on passe au pays suivant (l'ancien ne doit plus être gardé par-dessus le nouveau). */
   const fige = useRef(false);
@@ -106,6 +108,38 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       clearInterval(id);
       void garder();
     };
+  }, []);
+  /**
+   * 6.114 : en vrai voyage, le véhicule a roulé pendant qu'on n'était pas là (l'app fermée, l'iPhone verrouillé) : à
+   * son allure, dans sa direction, de pays en pays (la route suit) ; on le retrouve sur un endroit où l'on peut rouler.
+   */
+  const rattraper = (absence: number) => {
+    const e = etat.current;
+    if (!initial.voyage || e.allure <= 1 || fige.current) return;
+    const s = tempsDeRoute(initial, absence);
+    if (!s) return;
+    const allure = e.allure;
+    fige.current = true;
+    void rattraperVoyage(initial, naturePresente(), e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE, e.cap, ((ALLURES_ROUTE[allure]! / 3.6) * s) / METRES_PAR_CASE, (neuf, en) => {
+      const p = routePres(neuf, en.x, en.y);
+      return { ...neuf, auVolant: { perso: volant.perso, x: p.x, y: p.y, cap: e.cap, allure } };
+    }).then((r) => {
+      if (r.d) {
+        reprise = { allure, vitesse: ALLURES_ROUTE[allure]! / 3.6, message: messageAbsence(absence, r.pays) };
+        onDescendre(r.d);
+        return;
+      }
+      fige.current = false;
+      const p = routePres(nat, r.x, r.y);
+      e.x = p.x * METRES_PAR_CASE;
+      e.z = p.y * METRES_PAR_CASE;
+      setMessage(messageAbsence(absence));
+      void garder();
+    });
+  };
+  useEffect(() => {
+    rattraper(absenceDe(initial.id, 'route'));
+    return surRetour(initial.id, rattraper);
   }, []);
 
   useEffect(() => {

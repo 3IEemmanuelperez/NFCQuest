@@ -94,6 +94,8 @@ export interface EtatEspace {
   sortie?: boolean;
   /** 6.103 : l'espace infini d'un donjon Espace : la carte des systèmes visités, celui où l'on est. */
   infini?: Infini;
+  /** 6.114 : l'astre (ou la station) visé par le pilote automatique : on y va encore pendant qu'on n'est pas là. */
+  vise?: string;
 }
 
 /** 6.103 : un système sur la carte de l'espace infini. */

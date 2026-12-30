@@ -5,6 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { envolDepuisIle } from '../domaine/volMer';
 import type { Nature } from '../domaine/nature';
 import { ChoixEnvol, journalEmbarque } from './zeppelin';
+import { surRetour } from './voyageLibre';
 import { CarteDuCiel } from './carteDuCiel';
 import { heureEquivalente, type CielReel } from '../domaine/cielReel';
 import { cielActuel } from './cielVivant';
@@ -546,8 +547,19 @@ export function PartieMarine({ initial, onPlonger, onEnvol, onSortir }: { initia
     noter(r.evenements);
     void garder(r.nav);
     const id = setInterval(() => void garder(navRef.current), 5000);
+    // 6.114 : en vrai voyage, l'iPhone verrouillé puis rouvert : le navire a fait route pendant ce temps-là aussi.
+    const fin = surRetour(initial.id, () => {
+      if (!dRef.current.voyage) return;
+      const r2 = rattraper(navRef.current);
+      navRef.current = r2.nav;
+      setNav(r2.nav);
+      if (r2.secondes > 60 && r2.nav.allure > 0) setMessage(t('marine.absence', { duree: km((r2.secondes * ALLURES[r2.nav.allure] * NOEUD) as number) }));
+      noter(r2.evenements);
+      void garder(r2.nav);
+    });
     return () => {
       clearInterval(id);
+      fin();
       void garder(navRef.current);
     };
   }, []);

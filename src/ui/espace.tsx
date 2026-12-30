@@ -42,6 +42,7 @@ import { armerEspace, type MoteurEspace } from './moteurEspace';
 import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, ToileInterieure, tournerTete } from './vueInterieure';
 import { usePleinEcran } from './pleinEcran';
 import { angleCamera } from './zeppelin';
+import { absenceDe, messageAbsence, surRetour, tempsDeRoute } from './voyageLibre';
 import { chargerVaisseauxPerso, echelleCamera, vaisseauPerso, vaisseauxAutonomes } from './vaisseauxPerso';
 import { LAMPES_VAISSEAU, persoDeVisite } from './visiteInterieur3d';
 import { jouerAmarrage, preparerAmarrage, taireAmarrage } from './musiqueAmarrage';
@@ -75,9 +76,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const etat = useRef<EtatEspace>(nat.espace!);
   const toile = useRef<HTMLCanvasElement>(null);
   const tourne = useRef({ cap: 0, site: 0 });
-  const [vise, setVise] = useState<string>();
+  // 6.114 : en vrai voyage, le pilote automatique est gardé (on y va encore sans nous).
+  const [vise, setVise] = useState<string | undefined>(initial.voyage ? nat.espace!.vise : undefined);
   const viseRef = useRef<string | undefined>(undefined);
   viseRef.current = vise;
+  if (initial.voyage && etat.current.vise !== vise) {
+    const { vise: _v, ...sans } = etat.current;
+    etat.current = vise ? { ...sans, vise } : sans;
+  }
   const [hud, setHud] = useState({ v: 0, proche: sys.corps[0]!.nom, sorte: sys.corps[0]!, dist: 0 });
   const [message, setMessage] = useState<string>(nat.espace!.sortie ? (ceSysteme ? t('infini.sortie', { nom: ceSysteme.nom }) : t('galaxie.sortie', { nom: nomGalaxie(ici) })) : arrivee ? t('espace.arrivee') : undefined!);
   /** 6.103 : le saut de l'espace infini (sa durée à choisir), sa proposition au bord du système, la carte, le vaisseau. */
@@ -154,6 +160,48 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       clearInterval(id);
       void garder();
     };
+  }, []);
+
+  /**
+   * 6.114 : en vrai voyage, le vaisseau a continué pendant qu'on n'était pas là (l'app fermée, l'iPhone verrouillé) :
+   * gaz et pilote automatique tels quels, jusqu'à l'astre visé (on s'arrête là où l'on peut se poser ou s'amarrer)
+   * ou au bord du système ; les astres croisés sont découverts.
+   */
+  const rattraper = (absence: number) => {
+    if (!initial.voyage) return;
+    const e0 = etat.current;
+    if (e0.amarre || e0.saut || e0.gaz <= 0 || amarrage.current) return;
+    const s = tempsDeRoute(initial, absence);
+    if (!s) return;
+    const id = viseRef.current;
+    const station = id ? sys.stations.find((x) => x.id === id) : undefined;
+    const corps = id && !station ? sys.corps.find((x) => x.id === id) : undefined;
+    const trouves = new Map<string, Corps>();
+    let e = e0;
+    let reste = s;
+    for (let i = 0; i < 500000 && reste > 0; i++) {
+      const p = plusProche(sys, e.pos);
+      const v = vitesse(e.gaz, e.duree, p.surface);
+      // Des pas d'autant plus courts qu'on est près d'un astre (on n'avance jamais de plus d'un cinquième de l'écart).
+      const dt = Math.min(reste, Math.max(1, Math.min(60, (0.2 * Math.max(p.surface, 1e-3)) / Math.max(v, 1e-6))));
+      e = voler(e, sys, dt, { cap: 0, site: 0 }, (station ?? corps)?.pos);
+      reste -= dt;
+      for (const c of aDecouvrir(sys, e)) trouves.set(c.id, c);
+      if (corps && peutSePoserSur(corps, e.pos)) break;
+      if (station) {
+        const sp = stationProche(sys, e.pos);
+        if (sp && sp.station.id === station.id && sp.dist < PORTEE_AMARRAGE) break;
+      }
+      if (e.infini && Math.hypot(e.pos[0], e.pos[2]) > rayon) break;
+    }
+    etat.current = e;
+    for (const c of trouves.values()) void decouvrir(c);
+    setTimeout(() => setMessage(messageAbsence(absence)), 50);
+    void garder();
+  };
+  useEffect(() => {
+    rattraper(absenceDe(initial.id, 'route'));
+    return surRetour(initial.id, rattraper);
   }, []);
 
   /** Une découverte : l'astre devient un Lieu de type planète. */

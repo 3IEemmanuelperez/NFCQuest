@@ -36,7 +36,7 @@ import { usePleinEcran } from './pleinEcran';
 import { Orbites } from './orbites';
 import { canopeeDe } from './arbres';
 import { placerArbres } from './aerien';
-import { messageNouveauPays, paysSuivant } from './voyageLibre';
+import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
 import { sortieDuPays } from '../domaine/voyageLibre';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
@@ -181,7 +181,7 @@ export function PartieZeppelin({
   const noms = Q ? nomsVaisseau(nat.zepStyle!, vaisseauPerso(nat.vaisseauPerso)?.nom) : {};
   /** Un texte de ce qu'on pilote, avec le nom du vaisseau s'il en faut un. */
   const tq = (cle: string, v: Record<string, string | number> = {}) => t(k(cle), { ...noms, ...v } as never);
-  const z0: { x: number; y: number; cap: number; pose: boolean; alt?: number } = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
+  const z0: { x: number; y: number; cap: number; pose: boolean; alt?: number; allure?: number } = (A ? nat.av : nat.zep) ?? { x: nat.px, y: nat.py, cap: nat.dir, pose: true };
   const poseH = A ? POSE_AVION : POSE;
   /** 6.82 : le zeppelin et la montgolfière montent jusqu'à 3 000 m, et se posent sur les plateformes des montagnes. */
   const DIRIG = !A && !Q;
@@ -190,14 +190,18 @@ export function PartieZeppelin({
   const BASE_ALT = A ? CROISIERE_AVION : CROISIERE;
   const PLANCHER = A ? PLANCHER_AVION : PLANCHER_DIRIGEABLE;
   const sol0 = solEn(nat, z0.x * METRES_PAR_CASE, z0.y * METRES_PAR_CASE);
+  /** 6.114 : les allures de cet appareil (km/h). */
+  const ALLURES_ICI: readonly number[] = A ? ALLURES_AVION : Q ? ALLURES_QUESTERPRISE : M ? ALLURES_MONTGOLFIERE : ALLURES_ZEP;
+  // 6.114 : en vrai voyage, on reprend en vol à l'allure où on l'avait laissé.
+  const allureGardee = initial.voyage && !z0.pose && z0.allure ? z0.allure : undefined;
   const vol = useRef({
     x: z0.x * METRES_PAR_CASE,
     z: z0.y * METRES_PAR_CASE,
     y: z0.alt ?? sol0 + (z0.pose ? poseH : A ? CROISIERE_AVION : CROISIERE),
     cap: z0.cap,
     // 6.108 : un avion qui reprend en plein vol (on vient d'en changer) garde son allure de croisière.
-    allure: reprise?.allure ?? (A && !z0.pose ? 1 : 0),
-    vitesse: reprise?.vitesse ?? 0,
+    allure: reprise?.allure ?? allureGardee ?? (A && !z0.pose ? 1 : 0),
+    vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ICI[allureGardee]! / 3.6 : 0),
     phase: (z0.pose ? 'pose' : 'vol') as Phase,
     debutPhase: 0,
     /** L'altitude au sol, au moment du décollage (pour régler le travelling de la caméra). */
@@ -279,7 +283,14 @@ export function PartieZeppelin({
   /** Le zeppelin, tel qu'il est maintenant, dans la nature (en cases). */
   const naturePresente = (): Nature => {
     const v = vol.current;
-    const ici = { x: v.x / METRES_PAR_CASE, y: v.z / METRES_PAR_CASE, cap: v.cap, pose: v.phase === 'pose' };
+    const ici = {
+      x: v.x / METRES_PAR_CASE,
+      y: v.z / METRES_PAR_CASE,
+      cap: v.cap,
+      pose: v.phase === 'pose',
+      // 6.114 : en vrai voyage, l'altitude et l'allure en vol (pour reprendre comme on l'avait laissé).
+      ...(initial.voyage && v.phase === 'vol' ? { alt: v.y, allure: v.allure } : {}),
+    };
     return A ? { ...nat, av: ici, aBordAvion: true } : { ...nat, zep: ici, aBord: true };
   };
   /** 6.111 : figé quand on passe au pays suivant (l'ancien ne doit plus être gardé par-dessus le nouveau). */
@@ -305,6 +316,40 @@ export function PartieZeppelin({
       clearInterval(id);
       void garder();
     };
+  }, []);
+  /**
+   * 6.114 : en vrai voyage, l'appareil a continué pendant qu'on n'était pas là (l'app fermée, l'iPhone verrouillé) :
+   * tout droit, à son allure, de pays en pays ; on le retrouve là où il est arrivé, à la même hauteur au-dessus du sol.
+   */
+  const rattraper = (absence: number) => {
+    const v = vol.current;
+    if (!initial.voyage || v.phase !== 'vol' || v.allure <= 0 || fige.current) return;
+    const s = tempsDeRoute(initial, absence);
+    if (!s) return;
+    const vitesseCarte = (ALLURES_ICI[v.allure]! / 3.6) * (A ? ECHELLE_AVION : 1);
+    const hauteur = v.y - solEn(nat, v.x, v.z);
+    const ici = naturePresente();
+    fige.current = true;
+    void rattraperVoyage(initial, ici, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, (vitesseCarte * s) / METRES_PAR_CASE, (neuf, e) => {
+      const z = { x: e.x, y: e.y, cap: v.cap, pose: false, alt: solEn(neuf, e.x * METRES_PAR_CASE, e.y * METRES_PAR_CASE) + hauteur, allure: v.allure };
+      return A ? { ...neuf, av: z, aBordAvion: true } : { ...neuf, zep: z, aBord: true };
+    }).then((r) => {
+      if (r.d && onChangerCarte) {
+        reprise = { allure: v.allure, ajout: v.ajout, vitesse: v.vitesse, message: messageAbsence(absence, r.pays) };
+        onChangerCarte(r.d, 'reprendre');
+        return;
+      }
+      fige.current = false;
+      v.x = r.x * METRES_PAR_CASE;
+      v.z = r.y * METRES_PAR_CASE;
+      v.y = solEn(nat, v.x, v.z) + hauteur;
+      setMessage(messageAbsence(absence));
+      void garder();
+    });
+  };
+  useEffect(() => {
+    rattraper(absenceDe(initial.id, 'route'));
+    return surRetour(initial.id, rattraper);
   }, []);
 
   const changerPhase = (p: Phase) => {

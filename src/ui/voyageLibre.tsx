@@ -10,15 +10,18 @@ import { NAVIRES_MER, nouvelleNavigation, type NavireMer } from '../domaine/navi
 import type { Nature } from '../domaine/nature';
 import { lireVehicule, type Vehicule } from '../domaine/vehicules';
 import {
+  ABSENCE_MIN,
   aBordDuVoyage,
   DUREES_VOYAGE,
   dureeLisible,
   entreeDuPays,
   paysDeVoyage,
+  RATTRAPAGE_VOYAGE,
   resteDuVoyage,
   sortieDuPays,
   styleEspace,
   terrainsDe,
+  trajetHorsEcran,
   type TerrainVoyage,
 } from '../domaine/voyageLibre';
 import { t } from '../i18n';
@@ -55,9 +58,120 @@ export function ecrireTemps(id: string, x: TempsVoyage): void {
   }
 }
 
+// 6.114 : la dernière fois qu'on a vu le voyage à l'écran (en millisecondes) : le bandeau le note chaque seconde.
+const cleVu = (id: string) => `questaria.voyage.${id}.vu`;
+export function noterVu(id: string, quand = Date.now()): void {
+  try {
+    localStorage.setItem(cleVu(id), String(quand));
+  } catch {
+    /* rien */
+  }
+}
+
+/**
+ * 6.114 : depuis combien de secondes on n'a pas vu ce voyage (0 s'il ne compte pas : moins de 20 s, ou jamais vu).
+ * Chaque absence ne se prend qu'une fois par `qui` (le temps du bandeau, la route du véhicule) : rouvert dans le pays
+ * suivant, le véhicule ne refait pas le chemin.
+ */
+export function absenceDe(id: string, qui: 'temps' | 'route', maintenant = Date.now()): number {
+  try {
+    const vu = localStorage.getItem(cleVu(id));
+    if (!vu || localStorage.getItem(`${cleVu(id)}.${qui}`) === vu) return 0;
+    localStorage.setItem(`${cleVu(id)}.${qui}`, vu);
+    const s = Math.min(RATTRAPAGE_VOYAGE, (maintenant - Number(vu)) / 1000);
+    return s >= ABSENCE_MIN ? s : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * 6.114 : le temps où le véhicule a roulé (volé, navigué) sans nous : toute l'absence, mais pas au-delà de la durée
+ * choisie (au bout, il attend le rappel, là où il est arrivé).
+ */
+export function tempsDeRoute(d: Pick<Donjon, 'id' | 'voyage'>, absence: number): number {
+  if (absence < ABSENCE_MIN) return 0;
+  const tps = lireTemps(d);
+  const reste = tps.rappel ? Math.max(0, tps.rappel - tps.ecoule) : Infinity;
+  return Math.min(absence, reste);
+}
+
+/** 6.114 : le message au retour : le voyage a continué sans nous. */
+export const messageAbsence = (secondes: number, pays = 0) =>
+  pays > 1
+    ? t('voyageLibre.absencePays', { duree: dureeLisible(secondes), n: pays })
+    : t(pays === 1 ? 'voyageLibre.absencePays1' : 'voyageLibre.absence', { duree: dureeLisible(secondes) });
+
+/** 6.114 : écouter le retour à l'écran (après l'avoir caché, l'iPhone verrouillé) : le temps passé dehors, en secondes. */
+export function surRetour(id: string, f: (secondes: number) => void): () => void {
+  let cache = 0;
+  const ecoute = () => {
+    if (document.hidden) cache = Date.now();
+    else if (cache) {
+      const s = Math.min(RATTRAPAGE_VOYAGE, (Date.now() - cache) / 1000);
+      cache = 0;
+      if (s < ABSENCE_MIN) return;
+      // Cette absence est prise ici : rouvert (au pays suivant), on ne la compte pas une deuxième fois.
+      try {
+        const vu = localStorage.getItem(cleVu(id));
+        if (vu) for (const qui of ['temps', 'route']) localStorage.setItem(`${cleVu(id)}.${qui}`, vu);
+      } catch {
+        /* rien */
+      }
+      f(s);
+    }
+  };
+  document.addEventListener('visibilitychange', ecoute);
+  return () => document.removeEventListener('visibilitychange', ecoute);
+}
+
+/**
+ * 6.114 : le chemin fait sans nous, en ligne droite, sur `distance` cases. Resté dans le pays : la nouvelle position.
+ * Passé d'autres pays : le pays où l'on est arrivé (un seul est créé), le véhicule posé par `placer`, et le donjon
+ * gardé ; on compte les pays traversés.
+ */
+export async function rattraperVoyage(
+  initial: Donjon,
+  nat: Nature,
+  x: number,
+  y: number,
+  cap: number,
+  distance: number,
+  placer: (neuf: Nature, ici: { x: number; y: number }) => Nature,
+): Promise<{ x: number; y: number; pays: number; d?: Donjon }> {
+  const v = initial.voyage;
+  const r = trajetHorsEcran(nat, x, y, cap, distance, 10);
+  if (!v || !r.pays || v.terrain === 'mer' || v.terrain === 'espace') return { x: r.x, y: r.y, pays: 0 };
+  let neuf: Nature | undefined;
+  for (let i = 0; i < 4 && !neuf; i++) neuf = paysDeVoyage(v.terrain, Math.random);
+  if (!neuf) return { x: r.x, y: r.y, pays: 0 };
+  const { zep: _z, av: _a, aBord: _b, aBordAvion: _c, auVolant: _w, ...pays } = neuf;
+  const garde: Partial<Nature> = {
+    ...(nat.zepStyle ? { zepStyle: nat.zepStyle } : {}),
+    ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
+    ...(nat.avionPerso ? { avionPerso: nat.avionPerso } : {}),
+  };
+  // Le nouveau pays peut n'avoir pas tout à fait la taille de l'ancien : la même place, à l'échelle.
+  const ici = { x: (r.x / nat.n) * neuf.n, y: (r.y / (nat.nh ?? nat.n)) * (neuf.nh ?? neuf.n) };
+  const nature = placer({ ...pays, ...garde }, ici);
+  const tps = lireTemps(initial);
+  ecrireTemps(initial.id, { ...tps, pays: tps.pays + r.pays });
+  const d = await enregistrerDonjon(base, {
+    ...initial,
+    largeur: nature.n,
+    hauteur: nature.nh ?? nature.n,
+    cases: 'O'.repeat(nature.n * (nature.nh ?? nature.n)),
+    nature,
+  });
+  return { ...ici, pays: r.pays, d };
+}
+
 const oublierTemps = (id: string) => {
   try {
     localStorage.removeItem(cle(id));
+    localStorage.removeItem(cleVu(id));
+    localStorage.removeItem(`${cleVu(id)}.temps`);
+    localStorage.removeItem(`${cleVu(id)}.route`);
   } catch {
     /* rien */
   }
@@ -205,10 +319,22 @@ export function BandeauVoyage({ d, onTerminer }: { d: Donjon; onTerminer: () => 
   const [rappel, setRappel] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   useEffect(() => {
+    // 6.114 : le voyage a continué pendant qu'on n'était pas là : ce temps-là compte aussi.
+    // (Un instant après : le véhicule a d'abord lu le temps qu'il restait, pour ne pas rouler au-delà.)
+    const compter = (s: number) => setTimeout(() => {
+      const x = { ...lireTemps(d), ecoule: temps.current.ecoule + s, rappel: temps.current.rappel };
+      temps.current = x;
+      ecrireTemps(d.id, x);
+      if (x.rappel && x.ecoule >= x.rappel) setRappel(true);
+      battre((k) => k + 1);
+    }, 0);
     temps.current = lireTemps(d);
+    const absent = absenceDe(d.id, 'temps');
+    if (absent) compter(absent);
     let n = 0;
     const id = setInterval(() => {
       if (document.hidden) return;
+      noterVu(d.id);
       // Relire : le pays suivant a pu compter un pays de plus.
       const x = { ...lireTemps(d), ecoule: temps.current.ecoule + 1, rappel: temps.current.rappel };
       temps.current = x;
@@ -216,9 +342,12 @@ export function BandeauVoyage({ d, onTerminer }: { d: Donjon; onTerminer: () => 
       if (x.rappel && x.ecoule >= x.rappel) setRappel(true);
       battre((k) => k + 1);
     }, 1000);
+    const fin = surRetour(d.id, compter);
     return () => {
       clearInterval(id);
+      fin();
       ecrireTemps(d.id, temps.current);
+      if (!document.hidden) noterVu(d.id);
     };
   }, [d.id]);
   const tps = temps.current;
