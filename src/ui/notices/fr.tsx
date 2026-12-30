@@ -1489,7 +1489,7 @@ export const CHAPITRES: Chapitre[] = [
             découvre un astre en s’en approchant : il devient un lieu de type planète (et le journal le note) ;
             « Destinations » met le cap sur un astre déjà découvert. Tout près, une fenêtre propose de se poser (jamais sur une géante
             gazeuse) : une plateforme sur un relief à ses couleurs, comme en montagne (6.82) ; on peut y débarquer, marcher,
-            tenter l’ascension (6.83) ; « Décoller » ramène dans l’espace. Sur notre monde, « Rentrer » nous ramène au-dessus
+            tenter l’ascension (6.83) ; « Décoller » ramène dans l’espace (6.117 : on la survole désormais, et 🌌 ramène dans l’espace). Sur notre monde, « Rentrer » nous ramène au-dessus
             du pays. L’intérieur et la longue-vue (6.81) marchent aussi dans l’espace.
           </li>
           <li>
@@ -1676,6 +1676,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Des sapins enneigés sur les hauteurs (6.116) :</strong> dans la Nature, les forêts montent maintenant plus haut, jusque sous les neiges éternelles, et tout en haut poussent des sapins enneigés : étroits, en étages tombants, la neige sur les branches et les aiguilles presque noires dessous. De loin, ils paraissent givrés ; de près, ils prennent leur forme. On les voit surtout en montagne, en voyage ou en vol. Ils sont refaits d'après les sapins sous la neige de « Mountain Valley with Clouds » de BMF (Blend Swap n° 60293), offert au domaine public (CC0).
+          </li>
+          <li>
+            <strong>Explorer les planètes, rouler sur les routes (6.117, Bêta) :</strong> sur une planète où l'on s'est posé, on peut maintenant remonter dans son vaisseau (au terrain d'envol, à côté de lui, après être parti à pied) et décoller pour la survoler, comme dans la Nature : on va où l'on veut, et, juste avant le bord, la région voisine s'ouvre (toujours la même pour la même place), à l'infini. On se pose où l'on veut ; 🌌 « Partir dans l'espace » ramène en orbite. Et en vrai voyage en voiture ou en camion, on roule sur une route qui traverse chaque pays et reprend dans le suivant, sans fin : l'autoroute en campagne (deux fois deux voies, le terre-plein, les glissières, jusqu'à 130 km/h), la route de col en montagne (étroite, en lacets, ses bornes blanches, 90 km/h) et la longue route droite au désert. Le véhicule suit la route de lui-même (on ne règle que la vitesse, et cela marche aussi depuis l'intérieur, ou l'app fermée) ; 🛣️ ou les flèches pour tenir le volant, 🛣️ de nouveau, près de la route, pour qu'il la reprenne.
           </li>
           <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)

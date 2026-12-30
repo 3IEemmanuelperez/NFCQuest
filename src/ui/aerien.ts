@@ -937,6 +937,99 @@ function semerNuages(L: number, P: number, couv: number): Float32Array {
   return new Float32Array(out);
 }
 
+/**
+ * 6.118 : la route du voyage : la chaussée (l'autoroute : deux fois deux voies, le terre-plein, les glissières ; le col
+ * : deux voies étroites et ses bornes blanches ; le désert : la longue route droite), ses lignes, ses accotements, et
+ * un ourlet qui descend sous le sol pour qu'aucun jour ne se voie.
+ */
+export function construireRoute(nat: Pick<Nature, 'route' | 'mpc' | 'socle' | 'desert'>): Float32Array {
+  const r = nat.route;
+  if (!r) return new Float32Array(0);
+  const m = new Maille();
+  const M = METRES_PAR_CASE;
+  const N = r.p.length / 3;
+  const SOUS = 4;
+  // Les points, tous les 5 m (quatre par case), avec leur côté droit.
+  const pts: { x: number; z: number; y: number; dx: number; dz: number }[] = [];
+  for (let i = 0; i < N - 1; i++)
+    for (let k = 0; k < SOUS; k++) {
+      const f = k / SOUS;
+      const P = (j: number, c: number) => r.p[j * 3 + c]!;
+      const x = (P(i, 0) + (P(i + 1, 0) - P(i, 0)) * f) * M;
+      const z = (P(i, 1) + (P(i + 1, 1) - P(i, 1)) * f) * M;
+      const h = P(i, 2) + (P(i + 1, 2) - P(i, 2)) * f;
+      const a = Math.max(0, i - 1);
+      const b = Math.min(N - 1, i + 2);
+      const cap = Math.atan2(P(b, 1) - P(a, 1), P(b, 0) - P(a, 0));
+      pts.push({ x, z, y: altitudeSol(h, nat.mpc, nat.socle) + 0.35, dx: -Math.sin(cap), dz: Math.cos(cap) });
+    }
+  const asphalte: V3 = nat.desert ? [0.27, 0.26, 0.25] : [0.17, 0.17, 0.18];
+  const ligne: V3 = [0.86, 0.86, 0.83];
+  const bord: V3 = nat.desert ? [0.72, 0.56, 0.36] : [0.4, 0.38, 0.34];
+  const herbe: V3 = [0.3, 0.42, 0.2];
+  const acier: V3 = [0.62, 0.63, 0.65];
+  const P = (q: (typeof pts)[number], o: number, dy = 0): V3 => [q.x + q.dx * o, q.y + dy, q.z + q.dz * o];
+  // Une bande de la route, entre deux distances au milieu (à droite : positives).
+  const bande = (i: number, o0: number, o1: number, col: V3, dy = 0) => {
+    const a = pts[i]!;
+    const b = pts[i + 1]!;
+    // (dans l'ordre qui tourne sa face vers le ciel)
+    const [u, v] = o0 < o1 ? [o1, o0] : [o0, o1];
+    m.quad(P(a, u, dy), P(b, u, dy), P(b, v, dy), P(a, v, dy), col);
+  };
+  // Un mur fin (une glissière, l'ourlet), tourné vers l'extérieur de la route (rien n'est masqué au dos des faces).
+  const mur = (i: number, o: number, y0: number, y1: number, col: V3) => {
+    const a = pts[i]!;
+    const b = pts[i + 1]!;
+    if (o > 0) m.quad(P(a, o, y0), P(a, o, y1), P(b, o, y1), P(b, o, y0), col);
+    else m.quad(P(a, o, y0), P(b, o, y0), P(b, o, y1), P(a, o, y1), col);
+  };
+  const L = (r.sorte === 'autoroute' ? 13 : r.sorte === 'col' ? 4.5 : 5.5) as number;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const tiret = i % 4 < 2;
+    if (r.sorte === 'autoroute') {
+      bande(i, -1.5, 1.5, herbe);
+      for (const s of [-1, 1]) {
+        const o = (v: number) => s * v;
+        bande(i, o(1.5), o(11.3), asphalte);
+        bande(i, o(11.3), o(13), bord);
+        bande(i, o(1.75), o(1.95), ligne, 0.02);
+        bande(i, o(8.8), o(9.0), ligne, 0.02);
+        if (tiret) bande(i, o(5.3), o(5.45), ligne, 0.02);
+        mur(i, o(1.2), 0.45, 0.8, acier);
+        mur(i, o(12.6), 0.45, 0.8, acier);
+      }
+    } else {
+      bande(i, -L + 1, L - 1, asphalte);
+      bande(i, -L, -L + 1, bord);
+      bande(i, L - 1, L, bord);
+      bande(i, -L + 1.15, -L + 1.3, ligne, 0.02);
+      bande(i, L - 1.3, L - 1.15, ligne, 0.02);
+      if (tiret) bande(i, -0.07, 0.07, ligne, 0.02);
+      // Au col, les bornes blanches tous les 25 m.
+      if (r.sorte === 'col' && i % 5 === 0)
+        for (const s of [-1, 1]) {
+          const q = P(pts[i]!, s * (L - 0.4));
+          m.boite([q[0] - 0.12, q[1], q[2] - 0.12], [q[0] + 0.12, q[1] + 0.9, q[2] + 0.12], [0.92, 0.92, 0.9]);
+        }
+    }
+    mur(i, -L, -4, 0, bord);
+    mur(i, L, -4, 0, bord);
+  }
+  return new Float32Array(m.s);
+}
+
+/** 6.118 : là où passe la route, pas d'arbre (des « clairières » le long du tracé). */
+export function clairieresDeRoute(nat: Pick<Nature, 'route'>): Clairiere[] {
+  const r = nat.route;
+  if (!r) return [];
+  const M = METRES_PAR_CASE;
+  const L = r.sorte === 'autoroute' ? 13 : r.sorte === 'col' ? 4.5 : 5.5;
+  const out: Clairiere[] = [];
+  for (let i = 0; i + 4 < r.p.length / 3; i += 4) out.push({ a: [r.p[i * 3]! * M, r.p[i * 3 + 1]! * M], b: [r.p[(i + 4) * 3]! * M, r.p[(i + 4) * 3 + 1]! * M], r: L + 12 });
+  return out;
+}
+
 export function armerAerien(
   toile: HTMLCanvasElement,
   nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'b'>,
@@ -1011,7 +1104,9 @@ export function armerAerien(
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, relief.indices, gl.STATIC_DRAW);
   // 6.110 : les forêts : des cônes au loin ; les arbres les plus proches de l'œil prennent leur vraie forme (et leur
   // cône s'efface, le temps qu'ils sont là).
-  const arbres = placerArbres(nat, clairieres);
+  const arbres = placerArbres(nat, [...clairieres, ...clairieresDeRoute(nat as Nature)]);
+  // 6.118 : la route du voyage.
+  const tRoute = tampon(construireRoute(nat as Nature));
   const cones = conesDesArbres(arbres);
   const tForets = tampon(cones);
   const tProches = gl.createBuffer()!;
@@ -1176,6 +1271,10 @@ export function armerAerien(
       }
       lierMaille(maille, tTour.b);
       gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
+      if (tRoute.n) {
+        lierMaille(maille, tRoute.b);
+        gl.drawArrays(gl.TRIANGLES, 0, tRoute.n / 10);
+      }
       // Ce qu'on pilote, puis l'autre, garé.
       const dessinerAppareil = (quoi: 'zep' | 'avion', mz: M4, helices: number) => {
         gl.uniformMatrix4fv(maille.u('uModel'), false, mz);

@@ -3,6 +3,7 @@
 // du même terrain se crée, et l'on y continue sur sa lancée. Le temps compte en temps réel (pendant qu'on voyage) ;
 // à la fin de la durée choisie, un rappel : on termine, ou l'on continue.
 
+import { departDeRoute, poserRoute, sorteDeRoute, surLaRoute, tracerRoute } from './route';
 import type { Hasard } from './hasard';
 import { genererMassif, nouvelleNature, placerAvion, type ClasseAltitude, type Nature, type StyleDirigeable } from './nature';
 import type { FamilleVehicule, Vehicule } from './vehicules';
@@ -78,7 +79,14 @@ export function aBordDuVoyage(nat: Nature, v: Pick<Vehicule, 'id' | 'famille' | 
   const enVol = terrain === 'montagnes';
   const enLAir = { x: pays.a.x + 0.5, y: pays.a.y + 0.5, cap: pays.dir, pose: false };
   // Au volant : là où le dirigeable se serait posé (un terrain plat, vers l'intérieur des terres).
-  if (v.famille === 'terrestre') return { ...pays, auVolant: { perso: v.id, x: nat.zep?.x ?? pays.px, y: nat.zep?.y ?? pays.py, cap: nat.zep?.cap ?? pays.dir } };
+  // 6.118 : en voiture ou en camion, sur la route : elle entre par l'ouest et traverse le pays ; on part sur elle.
+  if (v.famille === 'terrestre') {
+    const d0 = departDeRoute(pays);
+    const r = tracerRoute(pays, d0, d0.cap, sorteDeRoute(terrain), Math.random);
+    const avec = poserRoute(pays, r);
+    const q = surLaRoute(r, 6);
+    return { ...avec, auVolant: { perso: v.id, x: q.x, y: q.y, cap: q.cap, auto: true } };
+  }
   if (v.famille === 'avion') return { ...pays, aBordAvion: true, av: enVol ? enLAir : placerAvion(nat), ...(perso ? { avionPerso: v.id } : {}) };
   const style: StyleDirigeable = perso ? (v.famille === 'spatial' ? 'questerprise' : 'moderne') : (STYLE_ORIGINE[v.id] ?? (v.famille === 'spatial' ? 'questerprise' : 'moderne'));
   const zep = enVol ? enLAir : { ...(nat.zep ?? { x: pays.px, y: pays.py, cap: pays.dir }), pose: true };

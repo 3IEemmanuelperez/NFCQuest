@@ -37,7 +37,7 @@ import { Orbites } from './orbites';
 import { canopeeDe } from './arbres';
 import { placerArbres } from './aerien';
 import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
-import { sortieDuPays } from '../domaine/voyageLibre';
+import { entreeDuPays, sortieDuPays } from '../domaine/voyageLibre';
 
 /** Les régimes des moteurs, en km/h : le vol stationnaire, la flânerie, la croisière, et le grand large. */
 export const ALLURES_ZEP = [0, 12, 24, 40] as const;
@@ -116,6 +116,16 @@ const virer = (a: number, b: number) => ((((b - a) % (2 * Math.PI)) + 3 * Math.P
 const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 
 /** Où débarquer, près du zeppelin posé : une case praticable à son flanc. */
+/**
+ * 6.117 : une région d'une planète, toujours la même pour la même place : (0, 0), celle où l'on s'est posé (le
+ * relief tiré de la graine de l'astre, comme à l'atterrissage) ; les autres, de cette graine et de leur place.
+ */
+export function regionDePlanete(graine: number, region: { x: number; y: number }, classe: Exclude<ClasseAltitude, 'sol'>): Nature {
+  const g = region.x === 0 && region.y === 0 ? graine : Math.abs((graine * 31 + region.x * 7919 + region.y * 104729) % 2147483646) + 1;
+  let n = (g % 2147483646) + 1;
+  return genererMassif(() => ((n = (n * 16807) % 2147483647), n / 2147483647), classe, 700);
+}
+
 export function caseDeDebarquement(nat: Nature, x: number, y: number, cap: number): { x: number; y: number } {
   for (let r = 1.5; r < 8; r += 0.5)
     for (let k = 0; k < 12; k++) {
@@ -402,10 +412,17 @@ export function PartieZeppelin({
       onChangerCarte?.(d, 'espace');
     }, 2600);
   };
+  /** 6.117 : d'une planète, repartir dans l'espace : on monte à travers ses nuages, et l'on retrouve son orbite. */
+  const repartirDeLaPlanete = () => {
+    setVersEspace(true);
+    setTimeout(() => void quitterMassif(), 2600);
+  };
   const decoller = () => {
     const v = vol.current;
     if (v.phase !== 'pose') return;
-    if (nat.massif && onChangerCarte && !A) return void quitterMassif();
+    // 6.117 : sur une planète, on décolle pour la survoler (on repart dans l'espace avec 🌌) ; d'un massif du pays, on
+    // retrouve le pays.
+    if (nat.massif && onChangerCarte && !A && !nat.planete) return void quitterMassif();
     // 6.81 : on le prend en main déjà en l'air, là où le relief ne peut plus le gêner : le dirigeable vers
     // 100 m, l'avion vraiment en vol, quelques instants après avoir quitté la piste.
     const sol = solEn(nat, v.x, v.z);
@@ -494,6 +511,7 @@ export function PartieZeppelin({
     let enchaine = false;
     const versPaysSuivant = () => {
       const v = vol.current;
+      if (nat.planete && nat.massif) return versRegionSuivante();
       if (enchaine || !initial.voyage || v.phase !== 'vol' || !onChangerCarte) return false;
       if (!sortieDuPays(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, 10)) return false;
       enchaine = true;
@@ -512,6 +530,42 @@ export function PartieZeppelin({
       });
       return true;
     };
+    /**
+     * 6.117 : sur une planète, juste avant le bord, la région voisine (toujours la même, tirée de la graine de
+     * l'astre) : on la survole sans s'arrêter, aussi loin qu'on veut.
+     */
+    function versRegionSuivante(): boolean {
+      const v = vol.current;
+      const pl = nat.planete!;
+      const mf = nat.massif!;
+      if (enchaine || v.phase !== 'vol' || !onChangerCarte) return false;
+      const cote = sortieDuPays(nat, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, v.cap, 10);
+      if (!cote) return false;
+      enchaine = true;
+      fige.current = true;
+      const r0 = pl.region ?? { x: 0, y: 0 };
+      const [dx, dy] = { e: [1, 0], o: [-1, 0], s: [0, 1], n: [0, -1] }[cote] as [number, number];
+      const region = { x: r0.x + dx, y: r0.y + dy };
+      const neuf = regionDePlanete(pl.graine ?? graineDe(pl.corpsId), region, mf.classe);
+      const e = entreeDuPays(nat, neuf, v.x / METRES_PAR_CASE, v.z / METRES_PAR_CASE, cote, 10);
+      const hauteur = v.y - solEn(nat, v.x, v.z);
+      const hp = neuf.hm[neuf.a.y * neuf.n + neuf.a.x]!;
+      const ici = { x: e.x, y: e.y, cap: v.cap, pose: false, alt: solEn(neuf, e.x * METRES_PAR_CASE, e.y * METRES_PAR_CASE) + Math.max(60, hauteur) };
+      const suite: Nature = {
+        ...neuf,
+        ...(nat.zepStyle ? { zepStyle: nat.zepStyle } : {}),
+        ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
+        massif: { classe: mf.classe, plateforme: Math.round(altitudeCran(hp, neuf.mpc, neuf.socle)), retour: mf.retour },
+        planete: { ...pl, region },
+        zep: ici,
+        aBord: true,
+      };
+      void enregistrerDonjon(base, { ...initial, nature: suite }).then((d) => {
+        reprise = { allure: v.allure, ajout: v.ajout, vitesse: v.vitesse, message: t('planete.region', { nom: pl.nom }) };
+        onChangerCarte(d, 'reprendre');
+      });
+      return true;
+    }
     // 6.70 : l'autre appareil, garé (au sol ou amarré), s'il est là.
     const autre = A ? nat.zep : nat.av;
     const gare: SceneAerienne['gare'] =
@@ -1004,6 +1058,7 @@ export function PartieZeppelin({
       <div class="rangee">
         {enVol && <Bouton onClick={seposer}>🛬 {t('zep.seposer')}</Bouton>}
         {enVol && Q && !nat.massif && !nat.merVol && onChangerCarte && <Bouton onClick={partirDansLEspace}>🌌 {t('espace.partir')}</Bouton>}
+        {enVol && Q && nat.planete && nat.massif && onChangerCarte && <Bouton onClick={repartirDeLaPlanete}>🌌 {t('espace.partir')}</Bouton>}
         {pose && <Bouton onClick={decoller}>{A ? '✈\uFE0E' : Q ? '🛸' : M ? '🔥' : '🎈'} {t('zep.decoller')}</Bouton>}
         {pose && !nat.merVol && (
           <Bouton discret onClick={() => void debarquer()}>

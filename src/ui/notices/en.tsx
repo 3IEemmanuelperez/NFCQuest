@@ -1456,7 +1456,7 @@ export const CHAPITRES: Chapitre[] = [
             as the mood takes you. A body is discovered by getting close: it becomes a place of type planet (and the log
             records it); “Destinations” sets course for a discovered body. Up close, a window offers to land (never on a gas
             giant): a platform on terrain in its own colours, as in the mountains (6.82); you can disembark, walk, attempt
-            the ascent (6.83); “Take off” brings you back to space. Above our world, “Return” takes you back over the land.
+            the ascent (6.83); “Take off” brings you back to space (6.117: you now fly over it, and 🌌 takes you back to space). Above our world, “Return” takes you back over the land.
             The interior and the spyglass (6.81) work in space too.
           </li>
           <li>
@@ -1634,6 +1634,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Snowy firs on the heights (6.116):</strong> in Nature, forests now climb higher, right up to just below the eternal snows, and at the very top grow snowy firs: narrow, in drooping tiers, snow on the branches and almost black needles beneath. From afar they look frosted; up close they take their shape. You see them mostly in the mountains, on a journey or in flight. They are remade after the snowy firs of “Mountain Valley with Clouds” by BMF (Blend Swap no. 60293), given to the public domain (CC0).
+          </li>
+          <li>
+            <strong>Exploring planets, driving on roads (6.117, Beta):</strong> on a planet where you have landed, you can now board your starship again (at the airfield, next to it, after setting off on foot) and take off to fly over it, as in Nature: you go wherever you like and, just before the edge, the neighbouring region opens (always the same one for the same place), endlessly. You land wherever you like; 🌌 “Head into space” takes you back to orbit. And on a real journey by car or lorry, you drive on a road that crosses each land and carries on into the next, without end: the motorway in the countryside (dual carriageway, central reservation, crash barriers, up to 130 km/h), the mountain pass road (narrow, winding, with its white posts, 90 km/h) and the long straight road in the desert. The vehicle follows the road by itself (you only set the speed, and it works from the cab too, or with the app closed); 🛣️ or the arrows to take the wheel, 🛣️ again, near the road, to let it follow the road once more.
           </li>
           <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium

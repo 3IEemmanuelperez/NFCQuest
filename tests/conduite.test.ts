@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { METRES_PAR_CASE, nouvelleNature, obstacleEn } from '../src/domaine/nature';
-import { ALLURES_ROUTE, bloqueEn, routePres } from '../src/ui/conduite';
+import { ALLURES_ROUTE,
+  allureMax, bloqueEn, routePres } from '../src/ui/conduite';
 import { nefVersGalion } from '../src/ui/marine';
 
 describe('6.109 · tous les véhicules du Garage se pilotent', () => {
@@ -19,8 +20,11 @@ describe('6.109 · tous les véhicules du Garage se pilotent', () => {
     }
     expect(bloqueEn(nat, 0, 0)).toBe('bord');
   });
-  it('les allures : la marche arrière, l’arrêt, puis trois vitesses', () => {
-    expect([...ALLURES_ROUTE]).toEqual([-8, 0, 15, 40, 80]);
+  it('les allures : la marche arrière, l’arrêt, puis trois vitesses (6.118 : 90 sur la route, 130 sur l’autoroute)', () => {
+    expect([...ALLURES_ROUTE]).toEqual([-8, 0, 15, 40, 80, 90, 130]);
+    expect(allureMax()).toBe(4);
+    expect(allureMax({ sorte: 'col', p: [] })).toBe(5);
+    expect(allureMax({ sorte: 'autoroute', p: [] })).toBe(6);
   });
   it('un navire du Garage passe au format du galion, la quille un peu sous l’eau', () => {
     // Un triangle de la Nef (11 nombres par sommet) : de 0 à 4 unités de haut.

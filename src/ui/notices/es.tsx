@@ -1492,7 +1492,7 @@ export const CHAPITRES: Chapitre[] = [
             se convierte en un lugar de tipo planeta (y el diario lo anota); «Destinos» pone rumbo a un astro ya descubierto.
             Muy cerca, una ventana propone posarse (nunca en un gigante gaseoso): una plataforma sobre un relieve con sus
             colores, como en la montaña (6.82); se puede desembarcar, caminar, intentar la ascensión (6.83); «Despegar»
-            devuelve al espacio. Sobre nuestro mundo, «Volver» nos lleva de nuevo sobre el país. El interior y el catalejo
+            devuelve al espacio (6.117: ahora se sobrevuela, y 🌌 devuelve al espacio). Sobre nuestro mundo, «Volver» nos lleva de nuevo sobre el país. El interior y el catalejo
             (6.81) también funcionan en el espacio.
           </li>
           <li>
@@ -1678,6 +1678,9 @@ export const CHAPITRES: Chapitre[] = [
           </li>
           <li>
             <strong>Abetos nevados en las alturas (6.116):</strong> en la Naturaleza, los bosques suben ahora más alto, hasta justo debajo de las nieves perpetuas, y en lo más alto crecen abetos nevados: estrechos, en pisos caídos, la nieve sobre las ramas y las agujas casi negras debajo. De lejos parecen escarchados; de cerca toman su forma. Se ven sobre todo en la montaña, de viaje o en vuelo. Están rehechos a partir de los abetos nevados de «Mountain Valley with Clouds» de BMF (Blend Swap n.º 60293), cedido al dominio público (CC0).
+          </li>
+          <li>
+            <strong>Explorar planetas, rodar por carreteras (6.117, Beta):</strong> en un planeta donde te has posado, ahora puedes volver a subir a tu nave (en el campo de vuelo, junto a ella, tras haber salido a pie) y despegar para sobrevolarlo, como en la Naturaleza: vas adonde quieras y, justo antes del borde, se abre la región vecina (siempre la misma para el mismo lugar), sin fin. Te posas donde quieras; 🌌 «Partir al espacio» te devuelve a la órbita. Y en un viaje de verdad en coche o en camión, ruedas por una carretera que cruza cada país y continúa en el siguiente, sin fin: la autopista en el campo (dos carriles por sentido, la mediana, los guardarraíles, hasta 130 km/h), la carretera de puerto en la montaña (estrecha, en curvas, con sus hitos blancos, 90 km/h) y la larga carretera recta en el desierto. El vehículo sigue la carretera solo (solo ajustas la velocidad, y funciona también desde la cabina, o con la app cerrada); 🛣️ o las flechas para tomar el volante, 🛣️ de nuevo, cerca de la carretera, para que vuelva a seguirla.
           </li>
           <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o

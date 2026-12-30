@@ -6,6 +6,7 @@ import type { VolMer } from './volMer';
 import type { Ascension } from './bivouac';
 import type { Ciel, EtatEspace, SorteCorps, Teinte } from './espace';
 import type { Hasard } from './hasard';
+import type { Route } from './route';
 
 /** Les seuils d'altitude (0 à 255), comme sur le PicoCalc : l'eau, les basses terres, les collines, la roche. */
 export const EAU = 55;
@@ -36,6 +37,8 @@ export interface Point {
 }
 
 export interface Nature {
+  /** 6.118 : en vrai voyage en voiture ou en camion, la route qui traverse ce pays. */
+  route?: Route;
   /** Le côté de la carte, en cases (6.61 : sa largeur, si elle n'est pas carrée). */
   n: number;
   /** 6.61 : le nombre de lignes, si la carte n'est pas carrée (deux étages côte à côte) ; absent : n. */
@@ -75,7 +78,7 @@ export interface Nature {
   /** 6.84 : l'espace, autour de cette Nature (notre planète) : où l'on en est, ce qu'on a découvert. */
   espace?: EtatEspace;
   /** 6.84 : cette Nature est le sol d'un autre astre : son nom, ses couleurs, son ciel. */
-  planete?: { corpsId: string; nom: string; sorte: SorteCorps; teinte: Teinte; ciel: Ciel };
+  planete?: { corpsId: string; nom: string; sorte: SorteCorps; teinte: Teinte; ciel: Ciel; /** 6.117 : la graine de son relief, et la région survolée (0, 0 : celle où l'on s'est posé). */ graine?: number; region?: { x: number; y: number } };
   /** 6.89 : cette Nature est une fenêtre de mer, survolée depuis un donjon Mer (son étage, son centre, l'île du navire). */
   merVol?: VolMer;
   /** 6.96 : un désert : de grandes dunes de sable, pas d'eau, pas d'arbres ; la caravane posée sur un reg. */
@@ -85,7 +88,7 @@ export interface Nature {
   /** 6.108 : on pilote son propre avion du Garage (son id) ; il vole comme l'avion d'origine. */
   avionPerso?: string;
   /** 6.110 : au volant d'un véhicule terrestre du Garage (son id), là où il roule (en cases), et son cap. */
-  auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number };
+  auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number; /** 6.118 : on suit la route de soi-même (false : on tient le volant). */ auto?: boolean };
   /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
   espaceInfini?: true;
 }

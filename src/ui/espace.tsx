@@ -367,7 +367,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       aBord: true,
       massif: { classe: cl, plateforme, retour },
       ...(nat.vaisseauPerso ? { vaisseauPerso: nat.vaisseauPerso } : {}),
-      planete: { corpsId: c.id, nom: c.nom, sorte: c.sorte, teinte: teinteDe(c), ciel: cielDe(c) },
+      planete: { corpsId: c.id, nom: c.nom, sorte: c.sorte, teinte: teinteDe(c), ciel: cielDe(c), graine: c.monde.graine },
     };
     void noterDonjon(base, t('espace.journalPose', { nom: c.nom, sorte: nomSorte(c) }), 'lieu');
     const d = await enregistrerDonjon(base, { ...initial, nature: sol });

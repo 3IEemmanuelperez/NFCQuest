@@ -1,6 +1,7 @@
 // 6.110 : au volant. Les véhicules terrestres du Garage qui ont un modèle 3D se conduisent sur la Nature, vus de
 // derrière : ↶ ↷ (le doigt gardé) tournent, ▲ ▼ règlent l'allure (et la marche arrière). Le véhicule suit le relief ;
 // l'eau et les rochers l'arrêtent. « Descendre » nous remet à pied, là où l'on s'est garé.
+import { longueurRoute, plusProcheSurRoute, poserRoute, surLaRoute, tracerRoute, VOIE, type Route } from '../domaine/route';
 import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
 import { sortieDuPays } from '../domaine/voyageLibre';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -20,7 +21,9 @@ import { CommandesInterieur, dessinerVisite, entrer, nouvelleVisite, regardDe, T
 import { interieurDe, versMonde } from '../domaine/interieurs';
 
 /** Les allures, en km/h : la marche arrière, l'arrêt, au pas, sur route, à fond. */
-export const ALLURES_ROUTE = [-8, 0, 15, 40, 80] as const;
+export const ALLURES_ROUTE = [-8, 0, 15, 40, 80, 90, 130] as const;
+/** 6.118 : l'allure la plus vive : 80 km/h hors des routes ; 90 sur la route ; 130 sur l'autoroute. */
+export const allureMax = (route?: Route) => (!route ? 4 : route.sorte === 'autoroute' ? 6 : 5);
 /** 6.110 : le dessous du véhicule, sous sa position (le moteur aérien pose les roues des avions à 3,45 m sous elle). */
 const SOUS_ROUES = 3.45;
 const VIRAGE = 0.9;
@@ -75,7 +78,20 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const barre = useRef(0);
   /** 6.116.1 : ce que la caméra de poursuite monte pour voir par-dessus une bosse (lissé). */
   const camHaut = useRef(0);
-  const etat = useRef({ x: volant.x * METRES_PAR_CASE, z: volant.y * METRES_PAR_CASE, cap: volant.cap, vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ROUTE[allureGardee]! / 3.6 : 0), allure: reprise?.allure ?? allureGardee ?? 1, bloque: 0, secours: 0 });
+  // 6.118 : sur la route du voyage, on la suit de soi-même (sauf si l'on a pris le volant) ; s : où l'on en est (en cases).
+  const route = nat.route;
+  const etat = useRef({
+    x: volant.x * METRES_PAR_CASE,
+    z: volant.y * METRES_PAR_CASE,
+    cap: volant.cap,
+    vitesse: reprise?.vitesse ?? (allureGardee ? ALLURES_ROUTE[allureGardee]! / 3.6 : 0),
+    allure: Math.min(allureMax(route), reprise?.allure ?? allureGardee ?? 1),
+    bloque: 0,
+    secours: 0,
+    auto: !!route && volant.auto !== false && plusProcheSurRoute(route, volant.x, volant.y).d < 3,
+    s: route ? plusProcheSurRoute(route, volant.x, volant.y).s : 0,
+  });
+  const [auto, setAuto] = useState(etat.current.auto);
   const son = useRef<SonMoteur | undefined>(undefined);
   const meteo = useRef(tempsEnMer(undefined));
   // 6.110 : l'intérieur du véhicule (le sien, importé), où l'on s'assoit pendant qu'il roule.
@@ -95,7 +111,36 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   /** Là où l'on est : le véhicule garé, et soi à côté, à pied. */
   const naturePresente = (): Nature => {
     const e = etat.current;
-    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap, ...(initial.voyage && e.allure > 1 ? { allure: e.allure } : {}) } };
+    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap, ...(initial.voyage && e.allure > 1 ? { allure: e.allure } : {}), ...(route ? { auto: e.auto } : {}) } };
+  };
+  /**
+   * 6.118 : le véhicule dans un pays neuf : sur la route qu'on y trace (de là où l'on entre, dans notre direction),
+   * s'il y en avait une ici ; sinon au plus près de là où l'on peut rouler.
+   */
+  const placerSurRoute = (neuf: Nature, en: { x: number; y: number }, cap: number, en_plus: { allure?: number }): Nature => {
+    const e = etat.current;
+    if (!route) {
+      const p = routePres(neuf, en.x, en.y);
+      return { ...neuf, auVolant: { perso: volant.perso, x: p.x, y: p.y, cap, ...en_plus } };
+    }
+    // La route vient du bord par où l'on entre (si l'on arrive au milieu du pays, après une longue absence, on la fait
+    // partir de ce bord, à reculons, et l'on se pose sur elle là où l'on en est).
+    let d0 = { x: en.x, y: en.y };
+    const nh = neuf.nh ?? neuf.n;
+    for (let k = 0; k < 400 && d0.x > 14 && d0.y > 14 && d0.x < neuf.n - 14 && d0.y < nh - 14; k++) d0 = { x: d0.x - Math.cos(cap), y: d0.y - Math.sin(cap) };
+    const avec = poserRoute(neuf, tracerRoute(neuf, d0, cap, route.sorte, Math.random));
+    const q = surLaRoute(avec.route, plusProcheSurRoute(avec.route, en.x, en.y).s);
+    return { ...avec, auVolant: { perso: volant.perso, x: q.x, y: q.y, cap: q.cap, auto: e.auto, ...en_plus } };
+  };
+  /** 6.118 : le véhicule à sa place sur la route (sur sa voie, à droite), d'après s. */
+  const poserSurLaRoute = (e: typeof etat.current) => {
+    if (!route) return;
+    const q = surLaRoute(route, e.s);
+    const o = VOIE[route.sorte];
+    e.x = q.x * METRES_PAR_CASE - Math.sin(q.cap) * o;
+    e.z = q.y * METRES_PAR_CASE + Math.cos(q.cap) * o;
+    const d = Math.atan2(Math.sin(q.cap - e.cap), Math.cos(q.cap - e.cap));
+    e.cap += d * 0.25;
   };
   /** 6.111 : figé quand on passe au pays suivant (l'ancien ne doit plus être gardé par-dessus le nouveau). */
   const fige = useRef(false);
@@ -123,10 +168,17 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
     if (!s) return;
     const allure = e.allure;
     fige.current = true;
-    void rattraperVoyage(initial, naturePresente(), e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE, e.cap, ((ALLURES_ROUTE[allure]! / 3.6) * s) / METRES_PAR_CASE, (neuf, en) => {
-      const p = routePres(neuf, en.x, en.y);
-      return { ...neuf, auVolant: { perso: volant.perso, x: p.x, y: p.y, cap: e.cap, allure } };
-    }).then((r) => {
+    const dist = ((ALLURES_ROUTE[allure]! / 3.6) * s) / METRES_PAR_CASE;
+    // 6.118 : sur la route, on avance le long d'elle ; au bout, les pays suivants (chacun avec sa route).
+    if (route && e.auto && e.s + dist < longueurRoute(route) - 0.5) {
+      e.s += dist;
+      fige.current = false;
+      poserSurLaRoute(e);
+      setMessage(messageAbsence(absence));
+      void garder();
+      return;
+    }
+    void rattraperVoyage(initial, naturePresente(), e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE, e.cap, dist, (neuf, en) => placerSurRoute(neuf, en, e.cap, { allure })).then((r) => {
       if (r.d) {
         reprise = { allure, vitesse: ALLURES_ROUTE[allure]! / 3.6, message: messageAbsence(absence, r.pays) };
         onDescendre(r.d);
@@ -171,9 +223,33 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       // L'allure, lentement atteinte ; le volant tourne d'autant plus qu'on roule (et à l'envers en marche arrière).
       const cible = ALLURES_ROUTE[e.allure]! / 3.6;
       e.vitesse += (cible - e.vitesse) * (1 - Math.exp(-dt * 1.4));
+      // 6.118 : sur la route, de soi-même : on avance le long d'elle ; au bout, la route continue dans le pays suivant.
+      if (route && e.auto && barre.current) {
+        e.auto = false;
+        setAuto(false);
+        setMessage(t('route.volant'));
+      }
+      if (route && e.auto) {
+        const fin = longueurRoute(route) - 0.5;
+        e.s = Math.max(0, Math.min(fin, e.s + (e.vitesse * dt) / METRES_PAR_CASE));
+        if (e.s <= 0 && e.vitesse < 0) e.vitesse = 0;
+        poserSurLaRoute(e);
+        if (initial.voyage && !fige.current && e.vitesse > 0.5 && e.s >= fin - 0.01) {
+          const q = surLaRoute(route, fin);
+          const al = e.allure;
+          const vi = e.vitesse;
+          fige.current = true;
+          void paysSuivant(initial, naturePresente(), q.x, q.y, q.cap, (neuf, en) => placerSurRoute(neuf, en, q.cap, {}), 20).then((d) => {
+            if (!d) return void (fige.current = false);
+            reprise = { allure: al, vitesse: vi, message: messageNouveauPays(d) };
+            onDescendre(d);
+          });
+        }
+      }
       if (barre.current) e.cap += barre.current * VIRAGE * Math.min(1, Math.abs(e.vitesse) / 4) * Math.sign(e.vitesse || 1) * dt;
-      const nx = e.x + Math.cos(e.cap) * e.vitesse * dt;
-      const nz = e.z + Math.sin(e.cap) * e.vitesse * dt;
+      const surRoute = !!route && e.auto;
+      const nx = surRoute ? e.x : e.x + Math.cos(e.cap) * e.vitesse * dt;
+      const nz = surRoute ? e.z : e.z + Math.sin(e.cap) * e.vitesse * dt;
       // 6.111 : en vrai voyage, juste avant le bord, le pays suivant ; ou, arrêté par l'eau ou la roche à moins de
       // 40 cases du bord (les côtes des pays), on passe au suivant comme si la route continuait.
       const chainer = (marge: number, allure: number, vitesse: number) => {
@@ -184,10 +260,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
           nx / METRES_PAR_CASE,
           nz / METRES_PAR_CASE,
           e.cap,
-          (neuf, en) => {
-            const p = routePres(neuf, en.x, en.y);
-            return { ...neuf, auVolant: { perso: volant.perso, x: p.x, y: p.y, cap: e.cap } };
-          },
+          (neuf, en) => placerSurRoute(neuf, en, e.cap, {}),
           marge,
         ).then((d) => {
           if (!d) return void (fige.current = false);
@@ -195,8 +268,8 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
           onDescendre(d);
         });
       };
-      if (initial.voyage && !fige.current && e.vitesse > 0.5 && sortieDuPays(nat, nx / METRES_PAR_CASE, nz / METRES_PAR_CASE, e.cap, 10)) chainer(10, e.allure, e.vitesse);
-      const devant = bloqueEn(nat, nx + Math.cos(e.cap) * 3 * Math.sign(e.vitesse || 1), nz + Math.sin(e.cap) * 3 * Math.sign(e.vitesse || 1));
+      if (!surRoute && initial.voyage && !fige.current && e.vitesse > 0.5 && sortieDuPays(nat, nx / METRES_PAR_CASE, nz / METRES_PAR_CASE, e.cap, 10)) chainer(10, e.allure, e.vitesse);
+      const devant = surRoute ? undefined : bloqueEn(nat, nx + Math.cos(e.cap) * 3 * Math.sign(e.vitesse || 1), nz + Math.sin(e.cap) * 3 * Math.sign(e.vitesse || 1));
       if (devant && initial.voyage && !fige.current && e.vitesse > 0.5 && sortieDuPays(nat, nx / METRES_PAR_CASE, nz / METRES_PAR_CASE, e.cap, 40)) chainer(40, e.allure, e.vitesse);
       if (devant && Math.abs(e.vitesse) > 0.05) {
         e.vitesse = 0;
@@ -210,7 +283,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         e.z = nz;
       }
       // 6.116.1 : jamais dans l'eau, même posé là au départ ou en entrant dans un pays : on regagne la terre ferme.
-      if (!fige.current && ms - e.secours > 1000) {
+      if (!surRoute && !fige.current && ms - e.secours > 1000) {
         e.secours = ms;
         if (bloqueEn(nat, e.x, e.z) === 'eau') {
           const p = routePres(nat, e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE);
@@ -335,7 +408,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
 
   const allure = (d: number) => {
     const e = etat.current;
-    e.allure = Math.max(0, Math.min(ALLURES_ROUTE.length - 1, e.allure + d));
+    e.allure = Math.max(0, Math.min(allureMax(route), e.allure + d));
     setHud((h) => ({ ...h, allure: e.allure }));
   };
   /** Descendre : à pied, sur la case où l'on s'est garé, tourné comme le véhicule. */
@@ -403,7 +476,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         <button aria-label={t('conduite.gauche')} {...tenir(-1)}>
           ↶
         </button>
-        <button aria-label={t('conduite.plusVite')} onClick={() => allure(1)} disabled={hud.allure === ALLURES_ROUTE.length - 1}>
+        <button aria-label={t('conduite.plusVite')} onClick={() => allure(1)} disabled={hud.allure >= allureMax(route)}>
           ▲
         </button>
         <button aria-label={t('conduite.moinsVite')} onClick={() => allure(-1)} disabled={hud.allure === 0}>
@@ -429,6 +502,31 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         >
           🚪
         </button>
+        {/* 6.118 : suivre la route de soi-même, ou tenir le volant. */}
+        {route && (
+          <button
+            aria-label={t(auto ? 'route.tenirVolant' : 'route.suivre')}
+            aria-pressed={auto}
+            class={auto ? 'choix mini actif' : 'choix mini'}
+            onClick={() => {
+              const e = etat.current;
+              if (e.auto) {
+                e.auto = false;
+                setAuto(false);
+                setMessage(t('route.volant'));
+                return;
+              }
+              const p = plusProcheSurRoute(route, e.x / METRES_PAR_CASE, e.z / METRES_PAR_CASE);
+              if (p.d > 4) return setMessage(t('route.tropLoin'));
+              e.s = p.s;
+              e.auto = true;
+              setAuto(true);
+              setMessage(t('route.suit'));
+            }}
+          >
+            🛣️
+          </button>
+        )}
         <button aria-label={t('conduite.changer')} class="choix mini" onClick={() => setChanger(true)}>
           🔄
         </button>
