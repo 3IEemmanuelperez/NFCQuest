@@ -1686,6 +1686,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>El tiempo local (6.118, Ajustes → Tiempo).</strong> A elegir: el tiempo de tu misión, o el que hace de verdad donde estás (el lugar del cielo, en Ajustes). En local, Questaria lo consulta cada 5 minutos mientras la app está abierta, y cada vez que vuelves. Se muestra en los banners (📍) y hace el cielo de los viajes en coche y en camión: nubes, bruma, lluvia o nieve en el parabrisas. Sin red, se queda el último dato.
           </li>
           <li>
+            <strong>Los faros (6.119, en coche y en camión).</strong> El botón 💡 enciende y apaga los faros. Iluminan la carretera por delante a lo largo de unos cien metros, y mucho mejor de noche. Si tu modelo 3D tiene partes luminosas (faros, pilotos traseros), se encienden y se apagan con este botón.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

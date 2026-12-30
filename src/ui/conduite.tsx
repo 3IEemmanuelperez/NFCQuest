@@ -31,6 +31,10 @@ export const ALLURES_ROUTE = [-8, 0, 15, 40, 80, 90, 130] as const;
 export const allureMax = (route?: Route) => (!route ? 4 : route.sorte === 'autoroute' ? 6 : 5);
 /** 6.110 : le dessous du véhicule, sous sa position (le moteur aérien pose les roues des avions à 3,45 m sous elle). */
 const SOUS_ROUES = 3.45;
+const normer = (v: V3): V3 => {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
 const VIRAGE = 0.9;
 /** 6.111 : en vrai voyage, ce que l'on garde en passant d'un pays à l'autre (l'allure, la vitesse). */
 let reprise: { allure: number; vitesse: number; message: string } | undefined;
@@ -82,6 +86,9 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const pe = usePleinEcran(false);
   const reg = useReglages();
   const barre = useRef(0);
+  // 6.119 : les phares, qu'on allume et qu'on éteint.
+  const [phares, setPhares] = useState(false);
+  const pharesRef = useRef(false);
   /** 6.116.1 : ce que la caméra de poursuite monte pour voir par-dessus une bosse (lissé). */
   const camHaut = useRef(0);
   // 6.118 : sur la route du voyage, on la suit de soi-même (sauf si l'on a pris le volant) ; s : où l'on en est (en cases).
@@ -384,6 +391,11 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         zep: { pos: [e.x, y, e.z], cap: e.cap, tangage, roulis, helices: 0 },
         appareil: 'avion',
         avionPerso: volant.perso,
+        avecPhares: true,
+        // 6.119 : les phares, à hauteur de pare-chocs, un peu vers le bas ; ils portent mieux la nuit.
+        ...(pharesRef.current
+          ? { phares: { pos: [e.x + f[0] * L * 0.5, y - SOUS_ROUES + 0.95, e.z + f[1] * L * 0.5] as V3, dir: normer([f[0], -0.06, f[1]]), force: 0.35 + 0.65 * as.nuit } }
+          : {}),
         ombre: 0.5 * (1 - as.nuit) * (1 - mt.gris * 0.8),
         feu: Math.sin(s * 7.3) * 0.5 + Math.sin(s * 3.1) * 0.5,
       };
@@ -558,6 +570,19 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
             🛣️
           </button>
         )}
+        {/* 6.119 : allumer ou éteindre les phares. */}
+        <button
+          aria-label={t(phares ? 'conduite.phares.eteindre' : 'conduite.phares.allumer')}
+          aria-pressed={phares}
+          class={phares ? 'choix mini actif' : 'choix mini'}
+          onClick={() => {
+            pharesRef.current = !phares;
+            setPhares(!phares);
+            setMessage(t(phares ? 'conduite.phares.eteints' : 'conduite.phares.allumes'));
+          }}
+        >
+          💡
+        </button>
         <button aria-label={t('conduite.changer')} class="choix mini" onClick={() => setChanger(true)}>
           🔄
         </button>

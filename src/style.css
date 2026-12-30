@@ -10363,6 +10363,11 @@ label.bouton.desactive {
   font-size: 1.35rem;
   line-height: 1;
 }
+/* 6.119 : un bouton de plus (les phares) : les icônes se partagent la largeur, sans déborder de l'écran. */
+.marine-options.icones-seules > .choix.mini:not(.texte) {
+  flex: 1 1 0;
+  min-width: 0;
+}
 /* 6.113.1 : les boutons qui restent écrits (l'accélération du temps, à la barre) gardent leur taille. */
 .marine-options.icones-seules .choix.mini.texte {
   font-size: inherit;

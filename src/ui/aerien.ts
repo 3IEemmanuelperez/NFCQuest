@@ -762,6 +762,7 @@ precision highp float;
 varying vec3 vMonde; varying vec3 vNor; varying vec4 vCol;
 uniform vec3 uSoleil; uniform vec3 uCoulSoleil; uniform vec3 uZenith; uniform vec3 uHorizon;
 uniform float uNuit; uniform float uVis; uniform vec3 uCam; uniform vec4 uOmbre; uniform float uFeu; uniform vec2 uOmbreT;
+uniform vec4 uPhare; uniform vec3 uPhareDir; uniform float uLueur;
 void main() {
   vec3 n = normalize(gl_FrontFacing ? vNor : -vNor);
   float l = dot(n, uSoleil);
@@ -775,7 +776,17 @@ void main() {
     omb = 1.0 - uOmbre.w * (1.0 - smoothstep(0.55, 1.0, length(q)));
   }
   vec3 c = vCol.rgb * (amb + uCoulSoleil * max(l * 0.85 + 0.15, 0.0) * omb);
-  c += vCol.rgb * vCol.a * (0.6 + uNuit * 1.6) * (0.85 + 0.15 * uFeu);
+  c += vCol.rgb * vCol.a * (0.6 + uNuit * 1.6) * (0.85 + 0.15 * uFeu) * uLueur;
+  // 6.119 : les phares du véhicule : un faisceau devant lui, qui faiblit au loin (une centaine de mètres).
+  if (uPhare.w > 0.0) {
+    vec3 v = vMonde - uPhare.xyz;
+    float dp = length(v);
+    vec3 u = v / max(dp, 0.001);
+    float cone = smoothstep(0.88, 0.975, dot(u, uPhareDir));
+    float portee = 1.0 - smoothstep(12.0, 110.0, dp);
+    float face = clamp(dot(n, -u) * 5.0 + 0.08, 0.0, 1.0);
+    c += vCol.rgb * vec3(1.0, 0.94, 0.8) * cone * portee * face * uPhare.w * 1.7;
+  }
   float d = length(vMonde - uCam);
   c = mix(c, uHorizon, 1.0 - exp(-d / uVis));
   gl_FragColor = vec4(c, 1.0);
@@ -862,6 +873,11 @@ export interface SceneAerienne {
   sansNuages?: boolean;
   /** 6.88 : le vrai ciel de cet instant (étoiles, planètes, lune, Voie lactée). */
   cielReel?: CielReel;
+  /** 6.119 : les phares allumés : d'où ils éclairent, vers où, et leur force (0 à 1). Sinon, les feux du véhicule
+   * (ses parties lumineuses) restent éteints. */
+  phares?: { pos: V3; dir: V3; force: number };
+  /** 6.119 : ce qu'on pilote a des phares (un véhicule terrestre) : ses lumières suivent l'interrupteur. */
+  avecPhares?: boolean;
 }
 
 export interface MoteurAerien {
@@ -1255,6 +1271,9 @@ export function armerAerien(
       gl.uniform4fv(maille.u('uOmbre'), [s.zep.pos[0], s.zep.pos[2], s.zep.cap, s.ombre]);
       gl.uniform2fv(maille.u('uOmbreT'), s.appareil === 'avion' ? [11, 15] : s.zepStyle === 'montgolfiere' ? [10, 10] : [48, 14]);
       gl.uniform1f(maille.u('uFeu'), s.feu);
+      gl.uniform1f(maille.u('uLueur'), 1);
+      gl.uniform4fv(maille.u('uPhare'), s.phares ? [...s.phares.pos, s.phares.force] : [0, 0, 0, 0]);
+      gl.uniform3fv(maille.u('uPhareDir'), s.phares?.dir ?? [1, 0, 0]);
       gl.uniformMatrix4fv(maille.u('uModel'), false, identite);
       lierMaille(maille, tRelief.b);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iRelief);
@@ -1285,7 +1304,10 @@ export function armerAerien(
         const corps =
           perso ?? (quoi === 'avion' ? tAvion : st === 'etoiles' || st === 'ombres' ? corsaire(st) : st === 'questerprise' ? tQuesterprise : ballon ? tMontgolfiere : st === 'steampunk' ? tZepVapeur : tZep);
         lierMaille(maille, corps.b);
+        // 6.119 : un véhicule aux phares éteints : ses feux ne luisent pas.
+        if (s.avecPhares && !s.phares && corps === perso) gl.uniform1f(maille.u('uLueur'), 0);
         gl.drawArrays(gl.TRIANGLES, 0, corps.n / 10);
+        gl.uniform1f(maille.u('uLueur'), 1);
         // 6.74 : l'anneau-soleil du Questafière, qui tourne autour de l'enveloppe.
         if (quoi === 'zep' && s.zepStyle === 'steampunk') {
           const a = s.t * 0.12 + helices * 0.04;

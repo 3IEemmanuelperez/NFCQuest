@@ -1642,6 +1642,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Local weather (6.118, Settings → Weather).</strong> Your choice: your quest’s weather, or the real weather where you are (the sky’s place, in Settings). In local mode, Questaria checks it every 5 minutes while the app is open, and each time you come back. It shows in the banners (📍) and makes the sky of car and lorry journeys: clouds, mist, rain or snow on the windscreen. Offline, the last reading stays.
           </li>
           <li>
+            <strong>Headlights (6.119, by car and by lorry).</strong> The 💡 button turns the headlights on and off. They light the road ahead for about a hundred metres, and far better at night. If your 3D model has glowing parts (headlights, rear lights), they turn on and off with this button.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

@@ -1684,6 +1684,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>La météo locale (6.118, Réglages → Météo).</strong> Au choix : la météo de ta quête, ou le temps qu’il fait vraiment là où tu es (le lieu du ciel, dans les Réglages). En locale, Questaria la relève toutes les 5 minutes tant que l’app est ouverte, et à chaque retour. Elle s’affiche dans les bandeaux (📍) et fait le ciel des voyages en voiture et en camion : nuages, brume, pluie ou neige sur le pare-brise. Sans réseau, la dernière météo relevée reste.
           </li>
           <li>
+            <strong>Les phares (6.119, en voiture et en camion).</strong> Le bouton 💡 allume et éteint les phares. Ils éclairent la route devant toi sur une centaine de mètres, et bien mieux la nuit. Si ton modèle 3D a des parties lumineuses (des phares, des feux arrière), elles s’allument et s’éteignent avec ce bouton.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
