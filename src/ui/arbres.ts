@@ -4,8 +4,8 @@
 
 import { ARBRES_PACK } from './arbresPack';
 
-/** Les essences : le sapin, l'érable doré, le feuillu (dans l'ordre du pack). */
-export type Essence = 0 | 1 | 2;
+/** Les essences : le sapin, l'érable doré, le feuillu (dans l'ordre du pack) ; 6.116 : le sapin enneigé des hauteurs. */
+export type Essence = 0 | 1 | 2 | 3;
 
 export interface Arbre {
   x: number;

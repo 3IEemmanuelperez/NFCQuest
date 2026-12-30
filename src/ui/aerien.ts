@@ -191,9 +191,10 @@ export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socl
   for (let y = 2; y < nh - 2 && arbres.length < max; y += pas)
     for (let x = 2; x < n - 2 && arbres.length < max; x += pas) {
       const h = H(x, y);
-      if (h < BAS - 18 || h > MOYEN + 12) continue;
+      // 6.116 : les sapins enneigés montent plus haut, jusque sous les neiges éternelles.
+      if (h < BAS - 18 || h > MOYEN + 34) continue;
       const pente = Math.abs(H(x + 1, y) - H(x - 1, y)) + Math.abs(H(x, y + 1) - H(x, y - 1));
-      if (pente > 14) continue;
+      if (pente > (h > MOYEN + 12 ? 10 : 14)) continue;
       // Des bosquets : la densité suit un bruit doux.
       const d = 0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(y * 0.17) * 2) * Math.cos(y * 0.19 - x * 0.07);
       if (bruit(x, y) > d * 0.9) continue;
@@ -201,9 +202,10 @@ export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socl
       const wz = (y + bruit(x + 3, y) - 0.5) * METRES_PAR_CASE;
       if (clairieres.some((c) => distanceAuSegment(wx, wz, c) < c.r)) continue;
       const base = altitudeSol(hauteurEn(nat.hm, n, wx / METRES_PAR_CASE, wz / METRES_PAR_CASE, nh), nat.mpc, nat.socle) - 1;
-      // Les sapins sur les hauteurs ; plus bas, surtout des feuillus, et çà et là un érable doré.
+      // Les sapins sur les hauteurs (6.116 : enneigés tout en haut) ; plus bas, surtout des feuillus, et çà et là un
+      // érable doré.
       const e = bruit(x * 5, y * 7);
-      const essence: Essence = h > MOYEN - 4 || e < 0.38 ? 0 : e < 0.86 ? 2 : 1;
+      const essence: Essence = h > MOYEN + 6 ? 3 : h > MOYEN - 4 || e < 0.38 ? 0 : e < 0.86 ? 2 : 1;
       arbres.push({ x: wx, y: base, z: wz, haut: 9 + bruit(x * 2, y) * 9, angle: bruit(y * 11, x * 13) * Math.PI * 2, essence, teinte: 0.85 + bruit(y * 3, x) * 0.3 });
     }
   return arbres;
@@ -219,7 +221,14 @@ export function conesDesArbres(arbres: Arbre[]): Float32Array {
     const { x: wx, y: base, z: wz, haut } = a;
     const r = haut * 0.32;
     const f = (a.teinte - 0.85) / 0.3;
-    const vert: V3 = a.essence === 1 ? mix3([0.42, 0.28, 0.05], [0.55, 0.36, 0.06], f) : a.essence === 2 ? mix3([0.1, 0.25, 0.06], [0.16, 0.33, 0.08], f) : mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], f);
+    const vert: V3 =
+      a.essence === 1
+        ? mix3([0.42, 0.28, 0.05], [0.55, 0.36, 0.06], f)
+        : a.essence === 2
+          ? mix3([0.1, 0.25, 0.06], [0.16, 0.33, 0.08], f)
+          : a.essence === 3
+            ? mix3([0.46, 0.52, 0.54], [0.62, 0.67, 0.71], f) // 6.116 : le sapin enneigé, de loin : givré.
+            : mix3([0.1, 0.27, 0.12], [0.18, 0.36, 0.14], f);
     const sommet: V3 = [wx, base + haut, wz];
     for (let k = 0; k < 6; k++) {
       const a0 = (k / 6) * Math.PI * 2;
