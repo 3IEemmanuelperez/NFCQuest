@@ -1648,6 +1648,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Hyperspace, from behind your ship (6.120).</strong> During the jump, you see your ship race through the tunnel of light, from behind and slightly above; your finger can still turn around it. The 🪟 button stays: on the bridge, you see hyperspace through the windows.
           </li>
           <li>
+            <strong>The Mountain dungeon (6.121, Beta).</strong> A new map among the dungeons: one great mountain, all of a piece, from the plains up to the ridges and the summit. You choose how long the climb takes (1, 3, 6 or 10 hours of real walking; 20 % slower in the last third) and the mode: Enchanting (nothing but beauty, no fatigue, no danger) or Adventure (fatigue, and dangers where you choose the careful way or the bold one). You walk in first-person view: hold ▲ ▼ and ↶ ↷, and drag on the view to look around; 🥾 follows the path by itself (up to the summit, or down to the valley if you have turned round). You cross the plain, the forest, the alpine pastures, the scree, the snows and the ridge; mountain animals pass by. ⛺ pitches the tent wherever you like (in Adventure you get your strength back there, even with the app closed); 🔦 switches on the head torch. The mountain has its own weather, which changes every half hour, for better or worse, and which altitude transforms: the cold, the wind, rain turning to snow, the clouds you walk through, and the sea of clouds when you rise above them. At the summit: the view, a cairn and your climb in the journal, and the entrance to a dungeon.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

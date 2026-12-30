@@ -129,11 +129,45 @@ export function couleurRelief(h: number, pente: number, x: number, y: number, te
   return [c[0] + v, c[1] + v, c[2] + v * 0.6];
 }
 
+/**
+ * 6.121 : la couleur d'une montagne, selon l'altitude vraie (en mètres) : les prés et les champs de la plaine, le sol
+ * des forêts, l'or vert des alpages, le gris des pierriers, la roche des à-pics, et la neige (au-dessus de la limite
+ * de la saison, et toujours tout en haut ; elle ne tient pas sur les parois).
+ */
+export function couleurMontagne(alt: number, pente: number, x: number, y: number, neige: number): V3 {
+  const v = (bruit(x, y) - 0.5) * 0.06;
+  const l = (a: number, b: number, t: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const tache = bruit(Math.floor(x / 9), Math.floor(y / 7));
+  let c: V3;
+  if (alt < 1000) c = mix3([0.36, 0.56, 0.2], tache > 0.82 ? [0.66, 0.6, 0.3] : [0.42, 0.6, 0.24], 0.5);
+  else if (alt < 1900) c = mix3([0.27, 0.42, 0.17], [0.32, 0.43, 0.2], l(1000, 1900, alt));
+  else if (alt < 2500) c = mix3([0.42, 0.53, 0.24], [0.53, 0.52, 0.33], l(1900, 2500, alt));
+  else c = mix3([0.47, 0.46, 0.43], [0.53, 0.53, 0.54], l(2500, 3300, alt));
+  // Les traînées sombres des éboulis.
+  if (alt >= 2450) c = mix3(c, [0.36, 0.35, 0.34], Math.max(0, Math.sin(x * 0.21 + Math.sin(y * 0.07) * 4)) * 0.35 * l(2450, 2700, alt));
+  // Des gazons ras entre les pierres, jusque vers 3 000 m.
+  if (alt >= 2500 && alt < 3100) c = mix3(c, [0.43, 0.49, 0.27], (1 - l(2600, 3100, alt)) * Math.max(0, Math.sin(x * 0.07 + Math.cos(y * 0.05) * 3) * 0.8));
+  if (alt >= 1000 && alt < 1100) c = mix3([0.36, 0.56, 0.2], c, l(1000, 1100, alt));
+  if (alt >= 1900 && alt < 2000) c = mix3([0.32, 0.43, 0.2], c, l(1900, 2000, alt));
+  if (alt >= 2500 && alt < 2600) c = mix3([0.53, 0.52, 0.33], c, l(2500, 2600, alt));
+  // La roche des pentes raides (plus sombre sur les parois).
+  if (pente > 0.7) c = mix3(c, pente > 1.3 ? [0.33, 0.31, 0.31] : [0.43, 0.41, 0.4], Math.min(1, (pente - 0.7) * 1.6));
+  // La neige.
+  // Par plaques près de la limite (les combes la gardent, les bosses la perdent), pleine plus haut.
+  const plaque = 0.5 + 0.5 * Math.sin(x * 0.13 + Math.sin(y * 0.11) * 2.3) * Math.cos(y * 0.09 - x * 0.05);
+  const limite = neige - 120 + plaque * 260;
+  const n = Math.max(l(limite - 15, limite + 45, alt), l(3300 + plaque * 250, 3450 + plaque * 250, alt)) * (1 - l(0.75, 1.25, pente));
+  if (n > 0) c = mix3(c, [0.94, 0.95, 0.99], n);
+  return [c[0] + v, c[1] + v, c[2] + v * 0.6];
+}
+
 /** Le relief : une grille (décimée pour rester légère), ses normales, ses couleurs ; un ourlet sous les bords. */
-function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>): { sommets: Float32Array; indices: Uint16Array } {
+function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert' | 'mpCase' | 'montagne'>): { sommets: Float32Array; indices: Uint16Array } {
   const n = nat.n;
   const nh = lignesDe(nat);
-  const pas = Math.max(1, Math.ceil(Math.max(n, nh) / 150));
+  // 6.121 : un tronçon de montagne garde toutes ses cases (de dix mètres).
+  const MC = nat.mpCase ?? METRES_PAR_CASE;
+  const pas = nat.mpCase ? 1 : Math.max(1, Math.ceil(Math.max(n, nh) / 150));
   const cols = Math.floor((n - 1) / pas) + 1;
   const rangs = Math.floor((nh - 1) / pas) + 1;
   const H = (x: number, y: number) => nat.hm[Math.min(nh - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]!;
@@ -149,10 +183,10 @@ function construireRelief(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' 
       const mpc = nat.mpc ?? METRES_PAR_CRAN;
       const gx = (H(x + 1, y) - H(x - 1, y)) * mpc;
       const gz = (H(x, y + 1) - H(x, y - 1)) * mpc;
-      const nn = norm([-gx, 2 * METRES_PAR_CASE, -gz]);
-      const pente = Math.hypot(gx, gz) / (2 * METRES_PAR_CASE);
-      const c = couleurRelief(h, pente, x, y, nat.planete?.teinte ?? (nat.desert ? TEINTE_DESERT : undefined));
-      s.push(x * METRES_PAR_CASE, yy, y * METRES_PAR_CASE, ...nn, ...c, 0);
+      const nn = norm([-gx, 2 * MC, -gz]);
+      const pente = Math.hypot(gx, gz) / (2 * MC);
+      const c = nat.montagne ? couleurMontagne(y0, pente, x + nat.montagne.ox, y + nat.montagne.oy, nat.montagne.neige) : couleurRelief(h, pente, x, y, nat.planete?.teinte ?? (nat.desert ? TEINTE_DESERT : undefined));
+      s.push(x * MC, yy, y * MC, ...nn, ...c, 0);
     }
   const idx: number[] = [];
   for (let j = 0; j < rangs - 1; j++)
@@ -179,7 +213,8 @@ function distanceAuSegment(x: number, z: number, c: Clairiere): number {
 
 /** Les forêts : des sapins (cônes à six pans) semés sur les pentes douces des collines. */
 /** 6.110 : où poussent les arbres (une fois pour toutes) : leur place, leur taille, leur essence et leur teinte. */
-export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert'>, clairieres: Clairiere[] = []): Arbre[] {
+export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'planete' | 'desert' | 'mpCase' | 'montagne'>, clairieres: Clairiere[] = []): Arbre[] {
+  if (nat.montagne) return placerArbresMontagne(nat, clairieres);
   // 6.84 : pas de forêts sur une lune, un désert, un monde de glace ou de laves (6.96 : ni dans nos déserts).
   if (nat.desert || (nat.planete && !['tellurique', 'luxuriante', 'oceane'].includes(nat.planete.sorte))) return [];
   const arbres: Arbre[] = [];
@@ -209,6 +244,53 @@ export function placerArbres(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socl
       arbres.push({ x: wx, y: base, z: wz, haut: 9 + bruit(x * 2, y) * 9, angle: bruit(y * 11, x * 13) * Math.PI * 2, essence, teinte: 0.85 + bruit(y * 3, x) * 0.3 });
     }
   return arbres;
+}
+
+/**
+ * 6.121 : les arbres d'une montagne, selon l'altitude vraie : des haies et des bosquets de feuillus dans la plaine, la
+ * forêt mêlée, puis les sapins et les mélèzes (dorés en automne), qui s'éclaircissent jusqu'à la limite des arbres ;
+ * enneigés au-dessus de la limite des neiges. Les plus proches du centre du tronçon d'abord (là où l'on marche).
+ */
+function placerArbresMontagne(nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'mpc' | 'socle' | 'mpCase' | 'montagne'>, clairieres: Clairiere[]): Arbre[] {
+  const n = nat.n;
+  const nh = lignesDe(nat);
+  const MC = nat.mpCase ?? METRES_PAR_CASE;
+  const H = (x: number, y: number) => nat.hm[Math.min(nh - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]!;
+  const { neige, ox, oy } = nat.montagne!;
+  const automne = !!nat.montagne!.automne;
+  const candidats: Arbre[] = [];
+  const pas = 2;
+  // Sur la grille de toute la montagne (une case sur deux), pour que les arbres restent à leur place.
+  const y1 = 1 + (((1 + oy) % 2) + 2) % 2;
+  const x1 = 1 + (((1 + ox) % 2) + 2) % 2;
+  for (let y = y1; y < nh - 1; y += pas)
+    for (let x = x1; x < n - 1; x += pas) {
+      const gx = x + ox;
+      const gy = y + oy;
+      const alt = altitudeSol(H(x, y), nat.mpc, nat.socle);
+      if (alt > 2200) continue;
+      const pente = Math.hypot(H(x + 1, y) - H(x - 1, y), H(x, y + 1) - H(x, y - 1)) / (2 * MC);
+      if (pente > 0.95) continue;
+      // La densité : des bosquets dans la plaine, la forêt pleine plus haut, qui s'éclaircit vers 2 000 m.
+      const d0 = 0.5 + 0.5 * Math.sin(gx * 0.11 + Math.sin(gy * 0.09) * 2) * Math.cos(gy * 0.1 - gx * 0.04);
+      const dens = alt < 1000 ? d0 * 0.35 : alt < 1950 ? 0.55 + d0 * 0.45 : (0.55 + d0 * 0.45) * (1 - (alt - 1950) / 250);
+      if (bruit(gx, gy) > dens) continue;
+      const wx = (x + bruit(gy, gx) * 1.6 - 0.8) * MC;
+      const wz = (y + bruit(gx + 3, gy) * 1.6 - 0.8) * MC;
+      if (clairieres.some((c) => distanceAuSegment(wx, wz, c) < c.r)) continue;
+      const base = altitudeSol(hauteurEn(nat.hm, n, wx / MC, wz / MC, nh), nat.mpc, nat.socle) - 0.6;
+      const e = bruit(gx * 5, gy * 7);
+      const essence: Essence = alt > neige - 40 ? 3 : alt < 1250 ? (e < 0.2 ? 0 : automne && e > 0.8 ? 1 : 2) : alt < 1650 ? (e < 0.55 ? 0 : 2) : automne && e > 0.6 ? 1 : 0;
+      const haut = (alt > 1900 ? 7 : 11) + bruit(gx * 2, gy) * 10;
+      candidats.push({ x: wx, y: base, z: wz, haut, angle: bruit(gy * 11, gx * 13) * Math.PI * 2, essence, teinte: 0.85 + bruit(gy * 3, gx) * 0.3 });
+    }
+  const max = 2600;
+  if (candidats.length <= max) return candidats;
+  // Trop d'arbres : on garde tous les plus proches du centre (là où l'on est), et d'autant moins qu'ils sont loin.
+  const cx = (n * MC) / 2;
+  const cz = (nh * MC) / 2;
+  candidats.sort((a, b) => Math.hypot(a.x - cx, (a.z - cz) * 1.6) - Math.hypot(b.x - cx, (b.z - cz) * 1.6));
+  return candidats.slice(0, max);
 }
 
 /** Les flottants du cône d'un arbre (6 triangles et un tronc de 12) : chaque arbre a sa tranche, de même taille. */
@@ -878,6 +960,8 @@ export interface SceneAerienne {
   phares?: { pos: V3; dir: V3; force: number };
   /** 6.119 : ce qu'on pilote a des phares (un véhicule terrestre) : ses lumières suivent l'interrupteur. */
   avecPhares?: boolean;
+  /** 6.121 : le plan le plus proche qu'on voit (en mètres ; 2 par défaut) : à pied, tout près des yeux. */
+  pres?: number;
 }
 
 export interface MoteurAerien {
@@ -923,18 +1007,20 @@ interface Prog {
 }
 
 /** Les nuages bas : des grappes de billboards, autour du pays, entre 380 et 620 m. */
-function semerNuages(L: number, P: number, couv: number): Float32Array {
+function semerNuages(L: number, P: number, couv: number, etage?: { bas: number; epaisseur: number; etendue: number }): Float32Array {
   const out: number[] = [];
   let s = 7;
   const h = () => {
     s = (s * 16807) % 2147483647;
     return s / 2147483647;
   };
-  const nb = Math.round(16 + couv * 34);
+  // 6.121 : dans la montagne, les nuages flottent à leur étage, tout autour, bien plus loin.
+  const E = etage?.etendue ?? 0;
+  const nb = Math.round((16 + couv * 34) * (etage ? 3 : 1));
   for (let g = 0; g < nb; g++) {
-    const cx = -L * 0.2 + h() * L * 1.4;
-    const cz = -P * 0.2 + h() * P * 1.4;
-    const cy = 380 + h() * 240;
+    const cx = etage ? L / 2 + (h() - 0.5) * E : -L * 0.2 + h() * L * 1.4;
+    const cz = etage ? P / 2 + (h() - 0.5) * E : -P * 0.2 + h() * P * 1.4;
+    const cy = etage ? etage.bas + 60 + h() * Math.max(60, etage.epaisseur - 120) : 380 + h() * 240;
     const k = 3 + Math.floor(h() * 5);
     for (let i = 0; i < k; i++) {
       const c: V3 = [cx + (h() - 0.5) * 220, cy + (h() - 0.5) * 40, cz + (h() - 0.5) * 140];
@@ -1051,6 +1137,8 @@ export function armerAerien(
   nat: Pick<Nature, 'hm' | 'n' | 'nh' | 'b'>,
   couverture: number,
   clairieres: Clairiere[] = [],
+  /** 6.121 : ce qu'une montagne ajoute (son décor, son sentier, ses rochers…), et l'étage de ses nuages. */
+  plus: { extras?: Float32Array; nuages?: { bas: number; epaisseur: number; etendue: number } } = {},
 ): MoteurAerien | undefined {
   const gl = toile.getContext('webgl', { antialias: true, alpha: false }) as WebGLRenderingContext | null;
   if (!gl) return undefined;
@@ -1146,7 +1234,9 @@ export function armerAerien(
   };
   const bx = (nat.b.x + 0.5) * METRES_PAR_CASE;
   const bz = (nat.b.y + 0.5) * METRES_PAR_CASE;
-  const tTour = tampon(construireTour(bx, bz, solEn(nat, bx, bz)));
+  // 6.121 : pas de tour dans la montagne (mais son décor, son sentier, ses rochers…).
+  const tTour = tampon((nat as Nature).montagne ? new Float32Array(0) : construireTour(bx, bz, solEn(nat, bx, bz)));
+  const tExtras = tampon(plus.extras ?? new Float32Array(0));
   const tZep = tampon(construireZeppelin());
   const tZepVapeur = tampon(construireZeppelin('steampunk'));
   // 6.74 : l'anneau du Questafière, et l'USS Questerprise (un mètre et quart par unité de la Nef).
@@ -1187,7 +1277,7 @@ export function armerAerien(
   // L'eau : un grand plan, bien au-delà du pays (la mer qui l'entoure).
   const E = 40000;
   const tEau = tampon(new Float32Array([-E, 0, -E, 0, 1, 0, 0, 0, 0, 0, E, 0, E, 0, 1, 0, 0, 0, 0, 0, E, 0, -E, 0, 1, 0, 0, 0, 0, 0, -E, 0, -E, 0, 1, 0, 0, 0, 0, 0, -E, 0, E, 0, 1, 0, 0, 0, 0, 0, E, 0, E, 0, 1, 0, 0, 0, 0, 0]));
-  const tNuages = tampon(semerNuages(Lm, Pm, couverture));
+  const tNuages = tampon(semerNuages(Lm, Pm, couverture, plus.nuages));
 
   const lierMaille = (prog: Prog, b: WebGLBuffer) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -1219,7 +1309,7 @@ export function armerAerien(
       const droite = norm(cr(avant, [0, 1, 0]));
       const haut = cr(droite, avant);
       const vue = new Float32Array([droite[0], haut[0], -avant[0], 0, droite[1], haut[1], -avant[1], 0, droite[2], haut[2], -avant[2], 0, -dot(droite, s.cam), -dot(haut, s.cam), dot(avant, s.cam), 1]);
-      const vp = mult(perspective(fov, asp, 2, 60000), vue);
+      const vp = mult(perspective(fov, asp, s.pres ?? 2, 60000), vue);
       const communs = (prog: Prog) => {
         const U = prog.u;
         gl.uniform3fv(U('uSoleil'), s.soleil);
@@ -1288,8 +1378,14 @@ export function armerAerien(
           gl.drawArrays(gl.TRIANGLES, 0, nProches);
         }
       }
-      lierMaille(maille, tTour.b);
-      gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
+      if (tTour.n) {
+        lierMaille(maille, tTour.b);
+        gl.drawArrays(gl.TRIANGLES, 0, tTour.n / 10);
+      }
+      if (tExtras.n) {
+        lierMaille(maille, tExtras.b);
+        gl.drawArrays(gl.TRIANGLES, 0, tExtras.n / 10);
+      }
       if (tRoute.n) {
         lierMaille(maille, tRoute.b);
         gl.drawArrays(gl.TRIANGLES, 0, tRoute.n / 10);

@@ -91,6 +91,11 @@ export interface Nature {
   auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number; /** 6.118 : on suit la route de soi-même (false : on tient le volant). */ auto?: boolean };
   /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
   espaceInfini?: true;
+  /** 6.121 : les mètres d'une case (20 par défaut) : un tronçon du donjon Montagne voit plus fin (10). */
+  mpCase?: number;
+  /** 6.121 : un tronçon du donjon Montagne : les couleurs et les arbres suivent l'altitude vraie (hm : l'altitude en
+   * mètres, plus le niveau de l'eau), sous la limite des neiges de la saison ; en automne, les mélèzes dorent. */
+  montagne?: { neige: number; automne?: boolean; /** L'origine du tronçon (en cases) : le grain du sol et les arbres ne bougent pas quand on le recentre. */ ox: number; oy: number };
 }
 
 /** Le nombre de lignes d'une nature (sa hauteur en cases). */

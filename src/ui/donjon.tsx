@@ -147,6 +147,8 @@ import { PartieNature } from './nature';
 import { PartieZeppelin } from './zeppelin';
 import { PartieConduite } from './conduite';
 import { PartieEspace } from './espace';
+import { PartieMontagne } from './montagne';
+import { DUREES_MONTAGNE, MODES_MONTAGNE, nouvelleMontagne, type DureeMontagne, type ModeMontagne } from '../domaine/montagne';
 import { ListeVaisseaux } from './carteEspace';
 import { DuelSpatial } from './duel';
 import { departInfini } from '../domaine/espaceInfini';
@@ -2868,6 +2870,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
   const [tailleDesert, setTailleDesert] = useState(0);
   // 6.103 : le donjon Espace : le vaisseau choisi (un style d'origine, ou l'id du sien).
   const [vaisseauEspace, setVaisseauEspace] = useState<{ style: string; perso?: string }>({ style: 'questerprise' });
+  // 6.121 : le donjon Montagne : la durée de la montée, et le mode (Enchanteresse ou Aventure).
+  const [dureeMontagne, setDureeMontagne] = useState<DureeMontagne>(3);
+  const [modeMontagne, setModeMontagne] = useState<ModeMontagne>('enchanteresse');
   const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
@@ -2967,6 +2972,9 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
   // 6.61 : à bord du zeppelin, on survole la Nature ; à pied, on la parcourt.
   // 6.70 : ou de l'avion.
   // 6.84 : dans l'espace, autour de notre planète.
+  // 6.121 : le donjon Montagne.
+  if (vue.type === 'jeu' && vue.d.montagne)
+    return enVoyage(<PartieMontagne key={`${vue.d.id}-montagne`} initial={vue.d} onDonjon={(d) => setVue({ type: 'jeu', d })} onSortir={sortirDuJeu} />);
   if (vue.type === 'jeu' && vue.d.nature?.espace?.actif)
     return enVoyage(
       <PartieEspace
@@ -3126,6 +3134,18 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
     };
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('infini.journalDepart', { nom: d.nom }), 'lieu');
+    setErreur(undefined);
+    setVue({ type: 'jeu', d });
+  };
+  // 6.121 : un donjon Montagne : au pied de la montagne, dans la plaine, le sentier qui monte.
+  const partirMontagne = async () => {
+    const graine = Math.floor(Math.random() * 4294967295) >>> 0;
+    const d: Donjon = {
+      ...nouveauDonjon({ largeur: 1, hauteur: 1, cases: 'O' }, choisir(t('montagne.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }),
+      montagne: nouvelleMontagne(graine, dureeMontagne, modeMontagne),
+    };
+    await enregistrerDonjon(base, d);
+    await noterDonjon(base, t('montagne.journal.depart', { nom: d.nom }), 'lieu');
     setErreur(undefined);
     setVue({ type: 'jeu', d });
   };
@@ -3330,6 +3350,30 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
           )}
           {beta && (
             <div class="proposition">
+              <span class="proposition-titre">⛰ {t('montagne.titre')}</span>
+              <span class="proposition-texte">{t('montagne.aide')}</span>
+              <div class="univers-filtre" role="group" aria-label={t('montagne.dureeAria')}>
+                {DUREES_MONTAGNE.map((n) => (
+                  <button key={n} class={dureeMontagne === n ? 'puce actif' : 'puce'} onClick={() => setDureeMontagne(n)}>
+                    {t('montagne.duree', { n })}
+                  </button>
+                ))}
+              </div>
+              <div class="univers-filtre" role="group" aria-label={t('montagne.modeAria')}>
+                {MODES_MONTAGNE.map((m) => (
+                  <button key={m} class={modeMontagne === m ? 'puce actif' : 'puce'} onClick={() => setModeMontagne(m)}>
+                    {t(m === 'aventure' ? 'montagne.aventure' : 'montagne.enchanteresse')}
+                  </button>
+                ))}
+              </div>
+              <span class="proposition-texte">{t(modeMontagne === 'aventure' ? 'montagne.aventureAide' : 'montagne.enchanteresseAide')}</span>
+              <div class="rangee">
+                <Bouton onClick={() => void partirMontagne()}>🥾 {t('montagne.partir')}</Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
               <span class="proposition-titre">🌌 {t('infini.titre')}</span>
               <span class="proposition-texte">{t('infini.aide')}</span>
               <ListeVaisseaux actuel={vaisseauEspace.perso ?? vaisseauEspace.style} onChoisir={(style, perso) => setVaisseauEspace({ style, ...(perso ? { perso } : {}) })} />
@@ -3396,7 +3440,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
               <span class="ligne-texte">
                 <span class="ligne-resume">{d.nom}</span>
                 <span class="ligne-joueur">
-                  {d.nature?.espaceInfini ? `🌌 ${t('infini.titre')} · ` : d.nature?.desert ? `🏜 ${t('desert.titre')} · ` : d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
+                  {d.montagne ? `⛰ ${t('montagne.titre')} · ` : d.nature?.espaceInfini ? `🌌 ${t('infini.titre')} · ` : d.nature?.desert ? `🏜 ${t('desert.titre')} · ` : d.nature ? `🏔 ${t('nature.titre')} · ` : d.mer ? `🌊 ${t('mer.titre')} · ` : ''}
                   {NOMS_ORIGINES[d.origine]} · {d.largeur} × {d.hauteur}
                   {nbNiveaux(d) > 1 && d.origine !== 'hasard' ? t('liste.niveaux', { n: nbNiveaux(d) }) : ''}
                   {t('liste.etage', { n: d.etage })}

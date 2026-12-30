@@ -1692,6 +1692,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>El hiperespacio, desde detrás de tu nave (6.120).</strong> Durante el salto, ves tu nave surcar el túnel de luz, desde detrás y un poco desde arriba; el dedo aún puede girar a su alrededor. El botón 🪟 sigue ahí: en el puente, ves el hiperespacio por los ventanales.
           </li>
           <li>
+            <strong>La mazmorra Montaña (6.121, Beta).</strong> Un nuevo mapa entre las mazmorras: una sola gran montaña, de una pieza, desde las llanuras hasta las crestas y la cumbre. Se elige la duración de la subida (1, 3, 6 o 10 horas de marcha real; un 20 % más lenta en el último tercio) y el modo: Encantadora (nada más que belleza, ni cansancio ni peligro) o Aventura (el cansancio, y peligros en los que elegir la vía prudente o la audaz). Se camina en primera persona: ▲ ▼ y ↶ ↷ manteniendo el dedo, y el dedo sobre la vista para mirar alrededor; 🥾 sigue el sendero por sí solo (hacia la cumbre, o hacia el valle si te has dado la vuelta). Se atraviesan la llanura, el bosque, los pastos alpinos, los pedregales, las nieves y la cresta; pasan los animales de la montaña. ⛺ monta la tienda donde se quiera (en Aventura se recuperan fuerzas en ella, incluso con la app cerrada); 🔦 enciende el frontal. La montaña tiene su propio tiempo, que cambia cada media hora, a mejor o a peor, y que la altitud transforma: el frío, el viento, la lluvia que se vuelve nieve, las nubes que se atraviesan y el mar de nubes cuando se las domina. En la cumbre: el panorama, un hito y la ascensión en el diario, y la entrada de una mazmorra.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

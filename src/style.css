@@ -10373,3 +10373,30 @@ label.bouton.desactive {
   font-size: inherit;
   line-height: inherit;
 }
+
+/* 6.121 : le donjon Montagne : un fondu au noir quand le monde se reconstruit (le tronçon, la météo, la tente). */
+.montagne-fondu {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  background: #000;
+  animation: montagne-fondu 0.9s ease-out forwards;
+}
+.cadre-vue.plein-ecran .montagne-fondu {
+  border-radius: 0;
+}
+@keyframes montagne-fondu {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.montagne-vue {
+  touch-action: none;
+}
+.montagne-aide {
+  text-align: center;
+}

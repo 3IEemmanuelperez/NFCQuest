@@ -1690,6 +1690,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>L’hyperespace, de derrière ton vaisseau (6.120).</strong> Pendant le saut, on voit son vaisseau filer dans le tunnel de lumière, de derrière et un peu de haut ; le doigt peut toujours tourner autour de lui. Le bouton 🪟 reste là : sur la passerelle, on voit l’hyperespace par les vitres.
           </li>
           <li>
+            <strong>Le donjon Montagne (6.121, Bêta).</strong> Une nouvelle carte parmi les donjons : une seule grande montagne, d’un tenant, des plaines jusqu’aux crêtes et au sommet. On choisit la durée de la montée (1, 3, 6 ou 10 heures de marche réelle ; plus lente de 20 % dans le dernier tiers) et le mode : Enchanteresse (rien que la beauté, ni fatigue ni danger) ou Aventure (la fatigue, et des dangers où choisir la voie prudente ou la hardie). On marche à la première personne : ▲ ▼ et ↶ ↷ le doigt gardé, le doigt sur la vue pour regarder autour ; 🥾 suit le sentier de soi-même (vers le sommet, ou vers la vallée si l’on s’est retourné). On traverse la plaine, la forêt, les alpages, les pierriers, les neiges et la crête ; les bêtes des montagnes passent. ⛺ plante la tente où l’on veut (on y reprend des forces en Aventure, même l’app fermée) ; 🔦 allume la frontale. La montagne a sa propre météo, qui change toutes les demi-heures, en mieux ou en pire, et que l’altitude transforme : le froid, le vent, la pluie qui tourne à la neige, les nuages qu’on traverse, et la mer de nuages quand on les domine. Au sommet : le panorama, un cairn et l’ascension au journal, et l’entrée d’un donjon.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

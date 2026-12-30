@@ -90,6 +90,8 @@ export interface Donjon {
   nature?: import('./nature').Nature;
   /** 6.57 : un donjon Mer (en Bêta) : le fond, les algues, la marche. */
   mer?: import('./mer').Mer;
+  /** 6.121 : un donjon Montagne (en Bêta) : une seule grande montagne, des plaines au sommet (la grille ne sert pas). */
+  montagne?: import('./montagne').EtatMontagne;
   /** 6.111 : ce donjon n'est que le support d'un vrai voyage, parti du Garage (il ne paraît pas dans la liste). */
   voyage?: import('./voyageLibre').VoyageLibre;
   /** Pas faits depuis la dernière rencontre : la suivante se rapproche. */
