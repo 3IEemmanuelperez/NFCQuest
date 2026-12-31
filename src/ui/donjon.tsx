@@ -148,7 +148,7 @@ import { PartieZeppelin } from './zeppelin';
 import { PartieConduite } from './conduite';
 import { PartieEspace } from './espace';
 import { PartieMontagne } from './montagne';
-import { DUREES_MONTAGNE, MODES_MONTAGNE, nouvelleMontagne, type DureeMontagne, type ModeMontagne } from '../domaine/montagne';
+import { DUREES_MONTAGNE, HEURES_MONTAGNE, MODES_MONTAGNE, nouvelleMontagne, type DureeMontagne, type ModeMontagne } from '../domaine/montagne';
 import { ListeVaisseaux } from './carteEspace';
 import { DuelSpatial } from './duel';
 import { departInfini } from '../domaine/espaceInfini';
@@ -2873,6 +2873,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
   // 6.121 : le donjon Montagne : la durée de la montée, et le mode (Enchanteresse ou Aventure).
   const [dureeMontagne, setDureeMontagne] = useState<DureeMontagne>(3);
   const [modeMontagne, setModeMontagne] = useState<ModeMontagne>('enchanteresse');
+  const [heureMontagne, setHeureMontagne] = useState<number | undefined>(undefined);
   const fichierRelief = useRef<HTMLInputElement>(null);
   const [univers, setUnivers] = useState<Univers[]>([SRD]);
   const [choixUnivers, setChoixUnivers] = useState(SRD.id);
@@ -3142,7 +3143,7 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
     const graine = Math.floor(Math.random() * 4294967295) >>> 0;
     const d: Donjon = {
       ...nouveauDonjon({ largeur: 1, hauteur: 1, cases: 'O' }, choisir(t('montagne.noms').split('|'), Math.random), 'hasard', { universId: choixUnivers }),
-      montagne: nouvelleMontagne(graine, dureeMontagne, modeMontagne),
+      montagne: nouvelleMontagne(graine, dureeMontagne, modeMontagne, new Date(), heureMontagne),
     };
     await enregistrerDonjon(base, d);
     await noterDonjon(base, t('montagne.journal.depart', { nom: d.nom }), 'lieu');
@@ -3367,6 +3368,13 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
                 ))}
               </div>
               <span class="proposition-texte">{t(modeMontagne === 'aventure' ? 'montagne.aventureAide' : 'montagne.enchanteresseAide')}</span>
+              <div class="univers-filtre" role="group" aria-label={t('montagne.heureDepartAria')}>
+                {[undefined, ...HEURES_MONTAGNE].map((h) => (
+                  <button key={h ?? 'reel'} class={heureMontagne === h ? 'puce actif' : 'puce'} onClick={() => setHeureMontagne(h)}>
+                    {h === undefined ? t('montagne.heureTempsReel') : t('montagne.heureChip', { h })}
+                  </button>
+                ))}
+              </div>
               <div class="rangee">
                 <Bouton onClick={() => void partirMontagne()}>🥾 {t('montagne.partir')}</Bouton>
               </div>

@@ -159,21 +159,12 @@ export function ambiance(m: Ambiance, fondu = 0.8, monte = 2, sortie?: AudioNode
     onde(0.05, 0.04, g.gain);
   } else if (m === 'brouillard') {
     boucle('brun', filtre('lowpass', 220), gain(0.07));
-    // Une goutte qui tombe, quelque part dans la brume.
+    // Une goutte qui tombe, quelque part dans la brume. 6.124.3 : plus un « bip » (une note qui glissait,
+    // qui revenait toutes les quelques secondes et finissait par percer les oreilles) : un petit « ploc » de
+    // bruit étouffé, doux, et bien plus rare.
     minuteries.push(setInterval(() => {
-      if (Math.random() < 0.35) {
-        const t = a.currentTime;
-        const o = a.createOscillator();
-        o.frequency.setValueAtTime(1300, t);
-        o.frequency.exponentialRampToValueAtTime(520, t + 0.12);
-        const g = gain(0);
-        g.gain.setValueAtTime(0.05, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-        o.connect(g).connect(maitre);
-        o.start(t);
-        o.stop(t + 0.3);
-      }
-    }, 1500));
+      if (Math.random() < 0.22) goutte(0.018, true);
+    }, 2600));
   } else if (m === 'oiseaux') {
     // Le jour : une brise à peine là, et des chants d'oiseaux, quelques notes qui glissent.
     boucle('blanc', filtre('lowpass', 700), gain(0.012));

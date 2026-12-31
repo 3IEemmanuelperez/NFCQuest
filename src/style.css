@@ -10414,3 +10414,12 @@ label.bouton.desactive {
   font-size: 0.75rem;
   letter-spacing: -0.1em;
 }
+
+/* 6.125 : la carte de la montagne. */
+.carte-montagne-toile {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+}

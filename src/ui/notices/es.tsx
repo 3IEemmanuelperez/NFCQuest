@@ -1704,6 +1704,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Nuestro cielo, en todo el exterior (6.124).</strong> El cielo real de los Ajustes (el sol en su sitio, de noche nuestras estrellas, nuestras constelaciones, la luna y su fase) está ahora también en el duelo naval (a la hora actual: un combate nocturno se libra bajo las estrellas), en las travesías del Questacorsaire y del Questanilus (a la hora de su escena) y en el duelo espacial (nuestras estrellas, toda la esfera, en lugar de estrellas inventadas). Ya estaba al timón, al volante, en vuelo, en la Naturaleza y en la Montaña.
           </li>
           <li>
+            <strong>La Montaña: la hora de salida y el mapa (6.125).</strong> Al crearla, ahora eliges la hora de salida (tiempo real, o las 6:00, 9:00, 12:00, 15:00, 18:00, 22:00); en marcha, el botón 🕐 la cambia en cualquier momento. Con la hora fijada, la montaña tiene su propio reloj: arranca ahí y avanza mientras estás en ella (el cielo real, la noche y el farol de la tienda la siguen). Y el botón 🗺 abre el mapa de la montaña, como un atlas antiguo: tintas de altitud, relieve sombreado, curvas de nivel acotadas, bosques, la nieve de la estación, el sendero en trazos rojos, los hitos, la salida, la cumbre, la tienda, y tú con la flecha de tu mirada. Dos escalas: toda la montaña o los alrededores. La cumbre está arriba del mapa. Y el pequeño «pitido» de la niebla (una gota que volvía sin parar) es ahora un «ploc» suave y poco frecuente.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

@@ -30,12 +30,15 @@ import {
   type EtatMontagne,
   type MeteoAltitude,
   type ZoneMontagne,
+  heureMontagne,
+  heureSuivante,
 } from '../domaine/montagne';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
 import { armerAerien, type Clairiere, type MoteurAerien, type SceneAerienne, type V3 } from './aerien';
 import { astres, astresMaintenant, peindreBoussole } from './aLaBarre';
-import { cielActuel } from './cielVivant';
+import { cielActuel, cielALHeure } from './cielVivant';
+import { CarteMontagne } from './carteMontagne';
 import { Bouton } from './commun';
 import { Intemperies } from './intemperies';
 import { construireDetails, LARGE_TRONCON, LONG_TRONCON, solMontagne, troncon, type Troncon } from './montagne3d';
@@ -55,6 +58,7 @@ const TOUR = 1.1;
 const CLASSE: Record<1 | 3 | 6 | 10, ClasseMassif> = { 1: 'moyen', 3: 'haut', 6: 'tresHaut', 10: 'tresHaut' };
 const melanger = (a: V3, b: V3, f: number): V3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 const ecart = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const horlogeLisible = (h: number) => `${Math.floor(h)} h ${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
 export const dureeLisibleMarche = (s: number) => {
   const m = Math.floor(s / 60);
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
@@ -91,6 +95,8 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
   const frontaleRef = useRef(false);
   const [danger, setDanger] = useState<DangerMontagne | undefined>(m0.danger);
   const [sommetVu, setSommetVu] = useState(false);
+  const [carte, setCarte] = useState(false);
+  const [heureFixe, setHeureFixe] = useState<number | undefined>(m0.heureDepart);
   const [hud, setHud] = useState({ alt: 0, prog: 0, marche: m0.marche, energie: m0.energie });
 
   // La météo de la montagne, relue toutes les vingt secondes (et à chaque changement d'altitude notable).
@@ -103,7 +109,21 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
   const meteo = useRef(meteoDe(solIci(etat.current.u, etat.current.v)));
   const [meteoHud, setMeteoHud] = useState(meteo.current);
   /** Ce qui reconstruit le monde : le tronçon, l'étape de la météo, la mer de nuages, la tente, la lanterne. */
-  const nuitMaintenant = () => (cielActuel() ? astresMaintenant(cielActuel()) : astres(new Date().getHours() + new Date().getMinutes() / 60)).nuit > 0.5;
+  // 6.125 : l'heure de la montagne : la réelle, ou celle de son horloge quand l'heure du départ est fixée.
+  // Le vrai ciel à cette heure-là (recalculé toutes les trente secondes de montagne, pas à chaque image).
+  const cielMemo = useRef<{ k: number; c: ReturnType<typeof cielALHeure> } | undefined>(undefined);
+  const cielEtAstres = () => {
+    const h = heureMontagne(etat.current);
+    if (h === undefined) {
+      const cr = cielActuel();
+      return { cr, as: cr ? astresMaintenant(cr) : astres(new Date().getHours() + new Date().getMinutes() / 60) };
+    }
+    const k = Math.floor(h * 120);
+    if (cielMemo.current?.k !== k) cielMemo.current = { k, c: cielALHeure(h) };
+    const cr = cielMemo.current.c;
+    return { cr, as: cr ? astresMaintenant(cr) : astres(h) };
+  };
+  const nuitMaintenant = () => cielEtAstres().as.nuit > 0.5;
   const cleDe = (nuit = nuitMaintenant()) => {
     const e = etat.current;
     const mt = meteo.current;
@@ -176,6 +196,7 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
       const dt = Math.min(0.1, (ms - avant) / 1000);
       avant = ms;
       const e = etat.current;
+      if (e.heureDepart !== undefined) e.horloge = (e.horloge ?? 0) + dt;
       const T2 = tr.current;
       const r = regard.current;
       const arrete = !!e.camp || !!e.danger;
@@ -240,8 +261,7 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
       const cam: V3 = [x, sol + yeux + bob, z];
       const dir: V3 = [Math.cos(cap) * Math.cos(r.haut), Math.sin(r.haut), Math.sin(cap) * Math.cos(r.haut)];
       const mt = meteo.current;
-      const cr = cielActuel();
-      const as = cr ? astresMaintenant(cr) : astres(new Date().getHours() + new Date().getMinutes() / 60);
+      const { cr, as } = cielEtAstres();
       const gris: V3 = [0.6, 0.62, 0.66].map((v) => v * (1 - as.nuit * 0.8)) as V3;
       // Là-haut, le ciel est plus profond.
       const prof = Math.min(1, Math.max(0, (sol - 1500) / 3000));
@@ -399,6 +419,16 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
     setMessage(t('montagne.campLeve'));
     setCle(cleDe());
   };
+  /** 6.125 : 🕐 : le temps réel, ou une heure de départ fixée (l'horloge de la montagne repart de là). */
+  const changerHeure = () => {
+    const h = heureSuivante(heureFixe);
+    const { heureDepart: _h, horloge: _o, ...reste } = etat.current;
+    etat.current = (h === undefined ? reste : { ...reste, heureDepart: h, horloge: 0 }) as EtatMontagne;
+    setHeureFixe(h);
+    setMessage(h === undefined ? t('montagne.heureReelle') : t('montagne.heureFixee', { h }));
+    void garder();
+    setCle(cleDe());
+  };
   const choisirDanger = (choix: 'prudent' | 'hardi') => {
     const d = etat.current.danger;
     if (!d) return;
@@ -433,6 +463,7 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
           </p>
           <p class="contexte">
             🥾 {dureeLisibleMarche(hud.marche)}
+            {heureFixe !== undefined ? ` · 🕐 ${horlogeLisible(heureMontagne(etat.current) ?? heureFixe)}` : ''}
             {e.mode === 'aventure' ? ` · ⚡ ${Math.round(hud.energie)} %` : ''}
           </p>
           <p class="contexte">
@@ -451,7 +482,9 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
           </p>
         )}
       </div>
-      {sommetVu ? (
+      {carte ? (
+        <CarteMontagne g={geo} e={etat.current} nom={initial.nom} neige={neige} onFermer={() => setCarte(false)} />
+      ) : sommetVu ? (
         <div class="carte">
           <p class="meteo-titre">🏔 {t('montagne.sommet', { alt: Math.round(geo.sommet) })}</p>
           <p class="contexte">{t(e.mode === 'aventure' ? 'montagne.sommetAventure' : 'montagne.sommetTexte', { duree: dureeLisibleMarche(e.marche) })}</p>
@@ -474,7 +507,12 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
           <p class="meteo-titre">⛺ {t('montagne.camp')}</p>
           <p class="contexte">{t(nuitTombee ? 'montagne.campNuit' : 'montagne.campJour')}</p>
           {e.mode === 'aventure' && <p class="contexte">⚡ {t('montagne.campEnergie', { n: Math.round(hud.energie) })}</p>}
-          <Bouton onClick={leverCamp}>🎒 {t('montagne.leverCamp')}</Bouton>
+          <div class="rangee">
+            <Bouton onClick={leverCamp}>🎒 {t('montagne.leverCamp')}</Bouton>
+            <Bouton discret onClick={() => setCarte(true)}>
+              🗺 {t('montagne.carte')}
+            </Bouton>
+          </div>
         </div>
       ) : (
         <>
@@ -509,6 +547,17 @@ export function PartieMontagne({ initial, onSortir, onDonjon }: { initial: Donjo
             </button>
             <button aria-label={t('montagne.planterTente')} class="choix mini" onClick={planterTente}>
               ⛺
+            </button>
+            <button aria-label={t('montagne.carte')} class="choix mini" onClick={() => setCarte(true)}>
+              🗺
+            </button>
+            <button
+              aria-label={heureFixe === undefined ? t('montagne.heureAriaReelle') : t('montagne.heureAriaFixee', { h: heureFixe })}
+              aria-pressed={heureFixe !== undefined}
+              class={heureFixe !== undefined ? 'choix mini actif' : 'choix mini'}
+              onClick={changerHeure}
+            >
+              🕐
             </button>
           </div>
         </>

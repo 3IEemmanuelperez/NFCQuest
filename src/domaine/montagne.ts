@@ -226,9 +226,29 @@ export interface EtatMontagne {
   /** Aventure : un danger qui attend notre choix ; et à quel temps de marche viendra le suivant. */
   danger?: DangerMontagne;
   prochainDanger: number;
+  /** 6.125 : l'heure fixée du départ (en heures, 0 à 24) ; absente : la montagne vit à l'heure réelle. */
+  heureDepart?: number;
+  /** 6.125 : le temps passé sur la montagne depuis cette heure fixée (en secondes) : son horloge à elle. */
+  horloge?: number;
 }
 
-export function nouvelleMontagne(graine: number, duree: DureeMontagne, mode: ModeMontagne, maintenant = new Date()): EtatMontagne {
+/** 6.125 : les heures de départ qu'on peut fixer (sinon : le temps réel). */
+export const HEURES_MONTAGNE = [6, 9, 12, 15, 18, 22] as const;
+
+/** 6.125 : l'heure qu'il est sur la montagne : celle de son horloge, si l'heure est fixée ; sinon, rien (l'heure réelle). */
+export function heureMontagne(e: Pick<EtatMontagne, 'heureDepart' | 'horloge'>): number | undefined {
+  if (e.heureDepart === undefined) return undefined;
+  return (((e.heureDepart + (e.horloge ?? 0) / 3600) % 24) + 24) % 24;
+}
+
+/** 6.125 : l'heure suivante du bouton 🕐 : temps réel → 6 h → 9 h → … → 22 h → temps réel. */
+export function heureSuivante(h: number | undefined): number | undefined {
+  if (h === undefined) return HEURES_MONTAGNE[0];
+  const i = (HEURES_MONTAGNE as readonly number[]).indexOf(h);
+  return i < 0 || i === HEURES_MONTAGNE.length - 1 ? undefined : HEURES_MONTAGNE[i + 1];
+}
+
+export function nouvelleMontagne(graine: number, duree: DureeMontagne, mode: ModeMontagne, maintenant = new Date(), heureDepart?: number): EtatMontagne {
   const g = geoMontagne(graine, duree);
   return {
     graine,
@@ -242,6 +262,7 @@ export function nouvelleMontagne(graine: number, duree: DureeMontagne, mode: Mod
     altMax: BASE_MONTAGNE,
     debut: maintenant.toISOString(),
     prochainDanger: delaiDanger(graine, 0),
+    ...(heureDepart !== undefined ? { heureDepart, horloge: 0 } : {}),
   };
 }
 

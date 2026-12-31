@@ -1660,6 +1660,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Our sky, everywhere outdoors (6.124).</strong> The real sky from Settings (the sun in its place, at night our stars, our constellations, the moon and its phase) is now also in the naval duel (at the current time: a night battle is fought under the stars), in the Questacorsaire and Questanilus crossings (at the time of their scene) and in the space duel (our stars, the whole sphere, instead of made-up ones). It was already at the helm, at the wheel, in flight, in Nature and on the Mountain.
           </li>
           <li>
+            <strong>The Mountain: departure time and the map (6.125).</strong> When creating one, you now choose the departure time (real time, or 6:00, 9:00, 12:00, 15:00, 18:00, 22:00); while walking, the 🕐 button changes it at any moment. With a set time, the mountain has its own clock: it starts there and runs while you are on it (the real sky, the night and the tent lantern follow it). And the 🗺 button opens the map of the mountain, like an old atlas: altitude tints, shaded relief, labelled contour lines, forests, the season’s snow, the path in red dashes, cairns, the start, the summit, the tent, and you with an arrow showing where you look. Two scales: the whole mountain, or around you. The summit is at the top of the map. And the little “beep” in the fog (a drop that kept coming back) is now a soft, rare “plop”.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

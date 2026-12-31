@@ -6,6 +6,8 @@ import {
   DUREES_MONTAGNE,
   geoMontagne,
   HAUTE_MONTAGNE,
+  heureMontagne,
+  heureSuivante,
   hauteurMontagne,
   issueDanger,
   meteoAltitude,
@@ -106,5 +108,16 @@ describe('6.121 : le donjon Montagne', () => {
     expect(m.energie).toBe(100);
     expect(m.prochainDanger).toBeGreaterThanOrEqual(360);
     expect(m.u).toBe(0);
+  });
+
+  it("fixe l'heure du départ : l'horloge de la montagne avance, et le bouton 🕐 fait le tour", () => {
+    const m = nouvelleMontagne(7, 1, 'enchanteresse', new Date(), 22);
+    expect(heureMontagne(m)).toBe(22);
+    expect(heureMontagne({ ...m, horloge: 3 * 3600 })).toBe(1);
+    expect(heureMontagne(nouvelleMontagne(7, 1, 'enchanteresse'))).toBeUndefined();
+    let h: number | undefined;
+    const vues: (number | undefined)[] = [];
+    for (let k = 0; k < 7; k++) vues.push((h = heureSuivante(h)));
+    expect(vues).toEqual([6, 9, 12, 15, 18, 22, undefined]);
   });
 });

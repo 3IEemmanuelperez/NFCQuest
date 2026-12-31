@@ -1702,6 +1702,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Notre ciel, partout dehors (6.124).</strong> Le vrai ciel des Réglages (le soleil à sa place, la nuit nos étoiles, nos constellations, la lune et sa phase) est maintenant aussi dans le duel naval (à l’heure qu’il est : un combat de nuit se livre sous les étoiles), dans les traversées du Questacorsaire et du Questanilus (à l’heure de leur scène) et dans le duel spatial (nos étoiles, toute la sphère, à la place des étoiles inventées). Il y était déjà à la barre, au volant, en vol, en Nature et dans la Montagne.
           </li>
           <li>
+            <strong>La Montagne : l’heure du départ et la carte (6.125).</strong> À la création, on choisit maintenant l’heure du départ (temps réel, ou 6 h, 9 h, 12 h, 15 h, 18 h, 22 h) ; en marche, le bouton 🕐 la change à tout moment. Quand l’heure est fixée, la montagne a sa propre horloge : elle part de là et avance pendant qu’on y est (le vrai ciel, la nuit, la lanterne de la tente suivent cette heure). Et le bouton 🗺 ouvre la carte de la montagne, en atlas ancien : teintes d’altitude, relief ombré, courbes de niveau cotées, forêts, neiges de la saison, le sentier en tirets rouges, les cairns, le départ, le sommet, la tente, et toi avec la flèche de ton regard. Deux échelles : toute la montagne, ou les alentours. Le sommet est en haut de la carte. Et le petit « bip » de la brume (une goutte qui revenait sans cesse) est devenu un « ploc » discret et rare.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la
