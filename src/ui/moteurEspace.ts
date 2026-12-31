@@ -205,7 +205,8 @@ export interface SceneEspace {
   avant: V3;
   champ: number;
   /** Le vaisseau : position (km), cap et site, et son style ; caché si l'on est à bord, dedans. */
-  vaisseau: { pos: V3; cap: number; site: number; style: string };
+  /** 6.124.2 : son roulis (rad), et un écart sur le côté (en unités de position), pour qu'il vive en hyperespace. */
+  vaisseau: { pos: V3; cap: number; site: number; style: string; roulis?: number; ecart?: number };
   interieur?: boolean;
 }
 
@@ -576,8 +577,14 @@ export function armerEspace(toile: HTMLCanvasElement, sys: Systeme): MoteurEspac
         const ss = Math.sin(v.site);
         // x vers l'avant (cap, site), y vers le haut du vaisseau, z vers tribord.
         const ax: V3 = [cs * cc, ss, cs * sc];
-        const ay: V3 = [-ss * cc, cs, -ss * sc];
-        const az: V3 = [-sc, 0, cc];
+        const ay0: V3 = [-ss * cc, cs, -ss * sc];
+        const az0: V3 = [-sc, 0, cc];
+        // 6.124.2 : le roulis, autour de son axe ; l'écart, sur le côté.
+        const cr = Math.cos(v.roulis ?? 0);
+        const sr = Math.sin(v.roulis ?? 0);
+        const ay: V3 = [ay0[0] * cr + az0[0] * sr, ay0[1] * cr + az0[1] * sr, ay0[2] * cr + az0[2] * sr];
+        const az: V3 = [az0[0] * cr - ay0[0] * sr, az0[1] * cr - ay0[1] * sr, az0[2] * cr - ay0[2] * sr];
+        if (v.ecart) for (let i = 0; i < 3; i++) rel[i] = rel[i]! + az0[i]! * v.ecart;
         const model = new Float32Array([ax[0] * k, ax[1] * k, ax[2] * k, 0, ay[0] * k, ay[1] * k, ay[2] * k, 0, az[0] * k, az[1] * k, az[2] * k, 0, rel[0], rel[1], rel[2], 1]);
         gl.useProgram(maille.p);
         gl.uniformMatrix4fv(maille.u('uVP'), false, vp);

@@ -521,7 +521,14 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       }
       const L = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1));
       const H = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
-      moteur.dessiner({ t: (ms - t0) / 1000, cam, avant: dir, champ, vaisseau: { pos: e.pos, cap: e.cap, site: e.site, style: nat.vaisseauPerso ? `perso:${nat.vaisseauPerso}` : e.style }, interieur: vis.actif }, L, H);
+      // 6.124.2 : en hyperespace, le vaisseau vit : il oscille doucement de gauche à droite, roule un peu, comme
+      // secoué par la vitesse (deux houles mêlées, qui ne se répètent pas).
+      const ts = (ms - t0) / 1000;
+      const vibre = etat.current.saut ? Math.max(0, Math.min(1, (Date.now() - etat.current.saut.debut) / 2500)) : 0;
+      const roulis = vibre * (0.07 * Math.sin(ts * 1.25) + 0.025 * Math.sin(ts * 3.4 + 1));
+      const ecart = vibre * echelleCamera(nat.vaisseauPerso) * 0.094 * (0.09 * Math.sin(ts * 0.95 + 0.4) + 0.03 * Math.sin(ts * 2.3));
+      const capV = e.cap + vibre * 0.018 * Math.sin(ts * 0.8 + 2);
+      moteur.dessiner({ t: ts, cam, avant: dir, champ, vaisseau: { pos: e.pos, cap: capV, site: e.site, style: nat.vaisseauPerso ? `perso:${nat.vaisseauPerso}` : e.style, roulis, ecart }, interieur: vis.actif }, L, H);
       if (vis.actif) {
         const etoile: V3 = [-e.pos[0], -e.pos[1], -e.pos[2]];
         const l = Math.hypot(...etoile) || 1;
