@@ -39,6 +39,8 @@ export interface Point {
 export interface Nature {
   /** 6.118 : en vrai voyage en voiture ou en camion, la route qui traverse ce pays. */
   route?: Route;
+  /** 6.126 : l'aire de la route à dessiner (passée au moteur, jamais enregistrée). */
+  aireRoute?: import('./route').Aire;
   /** Le côté de la carte, en cases (6.61 : sa largeur, si elle n'est pas carrée). */
   n: number;
   /** 6.61 : le nombre de lignes, si la carte n'est pas carrée (deux étages côte à côte) ; absent : n. */
@@ -88,7 +90,7 @@ export interface Nature {
   /** 6.108 : on pilote son propre avion du Garage (son id) ; il vole comme l'avion d'origine. */
   avionPerso?: string;
   /** 6.110 : au volant d'un véhicule terrestre du Garage (son id), là où il roule (en cases), et son cap. */
-  auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number; /** 6.118 : on suit la route de soi-même (false : on tient le volant). */ auto?: boolean };
+  auVolant?: { perso: string; x: number; y: number; cap: number; /** 6.114 : en vrai voyage, l'allure. */ allure?: number; /** 6.118 : on suit la route de soi-même (false : on tient le volant). */ auto?: boolean; /** 6.126 : un repos long en cours (dates en ms). */ repos?: { debut: number; fin: number } };
   /** 6.103 : un donjon Espace : l'espace infini est le donjon (cette Nature n'en est que le support). */
   espaceInfini?: true;
   /** 6.121 : les mètres d'une case (20 par défaut) : un tronçon du donjon Montagne voit plus fin (10). */

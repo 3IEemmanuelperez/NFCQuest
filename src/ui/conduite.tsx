@@ -1,9 +1,14 @@
 // 6.110 : au volant. Les véhicules terrestres du Garage qui ont un modèle 3D se conduisent sur la Nature, vus de
 // derrière : ↶ ↷ (le doigt gardé) tournent, ▲ ▼ règlent l'allure (et la marche arrière). Le véhicule suit le relief ;
 // l'eau et les rochers l'arrêtent. « Descendre » nous remet à pied, là où l'on s'est garé.
-import { longueurRoute, plusProcheSurRoute, poserRoute, surLaRoute, tracerRoute, VOIE, type Route } from '../domaine/route';
+import { aireAPortee, aireDeRoute, longueurRoute, placeSurAire, plusProcheSurRoute, poserRoute, surLaRoute, tracerRoute, VOIE, type Route } from '../domaine/route';
+import { reposDeLaCompagnie } from '../domaine/compagnie';
+import { dureeLisible } from '../domaine/voyageLibre';
 import { absenceDe, messageAbsence, messageNouveauPays, paysSuivant, rattraperVoyage, surRetour, tempsDeRoute } from './voyageLibre';
 import { sortieDuPays } from '../domaine/voyageLibre';
+
+/** 6.126 : un repos long, au volant : huit heures réelles. */
+export const DUREE_REPOS_LONG = 8 * 3600 * 1000;
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import type { TypeMeteo } from '../domaine/meteo';
@@ -81,10 +86,10 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const [, pret] = useState(0);
   // 6.114 : en vrai voyage, on reprend à l'allure où on l'avait laissé.
   const allureGardee = initial.voyage && volant.allure && volant.allure > 1 ? volant.allure : undefined;
-  const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? allureGardee ?? 1 });
+  const [hud, setHud] = useState({ kmh: 0, allure: reprise?.allure ?? allureGardee ?? 1, aire: false });
   const [changer, setChanger] = useState(false);
-  const pe = usePleinEcran(false);
   const reg = useReglages();
+  const pe = usePleinEcran(false);
   const barre = useRef(0);
   // 6.119 : les phares, qu'on allume et qu'on éteint.
   const [phares, setPhares] = useState(false);
@@ -93,6 +98,11 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   const camHaut = useRef(0);
   // 6.118 : sur la route du voyage, on la suit de soi-même (sauf si l'on a pris le volant) ; s : où l'on en est (en cases).
   const route = nat.route;
+  // 6.126 (Bêta) : l'aire de cette route (une par pays) ; et le repos long, à l'arrêt, sur l'aire ou au bord de la route.
+  const aire = reg.beta && route ? aireDeRoute(route, nat) : undefined;
+  const reposRef = useRef(volant.repos);
+  const [repos, setRepos] = useState(volant.repos);
+  const [, tic] = useState(0);
   const etat = useRef({
     x: volant.x * METRES_PAR_CASE,
     z: volant.y * METRES_PAR_CASE,
@@ -124,7 +134,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
   /** Là où l'on est : le véhicule garé, et soi à côté, à pied. */
   const naturePresente = (): Nature => {
     const e = etat.current;
-    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap, ...(initial.voyage && e.allure > 1 ? { allure: e.allure } : {}), ...(route ? { auto: e.auto } : {}) } };
+    return { ...nat, auVolant: { perso: volant.perso, x: e.x / METRES_PAR_CASE, y: e.z / METRES_PAR_CASE, cap: e.cap, ...(initial.voyage && e.allure > 1 ? { allure: e.allure } : {}), ...(route ? { auto: e.auto } : {}), ...(reposRef.current ? { repos: reposRef.current } : {}) } };
   };
   /**
    * 6.118 : le véhicule dans un pays neuf : sur la route qu'on y trace (de là où l'on entre, dans notre direction),
@@ -238,7 +248,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
     if (!c || !meteoPrete) return;
     let m: MoteurAerien | undefined;
     try {
-      m = armerAerien(c, nat, meteo.current.couverture);
+      m = armerAerien(c, aire ? { ...nat, aireRoute: aire } : nat, meteo.current.couverture);
     } catch (e) {
       console.error(e);
     }
@@ -411,7 +421,7 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       }
       if (ms - affiche > 250) {
         affiche = ms;
-        setHud({ kmh: Math.round(Math.abs(e.vitesse) * 3.6), allure: e.allure });
+        setHud({ kmh: Math.round(Math.abs(e.vitesse) * 3.6), allure: e.allure, aire: !!aire && !!route && e.auto && aireAPortee(aire, e.s) });
       }
     };
     id = requestAnimationFrame(boucle);
@@ -449,9 +459,66 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
 
   const allure = (d: number) => {
     const e = etat.current;
+    if (reposRef.current) return;
     e.allure = Math.max(0, Math.min(allureMax(route), e.allure + d));
     setHud((h) => ({ ...h, allure: e.allure }));
   };
+  /** 6.126 : se garer sur l'aire : on quitte la route pour sa place, à l'arrêt. */
+  const garerSurAire = () => {
+    if (!aire || !route) return;
+    const e = etat.current;
+    const p = placeSurAire(route, aire);
+    Object.assign(e, { x: p.x, z: p.z, cap: p.cap, auto: false, allure: 1, vitesse: 0 });
+    setAuto(false);
+    setHud((h) => ({ ...h, allure: 1, kmh: 0, aire: false }));
+    setMessage(t(`aire.garee.${aire.sorte}` as 'aire.garee.aire'));
+    void noterDonjon(base, t(`aire.journal.${aire.sorte}` as 'aire.journal.aire'), 'lieu');
+    void garder();
+  };
+  /** 6.126 : le repos long : à l'arrêt seulement ; huit heures réelles sans toucher au volant. */
+  const commencerRepos = () => {
+    const e = etat.current;
+    if (e.allure > 1 || Math.abs(e.vitesse) > 0.5) return setMessage(t('aire.reposArret'));
+    const maintenant = Date.now();
+    const r = { debut: maintenant, fin: maintenant + DUREE_REPOS_LONG };
+    e.allure = 1;
+    reposRef.current = r;
+    setRepos(r);
+    setHud((h) => ({ ...h, allure: 1 }));
+    setMessage(t('aire.reposCommence', { heure: heureLisible(r.fin) }));
+    void noterDonjon(base, t('aire.journalRepos'), 'note');
+    void garder();
+  };
+  /** La fin du repos : accompli (la compagnie se repose vraiment), ou interrompu (rien de gagné). */
+  const finirRepos = async (accompli: boolean) => {
+    if (!reposRef.current) return;
+    reposRef.current = undefined;
+    setRepos(undefined);
+    if (accompli) {
+      const heros = await reposDeLaCompagnie(base, 'long').catch(() => []);
+      setMessage(t(heros.length ? 'aire.reposFini' : 'aire.reposFiniSeul'));
+      void noterDonjon(base, t('aire.journalReposFini'), 'note');
+    } else {
+      setMessage(t('aire.reposInterrompu'));
+      void noterDonjon(base, t('aire.journalReposInterrompu'), 'note');
+    }
+    void garder();
+  };
+  useEffect(() => {
+    const voir = () => {
+      const r = reposRef.current;
+      if (r && Date.now() >= r.fin) void finirRepos(true);
+      else tic((x) => x + 1);
+    };
+    voir();
+    const id = setInterval(voir, 15000);
+    const retour = () => !document.hidden && voir();
+    document.addEventListener('visibilitychange', retour);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', retour);
+    };
+  }, []);
   /** Descendre : à pied, sur la case où l'on s'est garé, tourné comme le véhicule. */
   const descendre = async () => {
     const e = etat.current;
@@ -519,10 +586,10 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         <button aria-label={t('conduite.gauche')} {...tenir(-1)}>
           ↶
         </button>
-        <button aria-label={t('conduite.plusVite')} onClick={() => allure(1)} disabled={hud.allure >= allureMax(route)}>
+        <button aria-label={t('conduite.plusVite')} onClick={() => allure(1)} disabled={hud.allure >= allureMax(route) || !!repos}>
           ▲
         </button>
-        <button aria-label={t('conduite.moinsVite')} onClick={() => allure(-1)} disabled={hud.allure === 0}>
+        <button aria-label={t('conduite.moinsVite')} onClick={() => allure(-1)} disabled={hud.allure === 0 || !!repos}>
           ▼
         </button>
         <button aria-label={t('conduite.droite')} {...tenir(1)}>
@@ -530,6 +597,21 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         </button>
       </div>
       <p class="contexte marine-allure">{t(`conduite.allure.${hud.allure}` as 'conduite.allure.0')}</p>
+      {/* 6.126 (Bêta) : l'aire à portée ; le repos long en cours. */}
+      {hud.aire && aire && !repos && (
+        <Bouton onClick={garerSurAire}>🅿️ {t(`aire.garer.${aire.sorte}` as 'aire.garer.aire')}</Bouton>
+      )}
+      {repos && (
+        <div class="carte repos-route">
+          <p>
+            🛏️ <strong>{t('aire.reposEnCours')}</strong>
+          </p>
+          <p class="contexte">{t('aire.reposReste', { heure: heureLisible(repos.fin), duree: dureeLisible(Math.max(60, (repos.fin - Date.now()) / 1000)) })}</p>
+          <Bouton discret onClick={() => void finirRepos(false)}>
+            {t('aire.interrompre')}
+          </Bouton>
+        </div>
+      )}
       <div class="rangee marine-options icones-seules">
         {/* 6.113.1 : des icônes seules, comme en vol (leur nom reste pour les lecteurs d'écran). */}
         <button aria-label={t('conduite.interieur')}
@@ -583,10 +665,15 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
         >
           💡
         </button>
-        <button aria-label={t('conduite.changer')} class="choix mini" onClick={() => setChanger(true)}>
+        {reg.beta && (
+          <button aria-label={t('aire.reposLong')} class="choix mini" disabled={!!repos || hud.kmh > 1 || hud.allure > 1} onClick={commencerRepos}>
+            🛏️
+          </button>
+        )}
+        <button aria-label={t('conduite.changer')} class="choix mini" disabled={!!repos} onClick={() => setChanger(true)}>
           🔄
         </button>
-        <button aria-label={t('conduite.descendre')} class="choix mini" onClick={() => void descendre()}>
+        <button aria-label={t('conduite.descendre')} class="choix mini" disabled={!!repos} onClick={() => void descendre()}>
           🚶
         </button>
       </div>
@@ -605,6 +692,12 @@ export function PartieConduite({ initial, onDescendre, onSortir }: { initial: Do
       </Bouton>
     </section>
   );
+}
+
+/** 6.126 : une heure lisible (« 6 h 05 »). */
+export function heureLisible(ms: number): string {
+  const d = new Date(ms);
+  return t('aire.heure', { h: d.getHours(), m: String(d.getMinutes()).padStart(2, '0') });
 }
 
 /** Le choix d'un véhicule terrestre du Garage (ceux qui ont un modèle 3D). */

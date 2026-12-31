@@ -5,6 +5,7 @@
 import { construireQuesterprise } from './questerprise';
 import { vaisseauPerso } from './vaisseauxPerso';
 import { BAS, EAU, hauteurEn, lignesDe, METRES_PAR_CASE, MOYEN, ROC, VAISSEAUX_PILOTES, type Nature, type StyleDirigeable } from '../domaine/nature';
+import { AVANT_PANNEAU, TAILLE_AIRE, type Aire } from '../domaine/route';
 import { construireQuestOfShadows, construireQuestOfTheStars } from './corsairesEspace';
 import type { Teinte } from '../domaine/espace';
 import type { CielReel } from '../domaine/cielReel';
@@ -1044,7 +1045,7 @@ function semerNuages(L: number, P: number, couv: number, etage?: { bas: number; 
  * : deux voies étroites et ses bornes blanches ; le désert : la longue route droite), ses lignes, ses accotements, et
  * un ourlet qui descend sous le sol pour qu'aucun jour ne se voie.
  */
-export function construireRoute(nat: Pick<Nature, 'route' | 'mpc' | 'socle' | 'desert'>): Float32Array {
+export function construireRoute(nat: Pick<Nature, 'route' | 'mpc' | 'socle' | 'desert' | 'aireRoute'>): Float32Array {
   const r = nat.route;
   if (!r) return new Float32Array(0);
   const m = new Maille();
@@ -1118,17 +1119,141 @@ export function construireRoute(nat: Pick<Nature, 'route' | 'mpc' | 'socle' | 'd
     mur(i, -L, -4, 0, bord);
     mur(i, L, -4, 0, bord);
   }
+  if (nat.aireRoute) construireAire(m, nat.aireRoute, pts, L, !!nat.desert);
   return new Float32Array(m.s);
 }
 
+/**
+ * 6.126 : l'aire de la route, dans le repère de la route (t le long, o vers le côté de l'aire) : sur l'autoroute, la
+ * bretelle, le parking et ses places, les tables de pique-nique, le bloc sanitaire, les réverbères ; au col, le
+ * belvédère, son muret de pierre, son banc et sa table d'orientation ; au désert, la halte, son abri et sa citerne.
+ * Avant, le panneau bleu « P ».
+ */
+function construireAire(m: Maille, a: Aire, pts: { x: number; z: number; y: number; dx: number; dz: number }[], L: number, desert: boolean) {
+  const i0 = Math.max(1, Math.min(pts.length - 2, Math.round(a.s * 4)));
+  const c = pts[i0]!;
+  const ip = Math.max(1, i0 - Math.round(AVANT_PANNEAU * 4));
+  // Le repère : u le long de la route, v vers l'aire (v = côté droit × cote).
+  const ux = c.dz;
+  const uz = -c.dx;
+  const vx = c.dx * a.cote;
+  const vz = c.dz * a.cote;
+  const y0 = c.y - 0.02;
+  const P = (t: number, o: number, h = 0): V3 => [c.x + ux * t + vx * o, y0 + h, c.z + uz * t + vz * o];
+  // Un pavé orienté comme la route (t, o : le centre ; lt, lo : les demi-tailles ; de h0 à h1).
+  const pave = (t: number, o: number, lt: number, lo: number, h0: number, h1: number, col: V3, lueur = 0) => {
+    const A = P(t - lt, o - lo, h0), B = P(t + lt, o - lo, h0), C = P(t + lt, o + lo, h0), D = P(t - lt, o + lo, h0);
+    const E = P(t - lt, o - lo, h1), F = P(t + lt, o - lo, h1), G = P(t + lt, o + lo, h1), H = P(t - lt, o + lo, h1);
+    const sens = a.cote > 0;
+    const q = (p1: V3, p2: V3, p3: V3, p4: V3) => (sens ? m.quad(p1, p2, p3, p4, col, lueur) : m.quad(p4, p3, p2, p1, col, lueur));
+    q(E, H, G, F);
+    q(A, B, F, E);
+    q(C, D, H, G);
+    q(B, C, G, F);
+    q(D, A, E, H);
+  };
+  // Une dalle posée au sol (sa face vers le ciel), d'un trapèze : de t0 à t1, o de oa0..oa1 (en t0) à ob0..ob1 (en t1).
+  const dalle = (t0: number, t1: number, oa0: number, oa1: number, ob0: number, ob1: number, col: V3, h = 0) => {
+    const p = [P(t0, oa0, h), P(t1, ob0, h), P(t1, ob1, h), P(t0, oa1, h)] as const;
+    if (a.cote > 0) m.quad(p[3], p[2], p[1], p[0], col);
+    else m.quad(p[0], p[1], p[2], p[3], col);
+  };
+  const T = TAILLE_AIRE[a.sorte];
+  const asphalte: V3 = desert ? [0.27, 0.26, 0.25] : [0.18, 0.18, 0.19];
+  const gravier: V3 = desert ? [0.66, 0.54, 0.38] : [0.46, 0.44, 0.4];
+  const blanc: V3 = [0.86, 0.86, 0.83];
+  const bois: V3 = [0.42, 0.28, 0.15];
+  const pierre: V3 = [0.52, 0.5, 0.46];
+  const gris: V3 = [0.5, 0.51, 0.53];
+  const lampe: V3 = [1.0, 0.86, 0.6];
+  const banc = (t: number, o: number, long = 1.8) => {
+    pave(t, o, long / 2, 0.2, 0.42, 0.48, bois);
+    pave(t, o + 0.22, long / 2, 0.04, 0.5, 0.9, bois);
+    for (const k of [-1, 1]) pave(t + k * (long / 2 - 0.15), o, 0.05, 0.18, 0, 0.42, gris);
+  };
+  const table = (t: number, o: number) => {
+    pave(t, o, 1.0, 0.45, 0.72, 0.78, bois);
+    for (const k of [-1, 1]) {
+      pave(t + k * 0.8, o, 0.05, 0.35, 0, 0.72, bois);
+      pave(t, o + k * 0.8, 1.0, 0.16, 0.42, 0.47, bois);
+    }
+  };
+  const reverbere = (t: number, o: number) => {
+    pave(t, o, 0.09, 0.09, 0, 7, gris);
+    pave(t, o - 0.6, 0.06, 0.7, 6.85, 7, gris);
+    pave(t, o - 1.2, 0.22, 0.35, 6.7, 6.85, lampe, 1);
+  };
+  const o0 = L - 0.2;
+  if (a.sorte === 'aire') {
+    // La bretelle (qui s'élargit, puis se resserre), le parking, ses lignes et ses places.
+    dalle(-T.long - 60, -T.long, o0, o0, o0, o0 + 12, asphalte, 0.01);
+    dalle(-T.long, T.long, o0, o0 + 24, o0, o0 + 24, asphalte, 0.01);
+    dalle(T.long, T.long + 60, o0, o0 + 12, o0, o0, asphalte, 0.01);
+    dalle(-T.long, T.long, o0 + 24, o0 + 25, o0 + 24, o0 + 25, [0.4, 0.38, 0.34], 0.01);
+    for (let t = -T.long + 8; t <= T.long - 8; t += 3.2) pave(t, o0 + 19.5, 0.06, 2.5, 0.02, 0.04, blanc);
+    pave(0, o0 + 13.5, T.long - 6, 0.08, 0.02, 0.04, blanc);
+    // La pelouse de l'aire, ses tables, le bloc sanitaire, les réverbères.
+    dalle(-T.long, T.long, o0 + 25, T.large + L, o0 + 25, T.large + L, [0.32, 0.44, 0.21], 0.005);
+    for (const t of [-48, -24, 0, 24]) table(t, o0 + 30);
+    pave(46, o0 + 31, 4, 2.6, 0, 3, [0.78, 0.72, 0.6]);
+    pave(46, o0 + 31, 4.4, 3.0, 3, 3.3, [0.34, 0.22, 0.16]);
+    for (const k of [-1, 1]) pave(46 + k * 1.8, o0 + 28.39, 0.55, 0.02, 0, 2.1, [0.18, 0.2, 0.24]);
+    for (let t = -T.long + 10; t <= T.long - 10; t += 26) reverbere(t, o0 + 25.5);
+  } else if (a.sorte === 'belvedere') {
+    // Le belvédère : une esplanade de gravier, un muret de pierre au bord, un banc, la table d'orientation.
+    dalle(-T.long - 18, -T.long, o0, o0, o0, o0 + T.large, gravier, 0.01);
+    dalle(-T.long, T.long, o0, o0 + T.large, o0, o0 + T.large, gravier, 0.01);
+    dalle(T.long, T.long + 18, o0, o0 + T.large, o0, o0, gravier, 0.01);
+    for (let t = -T.long; t < T.long; t += 2) pave(t + 1, o0 + T.large - 0.3, 1.0, 0.3, 0, 0.75 + ((t * 7) % 3) * 0.03, pierre);
+    banc(-8, o0 + T.large - 2.2);
+    banc(8, o0 + T.large - 2.2);
+    pave(0, o0 + T.large - 2.6, 0.25, 0.25, 0, 0.95, pierre);
+    pave(0, o0 + T.large - 2.6, 0.5, 0.4, 0.95, 1.05, [0.62, 0.5, 0.25]);
+  } else {
+    // La halte du désert : une plateforme de terre battue, un abri de tôle sur quatre poteaux, une citerne, un banc.
+    dalle(-T.long - 15, -T.long, o0, o0, o0, o0 + T.large, gravier, 0.01);
+    dalle(-T.long, T.long, o0, o0 + T.large, o0, o0 + T.large, gravier, 0.01);
+    dalle(T.long, T.long + 15, o0, o0 + T.large, o0, o0, gravier, 0.01);
+    for (const [kt, ko] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pave(4 * kt, o0 + 12 + 2.5 * ko, 0.08, 0.08, 0, 2.8, gris);
+    pave(0, o0 + 12, 4.6, 3.1, 2.8, 2.95, [0.62, 0.6, 0.55]);
+    banc(0, o0 + 12.5, 3);
+    pave(-14, o0 + 13, 1.3, 1.3, 0, 0.6, gris);
+    pave(-14, o0 + 13, 1.2, 1.2, 0.6, 3.2, [0.6, 0.62, 0.6]);
+  }
+  // Le panneau « P », 500 m avant, de notre côté, face à ceux qui arrivent.
+  const pp = pts[ip]!;
+  const pux = pp.dz, puz = -pp.dx, pvx = pp.dx * a.cote, pvz = pp.dz * a.cote;
+  const Q = (t: number, o: number, h: number): V3 => [pp.x + pux * t + pvx * o, pp.y + h, pp.z + puz * t + pvz * o];
+  const op = L + 1.5;
+  const face = (o1: number, o2: number, h1: number, h2: number, col: V3, dt = 0) => m.quad(Q(-0.06 - dt, o1, h1), Q(-0.06 - dt, o2, h1), Q(-0.06 - dt, o2, h2), Q(-0.06 - dt, o1, h2), col);
+  for (const k of [-0.9, 0.9]) m.boite(Q(0, op + k, 0).map((x, j) => x - (j === 1 ? 0 : 0.06)) as V3, Q(0, op + k, 2.2).map((x, j) => x + (j === 1 ? 0 : 0.06)) as V3, gris);
+  face(op - 1.2, op + 1.2, 2.2, 4.0, [0.08, 0.25, 0.62]);
+  face(op + 1.2, op - 1.2, 2.2, 4.0, [0.08, 0.25, 0.62]);
+  // La lettre P, en blanc : le fût, la boucle.
+  const lp = (o1: number, o2: number, h1: number, h2: number) => face(o1 * a.cote > o2 * a.cote ? o2 : o1, o1 * a.cote > o2 * a.cote ? o1 : o2, h1, h2, blanc, 0.02);
+  lp(op - 0.45, op - 0.25, 2.5, 3.7);
+  lp(op - 0.25, op + 0.35, 3.5, 3.7);
+  lp(op - 0.25, op + 0.35, 2.95, 3.15);
+  lp(op + 0.35, op + 0.55, 2.95, 3.7);
+}
+
 /** 6.118 : là où passe la route, pas d'arbre (des « clairières » le long du tracé). */
-export function clairieresDeRoute(nat: Pick<Nature, 'route'>): Clairiere[] {
+export function clairieresDeRoute(nat: Pick<Nature, 'route' | 'aireRoute'>): Clairiere[] {
   const r = nat.route;
   if (!r) return [];
   const M = METRES_PAR_CASE;
   const L = r.sorte === 'autoroute' ? 13 : r.sorte === 'col' ? 4.5 : 5.5;
   const out: Clairiere[] = [];
   for (let i = 0; i + 4 < r.p.length / 3; i += 4) out.push({ a: [r.p[i * 3]! * M, r.p[i * 3 + 1]! * M], b: [r.p[(i + 4) * 3]! * M, r.p[(i + 4) * 3 + 1]! * M], r: L + 12 });
+  // 6.126 : l'aire, dégagée elle aussi.
+  const a = (nat as Pick<Nature, 'aireRoute'>).aireRoute;
+  if (a) {
+    const T = TAILLE_AIRE[a.sorte];
+    const i = Math.round(a.s);
+    const j0 = Math.max(0, i - Math.ceil((T.long + 60) / M));
+    const j1 = Math.min(r.p.length / 3 - 1, i + Math.ceil((T.long + 60) / M));
+    out.push({ a: [r.p[j0 * 3]! * M, r.p[j0 * 3 + 1]! * M], b: [r.p[j1 * 3]! * M, r.p[j1 * 3 + 1]! * M], r: L + T.large + 14 });
+  }
   return out;
 }
 

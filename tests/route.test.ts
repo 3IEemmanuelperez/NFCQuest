@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasardAGraine } from '../src/domaine/hasard';
 import { obstacleEn } from '../src/domaine/nature';
 import { paysDeVoyage } from '../src/domaine/voyageLibre';
-import { departDeRoute, longueurRoute, plusProcheSurRoute, poserRoute, sorteDeRoute, surLaRoute, tracerRoute } from '../src/domaine/route';
+import { AVANT_PANNEAU, DEMI_LARGEUR, aireAPortee, aireDeRoute, departDeRoute, longueurRoute, placeSurAire, plusProcheSurRoute, poserRoute, sorteDeRoute, surLaRoute, tracerRoute } from '../src/domaine/route';
 
 describe('6.118 : les routes du voyage', () => {
   for (const terrain of ['campagne', 'montagnes', 'desert'] as const)
@@ -37,5 +37,27 @@ describe('6.118 : les routes du voyage', () => {
     expect(p.d).toBeLessThan(1);
     expect(sorteDeRoute('montagnes')).toBe('col');
     expect(sorteDeRoute('desert')).toBe('droite');
+  });
+});
+
+describe('6.126 : les aires de la route', () => {
+  it("une aire par pays, à sa sorte, à portée avant elle, et sa place hors de la chaussée sur du sec", () => {
+    for (const [terrain, sorte] of [['campagne', 'aire'], ['montagnes', 'belvedere'], ['desert', 'halte']] as const) {
+      const nat = paysDeVoyage(terrain, hasardAGraine(4))!;
+      const d0 = departDeRoute(nat);
+      const avec = poserRoute(nat, tracerRoute(nat, d0, d0.cap, sorteDeRoute(terrain), hasardAGraine(14)));
+      const a = aireDeRoute(avec.route, avec)!;
+      expect(a.sorte).toBe(sorte);
+      expect(a.s).toBeGreaterThan(AVANT_PANNEAU);
+      expect(a.s).toBeLessThan(longueurRoute(avec.route));
+      expect(aireAPortee(a, a.s - 20)).toBe(true);
+      expect(aireAPortee(a, a.s + 20)).toBe(false);
+      const p = placeSurAire(avec.route, a);
+      const proche = plusProcheSurRoute(avec.route, p.x / 20, p.z / 20);
+      expect(proche.d * 20).toBeGreaterThan(DEMI_LARGEUR[avec.route.sorte]);
+      expect(proche.d).toBeLessThan(4);
+      // Toujours la même aire pour la même route.
+      expect(aireDeRoute(avec.route, avec)).toEqual(a);
+    }
   });
 });

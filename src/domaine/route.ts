@@ -168,3 +168,59 @@ export function plusProcheSurRoute(r: Route, x: number, y: number): { s: number;
 export function departDeRoute(nat: Pick<Nature, 'n' | 'nh'>): { x: number; y: number; cap: number } {
   return { x: 14, y: lignesDe(nat) / 2, cap: 0 };
 }
+
+/** 6.126 : une aire le long de la route : l'aire de repos de l'autoroute, le belvédère du col, la halte du désert. */
+export type SorteAire = 'aire' | 'belvedere' | 'halte';
+export interface Aire {
+  /** Où elle est (en cases, le long de la route). */
+  s: number;
+  /** De quel côté : 1 à droite (dans le sens de la marche), -1 à gauche. */
+  cote: 1 | -1;
+  sorte: SorteAire;
+}
+/** La demi-longueur d'une aire (en mètres, le long de la route) et jusqu'où elle s'étend depuis le bord (en mètres). */
+export const TAILLE_AIRE: Record<SorteAire, { long: number; large: number }> = {
+  aire: { long: 75, large: 36 },
+  belvedere: { long: 32, large: 17 },
+  halte: { long: 30, large: 20 },
+};
+/** Le panneau qui annonce l'aire, 500 m avant. */
+export const AVANT_PANNEAU = 500 / METRES_PAR_CASE;
+
+/**
+ * 6.126 : l'aire de cette route (une par pays) : sur l'autoroute, vers le milieu, à droite ; au col, le belvédère au
+ * point le plus haut du milieu du parcours, du côté qui descend (celui de la vue) ; au désert, la halte sur une
+ * hauteur. Rien sur une route trop courte.
+ */
+export function aireDeRoute(r: Route, nat?: Pick<Nature, 'hm' | 'n' | 'nh'>): Aire | undefined {
+  const L = longueurRoute(r);
+  if (L < 60) return undefined;
+  const sorte: SorteAire = r.sorte === 'autoroute' ? 'aire' : r.sorte === 'col' ? 'belvedere' : 'halte';
+  let s = Math.round(L * 0.55);
+  if (sorte !== 'aire') {
+    let best = -Infinity;
+    for (let i = Math.round(L * 0.3); i <= Math.round(L * 0.75); i++) {
+      const h = r.p[i * 3 + 2]!;
+      if (h > best) [best, s] = [h, i];
+    }
+  }
+  s = Math.max(AVANT_PANNEAU + 4, Math.min(L - 12, s));
+  let cote: 1 | -1 = 1;
+  if (sorte === 'belvedere' && nat) {
+    const q = surLaRoute(r, s);
+    const nh = lignesDe(nat);
+    const H = (o: number) => hauteurEn(nat.hm, nat.n, q.x - Math.sin(q.cap) * o - 0.5, q.y + Math.cos(q.cap) * o - 0.5, nh);
+    cote = H(6) + H(9) <= H(-6) + H(-9) ? 1 : -1;
+  }
+  return { s, cote, sorte };
+}
+
+/** 6.126 : la place où l'on se gare sur l'aire : la position (en mètres), le cap. */
+export function placeSurAire(r: Route, a: Aire): { x: number; z: number; cap: number } {
+  const q = surLaRoute(r, a.s);
+  const o = a.cote * (DEMI_LARGEUR[r.sorte] + (a.sorte === 'aire' ? 17 : 8));
+  return { x: q.x * METRES_PAR_CASE - Math.sin(q.cap) * o, z: q.y * METRES_PAR_CASE + Math.cos(q.cap) * o, cap: q.cap };
+}
+
+/** 6.126 : l'aire est-elle à portée (de 600 m devant jusqu'à 60 m derrière) ? */
+export const aireAPortee = (a: Aire, s: number) => s >= a.s - 30 && s <= a.s + 3;
