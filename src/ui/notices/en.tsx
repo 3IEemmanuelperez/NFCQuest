@@ -1666,6 +1666,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Rest areas and the long rest at the wheel (6.126, Beta).</strong> On the roads of the real journey, every country now has its stop, announced 500 m ahead by a blue “P” sign: on the motorway, a rest area (parking and its bays, picnic tables, toilet block, street lamps lit at night); on mountain passes, a viewpoint at the highest point of the route, on the side of the view (stone wall, benches, orientation table); in the desert, a shelter (a roof, a water tank, a bench). When it is within reach, the “Stop” button parks us there; 🛣️ takes us back onto the road. And anywhere, when stopped (at a rest area or by the roadside), the 🛏️ button starts a long rest: eight real hours, engine off, without being able to drive on (you can close Questaria and get some sleep too). At the end, the quest’s party takes a real long rest (hit points, slots, resources) and the journal notes it; interrupting it gives nothing.
           </li>
           <li>
+            <strong>One galaxy for all space journeys (6.127).</strong> The star map is now kept from one journey to the next: the first space journey draws the galaxy, and every following one, with any ship, sets off into the same one. Visited systems stay on the map, discovered bodies stay discovered (with no duplicate place in the Notebook), and those you landed on stay marked. Ending a journey no longer erases anything from the galaxy. It is part of the backup.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

@@ -1,3 +1,4 @@
+import { departDansLaGalaxie, lireGalaxie, memoriserGalaxie } from '../domaine/galaxie';
 import { oublierVoyageCourant } from './voyageCourant';
 // 6.111 : le vrai voyage, côté écran : le départ depuis la fiche d'un véhicule du Garage (le terrain, la durée,
 // « Partir »), le temps qui passe pendant qu'on voyage (et le rappel à la fin), et le passage d'un pays à l'autre.
@@ -203,8 +204,11 @@ export async function creerVoyage(v: Vehicule, terrain: TerrainVoyage, duree: nu
     if (!nat) return undefined;
     const grille = { largeur: nat.n, hauteur: nat.nh ?? nat.n, cases: 'O'.repeat(nat.n * (nat.nh ?? nat.n)) };
     if (terrain === 'espace') {
-      const graine = Math.floor(Math.random() * 4294967295) >>> 0;
-      const espace = departInfini(graine, styleEspace(v), genererMonde);
+      // 6.127 : une seule galaxie pour tous les voyages : sa graine et ce qu'on y a déjà découvert.
+      const galaxie = await lireGalaxie(base);
+      const graine = galaxie?.graine ?? Math.floor(Math.random() * 4294967295) >>> 0;
+      const espace = departDansLaGalaxie(departInfini(graine, styleEspace(v), genererMonde), galaxie);
+      await memoriserGalaxie(base, espace);
       const perso = v.modele3d && !['questaberge', 'questerprise', 'quest-of-the-stars', 'quest-of-shadows'].includes(v.id);
       d = { ...nouveauDonjon(grille, nom, 'hasard'), nature: { ...nat, espaceInfini: true, espace, ...(perso ? { vaisseauPerso: v.id } : {}) }, voyage };
     } else {

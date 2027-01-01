@@ -1710,6 +1710,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Las áreas de descanso y el descanso largo al volante (6.126, Beta).</strong> En las carreteras del viaje real, cada país tiene ahora su parada, anunciada 500 m antes por una señal azul «P»: en la autopista, un área de descanso (aparcamiento y sus plazas, mesas de pícnic, aseos, farolas encendidas de noche); en los puertos, un mirador en el punto más alto del trayecto, del lado de la vista (muro de piedra, bancos, mesa de orientación); en el desierto, un refugio (un techo, un depósito de agua, un banco). Cuando está al alcance, el botón «Parar» nos aparca allí; 🛣️ nos devuelve a la carretera. Y en cualquier parte, parados (en un área o al borde de la carretera), el botón 🛏️ inicia un descanso largo: ocho horas reales, motor apagado, sin poder seguir (puedes cerrar Questaria e ir a dormir tú también). Al final, la compañía de la misión hace un verdadero descanso largo (puntos de golpe, espacios, recursos) y el diario lo anota; interrumpirlo no aporta nada.
           </li>
           <li>
+            <strong>Una sola galaxia para todos los viajes por el espacio (6.127).</strong> El mapa estelar se conserva ahora de un viaje a otro: el primer viaje espacial genera la galaxia, y todos los siguientes, con cualquier nave, parten hacia la misma. Los sistemas visitados permanecen en el mapa, los astros descubiertos siguen descubiertos (sin lugares duplicados en el Cuaderno), y aquellos donde te has posado siguen marcados. Terminar un viaje ya no borra nada de la galaxia. Forma parte de la copia de seguridad.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

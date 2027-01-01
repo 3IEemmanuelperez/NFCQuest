@@ -1,3 +1,4 @@
+import { memoriserGalaxie } from '../domaine/galaxie';
 // 6.84 : en vol dans l'espace. Le vaisseau, vu de derrière (ou de l'intérieur, sur sa passerelle), au milieu des
 // étoiles ; ◀ ▶ virent, ▲ ▼ cabrent ou piquent, les gaz de 0 à 100 %, et la durée d'un voyage (de 1 à 20 minutes
 // d'une planète à sa voisine), selon l'humeur. On découvre les astres en s'en approchant ; tout près, une fenêtre
@@ -167,6 +168,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       const { sortie: _, ...e } = etat.current;
       etat.current = e;
     }
+    // 6.127 : en vrai voyage, la galaxie retient ce qu'on y découvre.
+    if (initial.voyage) void memoriserGalaxie(base, etat.current).catch(() => undefined);
     return enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
   };
   useEffect(() => {
@@ -368,6 +371,7 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     // 6.103 : l'espace infini garde les astres où l'on s'est posé.
     if (e.infini && !e.infini.posees.includes(c.id)) e.infini = { ...e.infini, posees: [...e.infini.posees, c.id] };
     // 6.115 : posé, on n'est plus en orbite, et le pilote automatique a fini son travail.
+    if (initial.voyage) void memoriserGalaxie(base, e).catch(() => undefined);
     const { orbite: _o, vise: _v, ...sansOrbite } = e;
     const retour: Nature = { ...nat, espace: sansOrbite };
     const sol: Nature = {

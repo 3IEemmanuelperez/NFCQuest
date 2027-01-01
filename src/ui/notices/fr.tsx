@@ -1708,6 +1708,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Les aires de repos et le repos long au volant (6.126, Bêta).</strong> Sur les routes du vrai voyage, chaque pays a maintenant son aire, annoncée 500 m avant par un panneau bleu « P » : sur l’autoroute, une aire de repos (parking et ses places, tables de pique-nique, bloc sanitaire, réverbères allumés la nuit) ; au col, un belvédère au plus haut du parcours, du côté de la vue (muret de pierre, bancs, table d’orientation) ; au désert, une halte (un abri, une citerne, un banc). Quand elle est à portée, le bouton « S’arrêter » nous gare dessus ; 🛣️ nous remet sur la route. Et partout, à l’arrêt (sur une aire ou au bord de la route), le bouton 🛏️ lance un repos long : huit heures réelles, moteur coupé, sans pouvoir repartir (on peut fermer Questaria et aller dormir aussi). Au bout, la compagnie de la quête fait un vrai repos long (points de vie, emplacements, ressources) et le journal le note ; l’interrompre ne rapporte rien.
           </li>
           <li>
+            <strong>Une seule galaxie pour tous les voyages dans l’espace (6.127).</strong> La carte des étoiles se garde maintenant d’un voyage à l’autre : le premier voyage spatial tire la galaxie, et tous les suivants, avec n’importe quel vaisseau, repartent dans la même. Les systèmes visités restent sur la carte, les astres découverts restent découverts (sans nouveau lieu en double dans le Carnet), et ceux où l’on s’est posé restent marqués. Terminer un voyage n’efface plus rien de la galaxie. Elle fait partie de la sauvegarde.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

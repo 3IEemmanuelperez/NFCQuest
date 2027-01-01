@@ -54,6 +54,8 @@ export interface Sauvegarde {
   objets?: Objet[];
   indices?: Indice[];
   bourse?: Bourse;
+  /** 6.127 : la galaxie des voyages dans l'espace (sa carte, ses découvertes). */
+  galaxie?: unknown;
   fils?: Fil[];
   heros?: Heros[];
   univers?: Univers[];
@@ -154,6 +156,7 @@ export async function exporterSauvegarde(
     combatsVivants: await db.combatsVivants.toArray(),
     aventures: await db.aventures.toArray(),
     bourse: ((await db.meta.get('bourse'))?.valeur as Bourse | undefined) ?? { po: 0, pa: 0, pc: 0 },
+    ...((await db.meta.get('galaxie')) ? { galaxie: (await db.meta.get('galaxie'))!.valeur } : {}),
   }));
 }
 
@@ -359,6 +362,7 @@ export async function importerSauvegarde(db: BaseQuete, s: Sauvegarde): Promise<
       }
     }
     if (s.bourse) await db.meta.put({ cle: 'bourse', valeur: s.bourse });
+    if (s.galaxie) await db.meta.put({ cle: 'galaxie', valeur: s.galaxie });
     // Les données restaurées sont, par définition, déjà sauvegardées à cette date.
     await db.meta.put({ cle: 'derniereSauvegarde', valeur: s.creeLe });
   });
