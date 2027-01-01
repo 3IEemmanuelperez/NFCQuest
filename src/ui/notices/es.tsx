@@ -1713,6 +1713,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Una sola galaxia para todos los viajes por el espacio (6.127).</strong> El mapa estelar se conserva ahora de un viaje a otro: el primer viaje espacial genera la galaxia, y todos los siguientes, con cualquier nave, parten hacia la misma. Los sistemas visitados permanecen en el mapa, los astros descubiertos siguen descubiertos (sin lugares duplicados en el Cuaderno), y aquellos donde te has posado siguen marcados. Terminar un viaje ya no borra nada de la galaxia. Forma parte de la copia de seguridad.
           </li>
           <li>
+            <strong>El salto galáctico (6.128).</strong> El botón 🌀 Salto ofrece ahora dos saltos: el salto estelar (otro sistema, en esta galaxia) o el salto galáctico (de 45 min a 6 h de hiperespacio). El gran salto va hacia una galaxia desconocida: mapa en blanco, todo por descubrir. También se puede volver a una galaxia ya recorrida, que ha conservado su mapa y sus descubrimientos. Cada galaxia tiene su nombre, que aparece en el mapa 🗺, y el próximo viaje parte en aquella donde estabas. Todas las galaxias forman parte de la copia de seguridad.
+          </li>
+          <li>
             <strong>🌊 Mar</strong> (Beta): caminar por el fondo del mar, pequeño (65 × 65 casillas, 650 m) o
             mediano (129 × 129, 1,3 km), al azar cada vez: dunas de arena rizadas por el oleaje, arrecifes de roca
             y coral, praderas de algas que ondulan. Todo se calcula: la superficie vista desde abajo que ondula,

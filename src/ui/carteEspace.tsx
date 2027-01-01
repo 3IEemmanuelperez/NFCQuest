@@ -1,3 +1,5 @@
+import { DUREES_SAUT_GALACTIQUE, GALACTIQUE, GALAXIE_NOUVELLE, nomDeGalaxie } from '../domaine/galaxie';
+import { dureeLisible } from '../domaine/voyageLibre';
 // 6.103 : l'espace infini d'un donjon Espace : la fenêtre du saut (sa durée, en temps réel), la carte de l'espace
 // (les systèmes visités, reliés par nos sauts ; toucher un système montre ses planètes), le choix du vaisseau.
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -12,21 +14,80 @@ import { chargerVaisseauxPerso, type VaisseauPerso } from './vaisseauxPerso';
 type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
 
 /** Le saut : vers un système nouveau (ou celui de la carte qu'on a choisi), pour 3, 7, 20 ou 30 minutes réelles. */
-export function SautInfini({ nom, auBord, onSauter, onRester }: { nom: string; auBord: boolean; onSauter: (minutes: number) => void; onRester: () => void }) {
+/** 6.127 : une galaxie connue, proposée au saut galactique. */
+export interface GalaxieProposee {
+  graine: number;
+  systemes: number;
+  decouvertes: number;
+}
+
+export function SautInfini({
+  nom,
+  auBord,
+  onSauter,
+  onRester,
+  galaxies,
+  ici,
+}: {
+  nom: string;
+  auBord: boolean;
+  onSauter: (minutes: number, vers?: string) => void;
+  onRester: () => void;
+  /** 6.127 : les autres galaxies connues (en vrai voyage) ; absent : pas de saut galactique (donjon Espace ordinaire). */
+  galaxies?: GalaxieProposee[];
+  /** La galaxie où l'on est. */
+  ici?: number;
+}) {
   const [minutes, setMinutes] = useState<number>(DUREES_SAUT_INFINI[1]);
+  // 6.127 : le saut stellaire (un autre système, dans cette galaxie) ou le saut galactique (le grand saut).
+  const [sorte, setSorte] = useState<'stellaire' | 'galactique'>('stellaire');
+  const [vers, setVers] = useState<string>(GALAXIE_NOUVELLE);
+  const galactiquePossible = !!galaxies && !nom;
+  const choisirSorte = (x: 'stellaire' | 'galactique') => {
+    setSorte(x);
+    setMinutes(x === 'galactique' ? DUREES_SAUT_GALACTIQUE[1] : DUREES_SAUT_INFINI[1]);
+  };
+  const durees: readonly number[] = sorte === 'galactique' ? DUREES_SAUT_GALACTIQUE : DUREES_SAUT_INFINI;
   return (
     <div class="carte hyper-saut">
-      <p class="meteo-titre">🌀 {nom ? t('infini.questionRetour', { nom }) : auBord ? t('infini.questionBord') : t('infini.question')}</p>
+      {galactiquePossible && (
+        <div class="univers-filtre" role="group" aria-label={t('infini.sorteSaut')}>
+          <button class={sorte === 'stellaire' ? 'puce actif' : 'puce'} onClick={() => choisirSorte('stellaire')}>
+            ✨ {t('infini.sautStellaire')}
+          </button>
+          <button class={sorte === 'galactique' ? 'puce actif' : 'puce'} onClick={() => choisirSorte('galactique')}>
+            🌌 {t('infini.sautGalactique')}
+          </button>
+        </div>
+      )}
+      {sorte === 'stellaire' ? (
+        <p class="meteo-titre">🌀 {nom ? t('infini.questionRetour', { nom }) : auBord ? t('infini.questionBord') : t('infini.question')}</p>
+      ) : (
+        <>
+          <p class="meteo-titre">🌌 {t('infini.questionGalaxie', { ici: nomDeGalaxie(ici ?? 0) })}</p>
+          <div class="liste-galaxies">
+            <button class={vers === GALAXIE_NOUVELLE ? 'puce actif' : 'puce'} onClick={() => setVers(GALAXIE_NOUVELLE)}>
+              ❔ {t('infini.galaxieInconnue')}
+            </button>
+            {galaxies!.map((g) => (
+              <button key={g.graine} class={vers === `${GALACTIQUE}${g.graine}` ? 'puce actif' : 'puce'} onClick={() => setVers(`${GALACTIQUE}${g.graine}`)}>
+                🌌 {t('infini.galaxieConnue', { nom: nomDeGalaxie(g.graine), s: g.systemes, d: g.decouvertes })}
+              </button>
+            ))}
+          </div>
+          <p class="contexte">{t(vers === GALAXIE_NOUVELLE ? 'infini.grandSaut' : 'infini.retourGalaxie')}</p>
+        </>
+      )}
       <p class="contexte">{t('infini.combien')}</p>
       <div class="univers-filtre">
-        {DUREES_SAUT_INFINI.map((m) => (
+        {durees.map((m) => (
           <button key={m} class={m === minutes ? 'puce actif' : 'puce'} onClick={() => setMinutes(m)}>
-            {t('infini.minutes', { n: m })}
+            {m >= 60 ? dureeLisible(m * 60) : t('infini.minutes', { n: m })}
           </button>
         ))}
       </div>
       <div class="rangee">
-        <Bouton onClick={() => onSauter(minutes)}>🌀 {t('infini.sauter')}</Bouton>
+        <Bouton onClick={() => onSauter(minutes, sorte === 'galactique' ? vers : undefined)}>{sorte === 'galactique' ? '🌌' : '🌀'} {t('infini.sauter')}</Bouton>
         <Bouton discret onClick={onRester}>
           {t('infini.rester')}
         </Bouton>
@@ -209,6 +270,7 @@ export function CarteEspace({
   return (
     <div class="carte carte-espace">
       <p class="meteo-titre">🗺 {t(niveau === 'systemes' ? 'infini.carte' : 'infini.carteSysteme', { nom: choisi.nom })}</p>
+      <p class="contexte">🌌 {t('infini.galaxieIci', { nom: nomDeGalaxie(etat.graine) })}</p>
       <div class="univers-filtre" role="group" aria-label={t('infini.niveauAria')}>
         <button class={niveau === 'systemes' ? 'puce actif' : 'puce'} onClick={() => onNiveau('systemes')}>
           🌌 {t('infini.vueSystemes')}

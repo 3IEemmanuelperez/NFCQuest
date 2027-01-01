@@ -1711,6 +1711,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Une seule galaxie pour tous les voyages dans l’espace (6.127).</strong> La carte des étoiles se garde maintenant d’un voyage à l’autre : le premier voyage spatial tire la galaxie, et tous les suivants, avec n’importe quel vaisseau, repartent dans la même. Les systèmes visités restent sur la carte, les astres découverts restent découverts (sans nouveau lieu en double dans le Carnet), et ceux où l’on s’est posé restent marqués. Terminer un voyage n’efface plus rien de la galaxie. Elle fait partie de la sauvegarde.
           </li>
           <li>
+            <strong>Le saut galactique (6.128).</strong> Le bouton 🌀 Saut propose désormais deux sauts : le saut stellaire (un autre système, dans cette galaxie) ou le saut galactique (de 45 min à 6 h d’hyperespace). Le grand saut part vers une galaxie inconnue : carte vierge, tout à découvrir. On peut aussi retourner dans une galaxie déjà parcourue, qui a gardé sa carte et ses découvertes. Chaque galaxie a son nom, affiché sur la carte 🗺, et le prochain voyage repart dans celle où l’on était. Toutes les galaxies font partie de la sauvegarde.
+          </li>
+          <li>
             <strong>🌊 Mer</strong> (Bêta) : la marche sur le fond de la mer, petite (65 × 65 cases, 650 m)
             ou moyenne (129 × 129, 1,3 km), tirée au hasard à chaque fois : des dunes de sable ridées par la
             houle, des récifs de roche et de corail, des prairies d’algues qui ondulent. Tout est calculé : la

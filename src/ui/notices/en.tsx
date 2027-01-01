@@ -1669,6 +1669,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>One galaxy for all space journeys (6.127).</strong> The star map is now kept from one journey to the next: the first space journey draws the galaxy, and every following one, with any ship, sets off into the same one. Visited systems stay on the map, discovered bodies stay discovered (with no duplicate place in the Notebook), and those you landed on stay marked. Ending a journey no longer erases anything from the galaxy. It is part of the backup.
           </li>
           <li>
+            <strong>The galactic jump (6.128).</strong> The 🌀 Jump button now offers two jumps: the stellar jump (another system, in this galaxy) or the galactic jump (45 min to 6 h of hyperspace). The big jump heads for an unknown galaxy: blank map, everything to discover. You can also go back to a galaxy already travelled, which has kept its map and discoveries. Each galaxy has its name, shown on the 🗺 map, and the next journey sets off in the one you were in. All galaxies are part of the backup.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

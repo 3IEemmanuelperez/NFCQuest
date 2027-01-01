@@ -4,7 +4,7 @@
 import { etatPres, genererSysteme, nomAuHasard, type EtatEspace, type Infini, type Rgb, type Systeme, type SystemeCarte } from './espace';
 import type { AspectPlanete, MondePlanete } from './lieux';
 
-type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
+export type FabriqueMonde = (h: () => number, base: AspectPlanete) => MondePlanete;
 
 /** Les durées de saut proposées (minutes réelles). */
 export const DUREES_SAUT_INFINI = [3, 7, 20, 30] as const;

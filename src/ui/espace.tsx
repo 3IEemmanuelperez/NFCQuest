@@ -1,4 +1,4 @@
-import { memoriserGalaxie } from '../domaine/galaxie';
+import { arriveeGalactique, estGalactique, lireGalaxies, memoriserGalaxie, nomDeGalaxie, type Galaxies } from '../domaine/galaxie';
 // 6.84 : en vol dans l'espace. Le vaisseau, vu de derrière (ou de l'intérieur, sur sa passerelle), au milieu des
 // étoiles ; ◀ ▶ virent, ▲ ▼ cabrent ou piquent, les gaz de 0 à 100 %, et la durée d'un voyage (de 1 à 20 minutes
 // d'une planète à sa voisine), selon l'humeur. On découvre les astres en s'en approchant ; tout près, une fenêtre
@@ -94,6 +94,11 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
   const [message, setMessage] = useState<string>(nat.espace!.sortie ? (ceSysteme ? t('infini.sortie', { nom: ceSysteme.nom }) : t('galaxie.sortie', { nom: nomGalaxie(ici) })) : arrivee ? t('espace.arrivee') : undefined!);
   /** 6.103 : le saut de l'espace infini (sa durée à choisir), sa proposition au bord du système, la carte, le vaisseau. */
   const [sautInfini, setSautInfini] = useState<{ vers: string; nom: string }>();
+  // 6.127 : les galaxies connues (en vrai voyage), pour le saut galactique.
+  const [mesGalaxies, setMesGalaxies] = useState<Galaxies>();
+  useEffect(() => {
+    if (sautInfini && initial.voyage) void lireGalaxies(base).then(setMesGalaxies);
+  }, [!!sautInfini]);
   const auBord = useRef(false);
   // 6.121.1 : la carte, à deux niveaux (les systèmes, puis le système vu de haut) ; le bouton 🗺 passe de l'un à l'autre.
   const [carte, setCarte] = useState<false | NiveauCarte>(false);
@@ -303,7 +308,8 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     await garder();
   };
   /** 6.103 : sauter dans l'espace infini : vers un système nouveau, ou vers un système de la carte. */
-  const sauterInfini = async (vers: string, minutes: number) => {
+  const sauterInfini = async (vers: string, minutes: number, galaxie?: string) => {
+    if (galaxie) return sauterGalaxie(galaxie, minutes);
     setSautInfini(undefined);
     setCarte(false);
     setPoser(undefined);
@@ -314,6 +320,20 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
     setSaut(etat.current.saut);
     const cible = vers === NOUVEAU ? undefined : etat.current.infini!.systemes.find((x) => x.id === vers);
     void noterDonjon(base, t(cible ? 'infini.journalSautRetour' : 'infini.journalSaut', { de: ceSysteme?.nom ?? nomSysteme, nom: cible?.nom ?? '', n: minutes }), 'lieu');
+    await garder();
+  };
+  /** 6.127 : le saut galactique : vers une galaxie inconnue (tout à découvrir), ou une galaxie déjà parcourue. */
+  const sauterGalaxie = async (vers: string, minutes: number) => {
+    setSautInfini(undefined);
+    setCarte(false);
+    setPoser(undefined);
+    setAmarre(undefined);
+    taireAmarrage();
+    if (visite.current.actif) (visite.current.actif = false), setDedans(false);
+    await memoriserGalaxie(base, etat.current);
+    etat.current = lancerSautInfini(etat.current, vers, minutes, Date.now());
+    setSaut(etat.current.saut);
+    void noterDonjon(base, t('infini.journalSautGalaxie', { de: nomDeGalaxie(etat.current.graine), n: minutes }), 'lieu');
     await garder();
   };
   /** 6.103 : changer de vaisseau, à quai (un vaisseau d'origine, ou l'un des siens du Garage). */
@@ -333,6 +353,16 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
       setReste(Math.max(0, r));
       if (r > 0 || fini) return;
       fini = true;
+      // 6.127 : la sortie d'un saut galactique : le port de l'autre galaxie (neuve, ou déjà parcourue).
+      if (etat.current.infini && estGalactique(saut.vers)) {
+        const a = arriveeGalactique(etat.current, await lireGalaxies(base), genererMonde);
+        etat.current = a.etat;
+        await memoriserGalaxie(base, etat.current);
+        void noterDonjon(base, t(a.nouvelle ? 'infini.journalGalaxieNouvelle' : 'infini.journalGalaxieRetour', { nom: nomDeGalaxie(a.graine) }), 'lieu');
+        const d = await enregistrerDonjon(base, { ...initial, nature: { ...nat, espace: etat.current } });
+        onChangerCarte(d, 'retourEspace');
+        return;
+      }
       // 6.103 : l'espace infini : un système nouveau, ou celui de la carte où l'on retourne.
       if (etat.current.infini) {
         const a = arriveeInfini(etat.current, genererMonde);
@@ -676,7 +706,9 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         <div class="carte hyper-saut">
           <p class="meteo-titre">
             🌀{' '}
-            {infini
+            {infini && estGalactique(saut.vers)
+              ? t('infini.enRouteGalaxie')
+              : infini
               ? saut.vers === NOUVEAU
                 ? t('infini.enRouteNouveau')
                 : t('infini.enRoute', { nom: infini.systemes.find((x) => x.id === saut.vers)?.nom ?? '' })
@@ -733,8 +765,16 @@ export function PartieEspace({ initial, arrivee, onChangerCarte, onSortir }: { i
         <SautInfini
           nom={sautInfini.nom}
           auBord={sautInfini.vers === NOUVEAU && auBord.current}
-          onSauter={(m) => void sauterInfini(sautInfini.vers, m)}
+          onSauter={(m, g) => void sauterInfini(sautInfini.vers, m, g)}
           onRester={() => setSautInfini(undefined)}
+          {...(initial.voyage
+            ? {
+                ici: etat.current.graine,
+                galaxies: (mesGalaxies?.connues ?? [])
+                  .filter((g) => g.graine !== etat.current.graine)
+                  .map((g) => ({ graine: g.graine, systemes: g.systemes.length, decouvertes: g.decouvertes.length })),
+              }
+            : {})}
         />
       )}
       {carte && infini && (
