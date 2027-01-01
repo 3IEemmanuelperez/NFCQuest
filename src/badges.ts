@@ -67,3 +67,12 @@ export function adresseSansBadge(href: string): string {
   url.searchParams.delete('v');
   return url.pathname + (url.search === '?' ? '' : url.search) + url.hash;
 }
+
+/**
+ * 6.126.1 : toucher un badge sans NFC, depuis n'importe quel écran, sans recharger l'app (un rechargement, dans
+ * l'app installée sur iPhone, finissait en écran noir). L'app l'écoute et le traite comme un vrai tap.
+ */
+export const EVENEMENT_BADGE = 'questaria-badge';
+export function toucherSansNfc(badge: BadgeId) {
+  window.dispatchEvent(new CustomEvent<BadgeId>(EVENEMENT_BADGE, { detail: badge }));
+}

@@ -4731,6 +4731,7 @@ export const ja: Dictionnaire = {
   'marine.non': "いいえ",
   'marine.oui': "はい、我らの島だ！",
   'marine.ouvrirAtlas': "アトラスで開く",
+  'carte.garderAtlas': "この地図をアトラスに保存",
   'marine.rembarquer': "船に戻る",
   'marine.retourBord': "ボートは船へ戻る。",
   'marine.sansMaitre': "島は主のないままだ。",

@@ -2,7 +2,7 @@
 // les courbes de niveau), à l'échelle (20 m par case), un cadre par étage ; le héros et le zeppelin s'y posent
 // par-dessus, à leur place.
 import type { BaseQuete } from '../donnees/base';
-import { ajouterCarte, remplacerImage, type ImagePrete, type Position } from './cartes';
+import { ajouterCarte, carteDuDonjon, remplacerImage, type ImagePrete, type Position } from './cartes';
 import { enregistrerDonjon, type Donjon } from './donjon';
 import { lignesDe, METRES_PAR_CASE, type Nature } from './nature';
 import type { Id } from './types';
@@ -35,6 +35,17 @@ export async function assurerCarteNature(
       await remplacerImage(db, nat.carteId, image, image.vignette);
     }
     return { d, carteId: nat.carteId };
+  }
+  // 6.126.1 : une seule carte par donjon : celle qui existe déjà (même si le donjon l'a oubliée), sinon une nouvelle.
+  const deja = await carteDuDonjon(db, 'nature', d.id);
+  if (deja) {
+    if (!(await db.imagesCartes.get(deja.id))) {
+      const image = await dessiner(nat, d.nom);
+      await remplacerImage(db, deja.id, image, image.vignette);
+    }
+    const nd: Donjon = { ...d, nature: { ...nat, carteId: deja.id } };
+    await enregistrerDonjon(db, nd);
+    return { d: nd, carteId: deja.id };
   }
   const image = await dessiner(nat, d.nom);
   const carte = await ajouterCarte(db, d.nom, d.universId ?? SRD.id, image, new Date(), { famille: 'region', ...(image.vignette ? { vignette: image.vignette } : {}) });

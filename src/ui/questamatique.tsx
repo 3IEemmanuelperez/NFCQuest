@@ -365,10 +365,13 @@ export function Questamatique({
       pauseVivante = !sansPause && ['attaque', 'soin', 'mort', 'rien', 'tombe'].includes(ev.type) && reste[0]?.type !== 'tombe';
     }
     if ((ev.type === 'attaque' || ev.type === 'mort') && des.son) bruitDeDes(ev.type === 'attaque' && ev.degats ? 1 + ev.degats.reduce((s, l) => s + l.des.length, 0) : 1);
-    if (ev.type === 'tombe' && ev.compagnie) setArret('tombe');
+    // 6.126.1 : « Que fait la Compagnie ? » seulement s'il reste quelqu'un debout de notre côté : un héros seul
+    // qui tombe ne laisse personne à qui demander (le combat suit son cours, jusqu'à sa fin).
+    const groupe = ev.type === 'tombe' && ev.compagnie && e.acteurs.some((a) => a.camp === 'nous' && debout(a) && !horsCombat(a));
+    if (groupe) setArret('tombe');
     if (ev.type === 'main') setArret('main');
     if (ev.type === 'fin') setArret('fin');
-    if (pauseVivante && !(ev.type === 'tombe' && ev.compagnie)) setArret('media');
+    if (pauseVivante && !groupe) setArret('media');
   };
 
   // La lecture : un événement après l'autre, au rythme choisi ; elle s'arrête aux pauses.

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Carte, ImagePrete } from '../domaine/cartes';
 import { assurerCarteNature, dimensionsCarteNature, largeurKmNature, versCarteNature } from '../domaine/carteNature';
-import { lireImage } from '../domaine/cartes';
+import { carteDuDonjon, lireImage } from '../domaine/cartes';
 import type { Donjon } from '../domaine/donjon';
 import { hasardAGraine } from '../domaine/hasard';
 import { BAS, dispositionNature, EAU, lignesDe, MOYEN, ROC, type Nature } from '../domaine/nature';
@@ -329,10 +329,17 @@ export function CarteNaturePlein({ d, onFermer, onCiel }: { d: Donjon; onFermer:
   useEffect(() => {
     let lien: string | undefined;
     void (async () => {
-      const { carteId: id } = await assurerCarteNature(base, d, dessinerFondNature);
-      setCarteId(id);
-      const img = await lireImage(base, id);
-      if (img) setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      // 6.126.1 : la carte n'entre plus seule dans l'Atlas : on la montre ; on la garde si on le décide (📷).
+      const fiche = (d.nature?.carteId && (await base.cartes.get(d.nature.carteId))) || (await carteDuDonjon(base, 'nature', d.id));
+      if (fiche) {
+        const { carteId: id } = await assurerCarteNature(base, d, dessinerFondNature);
+        setCarteId(id);
+        const img = await lireImage(base, id);
+        if (img) setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      } else {
+        const img = await dessinerFondNature(nat, d.nom);
+        setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      }
     })();
     const mesurer = () => setW(boite.current?.clientWidth ?? 340);
     mesurer();
@@ -384,9 +391,13 @@ export function CarteNaturePlein({ d, onFermer, onCiel }: { d: Donjon; onFermer:
           </button>
         ))}
       </div>
-      {carteId && (
+      {carteId ? (
         <Bouton discret onClick={() => ouvrirCarte({ carteId })}>
           {t('marine.ouvrirAtlas')}
+        </Bouton>
+      ) : (
+        <Bouton discret onClick={async () => setCarteId((await assurerCarteNature(base, d, dessinerFondNature)).carteId)}>
+          📷 {t('carte.garderAtlas')}
         </Bouton>
       )}
     </div>

@@ -462,3 +462,37 @@ export async function lieuDuJour(db: BaseQuete): Promise<Id | undefined> {
   const { journee } = await lireEtat(db);
   return journee?.lieuId;
 }
+
+/** 6.126.1 : la carte d'Atlas d'un donjon (une Nature ou une mer), s'il en a une : une seule, la plus ancienne. */
+export async function carteDuDonjon(db: BaseQuete, sorte: 'nature' | 'mer', donjonId: Id): Promise<Carte | undefined> {
+  const toutes = await db.cartes.filter((c) => c[sorte] === donjonId).toArray();
+  return toutes.sort((a, b) => a.creeLe.localeCompare(b.creeLe))[0];
+}
+
+/**
+ * 6.126.1 : les copies en trop des cartes de donjons (elles naissaient seules, parfois à chaque ouverture de la
+ * carte) : pour chaque donjon, on garde celle où quelque chose est posé (lieux, pions, repères, notes), sinon la
+ * plus ancienne ; les autres, vides, sont effacées. Une copie où quelque chose est posé n'est jamais effacée.
+ */
+export async function nettoyerDoublonsDonjons(db: BaseQuete): Promise<number> {
+  const cartes = await db.cartes.filter((c) => Boolean(c.mer || c.nature)).toArray();
+  const groupes = new Map<string, Carte[]>();
+  for (const c of cartes) {
+    const k = c.mer ? `m:${c.mer}` : `n:${c.nature}`;
+    groupes.set(k, [...(groupes.get(k) ?? []), c]);
+  }
+  const lieux = await db.lieux.toArray();
+  const garnie = (c: Carte) => Boolean(c.pions?.length || c.reperes?.length || c.notes?.trim() || lieux.some((l) => l.positions?.[c.id]));
+  let effacees = 0;
+  for (const g of groupes.values()) {
+    if (g.length < 2) continue;
+    g.sort((a, b) => a.creeLe.localeCompare(b.creeLe));
+    const gardee = g.find(garnie) ?? g[0]!;
+    for (const c of g) {
+      if (c.id === gardee.id || garnie(c)) continue;
+      await effacerCarte(db, c.id);
+      effacees++;
+    }
+  }
+  return effacees;
+}

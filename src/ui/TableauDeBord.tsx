@@ -1,5 +1,5 @@
 // Écran d'accueil (sans badge) : la quête, le jour, le journal brut.
-import { BADGES, NOMS_BADGES } from "../badges";
+import { BADGES, NOMS_BADGES, type BadgeId } from "../badges";
 import { useEffect, useState } from "preact/hooks";
 import { changerReglage, reglages } from "../domaine/reglages";
 import { lireEtat, toutesLesEntrees, type EtatJeu } from "../domaine/jeu";
@@ -71,6 +71,7 @@ export function TableauDeBord({
   onReglages,
   onAventures,
   onEvenement,
+  onBadge,
   onAction,
 }: {
   onModifier: (id: Id) => void;
@@ -92,6 +93,8 @@ export function TableauDeBord({
   onAventures: (mj?: string) => void;
   /** Le badge Événement, sans le badge. */
   onEvenement: () => void;
+  /** 6.126.1 : un badge de l'inspiration Céleste, traité dans l'app (sans recharger la page). */
+  onBadge: (b: BadgeId) => void;
   /** 6.19 : ouvrir une Action (nouvelle, ou celle dont on donne l'id). */
   onAction: (id?: Id) => void;
 }) {
@@ -215,9 +218,10 @@ export function TableauDeBord({
         <p class="contexte">{t("accueil.inspirationAide")}</p>
         <div class="liens-test">
           {BADGES.map((b) => (
-            <a key={b} class={`lien-test b-${b}`} href={`?b=${b}&v=1`}>
+            // 6.126.1 : de vrais boutons, plus des liens : un lien rechargeait l'app (écran noir sur iPhone).
+            <button key={b} type="button" class={`lien-test b-${b}`} onClick={() => onBadge(b)}>
               {NOMS_BADGES[b]}
-            </a>
+            </button>
           ))}
         </div>
       </details>

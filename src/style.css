@@ -307,6 +307,10 @@ h3 {
 }
 
 .lien-test {
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -4983,6 +4983,7 @@ export const fr = {
   'marine.non': "Non",
   'marine.oui': "Oui, elle est à nous !",
   'marine.ouvrirAtlas': "Ouvrir dans l’Atlas",
+  'carte.garderAtlas': "Garder cette carte dans l'Atlas",
   'marine.rembarquer': "Regagner le navire",
   'marine.retourBord': "La chaloupe regagne le navire.",
   'marine.sansMaitre': "L’île reste sans maître.",

@@ -4985,6 +4985,7 @@ export const en: Dictionnaire = {
   'marine.non': "No",
   'marine.oui': "Yes, it’s ours!",
   'marine.ouvrirAtlas': "Open in the Atlas",
+  'carte.garderAtlas': "Keep this map in the Atlas",
   'marine.rembarquer': "Return to the ship",
   'marine.retourBord': "The longboat rows back to the ship.",
   'marine.sansMaitre': "The island stays masterless.",

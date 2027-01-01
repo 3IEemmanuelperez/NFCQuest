@@ -1,3 +1,4 @@
+import { toucherSansNfc } from '../badges';
 // Le Donjon (3.0) : un dungeon crawler à l'ancienne, en fil de fer vert, comme sur le PicoCalc.
 // Une liste de donjons (au hasard, importés en CSV, dessinés), la partie en vue subjective,
 // et un petit éditeur. Les rencontres, les coffres et les pièges passent par ce que l'app
@@ -1372,7 +1373,7 @@ function Partie({ initial, onSortir, onAller, accueil }: { initial: Donjon; onSo
                 <p class="presage">{t(`ville.attente.${etat.attente}`, { nom })}</p>
                 <p class="contexte">{t('ville.attente.aide')}</p>
                 <div class="rangee">
-                  <Bouton discret onClick={() => (location.href = `?b=${etat.attente === 'rencontre' ? 'rencontre' : 'lieu'}&v=1`)}>
+                  <Bouton discret onClick={() => toucherSansNfc(etat.attente === 'rencontre' ? 'rencontre' : 'lieu')}>
                     {t('ville.sansBadge')}
                   </Bouton>
                 </div>

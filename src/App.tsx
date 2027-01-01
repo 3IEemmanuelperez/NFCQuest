@@ -1,8 +1,9 @@
+import { nettoyerDoublonsDonjons } from './domaine/cartes';
 import { useEffect, useState } from 'preact/hooks';
 import { FondDEcran } from './ui/fond';
 import { ecranDuMoment } from './domaine/fonds';
 import { useRegisterSW } from 'virtual:pwa-register/preact';
-import { NOMS_BADGES, type BadgeId, type LectureBadge } from './badges';
+import { EVENEMENT_BADGE, NOMS_BADGES, toucherSansNfc, type BadgeId, type LectureBadge } from './badges';
 import {
   annulerAttente,
   lireEtat,
@@ -23,7 +24,7 @@ import { FenetreCarte, useDemandeCarte } from './ui/carte';
 import { BandeauDuJourCourant } from './ui/photo';
 import { Demarrage } from './ui/Demarrage';
 import { FicheTerme, useTermeOuvert } from './ui/regles';
-import { dernierBadge, doitAccueillir } from './accueil';
+import { dernierBadge, doitAccueillir, noterBadge } from './accueil';
 import { EcranEntree } from './ui/EcranEntree';
 import {
   EcranCloture,
@@ -164,7 +165,34 @@ export function App({ lecture }: { lecture: LectureBadge }) {
     }
   };
   const nav = useNavigation();
+  // 6.126.1 : un badge touché sans NFC (inspiration Céleste, ville…), traité ici, sans recharger la page.
+  useEffect(() => {
+    const surBadge = (e: Event) => {
+      noterBadge();
+      setDemarrage(false);
+      void toucher((e as CustomEvent<BadgeId>).detail).catch((err: unknown) => setVue({ type: 'erreur', texte: String(err) }));
+    };
+    window.addEventListener(EVENEMENT_BADGE, surBadge);
+    return () => window.removeEventListener(EVENEMENT_BADGE, surBadge);
+  }, []);
   useEffect(() => surveillerHautDePage(), []);
+  // 6.126.1 : une fois, les copies vides en trop des cartes de donjons (nées seules dans l'Atlas) sont effacées.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('nfcquest.doublonsCartes') === '6.126.1') return;
+    } catch {
+      return;
+    }
+    void nettoyerDoublonsDonjons(base)
+      .then(() => {
+        try {
+          localStorage.setItem('nfcquest.doublonsCartes', '6.126.1');
+        } catch {
+          /* rien */
+        }
+      })
+      .catch(() => undefined);
+  }, []);
   // 6.118 : la météo locale, relevée toutes les 5 minutes (si elle est choisie), et au retour dans l'app.
   useEffect(() => veillerMeteoLocale(), []);
   // 6.12 : le mode grimoire, les trois onglets côte à côte sur un grand écran en paysage.
@@ -415,6 +443,7 @@ function Contenu({
           onVoyages={() => setVue({ type: 'voyages' })}
           onReglages={() => setVue({ type: 'reglages' })}
           onEvenement={() => void toucher('evenement').catch((e: unknown) => setVue({ type: 'erreur', texte: String(e) }))}
+          onBadge={(b) => toucherSansNfc(b)}
           onAction={(id) => setVue({ type: 'action', ...(id ? { id } : {}) })}
           onAventures={(mj) => setVue({ type: 'aventures', ...(mj ? { mj } : {}) })}
         />

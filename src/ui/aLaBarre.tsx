@@ -11,7 +11,7 @@ import { heureEquivalente, type CielReel } from '../domaine/cielReel';
 import { cielActuel } from './cielVivant';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assurerCarteMer, dimensionsCarteMer, disposition, ilesMarquees, lieuDeLIle, lieuPourIle, marquerIle, prendreIle, proprietaireDe } from '../domaine/carteMer';
-import { lireImage } from '../domaine/cartes';
+import { carteDuDonjon, lireImage } from '../domaine/cartes';
 import { enregistrerDonjon, noterDonjon, type Donjon } from '../domaine/donjon';
 import { meteoDuDonjon } from '../domaine/intemperies';
 import { lireEtat } from '../domaine/jeu';
@@ -282,10 +282,17 @@ function CarteMerPlein({ d, nav, onFermer, onCiel }: { d: Donjon; nav: Navigatio
   useEffect(() => {
     let lien: string | undefined;
     void (async () => {
-      const { carteId: id } = await assurerCarteMer(base, d, dessinerFondMer);
-      setCarteId(id);
-      const img = await lireImage(base, id);
-      if (img) setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      // 6.126.1 : la carte n'entre plus seule dans l'Atlas : on la montre ; on la garde si on le décide (📷).
+      const fiche = (nav.carteId && (await base.cartes.get(nav.carteId))) || (await carteDuDonjon(base, 'mer', d.id));
+      if (fiche) {
+        const { carteId: id } = await assurerCarteMer(base, d, dessinerFondMer);
+        setCarteId(id);
+        const img = await lireImage(base, id);
+        if (img) setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      } else {
+        const img = await dessinerFondMer(etages, d.nom);
+        setUrl((lien = URL.createObjectURL(new Blob([img.donnees], { type: img.type }))));
+      }
     })();
     const mesurer = () => setW(boite.current?.clientWidth ?? 340);
     mesurer();
@@ -346,9 +353,13 @@ function CarteMerPlein({ d, nav, onFermer, onCiel }: { d: Donjon; nav: Navigatio
           </button>
         ))}
       </div>
-      {carteId && (
+      {carteId ? (
         <Bouton discret onClick={() => ouvrirCarte({ carteId })}>
           {t('marine.ouvrirAtlas')}
+        </Bouton>
+      ) : (
+        <Bouton discret onClick={async () => setCarteId((await assurerCarteMer(base, d, dessinerFondMer)).carteId)}>
+          📷 {t('carte.garderAtlas')}
         </Bouton>
       )}
     </div>

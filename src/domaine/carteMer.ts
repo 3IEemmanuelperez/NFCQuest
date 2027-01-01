@@ -3,7 +3,7 @@
 // autres cartes (son image est dessinée par l'appli) ; les îles marquées y sont des lieux du carnet,
 // épinglés à leur place exacte.
 import type { BaseQuete } from '../donnees/base';
-import { ajouterCarte, placerLieu, remplacerImage, type ImagePrete, type Position } from './cartes';
+import { ajouterCarte, carteDuDonjon, placerLieu, remplacerImage, type ImagePrete, type Position } from './cartes';
 import { enregistrerDonjon, type Donjon } from './donjon';
 import type { Lieu, ProprietaireIle } from './lieux';
 import { COTE_MER, etagesDe, formeIle, proprietaireIle, tailleIle, type Ile, type Navigation } from './navigation';
@@ -108,6 +108,17 @@ export async function assurerCarteMer(
       await remplacerImage(db, nav.carteId, image, image.vignette);
     }
     return { d, carteId: nav.carteId };
+  }
+  // 6.126.1 : une seule carte par mer : celle qui existe déjà (même si le donjon l'a oubliée), sinon une nouvelle.
+  const deja = await carteDuDonjon(db, 'mer', d.id);
+  if (deja) {
+    if (!(await db.imagesCartes.get(deja.id))) {
+      const image = await dessiner(etages, d.nom);
+      await remplacerImage(db, deja.id, image, image.vignette);
+    }
+    const nd: Donjon = { ...d, mer: { ...d.mer!, nav: { ...nav, carteId: deja.id } } };
+    await enregistrerDonjon(db, nd);
+    return { d: nd, carteId: deja.id };
   }
   const image = await dessiner(etages, d.nom);
   const carte = await ajouterCarte(db, d.nom, d.universId ?? SRD.id, image, new Date(), { famille: 'monde', ...(image.vignette ? { vignette: image.vignette } : {}) });
