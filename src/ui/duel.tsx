@@ -17,6 +17,8 @@ import {
   jouerTour,
   manoeuvre,
   MANOEUVRES,
+  estJet,
+  droiteDe as droiteDeRepere,
   nouveauDuel,
   perduOrdinateur,
   permises,
@@ -34,7 +36,6 @@ import {
   type Repere,
   type SorteProfil,
   type V3,
-  type Vitesse,
 } from '../domaine/duel';
 import { base } from '../donnees/base';
 import { t } from '../i18n';
@@ -84,6 +85,8 @@ function sorteDe(style: string): SorteMoteur {
   return style === 'biplan' || style === 'triplan' ? 'helice' : 'reaction';
 }
 const titreDuel = (d: Decor) => t(d === 'ciel' ? 'duel.titreCiel' : 'duel.titre');
+/** 6.129 : dans le ciel, les avions à réaction (la postcombustion leur est ouverte). */
+const reacteursDe = (r: Reglage): [boolean, boolean] => (r.decor === 'ciel' ? [sorteDe(r.styles[0]) === 'reaction', sorteDe(r.styles[1]) === 'reaction'] : [false, false]);
 const nomProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilCiel' : 'profil'}.${p}` as 'duel.profil.boucliers');
 const aideProfil = (d: Decor, p: SorteProfil) => t(`duel.${d === 'ciel' ? 'profilAideCiel' : 'profilAide'}.${p}` as 'duel.profilAide.boucliers');
 const DIRECTIONS: Direction[] = ['gauche', 'droit', 'droite', 'haut', 'bas'];
@@ -201,11 +204,14 @@ function GrilleManoeuvres({ pilote, choisie, onChoisir }: { pilote: Pilote; choi
   const peut = permises(pilote).map((m) => m.lettre);
   return (
     <div class="duel-grille">
-      {([0, 1, 2] as Vitesse[]).map((v) => (
+      {(pilote.reacteur ? [0, 1, 2, 3] : [0, 1, 2]).map((v) => (
         <div key={v} class="duel-vitesse">
-          <p class="duel-vitesse-titre">{t(`duel.vitesse.${v}` as 'duel.vitesse.0')}</p>
+          <p class="duel-vitesse-titre">
+            {t(`duel.vitesse.${v}` as 'duel.vitesse.0')}
+            {v === 3 ? ` · ${t('duel.kerosene', { n: pilote.pc ?? 0 })} · ${t('duel.aerofreinsReste', { n: pilote.af ?? 0 })}` : ''}
+          </p>
           <div class="duel-boutons">
-            {MANOEUVRES.filter((m) => m.vitesse === v).map((m) => {
+            {MANOEUVRES.filter((m) => (v === 3 ? estJet(m) : m.vitesse === v && !estJet(m))).map((m) => {
               const ok = peut.includes(m.lettre);
               const pourquoi = ok ? undefined : interdit(pilote, m);
               return (
@@ -262,7 +268,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const { mode, cote, decor } = reglage;
   const ciel = decor === 'ciel';
   const alea = useMemo(() => hasardDuel(Date.now() | 0), []);
-  const [duel, setDuel] = useState<Duel>(() => nouveauDuel(reglage.profils[0], reglage.profils[1]));
+  const [duel, setDuel] = useState<Duel>(() => nouveauDuel(reglage.profils[0], reglage.profils[1], reacteursDe(reglage)));
   const premiere = (): Etape => (mode === 'solo' ? { k: 'choix', qui: 0 } : mode === 'unTel' ? { k: 'cache', qui: 0 } : { k: 'choix', qui: cote });
   const [etape, setEtape] = useState<Etape>(premiere);
   const choix = useRef<[string | undefined, string | undefined]>([undefined, undefined]);
@@ -353,6 +359,35 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
       const eclats: Eclat[] = [];
       let flash = 0;
       let flashBouclier = false;
+      // 6.129 : la postcombustion : une flamme longue et vive derrière le réacteur, qui tremble.
+      if (ciel && dernier && enAnim) {
+        for (const i of [0, 1] as const) {
+          const mnI = manoeuvre(dernier.lettres[i]);
+          // 6.129.1 : les aérofreins : des volutes de condensation qui s'arrachent des ailes, d'un coup.
+          if (mnI?.jet && mnI.vitesse === 0) {
+            const r = reps[i];
+            const L = longueurStyle(reglage.styles[i]!);
+            const f = Math.min(1, (maintenant - e.anim) / DUREE_ANIM);
+            const dr = droiteDeRepere(r);
+            for (const cote of [-1, 1]) {
+              for (let k = 0; k < 4; k++) {
+                const q = k / 3;
+                eclats.push({ pos: plus(plus(plus(r.pos, dr, cote * L * 0.45), r.av, -L * (0.1 + q * 0.8)), r.haut, L * 0.05), taille: L * (0.16 + q * 0.12), couleur: [0.5, 0.52, 0.55].map((x) => x * (1 - f) * (1 - q * 0.6)) as V3 });
+              }
+            }
+            continue;
+          }
+          if (mnI?.vitesse !== 3) continue;
+          const r = reps[i];
+          const L = longueurStyle(reglage.styles[i]!);
+          for (let k = 0; k < 7; k++) {
+            const q = k / 6;
+            const tremble = 0.85 + 0.3 * Math.sin(maintenant / 23 + k * 1.7 + i * 3);
+            const c: V3 = [1, 0.92 - 0.55 * q, 0.62 - 0.55 * q];
+            eclats.push({ pos: plus(r.pos, r.av, -L * (0.52 + q * 0.9)), taille: L * (0.34 - q * 0.035) * tremble, couleur: c.map((x) => x * (1.1 - q * 0.75)) as V3 });
+          }
+        }
+      }
       if (dernier && !enAnim && e.anim > 0) {
         const s = (maintenant - e.anim - DUREE_ANIM) / 1000;
         for (const tir of dernier.tirs) {
@@ -451,10 +486,11 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
         dernierSon = maintenant;
         for (const i of [0, 1] as const) {
           const vit = enAnim && dernier ? manoeuvre(dernier.lettres[i])!.vitesse : 1;
-          const regime = enAnim ? [0.15, 0.55, 1][vit]! : 0.45;
+          const regime = enAnim ? [0.15, 0.55, 0.9, 1][vit]! : 0.45;
           const p = reps[i].pos;
           const loin = Math.hypot(p[0] - camera.oeil[0], p[1] - camera.oeil[1], p[2] - camera.oeil[2]);
-          const vol = i === v && !e.exterieur ? 0.55 : volumeDistance(loin, 35) * 0.9;
+          // 6.129 : la postcombustion rugit.
+          const vol = (i === v && !e.exterieur ? 0.55 : volumeDistance(loin, 35) * 0.9) * (vit === 3 && enAnim ? 1.45 : 1);
           ms[i]?.regler(regime, vol, 0.25);
         }
       }
@@ -556,7 +592,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     }
   };
   const rejouer = () => {
-    const d = nouveauDuel(reglage.profils[0], reglage.profils[1]);
+    const d = nouveauDuel(reglage.profils[0], reglage.profils[1], reacteursDe(reglage));
     etat.current.anim = 0;
     setDuel(d);
     setAnnonceIa(undefined);

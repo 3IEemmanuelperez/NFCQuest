@@ -7,6 +7,8 @@ import {
   aspectDe,
   choixOrdinateur,
   dansLaQueue,
+  AEROFREINS,
+  KEROSENE_PC,
   hasardDuel,
   interdit,
   jouerTour,
@@ -26,9 +28,26 @@ const ICI: Repere = { pos: [0, 0, 0], av: [1, 0, 0], haut: [0, 1, 0] };
 const proche = (a: number[], b: number[], e = 1) => a.every((x, i) => Math.abs(x - b[i]!) <= e);
 
 describe('le duel spatial : les manœuvres', () => {
-  it('vingt-six manœuvres, de A à Z, chacune la sienne', () => {
-    expect(MANOEUVRES.map((m) => m.lettre).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-    expect(new Set(MANOEUVRES.map((m) => m.cle)).size).toBe(26);
+  it('vingt-six manœuvres, de A à Z, chacune la sienne ; puis les cinq de la postcombustion (6.129)', () => {
+    expect(MANOEUVRES.map((m) => m.lettre).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ123456');
+    expect(new Set(MANOEUVRES.map((m) => m.cle)).size).toBe(32);
+  });
+  it('6.129 : la postcombustion : aux avions à réaction seulement, deux de suite, le kérosène compté, pas de ralenti juste après', () => {
+    const hel = nouveauDuel('intercepteur', 'intercepteur', [false, true]);
+    expect(interdit(hel.pilotes[0], manoeuvre('1')!)).toBe('reacteur');
+    expect(permises(hel.pilotes[0]).some((m) => m.vitesse === 3)).toBe(false);
+    expect(permises(hel.pilotes[1]).filter((m) => m.vitesse === 3)).toHaveLength(5);
+    expect(interdit(hel.pilotes[0], manoeuvre('6')!)).toBe('reacteur');
+    let d = jouerTour(hel, 'M', '1');
+    expect(d.pilotes[1].pc).toBe(KEROSENE_PC - 1);
+    expect(interdit(d.pilotes[1], manoeuvre('D')!)).toBe('inertiePc');
+    d = jouerTour(d, 'M', '2');
+    expect(interdit(d.pilotes[1], manoeuvre('1')!)).toBe('pcSuite');
+    d = jouerTour(d, 'M', 'M');
+    expect(interdit(d.pilotes[1], manoeuvre('1')!)).toBeUndefined();
+    expect(interdit({ ...d.pilotes[1], pc: 0 }, manoeuvre('1')!)).toBe('kerosene');
+    // La postcombustion va plus loin que le plein gaz.
+    expect(appliquer(ICI, manoeuvre('1')!).pos[0]).toBeGreaterThan(appliquer(ICI, manoeuvre('W')!).pos[0]);
   });
   it('tout droit avance d’un pas de croisière, sans tourner', () => {
     const r = appliquer(ICI, manoeuvre('M')!);
@@ -145,5 +164,21 @@ describe('le duel spatial : les règles', () => {
       if (d.perdus) d = apresPerdus(d, ['cherche', 'cherche']);
     }
     expect(d.fin).toBeDefined();
+  });
+
+  it("6.129.1 : les aérofreins : celui qui nous collait passe devant, et l'on se retrouve dans sa queue", () => {
+    let d = nouveauDuel('intercepteur', 'intercepteur', [true, false]);
+    // Le poursuivant (1) à 60 m derrière le jet (0), dans le même axe, un peu plus bas.
+    d = { ...d, pilotes: [{ ...d.pilotes[0], repere: { pos: [0, 0, 0], av: [1, 0, 0], haut: [0, 1, 0] } }, { ...d.pilotes[1], repere: { pos: [-60, -4, 0], av: [1, 0, 0], haut: [0, 1, 0] } }] };
+    const apres = jouerTour(d, '6', 'M');
+    expect(dansLaQueue(apres.pilotes[0].repere, apres.pilotes[1].repere)).toBe(true);
+    expect(apres.pilotes[0].af).toBe(AEROFREINS - 1);
+    // Plus de vitesse au tour suivant ; pas deux fois de suite ; deux fois par duel.
+    expect(interdit(apres.pilotes[0], manoeuvre('W')!)).toBe('elan');
+    expect(interdit(apres.pilotes[0], manoeuvre('1')!)).toBe('elan');
+    expect(interdit(apres.pilotes[0], manoeuvre('6')!)).toBe('aerofreins');
+    expect(interdit({ ...apres.pilotes[0], derniere: 'M', af: 0 }, manoeuvre('6')!)).toBe('aerofreins');
+    // Juste après une postcombustion, les aérofreins restent possibles (c'est tout leur intérêt).
+    expect(interdit({ ...apres.pilotes[0], derniere: '1' }, manoeuvre('6')!)).toBeUndefined();
   });
 });

@@ -15,7 +15,8 @@ export interface Repere {
   haut: V3;
 }
 
-export type Vitesse = 0 | 1 | 2;
+/** 6.129 : 3, la postcombustion (les avions à réaction seulement). */
+export type Vitesse = 0 | 1 | 2 | 3;
 export type Direction = 'gauche' | 'droite' | 'droit' | 'haut' | 'bas';
 export type Famille = 'frein' | 'glisse' | 'volte' | 'virage' | 'renversement' | 'droit' | 'boucle' | 'tangage' | 'tonneau';
 
@@ -43,10 +44,12 @@ export interface Manoeuvre {
   segments: Segment[];
   /** Son pictogramme. */
   picto: string;
+  /** 6.129 : réservée aux avions à réaction. */
+  jet?: boolean;
 }
 
 /** La distance parcourue en un tour, selon la vitesse (m). */
-export const PAS: Record<Vitesse, number> = { 0: 55, 1: 95, 2: 140 };
+export const PAS: Record<Vitesse, number> = { 0: 55, 1: 95, 2: 140, 3: 190 };
 
 const m = (lettre: string, cle: string, vitesse: Vitesse, direction: Direction, famille: Famille, picto: string, segments: Segment[]): Manoeuvre => ({ lettre, cle, vitesse, direction, famille, picto, segments });
 
@@ -84,7 +87,26 @@ export const MANOEUVRES: Manoeuvre[] = [
   m('X', 'looping', 2, 'haut', 'boucle', '➰', [{ part: 1, tangage: 360, avance: 1 }]),
   m('Y', 'tonneauDroite', 2, 'droite', 'tonneau', '⟳', [{ part: 1, roulis: 360, avance: 0.9, cote: 0.45 }]),
   m('Z', 'virageSerreDroite', 2, 'droite', 'virage', '⇗', [{ part: 1, lacet: 95, avance: 1 }]),
+  // 6.129 : la postcombustion, pour les avions à réaction : plus vite, plus loin, plus dur à toucher ; mais le
+  // kérosène s'épuise, on tire moins juste et on ne retombe pas d'un coup au ralenti.
+  m('1', 'pcLigne', 3, 'droit', 'droit', '🔥', [{ part: 1, avance: 1.2 }]),
+  m('2', 'pcChandelle', 3, 'haut', 'tangage', '⏶', [{ part: 1, tangage: 75, avance: 1 }]),
+  m('3', 'pcVirageGauche', 3, 'gauche', 'virage', '⏴', [{ part: 1, lacet: -80, avance: 1 }]),
+  m('4', 'pcVirageDroite', 3, 'droite', 'virage', '⏵', [{ part: 1, lacet: 80, avance: 1 }]),
+  m('5', 'pcPique', 3, 'bas', 'tangage', '⏷', [{ part: 1, tangage: -70, avance: 1 }]),
+  // 6.129.1 : les aérofreins, le coup de frein brutal : on cabre un peu, on s'arrête presque, et celui qui nous
+  // collait passe au-dessous, devant nous. Il faut de l'audace : on y perd toute sa vitesse.
+  { ...m('6', 'aerofreins', 0, 'haut', 'frein', '🪂', [{ part: 1, avance: 0.12, monte: 0.15 }]), jet: true },
 ];
+/** 6.129 : les tours de postcombustion qu'un réservoir permet, et combien de suite. */
+export const KEROSENE_PC = 6;
+export const PC_DE_SUITE = 2;
+/** 6.129.1 : les coups d'aérofreins par duel. */
+export const AEROFREINS = 2;
+/** Une manœuvre d'avion à réaction (la postcombustion, les aérofreins). */
+export const estJet = (mn: Manoeuvre) => mn.vitesse === 3 || !!mn.jet;
+// Les manœuvres de postcombustion sont, elles aussi, des manœuvres d'avion à réaction.
+for (const mn of MANOEUVRES) if (mn.vitesse === 3) mn.jet = true;
 
 export const manoeuvre = (lettre: string): Manoeuvre | undefined => MANOEUVRES.find((x) => x.lettre === lettre);
 
@@ -268,6 +290,13 @@ export interface Pilote {
   rapides: number;
   /** S'il est poursuivi : la direction qu'il a annoncée pour ce tour. */
   annonce?: Direction;
+  /** 6.129 : un avion à réaction (la postcombustion lui est ouverte), et ce qu'il lui en reste. */
+  reacteur?: boolean;
+  pc?: number;
+  /** Combien de tours de postcombustion de suite. */
+  pcSuite?: number;
+  /** 6.129.1 : les coups d'aérofreins qui restent. */
+  af?: number;
 }
 
 export interface Tir {
@@ -306,19 +335,39 @@ export function departs(): [Repere, Repere] {
   ];
 }
 
-const nouveauPilote = (profil: SorteProfil, repere: Repere): Pilote => ({ profil, repere, coque: PROFILS[profil].coque, boucliers: PROFILS[profil].boucliers, rapides: 0 });
+const nouveauPilote = (profil: SorteProfil, repere: Repere, reacteur = false): Pilote => ({
+  profil,
+  repere,
+  coque: PROFILS[profil].coque,
+  boucliers: PROFILS[profil].boucliers,
+  rapides: 0,
+  ...(reacteur ? { reacteur: true, pc: KEROSENE_PC, pcSuite: 0, af: AEROFREINS } : {}),
+});
 
-export function nouveauDuel(p0: SorteProfil, p1: SorteProfil): Duel {
+/** 6.129 : `reacteurs` : lesquels sont des avions à réaction (la postcombustion). */
+export function nouveauDuel(p0: SorteProfil, p1: SorteProfil, reacteurs: [boolean, boolean] = [false, false]): Duel {
   const [r0, r1] = departs();
-  return { pilotes: [nouveauPilote(p0, r0), nouveauPilote(p1, r1)], tour: 1, historique: [] };
+  return { pilotes: [nouveauPilote(p0, r0, reacteurs[0]), nouveauPilote(p1, r1, reacteurs[1])], tour: 1, historique: [] };
 }
 
 /** Pourquoi une manœuvre est interdite à ce pilote, ce tour-ci (ou rien si elle est permise). */
-export type Interdit = 'rapides' | 'inertieLent' | 'inertieRapide' | 'tonneau' | 'boucle' | 'volte' | 'annonce';
+export type Interdit = 'rapides' | 'inertieLent' | 'inertieRapide' | 'tonneau' | 'boucle' | 'volte' | 'annonce' | 'reacteur' | 'kerosene' | 'pcSuite' | 'inertiePc' | 'aerofreins' | 'elan';
 
 export function interdit(p: Pilote, mn: Manoeuvre): Interdit | undefined {
+  if (estJet(mn) && !p.reacteur) return 'reacteur';
   if (p.annonce && mn.direction !== p.annonce) return 'annonce';
   const der = p.derniere ? manoeuvre(p.derniere) : undefined;
+  // 6.129.1 : les aérofreins : deux fois par duel ; ils se moquent de l'inertie (c'est leur raison d'être) ;
+  // mais après, toute la vitesse est perdue : ni rapide, ni postcombustion au tour suivant.
+  if (mn.jet && mn.vitesse === 0) return (p.af ?? 0) <= 0 ? 'aerofreins' : der?.jet && der.vitesse === 0 ? 'aerofreins' : undefined;
+  if (der?.jet && der.vitesse === 0 && mn.vitesse >= 2) return 'elan';
+  // 6.129 : la postcombustion : tant qu'il reste du kérosène, deux tours de suite au plus ; et au sortir d'une
+  // postcombustion, on ne tombe pas d'un coup au ralenti.
+  if (mn.vitesse === 3) {
+    if ((p.pc ?? 0) <= 0) return 'kerosene';
+    if ((p.pcSuite ?? 0) >= PC_DE_SUITE) return 'pcSuite';
+  }
+  if (der?.vitesse === 3 && mn.vitesse === 0) return 'inertiePc';
   if (mn.vitesse === 2 && p.rapides >= PROFILS[p.profil].rapidesMax) return 'rapides';
   if (!der) return undefined;
   if (der.famille === 'tonneau' && mn.famille === 'tonneau') return 'tonneau';
@@ -332,6 +381,11 @@ export function interdit(p: Pilote, mn: Manoeuvre): Interdit | undefined {
 }
 
 export const permises = (p: Pilote): Manoeuvre[] => {
+  if (!p.reacteur) {
+    const sans = MANOEUVRES.filter((mn) => !estJet(mn));
+    const l = sans.filter((mn) => !interdit(p, mn));
+    return l.length ? l : sans.filter((mn) => !interdit({ ...p, annonce: undefined } as Pilote, mn));
+  }
   const l = MANOEUVRES.filter((mn) => !interdit(p, mn));
   // Jamais sans issue : si l'annonce et les limites se contredisent, l'annonce cède.
   return l.length ? l : MANOEUVRES.filter((mn) => !interdit({ ...p, annonce: undefined } as Pilote, mn));
@@ -351,7 +405,11 @@ export function tirPossible(a: Repere, b: Repere): 'courte' | 'moyenne' | 'longu
 export function degatsDe(tireur: Pilote, mnT: Manoeuvre, cible: Pilote, mnC: Manoeuvre, p: 'courte' | 'moyenne' | 'longue'): number {
   const pt = PROFILS[tireur.profil];
   const pc = PROFILS[cible.profil];
-  return Math.max(0, DEGATS[p] + (pt.tir[mnT.famille] ?? 0) - (pc.esquive[mnC.famille] ?? 0));
+  // 6.129 : en postcombustion, on tire moins juste (les vibrations, la vitesse) et l'on est plus dur à toucher.
+  const pcT = mnT.vitesse === 3 ? -1 : 0;
+  // Les aérofreins surprennent : celui qui tire dessus le fait mal (un point d'esquive).
+  const pcC = mnC.vitesse === 3 || (mnC.jet && mnC.vitesse === 0) ? 1 : 0;
+  return Math.max(0, DEGATS[p] + (pt.tir[mnT.famille] ?? 0) + pcT - (pc.esquive[mnC.famille] ?? 0) - pcC);
 }
 
 /** Joue un tour : les deux manœuvres en même temps, puis les tirs. Rend un nouveau duel. */
@@ -367,6 +425,13 @@ export function jouerTour(duel: Duel, l0: string, l1: string): Duel {
     derniere: [l0, l1][i]!,
     rapides: mns[i]!.vitesse === 2 ? p.rapides + 1 : 0,
     annonce: undefined,
+    ...(p.reacteur
+      ? {
+          pc: (p.pc ?? 0) - (mns[i]!.vitesse === 3 ? 1 : 0),
+          pcSuite: mns[i]!.vitesse === 3 ? (p.pcSuite ?? 0) + 1 : 0,
+          af: (p.af ?? 0) - (mns[i]!.jet && mns[i]!.vitesse === 0 ? 1 : 0),
+        }
+      : {}),
   })) as [Pilote, Pilote];
   // Les tirs sont simultanés : on les calcule tous avant d'en appliquer les dégâts.
   for (const i of [0, 1] as const) {
