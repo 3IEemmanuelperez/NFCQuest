@@ -3429,6 +3429,15 @@ export const en: Dictionnaire = {
 
   // ---------------------------------------------------------------- The Celestial Inspiration (6.45)
   'accueil.inspiration': 'The Celestial Inspiration',
+  'bandeauVoyage.depuis': "Travelling for {duree}",
+  'bandeauVoyage.espace': "In space · {vehicule}",
+  'bandeauVoyage.planeteBord': "Above {planete} · {vehicule}",
+  'bandeauVoyage.planetePied': "On {planete} · the party explores on foot",
+  'bandeauVoyage.vaisseauPose': "the ship waits: {vehicule}",
+  'bandeauVoyage.route': "On the road · {vehicule}",
+  'bandeauVoyage.mer': "At sea · {vehicule}",
+  'bandeauVoyage.air': "In the air · {vehicule}",
+  'bandeauVoyage.pied': "On foot · the vehicle waits: {vehicule}",
   'accueil.inspirationAide': 'Tap a badge to play as if you held it to your phone, without NFC.',
 
   // ---------------------------------------------------------------- Editing bench: transitions (6.46)

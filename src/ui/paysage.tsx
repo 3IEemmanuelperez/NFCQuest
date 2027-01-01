@@ -34,6 +34,7 @@ import {
   neigeSurArbres,
   neigeAccumulee,
   fonteParJour,
+  graineDe,
 } from '../domaine/paysage';
 import { poulsAstre, teinteHaloLune, teinteHaloSoleil } from '../domaine/ciel';
 import { creerNuages, peindreAstre, peindreNuages, type AstreVivant, type NuageVivant } from './ciel';
@@ -49,6 +50,12 @@ import { useChantDuVoyage } from './musiqueVoyage';
 import { chargerGroupe, dessinerPerso, FEUILLES, IMAGES_PAR_PAS, type Sens } from './groupe';
 import { silhouetteDe, type Silhouette } from './silhouetteVehicule';
 import { BandeauEspace } from './bandeauEspace';
+import { ecouleDuVoyage, ouDansLeVoyage, voyageCourantId, type OuVoyage } from './voyageCourant';
+import { dureeLisible } from '../domaine/voyageLibre';
+import { lireVehicule } from '../domaine/vehicules';
+import type { Donjon } from '../domaine/donjon';
+import type { Terrain } from '../domaine/voyage';
+import type { Climat } from '../domaine/meteo';
 
 /** 6.74.2 : l'origine de l'horloge de la marche, commune à tous les paysages. */
 const ORIGINE_MARCHE = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -1557,6 +1564,70 @@ export function legendePaysage(etat: EtatJeu, lieu: Pick<Lieu, 'nom' | 'type'> |
   return [parts.join(' · '), ou];
 }
 
+/** 6.126.2 : le terrain d'une planète, dans le paysage du bandeau. */
+const SOL_PLANETE: Record<string, { terrain: Terrain; climat: Climat; eau?: boolean; enneige?: boolean }> = {
+  tellurique: { terrain: 'colline', climat: 'tempere' },
+  oceane: { terrain: 'plaine', climat: 'tempere', eau: true },
+  glacee: { terrain: 'glacier', climat: 'froid', enneige: true },
+  desertique: { terrain: 'plaine', climat: 'aride' },
+  lune: { terrain: 'escarpe', climat: 'aride' },
+  volcanique: { terrain: 'escarpe', climat: 'aride' },
+  luxuriante: { terrain: 'foret', climat: 'tropical', eau: true },
+  gazeuse: { terrain: 'plaine', climat: 'tempere' },
+};
+const SOL_VOYAGE: Record<string, { terrain: Terrain; climat: Climat; eau?: boolean }> = {
+  campagne: { terrain: 'plaine', climat: 'tempere' },
+  montagnes: { terrain: 'montagne', climat: 'froid' },
+  desert: { terrain: 'plaine', climat: 'aride' },
+  mer: { terrain: 'eau', climat: 'tempere', eau: true },
+  espace: { terrain: 'plaine', climat: 'tempere' },
+};
+
+/** 6.126.2 : le paysage d'un vrai voyage : la planète où l'on s'est posé, ou le pays traversé ; l'heure réelle. */
+export function sceneDuVraiVoyage(base0: Scene, d: Donjon): Scene {
+  const p = d.nature?.planete;
+  const sol = p ? (SOL_PLANETE[p.sorte] ?? SOL_PLANETE.tellurique!) : (SOL_VOYAGE[d.voyage!.terrain] ?? SOL_VOYAGE.campagne!);
+  const maintenant = new Date();
+  return {
+    ...base0,
+    graine: graineDe(`${d.id}|${p?.corpsId ?? d.voyage!.terrain}`),
+    terrain: sol.terrain,
+    climat: sol.climat,
+    eau: !!sol.eau,
+    enneige: 'enneige' in sol ? !!sol.enneige : false,
+    heure: maintenant.getHours() + maintenant.getMinutes() / 60,
+    camp: false,
+    urbain: false,
+    decor: undefined,
+    neigeTombee: undefined,
+  };
+}
+
+/** 6.126.2 : les deux lignes du bandeau en vrai voyage : où l'on est, à bord de quoi ; depuis combien de temps. */
+export function legendeDuVraiVoyage(d: Donjon, vehicule: string, ou: OuVoyage): [string, string] {
+  const p = d.nature?.planete;
+  const planete = p?.nom ?? '';
+  const sorte = p ? t(`espace.sorte.${p.sorte}` as 'espace.sorte.lune') : '';
+  const depuis = t('bandeauVoyage.depuis', { duree: dureeLisible(ecouleDuVoyage(d.id)) });
+  const terrain = t(`voyageLibre.terrain.${d.voyage!.terrain}` as 'voyageLibre.terrain.campagne');
+  switch (ou) {
+    case 'espace':
+      return [t('bandeauVoyage.espace', { vehicule }), depuis];
+    case 'planeteBord':
+      return [t('bandeauVoyage.planeteBord', { vehicule, planete }), `${sorte} · ${depuis}`];
+    case 'planetePied':
+      return [t('bandeauVoyage.planetePied', { planete }), `${sorte} · ${t('bandeauVoyage.vaisseauPose', { vehicule })}`];
+    case 'route':
+      return [t('bandeauVoyage.route', { vehicule }), `${terrain} · ${depuis}`];
+    case 'mer':
+      return [t('bandeauVoyage.mer', { vehicule }), depuis];
+    case 'air':
+      return [t('bandeauVoyage.air', { vehicule }), `${terrain} · ${depuis}`];
+    default:
+      return [t('bandeauVoyage.pied', { vehicule }), `${terrain} · ${depuis}`];
+  }
+}
+
 /** Le bandeau « État du voyage » en tête de l'accueil, et son plein écran. */
 export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const reg = useReglages();
@@ -1611,16 +1682,28 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   const reel = reg.voyageReel ? enRoute?.reel : undefined;
   // 6.124.1 : un vrai voyage du Garage en cours (le plus récent) : le bandeau montre son véhicule (le Faucon dans
   // l'espace, le camion sur la route), tant qu'il dure.
-  const [vraiVoyage, setVraiVoyage] = useState<string>();
+  // 6.126.2 : seulement le voyage où l'on est (le dernier où l'on est entré, pas terminé) ; relu au retour dans l'app.
+  const [courant, setCourant] = useState<{ d: Donjon; nom: string }>();
   useEffect(() => {
     let vivant = true;
-    void base.donjons.toArray().then((ds) => {
-      const v = ds.filter((d) => d.voyage).sort((a, b) => (b.majLe ?? '').localeCompare(a.majLe ?? ''))[0];
-      if (vivant) setVraiVoyage(v?.voyage?.vehicule);
-    });
-    return () => void (vivant = false);
+    const lire = async () => {
+      const id = voyageCourantId();
+      const d = id ? await base.donjons.get(id) : undefined;
+      if (!d?.voyage) return vivant && setCourant(undefined);
+      const nom = (await lireVehicule(base, d.voyage.vehicule))?.nom ?? '';
+      if (vivant) setCourant({ d, nom });
+    };
+    void lire();
+    const retour = () => document.visibilityState === 'visible' && void lire();
+    document.addEventListener('visibilitychange', retour);
+    return () => {
+      vivant = false;
+      document.removeEventListener('visibilitychange', retour);
+    };
   }, []);
-  const vehId = vraiVoyage ?? (reg.voyageReel ? enRoute?.vehicule?.id : undefined);
+  const ou: OuVoyage | undefined = courant ? ouDansLeVoyage(courant.d) : undefined;
+  // À pied, pas de véhicule : les petits bonshommes marchent.
+  const vehId = courant ? (ou === 'planetePied' || ou === 'pied' ? undefined : courant.d.voyage!.vehicule) : reg.voyageReel ? enRoute?.vehicule?.id : undefined;
   const [silhouette, setSilhouette] = useState<Silhouette>();
   useEffect(() => {
     if (!vehId) return setSilhouette(undefined);
@@ -1671,22 +1754,27 @@ export function BandeauVoyage({ etat }: { etat: EtatJeu }) {
   void minute;
   const climatIci = lieu?.climat ?? etat.quete.climatActuel ?? etat.quete.climat;
   const neigeAvant = meteosPassees ? neigeAccumulee(meteosPassees, fonteParJour(saisonDuJour(etat.quete.saison, numero), climatIci)) : undefined;
-  const scene = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined, neigeAvant);
+  const sceneQuete = sceneDuVoyage(etat.quete, etat.journee, lieu, reg.paysageHeureReelle ? new Date() : undefined, neigeAvant);
+  // 6.126.2 : en vrai voyage, le paysage est celui du voyage (la planète, le pays traversé), à l'heure réelle.
+  const scene = courant ? sceneDuVraiVoyage(sceneQuete, courant.d) : sceneQuete;
   const [camp3d, setCamp3d] = useState(false);
-  const [ligne1, ligne2Lieu] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
-  const arrive = reel ? progressionReelle(reel) >= 1 : false;
-  const ligne2 = reel && enRoute
+  const [ligne1Quete, ligne2Lieu] = legendePaysage(etat, lieu, reg.paysageHeureReelle ? new Date() : undefined);
+  const legendeVoyage = courant && ou ? legendeDuVraiVoyage(courant.d, courant.nom, ou) : undefined;
+  const ligne1 = legendeVoyage?.[0] ?? ligne1Quete;
+  const arrive = courant ? false : reel ? progressionReelle(reel) >= 1 : false;
+  const ligne2 = legendeVoyage ? legendeVoyage[1] : reel && enRoute
     ? arrive
       ? t('reel.arrivee', { destination: enRoute.destination })
       : t('reel.enRoute', { destination: enRoute.destination, duree: libelleDureeReelle(resteReelMin(reel)) })
     : ligne2Lieu;
-  // Dans l'espace, la nuit étoilée remplace le paysage.
-  const espace = silhouette?.famille === 'spatial';
+  // Dans l'espace (et seulement là : en vrai voyage, au milieu des étoiles), la nuit étoilée remplace le paysage.
+  // 6.126.2 : un vaisseau sur la route d'une quête ne change pas le paysage de la quête en ciel étoilé.
+  const espace = ou === 'espace';
   const toile = (plein: boolean) =>
     espace ? (
       <BandeauEspace vehicule={silhouette} arrive={arrive} graine={scene.graine} plein={plein} />
     ) : (
-      <Paysage scene={scene} style={reg.paysageStyle} plein={plein} vehicule={silhouette} arrive={arrive} />
+      <Paysage scene={scene} style={reg.paysageStyle} plein={plein} vehicule={silhouette?.famille === 'spatial' && !courant ? undefined : silhouette} arrive={arrive} />
     );
   // 6.124.1 : dans l'espace, pas un bruit (ni vent, ni vagues, ni oiseaux) : le silence.
   const sons = espace ? [] : sonsDuPaysage(scene);

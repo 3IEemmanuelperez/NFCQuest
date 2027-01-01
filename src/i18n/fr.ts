@@ -3427,6 +3427,15 @@ export const fr = {
 
   // ---------------------------------------------------------------- L'inspiration Céleste (6.45)
   'accueil.inspiration': 'L’inspiration Céleste',
+  'bandeauVoyage.depuis': "En voyage depuis {duree}",
+  'bandeauVoyage.espace': "Dans l'espace · {vehicule}",
+  'bandeauVoyage.planeteBord': "Au-dessus de {planete} · {vehicule}",
+  'bandeauVoyage.planetePied': "Sur {planete} · la compagnie explore à pied",
+  'bandeauVoyage.vaisseauPose': "le vaisseau attend : {vehicule}",
+  'bandeauVoyage.route': "Sur la route · {vehicule}",
+  'bandeauVoyage.mer': "En mer · {vehicule}",
+  'bandeauVoyage.air': "Dans les airs · {vehicule}",
+  'bandeauVoyage.pied': "À pied · le véhicule attend : {vehicule}",
   'accueil.inspirationAide': 'Touche un badge pour jouer comme si tu le posais sur ton téléphone, sans NFC.',
 
   // ---------------------------------------------------------------- Banc de montage : les transitions (6.46)

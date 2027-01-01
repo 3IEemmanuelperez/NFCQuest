@@ -3429,6 +3429,15 @@ export const es: Dictionnaire = {
 
   // ---------------------------------------------------------------- La Inspiración Celeste (6.45)
   'accueil.inspiration': 'La Inspiración Celeste',
+  'bandeauVoyage.depuis': "De viaje desde hace {duree}",
+  'bandeauVoyage.espace': "En el espacio · {vehicule}",
+  'bandeauVoyage.planeteBord': "Sobre {planete} · {vehicule}",
+  'bandeauVoyage.planetePied': "En {planete} · la compañía explora a pie",
+  'bandeauVoyage.vaisseauPose': "la nave espera: {vehicule}",
+  'bandeauVoyage.route': "En la carretera · {vehicule}",
+  'bandeauVoyage.mer': "En el mar · {vehicule}",
+  'bandeauVoyage.air': "En el aire · {vehicule}",
+  'bandeauVoyage.pied': "A pie · el vehículo espera: {vehicule}",
   'accueil.inspirationAide': 'Toca una insignia para jugar como si la acercaras al teléfono, sin NFC.',
 
   // ---------------------------------------------------------------- Mesa de montaje: transiciones (6.46)

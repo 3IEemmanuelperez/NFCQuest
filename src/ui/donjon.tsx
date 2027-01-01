@@ -1,3 +1,4 @@
+import { marquerVoyageCourant } from './voyageCourant';
 import { toucherSansNfc } from '../badges';
 // Le Donjon (3.0) : un dungeon crawler à l'ancienne, en fil de fer vert, comme sur le PicoCalc.
 // Une liste de donjons (au hasard, importés en CSV, dessinés), la partie en vue subjective,
@@ -2930,6 +2931,10 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
 
   // 6.111 : pendant un vrai voyage, le temps qui passe sous la vue (et le rappel à la fin) ; au sortir, le Garage.
   const voyageEnCours = vue.type === 'jeu' ? vue.d.voyage && vue.d : undefined;
+  // 6.126.2 : le bandeau de l'accueil suivra ce voyage-là, jusqu'à ce qu'on le termine.
+  useEffect(() => {
+    if (voyageEnCours) marquerVoyageCourant(voyageEnCours.id);
+  }, [voyageEnCours?.id]);
   const sortirDuJeu = () => {
     if (voyageEnCours && onFinVoyage) return onFinVoyage();
     void recharger();

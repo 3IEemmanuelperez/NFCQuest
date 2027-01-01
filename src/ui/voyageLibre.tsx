@@ -1,3 +1,4 @@
+import { oublierVoyageCourant } from './voyageCourant';
 // 6.111 : le vrai voyage, côté écran : le départ depuis la fiche d'un véhicule du Garage (le terrain, la durée,
 // « Partir »), le temps qui passe pendant qu'on voyage (et le rappel à la fin), et le passage d'un pays à l'autre.
 import { libelleMeteo } from '../domaine/meteo';
@@ -363,6 +364,8 @@ export function BandeauVoyage({ d, onTerminer }: { d: Donjon; onTerminer: () => 
       t('voyageLibre.journalFin', { vehicule: nom, terrain: t(`voyageLibre.terrain.${v.terrain}`).toLocaleLowerCase(), duree: dureeLisible(tps.ecoule), n: tps.pays }),
       'lieu',
     ).catch(() => undefined);
+    // 6.126.2 : le bandeau de l'accueil revient au terrain de la quête.
+    oublierVoyageCourant(d.id);
     onTerminer();
     // Après la sortie de la vue (qui garde encore une fois sa position), le support du voyage s'efface.
     setTimeout(() => {
