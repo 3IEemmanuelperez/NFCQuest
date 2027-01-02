@@ -10538,3 +10538,26 @@ label.bouton.desactive {
 .cadre-vue.plein-ecran .parachute-bas {
   bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
+
+/* 6.131 : l'école de pilotage du duel. */
+.ecole-bandeau {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: 3.5rem;
+  pointer-events: none;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.ecole-vues {
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.ecole-bilan {
+  margin: 0.3rem 0 0.6rem;
+  padding-left: 1.2rem;
+}
+.ecole-bilan li {
+  margin: 0.15rem 0;
+}

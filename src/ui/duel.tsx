@@ -42,6 +42,7 @@ import { t } from '../i18n';
 import { Bouton } from './commun';
 import { cielActuel } from './cielVivant';
 import { DuelNavalJeu } from './duelNaval';
+import { EcoleDuel } from './ecoleDuel';
 import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
 import { contexte } from './intemperies';
@@ -99,7 +100,7 @@ const nomManoeuvre = (l: string) => {
 };
 
 /** Le réglage du duel : le mode, le niveau, les deux chasseurs (profil et vaisseau). */
-function ReglageDuel({ initial, onCommencer, onSortir, onNaval }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void; onNaval: () => void }) {
+function ReglageDuel({ initial, onCommencer, onSortir, onNaval, onEcole }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void; onNaval: () => void; onEcole: (r: Reglage) => void }) {
   const [r, setR] = useState<Reglage>(initial);
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
   useEffect(() => {
@@ -191,6 +192,10 @@ function ReglageDuel({ initial, onCommencer, onSortir, onNaval }: { initial: Reg
       ))}
       <div class="rangee">
         <Bouton onClick={() => onCommencer(r)}>⚔️ {t('duel.commencer')}</Bouton>
+        {/* 6.131 : l'école de pilotage : son appareil seul, pour apprendre les manœuvres. */}
+        <Bouton discret onClick={() => onEcole(r)}>
+          🎓 {t('duel.ecole.entrer')}
+        </Bouton>
         <Bouton discret onClick={onSortir}>
           {t('duel.quitter')}
         </Bouton>
@@ -248,12 +253,29 @@ export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
   const [reglage, setReglage] = useState<Reglage>({ mode: 'solo', decor: 'espace', niveau: 'cadet', cote: 0, profils: ['boucliers', 'intercepteur'], styles: ['fleche', 'guepe'] });
   const [enJeu, setEnJeu] = useState(false);
   const [naval, setNaval] = useState(false);
+  const [ecole, setEcole] = useState(false);
   if (naval) return <DuelNavalJeu onRetour={() => setNaval(false)} onSortir={onSortir} />;
+  if (ecole)
+    return (
+      <EcoleDuel
+        decor={reglage.decor}
+        profil={reglage.profils[0]}
+        style={reglage.styles[0]}
+        reacteur={reacteursDe(reglage)[0]}
+        sorte={sorteDe(reglage.styles[0])}
+        onRetour={() => setEcole(false)}
+        onSortir={onSortir}
+      />
+    );
   if (!enJeu)
     return (
       <ReglageDuel
         initial={reglage}
         onNaval={() => setNaval(true)}
+        onEcole={(r) => {
+          setReglage(r);
+          setEcole(true);
+        }}
         onSortir={onSortir}
         onCommencer={(r) => {
           setReglage(r);
