@@ -10439,3 +10439,102 @@ label.bouton.desactive {
 .liste-galaxies .puce {
   text-align: left;
 }
+
+/* 6.130 : le saut en parachute. La vue est haute (on regarde surtout vers le bas) ; la voile, les commandes et
+ * le bilan sont posés sur la vue, pour rester à portée en plein écran. */
+.parachute-vue {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.parachute-toile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 72dvh;
+  border-radius: 10px;
+}
+.cadre-vue.plein-ecran .parachute-toile {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.parachute-porte {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  /* L'encadrement de la porte ouverte, vu de l'intérieur de la carlingue. */
+  box-shadow: inset 0 0 0 18px #2a2d31, inset 0 0 0 22px #15171a, inset 0 0 60px 30px rgba(0, 0, 0, 0.55);
+}
+.parachute-voile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transition: opacity 0.3s;
+}
+.parachute-hud {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+.parachute-hud span {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.parachute-bas {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 3.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.parachute-bas .contexte {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  margin: 0;
+  text-align: center;
+}
+.parachute-bas .rangee {
+  justify-content: center;
+}
+.parachute-message {
+  font-size: 1.1rem;
+}
+.parachute-commandes {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+}
+.parachute-main {
+  min-height: 3.2rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  padding-inline: 0.3rem;
+  touch-action: none;
+  opacity: 0.88;
+}
+.parachute-fin {
+  margin: 0;
+}
+.cadre-vue.plein-ecran .parachute-bas {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}

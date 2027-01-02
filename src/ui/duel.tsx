@@ -286,6 +286,8 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const cible = useRef<HTMLDivElement>(null);
   const eclair = useRef<HTMLDivElement>(null);
   const etat = useRef({ duel, exterieur, vueDe, anim: 0, finAnim: 0 });
+  // 6.130 : la caméra extérieure, qui garde son côté et glisse doucement.
+  const camExt = useRef<{ cote: V3; oeil?: V3; vise?: V3; quand: number; de?: number }>({ cote: [1, 0, 0], quand: 0 });
   // 6.107 : les bruits : les deux moteurs (dans le ciel), les rafales, les coups au but.
   const [sonActif, setSonActif] = useState(true);
   const sons = useRef<{ moteurs?: (SonMoteur | undefined)[]; actif: boolean }>({ actif: true });
@@ -439,12 +441,42 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
       const dist = Math.hypot(lui.pos[0] - moi.pos[0], lui.pos[1] - moi.pos[1], lui.pos[2] - moi.pos[2]);
       let camera;
       if (e.exterieur) {
-        // Derrière son chasseur, un peu au-dessus, le regard sur l'autre : les deux dans le même plan.
+        // 6.130 : les deux appareils dans le champ. On vise entre les deux (un peu plus près du sien), et l'on se
+        // place de côté, un peu au-dessus et un peu en arrière, assez loin pour que l'écart tienne dans l'image (en
+        // portrait, c'est la largeur qui compte). L'œil et le regard glissent doucement, sans à-coups.
         const u: V3 = dist > 0.01 ? [(lui.pos[0] - moi.pos[0]) / dist, (lui.pos[1] - moi.pos[1]) / dist, (lui.pos[2] - moi.pos[2]) / dist] : moi.av;
-        const haut = Math.abs(u[0] * moi.haut[0] + u[1] * moi.haut[1] + u[2] * moi.haut[2]) > 0.97 ? moi.av : moi.haut;
-        const oeil = plus(plus(moi.pos, u, -L * 3.2), haut, L * 1.1);
-        camera = { oeil, vise: plus(moi.pos, u, Math.min(dist, L * 6)), haut, champ: (52 * Math.PI) / 180 };
+        const monde: V3 = ciel ? [0, 1, 0] : moi.haut;
+        let cote: V3 = [u[1] * monde[2] - u[2] * monde[1], u[2] * monde[0] - u[0] * monde[2], u[0] * monde[1] - u[1] * monde[0]];
+        let lc = Math.hypot(...cote);
+        if (lc < 0.15) {
+          cote = droiteDe(moi);
+          lc = Math.hypot(...cote) || 1;
+        }
+        const ce = camExt.current;
+        if (ce.de !== v) ce.oeil = ce.vise = undefined;
+        ce.de = v;
+        // Toujours du même côté d'une image à l'autre (la caméra ne saute pas d'un flanc à l'autre).
+        const sg = cote[0] * ce.cote[0] + cote[1] * ce.cote[1] + cote[2] * ce.cote[2] < 0 ? -1 / lc : 1 / lc;
+        cote = [cote[0] * sg, cote[1] * sg, cote[2] * sg];
+        ce.cote = cote;
+        const milieu = plus(moi.pos, u, dist * 0.45);
+        let d: V3 = plus(plus(plus([0, 0, 0], cote, 0.85), monde, 0.28), u, -0.25);
+        const ldd = Math.hypot(...d) || 1;
+        d = [d[0] / ldd, d[1] / ldd, d[2] / ldd];
+        const champ = (55 * Math.PI) / 180;
+        const aspect = c.clientWidth / Math.max(1, c.clientHeight);
+        // Vus de côté, les deux appareils s'étalent en largeur : c'est l'angle horizontal qui compte.
+        const demi = Math.atan(Math.tan(champ / 2) * aspect);
+        const D = Math.max(L * 5, ((dist / 2 + Math.max(L, Lh) * 1.6) / Math.tan(demi)) * 1.08);
+        const oeilVoulu = plus(milieu, d, D);
+        const ms = performance.now();
+        const k = ce.oeil ? 1 - Math.exp(-Math.min(0.1, (ms - ce.quand) / 1000) * 4) : 1;
+        ce.quand = ms;
+        ce.oeil = ce.oeil ? lerp(ce.oeil, oeilVoulu, k) : oeilVoulu;
+        ce.vise = ce.vise ? lerp(ce.vise, milieu, k) : milieu;
+        camera = { oeil: ce.oeil, vise: ce.vise, haut: monde, champ };
       } else {
+        camExt.current.oeil = camExt.current.vise = undefined;
         const oeil = plus(plus(moi.pos, moi.haut, L * 0.3), moi.av, -L * 0.08);
         const dir: V3 = [lui.pos[0] - oeil[0], lui.pos[1] - oeil[1], lui.pos[2] - oeil[2]];
         const ld = Math.hypot(...dir) || 1;

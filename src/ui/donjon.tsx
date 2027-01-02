@@ -153,6 +153,7 @@ import { PartieMontagne } from './montagne';
 import { DUREES_MONTAGNE, HEURES_MONTAGNE, MODES_MONTAGNE, nouvelleMontagne, type DureeMontagne, type ModeMontagne } from '../domaine/montagne';
 import { ListeVaisseaux } from './carteEspace';
 import { DuelSpatial } from './duel';
+import { SautParachute } from './parachute';
 import { departInfini } from '../domaine/espaceInfini';
 import { BandeauVoyage } from './voyageLibre';
 import { genererMonde } from './monde';
@@ -2845,7 +2846,7 @@ function FormDeclencheur({ d, initial, onFini, onEffacer }: { d: Donjon; initial
 
 // ---------------------------------------------------------------- la liste
 
-type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' } | { type: 'duel' };
+type Vue = { type: 'liste' } | { type: 'jeu'; d: Donjon; message?: string; envol?: boolean; atterrir?: boolean; cle?: number; espace?: 'arrivee' | 'retour' } | { type: 'editeur'; d: Donjon } | { type: 'sous-lieu'; libres: ChoixEntree[] } | { type: 'sets' } | { type: 'duel' } | { type: 'parachute' };
 
 export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermine: () => void; lieu?: { id: string; nom: string }; ouvrir?: string; onFinVoyage?: () => void }) {
   const [vue, setVue] = useState<Vue>({ type: 'liste' });
@@ -3072,6 +3073,8 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
   if (vue.type === 'sets') return <EcranSets onFini={() => setVue({ type: 'liste' })} />;
   // 6.105 : le duel spatial.
   if (vue.type === 'duel') return <DuelSpatial onSortir={() => setVue({ type: 'liste' })} />;
+  // 6.130 : le saut en parachute.
+  if (vue.type === 'parachute') return <SautParachute onSortir={() => setVue({ type: 'liste' })} />;
   if (vue.type === 'editeur')
     return (
       <Editeur
@@ -3402,6 +3405,15 @@ export function EcranDonjons({ onTermine, lieu, ouvrir, onFinVoyage }: { onTermi
               <span class="proposition-texte">{t('duel.aide')}</span>
               <div class="rangee">
                 <Bouton onClick={() => setVue({ type: 'duel' })}>⚔️ {t('duel.entrer')}</Bouton>
+              </div>
+            </div>
+          )}
+          {beta && (
+            <div class="proposition">
+              <span class="proposition-titre">🪂 {t('parachute.titre')}</span>
+              <span class="proposition-texte">{t('parachute.carte')}</span>
+              <div class="rangee">
+                <Bouton onClick={() => setVue({ type: 'parachute' })}>🪂 {t('parachute.entrer')}</Bouton>
               </div>
             </div>
           )}
