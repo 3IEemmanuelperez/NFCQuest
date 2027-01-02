@@ -150,7 +150,23 @@ export interface Carte {
   mer?: Id;
   /** 6.61 : la carte d'une Nature (l'id de son donjon) : le héros et le zeppelin s'y dessinent par-dessus. */
   nature?: Id;
+  /** 6.133 : la météo d'une battlemap, un voile animé par-dessus l'image (absente : aucune). */
+  meteo?: MeteoCarte;
 }
+
+/** 6.133 : les météos d'une battlemap. */
+export type MeteoCarte = 'pluie' | 'orage' | 'neige' | 'blizzard' | 'sable' | 'brouillard' | 'cendres' | 'feuilles' | 'canicule';
+export const METEOS_CARTE: { id: MeteoCarte; signe: string }[] = [
+  { id: 'pluie', signe: '🌧️' },
+  { id: 'orage', signe: '⛈️' },
+  { id: 'neige', signe: '🌨️' },
+  { id: 'blizzard', signe: '❄️' },
+  { id: 'sable', signe: '🏜️' },
+  { id: 'brouillard', signe: '🌫️' },
+  { id: 'cendres', signe: '🌋' },
+  { id: 'feuilles', signe: '🍂' },
+  { id: 'canicule', signe: '🔥' },
+];
 
 /**
  * Le tracé des voyages sur une carte : les lieux épinglés, dans l'ordre des visites (d'une quête,
@@ -325,7 +341,7 @@ export async function remplacerImage(db: BaseQuete, id: Id, image: ImagePrete, v
 }
 
 export type ChampsCarte = Partial<
-  Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm' | 'brouillard' | 'terrain' | 'cases' | 'round'>
+  Pick<Carte, 'nom' | 'universId' | 'famille' | 'notes' | 'vignette' | 'echelleKm' | 'brouillard' | 'terrain' | 'cases' | 'round' | 'meteo'>
 >;
 
 /** Poser un pion sur une battlemap. */

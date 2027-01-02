@@ -1684,6 +1684,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Flight school practice sessions (6.132).</strong> The school now has two tabs: the manoeuvres, and 🎯 Practice sessions, the art of air combat. You are placed facing an opponent in eight training situations: on its tail, it runs away, it is at your six, it is glued to you, head-on, crossing from the right, on your left flank, it passes overhead (plus a random situation, as often as you like). You see where it is, what you see of it, who can fire; you pick your manoeuvre among those allowed. It answers like a good pilot, and you watch both craft fly (your trail in blue, theirs in red). Then the correction: excellent, good or needs work; what your manoeuvre gives (where it ends, who is on whose tail, who fires and for how much), against how many of its possible answers you could fire and so could it; the best manoeuvre, explained the same way, which you can watch fly; and the principle to remember. You can try again or move on; your results show on the situation numbers.
           </li>
           <li>
+            <strong>Weather on battlemaps (6.133).</strong> In a battlemap’s bar, a new ☁︎ button: the map weather. None, rain, thunderstorm (driving rain and lightning), snow, blizzard, sandstorm, fog, ash (with its embers), windblown leaves, heatwave. It is an animated veil laid over the whole map at its exact size: it zooms and moves with it, and tokens stay on top, easy to read. The weather is kept with the map and also shows when the battlemap goes along with a combat.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts

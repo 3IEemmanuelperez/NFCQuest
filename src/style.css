@@ -10570,3 +10570,11 @@ label.bouton.desactive {
   font-weight: 600;
   margin-top: 0.6rem;
 }
+
+/* 6.133 : la météo d'une battlemap, posée sur l'image, sous les pions. */
+.meteo-carte {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}

@@ -6,7 +6,8 @@ import { enregistrerDonjon } from '../domaine/donjon';
 import { dessinerFondMer, positionNavireCarte, SurcoucheMer, useNavVivante } from './carteMer';
 import { dessinerFondNature, SurcoucheNature } from './carteNature';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ajouterCarte, ajouterPion, ajouterRepere, barreEchelle, BATAILLE, type Camp, CAMPS, type Carte, carteAOuvrir, choisirCarte, cotePion, devoiles, dimensionsReduites, type FamilleCarte, familleDe, FAMILLES_CARTES, effacerCarte, type ImagePrete, initialeDe, KM_PAR_MILE, placerLieu, lieuDuJour, lieuxDeLaCarte, lireImage, listerCartes, modifierCarte, modifierPion, modifierRepere, enMiles, nomDepuisFichier, nomSuivant, type Pion, type Position, trajet, remettreEnPlace, remplacerImage, type Repere, roundDe, terrainDe, estBataille, type TaillePion, TAILLES_PION, type Terrain, TERRAINS, exploration } from '../domaine/cartes';
+import { MeteoBattlemap } from './meteoCarte';
+import { METEOS_CARTE, type MeteoCarte, ajouterCarte, ajouterPion, ajouterRepere, barreEchelle, BATAILLE, type Camp, CAMPS, type Carte, carteAOuvrir, choisirCarte, cotePion, devoiles, dimensionsReduites, type FamilleCarte, familleDe, FAMILLES_CARTES, effacerCarte, type ImagePrete, initialeDe, KM_PAR_MILE, placerLieu, lieuDuJour, lieuxDeLaCarte, lireImage, listerCartes, modifierCarte, modifierPion, modifierRepere, enMiles, nomDepuisFichier, nomSuivant, type Pion, type Position, trajet, remettreEnPlace, remplacerImage, type Repere, roundDe, terrainDe, estBataille, type TaillePion, TAILLES_PION, type Terrain, TERRAINS, exploration } from '../domaine/cartes';
 import { lireEtat, listerLieux } from '../domaine/jeu';
 import { nomTypeLieu, type Lieu } from '../domaine/lieux';
 import { listerUnivers, SRD, type Univers } from '../domaine/univers';
@@ -161,6 +162,7 @@ type Mode =
   | { type: 'nommer-repere' }
   | { type: 'placer-repere'; nom: string; id?: string }
   | { type: 'reglages' }
+  | { type: 'meteo' }
   | { type: 'nouvelle' }
   | { type: 'nommer-pion' }
   | { type: 'placer-pion'; pion: Omit<Pion, 'id' | 'x' | 'y'> }
@@ -504,7 +506,16 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
                 {t('commun.annuler')}
               </Bouton>
             </div>
-          ) : mode.type === 'reglages' ? (
+          ) : mode.type === 'meteo' ? (
+            <ChoixMeteo
+              valeur={carte.meteo}
+              onChange={async (m) => {
+                await modifierCarte(base, carte.id, { meteo: m });
+                await relireCartes(carte.id);
+              }}
+              onFermer={() => setMode({ type: 'voir' })}
+            />
+) : mode.type === 'reglages' ? (
             <Reglages
               carte={carte}
               univers={univers}
@@ -570,6 +581,9 @@ export function FenetreCarte({ d, incruste }: { d: DemandeCarte; incruste?: Lien
                   onClick={() => setMode({ type: 'remettre' })}
                 >
                   ↺
+                </button>
+                <button class={carte.meteo ? 'choix actif' : 'choix'} aria-label={t('carteM.meteo')} title={t('carteM.meteo')} onClick={() => setMode({ type: 'meteo' })}>
+                  {carte.meteo ? METEOS_CARTE.find((m) => m.id === carte.meteo)!.signe : '☁︎'}
                 </button>
                 <button class="choix" aria-label={t('carteM.reglages')} onClick={() => setMode({ type: 'reglages' })}>
                   ⚙︎
@@ -923,6 +937,8 @@ function Visionneuse({
         >
           <img src={url} alt={carte.nom} draggable={false} width={carte.largeur} height={carte.hauteur} />
           {surcouche?.(vue.s)}
+          {/* 6.133 : la météo d'une battlemap, sous les pions. */}
+          {carte.meteo && estBataille(carte) && <MeteoBattlemap meteo={carte.meteo} largeur={carte.largeur} hauteur={carte.hauteur} />}
           {brume && <Brume carte={carte} points={brume} chemin={chemin} />}
           {chemin.length > 1 && (
             <svg class="trace" width={carte.largeur} height={carte.hauteur} viewBox={`0 0 ${carte.largeur} ${carte.hauteur}`} aria-hidden="true">
@@ -1250,6 +1266,31 @@ function ChoixUnivers({ univers, valeur, onChange }: { univers: Univers[]; valeu
           {u.nom}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** 6.133 : la météo d'une battlemap : aucune, ou l'une des météos, posée en voile animé sur la carte. */
+function ChoixMeteo({ valeur, onChange, onFermer }: { valeur: MeteoCarte | undefined; onChange: (m: MeteoCarte | undefined) => void; onFermer: () => void }) {
+  return (
+    <div class="carte-feuille">
+      <p class="meteo-titre">{t('carteM.meteo')}</p>
+      <div class="univers-filtre">
+        <button class={!valeur ? 'puce actif' : 'puce'} onClick={() => onChange(undefined)}>
+          ☀︎ {t('carteM.meteoAucune')}
+        </button>
+        {METEOS_CARTE.map((m) => (
+          <button key={m.id} class={valeur === m.id ? 'puce actif' : 'puce'} onClick={() => onChange(m.id)}>
+            {m.signe} {t(`carteM.meteo.${m.id}` as 'carteM.meteo.pluie')}
+          </button>
+        ))}
+      </div>
+      <p class="contexte">{t('carteM.meteoAide')}</p>
+      <div class="rangee">
+        <button class="choix" onClick={onFermer}>
+          {t('carteM.meteoFini')}
+        </button>
+      </div>
     </div>
   );
 }
