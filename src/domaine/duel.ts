@@ -524,8 +524,9 @@ function valeurPosition(a: Repere, b: Repere): number {
 
 export type Niveau = 'cadet' | 'as';
 
-/** La manœuvre de l'ordinateur (pilote i) : il pèse chacune de ses manœuvres contre toutes celles de l'autre. */
-export function choixOrdinateur(duel: Duel, i: 0 | 1, niveau: Niveau, alea: () => number): string {
+/** 6.132 : ce que vaut chaque manœuvre permise du pilote i, pesée contre toutes celles de l'autre (la moyenne,
+ * et un peu le pire), de la meilleure à la moins bonne. C'est ainsi que pense l'ordinateur, et que juge l'école. */
+export function notesManoeuvres(duel: Duel, i: 0 | 1): { mn: Manoeuvre; note: number }[] {
   const j = (1 - i) as 0 | 1;
   const moi = duel.pilotes[i];
   const lui = duel.pilotes[j];
@@ -555,6 +556,13 @@ export function choixOrdinateur(duel: Duel, i: 0 | 1, niveau: Niveau, alea: () =
     return { mn, note: moyenne * 0.75 + pire * 0.25 };
   });
   notes.sort((a, b) => b.note - a.note);
+  return notes;
+}
+
+/** La manœuvre de l'ordinateur (pilote i) : il pèse chacune de ses manœuvres contre toutes celles de l'autre. */
+export function choixOrdinateur(duel: Duel, i: 0 | 1, niveau: Niveau, alea: () => number): string {
+  const miennes = permises(duel.pilotes[i]);
+  const notes = notesManoeuvres(duel, i);
   if (niveau === 'as') {
     // Un as hésite un peu entre ses deux ou trois meilleures options : on ne le lit pas à l'avance.
     const top = notes.filter((n) => n.note >= notes[0]!.note - 0.15).slice(0, 3);

@@ -10561,3 +10561,12 @@ label.bouton.desactive {
 .ecole-bilan li {
   margin: 0.15rem 0;
 }
+.ecole-onglets,
+.ecole-progres {
+  justify-content: center;
+  margin: 0.4rem 0;
+}
+.ecole-principe {
+  font-weight: 600;
+  margin-top: 0.6rem;
+}

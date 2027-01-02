@@ -259,9 +259,9 @@ export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
     return (
       <EcoleDuel
         decor={reglage.decor}
-        profil={reglage.profils[0]}
-        style={reglage.styles[0]}
-        reacteur={reacteursDe(reglage)[0]}
+        profils={reglage.profils}
+        styles={reglage.styles}
+        reacteurs={reacteursDe(reglage)}
         sorte={sorteDe(reglage.styles[0])}
         onRetour={() => setEcole(false)}
         onSortir={onSortir}
