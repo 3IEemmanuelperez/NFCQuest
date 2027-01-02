@@ -10578,3 +10578,21 @@ label.bouton.desactive {
   top: 0;
   pointer-events: none;
 }
+
+/* 6.134 : le replay du duel. */
+.replay-frise {
+  width: 100%;
+  margin: 0.6rem 0 0.2rem;
+}
+.replay-compo {
+  display: none;
+}
+.replay-rec {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  color: #ff4d4d;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}

@@ -43,6 +43,8 @@ import { Bouton } from './commun';
 import { cielActuel } from './cielVivant';
 import { DuelNavalJeu } from './duelNaval';
 import { EcoleDuel } from './ecoleDuel';
+import { dernierDuel, garderDernierDuel, ReplayDuel } from './replayDuel';
+import type { DonneesReplay } from '../domaine/replayDuel';
 import { armerDuel, AVIONS_ORIGINE, CHASSEURS_ORIGINE, longueurStyle, type Eclat, type Trait } from './moteurDuel';
 import { usePleinEcran } from './pleinEcran';
 import { contexte } from './intemperies';
@@ -100,8 +102,9 @@ const nomManoeuvre = (l: string) => {
 };
 
 /** Le réglage du duel : le mode, le niveau, les deux chasseurs (profil et vaisseau). */
-function ReglageDuel({ initial, onCommencer, onSortir, onNaval, onEcole }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void; onNaval: () => void; onEcole: (r: Reglage) => void }) {
+function ReglageDuel({ initial, onCommencer, onSortir, onNaval, onEcole, onReplay }: { initial: Reglage; onCommencer: (r: Reglage) => void; onSortir: () => void; onNaval: () => void; onEcole: (r: Reglage) => void; onReplay: (d: DonneesReplay) => void }) {
   const [r, setR] = useState<Reglage>(initial);
+  const dernier = useMemo(() => dernierDuel(), []);
   const [persos, setPersos] = useState<VaisseauPerso[]>([]);
   useEffect(() => {
     void chargerVaisseauxPerso(base, ['spatial', 'avion']).then(setPersos);
@@ -196,6 +199,12 @@ function ReglageDuel({ initial, onCommencer, onSortir, onNaval, onEcole }: { ini
         <Bouton discret onClick={() => onEcole(r)}>
           🎓 {t('duel.ecole.entrer')}
         </Bouton>
+        {/* 6.134 : revoir le dernier duel joué. */}
+        {dernier && (
+          <Bouton discret onClick={() => onReplay(dernier)}>
+            🎬 {t('duel.replay.dernier')}
+          </Bouton>
+        )}
         <Bouton discret onClick={onSortir}>
           {t('duel.quitter')}
         </Bouton>
@@ -254,6 +263,8 @@ export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
   const [enJeu, setEnJeu] = useState(false);
   const [naval, setNaval] = useState(false);
   const [ecole, setEcole] = useState(false);
+  const [replay, setReplay] = useState<DonneesReplay>();
+  if (replay) return <ReplayDuel donnees={replay} sortes={[sorteDe(replay.styles[0]), sorteDe(replay.styles[1])]} onFermer={() => setReplay(undefined)} />;
   if (naval) return <DuelNavalJeu onRetour={() => setNaval(false)} onSortir={onSortir} />;
   if (ecole)
     return (
@@ -276,6 +287,7 @@ export function DuelSpatial({ onSortir }: { onSortir: () => void }) {
           setReglage(r);
           setEcole(true);
         }}
+        onReplay={setReplay}
         onSortir={onSortir}
         onCommencer={(r) => {
           setReglage(r);
@@ -299,6 +311,8 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const [perdusChoix, setPerdusChoix] = useState<['cherche' | 'fuit' | undefined, 'cherche' | 'fuit' | undefined]>([undefined, undefined]);
   const [erreur, setErreur] = useState('');
   const [exterieur, setExterieur] = useState(false);
+  // 6.134 : le replay du duel, une fois fini.
+  const [replay, setReplay] = useState<DonneesReplay>();
   // La vue : le cockpit de qui (à deux sur un téléphone, celui qui choisit ; sinon le sien).
   const local: 0 | 1 = mode === 'deuxTel' ? cote : 0;
   const [vueDe, setVueDe] = useState<0 | 1>(local);
@@ -686,6 +700,11 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
     return estMoi(de) ? t('duel.tir.moi', { portee: p, n: tir.degats, b }) : t('duel.tir.autre', { nom: nom(de), portee: p, n: tir.degats, b });
   };
   const fin = duel.fin;
+  const donneesReplay = (): DonneesReplay => ({ version: 1, decor, styles: reglage.styles, profils: reglage.profils, noms: [nom(0), nom(1)], historique: duel.historique, ...(fin ? { fin } : {}), date: new Date().toISOString() });
+  // 6.134 : le duel fini est gardé, pour le revoir plus tard.
+  useEffect(() => {
+    if (fin && duel.historique.length) garderDernierDuel(donneesReplay());
+  }, [fin]);
   const texteFin = () => {
     if (!fin) return '';
     if (fin === 'separes') return t('duel.fin.separes');
@@ -725,6 +744,7 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
   const autreQue = (i: 0 | 1) => (1 - i) as 0 | 1;
   const annonceAdverse = qui !== undefined ? duel.pilotes[autreQue(qui)].annonce : undefined;
 
+  if (replay) return <ReplayDuel donnees={replay} sortes={[sorteDe(replay.styles[0]), sorteDe(replay.styles[1])]} onFermer={() => setReplay(undefined)} />;
   return (
     <section class="ecran donjon duel">
       <h1>⚔️ {titreDuel(decor)}</h1>
@@ -831,7 +851,8 @@ function PartieDuel({ reglage, onReglage, onSortir }: { reglage: Reglage; onRegl
         <div class="carte duel-fin">
           <p class="meteo-titre">🏁 {texteFin()}</p>
           <div class="rangee">
-            <Bouton onClick={rejouer}>🔁 {t('duel.rejouer')}</Bouton>
+            <Bouton onClick={() => setReplay(donneesReplay())}>🎬 {t('duel.replay.voir')}</Bouton>
+            <Bouton discret onClick={rejouer}>🔁 {t('duel.rejouer')}</Bouton>
             <Bouton discret onClick={onReglage}>
               ⚙️ {t('duel.autreDuel')}
             </Bouton>

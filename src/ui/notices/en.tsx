@@ -1687,6 +1687,9 @@ export const CHAPITRES: Chapitre[] = [
             <strong>Weather on battlemaps (6.133).</strong> In a battlemap’s bar, a new ☁︎ button: the map weather. None, rain, thunderstorm (driving rain and lightning), snow, blizzard, sandstorm, fog, ash (with its embers), windblown leaves, heatwave. It is an animated veil laid over the whole map at its exact size: it zooms and moves with it, and tokens stay on top, easy to read. The weather is kept with the map and also shows when the battlemap goes along with a combat.
           </li>
           <li>
+            <strong>Duel replay (6.134).</strong> Just like Gran Turismo: at the end of a duel, 🎬 Replay. Every turn in a row, both manoeuvres then the shots, up to the wreck spinning down in smoke. A director picks shots and cuts at the right moment: behind one or the other, from the side, a fixed camera by the flight path following the passing plane, the cockpit, from above; and when shots are fired, over the shooter’s shoulder. You can also force your own camera (behind either one, side, cockpit, top), and zoom ×3 is always there, tightened on the followed craft. Playback: pause, previous or next turn, speed ×0.5, ×1 or ×2, and a timeline to jump anywhere. If the dogfight is a good one, 🎞️ Film the replay: it plays from the start and is recorded as a video (1280 pixels wide, with a Questaria banner and the turn number; the camera and zoom you pick while filming are kept; sound is not recorded), then 📤 Share or save. The last duel is kept: in the duel settings, 🎬 Watch the last duel.
+          </li>
+          <li>
             <strong>🌊 Sea</strong> (Beta): walking on the seabed, small (65 × 65 cells, 650 m) or medium
             (129 × 129, 1.3 km), random each time: sand dunes rippled by the swell, rock and coral reefs, swaying
             meadows of seaweed. Everything is computed: the surface seen from below, rippling; light shafts
